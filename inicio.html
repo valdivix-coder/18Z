@@ -737,7 +737,10 @@ function wakeAudio(alQuedarVivo){
   if(!A.on || (A.live() && A.started && !alQuedarVivo)) return;
   if(!A.unlock()) return;
   function listo(){
-    if(A.on){A.start();A.announce();}
+    if(A.on){
+      A.start();A.announce();
+      if(ended && A.cue==="cenizas")A.buffer("elenco").catch(()=>{});
+    }
     paintSnd();
     if(alQuedarVivo) alQuedarVivo();
   }
@@ -888,6 +891,7 @@ function toTitle(){
     clock.push(setTimeout(function(){ try{ vid.pause(); }catch(e){} }, 380));
     titleOn(true);
     FX.on();
+    if(A.started)A.buffer("elenco").catch(()=>{});
   }, 90));
 }
 
@@ -943,13 +947,19 @@ function startVideo(){
 vid.addEventListener("playing",function(){
   if(ended || fallback){vid.pause();return;}
   playing=true;
-  if(A.started && (!A.song || Math.abs(A.ctx.currentTime-A.origin-vid.currentTime)>.10))A.scene("cenizas",true);
+  if(A.started && (!A.song || A.stalled || Math.abs(A.ctx.currentTime-A.origin-vid.currentTime)>.10))A.scene("cenizas",true);
+  A.stalled=false;
   const prologo=$("prologo");
   prologo.classList.add("roll");
   for(const a of prologo.getAnimations()){a.currentTime=vid.currentTime*1000;a.play();}
 });
 vid.addEventListener("waiting",()=>{
-  if(!ended)for(const a of $("prologo").getAnimations())a.pause();
+  if(ended || fallback)return;
+  for(const a of $("prologo").getAnimations())a.pause();
+  if(playing && A.track){
+    A.stalled=true;
+    A.track.gain.setTargetAtTime(0,A.ctx.currentTime,.04);
+  }
 });
 vid.addEventListener("timeupdate",function(){
   if(ended || fallback || !vid.duration) return;
