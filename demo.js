@@ -8,16 +8,23 @@ window.Arena = (() => {
     $(id).checked=prefs.get(id)==='1';
     $(id).onchange=()=>{prefs.set(id,$(id).checked?'1':'0');A.pick();};
   }
+  let route=null;
   function guidance(){
     let hint='';
     if(!active() || next)hint='';
+    else if(route&&!route.locked){
+      if(route.stairs)hint='LÍNEA 1   /   DIRECCIÓN SAN PABLO';
+      else if(route.banner>0)hint=route.notice;
+      else if(route.safe.index===5)hint='ENTRA AL METRO   ▸';
+      else hint=touch.matches?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON D O FLECHA DERECHA  ▸';
+    }
     else if(foes.some(e=>e.warn))hint='↑  SAL DE LA FRANJA  ↓';
     else if(foes.some(e=>e.runner && e.rest))hint='¡AHORA!   /   CONTRAATACA';
     else if(steps<p.evadeUntil)hint=touch.matches?'FRENA AL CORREDOR CON PATADA':'K   /   FRENA AL CORREDOR';
     else if(steps<p.breakUntil)hint='¡GUARDIA ROTA!   /   ATACA';
     else if(!assisted && foes.some(e=>e.guard && Math.abs(e.x-p.x)<310))
       hint=touch.matches?'ROMPE LA GUARDIA CON PUÑO O ESPECIAL':'ROMPE LA GUARDIA CON J O ESPECIAL';
-    else if(steps<105 && !p.attacks)hint='SANTA LUCÍA   /   RESISTE 3 OLEADAS';
+    else if(!route && steps<105 && !p.attacks)hint='SANTA LUCÍA   /   RESISTE 3 OLEADAS';
     else if(wave===1 && steps<600){
       if(!p.stride && !p.attacks && steps<180)hint=touch.matches?'MUEVE LA PALANCA':'MUÉVETE CON WASD O FLECHAS';
       else if(held>6)hint='SIGUE PULSANDO PARA CARGAR';
@@ -70,8 +77,9 @@ window.Arena = (() => {
     if(name==='hit'||name==='kick') $(name).classList.remove('pressed');
   }
   function press(name){
-    if(!active()||keys.has(name))return;
+    if(!active()||route?.stairs||keys.has(name))return;
     keys.add(name);
+    if(route?.banner>0&&!route.locked&&(name==='hit'||name==='kick'))route.banner=0;
     if(name==='hit'||name==='kick'){
       $(name).classList.add('pressed');
       if(name==='kick')cancelCharge();
@@ -102,15 +110,20 @@ window.Arena = (() => {
   }
   const assetsFor=h=>['cerro-01','arena-'+h.id,'zombi-01','f-'+h.id];
   function prepare(h){Promise.all(assetsFor(h).map(load)).catch(()=>{});}
-  async function open(choice=SEL.last){
+  async function open(choice=SEL.last,campaign=false){
     if(mode!=='off'||!choice.power) return;
+    route=campaign?Alameda.create(choice.id,true):null;
+    panel.classList.toggle('campaign',!!route);
+    panel.setAttribute('aria-label',route?'Campaña de la Alameda':'Santa Lucía');
+    $('fight').setAttribute('aria-label',route?'Avanza hasta el Metro Baquedano':'Combate contra tres oleadas');
     Firma.cut(); hero=choice; A.wave=1; A.paused=true; A.scene("cerro");
     const run=++serial;
     mode='loading'; clearClock(); titleOn(false); FX.off(); vid.pause();
     $('studio').hidden=true; stage.classList.add('fighting');
     panel.hidden=false; A.coin();
-    message('SANTA LUCÍA','Preparando la pelea…');
+    message(route?'ALAMEDA':'SANTA LUCÍA','Preparando la pelea…');
     const files=assetsFor(hero);
+    if(route)files.push('ruta05','hitos05');
     try{
       const loaded=await Promise.all(files.map(load));
       if(run!==serial)return;
@@ -133,7 +146,14 @@ window.Arena = (() => {
     lastImpact=-1; steps=0;
     p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0};
     foes=[]; cards=[]; bursts=[]; score=kills=wave=now=next=freeze=debt=0;
-    mode='ready'; spawn(); draw();
+    mode='ready';
+    if(route){
+      const safe=route.safe;
+      Object.assign(p,{x:route.x,hp:safe.hp,best:safe.best,usedAssist:safe.assist});
+      score=safe.score;kills=safe.kills;now=safe.elapsed;
+      if(safe.index)notice('PUNTO DE CONTROL   /   AVANZA  ▸',100);
+    }else spawn();
+    draw();
   }
   function resume(){
     for(const id of ['hit','kick','pad']) $(id).hidden=false;
@@ -141,8 +161,9 @@ window.Arena = (() => {
     A.paused=false;A.level();
     assisted=$('assist').checked;
     if(assisted)p.usedAssist=true;
+    if(route&&p.usedAssist&&!route.safe.assist){route.safe.assist=true;checkpoint();}
     panel.classList.toggle('lefty',$('leftHand').checked);
-    if(mode==='ready')A.voice(11,860,.95,.44);
+    if(!route&&mode==='ready')A.voice(11,860,.95,.44);
     $('pause').disabled=false; report.hidden=true; clearInput(); mode='fight'; last=performance.now();
     draw();cancelAnimationFrame(frame); frame=requestAnimationFrame(loop);
   }
@@ -150,7 +171,8 @@ window.Arena = (() => {
     A.scene(change?"elenco":"cenizas");
     ++serial; cancelAnimationFrame(frame); clearInput(); mode='off';
     panel.hidden=true; stage.classList.remove('fighting'); $('studio').hidden=false;
-    if(change){SEL.entrar();return;}
+    const campaign=!!route;route=null;
+    if(change){SEL.entrar(campaign);return;}
     Firma.cut(); titleOn(true); FX.on(); $('replayBtn').style.display='';
     document.activeElement?.blur();
   }
@@ -158,12 +180,18 @@ window.Arena = (() => {
     if(!active()) return;
     cancelAnimationFrame(frame); mode='pause';
     const how=touch.matches?'Palanca para moverte · Puño y patada':'WASD o flechas · J puño · K patada';
-    message('PAUSA',hero.nom+'  /  Oleada '+wave+' de 3  /  '+score+' pts\n'+how+'\nMantén '+(touch.matches?'puño':'J')+' 1,2 s para '+hero.power+' · '+hero.tip,'SEGUIR');
+    message('PAUSA',hero.nom+'  /  '+(route?Alameda.sectors[Alameda.visible(route)].name+' · '+route.safe.lives+' vidas':'Oleada '+wave+' de 3')+'  /  '+score+' pts\n'+how+'\nMantén '+(touch.matches?'puño':'J')+' 1,2 s para '+hero.power+' · '+hero.tip,'SEGUIR');
   }
   function spawn(){
     wave++; if(wave>1)Firma.sound(wave===3?"last":"wave"); next=0; A.wave=wave;A.level();
     if(active())A.voice(11,820,.86+wave*.07,.39);
     const side=p.x>480?-1:1;
+    if(route){
+      const group=Alameda.sectors[route.safe.index].waves[wave-1];
+      reserve=group.map((role,i)=>({role,edge:i%2&&route.safe.index? -side:side,
+        at:steps+[0,36,94,135][i],y:[408,450,390,429][i]}));
+      reinforce();return;
+    }
     reserve=[
       [['walk',side,0],['walk',side,90]],
       [['walk',side,0],['heavy',-side,0],['runner',side,50]],
@@ -215,8 +243,15 @@ window.Arena = (() => {
     p.chain=steps-p.lastContact<=72?p.chain+1:1;
     p.lastContact=steps;
     p.best=Math.max(p.best||0,p.chain);
-    score+=25;
-    if(e.hp<=0){kills++;score+=e.heavy?200:100;}
+    if(!route)score+=25;
+    if(e.hp<=0){
+      kills++;
+      if(route){
+        route.chain=steps-route.killStep<=180?Math.min(10,route.chain+1):0;
+        route.killStep=steps;
+        score+=Math.round((e.heavy?200:e.runner?150:100)*(1+route.chain/10));
+      }else score+=e.heavy?200:100;
+    }
     if(kind==='hit')p.connected=true;
     if(now-lastImpact>.06){
       A.fx(kind==='hit'&&!finisher?'punch':'kick',e.x);
@@ -317,6 +352,7 @@ window.Arena = (() => {
     if(p.inv)return;
     p.hp=Math.max(0,p.hp-amount);p.inv=.86;p.hurt=.23;p.attack=0;
     cancelCharge();p.connected=false;queued=null;p.chain=0;
+    if(route)route.chain=0;
     p.x+=e.face*18;clamp(p);A.fx('hurt',p.x);impact(p.x,p.y-95,'#ff294f');
   }
   function occupied(){return foes.some(o=>o.wind>0 || o.warn || o.dash);}
@@ -339,7 +375,62 @@ window.Arena = (() => {
     A.voice(12,e.x,1.16,.48);
     return true;
   }
+  function notice(str,duration){
+    route.notice=str;route.banner=duration;
+  }
+  function checkpoint(){
+    route.volatile=!Alameda.save(hero.id,route.safe);
+  }
+  function resolveRoute(){
+    const safe=route.safe;
+    if(!p.hp){
+      safe.lives--;safe.hp=100;safe.assist=!!p.usedAssist;
+      if(safe.lives){
+        checkpoint();
+        mode='life';Firma.sound('loss');
+        message('¡ARRIBA!','Vidas restantes · '+safe.lives+'   /   '+safe.score+' pts en el control','CONTINUAR');
+      }else{
+        Alameda.save(hero.id,null);
+        mode='result';Firma.cut('loss');
+        message('TE ATRAPARON',score+' PTS   /   '+kills+' ZOMBIES   /   '+Math.ceil(now)+' S','OTRA VEZ',true);
+      }
+      return;
+    }
+    if(!route.locked){
+      if(route.banner>0)route.banner--;
+      if(Alameda.travel(route,p)){
+        cards=[];wave=0;spawn();Firma.sound('wave');
+      }else if(route.stairs){
+        clearInput();p.attack=p.cool=0;p.moving=true;cards=[];route.entryY=p.y;
+        A.fx('sweep');
+      }
+      return;
+    }
+    if(foes.length||reserve.length)return;
+    const sector=Alameda.sectors[safe.index];
+    if(wave<sector.waves.length){
+      if(!next){next=now+1.3;p.hp=Math.min(100,p.hp+14);}
+      if(now>=next)spawn();
+      return;
+    }
+    if(++route.wait<36)return;
+    route.locked=false;route.wait=0;cards=[];
+    Object.assign(safe,{index:safe.index+1,score,kills,hp:p.hp,elapsed:now,best:p.best||0,assist:!!p.usedAssist});
+    checkpoint();Firma.sound('wave');
+    if(sector.id==='kiosco')notice('VENDEDOR   /   ¡AL PARQUE O’HIGGINS! TOMA EL METRO  ▸',260);
+    else notice(safe.index===5?'BAJA AL METRO  ▸':'PASO LIBRE   /   '+Alameda.sectors[safe.index].name.toUpperCase()+'  ▸',110);
+  }
+  function descend(){
+    const t=++route.stairs/96;
+    p.stride+=dt;p.x+=(480-p.x)*.085;p.y=route.entryY+(345-route.entryY)*Math.min(1,t*2);
+    if(t<1)return;
+    mode='result';Alameda.save(hero.id,null);
+    const bonus=1000+5*p.hp;
+    score+=bonus;Firma.cut('win');
+    message('STAGE 1 CLEAR','RUMBO AL METRO   /   FIN DE LA DEMO\n'+kills+' ZOMBIES   ·   '+Math.ceil(now)+' S   ·   '+(p.usedAssist?'ASISTIDO':'NORMAL')+'\n'+(score-bonus)+' + '+bonus+' BONO   =   '+score+' PTS','OTRA VEZ',true);
+  }
   function tick(){
+    if(route?.stairs){descend();return;}
     if(freeze>0){freeze--;return;}
     now+=dt;steps++;reinforce();
     if(p.magic)p.magic--;
@@ -390,6 +481,7 @@ window.Arena = (() => {
       }
     }
     bursts=bursts.filter(b=>(b.life-=dt)>0);
+    if(route){resolveRoute();return;}
     if(!p.hp || (!foes.length && !reserve.length && wave===3)){
       mode='result';
       const win=!!p.hp;
@@ -480,6 +572,8 @@ window.Arena = (() => {
   function draw(){
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,960,540);
+    if(route)Alameda.back(ctx,route,art);
+    if(route?.stairs>=96){coach.hidden=true;return;}
     if(!REDUCE && p.attack && p.kind==='power' && p.age>=3){
       ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=hero.color;
       ctx.fillRect(0,0,960,540);ctx.globalAlpha=1;
@@ -517,7 +611,12 @@ window.Arena = (() => {
       }
       ctx.restore();
     }
-    for(const actor of [...foes,p].sort((a,b)=>a.y-b.y)) sprite(actor);
+    if(route?.stairs){
+      const t=Math.max(0,route.stairs/96-.5)*2;
+      ctx.save();ctx.beginPath();ctx.rect(0,0,960,358);ctx.clip();
+      ctx.translate(p.x,p.y+178*t);ctx.scale(1-.32*t,1-.32*t);ctx.translate(-p.x,-p.y);
+      ctx.globalAlpha=Math.min(1,(96-route.stairs)/21);sprite(p);ctx.restore();
+    }else for(const actor of [...foes,p].sort((a,b)=>a.y-b.y)) sprite(actor);
     for(const c of cards){
       if(c.type!=='tarot')continue;
       for(let j=-1;j<=1;j++){
@@ -550,12 +649,26 @@ window.Arena = (() => {
     ctx.fillStyle='#601226';ctx.fillRect(81,44,165,13);
     ctx.fillStyle=p.hp>25?'#ffe05d':'#ff5945';ctx.fillRect(81,44,p.hp*1.65,13);
     text(String(score).padStart(6,'0')+' PTS',80,72,12);
-    text('OLEADA '+wave+'/3',768,40,19,'#ffe679','right');
-    if(p.chain>=2 && steps-p.lastContact<=72){
+    if(route){
+      const n=route.locked?route.safe.index:Alameda.visible(route);
+      const sector=Alameda.sectors[n];
+      ctx.fillStyle='#110e21dd';ctx.fillRect(294,12,381,61);
+      text(Alameda.gam(route.cam+480)>.5?'1–4   /   GAM':'1–'+(n+1)+'   /   '+sector.name.toUpperCase(),484,36,18,'#fff6db','center');
+      ctx.fillStyle='#5a4b69';ctx.fillRect(314,52,340,5);
+      ctx.fillStyle='#bdff41';ctx.fillRect(314,52,340*(route.cam+p.x)/Alameda.length,5);
+      for(const s of Alameda.sectors){
+        ctx.fillStyle=s.gate<=(route.cam+p.x)?'#bdff41':'#fff6db';
+        ctx.fillRect(310+340*s.gate/Alameda.length,49,9,11);
+      }
+      text('× '+route.safe.lives,758,38,21,'#ffcf61','right');
+      if(route.locked)text(wave+' / '+sector.waves.length,758,65,16,'#fff','right');
+      if(route.volatile)text('SIN GUARDADO LOCAL',480,96,15,'#ffcf61','center');
+    }else text('OLEADA '+wave+'/3',768,40,19,'#ffe679','right');
+    if((!route||route.locked)&&p.chain>=2 && steps-p.lastContact<=72){
       text((steps<p.finishUntil?'¡REMATE!  ':'')+p.chain+' IMPACTOS',26,138,20,'#ffdc54');
       ctx.fillStyle='#ffdc54';ctx.fillRect(26,145,146*(1-(steps-p.lastContact)/72),4);
     }
-    if(next)text(wave===1?'¡ESQUIVA LA FRANJA ROJA!':'¡SIGUE!',480,168,27,'#d4ff56','center');
+    if(next)text(route?'¡REFUERZOS!':wave===1?'¡ESQUIVA LA FRANJA ROJA!':'¡SIGUE!',480,168,27,'#d4ff56','center');
     ctx.fillStyle='#161029de';ctx.fillRect(14,77,244,29);
     ctx.fillStyle='#443351';ctx.fillRect(22,94,224,6);
     ctx.fillStyle=p.magic?'#988ea1':hero.color;
@@ -618,13 +731,17 @@ window.Arena = (() => {
   $('change').onclick=()=>exit(true);
   $('retry').onclick=()=>{
     wakeAudio();
-    if(mode==='error'){mode='off';open(hero);return;}
-    if(mode==='result')reset();
+    if(mode==='error'){mode='off';open(hero,!!route);return;}
+    if(mode==='life'||mode==='result'){
+      if(route)route=Alameda.create(hero.id,mode==='life');
+      reset();
+    }
+
     resume();
   };
   $('share').onclick=()=>{
-    if(mode==='result')Postal.open({stage:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:p.hp>0});
+    if(mode==='result')Postal.open({stage:route?1:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:p.hp>0});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
-  return {open,prepare,get state(){return {steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
+  return {open,prepare,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
 })();

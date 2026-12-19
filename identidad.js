@@ -101,10 +101,11 @@ const Postal=(()=>{
     for(const id of ['historia','post'])$(id).setAttribute('aria-pressed',String((id==='historia')===story));
     $('estadoLogro').textContent='Preparando imagen…';
     try{
-      const [logo,heroArt,bg]=await Promise.all([asset('logo'),asset('p-'+hero.id),asset(stage?'sel-bg':'cerro-01'),document.fonts.load('52px Bungee')]);
+      const [logo,heroArt,bg]=await Promise.all([asset('logo'),asset('p-'+hero.id),asset(stage===1?'ruta05':stage?'sel-bg':'cerro-01'),document.fonts.load('52px Bungee')]);
       if(v!==version)return;
       const w=h*bg.width/bg.height;
-      g.drawImage(bg,(1080-w)/2,0,w,h);
+      if(stage===1)g.drawImage(bg,770,514,764,508,(1080-w)/2,0,w,h);
+      else g.drawImage(bg,(1080-w)/2,0,w,h);
       const shade=g.createLinearGradient(0,0,0,h);
       for(const [y,c] of [[0,'#100c23'],[.4,'#100c2325'],[.68,'#100c23eb'],[1,'#100c23']])shade.addColorStop(y,c);
       g.fillStyle=shade;g.fillRect(0,0,1080,h);

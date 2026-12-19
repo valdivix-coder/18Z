@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=44">
-<link rel="preload" href="demo.js?v=44" as="script">
+<link rel="stylesheet" href="demo.css?v=50">
+<link rel="preload" href="demo.js?v=50" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -256,16 +256,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05</span></div>
   <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
   <button id="skip" type="button">SALTAR INTRO ▸</button>
   <div id="title">
     <div id="bar" aria-hidden="true"></div>
     <div id="logoWrap"><img src="assets/logo.webp" alt="Zombies en el 18"><div id="shine" aria-hidden="true"></div></div>
     <div id="ctaGlow" aria-hidden="true"></div>
-    <button id="cta" disabled>▶ ELEGIR PERSONAJE</button><button id="roster" disabled>JUEGO RÁPIDO</button>
+    <button id="cta" disabled>▶ PRÁCTICA · SANTA LUCÍA</button><button id="roster" disabled>JUEGO RÁPIDO</button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
-    <div id="credits"><b>DEMO 04.4</b><br>SANTA LUCÍA</div>
+    <button id="credits" disabled><b>CAMPAÑA · 01</b><br>LA ALAMEDA</button>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -350,7 +350,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=44"></script>
+<script src="identidad.js?v=50"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -892,7 +892,7 @@ var ended = false, playing = false, clock = [];
 
 function titleOn(on){
   $("cta").disabled=!on || !window.Arena;
-  $("roster").disabled=!on; $("listen").disabled=!on;
+  $("credits").disabled=!on; $("roster").disabled=!on; $("listen").disabled=!on;
   $("title").classList.toggle("ready", on);
   $("skip").hidden=ended;
   $("studio").hidden=SEL.abierta;
@@ -1065,6 +1065,8 @@ $("closeAlbum").onclick=closeAlbum;
 document.addEventListener("keydown",e=>{if(!$("album").hidden&&e.key==="Escape"){e.preventDefault();closeAlbum();}});
 alTocar($("skip"),function(){wakeAudio(); A.pick(); toTitle();});
 alTocar($("enableAudio"),function(){wakeAudio();});
+$("credits").addEventListener("pointerdown",e=>e.stopPropagation());
+$("credits").addEventListener("click",()=>{if(!$("credits").disabled&&window.Arena){wakeAudio();SEL.entrar(true);}});
 alTocar($("cta"),function(){ if(!$("cta").disabled) onTap(null); });
 alTocar($("roster"),function(){ if(!$("roster").disabled){wakeAudio();Arena.open(SEL.last);} });
 alTocar(sndBtn, function(){
@@ -1138,7 +1140,7 @@ var SEL = (function(){
     go.disabled=!hero.power;
     go.hidden=!hero.power;
     $("available").hidden=!!hero.power;
-    go.textContent="PELEAR  ▸";
+    go.textContent=campaign?(Alameda.load(hero.id)?"CONTINUAR ▸":"INICIAR RUTA ▸"):"PELEAR  ▸";
   }
   function build(){
     for(const [i,hero] of GRILLA.entries()){
@@ -1160,8 +1162,11 @@ var SEL = (function(){
       name.style.transform=ratio<1?'scaleX('+ratio+')':'';
     }
   }
-  function entrar(){
+  let campaign=false;
+  function entrar(route=false){
     if(abierta || !$("arena").hidden) return;
+    campaign=route;
+    pg.querySelector("h1").textContent=campaign?"ALAMEDA · CAMPAÑA":"ELIGE TU PERSONAJE";
     abierta=true; Firma.cut(); A.scene("elenco"); clearClock(); titleOn(false); FX.off();
     if(A.started)A.buffer("cerro").catch(()=>{});
     if(!slots.childElementCount) build();
@@ -1174,7 +1179,7 @@ var SEL = (function(){
     Firma.stop(); if(!fight)Firma.cut();
     abierta=false; pg.classList.remove('on'); SELFX.off();
     document.activeElement?.blur();
-    if(fight){last=GRILLA[current];prefs.set("hero",last.id);quickLabel();Arena.open(last);}
+    if(fight){last=GRILLA[current];prefs.set("hero",last.id);quickLabel();Arena.open(last,campaign);}
     else{A.scene("cenizas");titleOn(true); FX.on(); A.goHit(); $("cta").focus({preventScroll:true});}
   }
   alTocar($("available"),()=>{
@@ -1232,5 +1237,6 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
 }
 </script>
 
-<script src="demo.js?v=44"></script>
+<script src="game/stages.js?v=50"></script>
+<script src="demo.js?v=50"></script>
 </body></html>
