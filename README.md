@@ -2,8 +2,17 @@
 
 Demo en JavaScript para celular horizontal. Desde la raíz del proyecto ejecutar
 `python3 -m http.server 3000` y abrir http://localhost:3000/inicio.html.
-En Vercel la ruta raíz sirve esa misma página. Pedrito pelea con J y K. WASD
-o las flechas permiten moverse y Escape pausa. En móvil hay palanca y botones.
+En Vercel la ruta raíz sirve esa misma página. La demo 02 ofrece tres luchadores y cinco fichas.
+Elige a Pedrito, La Mon o El Toño y resiste tres oleadas.
+Juego rápido recuerda al último luchador de la sesión.
+
+- Movimiento con WASD, flechas o palanca táctil.
+- J da un puñetazo. Mantén J o Puño 1,2 s para lanzar un especial. Suelta para volver a cargar. La recarga dura 2,4 s.
+- K o Patada tiene más alcance y empuja al enemigo.
+- Escape pausa o reanuda. Cambiar abre el selector.
+- La música suena en la intro, portada y selector. En combate quedan efectos y ambiente. Si el navegador bloquea el audio, toca el altavoz.
+- La composición se puede regenerar con `python3 herramientas/partitura.py` usando FluidSynth 3, TimGM6mb, NumPy, SciPy y ffmpeg.
+
 Ver [plan y auditoría](PLAN-18Z.md).
 
 ```
@@ -12,7 +21,8 @@ demo.js              simulación, controles, gráficos y resultados
 demo.css             portada, fuentes locales y arena
 manifest.json        para instalarlo en el teléfono (nombre e iconos)
 sw.js                service worker: red primero, caché solo sin señal
-assets/              dibujos, rostros, módulo, fondos, intro, logotipo
+assets/              dibujos, rostros, fondos, intro, logotipo, música
+reserva/             dibujos retirados de la selección
 pruebas/             la regresión — 11 suites. `python3 correr-todo.py`
 herramientas/        recorte de fondo, rostros y alta de personajes
 CLAUDE.md            el contexto y las decisiones, para retomarlo

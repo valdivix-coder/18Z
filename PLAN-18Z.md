@@ -1,4 +1,14 @@
-# 18Z · Neuralia
+# 18Z · Demo 02 · Santa Lucía
+
+El estado actual se describe en README.md. El selector muestra ocho personajes.
+Pedrito, La Mon y El Toño tienen atlas de seis poses. Tatán, La Mami, El Boris,
+La Soa Evelyn y Falzate tienen fichas estáticas. En combate solo se oyen ambiente
+y efectos. K corresponde a patada y el especial se carga con J.
+La partitura «Alameda en cenizas» acompaña la introducción y los menús.
+Ejecutar `cd pruebas && python3 correr-todo.py` antes de publicar.
+
+## Archivo de decisiones previas
+
 Plan de producción y auditoría · Demo 01 · Santa Lucía
 ## 01 / Del primer toque a la primera partida
 La primera entrega prueba si una persona reconoce el mundo de 18Z, entiende cómo pelear y decide repetir. El personaje jugable es Pedrito. El objetivo es sobrevivir a tres oleadas de dos, tres y cuatro enemigos en una sola arena.

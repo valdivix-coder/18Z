@@ -20,12 +20,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#120a10">
-<meta name="description" content="Sobrevive al apocalipsis en Santiago con Pedrito. Un arcade chileno de Neuralia.">
+<meta name="description" content="Sobrevive al apocalipsis en Santiago con tres luchadores. Un arcade chileno de Neuralia.">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=1">
-<link rel="preload" href="demo.js?v=1" as="script">
+<link rel="stylesheet" href="demo.css?v=2">
+<link rel="preload" href="demo.js?v=2" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -228,9 +228,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 
 /* ===================================================================
    SELECCION DE PERSONAJE
-   El modulo es una sola imagen. La grilla y el panel derecho salen de
-   ella con dos recortes complementarios: asi la cortina puede bajar
-   sola sin partir el archivo en dos y sin costura visible al final.
    =================================================================== */
 #pg-sel{position:absolute;inset:0;opacity:0;visibility:hidden}
 #pg-sel.on{opacity:1;visibility:visible}
@@ -242,125 +239,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #selFx.on{opacity:1}
 #pg-sel .dim{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(4,2,8,.28),rgba(4,2,8,.72))}
-
-#selMod{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  height:100%;aspect-ratio:1672/941}
-#selMod.shake{animation:modShake .34s cubic-bezier(.36,.07,.19,.97)}
-@keyframes modShake{
-  0%,100%{transform:translate(-50%,-50%)}
-  18%{transform:translate(calc(-50% - 4px),calc(-50% + 5px))}
-  42%{transform:translate(calc(-50% + 4px),calc(-50% - 3px))}
-  68%{transform:translate(calc(-50% - 2px),calc(-50% + 2px))}
-}
-.modImg{position:absolute;inset:0;background:url("assets/sel-mod.webp") center/100% 100% no-repeat}
-.modR{clip-path:inset(0 0 0 65.371%)}
-.modL{clip-path:inset(0 34.629% 0 0)}
-
-/* --- la cortina metalica --- */
-#curtain{position:absolute;inset:0;clip-path:inset(0 34.629% 100% 0)}
-#curtain.roll{animation:curtainDown 1.18s forwards}
-@keyframes curtainDown{
-  0%{clip-path:inset(0 34.629% 100% 0);animation-timing-function:cubic-bezier(.45,0,.85,.5)}
-  74%{clip-path:inset(0 34.629% 0% 0);animation-timing-function:cubic-bezier(.3,0,.5,1)}
-  85%{clip-path:inset(0 34.629% 3.6% 0);animation-timing-function:cubic-bezier(.4,0,.25,1)}
-  100%{clip-path:inset(0 34.629% 0% 0)}
-}
-/* las lamas: dan la lectura de persiana mientras baja y despues se van */
-#slats{position:absolute;inset:0;pointer-events:none;opacity:0;
-  background:repeating-linear-gradient(180deg,
-    rgba(0,0,0,.42) 0 2px, rgba(170,200,255,.09) 2px 3px, transparent 3px 12px)}
-#curtain.roll #slats{animation:slatsFade 1.18s ease-out forwards}
-@keyframes slatsFade{0%{opacity:.85}62%{opacity:.62}100%{opacity:0}}
-/* el riel que va al filo de la cortina */
-#rail{position:absolute;left:0;width:65.371%;height:11px;top:0;margin-top:-6px;opacity:0;
-  pointer-events:none;border-radius:3px;
-  background:linear-gradient(180deg,#f7e2b4,#c98a2e 42%,#6b3b0d 70%,#1a0d04);
-  box-shadow:0 0 18px 4px rgba(255,150,40,.55),0 6px 22px rgba(0,0,0,.7)}
-#rail.roll{animation:railDown 1.18s forwards}
-@keyframes railDown{
-  0%{top:0;opacity:1;animation-timing-function:cubic-bezier(.45,0,.85,.5)}
-  74%{top:100%;animation-timing-function:cubic-bezier(.3,0,.5,1)}
-  85%{top:96.4%;animation-timing-function:cubic-bezier(.4,0,.25,1)}
-  97%{top:100%;opacity:1}
-  100%{top:100%;opacity:0}
-}
-
-/* --- casillas --- */
-#slots{position:absolute;inset:0}
-.slot{position:absolute;padding:0;border:0;background:none;border-radius:7px;
-  overflow:hidden;cursor:pointer;touch-action:manipulation}
-.slot img{width:100%;height:100%;object-fit:cover;display:block;
-  transition:transform .25s ease, filter .25s ease}
-.slot.lock{cursor:default}
-.slot.free:hover img{transform:scale(1.06)}
-.slot.free::after{content:"";position:absolute;inset:0;border-radius:6px;
-  box-shadow:inset 0 0 0 2px rgba(255,200,90,0);transition:box-shadow .2s}
-.slot.free:hover::after{box-shadow:inset 0 0 0 2px rgba(255,200,90,.55)}
-.slot.sel img{filter:saturate(1.22) brightness(1.14) contrast(1.05);transform:scale(1.04)}
-.slot.sel::after{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 12px 2px rgba(255,194,51,.5)}
-/* el resplandor va de filtro y no de sombra: la casilla recorta lo suyo
-   (lo necesita para redondear la cara) y una sombra exterior no saldria */
-.slot.sel{animation:slotPop .34s cubic-bezier(.2,1.5,.4,1);
-  filter:drop-shadow(0 0 7px rgba(255,194,51,.95)) drop-shadow(0 0 16px rgba(255,140,30,.6))}
-@keyframes slotPop{0%{transform:scale(.9)}100%{transform:scale(1)}}
-.slot.no{animation:slotNo .3s}
-@keyframes slotNo{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.plate{position:absolute;display:flex;align-items:center;justify-content:center;
-  font-family:Bungee,Impact,sans-serif;letter-spacing:.02em;color:#ffe9c4;
-  text-shadow:0 1px 0 #000,0 0 8px rgba(255,150,50,.5);
-  white-space:nowrap;overflow:hidden;pointer-events:none}
-.plate.sel{color:#fff6de;text-shadow:0 1px 0 #3a1602,0 0 12px rgba(255,194,51,.95)}
-/* inline-block para que el condensado de ultimo recurso pueda aplicarse */
-.plate span,#p1NameTxt{display:inline-block;transform-origin:center}
-
-/* --- panel del jugador --- */
-#p1Box{position:absolute;display:flex;align-items:flex-end;justify-content:center;
-  box-sizing:border-box;padding-bottom:6px}
-#p1Sprite{max-width:97%;max-height:97%;object-fit:contain;opacity:0;
-  filter:drop-shadow(0 10px 12px rgba(0,0,0,.7)) drop-shadow(0 0 26px rgba(255,140,40,.28))}
-#p1Sprite.in{animation:p1In .62s cubic-bezier(.17,.88,.25,1.05) forwards}
-@keyframes p1In{from{opacity:0;transform:translateY(46px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
-#p1Sprite.idle{animation:p1Idle 2.9s ease-in-out infinite;opacity:1}
-/* reposo de pelea: el peso sube y baja y el cuerpo gira apenas, como
-   quien se sostiene en la punta de los pies esperando el primer golpe */
-@keyframes p1Idle{
-  0%{transform:translateY(0) rotate(-.55deg) scale(1)}
-  50%{transform:translateY(-5px) rotate(.45deg) scale(1.014)}
-  100%{transform:translateY(0) rotate(-.55deg) scale(1)}
-}
-#p1Glow{position:absolute;border-radius:50%;pointer-events:none;opacity:0;
-  background:radial-gradient(ellipse,rgba(255,180,70,.5),transparent 70%)}
-#p1Glow.in{animation:p1Glow .7s ease-out}
-@keyframes p1Glow{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.5)}}
-#p1Hint.off{animation:none;opacity:0}
-#p1Hint{position:absolute;display:flex;align-items:center;justify-content:center;
-  transition:opacity .3s ease;
-  font-size:12px;letter-spacing:.2em;color:#5d7fb8;text-align:center;pointer-events:none;
-  animation:hintPulse 2.4s ease-in-out infinite}
-@keyframes hintPulse{0%,100%{opacity:.5}50%{opacity:.95}}
-#p1Name{position:absolute;display:flex;align-items:center;justify-content:center;
-  font-family:Bungee,Impact,sans-serif;color:#ffeccd;white-space:nowrap;pointer-events:none;
-  text-shadow:0 2px 0 #2a1204,0 0 16px rgba(255,150,50,.75)}
-#p1Name.hit{animation:nmPop .34s cubic-bezier(.2,1.5,.4,1)}
-@keyframes nmPop{0%{transform:scale(.72);filter:brightness(2.2)}100%{transform:scale(1);filter:none}}
-
-/* --- continuar: la chapa esta pintada en el modulo; aqui va su estado --- */
-#goBtn{position:absolute;padding:0;border:0;background:none;border-radius:16px;
-  cursor:default;touch-action:manipulation;transition:transform .09s}
-#goBtn.arm{cursor:pointer}
-#goBtn::before{content:"";position:absolute;inset:4%;border-radius:12px;
-  background:rgba(5,2,8,.66);transition:background .35s}
-#goBtn.arm::before{background:rgba(5,2,8,0)}
-#goBtn.arm{animation:goPulse 1.3s ease-in-out infinite}
-@keyframes goPulse{0%,100%{filter:drop-shadow(0 0 0 rgba(255,150,40,0))}
-  50%{filter:drop-shadow(0 0 16px rgba(255,160,50,.9))}}
-#goBtn.arm:active{transform:translateY(4px) scale(.985)}
-#goBtn .sheen{position:absolute;inset:6%;border-radius:10px;overflow:hidden;opacity:0}
-#goBtn.arm .sheen{opacity:1}
-#goBtn .sheen::after{content:"";position:absolute;top:-30%;bottom:-30%;width:26%;
-  background:linear-gradient(105deg,transparent,rgba(255,240,200,.55),transparent);
-  animation:sheen 3.4s ease-in-out 1s infinite}
-@keyframes sheen{0%{left:-40%}55%{left:120%}100%{left:120%}}
 
 #rotate{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;
   align-items:center;justify-content:center;gap:16px;background:var(--ash);text-align:center;padding:24px}
@@ -402,40 +280,34 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="logoWrap"><div class="insignia"><img src="assets/icon-512.png" alt="18Z"></div><strong>ZOMBIES EN EL 18</strong></div>
     <div id="cast" aria-label="Cinco personajes en pose de pelea"></div>
     <div id="ctaGlow" aria-hidden="true"></div>
-    <button id="cta" disabled>▶ JUGAR CON PEDRITO</button><button id="roster" disabled>VER REPARTO</button>
-    <div id="credits"><b>DEMO 01</b><br>SANTA LUCÍA</div>
+    <button id="cta" disabled>▶ ELEGIR PERSONAJE</button><button id="roster" disabled>JUEGO RÁPIDO</button>
+    <div id="credits"><b>DEMO 02</b><br>SANTA LUCÍA</div>
   </div>
 
   <section id="pg-sel" aria-label="Selección de personaje">
     <img id="selBg" src="assets/sel-bg.webp" alt="" aria-hidden="true">
     <canvas id="selFx" width="960" height="540" aria-hidden="true"></canvas>
     <div class="dim" aria-hidden="true"></div>
-    <div id="selMod">
-      <div class="modImg modR" aria-hidden="true"></div>
-      <div id="p1Box" aria-hidden="true">
-        <img id="p1Sprite" alt="">
-      </div>
-      <div id="p1Glow" aria-hidden="true"></div>
-      <div id="p1Hint">TOCA UNA CARA<br>PARA ELEGIR</div>
-      <div id="p1Name"><span id="p1NameTxt">SIN SELECCIÓN</span></div>
-      <div id="curtain">
-        <div class="modImg modL" aria-hidden="true"></div>
-        <div id="slots" role="group" aria-label="Reparto: elige tu personaje"></div>
-        <div id="slats" aria-hidden="true"></div>
-      </div>
-      <div id="rail" aria-hidden="true"></div>
-      <button id="goBtn" type="button" aria-label="Continuar: elige un personaje primero" aria-disabled="true"><span class="sheen"></span></button>
-    </div>
+    <header><img alt="Zombies en el 18" src="assets/logo.webp"><h1>ELIGE TU PERSONAJE</h1></header>
+    <div id="slots" role="group" aria-label="Personajes"></div>
+    <section id="choice" aria-live="polite">
+      <div id="p1Box"><img id="p1Sprite" alt=""></div>
+      <div id="p1Name"><span id="p1NameTxt"></span></div>
+      <div id="p1Hint"></div>
+      <button id="goBtn" type="button"></button>
+    </section>
+    <footer><button id="back">‹ VOLVER</button><span>★ JUGABLE</span> <span>← ↑ ↓ → &nbsp; MOVER &nbsp; · &nbsp; ENTER &nbsp; ELEGIR</span></footer>
   </section>
 
   <section id="arena" hidden aria-label="Santa Lucía">
-    <canvas width="1280" height="720" id="fight" aria-label="Combate de Pedrito contra tres oleadas"></canvas>
+    <canvas width="1280" height="720" id="fight" aria-label="Combate contra tres oleadas"></canvas>
     <div id="pad"><div></div></div>
-    <button id="hit">GOLPE</button><button id="magic">TAROT</button>
+    <button id="hit" aria-label="Puño, mantener para especial"><b>J</b>PUÑO</button>
+    <button id="kick"><b>K</b>PATADA</button>
     <button id="pause" aria-label="Pausar"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
     <section id="report" hidden>
       <h1 id="result"></h1><p id="stats"></p>
-      <button id="retry">REINTENTAR</button><button id="exit">PORTADA</button>
+      <button id="retry">REINTENTAR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
       <small>18Z · NEURALIA</small>
     </section>
@@ -475,91 +347,19 @@ var stage = $("stage");
 var STAGE_W = 960, STAGE_H = 540;
 
 /* ===========================================================
-   EL REPARTO — UNA SOLA LISTA, y es el unico sitio que hay que tocar
-   para sumar a alguien. Cada entrada necesita:
-
-     id       da el nombre de sus DOS archivos:
-                assets/p-<id>.webp  cuerpo entero, recortado al pixel
-                assets/f-<id>.webp  rostro, proporcion 135x82 (la casilla)
-     nom      como se escribe. La grilla lo pone en mayusculas sola:
-              escribirlo dos veces es la forma segura de que un dia
-              digan cosas distintas.
-     w,h      medidas del dibujo de cuerpo entero en su tamano original.
-              De aqui sale la escala COMPARTIDA, en la portada y en el
-              panel del jugador: por eso las diferencias de estatura son
-              las de verdad y no las de encajar a cada uno en su caja.
-     portada  su puesto en la fila de la pantalla de inicio, o null si
-              solo va en la grilla. En la portada caben SEIS: el septimo
-              encoge a todos los demas, asi que a partir de ahi se entra
-              con portada:null y se aparece solo en la seleccion.
-
-   COMO SE FIJA EL ALTO, que es lo que decide si alguien "se ve mas
-   grande". El alto de la tinta del dibujo NO sirve: incluye aureolas,
-   boinas y melenas, asi que normalizar por el hace que a quien lleva
-   algo encima se le encoja el cuerpo, y quien no lleva nada salga con
-   el cuerpo entero. De ahi venia que Don Francis se viera mas grande.
-   Lo que hace que un reparto se lea como UNO es que las CABEZAS midan
-   parecido. Medido en un mismo cuadro, con todos a 234 px de alto:
-   Don Francis 35 px de cara, Tatan 33, Pedrito 31, Don Alberto 31,
-   La Primera 27 — un 30% de diferencia.
-   Igualar las caras del todo daria alturas de 436 a 579 (33% de
-   diferencia) y La Primera pasaria por encima de todos. Asi que se
-   iguala CON TOPE: la altura se acerca a la que igualaria las caras
-   pero se acota a [470, 530], un ±6% que se lee como estatura normal.
-   Resultado: la disparidad de caras baja de 1,30 a 1,18 y la de
-   estaturas se queda en 1,13.
-
-   El orden de ESTA lista es el orden en que se escribio, y no significa
-   nada: la grilla se ordena sola por nombre y la portada se sortea.
-   Hay 30 casillas; de la 31 en adelante `armar()` avisa por consola.
+   El reparto activo. Solo los luchadores con poder tienen atlas de combate.
    =========================================================== */
 var PERSONAJES = [
-  {id:"laprimera",  nom:"La Primera",   w:392, h:530, sexo:"m"},
-  {id:"tatan",      nom:"Tatán",        w:410, h:477, sexo:"h"},
-  {id:"lanaya",     nom:"La Naya",      w:412, h:488, sexo:"m"},
-  {id:"kidd",       nom:"Kidd Tutú",    w:448, h:486, sexo:"h"},
-  {id:"lamon",      nom:"La Mon",       w:418, h:515, sexo:"m"},
-  {id:"elboris",    nom:"El Boris",     w:400, h:491, sexo:"h"},
-  {id:"donfrancis", nom:"Don Francis",  w:390, h:470, sexo:"h"},
-  {id:"eltono",     nom:"El Toño",      w:404, h:498, sexo:"h"},
-  {id:"carter",     nom:"Mr. Carter",   w:386, h:484, sexo:"h"},
-  {id:"felipito",   nom:"Felipito",     w:399, h:493, sexo:"h"},
-  {id:"lamami",     nom:"La Mami",      w:343, h:485, sexo:"m"},
-  {id:"soajanet",   nom:"La Soa Janet", w:362, h:488, sexo:"m"},
-  {id:"tiaevelyn",  nom:"La Tía Evelyn",w:292, h:497, sexo:"m"},
-  {id:"papurri",    nom:"El Papurri",   w:382, h:500, sexo:"h"},
-  {id:"compadre",   nom:"El Compadre",  w:410, h:493, sexo:"h"},
-  {id:"pedrito",    nom:"Pedrito",      w:426, h:530, sexo:"h"},
-  {id:"donalberto", nom:"Don Alberto",  w:419, h:530, sexo:"h"},
-  {id:"juancho",    nom:"Juancho",      w:382, h:470, sexo:"h"}
+  {id:"pedrito", nom:"Pedrito", w:426,h:530,sexo:"h", power:"Tarot", color:"#cb77ff"},
+  {id:"lamon", nom:"La Mon", w:418,h:515,sexo:"m", power:"Voz de trueno",color:"#ff5b9e"},
+  {id:"eltono", nom:"El Toño", w:404,h:498,sexo:"h", power:"Onda de choque",color:"#6ecaff"},
+  {id:"tatan", nom:"Tatán", w:410,h:477,sexo:"h",color:"#ffc645"},
+  {id:"lamami", nom:"La Mami", w:343,h:485,sexo:"m",color:"#59cbc3"},
+  {id:"elboris", nom:"El Boris", w:400,h:491,sexo:"h",color:"#fe835c"},
+  {id:"tiaevelyn", nom:"La Soa Evelyn", w:292,h:497,sexo:"m",color:"#9797ff"},
+  {id:"falzate", nom:"Falzate", w:361,h:485,sexo:"h",color:"#a8d746"}
 ];
-
-/* ===========================================================
-   LA GRILLA VA EN ORDEN ALFABETICO, siempre.
-   Se DERIVA del nombre, no del orden en que se escribio la lista de
-   arriba: asi sumar a alguien es pegar una linea donde caiga y la
-   grilla se reordena sola. `localeCompare` con locale español para que
-   Tatán y La Tía Evelyn caigan donde corresponde y no detras de la Z.
-   =========================================================== */
-var GRILLA = PERSONAJES.slice().sort(function(a, b){
-  return a.nom.localeCompare(b.nom, "es", {sensitivity:"base"});
-});
-
-/* ===========================================================
-   LA PORTADA SE SORTEA EN CADA CARGA: cinco, alternando hombre y
-   mujer, centrados.
-
-   No hay protagonista. Elegir seis fijos seria decidir quienes son los
-   importantes, y en este juego todos lo son — asi que la fila cambia
-   cada vez que se abre. Con 15 personajes hay miles de combinaciones, y
-   crecen solas a medida que entra gente nueva: no hay nada que ajustar.
-
-   Alterna h-m-h-m-h o m-h-m-h-m, eligiendo el arranque al azar entre
-   los que la composicion del reparto permita. Hoy hay 9 hombres y 6
-   mujeres, asi que los dos arranques son posibles; si algun dia no
-   alcanzan, `portadaDelDia()` cae al que si se pueda armar y, si no hay
-   ninguno, a una seleccion sin alternar antes que dejar la fila corta.
-   =========================================================== */
+var GRILLA = PERSONAJES.slice();
 var PORTADA_N = 5;
 
 function revolver(a){                       /* Fisher-Yates */
@@ -779,21 +579,69 @@ var A = {
     every(9,20,function(){ self.siren(); });
     every(13,26,function(){ self.chopper(); });
     every(7,17,function(){ self.boomFar(); });
-    this.chopper(3);
-    // Una sola pista para intro, selector y combate. El silencio y la pausa
-    // controlan el mismo grafo de audio, sin reproducir dos temas al volver.
-    fetch("assets/micro-01.mp3").then(function(r){return r.arrayBuffer();})
-      .then(function(bytes){
-        self.ctx.decodeAudioData(bytes,function(buffer){
-          var song=self.ctx.createBufferSource(), gain=self.ctx.createGain();
-          song.buffer=buffer; song.loop=true;
-          song.loopEnd=Math.min(buffer.duration,30);
-          gain.gain.value=0.54;
-          song.connect(gain); gain.connect(self.master);
-          song.start(0, ended ? 0 : vid.currentTime % buffer.duration);
-          self.song=song;
-        },function(){});
-      }).catch(function(){});
+    this.noise=this.ctx.createBuffer(1,this.ctx.sampleRate,this.ctx.sampleRate);
+    const data=this.noise.getChannelData(0);
+    for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
+    fetch("assets/alameda.mp3").then(r=>r.arrayBuffer()).then(bytes=>{
+      this.ctx.decodeAudioData(bytes,buffer=>{
+        this.score=buffer;
+        this.scene(this.fighting);
+      },()=>{});
+    }).catch(()=>{});
+  },
+  fighting:false,
+  scene:function(fight,restart=false){
+    this.fighting=fight;
+    if(!this.score) return;
+    const t=this.ctx.currentTime;
+    if(this.song && (fight || restart)){
+      const volume=this.track.gain;
+      volume.cancelScheduledValues(t);
+      volume.setValueAtTime(volume.value,t);
+      volume.linearRampToValueAtTime(0,t+.08);
+      this.song.stop(t+.08);
+      this.song=null;
+    }
+    if(fight || this.song) return;
+    const song=this.song=this.ctx.createBufferSource(), gain=this.track=this.ctx.createGain();
+    song.buffer=this.score; song.loop=true;
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(.68,t+.23);
+    song.connect(gain); gain.connect(this.master);
+    song.start(t,ended?5:vid.currentTime%this.score.duration);
+  },
+  // Cuerpo, roce y ataque por separado. El ruido se genera una sola vez.
+  fx:function(kind,x=480){
+    if(!this.live() || !this.on || !this.noise) return;
+    const ctx=this.ctx, t=ctx.currentTime, jitter=.94+Math.random()*.12;
+    const out=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
+    if(out.pan) out.pan.value=(x-480)/880;
+    out.connect(this.master); out.connect(this.verb);
+    const layer=(noise,from,to,level,dur,rise=.004)=>{
+      const src=noise?ctx.createBufferSource():ctx.createOscillator();
+      const f=noise?ctx.createBiquadFilter():src, g=ctx.createGain();
+      if(noise){
+        src.buffer=this.noise; f.type="bandpass"; f.Q.value=.75; src.connect(f);
+      }
+      f.frequency.setValueAtTime(from*jitter,t);
+      f.frequency.exponentialRampToValueAtTime(to*jitter,t+dur);
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.linearRampToValueAtTime(level,t+rise);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      f.connect(g);g.connect(out);
+      if(noise) src.start(t,Math.random()*.18); else src.start(t);
+      src.stop(t+dur);
+    };
+    switch(kind){
+      case 'swish': layer(1,1250,220,.15,.15,.037);break;
+      case 'sweep': layer(1,460,2700,.18,.21,.08);break;
+      case 'charge': layer(1,240,2600,.085,.72,.6);break;
+      case 'power': layer(1,3500,290,.3,.68,.024);layer(0,174,41,.5,.5);break;
+      case 'kick': layer(1,780,200,.59,.3);layer(0,146,39,.64,.27);layer(1,4200,920,.23,.105);break;
+      case 'hurt': layer(1,630,120,.54,.38);layer(0,119,31,.48,.36);break;
+      case 'punch': layer(1,2400,260,.52,.16);layer(0,194,60,.52,.145);break;
+      case 'click': layer(1,3100,840,.18,.079);layer(0,330,123,.14,.09);break;
+    }
   },
   crackle:function(){
     var t=this.ctx.currentTime, n=Math.floor(this.ctx.sampleRate*0.06);
@@ -879,50 +727,7 @@ var A = {
     s.connect(f); f.connect(g); g.connect(this.bus);
     s.start(t); s.stop(t+dur+0.15);
   },
-  titleHit:function(){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this;
-    /* golpe metalico: parciales inarmonicos, como una chapa grande */
-    [[131,2.6,0.20],[197,2.2,0.16],[311,1.8,0.13],[467,1.4,0.10],[743,1.0,0.07],[1109,0.7,0.05]]
-      .forEach(function(p){
-        var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-        o.type="triangle"; o.frequency.setValueAtTime(p[0],t);
-        o.frequency.exponentialRampToValueAtTime(p[0]*0.985,t+p[1]);
-        g.gain.setValueAtTime(0.0001,t);
-        g.gain.exponentialRampToValueAtTime(p[2],t+0.006);
-        g.gain.exponentialRampToValueAtTime(0.0001,t+p[1]);
-        o.connect(g); g.connect(self.bus); g.connect(self.verb);
-        o.start(t); o.stop(t+p[1]+0.05);
-      });
-    /* chispa del impacto, corta y brillante */
-    var n=Math.floor(this.ctx.sampleRate*0.16);
-    var b=this.ctx.createBuffer(1,n,this.ctx.sampleRate), d=b.getChannelData(0);
-    for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.5);
-    var ns=this.ctx.createBufferSource(); ns.buffer=b;
-    var nf=this.ctx.createBiquadFilter(); nf.type="highpass"; nf.frequency.value=2600;
-    var ng=this.ctx.createGain(); ng.gain.value=0.22;
-    ns.connect(nf); nf.connect(ng); ng.connect(this.bus); ng.connect(this.verb); ns.start(t);
-    /* cola grave, sostenida y suave: peso sin golpe de bateria */
-    var sub=this.ctx.createOscillator(), sg=this.ctx.createGain();
-    sub.type="sine"; sub.frequency.setValueAtTime(58,t);
-    sub.frequency.exponentialRampToValueAtTime(41,t+1.6);
-    sg.gain.setValueAtTime(0.0001,t);
-    sg.gain.exponentialRampToValueAtTime(0.16,t+0.09);
-    sg.gain.exponentialRampToValueAtTime(0.0001,t+1.7);
-    sub.connect(sg); sg.connect(this.master); sub.start(t); sub.stop(t+1.8);
-    /* arpegio de arcade en re menor, la firma del titulo */
-    [[293.66,0.30],[349.23,0.40],[440.00,0.50],[587.33,0.60],[698.46,0.72]]
-      .forEach(function(p, k){
-        var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-        o.type="square"; o.frequency.value=p[0];
-        var d2 = (k===4) ? 0.85 : 0.24;
-        g.gain.setValueAtTime(0.0001,t+p[1]);
-        g.gain.exponentialRampToValueAtTime(k===4?0.13:0.10,t+p[1]+0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001,t+p[1]+d2);
-        o.connect(g); g.connect(self.bus); g.connect(self.verb);
-        o.start(t+p[1]); o.stop(t+p[1]+d2+0.05);
-      });
-  },
+  titleHit:function(){ this.fx("power"); if(this.live()) this.clang(.54); },
   /* el peso de cada personaje al tocar el suelo: muy bajo, casi polvo */
   step:function(i){
     if(!this.live()) return;
@@ -943,64 +748,7 @@ var A = {
     s.connect(fl); fl.connect(ng); ng.connect(this.bus); s.start(t);
   },
   /* acuse de que el sonido quedo encendido */
-  blip:function(){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this;
-    [[523,0],[784,0.08],[1046,0.16]].forEach(function(q){
-      var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-      o.type="triangle"; o.frequency.value=q[0];
-      g.gain.setValueAtTime(0.0001,t+q[1]);
-      g.gain.exponentialRampToValueAtTime(0.10,t+q[1]+0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+q[1]+0.26);
-      o.connect(g); g.connect(self.bus); g.connect(self.verb);
-      o.start(t+q[1]); o.stop(t+q[1]+0.32);
-    });
-  },
-  /* --- LA CORTINA METALICA ---
-     Una persiana no es un sonido: son cientos de lamas golpeandose.
-     Por eso esto no es una muestra sino una lluvia de chasquidos cuya
-     frecuencia sigue a la velocidad de la cortina, sobre un lecho de
-     ruido que se abre y se cierra con ella. El oido reconoce la
-     persiana por el RITMO, no por el timbre de un golpe suelto. */
-  shutter:function(dur){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this, D=dur||0.88;
-    /* lecho: ruido rodando, con el filtro subiendo mientras acelera */
-    var s=this.ctx.createBufferSource(); s.buffer=this.noiseBuf(2); s.loop=true;
-    var lp=this.ctx.createBiquadFilter(); lp.type="bandpass"; lp.frequency.value=380; lp.Q.value=0.9;
-    var g=this.ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(0.085,t+0.10);
-    g.gain.setValueAtTime(0.085,t+D*0.72);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+D+0.12);
-    lp.frequency.setValueAtTime(380,t);
-    lp.frequency.linearRampToValueAtTime(1150,t+D*0.78);
-    lp.frequency.linearRampToValueAtTime(520,t+D);
-    s.connect(lp); lp.connect(g); g.connect(this.bus); g.connect(this.verb);
-    s.start(t); s.stop(t+D+0.2);
-    /* las lamas: el intervalo se acorta segun cae y se alarga al frenar */
-    var u=0;
-    while(u < 0.995){
-      var v = u<0.74 ? (u/0.74) : 1;                  /* avance de la caida */
-      var rate = 13 + 30*v*v;                          /* lamas por segundo */
-      var dt = 1/rate;
-      var ts = t + u*D;
-      (function(ts, fuerte){
-        var n=Math.floor(self.ctx.sampleRate*0.012);
-        var b=self.ctx.createBuffer(1,n,self.ctx.sampleRate), d=b.getChannelData(0);
-        for(var k=0;k<n;k++) d[k]=(Math.random()*2-1)*Math.pow(1-k/n,2.6);
-        var sr2=self.ctx.createBufferSource(); sr2.buffer=b;
-        var bp=self.ctx.createBiquadFilter(); bp.type="bandpass";
-        bp.frequency.value=1500+Math.random()*1700; bp.Q.value=5.5;
-        var cg=self.ctx.createGain(); cg.gain.value=(0.030+Math.random()*0.028)*fuerte;
-        sr2.connect(bp); bp.connect(cg); cg.connect(self.bus); cg.connect(self.verb);
-        sr2.start(ts);
-      })(ts, 0.7+0.55*v);
-      u += dt/D;
-    }
-  },
-  /* El golpe al llegar abajo. Un metal no tiene armonicos enteros: sus
-     parciales son inarmonicos, y eso es lo unico que separa "metal" de
-     "tambor". Los cinco de abajo salen de esa razon, no de una escala. */
+  blip:function(){this.fx("click");},
   clang:function(fuerza){
     if(!this.live()) return;
     var t=this.ctx.currentTime, self=this, F=(fuerza===undefined?1:fuerza);
@@ -1032,84 +780,10 @@ var A = {
     sr.connect(hp); hp.connect(ng); ng.connect(this.bus); ng.connect(this.verb); sr.start(t);
   },
   /* elegir personaje: dos notas que suben, cortas y sin cola */
-  pick:function(){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this;
-    [[659,0,0.09],[988,0.055,0.14],[1319,0.11,0.20]].forEach(function(q,k){
-      var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-      o.type="square"; o.frequency.setValueAtTime(q[0],t+q[1]);
-      g.gain.setValueAtTime(0.0001,t+q[1]);
-      g.gain.exponentialRampToValueAtTime(k===2?0.13:0.10,t+q[1]+0.007);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+q[1]+q[2]);
-      o.connect(g); g.connect(self.bus); g.connect(self.verb);
-      o.start(t+q[1]); o.stop(t+q[1]+q[2]+0.04);
-    });
-    var n=Math.floor(this.ctx.sampleRate*0.05);
-    var b=this.ctx.createBuffer(1,n,this.ctx.sampleRate), d=b.getChannelData(0);
-    for(var k=0;k<n;k++) d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3);
-    var sr=this.ctx.createBufferSource(); sr.buffer=b;
-    var bp=this.ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=3200; bp.Q.value=2;
-    var ng=this.ctx.createGain(); ng.gain.value=0.05;
-    sr.connect(bp); bp.connect(ng); ng.connect(this.bus); sr.start(t);
-  },
-  /* casilla vacia: el zumbido de "todavia no". Grave y corto, nunca
-     estridente: es un aviso, no un castigo. */
-  deny:function(){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this;
-    [116,109].forEach(function(f,k){
-      var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-      o.type="square"; o.frequency.setValueAtTime(f,t);
-      o.frequency.exponentialRampToValueAtTime(f*0.72,t+0.17);
-      g.gain.setValueAtTime(0.0001,t+k*0.012);
-      g.gain.exponentialRampToValueAtTime(0.055,t+k*0.012+0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+0.20);
-      var lp=self.ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=900;
-      o.connect(lp); lp.connect(g); g.connect(self.bus);
-      o.start(t); o.stop(t+0.26);
-    });
-  },
-  /* CONTINUAR: el acorde de arrancar. Quinta y octava, que es lo que
-     suena a "vamos" en cualquier maquina recreativa. */
-  goHit:function(){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this;
-    [[196,0,0.9],[294,0.008,0.75],[392,0.016,0.62],[587,0.10,0.5],[784,0.20,0.85]]
-      .forEach(function(q){
-        var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-        o.type="square"; o.frequency.value=q[0];
-        var d2=q[0]>500?0.55:0.40;
-        g.gain.setValueAtTime(0.0001,t+q[1]);
-        g.gain.exponentialRampToValueAtTime(0.11*q[2],t+q[1]+0.009);
-        g.gain.exponentialRampToValueAtTime(0.0001,t+q[1]+d2);
-        o.connect(g); g.connect(self.bus); g.connect(self.verb);
-        o.start(t+q[1]); o.stop(t+q[1]+d2+0.06);
-      });
-    var n=Math.floor(this.ctx.sampleRate*0.42);
-    var b=this.ctx.createBuffer(1,n,this.ctx.sampleRate), d=b.getChannelData(0);
-    for(var k=0;k<n;k++) d[k]=(Math.random()*2-1);
-    var sr=this.ctx.createBufferSource(); sr.buffer=b;
-    var bp=this.ctx.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=1.1;
-    bp.frequency.setValueAtTime(320,t); bp.frequency.exponentialRampToValueAtTime(5200,t+0.34);
-    var ng=this.ctx.createGain();
-    ng.gain.setValueAtTime(0.0001,t);
-    ng.gain.exponentialRampToValueAtTime(0.055,t+0.26);
-    ng.gain.exponentialRampToValueAtTime(0.0001,t+0.44);
-    sr.connect(bp); bp.connect(ng); ng.connect(this.bus); ng.connect(this.verb); sr.start(t);
-  },
-  coin:function(){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this;
-    [[988,0],[1319,0.075],[1568,0.15]].forEach(function(p){
-      var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-      o.type="square"; o.frequency.value=p[0];
-      g.gain.setValueAtTime(0.0001,t+p[1]);
-      g.gain.exponentialRampToValueAtTime(0.16,t+p[1]+0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+p[1]+0.22);
-      o.connect(g); g.connect(self.master); g.connect(self.verb);
-      o.start(t+p[1]); o.stop(t+p[1]+0.3);
-    });
-  }
+  pick:function(){ this.fx("click"); },
+  deny:function(){ this.fx("hurt"); },
+  goHit:function(){ this.fx("sweep"); },
+  coin:function(){ this.fx("click"); if(this.live())this.clang(.25); }
 };
 
 try { A.on=localStorage.getItem("18z.sound")!=="off"; } catch(e){}
@@ -1340,7 +1014,7 @@ function startVideo(){
   if(REDUCE){ vid.pause(); toTitle(); return; }
   vid.muted=true; vid.playsInline=true;
   try{
-    vid.currentTime=0; vid.playbackRate=1;
+    vid.currentTime=0; vid.playbackRate=1; A.scene(false,true);
     var play=vid.play();
     if(play) play.catch(function(){if(current===attempt && !document.hidden) useAnim();});
   }catch(e){ useAnim(); }
@@ -1378,10 +1052,11 @@ function onTap(e){
 document.addEventListener("pointerdown", onTap);
 document.addEventListener("keydown", function(e){
   if(!$("arena").hidden) return;
+  if(SEL.abierta) return;
   var f = document.activeElement;
   if(f && (f.tagName === "BUTTON" || f.tagName === "A")) return;
   if(e.key==="Enter"||e.key===" "){ e.preventDefault(); onTap(null); }
-  if(e.key==="Escape" && SEL.abierta) SEL.salir();
+
 });
 
 /* Atender el toque en pointerdown y no solo en click: en el telefono un
@@ -1391,19 +1066,19 @@ document.addEventListener("keydown", function(e){
 function alTocar(el, fn){
   var ultimo = 0;
   el.addEventListener("pointerdown", function(e){
-    e.stopPropagation(); ultimo = Date.now(); fn(e);
+    e.stopPropagation(); if(el.id==="cta") e.preventDefault(); ultimo = Date.now(); fn(e);
   });
   el.addEventListener("click", function(e){
     e.stopPropagation();
-    if(Date.now() - ultimo < 800) return;
+    if(e.detail && Date.now() - ultimo < 800) return;
     fn(e);
   });
 }
 
 alTocar($("skip"),function(){wakeAudio(); toTitle();});
 alTocar($("enableAudio"),function(){wakeAudio();});
-alTocar($("cta"),function(){ if(!$("cta").disabled) {wakeAudio(); Arena.open();} });
-alTocar($("roster"),function(){ if(!$("roster").disabled) onTap(null); });
+alTocar($("cta"),function(){ if(!$("cta").disabled) onTap(null); });
+alTocar($("roster"),function(){ if(!$("roster").disabled){wakeAudio();Arena.open(SEL.last);} });
 alTocar(sndBtn, function(){
   /* Dos caminos que no se pueden mezclar:
      1) el audio todavia no esta destrabado -> destrabar y encender.
@@ -1448,306 +1123,80 @@ document.addEventListener("visibilitychange", function(){
 });
 
 /* ===========================================================
-   PANTALLA DE SELECCION
-   El modulo es UNA imagen usada dos veces con recortes
-   complementarios. Lo que baja es el recorte izquierdo; el panel
-   del jugador es el derecho y nunca se mueve, porque tiene que
-   estar ahi desde el primer cuadro.
-   Toda la geometria va en PORCENTAJE del modulo: asi el ancho del
-   escenario puede cambiar entre telefonos sin descolocar nada.
+   Selección con teclado y pantalla táctil.
    =========================================================== */
 var SEL = (function(){
-  var COLX = [7.4163,17.1651,26.8541,36.5431,46.2321,55.9211];  /* x de las 6 columnas */
-  var ROWY = [19.6599,35.9192,51.7535,68.3316,84.4846];         /* y de las 5 filas */
-  var SW_ = 8.0144, SH_ = 8.7141;                               /* casilla */
-  var PLX = [7.5957,17.2847,26.9737,36.6627,46.4115,56.1005];   /* x de los rotulos */
-  var PLY = [28.7991,44.9522,61.2115,77.3645,93.4113];          /* y de los rotulos */
-  var PW_ = 7.7153, PH_ = 3.2944;                               /* rotulo */
-
-  var mod = $("selMod"), cort = $("curtain"), riel = $("rail");
-  var caja = $("p1Box"), spr = $("p1Sprite"), pista = $("p1Hint");
-  var nombre = $("p1Name"), nombreTxt = $("p1NameTxt"), destello = $("p1Glow");
-  var go = $("goBtn"), pg = $("pg-sel"), cont = $("slots");
-  var abierta = false, rodando = false, elegido = null, relojes = [];
-  var armada = false, PK = 0;                 /* escala unica del reparto */
-  var CASILLAS = COLX.length * ROWY.length;   /* 30 */
-
-  function reloj(fn, ms){ relojes.push(setTimeout(fn, ms)); }
-  function limpiar(){ relojes.forEach(clearTimeout); relojes = []; }
-  /* Encoge el texto hasta que QUEPA, midiendo lo renderizado. La regla
-     anterior deducia el cuerpo de letra del largo del nombre con umbrales
-     escritos a mano, y "Don Francis" —el primer nombre que la puso a
-     prueba— se paso 3,4 px de su placa. Con personajes entrando de a
-     poco, acertar el umbral a ojo es cuestion de tiempo; medir no falla. */
-  function encajar(caja, texto, base, minimo){
-    var t = base, paso = base > 14 ? 0.6 : 0.3;
-    texto.style.transform = "";            /* sin esto un reajuste se acumula */
-    while(t > minimo){
-      caja.style.fontSize = t.toFixed(2) + "px";
-      if(texto.offsetWidth <= caja.clientWidth) return;
-      t -= paso;
+  const pg=$("pg-sel"), slots=$("slots"), go=$("goBtn");
+  let abierta=false, current=0, last=GRILLA[0];
+  function choose(index){
+    current=index;
+    const hero=GRILLA[index];
+    for(const [i,el] of Array.from(slots.children).entries()){
+      el.setAttribute("aria-pressed",i===index);
+      el.tabIndex=i===index?0:-1;
     }
-    /* Por debajo del minimo la letra deja de leerse, asi que en vez de
-       seguir bajando se CONDENSA en horizontal. Un nombre completo y
-       angosto se lee; uno cortado no — y como la placa centra su texto,
-       el recorte se comeria las DOS puntas a la vez. */
-    caja.style.fontSize = minimo.toFixed(2) + "px";
-    caja.style.letterSpacing = "-.03em";
-    var mide = texto.offsetWidth, tope = caja.clientWidth;
-    if(mide > tope) texto.style.transform = "scaleX(" + (tope/mide).toFixed(3) + ")";
+    pg.style.setProperty('--accent',hero.color);
+    $("p1Sprite").src="assets/p-"+hero.id+".webp";
+    $("p1NameTxt").textContent=hero.nom.toUpperCase();
+    $("p1Hint").textContent=hero.power?"Especial · "+hero.power:"Ficha de personaje";
+    go.disabled=!hero.power;
+    go.textContent=hero.power?"▶  PELEAR":"NO DISPONIBLE";
   }
-  function poner(el, x, y, w, h){
-    el.style.left = x + "%"; el.style.top = y + "%";
-    el.style.width = w + "%"; el.style.height = h + "%";
-  }
-
-  /* --- armar las 30 casillas una sola vez --- */
-  /* Los rotulos se miden contra la tipografia que este cargada en ese
-     momento. Si Bungee todavia no llego, lo medido fue la de respaldo y
-     al llegar la buena los anchos cambian: hay que volver a ajustar.
-     Sin esto, un nombre que aqui cabe justo se sale en el telefono. */
-  function reajustarRotulos(){
-    var pls = cont.querySelectorAll(".plate"), i;
-    for(i = 0; i < pls.length; i++){
-      if(!pls[i].firstChild) continue;
-      pls[i].style.letterSpacing = ".02em";
-      encajar(pls[i], pls[i].firstChild, 10, 6.4);
+  function build(){
+    for(const [i,hero] of GRILLA.entries()){
+      const el=document.createElement("button");
+      el.className="slot"; el.style.setProperty('--tint',hero.color);
+      el.innerHTML='<img alt=""><span class="plate"><span></span></span>';
+      el.firstChild.src="assets/f-"+hero.id+".webp";
+      el.lastChild.firstChild.textContent=hero.nom.toUpperCase();
+      el.setAttribute("aria-label",hero.nom+(hero.power?", jugable":", ficha"));
+      if(hero.power) el.classList.add("playable");
+      alTocar(el,()=>{if(abierta){choose(i); el.focus({preventScroll:true}); A.pick();}});
+      slots.appendChild(el);
     }
-    if(elegido){ nombre.style.letterSpacing = ""; encajar(nombre, nombreTxt, 21, 12); }
   }
-
-  function armar(){
-    if(armada) return; armada = true;
-    if(GRILLA.length > CASILLAS && window.console)
-      console.warn("Zombies en el 18: hay " + GRILLA.length +
-                   " personajes y solo " + CASILLAS + " casillas.");
-    var n = 0;
-    for(var r = 0; r < ROWY.length; r++){
-      for(var c = 0; c < COLX.length; c++, n++){
-        var quien = GRILLA[n] || null;
-        var b = document.createElement("button");
-        b.className = "slot " + (quien ? "free" : "lock");
-        b.type = "button";
-        poner(b, COLX[c], ROWY[r], SW_, SH_);
-        if(quien){
-          var im = document.createElement("img");
-          im.src = "assets/f-" + quien.id + ".webp"; im.alt = "";
-          /* Si el rostro no esta, la casilla vuelve a ser una vacia en vez
-             de quedar con el icono de imagen rota: al sumar personajes el
-             olvido tipico es subir el cuerpo y no la cara. */
-          im.onerror = (function(btn){ return function(){
-            btn.className = "slot lock"; btn.tabIndex = -1;
-            btn.setAttribute("aria-label", "Casilla bloqueada");
-            btn.innerHTML = "";
-          }; })(b);
-          b.appendChild(im);
-          b.setAttribute("aria-label", "Elegir a " + quien.nom);
-          b.dataset.who = quien.id;
-        } else {
-          b.setAttribute("aria-label", "Casilla bloqueada");
-          b.setAttribute("aria-disabled", "true");
-          b.tabIndex = -1;
-        }
-        cont.appendChild(b);
-
-        var pl = document.createElement("div");
-        pl.className = "plate";
-        poner(pl, PLX[c], PLY[r], PW_, PH_);
-        if(quien){
-          /* La mayuscula se calcula, no se escribe: el nombre vive una
-             sola vez en PERSONAJES y aqui se muestra como toca. */
-          var tx = document.createElement("span");
-          tx.textContent = quien.nom.toUpperCase();
-          pl.appendChild(tx);
-          cont.appendChild(pl);
-          pl.style.letterSpacing = ".02em";
-          encajar(pl, tx, 10, 6.4);
-          b.plate = pl;
-        } else cont.appendChild(pl);
-
-        (function(btn, quien2){
-          alTocar(btn, function(){
-            if(quien2) elegir(quien2, btn);
-            else negar(btn);
-          });
-        })(b, quien);
-      }
+  function fitLabels(){
+    for(const plate of slots.querySelectorAll('.plate')){
+      const name=plate.firstChild;
+      const ratio=(plate.clientWidth-6)/name.offsetWidth;
+      name.style.transform=ratio<1?'scaleX('+ratio+')':'';
     }
-    /* el panel del jugador, el rotulo y la chapa de continuar */
-    poner(caja,   69.2584, 27.9490, 21.4115, 42.6142);
-    poner(pista,  69.2584, 27.9490, 21.4115, 42.6142);
-    poner(nombre, 65.7297, 73.5388, 28.8278,  8.9267);
-    poner(go,     65.7895, 84.1658, 30.3828, 14.4527);
-    poner(destello, 72.0, 40.0, 16.0, 26.0);
-
-    /* una sola escala para los seis: la calcula el mas alto y el mas
-       ancho contra la caja, y deja un 3% de aire para que el balanceo
-       del reposo no roce el marco */
-    var bw = caja.offsetWidth, bh = caja.offsetHeight, maxW = 0, maxH = 0;
-    /* contra TODOS y no solo contra la portada: quien entre con
-       portada:null tambien tiene que caber en este panel */
-    PERSONAJES.forEach(function(c){ if(c.w > maxW) maxW = c.w; if(c.h > maxH) maxH = c.h; });
-    /* 12 px de alto y un 5% de ancho quedan libres a proposito: el reposo
-       de pelea gira y crece un poco, y sin ese aire el marco le cortaria
-       un hombro justo en el cuadro mas alto del balanceo */
-    PK = Math.min((bh - 12) / maxH, bw * 0.95 / maxW);
-    alTocar(go, function(){
-      if(!abierta) return;
-      if(!elegido){ A.deny(); sacudir(); return; }
-      if(elegido!=="pedrito" || !window.Arena){ salir(); return; }
-      abierta=false;
-      limpiar(); pg.classList.remove("on"); SELFX.off();
-      cort.classList.remove("roll"); riel.classList.remove("roll");
-      Arena.open();
-    });
-    if(document.fonts && document.fonts.ready) document.fonts.ready.then(reajustarRotulos);
   }
-
-  var tShake = 0;
-  function sacudir(){
-    clearTimeout(tShake);
-    mod.classList.remove("shake"); void mod.offsetWidth; mod.classList.add("shake");
-    tShake = setTimeout(function(){ mod.classList.remove("shake"); }, 400);
-  }
-
-  function negar(btn){
-    A.deny();
-    btn.classList.remove("no"); void btn.offsetWidth; btn.classList.add("no");
-    setTimeout(function(){ btn.classList.remove("no"); }, 320);
-  }
-
-  function elegir(quien, btn){
-    if(elegido === quien.id){ A.pick(); return; }
-    elegido = quien.id;
-    A.pick();
-    var todas = cont.querySelectorAll(".slot"), i;
-    for(i = 0; i < todas.length; i++){
-      todas[i].classList.remove("sel");
-      if(todas[i].plate) todas[i].plate.classList.remove("sel");
-    }
-    void btn.offsetWidth;
-    btn.classList.add("sel");
-    if(btn.plate) btn.plate.classList.add("sel");
-
-    pista.classList.add("off");
-    destello.classList.remove("in"); void destello.offsetWidth; destello.classList.add("in");
-    /* se cambia la imagen con la entrada apagada y se vuelve a encender:
-       si no, el segundo personaje aparece ya colocado y sin entrada */
-    spr.classList.remove("in", "idle");
-    var med = POR_ID[quien.id];
-    if(med && PK){
-      spr.style.width  = Math.round(med.w * PK) + "px";
-      spr.style.height = Math.round(med.h * PK) + "px";
-    }
-    spr.src = "assets/p-" + quien.id + ".webp";
-    void spr.offsetWidth;
-    spr.classList.add("in");
-    reloj(function(){ spr.classList.remove("in"); spr.classList.add("idle"); }, 640);
-
-    nombreTxt.textContent = quien.nom.toUpperCase();
-    nombre.style.letterSpacing = "";
-    encajar(nombre, nombreTxt, 21, 12);
-    nombre.classList.remove("hit"); void nombre.offsetWidth; nombre.classList.add("hit");
-
-    go.classList.add("arm");
-    go.setAttribute("aria-disabled", "false");
-    go.dataset.action=quien.id==="pedrito"?"JUGAR":"VOLVER";
-    go.setAttribute("aria-label",quien.id==="pedrito"?"Jugar con Pedrito":"Volver a la portada");
-  }
-
-  /* --- la cortina --- */
-  function bajarCortina(){
-    rodando = true;
-    cort.classList.remove("roll"); riel.classList.remove("roll");
-    void cort.offsetWidth; void riel.offsetWidth;
-    A.shutter(0.88);
-    cort.classList.add("roll"); riel.classList.add("roll");
-    /* el 74% del recorrido es donde toca el suelo por primera vez:
-       ahi va el golpe, no al final de la animacion */
-    reloj(function(){ A.clang(1); sacudir(); }, 874);
-    reloj(function(){ A.clang(0.34); }, 1180);      /* el asiento del rebote */
-    reloj(function(){ rodando = false; }, 1220);
-  }
-
-  /* El cambio de pantalla es un CORTE tapado por el destello, no un
-     fundido entre las dos. Dos razones y las dos pesan:
-     - Es el idioma de una recreativa. Las maquinas cortan; fundir suena
-       a presentacion de diapositivas.
-     - Un fundido obliga al telefono a dibujar las DOS escenas a la vez
-       durante medio segundo, con sus dos lienzos de fuego y sus dos
-       fondos. Era el momento mas caro de toda la app, y era evitable.
-     El destello llega a su maximo a los 52 ms y sigue casi entero hasta
-     pasados los 300, asi que el cambio a los 110 ocurre a plena luz. */
   function entrar(){
-    if(abierta) return;
-    clearClock();
-    abierta = true; limpiar();
-    armar();
-    if(!SELFXlisto) prepararFuego();
-    traerCuerpos();
-    fogonazo(true);
-    reloj(function(){
-      pg.classList.add("on");
-      titleOn(false); FX.off();                /* la portada se apaga bajo el destello */
-      $("replayBtn").style.display = "none";   /* la intro no se repite desde aqui */
-      SELFX.on();
-    }, 70);
-    reloj(bajarCortina, 330);
+    if(abierta || !$("arena").hidden) return;
+    abierta=true; clearClock(); titleOn(false); FX.off();
+    if(!slots.childElementCount) build();
+    pg.classList.add('on'); SELFX.on();
+    choose(GRILLA.indexOf(last)); fitLabels();
+    slots.children[current].focus({preventScroll:true});
   }
-
-  function salir(){
+  function salir(fight=false){
     if(!abierta) return;
-    abierta = false; limpiar();
-    A.goHit();
-    fogonazo(true);
-    /* mismo corte al volver, y la coreografia de la portada arranca
-       DENTRO del destello: al apagarse, los seis ya vienen subiendo */
-    reloj(function(){
-      pg.classList.remove("on");
-      SELFX.off();
-      titleOn(true); FX.on();
-      $("replayBtn").style.display = "";
-      CAST.forEach(function(c, i){
-        reloj(function(){ A.step(i); }, (c.wait + 0.82) * 1000);
-      });
-    }, 70);
-    /* la cortina se rearma cuando ya no se ve, para que no se vea subir */
-    reloj(function(){
-      cort.classList.remove("roll"); riel.classList.remove("roll");
-    }, 200);
+    abierta=false; pg.classList.remove('on'); SELFX.off();
+    document.activeElement?.blur();
+    if(fight){last=GRILLA[current]; Arena.open(last);}
+    else{titleOn(true); FX.on(); A.goHit();}
   }
-
-  /* El cuerpo entero de quienes NO salen en la portada se pide al ENTRAR
-     aqui, no al arrancar la app. Son ~50 KB cada uno y el reparto crece:
-     al arrancar serian cientos de KB de datos moviles gastados en gente
-     que quizas nadie llegue a mirar. Aqui hay 1,2 s de cortina por
-     delante y el gesto ya dijo que esta eligiendo. Los de la portada no
-     hacen falta: la pantalla de inicio ya los trajo. */
-  var cuerposPedidos = false;
-  function traerCuerpos(){
-    if(cuerposPedidos) return; cuerposPedidos = true;
-    PERSONAJES.forEach(function(c){
-      if(c.portada === null || c.portada === undefined){
-        var i = new Image(); i.src = "assets/p-" + c.id + ".webp";
-      }
-    });
-  }
-
-  /* el fuego de la fonda se saca del propio fondo, igual que en la
-     portada: nada que descargar y las llamas caen donde de verdad estan */
-  var SELFXlisto = false;
-  function prepararFuego(){
-    var bg = $("selBg");
-    function ya(){ SELFX.prepare(bg); SELFXlisto = true; }
-    if(bg.complete && bg.naturalWidth) ya();
-    else bg.addEventListener("load", ya, {once:true});
-  }
-
-  return {
-    entrar:entrar, salir:salir,
-    get abierta(){ return abierta; },
-    get rodando(){ return rodando; }
-  };
+  alTocar(go,()=>{if(!go.disabled){wakeAudio(); salir(true);}});
+  alTocar($("back"),()=>salir());
+  document.addEventListener("keydown",e=>{
+    if(!abierta || e.defaultPrevented) return;
+    const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];
+    if(offset){
+      e.preventDefault(); choose((current+offset+8)%8); A.pick();
+      slots.children[current].focus({preventScroll:true});
+    }else if(e.key==="Escape"){
+      e.preventDefault();salir();
+    }else if(e.key==="Enter" && (e.target.closest(".slot") || e.target===document.body)){
+      e.preventDefault(); if(!e.repeat && !go.disabled) go.click();
+    }
+  });
+  window.addEventListener('resize',fitLabels);
+  document.fonts.ready.then(fitLabels);
+  const bg=$("selBg");
+  if(bg.complete)SELFX.prepare(bg);
+  else bg.onload=()=>SELFX.prepare(bg);
+  return {entrar,salir,get abierta(){return abierta;},get last(){return last;}};
 })();
 
 /* ---------- arranque ---------- */
@@ -1762,18 +1211,9 @@ document.addEventListener("touchend", tryUnlock, {passive:true});
 if(still.complete) FX.prepare(still);
 else still.addEventListener("load", function(){ FX.prepare(still); }, {once:true});
 
-/* Las piezas de la segunda pantalla se traen mientras corre la intro,
-   no cuando se toca: el modulo son 360 KB y la cortina tiene que poder
-   bajar en el cuadro siguiente al toque, no medio segundo despues. */
 setTimeout(function(){
-  var lista = ["sel-mod.webp", "sel-bg.webp"];
-  /* Solo los ROSTROS: son ~16 KB y tienen que estar en el cuadro en que
-     la cortina termina de subir. La lista sale de PERSONAJES y no escrita
-     a mano: sumar a alguien y olvidar su cara daria una casilla en blanco
-     el primer segundo. Los CUERPOS ya no vienen de aqui — ver abajo. */
-  PERSONAJES.forEach(function(c){ lista.push("f-" + c.id + ".webp"); });
-  lista.forEach(function(n){ var i = new Image(); i.src = "assets/" + n; });
-}, 1600);
+  PERSONAJES.forEach(c=>{const im=new Image();im.src="assets/f-"+c.id+".webp";});
+}, 1200);
 
 /* Registro del service worker. Solo sirve en hosting real: en el
    artefacto la pagina vive en un contexto aislado y falla, asi que se
@@ -1785,5 +1225,5 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
 }
 </script>
 
-<script src="demo.js?v=1"></script>
+<script src="demo.js?v=2"></script>
 </body></html>

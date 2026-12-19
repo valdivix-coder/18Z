@@ -1,9 +1,13 @@
-# 18Z · Estado de la demo de Santa Lucía
+# 18Z · Demo 02 · Santa Lucía
 
-Consultar PLAN-18Z.md y README.md. El proyecto usa inicio.html, demo.js y demo.css
-sin compilación. Pedrito ya tiene una arena de tres oleadas. Las otras 17 fichas
-siguen en la galería. El ícono maestro de 18Z se usa en la portada. Hay 11 suites.
-Ejecutar `cd pruebas && python3 correr-todo.py`.
+El estado actual se describe en README.md. El selector muestra ocho personajes.
+Pedrito, La Mon y El Toño tienen atlas de seis poses. Tatán, La Mami, El Boris,
+La Soa Evelyn y Falzate tienen fichas estáticas. En combate solo se oyen ambiente
+y efectos. K corresponde a patada y el especial se carga con J.
+La partitura «Alameda en cenizas» acompaña la introducción y los menús.
+Ejecutar `cd pruebas && python3 correr-todo.py` antes de publicar.
+
+## Archivo de decisiones previas
 
 ## Contexto histórico de la versión 1.8
 

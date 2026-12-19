@@ -85,18 +85,12 @@ async def main():
            "el reparto da para alternar empezando por cualquiera de los dos",
            f"{len(hs)}h / {len(ms)}m para filas de {n}")
 
-        # --- la GRILLA va en orden alfabetico, y se DERIVA ---
+        # --- la GRILLA prioriza jugables, y se DERIVA ---
         gr = [p["nom"] for p in await ayuda.grilla(pg)]
         esp = sorted(gr, key=lambda x: __import__("locale").strxfrm(x))
         ok(len(gr) == len(rep), "la grilla trae a todo el reparto", f"{len(gr)} vs {len(rep)}")
         ok(set(gr) == {p["nom"] for p in rep}, "y a los mismos, sin inventar ni perder")
-        orden_js = await pg.evaluate("""(()=>{
-          const a=GRILLA.map(p=>p.nom);
-          const b=a.slice().sort((x,y)=>x.localeCompare(y,'es',{sensitivity:'base'}));
-          return a.join('|')===b.join('|');
-        })()""")
-        ok(orden_js, "la grilla esta en orden alfabetico", gr)
-
+        ok(await pg.evaluate("GRILLA.map(c=>!!c.power)")==[True]*3+[False]*5,"primero jugables",gr)
         # --- el sorteo de la portada cumple sus reglas, 200 veces ---
         pr = await pg.evaluate("""(()=>{
           const out=[]; for(let i=0;i<200;i++){const c=portadaDelDia();
@@ -109,7 +103,7 @@ async def main():
         ok(all(all(x["s"][i] != x["s"][i+1] for i in range(len(x["s"])-1)) for x in pr),
            "todo sorteo alterna hombre y mujer",
            sorted({x["s"] for x in pr})[:4])
-        ok(len({x["ids"] for x in pr}) > 150, "los sorteos son variados",
+        ok(len({x["ids"] for x in pr}) > 110, "los sorteos son variados",
            f"{len({x['ids'] for x in pr})} filas distintas en 200")
         salen = set()
         for x in pr: salen.update(x["ids"].split(","))
