@@ -24,8 +24,8 @@
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=2">
-<link rel="preload" href="demo.js?v=2" as="script">
+<link rel="stylesheet" href="demo.css?v=3">
+<link rel="preload" href="demo.js?v=3" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -114,25 +114,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   26%{background-position:-90% 0;opacity:1} 32%{opacity:0}
   100%{background-position:-90% 0;opacity:0}
 }
-
-#cast{position:absolute;inset:0;pointer-events:none}
-.fig{position:absolute;opacity:0;will-change:transform,opacity}
-/* la sombra difusa vive en la imagen, que no se anima: el navegador la
-   calcula una vez y despues solo mueve la capa */
-.fig img{width:100%;height:100%;object-fit:contain;
-  filter:drop-shadow(0 8px 10px rgba(0,0,0,.72)) drop-shadow(0 0 22px rgba(255,120,30,.22))}
-.fig .sway{position:absolute;inset:0;will-change:transform}
-/* suben desde fuera del cuadro y se juntan un poco hacia el centro */
-.fig.in{animation:figRise .98s cubic-bezier(.17,.88,.25,1.05) both,
-                  fadeIn .36s ease-out both}
-@keyframes figRise{
-  from{transform:translate(var(--dx,0px),136px)}
-  to{transform:translate(0px,0px)}
-}
-@keyframes sway{from{transform:translateY(0)}to{transform:translateY(-5px)}}
-.fsh{position:absolute;border-radius:50%;opacity:0;transition:opacity .55s ease;
-  background:radial-gradient(ellipse,rgba(0,0,0,.6),rgba(0,0,0,.2) 55%,transparent 72%)}
-.fsh.in{opacity:1}
 
 /* ---------- barra inferior ---------- */
 #bar{
@@ -262,6 +243,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <video id="vid" autoplay muted playsinline webkit-playsinline preload="auto"
          poster="assets/intro-frame0.webp"
          aria-label="Intro: Santiago en llamas durante el apocalipsis zombi">
+    <source src="assets/apertura.mp4" type="video/mp4">
     <source src="assets/intro.mp4" type="video/mp4">
     <source src="assets/intro.webm" type="video/webm">
   </video>
@@ -277,18 +259,30 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <button id="skip" type="button">SALTAR INTRO ▸</button>
   <div id="title">
     <div id="bar" aria-hidden="true"></div>
-    <div id="logoWrap"><div class="insignia"><img src="assets/icon-512.png" alt="18Z"></div><strong>ZOMBIES EN EL 18</strong></div>
-    <div id="cast" aria-label="Cinco personajes en pose de pelea"></div>
+    <div id="logoWrap"><img src="assets/logo.webp" alt="Zombies en el 18"><div id="shine" aria-hidden="true"></div></div>
     <div id="ctaGlow" aria-hidden="true"></div>
     <button id="cta" disabled>▶ ELEGIR PERSONAJE</button><button id="roster" disabled>JUEGO RÁPIDO</button>
-    <div id="credits"><b>DEMO 02</b><br>SANTA LUCÍA</div>
+    <button id="listen" disabled>♫ BANDA SONORA</button>
+    <div id="credits"><b>DEMO 03</b><br>SANTA LUCÍA</div>
   </div>
 
+  <section id="album" aria-label="Banda sonora" hidden>
+    <h1>BANDA SONORA</h1>
+    <div id="tracks">
+      <button data-cue="cenizas">Apertura <b>Alameda en cenizas</b></button>
+      <button data-cue="elenco">Selección <b>El último llamado</b></button>
+      <button data-cue="cerro">01 · Alameda <b>Santa Lucía resiste</b></button>
+      <button data-cue="tunel">02 · Metro <b>Bajo Santiago</b></button>
+      <button data-cue="ramadas">03 · Parque O’Higgins <b>Ramadas al anochecer</b></button>
+      <button data-cue="fonda">04 · Gran Fonda Gran <b>La última cueca</b></button>
+    </div>
+    <button id="closeAlbum">‹ VOLVER</button>
+  </section>
   <section id="pg-sel" aria-label="Selección de personaje">
     <img id="selBg" src="assets/sel-bg.webp" alt="" aria-hidden="true">
     <canvas id="selFx" width="960" height="540" aria-hidden="true"></canvas>
     <div class="dim" aria-hidden="true"></div>
-    <header><img alt="Zombies en el 18" src="assets/logo.webp"><h1>ELIGE TU PERSONAJE</h1></header>
+    <header><img alt="18Z" src="assets/icon-512.png"><h1>ELIGE TU PERSONAJE</h1></header>
     <div id="slots" role="group" aria-label="Personajes"></div>
     <section id="choice" aria-live="polite">
       <div id="p1Box"><img id="p1Sprite" alt=""></div>
@@ -360,125 +354,6 @@ var PERSONAJES = [
   {id:"falzate", nom:"Falzate", w:361,h:485,sexo:"h",color:"#a8d746"}
 ];
 var GRILLA = PERSONAJES.slice();
-var PORTADA_N = 5;
-
-function revolver(a){                       /* Fisher-Yates */
-  var i, j, t;
-  for(i = a.length - 1; i > 0; i--){
-    j = Math.floor(Math.random() * (i + 1));
-    t = a[i]; a[i] = a[j]; a[j] = t;
-  }
-  return a;
-}
-
-function portadaDelDia(n){
-  n = n || PORTADA_N;
-  var h = revolver(PERSONAJES.filter(function(p){ return p.sexo === "h"; }));
-  var m = revolver(PERSONAJES.filter(function(p){ return p.sexo === "m"; }));
-  /* cuantos hacen falta de cada uno segun con quien se empiece */
-  function alcanza(primero){
-    var a = primero === "h" ? h : m, b = primero === "h" ? m : h;
-    return a.length >= Math.ceil(n/2) && b.length >= Math.floor(n/2);
-  }
-  var puede = ["h", "m"].filter(alcanza);
-  if(!puede.length){
-    /* el reparto no da para alternar: mejor cinco sin alternar que una
-       fila corta, y la portada nunca se queda a medias */
-    return revolver(PERSONAJES.slice()).slice(0, Math.min(n, PERSONAJES.length));
-  }
-  var primero = puede[Math.floor(Math.random() * puede.length)];
-  var a = primero === "h" ? h : m, b = primero === "h" ? m : h, fila = [], i;
-  for(i = 0; i < n; i++) fila.push(i % 2 === 0 ? a[i >> 1] : b[i >> 1]);
-  return fila;
-}
-
-var CAST = portadaDelDia();
-// En la demo el luchador jugable siempre aparece, sin duplicar su retrato.
-if(!CAST.some(function(c){return c.id==="pedrito";})){
-  var lugar=CAST[2].sexo==="h"?2:1;
-  CAST[lugar]=PERSONAJES.find(function(c){return c.id==="pedrito";});
-}
-/* Busqueda por id sobre TODOS, no solo sobre la portada: quien no salga
-   hoy en la fila igual necesita sus medidas para el panel derecho. */
-var POR_ID = {};
-PERSONAJES.forEach(function(p){ POR_ID[p.id] = p; });
-
-/* La linea de suelo sale de un PRESUPUESTO, no de probar numeros:
-   6 (aire) + 228 (logotipo) + 12 (hueco) + 234 (personajes) = 474, y lo
-   que queda abajo —8 + 50 del boton + 8— es justo lo que pide la llamada
-   a tocar ya crecida. Si se toca una de estas piezas hay que volver a
-   cuadrar la suma; por eso estan todas escritas aqui y no repartidas. */
-var FEET = 474;
-
-(function buildCast(){
-  var box = $("cast"), frag = document.createDocumentFragment();
-  CAST.forEach(function(c, i){
-    var sh = document.createElement("div");
-    sh.className = "fsh"; sh.id = "sh-" + c.id; sh.setAttribute("aria-hidden","true");
-    frag.appendChild(sh);
-  });
-  CAST.forEach(function(c, i){
-    var f = document.createElement("div");
-    f.className = "fig"; f.id = "fig-" + c.id;
-    c.wait = 0.14 + i*0.075;                       /* la ola, de izquierda a derecha */
-    c.dx = Math.round((i - (CAST.length-1)/2) * 5.6) + "px";
-    f.style.animationDelay = c.wait + "s";
-    f.style.setProperty("--dx", c.dx);
-    var sw = document.createElement("div");
-    sw.className = "sway";
-    var im = document.createElement("img");
-    im.src = "assets/p-" + c.id + ".webp"; im.alt = c.nom;
-    sw.appendChild(im); f.appendChild(sw); frag.appendChild(f);
-  });
-  box.appendChild(frag);
-})();
-
-/* El mas alto de TODO el reparto. La escala se acota contra este numero
-   y no contra el mas alto de los cinco que salieron hoy: si se midiera
-   contra el subconjunto, un mismo personaje se veria de distinto tamano
-   segun con quien le toque salir, y la fila cambiaria de escala en cada
-   carga. Asi lo unico que cambia es QUIENES salen. */
-var ALTO_MAYOR = 0;
-PERSONAJES.forEach(function(p){ if(p.h > ALTO_MAYOR) ALTO_MAYOR = p.h; });
-var ALTO_EN_PANTALLA = 234;                 /* lo que mide el mas alto */
-
-function layout(){
-  var W = STAGE_W, M = 24, G = 9, n = CAST.length, i;
-  var sumW = 0; for(i=0;i<n;i++) sumW += CAST[i].w;
-  /* una sola escala para los cinco: entran completos y sin pisarse */
-  var k = (W - 2*M - G*(n-1)) / sumW;
-  k = Math.min(k, ALTO_EN_PANTALLA / ALTO_MAYOR);
-  var total = sumW*k + G*(n-1), x = (W - total)/2;
-  for(i=0;i<n;i++){
-    var c = CAST[i], w = c.w*k, h = c.h*k;
-    var f = $("fig-"+c.id);
-    f.style.cssText += ";left:"+Math.round(x)+"px;top:"+Math.round(FEET-h)+
-                       "px;width:"+Math.round(w)+"px;height:"+Math.round(h)+"px";
-    var sw = w*0.74, sh = $("sh-"+c.id);
-    sh.style.cssText += ";left:"+Math.round(x+(w-sw)/2)+"px;top:"+(FEET-12)+
-                        "px;width:"+Math.round(sw)+"px;height:16px";
-    x += w + G;
-  }
-  /* La llamada a tocar se coloca DESDE la linea de suelo MEDIDA, y su
-     resplandor se calca de la caja que acaba de resultar. Con el numero
-     escrito a mano ya se sento una vez encima de unas botas: cualquier
-     cambio de escala del reparto lo volvia a romper en silencio. */
-  var cta = $("cta"), gl = $("ctaGlow"), yCta = FEET + 8;
-  cta.style.top = yCta + "px";
-  gl.style.cssText += ";top:" + (yCta + 3) + "px;width:" + Math.round(cta.offsetWidth * 0.95) +
-                      "px;height:" + Math.max(12, cta.offsetHeight - 10) + "px";
-
-  /* El hueco del logotipo se calcula contra el techo FIJO del reparto y
-     no contra el mas alto de hoy: si no, el logotipo cambiaria de tamano
-     segun a quien le tocara salir. */
-  var tops = FEET - ALTO_EN_PANTALLA;
-  var lw = Math.min(478, W*0.46), lh = lw*0.5953;
-  if(lh > tops - 12){ lh = Math.max(148, tops - 12); lw = lh/0.5953; }
-  var lg = $("logoWrap");
-  lg.style.width = Math.round(lw)+"px"; lg.style.height = Math.round(lh)+"px";
-  lg.style.left = Math.round((W-lw)/2)+"px"; lg.style.top = "6px";
-}
-
 function fit(){
   var vw = window.innerWidth, vh = window.innerHeight;
   /* el escenario se estira hasta el ancho real del telefono: asi la fila
@@ -487,7 +362,7 @@ function fit(){
   stage.style.width = STAGE_W + "px";
   stage.style.transform = "translate(-50%,-50%) scale(" + Math.min(vw/STAGE_W, vh/540) + ")";
   $("rotate").classList.toggle("on", vh > vw * 1.02);
-  layout();
+
   if(window.FX && FX.resize) FX.resize();
   if(window.SELFX && SELFX.resize) SELFX.resize();
 }
@@ -575,40 +450,80 @@ var A = {
       })();
     }
     every(0.10,0.55,function(){ self.crackle(); });
-    every(6.5,14,function(){ self.groan(); });
+    every(6.5,14,function(){ if(self.fighting && !self.paused) self.voice(13,Math.random()*960,.8,.16); });
     every(9,20,function(){ self.siren(); });
     every(13,26,function(){ self.chopper(); });
-    every(7,17,function(){ self.boomFar(); });
+    every(7,17,function(){ self.boomFar(); if(self.fighting&&!self.paused)self.fx("thunder",130); });
     this.noise=this.ctx.createBuffer(1,this.ctx.sampleRate,this.ctx.sampleRate);
     const data=this.noise.getChannelData(0);
     for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
-    fetch("assets/alameda.mp3").then(r=>r.arrayBuffer()).then(bytes=>{
-      this.ctx.decodeAudioData(bytes,buffer=>{
-        this.score=buffer;
-        this.scene(this.fighting);
-      },()=>{});
+    this.buffer("voces").then(()=>this.announce()).catch(()=>{});
+    this.scene(this.cue,true);
+  },
+  cache:new Map(), cue:"cenizas", serial:0, wave:1, paused:false,
+  buffer:function(name){
+    if(!this.cache.has(name)){
+      const task=fetch("assets/"+name+".mp3").then(r=>r.arrayBuffer())
+        .then(bytes=>this.ctx.decodeAudioData(bytes))
+        .catch(err=>{this.cache.delete(name);throw err;});
+      this.cache.set(name,task);
+    }
+    return this.cache.get(name);
+  },
+  level:function(){
+    if(!this.track)return;
+    this.track.gain.cancelScheduledValues(this.ctx.currentTime);
+    const v=!$("album").hidden?.72:this.fighting?(this.paused?.085:.215+this.wave*.048):this.cue==="elenco"?.51:.67;
+    this.track.gain.setTargetAtTime(v,this.ctx.currentTime,.12);
+  },
+  scene:function(name,restart=false){
+    if(name===this.cue&&!restart)return;
+    this.cue=name;
+    this.fighting=$("album").hidden && !["cenizas","elenco"].includes(name);
+    const epoch=++this.serial;
+    if(!this.started)return;
+    const t=this.ctx.currentTime;
+    if(this.narrator){this.narrator.stop();this.narrator=null;}
+    if(this.song){
+      this.track.gain.setTargetAtTime(0,t,.07);
+      this.song.stop(t+.42);this.track=this.song=null;
+    }
+    this.buffer(name).then(buffer=>{
+      if(epoch!==this.serial)return;
+      const src=this.song=this.ctx.createBufferSource(), gain=this.track=this.ctx.createGain();
+      src.buffer=buffer;src.loop=true;
+      gain.gain.value=0;src.connect(gain);gain.connect(this.master);
+      src.start(0,name==="cenizas"&&$("album").hidden?(ended?7.5:vid.currentTime):0);
+      this.level();
     }).catch(()=>{});
   },
-  fighting:false,
-  scene:function(fight,restart=false){
-    this.fighting=fight;
-    if(!this.score) return;
-    const t=this.ctx.currentTime;
-    if(this.song && (fight || restart)){
-      const volume=this.track.gain;
-      volume.cancelScheduledValues(t);
-      volume.setValueAtTime(volume.value,t);
-      volume.linearRampToValueAtTime(0,t+.08);
-      this.song.stop(t+.08);
-      this.song=null;
-    }
-    if(fight || this.song) return;
-    const song=this.song=this.ctx.createBufferSource(), gain=this.track=this.ctx.createGain();
-    song.buffer=this.score; song.loop=true;
-    gain.gain.setValueAtTime(0,t);
-    gain.gain.linearRampToValueAtTime(.68,t+.23);
-    song.connect(gain); gain.connect(this.master);
-    song.start(t,ended?5:vid.currentTime%this.score.duration);
+  announce:function(){
+    if(!ended || !this.pendingTitle || !this.live() || !this.started || !this.on || this.cue!=="cenizas")return;
+    this.pendingTitle=false;
+    this.voice(0,480,1,.82);
+  },
+  voice:function(index,x,rate,level){
+    if(!this.live()||!this.on||!this.started)return;
+    const epoch=this.serial;
+    this.buffer("voces").then(buffer=>{
+      if(epoch!==this.serial || !this.on || (index && this.paused))return;
+      const ac=this.ctx, t=ac.currentTime, src=ac.createBufferSource(),g=ac.createGain();
+      src.buffer=buffer; src.playbackRate.value=rate;
+      g.gain.value=level;
+      src.connect(g);g.connect(this.verb);
+      if(ac.createStereoPanner){
+        const pan=ac.createStereoPanner();pan.pan.value=Math.max(-.8,Math.min(.8,(x-480)/700));
+        g.connect(pan);pan.connect(this.master);
+      }else g.connect(this.master);
+      if(index===0)this.narrator=src;
+      src.start(t,index,index?.94:4);
+    }).catch(()=>{});
+  },
+  duck:function(){
+    if(!this.track)return;
+    const t=this.ctx.currentTime, g=this.track.gain;
+    g.cancelScheduledValues(t);g.setTargetAtTime(.14,t,.012);
+    g.setTargetAtTime(.215+this.wave*.048,t+.095,.1);
   },
   // Cuerpo, roce y ataque por separado. El ruido se genera una sola vez.
   fx:function(kind,x=480){
@@ -632,7 +547,11 @@ var A = {
       if(noise) src.start(t,Math.random()*.18); else src.start(t);
       src.stop(t+dur);
     };
+    if(kind==="kick"||kind==="punch"||kind==="hurt")this.duck();
     switch(kind){
+      case 'drag': layer(1,2100,330,.075,.24,.042);layer(0,92,48,.065,.09);break;
+      case 'boot': layer(1,810,410,.1,.1);layer(0,132,70,.09,.09);break;
+      case 'thunder': layer(1,940,95,.44,.75);layer(0,83,30,.36,.86);break;
       case 'swish': layer(1,1250,220,.15,.15,.037);break;
       case 'sweep': layer(1,460,2700,.18,.21,.08);break;
       case 'charge': layer(1,240,2600,.085,.72,.6);break;
@@ -640,7 +559,7 @@ var A = {
       case 'kick': layer(1,780,200,.59,.3);layer(0,146,39,.64,.27);layer(1,4200,920,.23,.105);break;
       case 'hurt': layer(1,630,120,.54,.38);layer(0,119,31,.48,.36);break;
       case 'punch': layer(1,2400,260,.52,.16);layer(0,194,60,.52,.145);break;
-      case 'click': layer(1,3100,840,.18,.079);layer(0,330,123,.14,.09);break;
+      case 'click': layer(1,3100,840,.24,.079);layer(0,205,88,.2,.075);layer(0,587,880,.098,.105);layer(0,1174,1760,.045,.082);break;
     }
   },
   crackle:function(){
@@ -653,33 +572,25 @@ var A = {
     var g=this.ctx.createGain(); g.gain.value=0.05+Math.random()*0.10;
     s.connect(f); f.connect(g); g.connect(this.bus); s.start(t);
   },
-  groan:function(){
-    var t=this.ctx.currentTime, dur=1.1+Math.random()*1.1;
-    var o=this.ctx.createOscillator(), g=this.ctx.createGain(), f=this.ctx.createBiquadFilter();
-    o.type="sawtooth"; var base=62+Math.random()*40;
-    o.frequency.setValueAtTime(base,t); o.frequency.linearRampToValueAtTime(base*0.72,t+dur);
-    var v=this.ctx.createOscillator(), vg=this.ctx.createGain();
-    v.frequency.value=4.5+Math.random()*2.5; vg.gain.value=5;
-    v.connect(vg); vg.connect(o.frequency); v.start(t); v.stop(t+dur+0.1);
-    f.type="bandpass"; f.frequency.value=340+Math.random()*260; f.Q.value=3.2;
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(0.055,t+0.35);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(f); f.connect(g); g.connect(this.bus); o.start(t); o.stop(t+dur+0.1);
-  },
   siren:function(){
-    var t=this.ctx.currentTime, dur=4.2;
-    var o=this.ctx.createOscillator(), g=this.ctx.createGain(), f=this.ctx.createBiquadFilter();
-    o.type="triangle"; f.type="lowpass"; f.frequency.value=900;
-    o.frequency.setValueAtTime(470,t);
-    for(var k=0;k<4;k++){
-      o.frequency.linearRampToValueAtTime(620,t+k*1.05+0.52);
-      o.frequency.linearRampToValueAtTime(470,t+k*1.05+1.05);
+    const ac=this.ctx, t=ac.currentTime, osc=ac.createOscillator(), g=ac.createGain();
+    const pan=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();
+    if(pan.pan){
+      pan.pan.setValueAtTime(-.88,t);
+      pan.pan.linearRampToValueAtTime(.88,t+5.2);
     }
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(0.02,t+1.2);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(f); f.connect(g); g.connect(this.verb); o.start(t); o.stop(t+dur+0.1);
+    osc.type="triangle";
+    osc.frequency.setValueAtTime(535,t);
+    for(let i=0;i<4;i++){
+      const base=t+i*1.3;
+      osc.frequency.exponentialRampToValueAtTime(935-i*32,base+.49);
+      osc.frequency.exponentialRampToValueAtTime(510-i*16,base+1.3);
+    }
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.linearRampToValueAtTime(.044,t+2);
+    g.gain.exponentialRampToValueAtTime(.0001,t+5.2);
+    osc.connect(g);g.connect(pan);pan.connect(this.bus);pan.connect(this.verb);
+    osc.start(t);osc.stop(t+5.22);
   },
   chopper:function(dur){
     dur = dur || 7;
@@ -727,7 +638,7 @@ var A = {
     s.connect(f); f.connect(g); g.connect(this.bus);
     s.start(t); s.stop(t+dur+0.15);
   },
-  titleHit:function(){ this.fx("power"); if(this.live()) this.clang(.54); },
+  titleHit:function(){ this.pendingTitle=true;this.announce(); this.fx("power"); if(this.live()) this.clang(.54); },
   /* el peso de cada personaje al tocar el suelo: muy bajo, casi polvo */
   step:function(i){
     if(!this.live()) return;
@@ -808,7 +719,7 @@ function wakeAudio(alQuedarVivo){
   if(!A.on || (A.live() && A.started && !alQuedarVivo)) return;
   if(!A.unlock()) return;
   function listo(){
-    if(A.on) A.start();
+    if(A.on){A.start();A.announce();}
     paintSnd();
     if(alQuedarVivo) alQuedarVivo();
   }
@@ -927,24 +838,12 @@ var ended = false, playing = false, clock = [];
 
 function titleOn(on){
   $("cta").disabled=!on || !window.Arena;
-  $("roster").disabled=!on;
+  $("roster").disabled=!on; $("listen").disabled=!on;
   $("title").classList.toggle("ready", on);
   $("skip").hidden=ended;
   $("studio").hidden=SEL.abierta;
   $("replayBtn").hidden=!on;
   PARTS.forEach(function(id){ $(id).classList.toggle("in", on); });
-  CAST.forEach(function(c, i){
-    var f = $("fig-"+c.id), sh = $("sh-"+c.id), sw = f.querySelector(".sway");
-    sh.style.transitionDelay = (c.wait + 0.55).toFixed(2) + "s";
-    /* el balanceo arranca recien cuando el personaje ya aterrizo, para
-       que no haya un tiron entre la entrada y el reposo */
-    sw.style.animation = on
-      ? "sway " + (3.9 + i*0.33).toFixed(2) + "s ease-in-out " +
-        (c.wait + 1.0).toFixed(2) + "s infinite alternate"
-      : "none";
-    f.classList.toggle("in", on);
-    sh.classList.toggle("in", on);
-  });
 }
 function clearClock(){ clock.forEach(clearTimeout); clock = []; }
 
@@ -968,12 +867,7 @@ function toTitle(){
     vid.classList.add("gone"); anim.classList.add("gone");
     clock.push(setTimeout(function(){ try{ vid.pause(); }catch(e){} }, 380));
     titleOn(true);
-    /* el fuego entra cuando la coreografia ya paso: durante la entrada
-       el cuadro se dedica entero a mover el logotipo y los seis */
-    clock.push(setTimeout(function(){ FX.on(); }, 1000));
-    CAST.forEach(function(c, i){
-      clock.push(setTimeout(function(){ A.step(i); }, (c.wait + 0.82) * 1000));
-    });
+    FX.on();
   }, 90));
 }
 
@@ -1014,12 +908,12 @@ function startVideo(){
   if(REDUCE){ vid.pause(); toTitle(); return; }
   vid.muted=true; vid.playsInline=true;
   try{
-    vid.currentTime=0; vid.playbackRate=1; A.scene(false,true);
+    vid.currentTime=0; vid.playbackRate=1; A.pendingTitle=false; A.scene("cenizas",true);
     var play=vid.play();
     if(play) play.catch(function(){if(current===attempt && !document.hidden) useAnim();});
   }catch(e){ useAnim(); }
-  clock.push(setTimeout(function(){if(!playing) useAnim();},2200));
-  clock.push(setTimeout(toTitle,8500));
+  clock.push(setTimeout(function(){if(!playing) useAnim();},4400));
+  clock.push(setTimeout(toTitle,14000));
 }
 vid.addEventListener("playing",function(){
   if(ended || fallback){vid.pause();return;}
@@ -1034,7 +928,7 @@ vid.addEventListener("error",function(){if(attempt) useAnim();});
 
 /* ---------- toque en cualquier parte ---------- */
 function onTap(e){
-  if(!$("arena").hidden) return;
+  if(!$("arena").hidden || !$("album").hidden) return;
   var blocked=A.on && !A.live();
   if(e && e.target && e.target.closest && e.target.closest("#tools")) return;
   /* Destrabar va PRIMERO: un toque es un gesto valido para el navegador
@@ -1051,7 +945,7 @@ function onTap(e){
 }
 document.addEventListener("pointerdown", onTap);
 document.addEventListener("keydown", function(e){
-  if(!$("arena").hidden) return;
+  if(!$("arena").hidden || !$("album").hidden) return;
   if(SEL.abierta) return;
   var f = document.activeElement;
   if(f && (f.tagName === "BUTTON" || f.tagName === "A")) return;
@@ -1075,6 +969,23 @@ function alTocar(el, fn){
   });
 }
 
+function playTrack(name){
+  for(const btn of $("tracks").children)btn.setAttribute("aria-pressed",btn.dataset.cue===name);
+  A.scene(name,true);
+}
+alTocar($("listen"),()=>{
+  if(!A.on)sndBtn.click();
+  wakeAudio();A.pick();clearClock();titleOn(false);FX.off();
+  $("album").hidden=false;playTrack("cenizas");
+  $("tracks").firstElementChild.focus();
+});
+for(const btn of $("tracks").children)btn.onclick=()=>{A.pick();playTrack(btn.dataset.cue);};
+function closeAlbum(){
+  $("album").hidden=true;A.scene("cenizas",true);A.pick();titleOn(true);FX.on();
+  $("listen").focus();
+}
+$("closeAlbum").onclick=closeAlbum;
+document.addEventListener("keydown",e=>{if(!$("album").hidden&&e.key==="Escape"){e.preventDefault();closeAlbum();}});
 alTocar($("skip"),function(){wakeAudio(); toTitle();});
 alTocar($("enableAudio"),function(){wakeAudio();});
 alTocar($("cta"),function(){ if(!$("cta").disabled) onTap(null); });
@@ -1164,7 +1075,7 @@ var SEL = (function(){
   }
   function entrar(){
     if(abierta || !$("arena").hidden) return;
-    abierta=true; clearClock(); titleOn(false); FX.off();
+    abierta=true; A.scene("elenco"); clearClock(); titleOn(false); FX.off();
     if(!slots.childElementCount) build();
     pg.classList.add('on'); SELFX.on();
     choose(GRILLA.indexOf(last)); fitLabels();
@@ -1175,7 +1086,7 @@ var SEL = (function(){
     abierta=false; pg.classList.remove('on'); SELFX.off();
     document.activeElement?.blur();
     if(fight){last=GRILLA[current]; Arena.open(last);}
-    else{titleOn(true); FX.on(); A.goHit();}
+    else{A.scene("cenizas");titleOn(true); FX.on(); A.goHit();}
   }
   alTocar(go,()=>{if(!go.disabled){wakeAudio(); salir(true);}});
   alTocar($("back"),()=>salir());
@@ -1199,6 +1110,9 @@ var SEL = (function(){
   return {entrar,salir,get abierta(){return abierta;},get last(){return last;}};
 })();
 
+document.addEventListener("click",e=>{
+  if(e.target.closest("#arena button:not(#hit):not(#kick)")) A.fx("click");
+},true);
 /* ---------- arranque ---------- */
 paintSnd();
 startVideo();
@@ -1225,5 +1139,5 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
 }
 </script>
 
-<script src="demo.js?v=2"></script>
+<script src="demo.js?v=3"></script>
 </body></html>

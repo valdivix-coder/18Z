@@ -49,6 +49,7 @@ window.Arena = (() => {
     release("hit"); release("kick"); queued=null; keys.clear(); dx=dy=0; stick=null; pad.firstElementChild.style.transform='';
   }
   function message(name,body,action,canShare=false){
+    A.paused=true;A.level();
     clearInput(); report.hidden=false;
     for(const id of ['hit','kick','pad']) $(id).hidden=true;
     $('result').textContent=name; $('stats').textContent=body;
@@ -59,7 +60,7 @@ window.Arena = (() => {
   }
   async function open(choice=SEL.last){
     if(mode!=='off'||!choice.power) return;
-    hero=choice; A.scene(true);
+    hero=choice; A.wave=1; A.paused=true; A.scene("cerro");
     const run=++serial;
     mode='loading'; clearClock(); titleOn(false); FX.off(); vid.pause();
     $('studio').hidden=true; stage.classList.add('fighting');
@@ -93,11 +94,13 @@ window.Arena = (() => {
   function resume(){
     for(const id of ['hit','kick','pad']) $(id).hidden=false;
     document.activeElement?.blur();
+    A.paused=false;A.level();
+    if(mode==='ready')A.voice(11,860,.95,.44);
     $('pause').disabled=false; report.hidden=true; clearInput(); mode='fight'; last=performance.now();
     cancelAnimationFrame(frame); frame=requestAnimationFrame(loop);
   }
   function exit(change=false){
-    A.scene(false);
+    A.scene(change?"elenco":"cenizas");
     ++serial; cancelAnimationFrame(frame); clearInput(); mode='off';
     panel.hidden=true; stage.classList.remove('fighting'); $('studio').hidden=false;
     if(change){SEL.entrar();return;}
@@ -110,7 +113,8 @@ window.Arena = (() => {
     message('PAUSA','OLEADA '+wave+' / 3     ·     '+score+' PTS','SEGUIR');
   }
   function spawn(){
-    wave++; next=0;
+    wave++; next=0; A.wave=wave;A.level();
+    if(active())A.voice(11,820,.86+wave*.07,.39);
     for(let i=0;i<wave+1;i++){
       const side=(i%2?-1:1)*(p.x>480?-1:1);
       const heavy=wave>1 && i%2;
@@ -144,6 +148,8 @@ window.Arena = (() => {
         }
       }
     }
+    const voice={pedrito:5,lamon:7,eltono:9}[hero.id];
+    A.voice(voice+(kind!=='hit'?1:0),p.x,(kind==='power'?.86:1)+Math.random()*.08,.34);
     const m=moves[kind];
     p.kind=kind;p.age=0;p.attack=m.wind+m.active;p.cool=p.attack+m.recover;
     if(kind==='hit'){
@@ -193,6 +199,7 @@ window.Arena = (() => {
       p.x+=x/norm*218*dt; p.y+=y/norm*133*dt;
       if(Math.abs(x)>.15) p.face=Math.sign(x);
       p.stride+=dt; clamp(p);
+      if(Math.floor(p.stride*4)!==Math.floor((p.stride-dt)*4))A.fx("boot",p.x);
     }
 
     for(const card of cards){
@@ -224,7 +231,11 @@ window.Arena = (() => {
         if(Math.abs(gap)>78 || !close(p,e)){
           if(Math.abs(gap)>78) e.x+=e.face*(e.heavy?44:54+wave*9)*dt;
           e.y+=capped(p.y-e.y,-39*dt,39*dt);e.stride+=dt;
-        }else if(e.cool<=0 && !foes.some(o=>o.wind>0)) e.wind=e.heavy?.68:.46;
+          if(Math.floor(e.stride*1.85)!==Math.floor((e.stride-dt)*1.85))A.fx("drag",e.x);
+        }else if(e.cool<=0 && !foes.some(o=>o.wind>0)){
+          e.wind=e.heavy?.68:.46;
+          A.voice(e.heavy?12:14,e.x,e.heavy?.82:1.06,.38);
+        }
         for(const o of foes){
           if(o!==e && Math.abs(o.x-e.x)<51 && Math.abs(o.y-e.y)<32){
             e.y=capped(e.y+(e.y>o.y?1:-1)*dt*45,370,468);
@@ -282,6 +293,14 @@ window.Arena = (() => {
   function draw(){
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,960,540);
+    if(!REDUCE && p.attack && p.kind==='power' && p.age>=3){
+      ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=hero.color;
+      ctx.fillRect(0,0,960,540);ctx.globalAlpha=1;
+    }
+    if(held>.18){
+      ctx.beginPath();ctx.strokeStyle=hero.color;ctx.lineWidth=5;
+      ctx.arc(p.x,p.y-85,92,-Math.PI/2,Math.PI*(held/chargeTime*2-.5));ctx.stroke();
+    }
     for(const actor of [...foes,p].sort((a,b)=>a.y-b.y)) sprite(actor);
     for(const c of cards){
       if(hero.id!=='pedrito'){

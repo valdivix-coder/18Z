@@ -2,7 +2,7 @@
 
 Demo en JavaScript para celular horizontal. Desde la raíz del proyecto ejecutar
 `python3 -m http.server 3000` y abrir http://localhost:3000/inicio.html.
-En Vercel la ruta raíz sirve esa misma página. La demo 02 ofrece tres luchadores y cinco fichas.
+En Vercel la ruta raíz sirve esa misma página. La demo 03 ofrece tres luchadores y cinco fichas.
 Elige a Pedrito, La Mon o El Toño y resiste tres oleadas.
 Juego rápido recuerda al último luchador de la sesión.
 
@@ -10,8 +10,8 @@ Juego rápido recuerda al último luchador de la sesión.
 - J da un puñetazo. Mantén J o Puño 1,2 s para lanzar un especial. Suelta para volver a cargar. La recarga dura 2,4 s.
 - K o Patada tiene más alcance y empuja al enemigo.
 - Escape pausa o reanuda. Cambiar abre el selector.
-- La música suena en la intro, portada y selector. En combate quedan efectos y ambiente. Si el navegador bloquea el audio, toca el altavoz.
-- La composición se puede regenerar con `python3 herramientas/partitura.py` usando FluidSynth 3, TimGM6mb, NumPy, SciPy y ffmpeg.
+- El menú Banda sonora permite escuchar los seis temas. Santa Lucía atenúa la música durante golpes y pausa. Si el navegador bloquea el audio, toca el altavoz.
+- La composición se puede regenerar con `python3 herramientas/partitura.py` usando FluidSynth 3, TimGM6mb, NumPy, SciPy y ffmpeg. Las voces sintéticas se regeneran con `python3 herramientas/voces.py` y espeakng-loader 0.2.4.
 
 Ver [plan y auditoría](PLAN-18Z.md).
 

@@ -27,11 +27,6 @@
 #title #credits{font:15px Bungee,sans-serif;left:32px;line-height:1.12;color:white;transition-delay:.45s}
 #title #credits b{color:#b7ff50}
 #title #logoWrap{text-align:center;filter:drop-shadow(0 6px 2px #130914) drop-shadow(0 0 20px #ff811c66)}
-#logoWrap .insignia{position:relative;margin:auto;width:89%;height:88%;overflow:hidden}
-#logoWrap .insignia img{position:absolute;top:-41%;left:0;width:100%;height:auto;filter:none;
-  clip-path:polygon(5% 44%,6% 36%,16% 29%,25% 25%,29% 27%,30% 37%,34% 32%,42% 27%,50% 26%,58% 30%,61% 35%,62% 29%,74% 28%,92% 25%,96% 34%,93% 48%,88% 50%,85% 57%,94% 56%,96% 68%,90% 81%,81% 79%,75% 80%,61% 84%,58% 72%,50% 82%,42% 78%,34% 77%,29% 69%,25% 81%,15% 80%,9% 71%,12% 52%,6% 51%)}
-#logoWrap strong{display:inline-block;color:white;font:21px Bungee,sans-serif;letter-spacing:.13em;
-  background:#180e1c;line-height:1.25;padding:2px 16px;transform:rotate(-2deg);border-bottom:3px solid #97ee35}
 #arena{position:absolute;inset:0;z-index:44;background:#100d1a;touch-action:none;isolation:isolate}
 #fight{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d0914}
 #stage.fighting #tools{right:94px;top:0;padding:10px 0}
@@ -62,9 +57,6 @@
 #stage #enableAudio{pointer-events:auto;cursor:pointer}
 #arena::before{content:"";position:absolute;inset:0;background:var(--scene) center/cover;filter:blur(9px) brightness(.48)}
 #arena #pause:disabled{visibility:hidden}
-#stage #logoWrap strong{font-size:19px}
-#stage #logoWrap .insignia{height:85%;width:86%}
-#stage.fighting ~ #crt{opacity:.4}
 #pg-sel{font-family:Bungee,sans-serif;color:#fff}
 #stage #pg-sel .dim{background:linear-gradient(#0e0c23c9, #0f081e57 60%, #080519ee)}
 #pg-sel header{position:absolute;top:2px;left:4%;height:107px;width:85%;display:flex;align-items:center;gap:4%}
@@ -99,5 +91,22 @@
 #arena #hit b,#arena #kick b{display:block;font-size:25px;color:#ffef96}
 #arena .pressed{filter:brightness(1.35);transform:translateY(3px)}
 #report:not([hidden])~*{pointer-events:none}
-#stage.fighting #selBg,#stage.fighting .fig,#stage.fighting #backdrop{animation:none}
+#stage.fighting #selBg{animation:none}
 #stage.fighting~#crt{display:none}
+#title #logoWrap{width:580px;height:345px;left:calc(50% - 290px);top:55px;filter:drop-shadow(0 9px 0 #1d0519) drop-shadow(0 0 32px #090517)}
+#title #cta{top:425px}
+#title #ctaGlow{top:428px}
+#title #roster{bottom:18px}
+#title #credits{bottom:24px}
+#pg-sel header img{width:93px;border-radius:22%;margin:0 32px}
+#title.ready{background:radial-gradient(ellipse at center,#0e061988,transparent 78%)}
+#title #listen{display:none;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);height:48px;
+ font:16px Bungee,sans-serif;letter-spacing:.08em;color:#ffebac;text-shadow:0 2px 2px #05020b;padding:0 25px}
+#title.ready #listen{display:block;pointer-events:auto}
+#album{position:absolute;inset:0;background:#10081ace;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:27px;font:19px Bungee,sans-serif}
+#album h1{font-size:42px;color:#ffda65;text-shadow:0 4px #bd2c27;margin:0}
+#tracks{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:740px}
+#tracks button,#closeAlbum{padding:12px 20px;text-align:left;line-height:1.6;border-radius:9px;border:2px solid #9b8198;background:#170d24;color:#ffda85;font-size:14px}
+#tracks b{display:block;color:white;font-size:19px;font-weight:400}
+#tracks [aria-pressed=true]{border-color:#beff3e;background:#223418;color:#beff3e}
+#closeAlbum{color:white;font-size:18px;padding:8px 40px}

@@ -7,6 +7,21 @@ import numpy as np
 from scipy import signal
 from scipy.io import wavfile
 
+import sys
+# duración del compás, transporte, solista, acompañamiento y giro armónico
+cues={
+    "cenizas": (2.5,0,42,46,0),
+    "elenco": (1.92,5,21,25,4),
+    "cerro": (1.8,0,60,46,8),
+    "tunel": (1.6,-2,43,12,12),
+    "ramadas": (1.7,3,21,46,6),
+    "fonda": (1.5,0,61,52,10)
+}
+if len(sys.argv)==1:
+    for cue in cues: run([sys.executable,__file__,cue],check=True)
+    sys.exit()
+cue=sys.argv[1]
+bar,shift,lead,answer,offset=cues[cue]
 lib = CDLL('libfluidsynth.so.3')
 def bind(name, result, *args):
     f = getattr(lib, name)
@@ -20,14 +35,15 @@ program = bind('fluid_synth_program_change', c_int, Ptr, c_int, c_int)
 on = bind('fluid_synth_noteon',c_int,Ptr,c_int,c_int,c_int)
 off = bind('fluid_synth_noteoff',c_int,Ptr,c_int,c_int)
 render = bind('fluid_synth_write_float',c_int,Ptr,c_int,Ptr,c_int,c_int,Ptr,c_int,c_int)
-for ch, instrument in enumerate([48,49,60,24,25,47,52,42,46]):
+for ch, instrument in enumerate([48,49,60,24,25,47,52,lead,answer,40,47,25]):
     program(s,ch,instrument)
 rate = 44100
-unit = 2.5/6   # 6/8 con hemiolas. El segundo compás termina con el título.
+unit = bar/6   # 6/8 con hemiolas. El segundo compás termina con el título.
 length = 16*6
 events = []
 rng = np.random.default_rng(18)
 def note(ch, t, n, dur, v):
+    if ch!=9: n+=shift
     for time,vel in ((t,v),(t+dur,0)):
         events.append((round(time*rate*unit),ch,n,vel))
 
@@ -37,8 +53,29 @@ chords = [(38,45,52,53),(38,45,50,53),(34,41,50,53),(33,40,46,52),
           (38,45,53,57),(41,48,57,60),(36,43,52,55),(34,41,50,53),
           (31,38,46,53),(34,41,50,57),(33,40,50,52),(33,40,49,55)]
 tune = [0,0,57,58,57,53,50,49,62,65,64,62,58,57,52,0]
+chords=chords[offset:]+chords[:offset]
+tune=tune[offset:]+tune[:offset]
+patterns={
+ "cenizas":[0,3,5], "elenco":[0,1.5,3,4.5], "cerro":[0,1,2,3,5],
+ "tunel":[0,.5,2,2.5,3,4,4.5], "ramadas":[0,1,2,3,4,5], "fonda":[0,.5,1,2,3,3.5,4,5,5.5]}
 for i,(a,b,c,d) in enumerate(chords):
     t=i*6
+    if cue!="cenizas" or i>=3:
+        # Frase de respuesta en ocho compases y contracanto agudo.
+        pat=patterns[cue]
+        notes=[a,b,c,b,d,c,b,a,b]
+        for k,j in enumerate(pat):
+            pitch=notes[k] if cue!="tunel" else [a,b][k%2]
+            note(12,t+j,pitch+12,.42,93 if j in (0,3) else 61)
+            if cue in ("cerro","tunel","fonda"):
+                note(11,t+j,a+12,.34,80 if j in (0,3) else 48)
+            if cue in ("elenco","ramadas"):
+                note(9,t+j,54 if j%2 else 37,.2,65)
+        if i%8 in (1,2,4,5,6):
+            for j,n in enumerate([d,c,b,c] if i%2 else [b,c,d,c]):
+                note(10,t+j*1.5,n+12,1.44,63 if i<8 else 78)
+        if cue=="fonda":
+            for n in (b,c,d): note(6,t,n,5.9,68)
     for n in [a,b,c,d]:
         note(1,t,n,5.98,67 if i<4 else 77)
     if i in (0,2,4,8,9,11,12,14):
@@ -82,8 +119,8 @@ for i in range(16):
         t=np.arange(min(N-pos,rate*2))/rate
         body=np.sin(2*np.pi*(46*t-6*np.exp(-t*23)))*np.exp(-t*3.2)
         air=signal.sosfilt(signal.butter(2,780,fs=rate,output='sos'),rng.normal(size=t.size))
-        mix[pos:pos+t.size]+=(body+air*4*np.exp(-t*11))[:,None]*(4 if not step else 1.5)
-    if i in (2,4,8,12,15):
+        mix[pos:pos+t.size]+=(body+air*4*np.exp(-t*11))[:,None]*((2.2 if cue=='elenco' else 4) if not step else 1.5)
+    if i in (3,4,8,12,15):
         pos=round(i*6*unit*rate)
         t=np.linspace(0,1,rate*2)
         noise=signal.sosfilt(signal.butter(2,[230,3200],fs=rate,output='sos',btype='bandpass'),rng.normal(size=(t.size,2)),axis=0)
@@ -97,4 +134,4 @@ mix[-rate:]*=np.linspace(1,0,rate)[:,None]
 with TemporaryDirectory() as tmp:
     path=Path(tmp)/'mix.wav'
     wavfile.write(path,rate,np.tanh(mix/5).astype(np.float32))
-    run(['ffmpeg','-loglevel','error','-y','-i',path,'-af','highpass=f=32,loudnorm=I=-16:TP=-2:LRA=8','-ar','44100','-b:a','144k',Path(__file__).resolve().parents[1]/'assets/alameda.mp3'],check=True)
+    run(['ffmpeg','-loglevel','error','-y','-i',path,'-af','highpass=f=32,loudnorm=I=-16:TP=-2:LRA=8','-ar','44100','-b:a','144k',Path(__file__).resolve().parents[1]/'assets'/(cue+'.mp3')],check=True)

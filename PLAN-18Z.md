@@ -1,3 +1,19 @@
+# 18Z · Demo 03 · Santa Lucía
+
+La portada vuelve al logo original y el selector muestra el icono completo.
+La apertura interpola los cinco segundos originales a 360 fotogramas en 7,5 s.
+Hay seis pistas accesibles en Banda sonora. Solo Santa Lucía es jugable.
+El tema de combate se atenúa al recibir o dar golpes y durante la pausa.
+Las voces de esfuerzo son sintéticas. Consultar README.md para regenerarlas.
+
+Se revisó la rama claude/game-start-character-select-7x748f hasta acd7168.
+Su arena tiene ocho fichas jugables y sustituye a La Mon y Falzate por La Primera
+y Juancho. Se mantuvieron los tres atlas de la demo 02 y sus ocho fichas.
+Se adaptaron el gruñido al anticipar el ataque, el aro de carga y el destello
+dentro del lienzo. El especial sigue siendo automático a los 1,2 s.
+
+## Historial
+
 # 18Z · Demo 02 · Santa Lucía
 
 El estado actual se describe en README.md. El selector muestra ocho personajes.

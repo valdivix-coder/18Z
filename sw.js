@@ -13,7 +13,7 @@
    —arte incluido— sin que nadie se entere, y en una app instalada eso
    no se arregla recargando.
    =================================================================== */
-var CACHE = "z18-v3";
+var CACHE = "z18-v4";
 
 self.addEventListener("install", function(e){ self.skipWaiting(); });
 self.addEventListener("activate", function(e){
