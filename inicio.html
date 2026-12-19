@@ -2418,7 +2418,7 @@ var ARENA = (function(){
         pegarA(z, dano, yo.cara, empuje); tocado=true;
       }
     }
-    if(tipo==="especial"){ sfx("especial"); fogonazo(false); }
+    if(tipo==="especial"){ sfx("especial"); destello=0.42; }
     else if(tocado) sfx(tipo);
     else sfx("aire");
   }
@@ -2429,6 +2429,7 @@ var ARENA = (function(){
     reloj+=PASO;
     enfriaEsp=Math.max(0,enfriaEsp-PASO);
     ["espera","golpe","dolor","inv","brillo"].forEach(function(k){ yo[k]=Math.max(0,yo[k]-PASO); });
+    destello=Math.max(0,destello-PASO);
 
     var ex=palX+(teclas.der?1:0)-(teclas.izq?1:0);
     var ey=palY+(teclas.aba?1:0)-(teclas.arr?1:0);
@@ -2549,7 +2550,7 @@ var ARENA = (function(){
     }
   }
 
-  var orden=[], velo=null;
+  var orden=[], velo=null, destello=0;
   function pintar(){
     cx.setTransform(cv.width/W,0,0,cv.width/W,0,0);
     if(fondo) cx.drawImage(fondo,0,0,W,H); else { cx.fillStyle="#120a10"; cx.fillRect(0,0,W,H); }
@@ -2584,6 +2585,20 @@ var ARENA = (function(){
         cx.lineTo(Math.cos(ang)*rr, Math.sin(ang)*rr);
       }
       cx.closePath(); cx.fill(); cx.restore();
+    }
+    /* EL DESTELLO DEL ESPECIAL VA DENTRO DEL LIENZO, centrado en quien
+       lo lanza, y no es el `fogonazo()` de las transiciones. Aquel cubre
+       la pantalla entera: sirve para tapar un CORTE entre pantallas, que
+       pasa una vez, pero aqui saldria cada seis segundos lavando el HUD
+       y los botones. Dentro del lienzo el golpe se lee donde ocurre y la
+       barra de vida se sigue viendo, que en pleno combate importa mas. */
+    if(destello>0){
+      var d=destello/0.42;
+      var g=cx.createRadialGradient(yo.x,yo.y-90,10,yo.x,yo.y-90,420);
+      g.addColorStop(0,"rgba(255,246,214,"+(0.85*d).toFixed(3)+")");
+      g.addColorStop(0.45,"rgba(255,170,60,"+(0.34*d).toFixed(3)+")");
+      g.addColorStop(1,"rgba(255,120,30,0)");
+      cx.fillStyle=g; cx.fillRect(0,0,W,H);
     }
     hud();
   }
