@@ -59,14 +59,15 @@ async def main():
         await pg.keyboard.up("k")
         await pg.tap("#retry")
         await pg.evaluate("""()=>{
-          let last=-40;
+          let last=-40,turn=0;
           function play(){
             const s=Arena.state;
             if(s.mode!=='fight')return;
             if(s.steps<13)document.dispatchEvent(new KeyboardEvent('keydown',{key:'d'}));
             else document.dispatchEvent(new KeyboardEvent('keyup',{key:'d'}));
-            if(s.steps-last>=25){
-              for(const type of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(type,{key:'k'}));
+            if(s.steps-last>=17){
+              const key=s.wave===1 || turn++%3===0?'k':'j';
+              for(const type of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(type,{key}));
               last=s.steps;
             }
             requestAnimationFrame(play);

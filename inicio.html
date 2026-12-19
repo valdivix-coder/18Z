@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-04.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=42">
-<link rel="preload" href="demo.js?v=42" as="script">
+<link rel="stylesheet" href="demo.css?v=43">
+<link rel="preload" href="demo.js?v=43" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -265,7 +265,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="ctaGlow" aria-hidden="true"></div>
     <button id="cta" disabled>▶ ELEGIR PERSONAJE</button><button id="roster" disabled>JUEGO RÁPIDO</button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
-    <div id="credits"><b>DEMO 04.2</b><br>SANTA LUCÍA</div>
+    <div id="credits"><b>DEMO 04.3</b><br>SANTA LUCÍA</div>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -578,6 +578,8 @@ var A = {
       case 'sweep': layer(1,460,2700,.18,.21,.08);break;
       case 'charge': layer(1,240,2600,.085,.72,.6);break;
       case 'power': layer(1,3500,290,.3,.68,.024);layer(0,174,41,.5,.5);break;
+      case 'block': layer(1,3200,960,.24,.075);layer(0,1174,880,.13,.19);layer(0,587,440,.14,.14);break;
+      case 'break': layer(1,4100,480,.32,.21);layer(0,293,73,.32,.23);break;
       case 'kick': layer(1,780,200,.59,.3);layer(0,146,39,.64,.27);layer(1,4200,920,.23,.105);break;
       case 'hurt': layer(1,630,120,.54,.38);layer(0,119,31,.48,.36);break;
       case 'punch': layer(1,2400,260,.52,.16);layer(0,194,60,.52,.145);break;
@@ -1206,5 +1208,5 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
 }
 </script>
 
-<script src="demo.js?v=42"></script>
+<script src="demo.js?v=43"></script>
 </body></html>
