@@ -199,3 +199,20 @@
 #pg-sel #goBtn,#available{margin-top:1px}
 #pg-sel #available{background:#241635;color:#fff2b0}
 #stage button:focus-visible,#report label:focus-within{outline:4px solid white;outline-offset:3px}
+
+#guardia{position:absolute;top:0;height:100%;filter:drop-shadow(0 4px 2px #090619);pointer-events:none}
+#cinta{position:fixed;inset:0 auto 0 -10%;width:30%;transform:translateX(-150%);pointer-events:none;z-index:500;
+ background:linear-gradient(90deg,transparent,#244ea577 60%,#fff7 60% 64%,#cf214777 64% 95%,#bdff41 95%)}
+#postal{margin:auto;color:#fff6db;background:#110e21;border:2px solid #bdff41;padding:12px;max-height:96dvh;max-width:96vw;touch-action:pan-y}
+#postal::backdrop{background:#080519e8}
+#postal[open]{display:flex;align-items:center;gap:16px}
+#postal canvas{height: min(84dvh,620px);max-width:43vw;object-fit:contain}
+#postal>div{width:min(42vw,315px);display:grid;gap:7px;text-align:center;font:600 14px system-ui}
+#postal h2{font:clamp(15px,4vh,26px) Bungee,sans-serif;color:#bdff41}
+#formatos{display:flex;gap:5px}
+#postal :is(a,button){display:block;flex:1;background:#292341;border:1px solid #958bae;font:13px Bungee,sans-serif;line-height:1.2;padding:12px 3px;text-decoration:none;color:white}
+#postal :is([aria-pressed=true],#enviar){background:#bdff41;color:#110e21}
+#postal #bajar{border-color:#ffcf61;color:#ffcf61}
+#postal :focus-visible{outline:2px solid white;outline-offset:2px}
+#postal #estadoLogro{font-size:12px;color:#ddd4eb}
+@media(max-height:360px){#postal>div{gap:4px}#postal :is(a,button){padding:8px 2px}}

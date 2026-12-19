@@ -1,0 +1,166 @@
+// Firma visual y sonora. Un único reloj para la postura seleccionada.
+const Firma=(()=>{
+  let timer,version=0;
+  function stop(){
+    ++version;
+    clearTimeout(timer);
+    $('guardia').hidden=true;
+    $('p1Sprite').style.opacity='';
+  }
+  async function guard(id){
+    stop();
+    const rig={
+      pedrito:[.38,.26,.66,.21,1,1],
+      lamon:[.42,.29,.69,.25,1.2,1.4],
+      eltono:[.38,.28,.69,.27,.8,1.1]
+    }[id];
+    if(!rig||REDUCE)return;
+    const img=$('p1Sprite'), cv=$('guardia'),v=version;
+    try{await img.decode();}catch{return;}
+    if(v!==version)return;
+    const [lx,ly,rx,ry,lean,bend]=rig;
+    const h=cv.height=360,w=cv.width=Math.round(h*img.naturalWidth/img.naturalHeight);
+    const g=cv.getContext('2d',{willReadFrequently:true});
+    g.drawImage(img,0,0,w,h);
+    const src=new Uint32Array(g.getImageData(0,0,w,h).data.buffer);
+    const frame=g.createImageData(w,h),out=new Uint32Array(frame.data.buffer);
+    // Pesos suaves por articulación. La suela queda fuera de la cadena.
+    const weights=new Float32Array(w*h*4);
+    for(let i=0;i<src.length;i++){
+      const x=i%w/w,y=Math.floor(i/w)/h;
+      const weight=(cx,cy,s)=>Math.exp(-((x-cx)**2+(y-cy)**2)/s);
+      weights[i*4]=weight(lx,ly,.012);
+      weights[i*4+1]=weight(rx,ry,.013);
+      weights[i*4+2]=weight(.51,.34,.075);
+      weights[i*4+3]=(x-.5)*weight(x,.66,.011);
+    }
+    const start=performance.now();
+    function pose(){
+      if(v!==version)return;
+      timer=setTimeout(pose,1000/24);
+      if(document.hidden)return;
+      const a=(performance.now()-start)*Math.PI/960;
+      const shift=Math.sin(a)*lean, down=(1-Math.cos(2*a))*.5*bend;
+      const jab=Math.max(0,Math.sin(a-.6))**6, lift=Math.sin(2*a-.7);
+      for(let i=0;i<src.length;i++){
+        const x=i%w,y=Math.floor(i/w),k=i*4;
+        const base=Math.min(1,Math.max(0,(.87-y/h)*3.3));
+        const dx=shift*base*7+weights[k+1]*jab*12-weights[k]*lift*4+
+          weights[k+2]*lift*3+weights[k+3]*down*13;
+        const dy=down*base*6-weights[k+1]*(jab*7+lift*3)+weights[k]*lift*6+weights[k+2]*lift*2;
+        const u=Math.round(x-dx);
+        out[i]=u<0||u>=w?0:src[Math.round(y-dy)*w+u];
+      }
+      g.putImageData(frame,0,0);
+      cv.hidden=false;img.style.opacity=0;
+    }
+    pose();
+  }
+  function sound(event){
+    if(!A.on||!A.live())return;
+    const ctx=A.ctx, end=event==='win'||event==='loss';
+    const notes=event==='win'?[62,69,65,64,74]:event==='loss'?[65,64,57,50]:
+      event==='wave'?[50,57]:event==='last'?[50,57,65,64]:[74,81,77,76];
+    notes.forEach((n,i)=>{
+      const t=ctx.currentTime+i*(end?.135:.067), osc=ctx.createOscillator(),g=ctx.createGain();
+      osc.type='triangle';osc.frequency.value=440*2**((n-69)/12);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(end?.15:.075,t+.008);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(end?.85:.32));
+      osc.connect(g).connect(A.master);osc.start(t);osc.stop(t+1);
+    });
+  }
+  function cut(event){
+    sound(event);
+    if(REDUCE)return;
+    const band=$('cinta');
+    band.getAnimations().forEach(a=>a.cancel());
+    band.animate([{transform:'translateX(-110%) skew(-23deg)'},{transform:'translateX(520%) skew(-23deg)'}],{duration:380,easing:'ease-in-out'});
+  }
+  return {stop,guard,cut,sound};
+})();
+
+// El reto local es 0. Solo los cierres reales de campaña pueden enviar 1–4.
+const Postal=(()=>{
+  const stages=['Santa Lucía','Alameda','Metro','Parque O’Higgins','Gran Fonda Gran'];
+  const badges=['El cerro resiste','Rumbo al Metro','Última parada','La ramada resiste','Santiago resiste'];
+  let data,version=0,url,file,busy=false;
+  function clear(){
+    ++version;
+    if(url)URL.revokeObjectURL(url);
+    url=file=null;
+    $('bajar').removeAttribute('href');
+    $('bajar').hidden=$('enviar').hidden=true;
+  }
+  async function asset(name){
+    const img=new Image();img.src='assets/'+name+'.webp';await img.decode();return img;
+  }
+  async function paint(story){
+    clear();
+    const v=version,{stage,hero,score,kills,combo,seconds,assist,win}=data;
+    const cv=$('tarjeta'),h=cv.height=story?1920:1350,g=cv.getContext('2d');
+    for(const id of ['historia','post'])$(id).setAttribute('aria-pressed',String((id==='historia')===story));
+    $('estadoLogro').textContent='Preparando imagen…';
+    try{
+      const [logo,heroArt,bg]=await Promise.all([asset('logo'),asset('p-'+hero.id),asset(stage?'sel-bg':'cerro-01'),document.fonts.load('52px Bungee')]);
+      if(v!==version)return;
+      const w=h*bg.width/bg.height;
+      g.drawImage(bg,(1080-w)/2,0,w,h);
+      const shade=g.createLinearGradient(0,0,0,h);
+      for(const [y,c] of [[0,'#100c23'],[.4,'#100c2325'],[.68,'#100c23eb'],[1,'#100c23']])shade.addColorStop(y,c);
+      g.fillStyle=shade;g.fillRect(0,0,1080,h);
+      const lime='#bdff41',gold='#ffcf61',ink='#110e21',bone='#fff6db';
+      const label=(msg,y,size,color=bone)=>{
+        g.font=size+'px Bungee, sans-serif';g.textAlign='center';g.fillStyle=color;
+        g.lineWidth=11;g.lineJoin='round';g.strokeStyle=ink;
+        g.strokeText(msg,540,y,920);g.fillText(msg,540,y,920);
+      };
+      const top=story?188:44,base=story?1100:766;
+      const sw=story?450:340;
+      g.drawImage(logo,540-sw/2,top,sw,sw*logo.height/logo.width);
+      const sh=base-top-sw*.58-10,hw=sh*heroArt.width/heroArt.height;
+      g.save();g.shadowColor=hero.color;g.shadowBlur=40;
+      g.drawImage(heroArt,540-hw/2,base-sh,hw,sh);g.restore();
+      g.save();g.translate(540,base);g.rotate(-.045);
+      g.fillStyle=hero.color;g.fillRect(-600,-47,1200,94);
+      g.fillStyle=ink;g.fillRect(-600,-39,1200,78);g.restore();
+      label(hero.nom+'   /   '+stages[stage],base+14,43);
+      label(win?badges[stage]:'Volveré por más',base+133,74,win?lime:gold);
+      label(String(score).padStart(7,'0'),base+285,149);
+      label('PUNTOS   /   '+(assist?'ASISTIDO':'NORMAL'),base+346,41,gold);
+      label(kills+' Z   •   RACHA '+combo+'   •   '+seconds+' S',base+420,46);
+      label('¿ME SUPERAS?    /    18Z    ×    NEURALIA',base+516,34,lime);
+      const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/png'));
+      if(v!==version)return;
+      if(!blob)throw Error();
+      const name='18Z-'+hero.id+'-'+stage+'-'+score+'-'+h+'.png';
+      url=URL.createObjectURL(blob);$('bajar').href=url;$('bajar').download=name;$('bajar').hidden=false;
+      if(window.File&&navigator.share&&navigator.canShare){
+        file=new File([blob],name,{type:'image/png'});
+        $('enviar').hidden=!navigator.canShare({files:[file]});
+      }
+      $('estadoLogro').textContent=story?'Historia · Instagram, WhatsApp o TikTok':'Publicación · Instagram o Facebook';
+    }catch{
+      if(v===version)$('estadoLogro').textContent=url?'Usa la descarga PNG.':'No se pudo crear la postal. Vuelve a elegir el formato.';
+    }
+  }
+  function open(result){
+    const box=$('postal');
+    data=result;
+    $('resumenLogro').textContent=(data.win?badges[data.stage]:'Nuevo intento')+' · '+data.hero.nom+' · '+data.score+' pts';
+    box.onclose=clear;
+    $('cerrarPostal').onclick=()=>box.close();
+    $('historia').onclick=()=>paint(true);
+    $('post').onclick=()=>paint(false);
+    box.onclick=e=>{if(e.target.closest('button,a'))A.pick();};
+    $('enviar').onclick=async()=>{
+      if(busy||!file)return;
+      busy=true;
+      const v=version;
+      try{await navigator.share({files:[file]});}
+      catch(e){if(v===version&&e.name!=='AbortError')$('estadoLogro').textContent='Descarga el PNG y súbelo desde tu galería.';}
+      finally{busy=false;}
+    };
+    box.showModal();paint(true);
+  }
+  return {open};
+})();

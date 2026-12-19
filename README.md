@@ -2,7 +2,7 @@
 
 Demo en JavaScript para celular horizontal. Desde la raíz del proyecto ejecutar
 `python3 -m http.server 3000` y abrir http://localhost:3000/inicio.html.
-En Vercel la ruta raíz sirve esa misma página. La demo 03 ofrece tres luchadores y cinco fichas.
+En Vercel la ruta raíz sirve esa misma página. La demo 04.4 ofrece tres luchadores y cinco fichas.
 Elige a Pedrito, La Mon o El Toño y resiste tres oleadas.
 Juego rápido recuerda al último luchador de la sesión.
 
@@ -63,3 +63,11 @@ Los iconos van **sin canal alfa** —el lanzador de Android compone lo transpare
 sobre blanco y se vería como un cuadrado blanco— y el `maskable` mete el arte en el
 80% central, que es lo único que Android garantiza al aplicarle la forma del
 sistema. Nada de esto se nota desde el escritorio, así que lo vigila `chk-icono.py`.
+
+## Dirección de producción 04.4
+
+- [Guía ilustrada](guia-04-4.pdf) y [versión para lectura automática](GUIA-04-4.md).
+- [Control de avance](avance-04-4.xlsx) y [contratos de 42 tareas](produccion-04-4.json).
+- Regresión local con Python, Playwright y Chromium mediante `python pruebas/correr-todo.py`.
+- Regenerar los seis temas con `OMP_NUM_THREADS=1 python herramientas/partitura.py`. Ver dependencias del script.
+- El botón Mi postal descarga un PNG incluso sin Web Share. No se envía nada a servicios externos desde el juego.

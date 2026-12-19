@@ -22,11 +22,11 @@
 <meta name="theme-color" content="#120a10">
 <meta name="description" content="Sobrevive al apocalipsis en Santiago con tres luchadores. Un arcade chileno de Neuralia.">
 <link rel="icon" href="assets/icon-192.png">
-<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-04.mp3" fetchpriority="high">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=43">
-<link rel="preload" href="demo.js?v=43" as="script">
+<link rel="stylesheet" href="demo.css?v=44">
+<link rel="preload" href="demo.js?v=44" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -265,7 +265,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="ctaGlow" aria-hidden="true"></div>
     <button id="cta" disabled>▶ ELEGIR PERSONAJE</button><button id="roster" disabled>JUEGO RÁPIDO</button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
-    <div id="credits"><b>DEMO 04.3</b><br>SANTA LUCÍA</div>
+    <div id="credits"><b>DEMO 04.4</b><br>SANTA LUCÍA</div>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -287,7 +287,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <header><img alt="18Z" src="assets/icon-512.png"><h1>ELIGE TU PERSONAJE</h1></header>
     <div id="slots" role="group" aria-label="Personajes"></div>
     <section id="choice" aria-live="polite">
-      <div id="p1Box"><div id="sello" aria-hidden="true">18</div><img id="p1Sprite" alt=""></div>
+      <div id="p1Box"><div id="sello" aria-hidden="true">18</div><img id="p1Sprite" alt=""><canvas id="guardia" hidden aria-hidden="true"></canvas></div>
       <div id="p1Name"><span id="p1NameTxt"></span></div>
       <div id="p1Hint"></div>
       <button id="goBtn" type="button"></button>
@@ -338,6 +338,19 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <p>18Z se juega en horizontal</p>
 </div>
 
+<div id="cinta" aria-hidden="true"></div>
+<dialog id="postal" aria-labelledby="logroTitulo">
+  <canvas id="tarjeta" width="1080" height="1920" aria-label="Vista previa del resultado"></canvas>
+  <div><h2 id="logroTitulo">Tu postal</h2>
+    <div id="formatos"><button aria-pressed="true" id="historia">Historia 9:16</button><button aria-pressed="false" id="post">Post 4:5</button></div>
+    <p id="resumenLogro"></p>
+    <button id="enviar" hidden>Compartir imagen</button>
+    <a id="bajar" hidden>Descargar PNG</a>
+    <p role="status" id="estadoLogro"></p>
+    <button id="cerrarPostal" autofocus>Volver</button>
+  </div>
+</dialog>
+<script src="identidad.js?v=44"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -474,7 +487,7 @@ var A = {
   cache:new Map(), cue:"cenizas", serial:0, wave:1, paused:false,
   buffer:function(name){
     if(!this.cache.has(name)){
-      const file=["cenizas","elenco","cerro"].includes(name)?name+"-04":name;
+      const file=name==="voces"?name:name+"-44";
       const task=fetch("assets/"+file+".mp3").then(r=>r.arrayBuffer())
         .then(bytes=>this.ctx.decodeAudioData(bytes))
         .catch(err=>{this.cache.delete(name);throw err;});
@@ -542,7 +555,7 @@ var A = {
     }).catch(()=>{});
   },
   duck:function(){
-    if(!this.track)return;
+    if(!this.track||this.paused||!this.fighting)return;
     const t=this.ctx.currentTime, g=this.track.gain;
     g.cancelScheduledValues(t);g.setTargetAtTime(.14,t,.012);
     g.setTargetAtTime(.215+this.wave*.048,t+.095,.1);
@@ -551,10 +564,15 @@ var A = {
   fx:function(kind,x=480){
     if(!this.live() || !this.on || !this.noise) return;
     const ctx=this.ctx, t=ctx.currentTime, jitter=kind==="click"?1:.94+Math.random()*.12;
+    // Evita que un golpe múltiple tape el siguiente aviso.
+    const impact=kind==='punch'||kind==='kick'||kind==='hurt';
+    if(impact && this.lastImpactAt!==undefined && t-this.lastImpactAt<.034)return;
+    if(impact)this.lastImpactAt=t;
     const out=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
     if(out.pan) out.pan.value=(x-480)/880;
     out.connect(this.master); out.connect(this.verb);
-    const layer=(noise,from,to,level,dur,rise=.004)=>{
+    const layer=(noise,from,to,level,dur,rise=.004,delay=0)=>{
+      const t=ctx.currentTime+delay;
       const src=noise?ctx.createBufferSource():ctx.createOscillator();
       const f=noise?ctx.createBiquadFilter():src, g=ctx.createGain();
       if(noise){
@@ -580,9 +598,13 @@ var A = {
       case 'power': layer(1,3500,290,.3,.68,.024);layer(0,174,41,.5,.5);break;
       case 'block': layer(1,3200,960,.24,.075);layer(0,1174,880,.13,.19);layer(0,587,440,.14,.14);break;
       case 'break': layer(1,4100,480,.32,.21);layer(0,293,73,.32,.23);break;
-      case 'kick': layer(1,780,200,.59,.3);layer(0,146,39,.64,.27);layer(1,4200,920,.23,.105);break;
+      case 'kick':
+        layer(1,780,200,.51,.29);layer(0,146,44,.57,.27);
+        layer(1,4200,920,.23,.105);layer(0,220,73,.17,.19,.01,.029);break;
       case 'hurt': layer(1,630,120,.54,.38);layer(0,119,31,.48,.36);break;
-      case 'punch': layer(1,2400,260,.52,.16);layer(0,194,60,.52,.145);break;
+      case 'punch':
+        layer(1,2450,310,.48,.145);layer(0,196,65,.5,.14);
+        layer(1,4900,1500,.16,.058,.002,.011);break;
       case 'click': {
         const root=293.665*2**(({tunel:-2,ramadas:3}[this.cue]||0)/12);
         layer(1,3100,850,.16,.047);layer(0,root,root/2,.14,.081);
@@ -1110,6 +1132,7 @@ var SEL = (function(){
     $("sello").textContent=String(index+1).padStart(2,"0");
     if(hero.power)Arena.prepare(hero);
     $("p1Sprite").src="assets/p-"+hero.id+".webp";
+    Firma.guard(hero.id);
     $("p1NameTxt").textContent=hero.nom.toUpperCase();
     $("p1Hint").textContent=hero.power?hero.power+" · "+hero.tip:"Próximamente";
     go.disabled=!hero.power;
@@ -1139,7 +1162,7 @@ var SEL = (function(){
   }
   function entrar(){
     if(abierta || !$("arena").hidden) return;
-    abierta=true; A.scene("elenco"); clearClock(); titleOn(false); FX.off();
+    abierta=true; Firma.cut(); A.scene("elenco"); clearClock(); titleOn(false); FX.off();
     if(A.started)A.buffer("cerro").catch(()=>{});
     if(!slots.childElementCount) build();
     pg.classList.add('on'); SELFX.on();
@@ -1148,6 +1171,7 @@ var SEL = (function(){
   }
   function salir(fight=false){
     if(!abierta) return;
+    Firma.stop(); if(!fight)Firma.cut();
     abierta=false; pg.classList.remove('on'); SELFX.off();
     document.activeElement?.blur();
     if(fight){last=GRILLA[current];prefs.set("hero",last.id);quickLabel();Arena.open(last);}
@@ -1208,5 +1232,5 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
 }
 </script>
 
-<script src="demo.js?v=43"></script>
+<script src="demo.js?v=44"></script>
 </body></html>

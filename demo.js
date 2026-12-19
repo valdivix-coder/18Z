@@ -96,15 +96,15 @@ window.Arena = (() => {
     $('result').textContent=name; $('stats').textContent=body;
     $('pause').disabled=true;
     $('retry').textContent=action||''; $('retry').hidden=!action;
-    $('share').hidden=!canShare || !(navigator.share || navigator.clipboard);
-    $('share').textContent='COMPARTIR RETO';
+    $('share').hidden=!canShare;
+    $('share').textContent='MI POSTAL';
     if(action)$('retry').focus({preventScroll:true});
   }
   const assetsFor=h=>['cerro-01','arena-'+h.id,'zombi-01','f-'+h.id];
   function prepare(h){Promise.all(assetsFor(h).map(load)).catch(()=>{});}
   async function open(choice=SEL.last){
     if(mode!=='off'||!choice.power) return;
-    hero=choice; A.wave=1; A.paused=true; A.scene("cerro");
+    Firma.cut(); hero=choice; A.wave=1; A.paused=true; A.scene("cerro");
     const run=++serial;
     mode='loading'; clearClock(); titleOn(false); FX.off(); vid.pause();
     $('studio').hidden=true; stage.classList.add('fighting');
@@ -151,7 +151,7 @@ window.Arena = (() => {
     ++serial; cancelAnimationFrame(frame); clearInput(); mode='off';
     panel.hidden=true; stage.classList.remove('fighting'); $('studio').hidden=false;
     if(change){SEL.entrar();return;}
-    titleOn(true); FX.on(); $('replayBtn').style.display='';
+    Firma.cut(); titleOn(true); FX.on(); $('replayBtn').style.display='';
     document.activeElement?.blur();
   }
   function pause(){
@@ -161,7 +161,7 @@ window.Arena = (() => {
     message('PAUSA',hero.nom+'  /  Oleada '+wave+' de 3  /  '+score+' pts\n'+how+'\nMantén '+(touch.matches?'puño':'J')+' 1,2 s para '+hero.power+' · '+hero.tip,'SEGUIR');
   }
   function spawn(){
-    wave++; next=0; A.wave=wave;A.level();
+    wave++; if(wave>1)Firma.sound(wave===3?"last":"wave"); next=0; A.wave=wave;A.level();
     if(active())A.voice(11,820,.86+wave*.07,.39);
     const side=p.x>480?-1:1;
     reserve=[
@@ -394,7 +394,7 @@ window.Arena = (() => {
       mode='result';
       const win=!!p.hp;
       if(win)score+=p.hp*5;
-      A.fx(win?'power':'hurt');
+      Firma.cut(win?'win':'loss');
       message(win?'¡SANTA LUCÍA RESISTE!':'TE ATRAPARON',(p.usedAssist?'CON ASISTENCIA':'NORMAL')+'   ·   '+kills+' ZOMBIES   ·   '+score+' PTS   ·   '+Math.ceil(now)+' S'+(p.best>1?'\nMEJOR RACHA · '+p.best+' IMPACTOS':''),'OTRA VEZ',true);
     }else if(!foes.length && !reserve.length){
       if(!next){next=now+1.3;p.hp=Math.min(100,p.hp+14);}
@@ -573,7 +573,7 @@ window.Arena = (() => {
   const bindings={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowdown:'down',
     arrowleft:'left',arrowright:'right',j:'hit',k:'kick'};
   document.addEventListener('keydown',e=>{
-    if(mode==='off'||e.defaultPrevented)return;
+    if($('postal').open||mode==='off'||e.defaultPrevented)return;
     if(e.key==='Escape'&&!e.repeat){
       if(active())pause();else if(mode==='pause')resume();else exit();
     }else if(e.key==='Enter' && !e.repeat && !report.hidden && !e.target.closest('button,input')){
@@ -622,13 +622,8 @@ window.Arena = (() => {
     if(mode==='result')reset();
     resume();
   };
-  $('share').onclick=async()=>{
-    const text='Hice '+score+' puntos con '+hero.nom+' en Santa Lucía ('+(p.usedAssist?'con asistencia':'normal')+'). ¿Me ganas? 18Z · Neuralia';
-    const url=location.origin+location.pathname;
-    try{
-      if(navigator.share)await navigator.share({text,url});
-      else{await navigator.clipboard.writeText(text+' '+url);$('share').textContent='COPIADO';}
-    }catch(e){if(e.name!=='AbortError') $('share').textContent='INTENTA DE NUEVO';}
+  $('share').onclick=()=>{
+    if(mode==='result')Postal.open({stage:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:p.hp>0});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
   return {open,prepare,get state(){return {steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};

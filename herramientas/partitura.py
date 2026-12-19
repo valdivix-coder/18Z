@@ -35,7 +35,7 @@ program = bind('fluid_synth_program_change', c_int, Ptr, c_int, c_int)
 on = bind('fluid_synth_noteon',c_int,Ptr,c_int,c_int,c_int)
 off = bind('fluid_synth_noteoff',c_int,Ptr,c_int,c_int)
 render = bind('fluid_synth_write_float',c_int,Ptr,c_int,Ptr,c_int,c_int,Ptr,c_int,c_int)
-for ch, instrument in enumerate([48,49,60,24,25,47,52,lead,answer,40,47,25]):
+for ch, instrument in enumerate([48,49,60,24,25,47,52,lead,answer,40,47,25,lead,42]):
     program(s,ch,instrument)
 rate = 44100
 unit = bar/6   # 6/8 con hemiolas. El segundo compás termina con el título.
@@ -61,14 +61,23 @@ patterns={
 for i,(a,b,c,d) in enumerate(chords):
     t=i*6
     # Llamado común en re menor. El título cae en el primer pulso del compás 4.
+    # Una misma firma, en otra tesitura y con otra articulación en cada espacio.
+    if i in (0,4,8,12):
+        for j,n in enumerate((62,69,65,64) if i%8==0 else (65,64,62,57)):
+            beat=t+[0,1,3,5][j]
+            note(8,beat,n,.72 if cue=="tunel" else 1.22,65+i*2)
+            if i>=8:
+                note(13,beat,n+(12 if cue in ("ramadas","elenco") else -12),.86,56+i*2)
+    if 11<=i<=14:
+        for j in (0,3):
+            note(14,t+j,a+12,2.6,55+(i-11)*9)
+            note(9,t+j,36,.45,60+(i-11)*8)
+        if cue=="fonda": note(6,t+3,a+24,2.8,83)
     if cue in ("cenizas","elenco","cerro"):
         if cue=="cenizas" and i<3:
             for j,n in enumerate(((62,69,65),(62,65,69),(70,69,64))[i]):
                 note(3,t+2*j,n,2.25,94-j*6)
             note(6,t+1,c+12,4.9,49)
-        if i in (0,4,8,12):
-            for j,n in enumerate((62,69,65,64) if i%8==0 else (65,64,62,57)):
-                note(8,t+[0,1,3,5][j],n,1.25,67 if cue=="cenizas" else 76)
         if i>=3 or cue!="cenizas":
             # Cruce 3 contra 2 de la cueca, con apagados y respuesta de pandero.
             for beat in (0,2,4):
@@ -155,4 +164,4 @@ mix[-rate:]*=np.linspace(1,0,rate)[:,None]
 with TemporaryDirectory() as tmp:
     path=Path(tmp)/'mix.wav'
     wavfile.write(path,rate,np.tanh(mix/5).astype(np.float32))
-    run(['ffmpeg','-loglevel','error','-y','-i',path,'-af','highpass=f=32,loudnorm=I=-16:TP=-2:LRA=8','-ar','44100','-b:a','144k',Path(__file__).resolve().parents[1]/'assets'/(cue+('-04' if cue in ('cenizas','elenco','cerro') else '')+'.mp3')],check=True)
+    run(['ffmpeg','-loglevel','error','-y','-i',path,'-af','highpass=f=32,loudnorm=I=-16:TP=-2:LRA=8','-ar','44100','-b:a','192k',Path(__file__).resolve().parents[1]/'assets'/(cue+'-44'+'.mp3')],check=True)
