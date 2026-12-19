@@ -22,6 +22,7 @@
 <meta name="theme-color" content="#120a10">
 <meta name="description" content="Sobrevive al apocalipsis en Santiago con tres luchadores. Un arcade chileno de Neuralia.">
 <link rel="icon" href="assets/icon-192.png">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-04.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
 <link rel="stylesheet" href="demo.css?v=4">
@@ -936,13 +937,13 @@ function startVideo(){
     vid.currentTime=0; vid.playbackRate=1; A.pendingTitle=false; A.scene("cenizas",true);
     // Dar al decodificador una breve ventaja en dispositivos con autoplay.
     const ready=A.on && A.init()?A.buffer("cenizas").catch(()=>{}):Promise.resolve();
-    var play=Promise.race([ready,new Promise(r=>setTimeout(r,500))]).then(()=>{
+    var play=Promise.race([ready,new Promise(r=>setTimeout(r,3200))]).then(()=>{
       if(current===attempt&&!ended&&!document.hidden)return vid.play();
     });
     if(play) play.catch(function(){if(current===attempt && !document.hidden) useAnim();});
   }catch(e){ useAnim(); }
-  clock.push(setTimeout(function(){if(!playing) useAnim();},4400));
-  clock.push(setTimeout(toTitle,14000));
+  clock.push(setTimeout(function(){if(!playing) useAnim();},6800));
+  clock.push(setTimeout(toTitle,16500));
 }
 vid.addEventListener("playing",function(){
   if(ended || fallback){vid.pause();return;}
