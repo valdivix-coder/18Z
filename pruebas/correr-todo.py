@@ -30,6 +30,7 @@ SUITES = [
     "test-audio.py",        # el ambiente no se corta, el boton no se pega
     "test-demo.py",         # intro y combate de Pedrito
     "test-combate.py",      # golpes, especiales y controles pasivos
+    "test-inicio.py",       # primera partida y reingreso táctil
 ]
 
 def main():

@@ -83,8 +83,8 @@
 #p1Hint{color:#ffe597;font-size:15px}
 #pg-sel footer{position:absolute;left:3.5%;bottom:20px;width:62.5%;display:flex;align-items:center;justify-content:space-between;font-size:14px}
 #pg-sel footer span:first-of-type{color:#c3ff39}
-#pg-sel #goBtn,#back{border:2px solid #fff2c6;border-radius:9px;height:52px;padding:0 23px;background:#130d22;font-size:18px;box-shadow:0 4px #160921}
-#pg-sel #goBtn{margin-top:22px;color:#130a1e;background:linear-gradient(#dcff87,#90ec21);width:94%;font-size:21px}
+#pg-sel #goBtn,#available,#back{border:2px solid #fff2c6;border-radius:9px;height:52px;padding:0 23px;background:#130d22;font-size:18px;box-shadow:0 4px #160921}
+#pg-sel #goBtn,#available{margin-top:22px;color:#130a1e;background:linear-gradient(#dcff87,#90ec21);width:94%;font-size:21px}
 #pg-sel #goBtn:disabled{background:#211934;color:#e4ddeb;border-color:#8e829f;font-size:15px;cursor:default}
 #arena #hit,#arena #kick{width:102px;height:102px;font-size:16px;line-height:1.3}
 #arena #kick{right:140px;background:#2548b7e6}
@@ -121,7 +121,7 @@
 #title #logoWrap.in{animation:stamp .64s both}
 @keyframes stamp{0%{transform:scale(1.44) rotate(-4deg);opacity:0}38%{transform:scale(.95);opacity:1}63%{transform:scale(1.015)}100%{opacity:1;transform:none}}
 #title #bar{height:168px;background:linear-gradient(transparent,#080512d9 60%,#090415)}
-#title #cta,#title #roster,#pg-sel #goBtn,#back,#report #retry{border-radius:4px}
+#title #cta,#title #roster,#pg-sel #goBtn,#available,#back,#report #retry{border-radius:4px}
 #title #cta:hover,#title #cta:focus-visible,#pg-sel #goBtn:not(:disabled):hover{filter:brightness(1.14)}
 #title #credits{border-left:4px solid #b5fe3a;padding-left:11px;text-align:left}
 #stage #pg-sel .dim{background:linear-gradient(95deg,#08051bde,#120820b8 58%,#09071961),linear-gradient(transparent 50%,#0c061bec)}
@@ -140,18 +140,9 @@
 #p1Box{position:relative;height:297px}
 #p1Box:after{content:"";position:absolute;bottom:-3px;left:8%;width:84%;height:24px;background:#0b051cc9;transform:skew(-30deg);border-bottom:3px solid var(--accent);z-index:-1}
 #p1Name{font-size:27px;margin-top:12px}
-#pg-sel #goBtn{margin-top:15px}
+#pg-sel #goBtn,#available{margin-top:15px}
 #pg-sel.on #slots{animation:arrive .3s ease-out both}
 @keyframes arrive{from{opacity:0;transform:translateX(-32px)}}
-#route{display:none}
-#report.brief{background:linear-gradient(90deg,#070413f7 0%,#09071bea 32%,#10072600 88%);padding-left:6%;justify-content:flex-start;text-align:left;gap:15px}
-#report.brief #route{display:block;color:#c3ff3c;letter-spacing:.18em;border-left:5px solid;padding-left:12px}
-#report.brief h1{color:#fff1cd;font-size:46px}
-#report.brief p{font-size:20px;text-shadow:1px 2px #100a27}
-#report.brief small{display:none}
-#report.brief>*{animation:arrive .36s both}
-#report.brief #retry{min-width:165px}
-#report.brief~*{pointer-events:none}
 #stage.fighting #sndBtn,#arena #pause{width:68px;height:68px}
 @media(prefers-reduced-motion:reduce){
  #stage #title #logoWrap.in,#stage #slots,#stage #report.brief>*,#stage #shine,#stage #still.on,#stage #cta.in{animation:none;opacity:1}
@@ -166,7 +157,45 @@
 
 /* 04.1 */
 #assistLabel{display:none}
-#report.brief #assistLabel{display:flex;align-items:center;gap:10px;flex-basis:100%;cursor:pointer;font:700 17px system-ui;color:#efffc5;min-height:44px}
 #assist{width:24px;height:24px;accent-color:#b5f644}
 #pg-sel #p1Hint{font-size:13px;min-height:34px}
-#pg-sel #goBtn{margin-top:6px}
+#pg-sel #goBtn,#available{margin-top:6px}
+
+/* 04.2 · indicaciones sin bloquear la arena. */
+#coach{position:absolute;left:50%;top:110px;transform:translateX(-50%);
+ border-left:6px solid #beff38;background:#0d091bea;color:#fff5da;
+ padding:9px 18px;font:20px/1.35 Bungee,sans-serif;white-space:nowrap;
+ box-shadow:0 4px 0 #10072080;pointer-events:none}
+#leftLabel{display:none}
+#report.settings label{display:flex;align-items:center;gap:10px;font:700 19px system-ui;
+ background:#211830;border:2px solid #685c79;padding:0 16px;border-radius:6px;
+ min-height:72px;cursor:pointer}
+#report.settings label:has(:checked){border-color:#c5ff48;color:#c5ff48}
+#report.settings #leftLabel{margin-right:1%}
+#report.settings label input{width:26px;height:26px;accent-color:#bdff41}
+#report.settings{gap:12px;padding:0 4%}
+#report.settings #retry{margin-left:10%}
+#report.settings #exit{margin-right:10%}
+#report p{line-height:1.48}
+#arena.lefty #pad{left:auto;right:28px}
+#arena.lefty #kick{right:auto;left:140px}
+#arena.lefty #hit{right:auto;left:23px}
+#stage #tools button,#stage.fighting #sndBtn,#arena #pause{width:74px;height:74px}
+#stage.fighting #tools{right:108px}
+#stage #tools button::after{inset:-4px}
+#stage #tools #enableAudio{font-size:16px}
+#stage.fighting #enableAudio{display:none}
+#title #cta{top:383px;height:74px}
+#title #ctaGlow{top:398px}
+#title #logoWrap{top:48px;height:322px}
+#title #listen{height:74px;bottom:3px;font-size:19px}
+#title #roster,#stage #skip,#report button,#pg-sel #goBtn,#available,#back,#closeAlbum{min-height:74px;font-size:19px}
+#title #roster{bottom:17px}
+#title.ready #roster{transition:opacity .2s}
+#title #cta.in{animation-delay:.12s}
+#pg-sel footer{bottom:14px}
+#pg-sel #p1Hint{font:700 19px/1.2 system-ui;min-height:47px;padding:0 5px}
+#pg-sel #p1Box{height:272px}
+#pg-sel #goBtn,#available{margin-top:1px}
+#pg-sel #available{background:#241635;color:#fff2b0}
+#stage button:focus-visible,#report label:focus-within{outline:4px solid white;outline-offset:3px}

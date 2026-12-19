@@ -52,6 +52,10 @@ with sync_playwright() as pw:
             else:
                 ok(result['hp']==0 and result['mode']=='result','sin victoria pasiva',(i,key,result))
         if i==0:
+            ok(run("""while(foes[0].x-p.x>moves.kick.range && steps<600)tick();
+                      return steps===195"""),"primer blanco a 3,25 segundos sin desplazamiento")
+            ok(run("""let e=foes[0];damage(e,5,1,'hit');damage(e,5,1,'hit');
+                      hurtPlayer(e,10);return p.best===2 && p.chain===0"""),"racha de impactos termina al recibir daño")
             for length,count in [(71,0),(72,1),(300,1)]:
                 ok(run(f"press('hit');for(let i=0;i<{length};i++)combat();release('hit');combat();combat();return cards.length")==count,'límite de carga',length)
             ok(run("press('hit');for(let i=0;i<55;i++)combat();press('kick');return held===0 && fired"),'cancelación por patada')

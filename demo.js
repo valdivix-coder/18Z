@@ -3,6 +3,26 @@ window.Arena = (() => {
   const panel = $('arena'), ctx = $('fight').getContext('2d');
   const pad = $('pad'), report = $('report');
   const keys = new Set();
+  const coach=$('coach'), touch=matchMedia('(pointer:coarse)');
+  for(const id of ['assist','leftHand']){
+    $(id).checked=prefs.get(id)==='1';
+    $(id).onchange=()=>{prefs.set(id,$(id).checked?'1':'0');A.pick();};
+  }
+  function guidance(){
+    let hint='';
+    if(!active() || next)hint='';
+    else if(foes.some(e=>e.warn))hint='↑  SAL DE LA FRANJA  ↓';
+    else if(steps<105 && !p.attacks)hint='SANTA LUCÍA   /   RESISTE 3 OLEADAS';
+    else if(wave===1 && steps<600){
+      if(!p.stride && !p.attacks && steps<180)hint=touch.matches?'MUEVE LA PALANCA':'MUÉVETE CON WASD O FLECHAS';
+      else if(held>6)hint='SIGUE PULSANDO PARA CARGAR';
+      else if(!p.usedHit)hint=touch.matches?'TOCA PUÑO PARA GOLPEAR':'J   /   PUÑO';
+      else if(!p.usedKick)hint=touch.matches?'TOCA PATADA PARA ALEJARLOS':'K   /   PATADA';
+      else if(!p.usedPower)hint=(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+' 1,2 S   /   '+hero.power.toUpperCase();
+    }
+    if(coach.textContent!==hint)coach.textContent=hint;
+    if(coach.hidden!==!hint)coach.hidden=!hint;
+  }
   const art = [], images=new Map();
   const chargeTime=72, recharge=144;
   const controls=new Map();
@@ -63,7 +83,8 @@ window.Arena = (() => {
     release("hit"); release("kick"); queued=null; keys.clear(); dx=dy=0; stick=null; pad.firstElementChild.style.transform='';
   }
   function message(name,body,action,canShare=false){
-    report.classList.toggle('brief',mode==='ready');
+    report.classList.toggle('settings',mode==='pause');
+    coach.hidden=true;
     A.paused=mode!=='ready';A.level();
     clearInput(); report.hidden=false;
     for(const id of ['hit','kick','pad']) $(id).hidden=true;
@@ -72,6 +93,7 @@ window.Arena = (() => {
     $('retry').textContent=action||''; $('retry').hidden=!action;
     $('share').hidden=!canShare || !(navigator.share || navigator.clipboard);
     $('share').textContent='COMPARTIR RETO';
+    if(action)$('retry').focus({preventScroll:true});
   }
   const assetsFor=h=>['cerro-01','arena-'+h.id,'zombi-01','f-'+h.id];
   function prepare(h){Promise.all(assetsFor(h).map(load)).catch(()=>{});}
@@ -98,7 +120,8 @@ window.Arena = (() => {
     $('fight').width=960*scale; $('fight').height=540*scale;
     panel.style.setProperty('--scene','url('+art[0].src+')');
     $('fight').style.backgroundImage='linear-gradient(#12072b22,#14092633),url('+art[0].src+')';
-    reset();
+    reset();resume();
+    if(document.hidden || innerHeight>innerWidth*1.02)pause();
   }
   function reset(){
     cancelAnimationFrame(frame); clearInput();
@@ -106,15 +129,16 @@ window.Arena = (() => {
     p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0};
     foes=[]; cards=[]; bursts=[]; score=kills=wave=now=next=freeze=debt=0;
     mode='ready'; spawn(); draw();
-    message('CERRO SANTA LUCÍA',hero.nom.toUpperCase()+'   ·   RESISTE 3 OLEADAS\n'+(matchMedia('(pointer:coarse)').matches?'Palanca para moverte':'WASD o flechas   ·   J puño   ·   K patada')+'\nMantén puño 1,2 s para usar '+hero.power,'PELEAR');
   }
   function resume(){
     for(const id of ['hit','kick','pad']) $(id).hidden=false;
     document.activeElement?.blur();
     A.paused=false;A.level();
-    if(mode==='ready'){assisted=$('assist').checked;A.voice(11,860,.95,.44);}
+    assisted=$('assist').checked;
+    panel.classList.toggle('lefty',$('leftHand').checked);
+    if(mode==='ready')A.voice(11,860,.95,.44);
     $('pause').disabled=false; report.hidden=true; clearInput(); mode='fight'; last=performance.now();
-    cancelAnimationFrame(frame); frame=requestAnimationFrame(loop);
+    draw();cancelAnimationFrame(frame); frame=requestAnimationFrame(loop);
   }
   function exit(change=false){
     A.scene(change?"elenco":"cenizas");
@@ -127,7 +151,8 @@ window.Arena = (() => {
   function pause(){
     if(!active()) return;
     cancelAnimationFrame(frame); mode='pause';
-    message('PAUSA','OLEADA '+wave+' / 3     ·     '+score+' PTS','SEGUIR');
+    const how=touch.matches?'Palanca para moverte · Puño y patada':'WASD o flechas · J puño · K patada';
+    message('PAUSA',hero.nom+'  /  Oleada '+wave+' de 3  /  '+score+' pts\n'+how+'\nMantén '+(touch.matches?'puño':'J')+' 1,2 s para '+hero.power+' · '+hero.tip,'SEGUIR');
   }
   function spawn(){
     wave++; next=0; A.wave=wave;A.level();
@@ -143,7 +168,7 @@ window.Arena = (() => {
   function reinforce(){
     while(foes.length<3 && reserve.length && reserve[0].at<=steps){
       const {role,edge,y}=reserve.shift();
-      foes.push({x:edge===1?912:48,y,face:-edge,runner:role==='runner',heavy:role==='heavy',
+      foes.push({x:wave===1 && steps===0?656:edge===1?912:48,y,face:-edge,runner:role==='runner',heavy:role==='heavy',
         hp:{walk:36,heavy:60,runner:32}[role],cool:.5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0});
     }
   }
@@ -156,6 +181,10 @@ window.Arena = (() => {
     e.hp-=n; e.hurt=kind==='kick'?.39:.25; e.wind=e.attack=e.warn=e.dash=0; e.cool=.55;
     e.push=dir*(kind==='kick'?630:240)*(e.heavy?.65:1);
     impact(e.x-dir*18,e.y-115,kind==='power'?hero.color:kind==='kick'?'#75cfff':'#ffb323',kind==='hit'?2:3);
+    // Contar contactos reales (también un golpe a varios objetivos).
+    p.chain=steps-p.lastContact<=72?p.chain+1:1;
+    p.lastContact=steps;
+    p.best=Math.max(p.best||0,p.chain);
     score+=25;
     if(e.hp<=0){kills++;score+=e.heavy?200:100;}
     if(now-lastImpact>.06){
@@ -176,6 +205,8 @@ window.Arena = (() => {
     const voice={pedrito:5,lamon:7,eltono:9}[hero.id];
     A.voice(voice+(kind!=='hit'?1:0),p.x,(kind==='power'?.86:1)+Math.random()*.08,.34);
     const m=moves[kind];
+    if(kind==='hit')p.usedHit=true;
+    if(kind==='kick')p.usedKick=true;
     p.attacks=(p.attacks||0)+1;
     p.struck=new Set();
     p.kind=kind;p.age=0;p.attack=m.wind+m.active;p.cool=p.attack+m.recover;
@@ -206,7 +237,7 @@ window.Arena = (() => {
     if(p.kind==='power'){
       if(p.age!==m.wind)return;
       p.magic=recharge;
-      castPower();
+      p.usedPower=true;castPower();
       A.fx('power',p.x); return;
     }
     for(const e of foes){
@@ -252,7 +283,7 @@ window.Arena = (() => {
   function hurtPlayer(e,amount){
     if(p.inv)return;
     p.hp=Math.max(0,p.hp-amount);p.inv=.86;p.hurt=.23;p.attack=0;
-    cancelCharge();p.connected=false;queued=null;
+    cancelCharge();p.connected=false;queued=null;p.chain=0;
     p.x+=e.face*18;clamp(p);A.fx('hurt',p.x);impact(p.x,p.y-95,'#ff294f');
   }
   function occupied(){return foes.some(o=>o.wind>0 || o.warn || o.dash);}
@@ -284,7 +315,7 @@ window.Arena = (() => {
     let x=dx+Number(keys.has('right'))-Number(keys.has('left'));
     let y=dy+Number(keys.has('down'))-Number(keys.has('up'));
     const norm=Math.max(1,Math.hypot(x,y));
-    p.moving=!p.hurt && !p.attack && Math.hypot(x,y)>.12;
+    p.moving=!p.hurt && !p.attack && Math.hypot(x,y)>0;
     if(p.moving){
       p.x+=x/norm*218*dt; p.y+=y/norm*133*dt;
       if(Math.abs(x)>.15) p.face=Math.sign(x);
@@ -331,7 +362,7 @@ window.Arena = (() => {
       const win=!!p.hp;
       if(win)score+=p.hp*5;
       A.fx(win?'power':'hurt');
-      message(win?'¡SANTA LUCÍA RESISTE!':'TE ATRAPARON',kills+' ZOMBIES   ·   '+score+' PTS   ·   '+Math.ceil(now)+' S','OTRA VEZ',true);
+      message(win?'¡SANTA LUCÍA RESISTE!':'TE ATRAPARON',kills+' ZOMBIES   ·   '+score+' PTS   ·   '+Math.ceil(now)+' S'+(p.best>1?'\nMEJOR RACHA · '+p.best+' IMPACTOS':''),'OTRA VEZ',true);
     }else if(!foes.length && !reserve.length){
       if(!next){next=now+1.3;p.hp=Math.min(100,p.hp+14);}
       if(now>=next)spawn();
@@ -361,6 +392,13 @@ window.Arena = (() => {
     const w=box[2]*h/box[3];
     ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));
     ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-3,60,8,0,0,Math.PI*2);ctx.fill();
+    if(!player && close(p,a) && Math.abs(a.x-p.x)<=moves.kick.range){
+      ctx.strokeStyle=Math.abs(a.x-p.x)<=moves.hit.range?'#caff41':'#84d9ff';
+      ctx.lineWidth=3;ctx.stroke();
+      if(Math.abs(a.x-p.x)<=moves.hit.range){
+        ctx.beginPath();ctx.ellipse(0,-3,46,5,0,0,Math.PI*2);ctx.stroke();
+      }
+    }
     if(a.runner&&!a.wind){
       text(a.rest?'¡AHORA!':a.warn?'¡ESQUIVA!':'»',0,-h-10,17,a.rest?'#beff3d':'#ffb952','center');
     }
@@ -442,6 +480,7 @@ window.Arena = (() => {
       ctx.restore();
     }
     if(mode==='ready')return;
+    guidance();
     ctx.fillStyle='#120d20da';ctx.fillRect(14,12,244,65);
     ctx.drawImage(art[3],64,0,200,200,17,14,60,60);
     text(hero.nom.toUpperCase(),80,36,18);
@@ -449,6 +488,10 @@ window.Arena = (() => {
     ctx.fillStyle=p.hp>25?'#ffe05d':'#ff5945';ctx.fillRect(81,44,p.hp*1.65,13);
     text(String(score).padStart(6,'0')+' PTS',80,72,12);
     text('OLEADA '+wave+'/3',768,40,19,'#ffe679','right');
+    if(p.chain>=2 && steps-p.lastContact<=72){
+      text(p.chain+' IMPACTOS',26,138,21,'#ffdc54');
+      ctx.fillStyle='#ffdc54';ctx.fillRect(26,145,146*(1-(steps-p.lastContact)/72),4);
+    }
     if(next)text(wave===1?'¡ESQUIVA LA FRANJA ROJA!':'¡SIGUE!',480,168,27,'#d4ff56','center');
     ctx.fillStyle='#161029de';ctx.fillRect(14,77,244,29);
     ctx.fillStyle='#443351';ctx.fillRect(22,94,224,6);
@@ -470,7 +513,7 @@ window.Arena = (() => {
     if(mode==='off'||e.defaultPrevented)return;
     if(e.key==='Escape'&&!e.repeat){
       if(active())pause();else if(mode==='pause')resume();else exit();
-    }else if(e.key==='Enter' && !e.repeat && !report.hidden && !e.target.closest('button')){
+    }else if(e.key==='Enter' && !e.repeat && !report.hidden && !e.target.closest('button,input')){
       $('retry').click();
     }else if(active()){
       const key=bindings[e.key.toLowerCase()];
@@ -481,13 +524,16 @@ window.Arena = (() => {
   function move(e){
     if(stick!==e.pointerId)return;
     const r=pad.getBoundingClientRect();
-    dx=capped((e.clientX-r.left-r.width/2)/(.28*r.width),-1,1);
-    dy=capped((e.clientY-r.top-r.height/2)/(.28*r.height),-1,1);
+    const x=(e.clientX-r.left-r.width/2)/(.28*r.width);
+    const y=(e.clientY-r.top-r.height/2)/(.28*r.height);
+    const radius=Math.hypot(x,y);
+    const strength=radius>.15?Math.min(1,(radius-.15)/.85)/radius:0;
+    dx=x*strength;dy=y*strength;
     pad.firstElementChild.style.transform='translate('+dx*32+'px,'+dy*32+'px)';
   }
   pad.onpointerdown=e=>{if(stick==null){stick=e.pointerId;pad.setPointerCapture(stick);move(e);}};
   pad.onpointermove=move;
-  pad.onlostpointercapture=e=>{if(stick===e.pointerId){stick=null;dx=dy=0;pad.firstElementChild.style.transform='';}};
+  pad.onpointercancel=pad.onpointerup=pad.onlostpointercapture=e=>{if(stick===e.pointerId){stick=null;dx=dy=0;pad.firstElementChild.style.transform='';}};
   for(const name of ['hit','kick']){
     const el=$(name);
     el.onpointerdown=e=>{

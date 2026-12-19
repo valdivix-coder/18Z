@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-04.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=41">
-<link rel="preload" href="demo.js?v=41" as="script">
+<link rel="stylesheet" href="demo.css?v=42">
+<link rel="preload" href="demo.js?v=42" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -241,7 +241,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <body><div id="backdrop"></div>
 
 <div id="stage">
-  <video id="vid" muted playsinline webkit-playsinline preload="auto"
+  <video id="vid" muted playsinline webkit-playsinline preload="none"
          poster="assets/intro-frame0.webp"
          aria-label="Intro: Santiago en llamas durante el apocalipsis zombi">
     <source src="assets/apertura.mp4" type="video/mp4">
@@ -265,7 +265,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="ctaGlow" aria-hidden="true"></div>
     <button id="cta" disabled>▶ ELEGIR PERSONAJE</button><button id="roster" disabled>JUEGO RÁPIDO</button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
-    <div id="credits"><b>DEMO 04.1</b><br>SANTA LUCÍA</div>
+    <div id="credits"><b>DEMO 04.2</b><br>SANTA LUCÍA</div>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -291,20 +291,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <div id="p1Name"><span id="p1NameTxt"></span></div>
       <div id="p1Hint"></div>
       <button id="goBtn" type="button"></button>
+      <button id="available" hidden>VER JUGABLES</button>
     </section>
     <footer><button id="back">‹ VOLVER</button><span>★ JUGABLE</span> <span>← ↑ ↓ → &nbsp; MOVER &nbsp; · &nbsp; ENTER &nbsp; ELEGIR</span></footer>
   </section>
 
   <section id="arena" hidden aria-label="Santa Lucía">
     <canvas width="1280" height="720" id="fight" aria-label="Combate contra tres oleadas"></canvas>
+    <div id="coach" role="status" aria-live="polite" hidden></div>
     <div id="pad"><div></div></div>
     <button id="hit" aria-label="Puño, mantener para especial"><b>J</b>PUÑO</button>
     <button id="kick"><b>K</b>PATADA</button>
     <button id="pause" aria-label="Pausar"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
     <section id="report" hidden>
-      <div id="route">ETAPA 01 &nbsp; / &nbsp; ALAMEDA</div>
-      <h1 id="result"></h1><p id="stats"></p>
+      <h1 id="result" role="status"></h1><p id="stats"></p>
       <label id="assistLabel"><input type="checkbox" id="assist"> Asistencia · repetir patada y avisos más largos</label>
+      <label id="leftLabel"><input type="checkbox" id="leftHand"> Ataques a la izquierda</label>
       <button id="retry">REINTENTAR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
       <small>18Z · NEURALIA</small>
@@ -358,6 +360,11 @@ var PERSONAJES = [
   {id:"falzate", nom:"Falzate", w:361,h:485,sexo:"h",color:"#a8d746"}
 ];
 var GRILLA = PERSONAJES.slice();
+// Preferencias locales opcionales. El juego también funciona sin almacenamiento.
+const prefs={
+  get(key){try{return localStorage.getItem('18z.'+key)}catch{return null}},
+  set(key,value){try{localStorage.setItem('18z.'+key,value)}catch{}}
+};
 function fit(){
   var vw = window.innerWidth, vh = window.innerHeight;
   /* el escenario se estira hasta el ancho real del telefono: asi la fila
@@ -879,22 +886,24 @@ function fogonazo(conAro){
   if(conAro){ r.classList.remove("go"); void r.offsetWidth; r.classList.add("go"); }
 }
 
-function toTitle(){
+function toTitle(returning=false){
   if(ended) return;
   $("skip").hidden = true;
   ended = true; playing = false; clearClock();
-  fogonazo(true);
+  prefs.set("intro","seen");
+  if(!returning)fogonazo(true);
   $("prologo").classList.remove("roll");
   if(A.started && (!A.song || vid.currentTime<7.35)) A.scene("cenizas",true);
-  A.titleHit();
+  if(!returning)A.titleHit();
   clock.push(setTimeout(function(){
     still.classList.add("on");
     vid.classList.add("gone"); anim.classList.add("gone");
     clock.push(setTimeout(function(){ try{ vid.pause(); }catch(e){} }, 380));
     titleOn(true);
+    if(window.Arena)Arena.prepare(SEL.last);
     FX.on();
     if(A.started)A.buffer("elenco").catch(()=>{});
-  }, 90));
+  }, returning?0:90));
 }
 
 function armClock(ms){
@@ -931,7 +940,7 @@ function startVideo(){
   vid.classList.remove("gone");
   anim.classList.remove("gone","on");
   anim.onload=anim.onerror=null; anim.removeAttribute("src");
-  if(REDUCE){ vid.pause(); toTitle(); return; }
+  if(REDUCE){ vid.pause(); toTitle(true); return; }
   $("prologo").classList.remove("roll");
   vid.muted=true; vid.playsInline=true;
   try{
@@ -1082,7 +1091,12 @@ document.addEventListener("visibilitychange", function(){
    =========================================================== */
 var SEL = (function(){
   const pg=$("pg-sel"), slots=$("slots"), go=$("goBtn");
-  let abierta=false, current=0, last=GRILLA[0];
+  const saved=prefs.get("hero");
+  let abierta=false, current=0, last=GRILLA.find(h=>h.power && h.id===saved)||GRILLA[0];
+  function quickLabel(){
+    $("roster").textContent="JUGAR · "+last.nom.toUpperCase();
+  }
+  quickLabel();
   function choose(index){
     current=index;
     const hero=GRILLA[index];
@@ -1097,7 +1111,9 @@ var SEL = (function(){
     $("p1NameTxt").textContent=hero.nom.toUpperCase();
     $("p1Hint").textContent=hero.power?hero.power+" · "+hero.tip:"Próximamente";
     go.disabled=!hero.power;
-    go.textContent=hero.power?"CONFIRMAR  ▸":"NO DISPONIBLE";
+    go.hidden=!hero.power;
+    $("available").hidden=!!hero.power;
+    go.textContent="PELEAR  ▸";
   }
   function build(){
     for(const [i,hero] of GRILLA.entries()){
@@ -1132,9 +1148,12 @@ var SEL = (function(){
     if(!abierta) return;
     abierta=false; pg.classList.remove('on'); SELFX.off();
     document.activeElement?.blur();
-    if(fight){last=GRILLA[current]; Arena.open(last);}
-    else{A.scene("cenizas");titleOn(true); FX.on(); A.goHit();}
+    if(fight){last=GRILLA[current];prefs.set("hero",last.id);quickLabel();Arena.open(last);}
+    else{A.scene("cenizas");titleOn(true); FX.on(); A.goHit(); $("cta").focus({preventScroll:true});}
   }
+  alTocar($("available"),()=>{
+    choose(GRILLA.indexOf(last));slots.children[current].focus({preventScroll:true});A.pick();
+  });
   alTocar(go,()=>{if(!go.disabled){wakeAudio(); salir(true);}});
   alTocar($("back"),()=>salir());
   document.addEventListener("keydown",e=>{
@@ -1146,7 +1165,7 @@ var SEL = (function(){
     }else if(e.key==="Escape"){
       e.preventDefault();salir();
     }else if(e.key==="Enter" && (e.target.closest(".slot") || e.target===document.body)){
-      e.preventDefault(); if(!e.repeat && !go.disabled) go.click();
+      e.preventDefault(); if(!e.repeat) (go.disabled?$("available"):go).click();
     }
   });
   window.addEventListener('resize',fitLabels);
@@ -1162,7 +1181,8 @@ document.addEventListener("click",e=>{
 },true);
 /* ---------- arranque ---------- */
 paintSnd();
-startVideo();
+if(prefs.get('intro')==='seen' || navigator.connection?.saveData)toTitle(true);
+else startVideo();
 if(A.on && A.init()){
   if(A.live()) wakeAudio();
   else A.ctx.resume().then(tryUnlock,paintSnd);
@@ -1186,5 +1206,5 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
 }
 </script>
 
-<script src="demo.js?v=41"></script>
+<script src="demo.js?v=42"></script>
 </body></html>
