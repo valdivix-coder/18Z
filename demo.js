@@ -4,7 +4,14 @@ window.Arena = (() => {
   const pad = $('pad'), report = $('report');
   const keys = new Set();
   const art = [], images=new Map();
-  const chargeTime=1.2;
+  const chargeTime=72, recharge=144;
+  const controls=new Map();
+  let assisted=false, reserve=[], steps=0;
+  const powers={
+    tarot:{damage:48,speed:445,length:620,width:32},
+    voz:{damage:36,rx:192,ry:68,push:74},
+    choque:{damage:54,reach:300,width:42,push:48}
+  };
   let hero, queued, held=0, fired=false, scale, lastImpact=-1;
   const moves={
     hit:{wind:2,active:6,recover:7,range:121,damage:18},
@@ -42,10 +49,17 @@ window.Arena = (() => {
     keys.add(name);
     if(name==='hit'||name==='kick'){
       $(name).classList.add('pressed');
+      if(name==='kick')cancelCharge();
+      if(name==='hit' && p.magic)fired=true;
       queued={name,ttl:10};
     }
   }
+  function cancelCharge(){
+    held=0;
+    if(keys.has('hit'))fired=true;
+  }
   function clearInput(){
+    controls.clear();
     release("hit"); release("kick"); queued=null; keys.clear(); dx=dy=0; stick=null; pad.firstElementChild.style.transform='';
   }
   function message(name,body,action,canShare=false){
@@ -88,7 +102,7 @@ window.Arena = (() => {
   }
   function reset(){
     cancelAnimationFrame(frame); clearInput();
-    lastImpact=-1;
+    lastImpact=-1; steps=0;
     p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0};
     foes=[]; cards=[]; bursts=[]; score=kills=wave=now=next=freeze=debt=0;
     mode='ready'; spawn(); draw();
@@ -98,7 +112,7 @@ window.Arena = (() => {
     for(const id of ['hit','kick','pad']) $(id).hidden=false;
     document.activeElement?.blur();
     A.paused=false;A.level();
-    if(mode==='ready')A.voice(11,860,.95,.44);
+    if(mode==='ready'){assisted=$('assist').checked;A.voice(11,860,.95,.44);}
     $('pause').disabled=false; report.hidden=true; clearInput(); mode='fight'; last=performance.now();
     cancelAnimationFrame(frame); frame=requestAnimationFrame(loop);
   }
@@ -118,22 +132,30 @@ window.Arena = (() => {
   function spawn(){
     wave++; next=0; A.wave=wave;A.level();
     if(active())A.voice(11,820,.86+wave*.07,.39);
-    for(let i=0;i<wave+1;i++){
-      const side=(i%2?-1:1)*(p.x>480?-1:1);
-      const heavy=wave>1 && i%2;
-      foes.push({x:side===1?888+i*55:65-i*65,y:396+(i*31)%65,face:-side,
-        heavy,hp:heavy?60:36,cool:.6+i*.3,wind:0,hurt:0,stride:0,attack:0});
+    const side=p.x>480?-1:1;
+    reserve=[
+      [['walk',side,0],['walk',side,90]],
+      [['walk',side,0],['heavy',-side,0],['runner',side,50]],
+      [['walk',side,0],['walk',-side,0],['runner',side,45],['heavy',-side,45]]
+    ][wave-1].map(([role,edge,delay],i)=>({role,edge,at:steps+delay,y:[396,453,429,388][i]}));
+    reinforce();
+  }
+  function reinforce(){
+    while(foes.length<3 && reserve.length && reserve[0].at<=steps){
+      const {role,edge,y}=reserve.shift();
+      foes.push({x:edge===1?912:48,y,face:-edge,runner:role==='runner',heavy:role==='heavy',
+        hp:{walk:36,heavy:60,runner:32}[role],cool:.5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0});
     }
   }
-  function impact(x,y,color){
+  function impact(x,y,color,pause=2){
     bursts.push({x,y,color,life:.16});
-    freeze=2*dt;
+    freeze=Math.max(freeze,pause);
   }
   function damage(e,n,dir,kind){
     if(e.hp<=0) return;
-    e.hp-=n; e.hurt=kind==='kick'?.39:.25; e.wind=e.attack=0; e.cool=.55;
+    e.hp-=n; e.hurt=kind==='kick'?.39:.25; e.wind=e.attack=e.warn=e.dash=0; e.cool=.55;
     e.push=dir*(kind==='kick'?630:240)*(e.heavy?.65:1);
-    impact(e.x-dir*18,e.y-115,kind==='power'?hero.color:kind==='kick'?'#75cfff':'#ffb323');
+    impact(e.x-dir*18,e.y-115,kind==='power'?hero.color:kind==='kick'?'#75cfff':'#ffb323',kind==='hit'?2:3);
     score+=25;
     if(e.hp<=0){kills++;score+=e.heavy?200:100;}
     if(now-lastImpact>.06){
@@ -154,24 +176,26 @@ window.Arena = (() => {
     const voice={pedrito:5,lamon:7,eltono:9}[hero.id];
     A.voice(voice+(kind!=='hit'?1:0),p.x,(kind==='power'?.86:1)+Math.random()*.08,.34);
     const m=moves[kind];
+    p.attacks=(p.attacks||0)+1;
     p.struck=new Set();
     p.kind=kind;p.age=0;p.attack=m.wind+m.active;p.cool=p.attack+m.recover;
     if(kind==='hit'){
-      p.combo=now-p.previous<.7?(p.combo+1)%3:0;
-      p.previous=now; A.fx('swish',p.x);
+      p.combo=p.connected && steps-p.previous<42?(p.combo+1)%3:0;
+      p.previous=steps; A.fx('swish',p.x);
     }else if(kind==='kick') A.fx('sweep',p.x);
-    else{p.magic=2.4; fired=true; held=0;}
+    else{fired=true; held=0;}
+    p.connected=false;
   }
   function combat(){
     if(p.cool) p.cool--;
     if(keys.has('hit')&&!fired&&!p.magic){
-      held=Math.min(chargeTime,held+dt);
-      if(Math.abs(held-.5)<.001)A.fx('charge',p.x);
+      held=Math.min(chargeTime,held+1);
+      if(held===30)A.fx('charge',p.x);
     }
     if(!p.cool&&!p.hurt){
       if(held>=chargeTime) attack('power');
       else if(queued) attack(queued.name);
-      else if(keys.has('kick')) attack('kick');
+      else if(assisted && keys.has('kick')) attack('kick');
       queued=null;
     }
     if(queued && --queued.ttl<=0)queued=null;
@@ -181,21 +205,81 @@ window.Arena = (() => {
     if(p.age<m.wind || p.age>=m.wind+m.active)return;
     if(p.kind==='power'){
       if(p.age!==m.wind)return;
-      cards.push({x:p.x+p.face*56,y:p.y,dir:p.face,seen:new Set()});
+      p.magic=recharge;
+      castPower();
       A.fx('power',p.x); return;
     }
     for(const e of foes){
       const d=(e.x-p.x)*p.face;
       if(!p.struck.has(e) && d>=-15 && d<=m.range && close(p,e)){
-        p.struck.add(e);
+        p.struck.add(e);p.connected=p.kind==='hit';
         damage(e,p.kind==='hit'&&p.combo===2?32:m.damage,p.face,p.kind);
       }
     }
   }
+  function castPower(){
+    const type=hero.ability, spec=powers[type];
+    cards.push({type,base:p.x,x:p.x,y:p.y,dir:p.face,seen:new Set(),age:0});
+    if(type==='tarot')return;
+    for(const e of foes){
+      const x=e.x-p.x,y=e.y-p.y;
+      const inside=type==='voz' ? (x/spec.rx)**2+(y/spec.ry)**2<=1
+        : x*p.face>=0 && x*p.face<=spec.reach && Math.abs(y)<=spec.width;
+      if(!inside)continue;
+      const dir=Math.sign(x)||p.face;
+      if(type==='choque')e.guard=false;
+      damage(e,spec.damage,dir,'power');
+      e.push=0;
+      e.x=capped(e.x+dir*spec.push,36,924);
+    }
+  }
+  function advanceEffects(){
+    const spec=powers.tarot;
+    for(const card of cards){
+      card.age++;
+      if(card.type!=='tarot')continue;
+      const start=card.x;
+      const end=Math.min(spec.length,card.age*spec.speed*dt);
+      card.x=card.base+end*card.dir;
+      for(const e of foes){
+        if(!card.seen.has(e) && (e.x-start)*card.dir>=0 && (e.x-card.x)*card.dir<=0 && Math.abs(e.y-card.y)<=spec.width){
+          damage(e,spec.damage,card.dir,'power');card.seen.add(e);
+        }
+      }
+    }
+    cards=cards.filter(c=>c.type==='tarot'?c.age*spec.speed*dt<spec.length:c.age<16);
+  }
+  function hurtPlayer(e,amount){
+    if(p.inv)return;
+    p.hp=Math.max(0,p.hp-amount);p.inv=.86;p.hurt=.23;p.attack=0;
+    cancelCharge();p.connected=false;queued=null;
+    p.x+=e.face*18;clamp(p);A.fx('hurt',p.x);impact(p.x,p.y-95,'#ff294f');
+  }
+  function occupied(){return foes.some(o=>o.wind>0 || o.warn || o.dash);}
+  function runCharge(e,gap){
+    if(e.rest){e.rest--;return true;}
+    if(e.warn){
+      if(--e.warn===0){e.dash=18;A.fx('sweep',e.x);}
+      return true;
+    }
+    if(e.dash){
+      e.x=capped(e.x+e.face*240/18,36,924);
+      if(!e.landed && Math.abs(p.x-e.x)<24 && Math.abs(p.y-e.y)<24){
+        e.landed=true;hurtPlayer(e,12);
+      }
+      if(--e.dash===0){e.cool=72*dt;e.rest=e.landed?0:42;}
+      return true;
+    }
+    if(e.cool>0 || occupied() || Math.abs(gap)<180 || Math.abs(gap)>250 || Math.abs(p.y-e.y)>=24)return false;
+    e.face=Math.sign(gap);e.warn=assisted?47:36;e.landed=false;
+    A.voice(12,e.x,1.16,.48);
+    return true;
+  }
   function tick(){
-    if(freeze>0){freeze-=dt;return;}
-    now+=dt;
-    for(const key of ['hurt','magic','inv']) p[key]=Math.max(0,p[key]-dt);
+    if(freeze>0){freeze--;return;}
+    now+=dt;steps++;reinforce();
+    if(p.magic)p.magic--;
+    for(const key of ['hurt','inv']) p[key]=Math.max(0,p[key]-dt);
     combat();
     let x=dx+Number(keys.has('right'))-Number(keys.has('left'));
     let y=dy+Number(keys.has('down'))-Number(keys.has('up'));
@@ -208,38 +292,30 @@ window.Arena = (() => {
       if(Math.floor(p.stride*4)!==Math.floor((p.stride-dt)*4))A.fx("boot",p.x);
     }
 
-    for(const card of cards){
-      card.x+=card.dir*445*dt;
-      for(const e of foes){
-        if(!card.seen.has(e) && Math.abs(e.x-card.x)<42 && close(e,card)){
-          damage(e,48,card.dir,"power");card.seen.add(e);
-        }
-      }
-    }
-    cards=cards.filter(c=>c.x>-30 && c.x<990);
+    advanceEffects();
     foes=foes.filter(e=>e.hp>0);
     for(const e of foes){
       e.hurt=Math.max(0,e.hurt-dt);e.cool-=dt;e.attack=Math.max(0,e.attack-dt);
       if(e.hurt){e.x=capped(e.x+e.push*dt,36,924);e.push*=.86;}
       if(e.hurt||e.attack) continue;
       const gap=p.x-e.x;
+      if(e.runner && runCharge(e,gap))continue;
       if(e.wind>0){
         e.wind=Math.max(0,e.wind-dt);
         if(!e.wind){
-          e.attack=.18; e.cool=1.1;
+          e.attack=.18; e.cool=e.heavy?1.3:1.1;
           if(!p.inv && gap*e.face>=-10 && Math.abs(gap)<106 && close(e,p)){
-            p.hp=Math.max(0,p.hp-(e.heavy?16:10));p.inv=.86;p.hurt=.23;p.attack=0;
-            p.x+=e.face*18;clamp(p);A.fx('hurt',p.x);impact(p.x,p.y-95,'#ff294f');
+            hurtPlayer(e,e.heavy?16:10);
           }
         }
       }else{
         e.face=Math.sign(gap)||e.face;
         if(Math.abs(gap)>78 || !close(p,e)){
-          if(Math.abs(gap)>78) e.x+=e.face*(e.heavy?44:54+wave*9)*dt;
+          if(Math.abs(gap)>78) e.x+=e.face*(e.heavy?44:e.runner?86:60)*dt;
           e.y+=capped(p.y-e.y,-39*dt,39*dt);e.stride+=dt;
           if(Math.floor(e.stride*1.85)!==Math.floor((e.stride-dt)*1.85))A.fx("drag",e.x);
-        }else if(e.cool<=0 && !foes.some(o=>o.wind>0)){
-          e.wind=e.heavy?.68:.46;
+        }else if(e.cool<=0 && !occupied()){
+          e.wind=(e.heavy?42:30)*(assisted?1.3:1)*dt;
           A.voice(e.heavy?12:14,e.x,e.heavy?.82:1.06,.38);
         }
         for(const o of foes){
@@ -250,13 +326,13 @@ window.Arena = (() => {
       }
     }
     bursts=bursts.filter(b=>(b.life-=dt)>0);
-    if(!p.hp || (!foes.length && wave===3)){
+    if(!p.hp || (!foes.length && !reserve.length && wave===3)){
       mode='result';
       const win=!!p.hp;
       if(win)score+=p.hp*5;
       A.fx(win?'power':'hurt');
       message(win?'¡SANTA LUCÍA RESISTE!':'TE ATRAPARON',kills+' ZOMBIES   ·   '+score+' PTS   ·   '+Math.ceil(now)+' S','OTRA VEZ',true);
-    }else if(!foes.length){
+    }else if(!foes.length && !reserve.length){
       if(!next){next=now+1.3;p.hp=Math.min(100,p.hp+14);}
       if(now>=next)spawn();
     }
@@ -285,8 +361,12 @@ window.Arena = (() => {
     const w=box[2]*h/box[3];
     ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));
     ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-3,60,8,0,0,Math.PI*2);ctx.fill();
+    if(a.runner&&!a.wind){
+      text(a.rest?'¡AHORA!':a.warn?'¡ESQUIVA!':'»',0,-h-10,17,a.rest?'#beff3d':'#ffb952','center');
+    }
     if(a.wind)text('!',0,-h-3,28,'#ffda44','center');
     ctx.scale(player?a.face:-a.face,1);
+    if(a.warn||a.dash)ctx.rotate(a.dash?-.26:-.14);
     if(a.hurt)ctx.rotate((player?-1:1)*.12);
     if(player && p.inv>0 && Math.floor(now*14)%2) ctx.globalAlpha=.64;
     if(!player&&a.wind)ctx.translate(7,0);
@@ -303,23 +383,42 @@ window.Arena = (() => {
       ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=hero.color;
       ctx.fillRect(0,0,960,540);ctx.globalAlpha=1;
     }
-    if(held>.18){
+    if(held>10){
       ctx.beginPath();ctx.strokeStyle=hero.color;ctx.lineWidth=5;
       ctx.arc(p.x,p.y-85,92,-Math.PI/2,Math.PI*(held/chargeTime*2-.5));ctx.stroke();
     }
+    for(const e of foes){
+      if(!e.warn && !e.dash)continue;
+      ctx.save();ctx.translate(e.x,e.y);ctx.scale(e.face,1);
+      const reach=e.warn?240:e.dash*240/18;
+      ctx.fillStyle='#ed231e77';ctx.fillRect(0,-24,reach,48);
+      ctx.lineWidth=3;ctx.strokeStyle='#ffda65';ctx.strokeRect(0,-24,reach,48);
+      for(let x=16;x<reach-16;x+=36){
+        ctx.beginPath();ctx.moveTo(x,-12);ctx.lineTo(x+14,0);ctx.lineTo(x,12);ctx.stroke();
+      }
+      ctx.restore();
+    }
+    for(const c of cards){
+      if(c.type==='tarot')continue;
+      const spec=powers[c.type];
+      ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir,1);
+      ctx.globalAlpha=1-c.age/16;ctx.fillStyle=hero.color+'77';ctx.strokeStyle='#fff';ctx.lineWidth=3;
+      ctx.beginPath();
+      if(c.type==='voz')ctx.ellipse(0,0,spec.rx,spec.ry,0,0,Math.PI*2);
+      else ctx.rect(0,-spec.width,spec.reach,2*spec.width);
+      ctx.fill();ctx.stroke();
+      ctx.strokeStyle=hero.color;ctx.lineWidth=5;
+      for(let j=0;j<3;j++){
+        ctx.beginPath();
+        if(c.type==='voz')ctx.ellipse(0,-18*j,spec.rx-12*j,spec.ry-6*j,0,0,Math.PI*2);
+        else {const x=spec.reach-j*36;ctx.moveTo(x-22,-90);ctx.lineTo(x,-38);ctx.lineTo(x-22,16);}
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     for(const actor of [...foes,p].sort((a,b)=>a.y-b.y)) sprite(actor);
     for(const c of cards){
-      if(hero.id!=='pedrito'){
-        ctx.save();ctx.translate(c.x,c.y-96);ctx.scale(c.dir,1);
-        for(let j=0;j<3;j++){
-          ctx.strokeStyle=j===0?'#fff':hero.color;
-          ctx.lineWidth=5-j;ctx.beginPath();
-          if(hero.id==='lamon') ctx.arc(-j*14,0,52,-1.24,1.24);
-          else {ctx.moveTo(-25-j*14,-45);ctx.lineTo(20-j*14,0);ctx.lineTo(-25-j*14,45);}
-          ctx.stroke();
-        }
-        ctx.restore();continue;
-      }
+      if(c.type!=='tarot')continue;
       for(let j=-1;j<=1;j++){
       ctx.save();ctx.translate(c.x-Math.abs(j)*c.dir*17,c.y-99+j*21);
       ctx.rotate(j*.55+now*5);
@@ -350,12 +449,12 @@ window.Arena = (() => {
     ctx.fillStyle=p.hp>25?'#ffe05d':'#ff5945';ctx.fillRect(81,44,p.hp*1.65,13);
     text(String(score).padStart(6,'0')+' PTS',80,72,12);
     text('OLEADA '+wave+'/3',768,40,19,'#ffe679','right');
-    if(next)text('¡SIGUE!',480,168,27,'#d4ff56','center');
+    if(next)text(wave===1?'¡ESQUIVA LA FRANJA ROJA!':'¡SIGUE!',480,168,27,'#d4ff56','center');
     ctx.fillStyle='#161029de';ctx.fillRect(14,77,244,29);
     ctx.fillStyle='#443351';ctx.fillRect(22,94,224,6);
     ctx.fillStyle=p.magic?'#988ea1':hero.color;
-    ctx.fillRect(22,94,224*(p.magic?1-p.magic/2.4:held/chargeTime),6);
-    text(p.magic?'RECARGA '+p.magic.toFixed(1)+' S':held>.1?'CARGANDO '+hero.power.toUpperCase():'MANTÉN PUÑO · 1,2 S',22,91,11,hero.color);
+    ctx.fillRect(22,94,224*(p.magic?1-p.magic/recharge:held/chargeTime),6);
+    text(p.magic?'RECARGA '+(p.magic/60).toFixed(1)+' S':fired?'SUELTA EL PUÑO':held>6?'CARGANDO '+hero.power.toUpperCase():'MANTÉN PUÑO · 1,2 S',22,91,11,hero.color);
   }
   function loop(time){
     if(!active())return;
@@ -393,9 +492,13 @@ window.Arena = (() => {
     const el=$(name);
     el.onpointerdown=e=>{
       if(!active())return;
+      if(controls.has(name))return;
+      controls.set(name,e.pointerId);
       el.setPointerCapture(e.pointerId);press(name);
     };
-    el.onlostpointercapture=el.onpointercancel=el.onpointerup=()=>release(name);
+    el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>{
+      if(controls.get(name)===e.pointerId){controls.delete(name);release(name);}
+    };
     el.onclick=e=>{if(!e.detail){press(name);release(name);}};
   }
   $('pause').onclick=pause;
@@ -419,5 +522,5 @@ window.Arena = (() => {
     }catch(e){if(e.name!=='AbortError') $('share').textContent='INTENTA DE NUEVO';}
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
-  return {open,prepare,get state(){return {mode,wave,kills,score,hero:hero?.id,attack:p?.kind,charge:held,cooldown:p?.magic,hp:p?.hp,x:p?.x,y:p?.y};}};
+  return {open,prepare,get state(){return {steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
 })();

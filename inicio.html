@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-04.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=4">
-<link rel="preload" href="demo.js?v=4" as="script">
+<link rel="stylesheet" href="demo.css?v=41">
+<link rel="preload" href="demo.js?v=41" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -265,7 +265,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="ctaGlow" aria-hidden="true"></div>
     <button id="cta" disabled>▶ ELEGIR PERSONAJE</button><button id="roster" disabled>JUEGO RÁPIDO</button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
-    <div id="credits"><b>DEMO 04</b><br>SANTA LUCÍA</div>
+    <div id="credits"><b>DEMO 04.1</b><br>SANTA LUCÍA</div>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -304,6 +304,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <section id="report" hidden>
       <div id="route">ETAPA 01 &nbsp; / &nbsp; ALAMEDA</div>
       <h1 id="result"></h1><p id="stats"></p>
+      <label id="assistLabel"><input type="checkbox" id="assist"> Asistencia · repetir patada y avisos más largos</label>
       <button id="retry">REINTENTAR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
       <small>18Z · NEURALIA</small>
@@ -347,9 +348,9 @@ var STAGE_W = 960, STAGE_H = 540;
    El reparto activo. Solo los luchadores con poder tienen atlas de combate.
    =========================================================== */
 var PERSONAJES = [
-  {id:"pedrito", nom:"Pedrito", w:426,h:530,sexo:"h", power:"Tarot", color:"#cb77ff"},
-  {id:"lamon", nom:"La Mon", w:418,h:515,sexo:"m", power:"Voz de trueno",color:"#ff5b9e"},
-  {id:"eltono", nom:"El Toño", w:404,h:498,sexo:"h", power:"Onda de choque",color:"#6ecaff"},
+  {id:"pedrito", nom:"Pedrito", w:426,h:530,sexo:"h", power:"Tarot",ability:"tarot",tip:"Perfora una fila", color:"#cb77ff"},
+  {id:"lamon", nom:"La Mon", w:418,h:515,sexo:"m", power:"Voz de trueno",ability:"voz",tip:"Empuja a ambos lados",color:"#ff5b9e"},
+  {id:"eltono", nom:"El Toño", w:404,h:498,sexo:"h", power:"Onda de choque",ability:"choque",tip:"Golpea de frente",color:"#6ecaff"},
   {id:"tatan", nom:"Tatán", w:410,h:477,sexo:"h",color:"#ffc645"},
   {id:"lamami", nom:"La Mami", w:343,h:485,sexo:"m",color:"#59cbc3"},
   {id:"elboris", nom:"El Boris", w:400,h:491,sexo:"h",color:"#fe835c"},
@@ -1094,7 +1095,7 @@ var SEL = (function(){
     if(hero.power)Arena.prepare(hero);
     $("p1Sprite").src="assets/p-"+hero.id+".webp";
     $("p1NameTxt").textContent=hero.nom.toUpperCase();
-    $("p1Hint").textContent=hero.power?"Especial · "+hero.power:"Próximamente";
+    $("p1Hint").textContent=hero.power?hero.power+" · "+hero.tip:"Próximamente";
     go.disabled=!hero.power;
     go.textContent=hero.power?"CONFIRMAR  ▸":"NO DISPONIBLE";
   }
@@ -1185,5 +1186,5 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
 }
 </script>
 
-<script src="demo.js?v=4"></script>
+<script src="demo.js?v=41"></script>
 </body></html>

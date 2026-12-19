@@ -51,13 +51,31 @@ async def main():
         ok(await pg.evaluate("Arena.state.hp===0"),"derrota sin combatir")
         await pg.tap("#retry")
         ok(await pg.evaluate("Arena.state.wave===1 && Arena.state.hp===100"),"reintento limpio")
-        await pg.keyboard.down("j")
         await pg.keyboard.down("k")
+        await pg.wait_for_function("Arena.state.steps>=180")
+        ok(await pg.evaluate("Arena.state.attacks===1"),"K sostenida solo inicia una patada")
+        await pg.wait_for_function("Arena.state.mode==='result'",timeout=60000)
+        ok(await pg.evaluate("Arena.state.hp===0"),"sin victoria sosteniendo K")
+        await pg.keyboard.up("k")
+        await pg.tap("#retry")
+        await pg.evaluate("""()=>{
+          let last=-40;
+          function play(){
+            const s=Arena.state;
+            if(s.mode!=='fight')return;
+            if(s.steps<13)document.dispatchEvent(new KeyboardEvent('keydown',{key:'d'}));
+            else document.dispatchEvent(new KeyboardEvent('keyup',{key:'d'}));
+            if(s.steps-last>=25){
+              for(const type of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(type,{key:'k'}));
+              last=s.steps;
+            }
+            requestAnimationFrame(play);
+          }
+          play()
+        }""")
         await pg.wait_for_function("Arena.state.mode==='result'",timeout=60000)
         result=await pg.evaluate("Arena.state")
-        ok(result["kills"]==9 and result["hp"]>0,"tres oleadas y nueve bajas",result)
-        await pg.keyboard.up("j")
-        await pg.keyboard.up("k")
+        ok(result['kills']==9 and result['hp']>0,"victoria activa de nueve bajas",result)
         await pg.tap("#exit")
         ok(await pg.evaluate("arena.hidden && !document.querySelector('#cta').disabled"),"volver")
         await pg.tap("#sndBtn")

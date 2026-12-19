@@ -163,3 +163,10 @@
  #pg-sel footer span:last-child{display:none}
  #pg-sel footer:after{content:"TOCA UN RETRATO";color:#ffe2a1}
 }
+
+/* 04.1 */
+#assistLabel{display:none}
+#report.brief #assistLabel{display:flex;align-items:center;gap:10px;flex-basis:100%;cursor:pointer;font:700 17px system-ui;color:#efffc5;min-height:44px}
+#assist{width:24px;height:24px;accent-color:#b5f644}
+#pg-sel #p1Hint{font-size:13px;min-height:34px}
+#pg-sel #goBtn{margin-top:6px}
