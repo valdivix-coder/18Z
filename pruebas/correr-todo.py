@@ -31,6 +31,7 @@ SUITES = [
     "test-demo.py",         # intro y combate de Pedrito
     "test-combate.py",      # golpes, especiales y controles pasivos
     "test-ruta.py",         # Alameda, cámara, controles de progreso y cierre
+    "test-medicion.py",     # A02, reloj, respuesta y daño sin telemetría
     "test-inicio.py",       # primera partida y reingreso táctil
 ]
 

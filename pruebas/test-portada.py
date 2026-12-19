@@ -14,6 +14,9 @@ async def main():
         await pg.wait_for_function('!!A.narrator',timeout=13000)
         ok(await pg.evaluate("A.cue==='cenizas' && A.narrator.buffer.duration>=14.9"),"locución del título")
         await pg.wait_for_timeout(1200)
+        ok(await pg.evaluate("A.track.gain.value<.36 && A.titleUntil>A.ctx.currentTime"),"la música cede a la voz")
+        await pg.wait_for_function("!A.narrator && A.track.gain.value>.60",timeout=6000)
+        ok(await pg.evaluate("A.cue==='cenizas'"),"regresa la música después del título")
         ok(await pg.evaluate("logoWrap.firstElementChild.src.endsWith('/logo.webp') && !document.querySelector('#cast')"),"logo clásico")
         for w,h in [(640,360),(844,390),(1024,768),(1440,900)]:
             await pg.set_viewport_size(dict(width=w,height=h))

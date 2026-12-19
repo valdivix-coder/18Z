@@ -119,7 +119,7 @@ window.Arena = (() => {
     Firma.cut(); hero=choice; A.wave=1; A.paused=true; A.scene("cerro");
     const run=++serial;
     mode='loading'; clearClock(); titleOn(false); FX.off(); vid.pause();
-    $('studio').hidden=true; stage.classList.add('fighting');
+    $('studio').hidden=true; stage.classList.add('fighting'); fit();
     panel.hidden=false; A.coin();
     message(route?'ALAMEDA':'SANTA LUCÍA','Preparando la pelea…');
     const files=assetsFor(hero);
@@ -170,7 +170,7 @@ window.Arena = (() => {
   function exit(change=false){
     A.scene(change?"elenco":"cenizas");
     ++serial; cancelAnimationFrame(frame); clearInput(); mode='off';
-    panel.hidden=true; stage.classList.remove('fighting'); $('studio').hidden=false;
+    panel.hidden=true; stage.classList.remove('fighting'); fit(); $('studio').hidden=false;
     const campaign=!!route;route=null;
     if(change){SEL.entrar(campaign);return;}
     Firma.cut(); titleOn(true); FX.on(); $('replayBtn').style.display='';

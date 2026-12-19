@@ -52,6 +52,22 @@ with sync_playwright() as pw:
         targets('pause','hit','kick','sndBtn')
         ok(page.evaluate("pad.getBoundingClientRect().left>kick.getBoundingClientRect().right"),'zurdo sin solapamiento')
     session=page.context.new_cdp_session(page)
+    # El zoom cambia el área visible sin cambiar innerWidth ni causar window.resize.
+    for factor in (1.75,1.25,1):
+        session.send('Emulation.setPageScaleFactor',{'pageScaleFactor':factor})
+        page.wait_for_timeout(140)
+        ok(page.evaluate("""factor=>{
+          const v=visualViewport;
+          return Math.abs(v.scale-factor)<.02 && [stage,fight,pad,hit,kick,pause,sndBtn].every(el=>{
+            const r=el.getBoundingClientRect();
+            return r.width>0 && r.left>=v.offsetLeft-1 && r.top>=v.offsetTop-1 &&
+                   r.right<=v.offsetLeft+v.width+1 && r.bottom<=v.offsetTop+v.height+1;
+          });
+        }""",factor),'combate completo con zoom',factor)
+    page.evaluate("safeFrame.style.padding='7px 40px 15px 26px';fit()")
+    ok(page.evaluate("""()=>{const r=stage.getBoundingClientRect();
+      return r.left>=25 && r.right<=innerWidth-39 && r.top>=6 && r.bottom<=innerHeight-14}"""),'zona segura asimétrica')
+    page.evaluate("safeFrame.style.padding='';fit()")
     def point(name,i,offset=0):
         box=page.locator('#'+name).bounding_box()
         return dict(x=box['x']+box['width']/2+offset,y=box['y']+box['height']/2,id=i)

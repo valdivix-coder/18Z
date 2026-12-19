@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=50">
-<link rel="preload" href="demo.js?v=50" as="script">
+<link rel="stylesheet" href="demo.css?v=51">
+<link rel="preload" href="demo.js?v=51" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -40,7 +40,10 @@
   --bone:#ffeccd; --dim:#c2a288;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:#000;overflow:hidden}
+html,body{height:100%;margin:0;background:#000;overflow:hidden;overscroll-behavior:none}
+#safeFrame{position:fixed;visibility:hidden;pointer-events:none;width:100%;height:100%;height:100svh;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#stage.fighting{touch-action:none;-webkit-touch-callout:none}
 body{
   font-family:"Pixelify Sans","Trebuchet MS",system-ui,sans-serif;
   color:var(--bone);-webkit-font-smoothing:none;
@@ -238,7 +241,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 }
 </style>
 
-<body><div id="backdrop"></div>
+<body><div id="safeFrame" aria-hidden="true"></div>
+<div id="backdrop"></div>
 
 <div id="stage">
   <video id="vid" muted playsinline webkit-playsinline preload="none"
@@ -256,7 +260,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.1</span></div>
   <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
   <button id="skip" type="button">SALTAR INTRO ▸</button>
   <div id="title">
@@ -350,7 +354,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=50"></script>
+<script src="identidad.js?v=51"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -379,19 +383,37 @@ const prefs={
   set(key,value){try{localStorage.setItem('18z.'+key,value)}catch{}}
 };
 function fit(){
-  var vw = window.innerWidth, vh = window.innerHeight;
-  /* el escenario se estira hasta el ancho real del telefono: asi la fila
-     de seis respira y no quedan bandas negras a los lados */
-  STAGE_W = Math.round(Math.min(1280, Math.max(960, 540 * (vw/vh))));
-  stage.style.width = STAGE_W + "px";
-  stage.style.transform = "translate(-50%,-50%) scale(" + Math.min(vw/STAGE_W, vh/540) + ")";
-  $("rotate").classList.toggle("on", vh > vw * 1.02);
-
-  if(window.FX && FX.resize) FX.resize();
-  if(window.SELFX && SELFX.resize) SELFX.resize();
+  const fighting=stage.classList.contains('fighting');
+  const v=fighting?window.visualViewport:null;
+  const frame=$("safeFrame"),css=getComputedStyle(frame);
+  const left=parseFloat(css.paddingLeft),right=parseFloat(css.paddingRight);
+  const top=parseFloat(css.paddingTop),bottom=parseFloat(css.paddingBottom);
+  const width=v?.width||innerWidth,height=v?.height||innerHeight;
+  // En teléfonos, ocultar la barra de navegación no debe agrandar el combate.
+  const stable=fighting && matchMedia('(pointer:coarse)').matches?frame.getBoundingClientRect().height:height;
+  const vw=width-left-right,vh=Math.min(height,stable||height)-top-bottom;
+  if(vw<=0 || vh<=0)return;
+  const logical=Math.round(Math.min(1280,Math.max(960,540*vw/vh)));
+  const changed=logical!==STAGE_W;
+  STAGE_W=logical;
+  stage.style.width=logical+"px";
+  stage.style.left=((v?.offsetLeft||0)+left+vw/2)+"px";
+  stage.style.top=((v?.offsetTop||0)+top+vh/2)+"px";
+  stage.style.transform="translate(-50%,-50%) scale("+Math.min(vw/logical,vh/540)+")";
+  $("rotate").classList.toggle("on",innerHeight>innerWidth*1.02);
+  if(changed && window.FX)FX.resize();
+  if(changed && window.SELFX)SELFX.resize();
 }
-window.addEventListener("resize", fit);
-window.addEventListener("orientationchange", function(){ setTimeout(fit, 120); });
+let layoutFrame=0;
+function requestFit(){
+  if(!layoutFrame)layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;fit();});
+}
+window.addEventListener("resize",requestFit);
+window.addEventListener("pageshow",requestFit);
+window.visualViewport?.addEventListener("resize",requestFit);
+window.visualViewport?.addEventListener("scroll",requestFit);
+window.addEventListener("orientationchange",()=>{requestFit();setTimeout(requestFit,180);});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)requestFit();});
 fit();
 
 /* ===========================================================
@@ -487,7 +509,7 @@ var A = {
   cache:new Map(), cue:"cenizas", serial:0, wave:1, paused:false,
   buffer:function(name){
     if(!this.cache.has(name)){
-      const file=name==="voces"?name:name+"-44";
+      const file=name==="voces"?"voces-51":name+"-44";
       const task=fetch("assets/"+file+".mp3").then(r=>r.arrayBuffer())
         .then(bytes=>this.ctx.decodeAudioData(bytes))
         .catch(err=>{this.cache.delete(name);throw err;});
@@ -504,7 +526,10 @@ var A = {
     if(!this.track)return;
     this.track.gain.cancelScheduledValues(this.ctx.currentTime);
     const v=!$("album").hidden?.72:this.fighting?(this.paused?.085:.215+this.wave*.048):this.cue==="elenco"?.51:.67;
-    this.track.gain.setTargetAtTime(v,this.ctx.currentTime,.12);
+    // Dejar sitio al nombre del juego incluso si la música acabó de cargar.
+    const speaking=this.narrator && this.cue==="cenizas" && this.titleUntil>this.ctx.currentTime;
+    this.track.gain.setTargetAtTime(speaking?.29:v,this.ctx.currentTime,speaking?.055:.12);
+    if(speaking)this.track.gain.setTargetAtTime(v,this.titleUntil,.27);
   },
   scene:function(name,restart=false){
     if(name===this.cue&&!restart)return;
@@ -545,13 +570,18 @@ var A = {
       const ac=this.ctx, t=ac.currentTime, src=ac.createBufferSource(),g=ac.createGain();
       src.buffer=buffer; src.playbackRate.value=rate;
       g.gain.value=level;
-      src.connect(g);g.connect(this.verb);
+      src.connect(g);if(index!==0)g.connect(this.verb);
       if(ac.createStereoPanner){
         const pan=ac.createStereoPanner();pan.pan.value=Math.max(-.8,Math.min(.8,(x-480)/700));
         g.connect(pan);pan.connect(this.master);
       }else g.connect(this.master);
-      if(index===0)this.narrator=src;
-      src.start(t,index,index?.94:4);
+      if(index===0){
+        this.narrator=src;
+        this.titleUntil=t+2.91;
+        this.level();
+        src.onended=()=>{if(this.narrator===src)this.narrator=null;};
+        src.start(t+.23,0,4);
+      }else src.start(t,index,.94);
     }).catch(()=>{});
   },
   duck:function(){
@@ -1237,6 +1267,6 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
 }
 </script>
 
-<script src="game/stages.js?v=50"></script>
-<script src="demo.js?v=50"></script>
+<script src="game/stages.js?v=51"></script>
+<script src="demo.js?v=51"></script>
 </body></html>

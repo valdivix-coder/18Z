@@ -1,8 +1,8 @@
-# 18Z · Demo 05 · La Alameda
+# 18Z · Demo 05.1 · La Alameda
 
 Demo en JavaScript para celular horizontal. Desde la raíz del proyecto ejecutar
 `python3 -m http.server 3000` y abrir http://localhost:3000/inicio.html.
-En Vercel la ruta raíz sirve esa misma página. La demo 05 ofrece tres luchadores y cinco fichas.
+En Vercel la ruta raíz sirve esa misma página. La demo 05.1 ofrece tres luchadores y cinco fichas.
 Elige Campaña · 01 para ir desde La Moneda hasta los torniquetes de Baquedano.
 Pedrito, La Mon y El Toño tienen partidas independientes. Práctica mantiene las tres oleadas del cerro.
 El Metro jugable corresponde a la siguiente entrega.
@@ -13,7 +13,7 @@ Juego rápido recuerda al último luchador de la sesión.
 - K o Patada tiene más alcance y empuja al enemigo.
 - Escape pausa o reanuda. Cambiar abre el selector.
 - El menú Banda sonora permite escuchar los seis temas. Santa Lucía atenúa la música durante golpes y pausa. Si el navegador bloquea el audio, toca el altavoz.
-- La composición se puede regenerar con `python3 herramientas/partitura.py` usando FluidSynth 3, TimGM6mb, NumPy, SciPy y ffmpeg. Las voces sintéticas se regeneran con `python3 herramientas/voces.py` y espeakng-loader 0.2.4.
+- La composición se puede regenerar con `python3 herramientas/partitura.py` usando FluidSynth 3, TimGM6mb, NumPy, SciPy y ffmpeg. El banco base de esfuerzos se regenera con `python3 herramientas/voces.py` y espeakng-loader 0.2.4.
 
 Ver [plan y auditoría](PLAN-18Z.md).
 
@@ -25,7 +25,7 @@ manifest.json        para instalarlo en el teléfono (nombre e iconos)
 sw.js                service worker: red primero, caché solo sin señal
 assets/              dibujos, rostros, fondos, intro, logotipo, música
 reserva/             dibujos retirados de la selección
-pruebas/             la regresión — 14 suites. `python3 correr-todo.py`
+pruebas/             la regresión — 15 suites. `python3 correr-todo.py`
 herramientas/        recorte de fondo, rostros y alta de personajes
 CLAUDE.md            el contexto y las decisiones, para retomarlo
 ```
@@ -66,13 +66,19 @@ sobre blanco y se vería como un cuadrado blanco— y el `maskable` mete el arte
 80% central, que es lo único que Android garantiza al aplicarle la forma del
 sistema. Nada de esto se nota desde el escritorio, así que lo vigila `chk-icono.py`.
 
+## Ajustes 05.1
+
+- En combate, fit usa visualViewport y el margen seguro de cada borde. La altura pequeña del navegador móvil limita el crecimiento al ocultar barras. No desactivar el zoom global. El selector y la portada conservan escala de lectura.
+- La locución de portada se generó con Piper 1.3.0, modelo [es_MX-ald-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_MX/ald/medium), español latino. La [ficha](https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_MX/ald/medium/MODEL_CARD) indica Unlicense para los datos. La toma elegida «¡Zombis, en el dieciocho!» está en herramientas/titulo-51.wav. Para generar assets/voces-51.mp3 desde esa toma y el banco original ejecutar `python herramientas/locucion.py` con NumPy, SciPy y ffmpeg con rubberband. No se descarga un modelo al jugar.
+- A02 se ejecuta solo en pruebas/test-medicion.py. Mide hasta la llamada de dibujo del primer contacto visual, no hasta que el panel físico emite luz. No se transmiten datos. Las frecuencias de prueba son sintéticas. Probar rotación, dos dedos, barras móviles y aplicación instalada en teléfonos reales antes del cierre I01.
+
 ## Continuidad desde Demo 05
 
-- [Avance](avance-05.xlsx) y [tareas vigentes](produccion-05.json). La guía 04.4 sigue siendo referencia artística. Su avance y la descripción del alcance anterior quedan reemplazados por esta edición.
+- [Avance](avance-05-1.xlsx) y [tareas vigentes](produccion-05-1.json). La guía 04.4 sigue siendo referencia artística. Su avance y la descripción del alcance anterior quedan reemplazados por esta edición.
 - La ruta en game/stages.js conserva el índice del siguiente encuentro. Su cámara y la coordenada del personaje suman la posición mundial. El combate se resuelve en la ventana fija tras cruzar cada puerta. El movimiento hacia atrás no modifica el índice.
 - Guardado en 18z.run.v1.<id> tras cerrar un sector y al morir. Se restauran puntos y bajas del control previo. Al vencer o agotar vidas se limpia esa partida. Si el almacenamiento falla se conserva en memoria hasta cerrar o recargar. Practicar no pisa el progreso.
 - Mantener el modo de práctica en Arena.open(hero) y la ruta en Arena.open(hero,true). Ver pruebas/test-ruta.py. No exponer el acceso interno de pruebas en producción.
-- A continuación medir A02 y probar I01 con cinco personas, pulir E03 y preparar F01. En Metro anunciar Universidad Católica al salir de Baquedano. No abrir puertas en movimiento. Usar la combinación de Los Héroes hacia Hospital El Pino. Cerrar etapa 2 solo tras pisar el andén de Parque O’Higgins.
+- A continuación probar I01 con cinco personas, pulir E03 y preparar F01. En Metro anunciar Universidad Católica al salir de Baquedano. No abrir puertas en movimiento. Usar la combinación de Los Héroes hacia Hospital El Pino. Cerrar etapa 2 solo tras pisar el andén de Parque O’Higgins.
 
 ## Referencias de producción 04.4
 
