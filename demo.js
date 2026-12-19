@@ -49,7 +49,8 @@ window.Arena = (() => {
     release("hit"); release("kick"); queued=null; keys.clear(); dx=dy=0; stick=null; pad.firstElementChild.style.transform='';
   }
   function message(name,body,action,canShare=false){
-    A.paused=true;A.level();
+    report.classList.toggle('brief',mode==='ready');
+    A.paused=mode!=='ready';A.level();
     clearInput(); report.hidden=false;
     for(const id of ['hit','kick','pad']) $(id).hidden=true;
     $('result').textContent=name; $('stats').textContent=body;
@@ -58,6 +59,8 @@ window.Arena = (() => {
     $('share').hidden=!canShare || !(navigator.share || navigator.clipboard);
     $('share').textContent='COMPARTIR RETO';
   }
+  const assetsFor=h=>['cerro-01','arena-'+h.id,'zombi-01','f-'+h.id];
+  function prepare(h){Promise.all(assetsFor(h).map(load)).catch(()=>{});}
   async function open(choice=SEL.last){
     if(mode!=='off'||!choice.power) return;
     hero=choice; A.wave=1; A.paused=true; A.scene("cerro");
@@ -66,7 +69,7 @@ window.Arena = (() => {
     $('studio').hidden=true; stage.classList.add('fighting');
     panel.hidden=false; A.coin();
     message('SANTA LUCÍA','Preparando la pelea…');
-    const files=['cerro-01','arena-'+hero.id,'zombi-01','f-'+hero.id];
+    const files=assetsFor(hero);
     try{
       const loaded=await Promise.all(files.map(load));
       if(run!==serial)return;
@@ -89,7 +92,7 @@ window.Arena = (() => {
     p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0};
     foes=[]; cards=[]; bursts=[]; score=kills=wave=now=next=freeze=debt=0;
     mode='ready'; spawn(); draw();
-    message('CERRO SANTA LUCÍA',hero.nom.toUpperCase()+'   ·   RESISTE 3 OLEADAS\nFlechas, WASD o palanca para moverte   ·   Esc para pausar\nJ   Puño     /     K   Patada     /     Mantén puño 1,2 s para usar '+hero.power,'PELEAR');
+    message('CERRO SANTA LUCÍA',hero.nom.toUpperCase()+'   ·   RESISTE 3 OLEADAS\n'+(matchMedia('(pointer:coarse)').matches?'Palanca para moverte':'WASD o flechas   ·   J puño   ·   K patada')+'\nMantén puño 1,2 s para usar '+hero.power,'PELEAR');
   }
   function resume(){
     for(const id of ['hit','kick','pad']) $(id).hidden=false;
@@ -151,6 +154,7 @@ window.Arena = (() => {
     const voice={pedrito:5,lamon:7,eltono:9}[hero.id];
     A.voice(voice+(kind!=='hit'?1:0),p.x,(kind==='power'?.86:1)+Math.random()*.08,.34);
     const m=moves[kind];
+    p.struck=new Set();
     p.kind=kind;p.age=0;p.attack=m.wind+m.active;p.cool=p.attack+m.recover;
     if(kind==='hit'){
       p.combo=now-p.previous<.7?(p.combo+1)%3:0;
@@ -174,14 +178,16 @@ window.Arena = (() => {
     if(!p.attack)return;
     p.attack--;p.age++;
     const m=moves[p.kind];
-    if(p.age!==m.wind)return;
+    if(p.age<m.wind || p.age>=m.wind+m.active)return;
     if(p.kind==='power'){
+      if(p.age!==m.wind)return;
       cards.push({x:p.x+p.face*56,y:p.y,dir:p.face,seen:new Set()});
       A.fx('power',p.x); return;
     }
     for(const e of foes){
       const d=(e.x-p.x)*p.face;
-      if(d>=-15 && d<=m.range && close(p,e)){
+      if(!p.struck.has(e) && d>=-15 && d<=m.range && close(p,e)){
+        p.struck.add(e);
         damage(e,p.kind==='hit'&&p.combo===2?32:m.damage,p.face,p.kind);
       }
     }
@@ -336,6 +342,7 @@ window.Arena = (() => {
       }
       ctx.restore();
     }
+    if(mode==='ready')return;
     ctx.fillStyle='#120d20da';ctx.fillRect(14,12,244,65);
     ctx.drawImage(art[3],64,0,200,200,17,14,60,60);
     text(hero.nom.toUpperCase(),80,36,18);
@@ -399,7 +406,7 @@ window.Arena = (() => {
   $('change').onclick=()=>exit(true);
   $('retry').onclick=()=>{
     wakeAudio();
-    if(mode==='error'){mode='off';open();return;}
+    if(mode==='error'){mode='off';open(hero);return;}
     if(mode==='result')reset();
     resume();
   };
@@ -412,5 +419,5 @@ window.Arena = (() => {
     }catch(e){if(e.name!=='AbortError') $('share').textContent='INTENTA DE NUEVO';}
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
-  return {open,get state(){return {mode,wave,kills,score,hero:hero?.id,attack:p?.kind,charge:held,cooldown:p?.magic,hp:p?.hp,x:p?.x,y:p?.y};}};
+  return {open,prepare,get state(){return {mode,wave,kills,score,hero:hero?.id,attack:p?.kind,charge:held,cooldown:p?.magic,hp:p?.hp,x:p?.x,y:p?.y};}};
 })();

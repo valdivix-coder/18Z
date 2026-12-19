@@ -24,8 +24,8 @@
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=3">
-<link rel="preload" href="demo.js?v=3" as="script">
+<link rel="stylesheet" href="demo.css?v=4">
+<link rel="preload" href="demo.js?v=4" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -240,7 +240,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <body><div id="backdrop"></div>
 
 <div id="stage">
-  <video id="vid" autoplay muted playsinline webkit-playsinline preload="auto"
+  <video id="vid" muted playsinline webkit-playsinline preload="auto"
          poster="assets/intro-frame0.webp"
          aria-label="Intro: Santiago en llamas durante el apocalipsis zombi">
     <source src="assets/apertura.mp4" type="video/mp4">
@@ -256,6 +256,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos vig" aria-hidden="true"></div>
 
   <div id="studio">NEURALIA <span>LABORATORIO DE IA</span></div>
+  <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
   <button id="skip" type="button">SALTAR INTRO ▸</button>
   <div id="title">
     <div id="bar" aria-hidden="true"></div>
@@ -263,7 +264,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="ctaGlow" aria-hidden="true"></div>
     <button id="cta" disabled>▶ ELEGIR PERSONAJE</button><button id="roster" disabled>JUEGO RÁPIDO</button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
-    <div id="credits"><b>DEMO 03</b><br>SANTA LUCÍA</div>
+    <div id="credits"><b>DEMO 04</b><br>SANTA LUCÍA</div>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -285,7 +286,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <header><img alt="18Z" src="assets/icon-512.png"><h1>ELIGE TU PERSONAJE</h1></header>
     <div id="slots" role="group" aria-label="Personajes"></div>
     <section id="choice" aria-live="polite">
-      <div id="p1Box"><img id="p1Sprite" alt=""></div>
+      <div id="p1Box"><div id="sello" aria-hidden="true">18</div><img id="p1Sprite" alt=""></div>
       <div id="p1Name"><span id="p1NameTxt"></span></div>
       <div id="p1Hint"></div>
       <button id="goBtn" type="button"></button>
@@ -300,6 +301,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="kick"><b>K</b>PATADA</button>
     <button id="pause" aria-label="Pausar"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
     <section id="report" hidden>
+      <div id="route">ETAPA 01 &nbsp; / &nbsp; ALAMEDA</div>
       <h1 id="result"></h1><p id="stats"></p>
       <button id="retry">REINTENTAR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
@@ -463,10 +465,16 @@ var A = {
   cache:new Map(), cue:"cenizas", serial:0, wave:1, paused:false,
   buffer:function(name){
     if(!this.cache.has(name)){
-      const task=fetch("assets/"+name+".mp3").then(r=>r.arrayBuffer())
+      const file=["cenizas","elenco","cerro"].includes(name)?name+"-04":name;
+      const task=fetch("assets/"+file+".mp3").then(r=>r.arrayBuffer())
         .then(bytes=>this.ctx.decodeAudioData(bytes))
         .catch(err=>{this.cache.delete(name);throw err;});
       this.cache.set(name,task);
+      // Conservar voces y dos temas. Una fuente activa retiene su búfer hasta terminar.
+      for(const key of this.cache.keys()){
+        if(this.cache.size<=2+Number(this.cache.has("voces")))break;
+        if(!["voces",name,this.cue].includes(key))this.cache.delete(key);
+      }
     }
     return this.cache.get(name);
   },
@@ -482,18 +490,23 @@ var A = {
     this.fighting=$("album").hidden && !["cenizas","elenco"].includes(name);
     const epoch=++this.serial;
     if(!this.started)return;
-    const t=this.ctx.currentTime;
     if(this.narrator){this.narrator.stop();this.narrator=null;}
-    if(this.song){
-      this.track.gain.setTargetAtTime(0,t,.07);
-      this.song.stop(t+.42);this.track=this.song=null;
-    }
     this.buffer(name).then(buffer=>{
       if(epoch!==this.serial)return;
+      if(name==="cenizas"&&!ended&&!playing&&!fallback)return;
+      const t=this.ctx.currentTime;
+      if(this.song){
+        this.track.gain.cancelScheduledValues(t);
+        this.track.gain.setTargetAtTime(0,t,.09);
+        this.song.stop(t+.54);
+      }
       const src=this.song=this.ctx.createBufferSource(), gain=this.track=this.ctx.createGain();
       src.buffer=buffer;src.loop=true;
       gain.gain.value=0;src.connect(gain);gain.connect(this.master);
-      src.start(0,name==="cenizas"&&$("album").hidden?(ended?7.5:vid.currentTime):0);
+      const offset=name==="cenizas"&&$("album").hidden?(ended?7.5:vid.currentTime):0;
+      this.origin=t-offset;
+      src.start(t,offset);
+      if(!ended && !fallback)gain.gain.value=.62;
       this.level();
     }).catch(()=>{});
   },
@@ -528,7 +541,7 @@ var A = {
   // Cuerpo, roce y ataque por separado. El ruido se genera una sola vez.
   fx:function(kind,x=480){
     if(!this.live() || !this.on || !this.noise) return;
-    const ctx=this.ctx, t=ctx.currentTime, jitter=.94+Math.random()*.12;
+    const ctx=this.ctx, t=ctx.currentTime, jitter=kind==="click"?1:.94+Math.random()*.12;
     const out=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
     if(out.pan) out.pan.value=(x-480)/880;
     out.connect(this.master); out.connect(this.verb);
@@ -559,7 +572,12 @@ var A = {
       case 'kick': layer(1,780,200,.59,.3);layer(0,146,39,.64,.27);layer(1,4200,920,.23,.105);break;
       case 'hurt': layer(1,630,120,.54,.38);layer(0,119,31,.48,.36);break;
       case 'punch': layer(1,2400,260,.52,.16);layer(0,194,60,.52,.145);break;
-      case 'click': layer(1,3100,840,.24,.079);layer(0,205,88,.2,.075);layer(0,587,880,.098,.105);layer(0,1174,1760,.045,.082);break;
+      case 'click': {
+        const root=293.665*2**(({tunel:-2,ramadas:3}[this.cue]||0)/12);
+        layer(1,3100,850,.16,.047);layer(0,root,root/2,.14,.081);
+        layer(0,root*2,root*2,.11,.105);layer(0,root*3,root*3,.065,.17,.026);
+        break;
+      }
     }
   },
   crackle:function(){
@@ -861,6 +879,8 @@ function toTitle(){
   $("skip").hidden = true;
   ended = true; playing = false; clearClock();
   fogonazo(true);
+  $("prologo").classList.remove("roll");
+  if(A.started && (!A.song || vid.currentTime<7.35)) A.scene("cenizas",true);
   A.titleHit();
   clock.push(setTimeout(function(){
     still.classList.add("on");
@@ -906,10 +926,15 @@ function startVideo(){
   anim.classList.remove("gone","on");
   anim.onload=anim.onerror=null; anim.removeAttribute("src");
   if(REDUCE){ vid.pause(); toTitle(); return; }
+  $("prologo").classList.remove("roll");
   vid.muted=true; vid.playsInline=true;
   try{
     vid.currentTime=0; vid.playbackRate=1; A.pendingTitle=false; A.scene("cenizas",true);
-    var play=vid.play();
+    // Dar al decodificador una breve ventaja en dispositivos con autoplay.
+    const ready=A.on && A.init()?A.buffer("cenizas").catch(()=>{}):Promise.resolve();
+    var play=Promise.race([ready,new Promise(r=>setTimeout(r,500))]).then(()=>{
+      if(current===attempt&&!ended&&!document.hidden)return vid.play();
+    });
     if(play) play.catch(function(){if(current===attempt && !document.hidden) useAnim();});
   }catch(e){ useAnim(); }
   clock.push(setTimeout(function(){if(!playing) useAnim();},4400));
@@ -918,6 +943,13 @@ function startVideo(){
 vid.addEventListener("playing",function(){
   if(ended || fallback){vid.pause();return;}
   playing=true;
+  if(A.started && (!A.song || Math.abs(A.ctx.currentTime-A.origin-vid.currentTime)>.10))A.scene("cenizas",true);
+  const prologo=$("prologo");
+  prologo.classList.add("roll");
+  for(const a of prologo.getAnimations()){a.currentTime=vid.currentTime*1000;a.play();}
+});
+vid.addEventListener("waiting",()=>{
+  if(!ended)for(const a of $("prologo").getAnimations())a.pause();
 });
 vid.addEventListener("timeupdate",function(){
   if(ended || fallback || !vid.duration) return;
@@ -986,7 +1018,7 @@ function closeAlbum(){
 }
 $("closeAlbum").onclick=closeAlbum;
 document.addEventListener("keydown",e=>{if(!$("album").hidden&&e.key==="Escape"){e.preventDefault();closeAlbum();}});
-alTocar($("skip"),function(){wakeAudio(); toTitle();});
+alTocar($("skip"),function(){wakeAudio(); A.pick(); toTitle();});
 alTocar($("enableAudio"),function(){wakeAudio();});
 alTocar($("cta"),function(){ if(!$("cta").disabled) onTap(null); });
 alTocar($("roster"),function(){ if(!$("roster").disabled){wakeAudio();Arena.open(SEL.last);} });
@@ -1019,7 +1051,7 @@ alTocar(sndBtn, function(){
   }
   paintSnd();
 });
-alTocar($("replayBtn"), function(){ wakeAudio(); risen = false; startVideo(); });
+alTocar($("replayBtn"), function(){ wakeAudio(); A.pick(); risen = false; startVideo(); });
 $("tools").addEventListener("pointerdown", function(e){ e.stopPropagation(); });
 
 document.addEventListener("visibilitychange", function(){
@@ -1047,11 +1079,13 @@ var SEL = (function(){
       el.tabIndex=i===index?0:-1;
     }
     pg.style.setProperty('--accent',hero.color);
+    $("sello").textContent=String(index+1).padStart(2,"0");
+    if(hero.power)Arena.prepare(hero);
     $("p1Sprite").src="assets/p-"+hero.id+".webp";
     $("p1NameTxt").textContent=hero.nom.toUpperCase();
-    $("p1Hint").textContent=hero.power?"Especial · "+hero.power:"Ficha de personaje";
+    $("p1Hint").textContent=hero.power?"Especial · "+hero.power:"Próximamente";
     go.disabled=!hero.power;
-    go.textContent=hero.power?"▶  PELEAR":"NO DISPONIBLE";
+    go.textContent=hero.power?"CONFIRMAR  ▸":"NO DISPONIBLE";
   }
   function build(){
     for(const [i,hero] of GRILLA.entries()){
@@ -1076,6 +1110,7 @@ var SEL = (function(){
   function entrar(){
     if(abierta || !$("arena").hidden) return;
     abierta=true; A.scene("elenco"); clearClock(); titleOn(false); FX.off();
+    if(A.started)A.buffer("cerro").catch(()=>{});
     if(!slots.childElementCount) build();
     pg.classList.add('on'); SELFX.on();
     choose(GRILLA.indexOf(last)); fitLabels();
@@ -1139,5 +1174,5 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
 }
 </script>
 
-<script src="demo.js?v=3"></script>
+<script src="demo.js?v=4"></script>
 </body></html>

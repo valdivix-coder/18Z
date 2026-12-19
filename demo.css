@@ -110,3 +110,56 @@
 #tracks b{display:block;color:white;font-size:19px;font-weight:400}
 #tracks [aria-pressed=true]{border-color:#beff3e;background:#223418;color:#beff3e}
 #closeAlbum{color:white;font-size:18px;padding:8px 40px}
+
+/* Demo 04 · el prólogo dura tres compases de 6/8. */
+#prologo{position:absolute;left:4%;bottom:47px;border-left:6px solid #bdff3d;padding:4px 28px 4px 15px;
+ font:30px/1.25 Bungee,sans-serif;color:#fff3dd;text-shadow:0 3px #1b0a19;opacity:0;
+ background:linear-gradient(90deg,#100518ef,transparent);pointer-events:none}
+#prologo span{display:block;color:#ceff77;font-size:14px;letter-spacing:.23em}
+#prologo.roll{animation:locate 7.5s both}
+@keyframes locate{0%,6%{transform:translateX(-40px);opacity:0}15%,49%{transform:none;opacity:1}63%,100%{opacity:0;transform:translateY(15px)}}
+#title #logoWrap.in{animation:stamp .64s both}
+@keyframes stamp{0%{transform:scale(1.44) rotate(-4deg);opacity:0}38%{transform:scale(.95);opacity:1}63%{transform:scale(1.015)}100%{opacity:1;transform:none}}
+#title #bar{height:168px;background:linear-gradient(transparent,#080512d9 60%,#090415)}
+#title #cta,#title #roster,#pg-sel #goBtn,#back,#report #retry{border-radius:4px}
+#title #cta:hover,#title #cta:focus-visible,#pg-sel #goBtn:not(:disabled):hover{filter:brightness(1.14)}
+#title #credits{border-left:4px solid #b5fe3a;padding-left:11px;text-align:left}
+#stage #pg-sel .dim{background:linear-gradient(95deg,#08051bde,#120820b8 58%,#09071961),linear-gradient(transparent 50%,#0c061bec)}
+#pg-sel header{left:3.5%;gap:18px;height:108px}
+#pg-sel header img{margin:0;width:77px}
+#pg-sel h1{font-size:39px;color:#fff1cc;text-shadow:0 4px #a82531,0 8px #0d081e}
+#slots{width:59%;top:119px;gap:12px}
+#slots .slot{border-radius:3px;overflow:hidden;height:154px;border:2px solid #b0a4bc;background:linear-gradient(130deg,#0a041b11,#110628ae),var(--tint)}
+#slots .slot:not(.playable):not([aria-pressed=true]) img{filter:saturate(.32) brightness(.71)}
+#slots .slot.playable{border-color:#fff1c4}
+#slots .slot[aria-pressed=true]{border:3px solid #c1ff3b;box-shadow:0 0 0 3px #09071b,0 0 24px #baff4159}
+#slots .plate{border-radius:0}
+#pg-sel footer{width:59%;bottom:24px}
+#choice{isolation:isolate;width:32%;top:58px;right:2.4%;background:radial-gradient(ellipse 51% 45% at 50% 41%,var(--accent),transparent)}
+#sello{position:absolute;top:-8px;left:0;z-index:-1;color:transparent;-webkit-text-stroke:3px var(--accent);font:202px/1 Bungee,sans-serif;opacity:.55}
+#p1Box{position:relative;height:297px}
+#p1Box:after{content:"";position:absolute;bottom:-3px;left:8%;width:84%;height:24px;background:#0b051cc9;transform:skew(-30deg);border-bottom:3px solid var(--accent);z-index:-1}
+#p1Name{font-size:27px;margin-top:12px}
+#pg-sel #goBtn{margin-top:15px}
+#pg-sel.on #slots{animation:arrive .3s ease-out both}
+@keyframes arrive{from{opacity:0;transform:translateX(-32px)}}
+#route{display:none}
+#report.brief{background:linear-gradient(90deg,#070413f7 0%,#09071bea 32%,#10072600 88%);padding-left:6%;justify-content:flex-start;text-align:left;gap:15px}
+#report.brief #route{display:block;color:#c3ff3c;letter-spacing:.18em;border-left:5px solid;padding-left:12px}
+#report.brief h1{color:#fff1cd;font-size:46px}
+#report.brief p{font-size:20px;text-shadow:1px 2px #100a27}
+#report.brief small{display:none}
+#report.brief>*{animation:arrive .36s both}
+#report.brief #retry{min-width:165px}
+#report.brief~*{pointer-events:none}
+#stage.fighting #sndBtn,#arena #pause{width:68px;height:68px}
+@media(prefers-reduced-motion:reduce){
+ #stage #title #logoWrap.in,#stage #slots,#stage #report.brief>*,#stage #shine,#stage #still.on,#stage #cta.in{animation:none;opacity:1}
+ #stage #shine{display:none}
+}
+#stage.fighting #replayBtn{display:none}
+#stage:has(#pg-sel.on) #enableAudio{top:14px;right:84px}
+@media(pointer:coarse){
+ #pg-sel footer span:last-child{display:none}
+ #pg-sel footer:after{content:"TOCA UN RETRATO";color:#ffe2a1}
+}

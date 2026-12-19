@@ -11,7 +11,7 @@ import sys
 # duración del compás, transporte, solista, acompañamiento y giro armónico
 cues={
     "cenizas": (2.5,0,42,46,0),
-    "elenco": (1.92,5,21,25,4),
+    "elenco": (1.92,0,21,25,4),
     "cerro": (1.8,0,60,46,8),
     "tunel": (1.6,-2,43,12,12),
     "ramadas": (1.7,3,21,46,6),
@@ -60,6 +60,27 @@ patterns={
  "tunel":[0,.5,2,2.5,3,4,4.5], "ramadas":[0,1,2,3,4,5], "fonda":[0,.5,1,2,3,3.5,4,5,5.5]}
 for i,(a,b,c,d) in enumerate(chords):
     t=i*6
+    # Llamado común en re menor. El título cae en el primer pulso del compás 4.
+    if cue in ("cenizas","elenco","cerro"):
+        if cue=="cenizas" and i<3:
+            for j,n in enumerate(((62,69,65),(62,65,69),(70,69,64))[i]):
+                note(3,t+2*j,n,2.25,94-j*6)
+            note(6,t+1,c+12,4.9,49)
+        if i in (0,4,8,12):
+            for j,n in enumerate((62,69,65,64) if i%8==0 else (65,64,62,57)):
+                note(8,t+[0,1,3,5][j],n,1.25,67 if cue=="cenizas" else 76)
+        if i>=3 or cue!="cenizas":
+            # Cruce 3 contra 2 de la cueca, con apagados y respuesta de pandero.
+            for beat in (0,2,4):
+                for k,n in enumerate((b,c,d)):
+                    note(3,t+beat+.04*k,n+12,.46 if beat else .88,51+k*4)
+                note(9,t+beat+.05,54,.2,46 if beat else 57)
+            for beat in (0,3):
+                note(9,t+beat,41,.6,76)
+                note(9,t+beat+2.5,37,.3,48)
+            if i in (3,8,12):
+                note(9,t,49,2.7,63)
+                note(6,t,d+12,5.8,61)
     if cue!="cenizas" or i>=3:
         # Frase de respuesta en ocho compases y contracanto agudo.
         pat=patterns[cue]
@@ -134,4 +155,4 @@ mix[-rate:]*=np.linspace(1,0,rate)[:,None]
 with TemporaryDirectory() as tmp:
     path=Path(tmp)/'mix.wav'
     wavfile.write(path,rate,np.tanh(mix/5).astype(np.float32))
-    run(['ffmpeg','-loglevel','error','-y','-i',path,'-af','highpass=f=32,loudnorm=I=-16:TP=-2:LRA=8','-ar','44100','-b:a','144k',Path(__file__).resolve().parents[1]/'assets'/(cue+'.mp3')],check=True)
+    run(['ffmpeg','-loglevel','error','-y','-i',path,'-af','highpass=f=32,loudnorm=I=-16:TP=-2:LRA=8','-ar','44100','-b:a','144k',Path(__file__).resolve().parents[1]/'assets'/(cue+('-04' if cue in ('cenizas','elenco','cerro') else '')+'.mp3')],check=True)
