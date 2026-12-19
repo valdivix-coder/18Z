@@ -28,6 +28,8 @@ SUITES = [
     "test-transiciones.py", # el corte, la cortina y la vuelta
     "test-gestos.py",       # ningun toque se traga en silencio
     "test-audio.py",        # el ambiente no se corta, el boton no se pega
+    "test-musica.py",       # la banda sonora suena, pulsa, y calla al pelear
+    "test-arena.py",        # los dos golpes, la carga y el especial
 ]
 
 def main():

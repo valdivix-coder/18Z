@@ -74,24 +74,43 @@ async def main():
                 ok(vals[-1] < 1.0, "y se asienta abajo del todo", vals[-1])
         await pg.wait_for_timeout(400)
 
-        # ---- VUELTA: CONTINUAR devuelve al titulo y rehace la coreografia ----
+        # ---- IDA: CONTINUAR ya no vuelve al titulo, ENTRA A PELEAR ----
+        # El contrato cambio a proposito. Antes el boton cerraba la
+        # seleccion y rehacia la portada; ahora abre la arena con quien se
+        # eligio, que es lo que el juego prometia desde el principio.
         await ayuda.tocar_casilla(pg, 1)
         await pg.wait_for_timeout(400)
         await ayuda.tocar(pg, "#goBtn")
-        await pg.wait_for_timeout(1600)
+        await pg.wait_for_timeout(2600)
         v = await pg.evaluate("""({sel:SEL.abierta,
           on:document.getElementById('pg-sel').classList.contains('on'),
           roll:document.getElementById('curtain').classList.contains('roll'),
-          logo:document.getElementById('logoWrap').classList.contains('in'),
+          arena:ARENA.abierta,
+          arenaOn:document.getElementById('pg-arena').classList.contains('on'),
+          oculta:document.getElementById('pg-arena').hidden,
           fuegoPortada:document.getElementById('fx').classList.contains('on'),
           fuegoSel:document.getElementById('selFx').classList.contains('on'),
           replay:document.getElementById('replayBtn').style.display})""")
         ok(not v["sel"], "CONTINUAR cierra la seleccion")
         ok(not v["on"], "la pantalla de seleccion queda apagada")
         ok(not v["roll"], "la cortina queda rearmada para la proxima vez")
-        ok(v["logo"], "el titulo rehizo su coreografia de entrada")
-        ok(v["fuegoPortada"] and not v["fuegoSel"], "el fuego volvio a la portada")
-        ok(v["replay"] != "none", "el boton de repetir la intro vuelve a estar")
+        ok(v["arena"] and v["arenaOn"] and not v["oculta"], "y la arena queda en pie", v)
+        ok(not v["fuegoPortada"] and not v["fuegoSel"],
+           "los dos lienzos de fuego se apagan al pelear: nadie dibuja dos escenas", v)
+        ok(v["replay"] == "none", "el boton de repetir la intro se retira de la arena")
+
+        # ---- VUELTA: desde la arena, PORTADA rehace la coreografia ----
+        await pg.click("#bSalir")
+        await pg.wait_for_timeout(1500)
+        w = await pg.evaluate("""({arena:ARENA.abierta,
+          oculta:document.getElementById('pg-arena').hidden,
+          logo:document.getElementById('logoWrap').classList.contains('in'),
+          fuegoPortada:document.getElementById('fx').classList.contains('on'),
+          replay:document.getElementById('replayBtn').style.display})""")
+        ok(not w["arena"] and w["oculta"], "PORTADA cierra la arena del todo", w)
+        ok(w["logo"], "el titulo rehizo su coreografia de entrada")
+        ok(w["fuegoPortada"], "el fuego volvio a la portada")
+        ok(w["replay"] != "none", "el boton de repetir la intro vuelve a estar")
 
         ok(not errores, "sin errores de JavaScript", errores[:2])
         ok(not malas, "sin recursos que falten", malas[:3])

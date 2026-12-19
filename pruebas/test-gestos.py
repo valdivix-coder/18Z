@@ -45,8 +45,7 @@ async def main():
         await pg.wait_for_timeout(500)
 
         # casilla bloqueada: sacude ella, no el modulo
-        n = len(await ayuda.reparto(pg))
-        await ayuda.tocar_casilla(pg, 29)
+        await ayuda.tocar_bloqueada(pg, 29)
         await pg.wait_for_timeout(110)
         ok(await pg.evaluate("document.querySelectorAll('#slots .slot')[29].classList.contains('no')"),
            "una casilla bloqueada avisa al tocarla")
@@ -76,13 +75,26 @@ async def main():
         ok(await pg.evaluate("SEL.abierta"), "un toque al aire no saca de la seleccion")
         ok(await pg.evaluate("p1NameTxt.textContent") == antes, "ni cambia de personaje")
 
-        # doble toque rapido en CONTINUAR: sale UNA vez
+        # doble toque rapido en CONTINUAR: entra a la arena UNA vez.
+        # El segundo toque llega con la seleccion ya cerrada, asi que si
+        # algo volviera a abrirla —o abriera dos arenas— se ve aqui.
         await ayuda.tocar(pg, "#goBtn")
         await ayuda.tocar(pg, "#goBtn")
-        await pg.wait_for_timeout(1700)
+        await pg.wait_for_timeout(2600)
         ok(not await pg.evaluate("SEL.abierta"), "un doble toque en CONTINUAR sale una sola vez")
+        ok(await pg.evaluate("ARENA.abierta"), "y deja la arena abierta")
+        ok(await pg.evaluate("document.querySelectorAll('#pg-arena').length") == 1,
+           "una sola arena, no dos")
+        # y un toque al aire NO abre la seleccion encima del combate
+        await pg.evaluate("document.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+        await pg.wait_for_timeout(500)
+        ok(not await pg.evaluate("SEL.abierta"),
+           "un toque al aire no abre la seleccion encima de la pelea")
+        ok(await pg.evaluate("ARENA.abierta"), "y la arena sigue en pie")
+        await pg.click("#bSalir")
+        await pg.wait_for_timeout(1200)
         ok(await pg.evaluate("document.getElementById('logoWrap').classList.contains('in')"),
-           "y deja el titulo en pie")
+           "y al salir deja el titulo en pie")
 
         # Escape tambien sale (teclado)
         await ayuda.a_seleccion(pg)

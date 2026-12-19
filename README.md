@@ -3,6 +3,11 @@
 Juego de pelea arcade de zombis chilenos para celular en horizontal.
 Un solo archivo: **`inicio.html`**. Sin frameworks, sin compilación.
 
+Portada → selección (ocho jugables) → **arena**: tres oleadas, puño, patada y
+un especial que se carga manteniendo el puño. La banda sonora es sintetizada
+—cueca en 6/8 bajo un pedal apocalíptico— y **se calla al entrar a pelear**:
+ahí quedan los incidentales.
+
 **Jugar:** https://claude.ai/artifact/MqbqNLnCRz58UxP6Z7RypM
 
 ```
@@ -10,7 +15,7 @@ inicio.html          el juego entero
 manifest.json        para instalarlo en el teléfono (nombre e iconos)
 sw.js                service worker: red primero, caché solo sin señal
 assets/              dibujos, rostros, módulo, fondos, intro, logotipo
-pruebas/             la regresión — 10 suites. `python3 correr-todo.py`
+pruebas/             la regresión — 12 suites. `python3 correr-todo.py`
 herramientas/        recorte de fondo, rostros y alta de personajes
 CLAUDE.md            el contexto y las decisiones, para retomarlo
 ```

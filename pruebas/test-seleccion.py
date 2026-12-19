@@ -58,7 +58,7 @@ async def main():
         # PK: la escala compartida sale del mas alto y el mas ancho de TODOS
         pk = await pg.evaluate("""(()=>{
           const caja=document.getElementById('p1Box');
-          let mw=0,mh=0; PERSONAJES.forEach(c=>{if(c.w>mw)mw=c.w; if(c.h>mh)mh=c.h;});
+          let mw=0,mh=0; ELENCO.forEach(c=>{if(c.w>mw)mw=c.w; if(c.h>mh)mh=c.h;});
           return Math.min((caja.offsetHeight-12)/mh, caja.offsetWidth*0.95/mw);
         })()""")
 

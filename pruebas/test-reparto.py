@@ -78,18 +78,33 @@ async def main():
         # --- cada personaje declara su sexo: de ahi sale la alternancia ---
         ok(all(p["sexo"] in ("h", "m") for p in rep),
            "todos declaran su sexo", [p["id"] for p in rep if p["sexo"] not in ("h", "m")])
-        hs = [p for p in rep if p["sexo"] == "h"]; ms = [p for p in rep if p["sexo"] == "m"]
-        ayuda.nota(f"reparto: {len(hs)} hombres, {len(ms)} mujeres")
+        # La alternancia de la portada se mide sobre el ELENCO y no sobre el
+        # reparto: la portada sortea de los jugables, asi que contar los
+        # dieciocho dejaba la comprobacion pasando aunque el elenco no diera
+        # para armar una fila. Una prueba que no puede fallar por lo que
+        # dice su nombre no es una prueba.
+        el = await ayuda.elenco(pg)
+        hs = [p for p in el if p["sexo"] == "h"]; ms = [p for p in el if p["sexo"] == "m"]
+        ayuda.nota(f"reparto completo: {len(rep)} · elenco jugable: {len(el)} "
+                   f"({len(hs)} hombres, {len(ms)} mujeres)")
         n = await pg.evaluate("PORTADA_N")
         ok(len(hs) >= -(-n // 2) and len(ms) >= n // 2,
-           "el reparto da para alternar empezando por cualquiera de los dos",
+           "el elenco da para alternar empezando por cualquiera de los dos",
            f"{len(hs)}h / {len(ms)}m para filas de {n}")
 
         # --- la GRILLA va en orden alfabetico, y se DERIVA ---
         gr = [p["nom"] for p in await ayuda.grilla(pg)]
         esp = sorted(gr, key=lambda x: __import__("locale").strxfrm(x))
-        ok(len(gr) == len(rep), "la grilla trae a todo el reparto", f"{len(gr)} vs {len(rep)}")
-        ok(set(gr) == {p["nom"] for p in rep}, "y a los mismos, sin inventar ni perder")
+        # La grilla ya NO trae a todo el reparto: trae al ELENCO, que son
+        # los jugables. `PERSONAJES` sigue entero porque de ahi salen los
+        # zombis contra los que se pelea.
+        ok(len(gr) == len(el), "la grilla trae a todo el elenco", f"{len(gr)} vs {len(el)}")
+        ok(set(gr) == {p["nom"] for p in el}, "y a los mismos, sin inventar ni perder")
+        ids_rep = {p["id"] for p in rep}
+        fuera = [p["id"] for p in el if p["id"] not in ids_rep]
+        ok(not fuera, "todo jugable existe en el reparto completo", fuera)
+        ok(len(el) < len(rep), "y el elenco es un subconjunto, no la lista entera",
+           f"{len(el)} de {len(rep)}")
         orden_js = await pg.evaluate("""(()=>{
           const a=GRILLA.map(p=>p.nom);
           const b=a.slice().sort((x,y)=>x.localeCompare(y,'es',{sensitivity:'base'}));
@@ -113,8 +128,8 @@ async def main():
            f"{len({x['ids'] for x in pr})} filas distintas en 200")
         salen = set()
         for x in pr: salen.update(x["ids"].split(","))
-        ok(len(salen) == len(rep), "con el tiempo salen TODOS: no hay protagonista fijo",
-           f"{len(salen)}/{len(rep)}")
+        ok(len(salen) == len(el), "con el tiempo salen TODOS: no hay protagonista fijo",
+           f"{len(salen)}/{len(el)}")
         patr = {x["s"] for x in pr}
         ok(len(patr) == 2, "se usan los dos arranques, no siempre el mismo", patr)
 

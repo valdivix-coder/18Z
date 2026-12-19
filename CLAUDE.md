@@ -11,15 +11,15 @@ de diseño de videojuegos*. Y lo más importante de todo: **el parecido de cada
 personaje con su dibujo es innegociable**.
 
 ## ⏱️ Estado (léelo en 10 segundos)
-- **Hecho:** pantalla de inicio (intro en video + coreografía de entrada + ambiente
-  sintetizado) y pantalla de **selección de personaje** (cortina metálica, grilla de
-  30 casillas, panel PLAYER 1 con el personaje en reposo de pelea, CONTINUAR).
-- **Reparto: 18 personajes.** La grilla los muestra a todos en orden alfabético; la
-  portada sortea **cinco** en cada carga, alternando hombre y mujer.
-- **El juego en sí NO existe todavía.** CONTINUAR vuelve a la pantalla de inicio.
-- **Regresión: 10 suites, 791 comprobaciones**, dentro del repo en `pruebas/`.
+- **Hecho:** pantalla de inicio (intro en video + coreografía + banda sonora
+  sintetizada), **selección de personaje** (cortina metálica, ocho jugables) y
+  **LA ARENA: el combate**, con puño, patada y especial por carga.
+- **Reparto: 18 dibujos. Elenco jugable: 8.** `ELENCO_IDS` dice cuáles. Los otros
+  diez no se tiran: son los **zombis** contra los que se pelea.
+- **El juego ya existe.** CONTINUAR entra a pelear con quien se eligió.
+- **Regresión: 12 suites, 766 comprobaciones**, dentro del repo en `pruebas/`.
   Se corre con `cd pruebas && python3 correr-todo.py`.
-- Versión publicada: **v1.8** (se ve al pie de la pantalla de inicio).
+- Versión publicada: **v1.9** (se ve al pie de la pantalla de inicio).
 
 ## Regla no negociable
 **El arnés vive DENTRO del repositorio.** Nada que sirva para verificar el juego
@@ -232,6 +232,143 @@ por dónde hubiera entrado la persona — «18Z» desde el envoltorio y «Zombie
 desde el juego. Se quedó el juego directo: sin iframe, el título de iOS y el manifiesto
 que se leen son los suyos. `chk-icono.py` lo fija.
 
+## La banda sonora es SINTETIZADA, y se calla al pelear
+Un mp3 son dos o tres megas que hay que descargar antes de que suene nada y que se
+queda viejo en la caché del teléfono. La partitura entera pesa **cero bytes**: se
+genera contra el reloj del audio, así que tampoco puede quedar desacompasada.
+
+**Está en re menor porque el arpegio del título ya lo estaba.** La música y el golpe
+del logotipo tienen que vivir en la misma casa.
+
+**El guiño chileno está en el RITMO, no en un adorno.** La cueca va en 6/8 y su gracia
+es la **hemiola**: el rasgueo acentúa 1-3-5 mientras el bajo acentúa 1-4, así que el
+mismo compás se oye en dos métricas a la vez. Tocada lenta y en menor suena a fonda que
+ya no existe, que es exactamente el tono de un apocalipsis el 18. Un charango alegre
+encima habría sido un chiste.
+
+**La guitarra es Karplus-Strong de verdad** —ráfaga de ruido en una línea de retardo del
+largo de un período, con el eco filtrado y realimentado—, o sea el modelo físico de una
+cuerda pulsada. Por eso suena a cuerda y no a «bip». Cada nota se hornea una vez y se
+guarda.
+
+**El reloj NO es `setTimeout`.** Un temporizador de JavaScript llega tarde y desigual, y
+el ritmo cojearía. Se agenda por adelantado contra el reloj del audio: cada 120 ms se
+escribe lo que suena en los próximos 500. El juego puede dar un tirón de 200 ms y la
+música no se entera. `test-musica` lo mide por **autocorrelación** de la envolvente.
+
+**El ducking no es un adorno: es lo que deja oír el pulso.** El pedal y el colchón se
+agachan un instante en cada golpe y vuelven solos. Medido sobre la envolvente: sin él
+el transitorio solo subía un **68 %** sobre la base y el ritmo se oía como un zumbido
+con bultos; con él sube al **93 %**. Y se prueba leyendo la ganancia del colchón, no
+por un umbral de salida: cualquier umbral que cazara esto estaría elegido para que
+cayera, que es justo lo que este proyecto no hace.
+
+**El motivo VUELVE cada ocho compases, y eso es la mitad del trabajo.** Antes la nota
+salía de una lista con un índice que avanzaba a saltos: no repetía nunca y por eso no
+se recordaba nunca. Un tema que regresa es lo que convierte un colchón en banda sonora.
+
+**EN LA ARENA NO HAY MÚSICA, y es una decisión.** Lo que queda son incidentales: el
+fuego, el viento, las sirenas lejanas y —atado a la acción— el **gruñido del zombi al
+armar el golpe**, que avisa de que ese va a pegar. O sea información, no decorado. El
+ambiente SUBE de 0,62 a 0,78 para ocupar el sitio que deja la música, así que el
+silencio es de música y no de sonido.
+
+## Tres buses y un limitador
+Antes todo caía en un solo nudo: «subir la música» era subirlo todo. Ahora `mus`
+(se apaga al pelear), `amb` (sigue) y `bus` (los efectos, que nunca se tocan porque son
+la respuesta al dedo). El limitador va al final porque un golpe encima de un acorde
+sumaba por encima de 1.0 y el navegador recortaba la onda — ese era el chasquido sucio.
+`A.nivel(bus, valor, seg)` mueve con rampa: un cambio de ganancia instantáneo es un
+escalón en la onda, y un escalón se oye como un «pop».
+
+## La arena: DOS golpes, y la diferencia se nota en el dedo
+Dos botones que hacen lo mismo son un botón con dos nombres, así que están medidos:
+
+| | alcance | daño | empuje | recuperación |
+|---|---|---|---|---|
+| **Puño** | 118 | 12 (26 al tercero) | 10 | 0,24 s |
+| **Patada** | 158 | 24 | 62 | 0,40 s |
+| **Especial** | 330 | 46 | 120 | 0,62 s + 6 s de espera |
+
+El puño es del que se abusa; la patada es con la que se abre hueco cuando hay tres
+encima. `test-arena` coloca un zombi **a 140 px** —fuera del puño, dentro de la patada—
+y exige que el puño no llegue y la patada sí. Si alguien los iguala, cae.
+
+**El especial sale al SOLTAR, no al llegar a la carga**, y eso es lo que lo vuelve una
+jugada en vez de un temporizador: se puede sostener esperando a que se junten. A los
+0,6 s el aro del botón se completa y avisa; pasados **1,5 s** se suelta solo como puño
+normal, porque apoyar el pulgar sin querer dejaba el especial colgado y el juego se
+sentía trabado.
+
+**La animación sale de UN SOLO dibujo por personaje.** No hay láminas de fotogramas:
+cada estado es una deformación —el puño adelanta y estira, la patada se echa atrás y se
+abre, el dolor gira—, que es lo mismo que ya hacía el reposo del panel PLAYER 1. Por eso
+los jugables son ocho y no uno.
+
+**Y los zombis son el propio reparto, zombificado al cargar:** se le quita el color a la
+piel, se hunden los medios tonos y el conjunto se tira a verde. Encaja con lo que el
+juego dice que pasó —en el 18 se convirtieron todos— y no cuesta un dibujo nuevo. Se
+hornea **una vez** con `getImageData`, y no con `ctx.filter` en cada cuadro: ese filtro
+no existe en los Safari que todavía andan sueltos, y ahí los zombis habrían salido a
+todo color sin ningún aviso.
+
+**Paso fijo a 60 Hz con deuda acotada.** El combate se calcula siempre a 60 por segundo
+aunque el teléfono pinte a 40, así que el alcance de un golpe no depende de lo que rinda
+el aparato. La deuda se acota a 8 pasos: sin tope, volver de segundo plano con ocho
+segundos acumulados haría 480 pasos en un cuadro y el juego daría un salto. Medido en
+este entorno con golpes y movimiento: **60 fps, peor cuadro 16,8 ms**. Ojo, eso es un
+techo de escritorio — el número del teléfono solo se sabe en el teléfono.
+
+**`hidden` no gana contra un `display` propio.** El parte se quedaba encima del combate
+con el atributo puesto y el juego parecía colgado: el atributo solo pone `display:none`
+desde la hoja del NAVEGADOR. De ahí la regla `#parte[hidden]{display:none}`.
+
+**Un toque al aire no puede abrir la selección encima de una pelea.** `onTap` es global y
+no sabía de la arena: cualquier toque fuera de los botones la tapaba con la grilla. Van
+dos cerrojos —la guarda en `onTap` y `stopPropagation` en los botones del parte—, porque
+el primero depende de que `abierta` siga en pie y `cerrar()` justo la baja.
+
+## El elenco son OCHO, y es UNA línea
+`PERSONAJES` sigue con los dieciocho: su arte está en el repo y los que no se eligen son
+los zombis. Lo que se acota es quién se puede elegir, y de `ELENCO_IDS` salen la grilla,
+la portada, la escala del panel y la precarga.
+
+Los ocho de hoy: Tatán, El Toño, El Boris, La Mami, La Tía Evelyn, Pedrito, La Primera y
+Juancho. **Cinco los nombró Simón; los otros tres los elegí yo** —Pedrito porque es con
+quien se venía peleando, y La Primera y Juancho porque la alternancia de la portada
+necesita al menos tres de cada sexo para armar una fila de cinco—. Si sobra o falta
+alguien, es esa línea.
+
+**Falzate (Juan Andrés Salfate) NO está, y no por olvido:** no existe
+`assets/p-falzate.webp`. El parecido con el dibujo es innegociable, así que inventarle
+una cara sería el peor error posible aquí. Llega la lámina y entra con un comando.
+
+**Los ocho van CENTRADOS en la grilla, calculado y no escrito a mano.** Con dieciocho,
+llenarla de corrido se veía bien; con ocho dejaba veintidós casillas vacías a la derecha
+y el bloque se leía como una lista a medio cargar. Dos filas de cuatro al centro usan
+las mismas casillas pintadas en la lámina del módulo, así que no hubo que redibujar
+nada. El centrado vertical redondea hacia abajo: con cinco filas y dos usadas el centro
+exacto no existe, y dejar más aire arriba cuelga el bloque del techo.
+
+## El trabajo de Codex vivía solo en Vercel (dic 2026)
+Codex construyó una arena jugable —`demo.js` + `demo.css`, fuentes propias y arte nuevo
+(`cerro-01`, `pedro-01`, `zombi-01`, `micro-01.mp3`)— y la **desplegó directo a Vercel
+sin pasar por git**: el repositorio se quedó en septiembre y `main` no sabía nada.
+
+Eso es exactamente lo que la regla no negociable de este archivo prohíbe, y costó caro:
+al retomar, **ese arte no se pudo recuperar** —el despliegue no es alcanzable desde el
+entorno de trabajo— así que la arena se rehízo con los dibujos que sí están en git. Si
+`cerro-01`, `pedro-01` y `zombi-01` aparecen algún día, son tres archivos en `assets/` y
+el cargador los puede preferir; mientras tanto el juego funciona sin ellos.
+
+**Lo que sí se conservó de aquella ronda son las decisiones**, no el código: la arena en
+canvas, el reparto de tres oleadas y la idea de que CONTINUAR entre a pelear.
+
+**Y una que se revirtió a propósito:** Codex había cambiado el lockup del título por el
+icono de 512 px más un `<strong>ZOMBIES EN EL 18</strong>` en texto. El logotipo de la
+portada vuelve a ser `assets/logo.webp`, que es el dibujo de verdad. El icono «18Z» es
+el isotipo y su sitio es el lanzador, no la portada.
+
 ## Cuatro trampas al medir (parecen fallos de la app y no lo son)
 1. **El escenario está escalado** (`transform: scale`). `offsetWidth` da píxeles de
    maquetación y `getBoundingClientRect()` los ya escalados. Mezclarlos inventa
@@ -254,9 +391,13 @@ que se leen son los suyos. `chk-icono.py` lo fija.
   equivocada es el error más caro de este proyecto.
 
 ## Pendientes
-- **El juego en sí.** Hoy CONTINUAR vuelve al inicio.
+- **Falzate**, en cuanto llegue su dibujo. Y confirmar los ocho del elenco.
+- **El arte de la arena de Codex** (`cerro-01`, `pedro-01`, `zombi-01`): está solo en
+  el despliegue de diciembre y no se pudo bajar. Hoy la arena usa `intro-frame0.webp`
+  de fondo y los sprites del reparto.
+- **Más escenarios.** Hoy la arena es una sola: Santiago ardiendo.
 - **La Naya es la única con arte de la primera lámina**; si llega su versión nueva, es
   reemplazar dos archivos y ajustar su ancho.
-- Quedan **12 casillas libres** en la grilla.
+- Quedan **22 casillas libres** en la grilla, de las 30.
 - Nombre a confirmar: **«La Soa Janet»** está escrito tal como llegó; podría ser
   «La Sra. Janet».
