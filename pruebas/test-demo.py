@@ -1,0 +1,73 @@
+"""Escenarios de inicio restringido, controles y tres oleadas, sin modificar el estado del combate."""
+import asyncio
+from playwright.async_api import async_playwright
+import ayuda
+from ayuda import ok
+
+
+async def main():
+    async with async_playwright() as pw:
+        b = await ayuda.navegador(pw, args=["--autoplay-policy=document-user-activation-required"])
+        pg = await b.new_page(viewport={"width":844,"height":390},has_touch=True)
+        errors=[]
+        pg.on("pageerror",lambda err: errors.append(str(err)))
+        await pg.goto(ayuda.servidor())
+        await pg.wait_for_function('vid.currentTime > 0.25 || fallback')
+        ok(await pg.evaluate('playing || fallback'), 'intro sin gesto')
+        before=await pg.evaluate("vid.currentTime")
+        if not await pg.evaluate("A.live()"):
+            await pg.tap("#sndBtn")
+        await pg.wait_for_function("A.live() && !!A.song")
+        ok(await pg.evaluate("vid.currentTime") >= before, "encender no rebobina")
+        await pg.tap("#skip")
+        await pg.wait_for_selector("#title.ready")
+        ok(await pg.evaluate("CAST.some(c=>c.id==='pedrito')"),"Pedrito en la portada")
+        await pg.tap("#cta")
+        await pg.wait_for_function("Arena.state.mode==='ready'")
+        await pg.tap("#retry")
+        await pg.keyboard.down("d")
+        await pg.wait_for_timeout(310)
+        await pg.keyboard.up("d")
+        ok(await pg.evaluate("Arena.state.x>306"),"se mueve")
+        await pg.tap("#magic")
+        await pg.wait_for_function('magic.classList.contains("cool")',timeout=1800)
+        ok(await pg.evaluate('magic.classList.contains("cool")'),"tarot táctil")
+        await pg.tap("#pause")
+        state=await pg.evaluate("Arena.state")
+        await pg.wait_for_timeout(350)
+        ok(state['mode']=='pause' and state==await pg.evaluate("Arena.state"),"pausa inmóvil")
+        # Acelerar solo el reloj de fotogramas para repetir dos partidas completas.
+        await pg.evaluate('''()=>{
+          const raf=window.requestAnimationFrame;
+          let t=performance.now();
+          window.requestAnimationFrame=fn=>raf.call(window,()=>fn(t+=100));
+        }''')
+        await pg.tap("#retry")
+        await pg.wait_for_function("Arena.state.mode==='result'",timeout=60000)
+        ok(await pg.evaluate("Arena.state.hp===0"),"derrota sin combatir")
+        await pg.tap("#retry")
+        ok(await pg.evaluate("Arena.state.wave===1 && Arena.state.hp===100"),"reintento limpio")
+        await pg.keyboard.down("j")
+        await pg.keyboard.down("k")
+        await pg.wait_for_function("Arena.state.mode==='result'",timeout=60000)
+        result=await pg.evaluate("Arena.state")
+        ok(result["kills"]==9 and result["hp"]>0,"tres oleadas y nueve bajas",result)
+        await pg.keyboard.up("j")
+        await pg.keyboard.up("k")
+        await pg.tap("#exit")
+        ok(await pg.evaluate("arena.hidden && !document.querySelector('#cta').disabled"),"volver")
+        await pg.tap("#sndBtn")
+        await pg.reload()
+        ok(await pg.evaluate("!A.on"),"se recuerda el silencio")
+        await pg.tap("#skip")
+        await pg.tap("#roster")
+        await pg.wait_for_timeout(1800)
+        await ayuda.tocar_casilla(pg,await pg.evaluate("GRILLA.findIndex(c=>c.id==='pedrito')"))
+        await pg.tap("#goBtn")
+        await pg.wait_for_function("Arena.state.mode==='ready'")
+        ok(await pg.evaluate("!SEL.abierta && !arena.hidden"),"entrada por selector")
+        ok(not errors,"sin errores JS",errors[:2])
+        await b.close()
+    ayuda.resumen("test-demo")
+
+asyncio.run(main())

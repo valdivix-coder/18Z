@@ -1,25 +1,13 @@
-# Zombies en el 18 — contexto del proyecto
+# 18Z · Estado de la demo de Santa Lucía
 
-## Qué es
-Juego de pelea arcade de zombis chilenos para **celular en horizontal**, pensado para
-circular durante la semana del 18 de septiembre. Es un **único archivo HTML/CSS/JS
-vanilla** (`inicio.html`), sin frameworks ni paso de compilación, publicado como
-artefacto: **https://claude.ai/artifact/MqbqNLnCRz58UxP6Z7RypM**
+Consultar PLAN-18Z.md y README.md. El proyecto usa inicio.html, demo.js y demo.css
+sin compilación. Pedrito ya tiene una arena de tres oleadas. Las otras 17 fichas
+siguen en la galería. El ícono maestro de 18Z se usa en la portada. Hay 11 suites.
+Ejecutar `cd pruebas && python3 correr-todo.py`.
 
-El estándar que pide Simón, repetido en cada ronda: *digno de premios internacionales
-de diseño de videojuegos*. Y lo más importante de todo: **el parecido de cada
-personaje con su dibujo es innegociable**.
+## Contexto histórico de la versión 1.8
 
-## ⏱️ Estado (léelo en 10 segundos)
-- **Hecho:** pantalla de inicio (intro en video + coreografía de entrada + ambiente
-  sintetizado) y pantalla de **selección de personaje** (cortina metálica, grilla de
-  30 casillas, panel PLAYER 1 con el personaje en reposo de pelea, CONTINUAR).
-- **Reparto: 18 personajes.** La grilla los muestra a todos en orden alfabético; la
-  portada sortea **cinco** en cada carga, alternando hombre y mujer.
-- **El juego en sí NO existe todavía.** CONTINUAR vuelve a la pantalla de inicio.
-- **Regresión: 10 suites, 791 comprobaciones**, dentro del repo en `pruebas/`.
-  Se corre con `cd pruebas && python3 correr-todo.py`.
-- Versión publicada: **v1.8** (se ve al pie de la pantalla de inicio).
+Los detalles siguientes son antecedentes del selector y del arte anterior a la demo.
 
 ## Regla no negociable
 **El arnés vive DENTRO del repositorio.** Nada que sirva para verificar el juego

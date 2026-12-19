@@ -1,0 +1,71 @@
+@font-face{font-family:Bungee;src:url(assets/bungee.ttf);font-display:swap}
+@font-face{font-family:"Pixelify Sans";src:url(assets/pixel.ttf);font-display:swap}
+[hidden]{display:none!important}
+#studio,#skip,#roster,#arena button,#report,#enableAudio,#goBtn[data-action]::after{
+  font:16px Bungee,system-ui,sans-serif;letter-spacing:.04em
+}
+#studio{position:absolute;top:21px;left:32px;color:white;letter-spacing:.14em;font-size:22px;
+  text-shadow:1px 3px 2px #130716;pointer-events:none;border-left:5px solid #a6ff38;padding-left:13px}
+#studio span{display:block;font:600 12px system-ui,sans-serif;letter-spacing:.16em;color:#caff87}
+#skip,#roster,#arena button{background:#110e21ec;color:white;border:2px solid #ffe1ad;
+  box-shadow:0 4px 0 #130b18;border-radius:10px;min-height:50px;padding:0 20px}
+#skip{position:absolute;bottom:24px;right:32px;z-index:12}
+#enableAudio{display:none;position:absolute;top:98px;right:16px;background:#100919df;white-space:nowrap;
+  padding:6px 10px;font-size:12px;color:#cdff88;pointer-events:none}
+#sndBtn.locked ~ #enableAudio{display:block}
+#stage #tools{right:15px}
+#stage #tools button{width:68px;height:68px}
+#stage #tools svg{max-width:78%}
+#title.ready #cta,#title.ready #roster{pointer-events:auto}
+#title #roster{position:absolute;bottom:8px;right:32px;opacity:0;min-width:180px}
+#title.ready #roster{opacity:1;transition:opacity .45s .5s}
+#title #cta{min-width:344px;height:50px;justify-content:center;color:#17101a;
+  border-color:#ffffaf;background:linear-gradient(#e2ff8a,#87dd20);font-size:20px;
+  text-shadow:0 1px #fff9;box-shadow:0 4px 0 #365512,0 0 22px #8cee3044}
+#title #cta.in{animation:ctaIn .38s ease .45s forwards}
+#title #ctaGlow{box-shadow:0 0 25px #85f22970}
+#title #credits{font:15px Bungee,sans-serif;left:32px;line-height:1.12;color:white;transition-delay:.45s}
+#title #credits b{color:#b7ff50}
+#title #logoWrap{text-align:center;filter:drop-shadow(0 6px 2px #130914) drop-shadow(0 0 20px #ff811c66)}
+#logoWrap .insignia{position:relative;margin:auto;width:89%;height:88%;overflow:hidden}
+#logoWrap .insignia img{position:absolute;top:-41%;left:0;width:100%;height:auto;filter:none;
+  clip-path:polygon(5% 44%,6% 36%,16% 29%,25% 25%,29% 27%,30% 37%,34% 32%,42% 27%,50% 26%,58% 30%,61% 35%,62% 29%,74% 28%,92% 25%,96% 34%,93% 48%,88% 50%,85% 57%,94% 56%,96% 68%,90% 81%,81% 79%,75% 80%,61% 84%,58% 72%,50% 82%,42% 78%,34% 77%,29% 69%,25% 81%,15% 80%,9% 71%,12% 52%,6% 51%)}
+#logoWrap strong{display:inline-block;color:white;font:21px Bungee,sans-serif;letter-spacing:.13em;
+  background:#180e1c;line-height:1.25;padding:2px 16px;transform:rotate(-2deg);border-bottom:3px solid #97ee35}
+#stage #goBtn[data-action]::after{content:attr(data-action);position:absolute;inset:4%;display:grid;place-items:center;
+  border:3px solid #ffcb71;background:#59141e;border-radius:12px}
+#stage #goBtn[data-action="JUGAR"]::after{color:#111;background:#bbfa52}
+#arena{position:absolute;inset:0;z-index:44;background:#100d1a;touch-action:none;isolation:isolate}
+#fight{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d0914}
+#stage.fighting #tools{right:94px;top:0;padding:10px 0}
+#stage.fighting #sndBtn{height:56px;width:56px}
+#stage.fighting #replayBtn{display:none}
+#arena #pause{position:absolute;right:21px;top:10px;border-radius:50%;width:56px;height:56px;padding:0;font-size:22px}
+#pad,#arena #magic,#arena #hit{position:absolute;border-radius:50%;border:3px solid #fff9;bottom:14px;
+  touch-action:none;text-shadow:0 2px 3px #000;box-shadow:0 3px 0 #0009,inset 0 0 0 4px #19122977}
+#pad{left:28px;width:132px;height:132px;background:#0b091955}
+#pad div{width:56px;height:56px;border-radius:50%;margin:35px;background:#fffd;border:4px solid #ffffff66;pointer-events:none}
+#arena #hit{width:106px;height:106px;right:23px;background:#bc2035df;padding:0;font-size:17px}
+#arena #magic{width:87px;height:87px;right:146px;background:#532c95e0;padding:0;font-size:15px}
+#arena button:active{filter:brightness(1.4)}
+#arena #magic.cool{background:#181627bb;color:#e3cbff}
+#report{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  align-content:center;text-align:center;gap:18px;background:#0c0819d9;color:white}
+#report h1,#report p,#report small{flex-basis:100%;margin:0}
+#report h1{font-size:48px;color:#ffdc68;line-height:1.15;text-shadow:0 4px #bb242f}
+#report p{font:700 21px system-ui,sans-serif;white-space:pre-line;line-height:1.66}
+#report #retry{background:#b5f644;color:#17111c;border-color:white}
+#report small{letter-spacing:.14em;color:#befa56}
+@media(prefers-reduced-motion:reduce){#stage #flash,#stage #ring{visibility:hidden}#title.ready #cta{opacity:1}}
+#arena #pause svg{vertical-align:middle}
+#fight{width:960px;left:50%;transform:translateX(-50%);background-size:cover;background-position:center}
+#arena{background:radial-gradient(ellipse,#31102d,#0f0717)}
+#stage.fighting .atmos,#stage.fighting #still{animation:none}
+#stage.fighting #tools{right:94px}
+#stage.fighting #sndBtn{padding:6px}
+#stage #enableAudio{pointer-events:auto;cursor:pointer}
+#arena::before{content:"";position:absolute;inset:0;background:var(--scene) center/cover;filter:blur(9px) brightness(.48)}
+#arena #pause:disabled{visibility:hidden}
+#stage #logoWrap strong{font-size:19px}
+#stage #logoWrap .insignia{height:85%;width:86%}
+#stage.fighting ~ #crt{opacity:.4}

@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="es-CL">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>18-Z: Zombies en el 18</title>
@@ -18,9 +20,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#120a10">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Pixelify+Sans:wght@400;700&display=swap">
+<meta name="description" content="Sobrevive al apocalipsis en Santiago con Pedrito. Un arcade chileno de Neuralia.">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/icon-512.png">
+<link rel="stylesheet" href="demo.css?v=1">
+<link rel="preload" href="demo.js?v=1" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -373,7 +378,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 }
 </style>
 
-<div id="backdrop"></div>
+<body><div id="backdrop"></div>
 
 <div id="stage">
   <video id="vid" autoplay muted playsinline webkit-playsinline preload="auto"
@@ -390,13 +395,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA</span></div>
+  <button id="skip" type="button">SALTAR INTRO ▸</button>
   <div id="title">
     <div id="bar" aria-hidden="true"></div>
-    <div id="logoWrap"><img src="assets/logo.webp" alt="Zombies en el 18"><div id="shine" aria-hidden="true"></div></div>
-    <div id="cast" aria-label="Los seis personajes en pose de pelea"></div>
+    <div id="logoWrap"><div class="insignia"><img src="assets/icon-512.png" alt="18Z"></div><strong>ZOMBIES EN EL 18</strong></div>
+    <div id="cast" aria-label="Cinco personajes en pose de pelea"></div>
     <div id="ctaGlow" aria-hidden="true"></div>
-    <div id="cta"><span class="st">★</span>TOCA PARA INICIAR<span class="st">★</span></div>
-    <div id="credits"><b>CRÉDITOS 01</b> · 1 JUGADOR · v1.8</div>
+    <button id="cta" disabled>▶ JUGAR CON PEDRITO</button><button id="roster" disabled>VER REPARTO</button>
+    <div id="credits"><b>DEMO 01</b><br>SANTA LUCÍA</div>
   </div>
 
   <section id="pg-sel" aria-label="Selección de personaje">
@@ -421,6 +428,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     </div>
   </section>
 
+  <section id="arena" hidden aria-label="Santa Lucía">
+    <canvas width="1280" height="720" id="fight" aria-label="Combate de Pedrito contra tres oleadas"></canvas>
+    <div id="pad"><div></div></div>
+    <button id="hit">GOLPE</button><button id="magic">TAROT</button>
+    <button id="pause" aria-label="Pausar"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
+    <section id="report" hidden>
+      <h1 id="result"></h1><p id="stats"></p>
+      <button id="retry">REINTENTAR</button><button id="exit">PORTADA</button>
+      <button id="share" hidden>COMPARTIR RETO</button>
+      <small>18Z · NEURALIA</small>
+    </section>
+  </section>
   <div id="flash" aria-hidden="true"></div>
   <div id="ring" aria-hidden="true"></div>
 
@@ -433,7 +452,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
         <path class="slash" d="M15 8.8l6 6.4M21 8.8l-6 6.4"/>
       </svg>
     </button>
-    <button id="replayBtn" aria-label="Ver la intro otra vez" title="Ver la intro otra vez">
+    <span id="enableAudio">TOCA PARA ACTIVAR SONIDO</span><button id="replayBtn" aria-label="Ver la intro otra vez" title="Ver la intro otra vez">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>
       </svg>
@@ -444,7 +463,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <div id="crt" aria-hidden="true"></div>
 <div id="rotate" aria-hidden="true">
   <div class="ph"></div><h2>GIRA EL TELÉFONO</h2>
-  <p>Zombies en el 18 se juega en horizontal</p>
+  <p>18Z se juega en horizontal</p>
 </div>
 
 <script>
@@ -574,6 +593,11 @@ function portadaDelDia(n){
 }
 
 var CAST = portadaDelDia();
+// En la demo el luchador jugable siempre aparece, sin duplicar su retrato.
+if(!CAST.some(function(c){return c.id==="pedrito";})){
+  var lugar=CAST[2].sexo==="h"?2:1;
+  CAST[lugar]=PERSONAJES.find(function(c){return c.id==="pedrito";});
+}
 /* Busqueda por id sobre TODOS, no solo sobre la portada: quien no salga
    hoy en la fila igual necesita sus medidas para el panel derecho. */
 var POR_ID = {};
@@ -675,18 +699,21 @@ fit();
    AMBIENTE
    =========================================================== */
 var A = {
-  ctx:null, master:null, bus:null, verb:null, on:true, started:false, timers:[],
+  ctx:null, master:null, bus:null, verb:null, on:true, started:false, timers:new Set(),
   init:function(){
     if(this.ctx) return true;
     var C = window.AudioContext || window.webkitAudioContext;
     if(!C) return false;
     try{ this.ctx = new C(); }catch(e){ return false; }
+    this.ctx.addEventListener("statechange",function(){if(A.live() && A.on && !document.hidden) A.start(); paintSnd();});
     this.master = this.ctx.createGain(); this.master.gain.value = 0;
-    this.master.connect(this.ctx.destination);
-    this.verb = this.ctx.createConvolver(); this.verb.buffer = this.impulse(2.6, 2.4);
-    var vg = this.ctx.createGain(); vg.gain.value = 0.55;
+    var limiter=this.ctx.createDynamicsCompressor();
+    limiter.threshold.value=-9; limiter.knee.value=6; limiter.ratio.value=8;
+    this.master.connect(limiter); limiter.connect(this.ctx.destination);
+    this.verb = this.ctx.createConvolver(); this.verb.buffer = this.impulse(1.3, 2.6);
+    var vg = this.ctx.createGain(); vg.gain.value = 0.18;
     this.verb.connect(vg); vg.connect(this.master);
-    this.bus = this.ctx.createGain(); this.bus.gain.value = 1;
+    this.bus = this.ctx.createGain(); this.bus.gain.value = 0.45;
     this.bus.connect(this.master); this.bus.connect(this.verb);
     return true;
   },
@@ -731,7 +758,7 @@ var A = {
     this.started = true;
     var t=this.ctx.currentTime;
     this.master.gain.setValueAtTime(0.0001,t);
-    this.master.gain.linearRampToValueAtTime(this.on?0.85:0, t+1.4);
+    this.master.gain.linearRampToValueAtTime(this.on?0.85:0, t+0.28);
     var fire=this.loopNoise(0.30,"lowpass",520);
     this.lfo(fire.gain.gain,0.13,0.11,0.30); this.lfo(fire.filt.frequency,0.09,190,520);
     var far=this.loopNoise(0.085,"bandpass",1500,0.7); this.lfo(far.gain.gain,0.06,0.04,0.085);
@@ -743,8 +770,8 @@ var A = {
     var self=this;
     function every(min,max,fn){
       (function go(){
-        self.timers.push(setTimeout(function(){ if(self.started){ fn(); go(); } },
-          (min+Math.random()*(max-min))*1000));
+        var id=setTimeout(function(){ self.timers.delete(id); if(self.started){ if(self.live() && self.on) fn(); go(); } },
+          (min+Math.random()*(max-min))*1000); self.timers.add(id);
       })();
     }
     every(0.10,0.55,function(){ self.crackle(); });
@@ -752,7 +779,21 @@ var A = {
     every(9,20,function(){ self.siren(); });
     every(13,26,function(){ self.chopper(); });
     every(7,17,function(){ self.boomFar(); });
-    this.chopper(6);
+    this.chopper(3);
+    // Una sola pista para intro, selector y combate. El silencio y la pausa
+    // controlan el mismo grafo de audio, sin reproducir dos temas al volver.
+    fetch("assets/micro-01.mp3").then(function(r){return r.arrayBuffer();})
+      .then(function(bytes){
+        self.ctx.decodeAudioData(bytes,function(buffer){
+          var song=self.ctx.createBufferSource(), gain=self.ctx.createGain();
+          song.buffer=buffer; song.loop=true;
+          song.loopEnd=Math.min(buffer.duration,30);
+          gain.gain.value=0.54;
+          song.connect(gain); gain.connect(self.master);
+          song.start(0, ended ? 0 : vid.currentTime % buffer.duration);
+          self.song=song;
+        },function(){});
+      }).catch(function(){});
   },
   crackle:function(){
     var t=this.ctx.currentTime, n=Math.floor(this.ctx.sampleRate*0.06);
@@ -1071,6 +1112,7 @@ var A = {
   }
 };
 
+try { A.on=localStorage.getItem("18z.sound")!=="off"; } catch(e){}
 var sndBtn = $("sndBtn");
 function paintSnd(){
   var viva = A.live(), son = viva && A.on;
@@ -1079,22 +1121,24 @@ function paintSnd(){
   sndBtn.classList.toggle("locked", !viva);    /* el navegador aun no deja */
   sndBtn.setAttribute("aria-pressed", son ? "true" : "false");
   sndBtn.setAttribute("aria-label", son ? "Silenciar el sonido" : "Activar el sonido");
+  $("enableAudio").hidden = viva || !A.on;
   sndBtn.title = son ? "Silenciar" : "Activar sonido";
 }
 /* Se reintenta varias veces por si el visor si concede el permiso: donde
    lo concede, el ambiente arranca junto con el video y nadie toca nada.
    Donde no, ningun codigo puede sonar antes de un toque. */
-function tryUnlock(){ if(A.live()) return; wakeAudio(); }
+function tryUnlock(){ if(!A.on || A.live()) return; wakeAudio(); }
 /* resume() es asincrono: lo que dependa de que el audio quedo vivo tiene
    que engancharse a su promesa, no correr en la linea siguiente. */
 function wakeAudio(alQuedarVivo){
+  if(!A.on || (A.live() && A.started && !alQuedarVivo)) return;
   if(!A.unlock()) return;
   function listo(){
     if(A.on) A.start();
     paintSnd();
     if(alQuedarVivo) alQuedarVivo();
   }
-  if(A.ctx.state === "suspended"){
+  if(!A.live()){
     var pr = A.ctx.resume();
     if(pr && pr.then) pr.then(listo, function(){ paintSnd(); });
     else listo();
@@ -1146,9 +1190,12 @@ function makeFX(idLienzo, cuantasBrasas){
   }
   var cxs = new Float32Array(SW), cxs2 = new Float32Array(SW);
   var cys = new Float32Array(SH), cys2 = new Float32Array(SH), cys3 = new Float32Array(SH);
+  var pending, lastFX=0;
   function frame(ts){
     if(!running) return;
-    requestAnimationFrame(frame);
+    pending=requestAnimationFrame(frame);
+    if(ts-lastFX<32) return;
+    lastFX=ts;
     var W = cv.width, H = cv.height, t = ts/1000, x, y;
     cx.clearRect(0,0,W,H);
     if(ready){
@@ -1189,8 +1236,8 @@ function makeFX(idLienzo, cuantasBrasas){
   return {
     prepare:function(imgEl){ try{ build(imgEl); }catch(e){} },
     resize:resize,
-    on:function(){ if(running) return; running = true; cv.classList.add("on"); requestAnimationFrame(frame); },
-    off:function(){ running = false; cv.classList.remove("on"); }
+    on:function(){ if(running) return; running = true; cv.classList.add("on"); if(!REDUCE) pending=requestAnimationFrame(frame); },
+    off:function(){ running = false; cancelAnimationFrame(pending); cv.classList.remove("on"); }
   };
 }
 var FX    = makeFX("fx", 62);
@@ -1205,6 +1252,12 @@ var PARTS = ["logoWrap","bar","ctaGlow","cta","credits"];
 var ended = false, playing = false, clock = [];
 
 function titleOn(on){
+  $("cta").disabled=!on || !window.Arena;
+  $("roster").disabled=!on;
+  $("title").classList.toggle("ready", on);
+  $("skip").hidden=ended;
+  $("studio").hidden=SEL.abierta;
+  $("replayBtn").hidden=!on;
   PARTS.forEach(function(id){ $(id).classList.toggle("in", on); });
   CAST.forEach(function(c, i){
     var f = $("fig-"+c.id), sh = $("sh-"+c.id), sw = f.querySelector(".sway");
@@ -1232,13 +1285,14 @@ function fogonazo(conAro){
 
 function toTitle(){
   if(ended) return;
+  $("skip").hidden = true;
   ended = true; playing = false; clearClock();
   fogonazo(true);
   A.titleHit();
-  setTimeout(function(){
+  clock.push(setTimeout(function(){
     still.classList.add("on");
     vid.classList.add("gone"); anim.classList.add("gone");
-    setTimeout(function(){ try{ vid.pause(); }catch(e){} }, 380);
+    clock.push(setTimeout(function(){ try{ vid.pause(); }catch(e){} }, 380));
     titleOn(true);
     /* el fuego entra cuando la coreografia ya paso: durante la entrada
        el cuadro se dedica entero a mover el logotipo y los seis */
@@ -1246,7 +1300,7 @@ function toTitle(){
     CAST.forEach(function(c, i){
       clock.push(setTimeout(function(){ A.step(i); }, (c.wait + 0.82) * 1000));
     });
-  }, 90);
+  }, 90));
 }
 
 function armClock(ms){
@@ -1257,57 +1311,57 @@ function armClock(ms){
 
 /* --- camino 2: WebP animado. Un <img> no depende del permiso de
        reproduccion automatica, asi que la intro siempre corre. --- */
+var attempt=0, fallback=false, risen=false;
 function useAnim(){
-  if(ended || playing) return;
-  try{ vid.pause(); vid.removeAttribute("src"); vid.load(); }catch(e){}
-  anim.onload = function(){
-    if(ended) return;
-    playing = true; anim.classList.add("on"); armClock(5000);
+  if(ended || fallback) return;
+  fallback=true;
+  vid.pause();
+  var current=attempt;
+  anim.onload=function(){
+    if(ended || current!==attempt) return;
+    playing=true;
+    anim.classList.add("on");
+    armClock(5000);
   };
-  anim.onerror = function(){ toTitle(); };
-  anim.src = "assets/intro-anim.webp";
+  anim.onerror=function(){if(current===attempt) toTitle();};
+  anim.src="assets/intro-anim.webp";
+  clock.push(setTimeout(toTitle,3500));
 }
 
 function startVideo(){
-  ended = false; playing = false; clearClock();
+  var current=++attempt;
+  ended=playing=fallback=risen=false;
+  clearClock();
   titleOn(false); FX.off();
   still.classList.remove("on");
-  vid.classList.remove("gone"); anim.classList.remove("gone"); anim.classList.remove("on");
-  vid.muted = true; vid.defaultMuted = true; vid.playsInline = true;
-  if(!vid.getAttribute("src") && !vid.querySelector("source")) { useAnim(); return; }
-  try{ vid.currentTime = 0; }catch(e){}
-  var p = vid.play();
-  if(p && p.then){
-    p.then(function(){
-      playing = true;
-      try{ vid.playbackRate = REDUCE ? 1 : 0.88; }catch(e){}
-    }).catch(function(){
-      setTimeout(function(){
-        if(ended || playing) return;
-        var q = vid.play();
-        if(q && q.then) q.then(function(){
-          playing = true;
-          try{ vid.playbackRate = REDUCE ? 1 : 0.88; }catch(e){}
-        }).catch(useAnim);
-        else playing = true;
-      }, 250);
-    });
-  } else playing = true;
-  if(REDUCE) setTimeout(toTitle, 500);
+  vid.classList.remove("gone");
+  anim.classList.remove("gone","on");
+  anim.onload=anim.onerror=null; anim.removeAttribute("src");
+  if(REDUCE){ vid.pause(); toTitle(); return; }
+  vid.muted=true; vid.playsInline=true;
+  try{
+    vid.currentTime=0; vid.playbackRate=1;
+    var play=vid.play();
+    if(play) play.catch(function(){if(current===attempt && !document.hidden) useAnim();});
+  }catch(e){ useAnim(); }
+  clock.push(setTimeout(function(){if(!playing) useAnim();},2200));
+  clock.push(setTimeout(toTitle,8500));
 }
-
-var risen = false;
-vid.addEventListener("timeupdate", function(){
-  if(!vid.duration) return;
-  var left = (vid.duration - vid.currentTime) / (vid.playbackRate || 1);
-  if(!risen && left < 0.62){ risen = true; A.riser(); }
-  if(vid.currentTime >= vid.duration - 0.06) toTitle();
+vid.addEventListener("playing",function(){
+  if(ended || fallback){vid.pause();return;}
+  playing=true;
 });
-vid.addEventListener("ended", toTitle);
-vid.addEventListener("error", function(){ if(!ended && !playing) useAnim(); });
+vid.addEventListener("timeupdate",function(){
+  if(ended || fallback || !vid.duration) return;
+  if(!risen && vid.duration-vid.currentTime<0.62){risen=true; A.riser();}
+});
+vid.addEventListener("ended",function(){if(!fallback) toTitle();});
+vid.addEventListener("error",function(){if(attempt) useAnim();});
 
 /* ---------- toque en cualquier parte ---------- */
 function onTap(e){
+  if(!$("arena").hidden) return;
+  var blocked=A.on && !A.live();
   if(e && e.target && e.target.closest && e.target.closest("#tools")) return;
   /* Destrabar va PRIMERO: un toque es un gesto valido para el navegador
      aunque esta pantalla no haga nada con el, y desperdiciarlo deja el
@@ -1316,12 +1370,14 @@ function onTap(e){
   /* en la seleccion mandan sus propios controles: un toque al aire no
      puede elegir ni continuar por nadie */
   if(SEL.abierta) return;
-  if(!ended){ toTitle(); return; }
+  if(!ended){ if(!blocked) toTitle(); return; }
+  if($("roster").disabled) return;
   A.coin();
   SEL.entrar();          /* pone su propio destello: el corte es suyo */
 }
 document.addEventListener("pointerdown", onTap);
 document.addEventListener("keydown", function(e){
+  if(!$("arena").hidden) return;
   var f = document.activeElement;
   if(f && (f.tagName === "BUTTON" || f.tagName === "A")) return;
   if(e.key==="Enter"||e.key===" "){ e.preventDefault(); onTap(null); }
@@ -1344,24 +1400,28 @@ function alTocar(el, fn){
   });
 }
 
+alTocar($("skip"),function(){wakeAudio(); toTitle();});
+alTocar($("enableAudio"),function(){wakeAudio();});
+alTocar($("cta"),function(){ if(!$("cta").disabled) {wakeAudio(); Arena.open();} });
+alTocar($("roster"),function(){ if(!$("roster").disabled) onTap(null); });
 alTocar(sndBtn, function(){
   /* Dos caminos que no se pueden mezclar:
      1) el audio todavia no esta destrabado -> destrabar y encender.
      2) ya esta vivo -> alternar encendido/apagado.
      Antes se forzaba A.on=true antes de alternar, asi que la alternancia
      siempre terminaba en apagado y el boton quedaba pegado. */
-  if(!A.live()){
+  if(!A.live() || !A.started){
     A.on = true;
+    try{localStorage.setItem("18z.sound","on");}catch(e){}
     wakeAudio(function(){
+      A.master.gain.setTargetAtTime(0.85,A.ctx.currentTime,0.05);
       A.blip();
-      /* si la intro todavia corre, se vuelve al cuadro 0: asi el sonido
-         y el video quedan juntos desde el principio, que es el punto */
-      if(!ended){ risen = false; startVideo(); }
     });
     paintSnd();
     return;
   }
   A.on = !A.on;
+  try{localStorage.setItem("18z.sound",A.on?"on":"off");}catch(e){}
   var t = A.ctx.currentTime;
   A.master.gain.cancelScheduledValues(t);
   A.master.gain.setValueAtTime(A.master.gain.value, t);
@@ -1381,9 +1441,9 @@ document.addEventListener("visibilitychange", function(){
     if(A.ctx && A.ctx.state==="running") A.ctx.suspend();
     try{ vid.pause(); }catch(e){}
   } else {
-    if(A.on && A.ctx && A.ctx.state==="suspended") A.ctx.resume().then(function(){ A.start(); paintSnd(); }, function(){});
+    if(A.on && A.ctx && !A.live()) A.ctx.resume().then(function(){ A.start(); paintSnd(); }, function(){});
     else tryUnlock();
-    if(!ended && playing){ try{ vid.play(); }catch(e){} }
+    if(!ended && !fallback){ vid.play().catch(useAnim); }
   }
 });
 
@@ -1531,7 +1591,15 @@ var SEL = (function(){
        de pelea gira y crece un poco, y sin ese aire el marco le cortaria
        un hombro justo en el cuadro mas alto del balanceo */
     PK = Math.min((bh - 12) / maxH, bw * 0.95 / maxW);
-    alTocar(go, function(){ if(elegido) salir(); else { A.deny(); sacudir(); } });
+    alTocar(go, function(){
+      if(!abierta) return;
+      if(!elegido){ A.deny(); sacudir(); return; }
+      if(elegido!=="pedrito" || !window.Arena){ salir(); return; }
+      abierta=false;
+      limpiar(); pg.classList.remove("on"); SELFX.off();
+      cort.classList.remove("roll"); riel.classList.remove("roll");
+      Arena.open();
+    });
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(reajustarRotulos);
   }
 
@@ -1583,7 +1651,8 @@ var SEL = (function(){
 
     go.classList.add("arm");
     go.setAttribute("aria-disabled", "false");
-    go.setAttribute("aria-label", "Continuar con " + quien.nom);
+    go.dataset.action=quien.id==="pedrito"?"JUGAR":"VOLVER";
+    go.setAttribute("aria-label",quien.id==="pedrito"?"Jugar con Pedrito":"Volver a la portada");
   }
 
   /* --- la cortina --- */
@@ -1611,6 +1680,7 @@ var SEL = (function(){
      pasados los 300, asi que el cambio a los 110 ocurre a plena luz. */
   function entrar(){
     if(abierta) return;
+    clearClock();
     abierta = true; limpiar();
     armar();
     if(!SELFXlisto) prepararFuego();
@@ -1682,8 +1752,13 @@ var SEL = (function(){
 
 /* ---------- arranque ---------- */
 paintSnd();
-wakeAudio();
-[220, 900, 2200, 4200].forEach(function(d){ setTimeout(tryUnlock, d); });
+startVideo();
+if(A.on && A.init()){
+  if(A.live()) wakeAudio();
+  else A.ctx.resume().then(tryUnlock,paintSnd);
+}
+// En iOS el gesto válido puede llegar recién al soltar el dedo.
+document.addEventListener("touchend", tryUnlock, {passive:true});
 if(still.complete) FX.prepare(still);
 else still.addEventListener("load", function(){ FX.prepare(still); }, {once:true});
 
@@ -1700,10 +1775,6 @@ setTimeout(function(){
   lista.forEach(function(n){ var i = new Image(); i.src = "assets/" + n; });
 }, 1600);
 
-startVideo();
-setTimeout(function(){ if(!ended && !playing) startVideo(); }, 900);
-setTimeout(function(){ if(!ended && !playing) useAnim(); }, 2200);
-setTimeout(function(){ if(!ended && !playing) toTitle(); }, 14000);
 /* Registro del service worker. Solo sirve en hosting real: en el
    artefacto la pagina vive en un contexto aislado y falla, asi que se
    ignora en silencio en vez de ensuciar la consola. */
@@ -1713,3 +1784,6 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
   });
 }
 </script>
+
+<script src="demo.js?v=1"></script>
+</body></html>

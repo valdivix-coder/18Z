@@ -22,6 +22,7 @@ suite declarada no está en el disco, **falla** en vez de saltársela.
 | `test-transiciones.py` | El corte tapado por el destello, el rebote de la cortina, la vuelta | Se fundían las dos escenas: el momento más caro de la app |
 | `test-gestos.py` | Que ningún toque se trague en silencio | `<button disabled>` ni recibe el evento; y dos sacudidas seguidas se anulaban |
 | `test-audio.py` | El ambiente no se corta; el botón no se pega | Se apretaba una vez y quedaba pegado |
+| `test-demo.py` | Intro, activación de música, combate, pausa, victoria y derrota | Verifica tanto la entrada directa como la selección de Pedrito |
 
 ## Cuatro trampas al medir — parecen fallos de la app y no lo son
 

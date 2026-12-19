@@ -8,7 +8,7 @@ otro proyecto esto ya costo caro: una suite imprimia "HAY FALLAS" y salia
 con codigo 0, asi que la regresion la contaba en verde. `chk-arnes.py`
 vigila justamente eso.
 """
-import glob, http.server, os, socket, socketserver, sys, threading
+import shutil, glob, http.server, os, socket, socketserver, sys, threading
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JUEGO = os.path.join(RAIZ, "inicio.html")
@@ -75,7 +75,7 @@ def servidor():
 def chromium_path():
     for p in sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"), reverse=True):
         return p
-    return None
+    return shutil.which("chromium")
 
 async def navegador(pw, **kw):
     ruta = chromium_path()
