@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=51">
-<link rel="preload" href="demo.js?v=51" as="script">
+<link rel="stylesheet" href="demo.css?v=53">
+<link rel="preload" href="demo.js?v=53" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,7 +260,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.1</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.1 · B53</span></div>
   <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
   <button id="skip" type="button">SALTAR INTRO ▸</button>
   <div id="title">
@@ -354,7 +354,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=51"></script>
+<script src="identidad.js?v=53"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -382,9 +382,55 @@ const prefs={
   get(key){try{return localStorage.getItem('18z.'+key)}catch{return null}},
   set(key,value){try{localStorage.setItem('18z.'+key,value)}catch{}}
 };
+/* ===========================================================
+   EL ANCHO LOGICO SE CONGELA. EL ESCALADO SIGUE A LA PANTALLA.
+
+   Son dos cosas distintas y antes eran una sola, y de ahi venia que el
+   juego «se agrandara solo» a mitad de pelea. El ancho del mundo salia
+   de la proporcion del area visible (`540*vw/vh`), y en un telefono esa
+   proporcion cambia sin que nadie toque nada: la barra del navegador se
+   esconde al desplazar y el alto crece.
+
+   Medido en 844 px de ancho, que es un iPhone en horizontal:
+
+       alto 390 (barra a la vista) -> mundo de 1169 px, escala 0,722
+       alto 414                    -> mundo de 1101 px, escala 0,767
+       alto 430 (barra escondida)  -> mundo de 1060 px, escala 0,796
+
+   O sea un 10 % de zoom y 109 px de mundo de diferencia por un gesto
+   que el jugador no hizo. Con el combate corriendo eso mueve los
+   botones bajo el pulgar y cambia cuanto abarca la pantalla: se
+   desarma la jugabilidad, que es exactamente lo reportado.
+
+   Ahora:
+   · La BASE (el ancho del mundo) se mide una vez y se conserva. Solo se
+     rehace al rotar o al cambiar la ventana de verdad —mas de un 4 % de
+     ANCHO, que una barra de navegador no puede provocar porque solo
+     toca el alto—.
+   · Mientras se PELEA no se rehace nunca, pase lo que pase. El mundo no
+     puede cambiar de tamano a mitad de una pelea; si queda algo
+     pendiente, se aplica al salir.
+   · Fuera de la pelea se adopta el alto MAS GRANDE visto, que es el
+     estado de pantalla completa al que el telefono tiende.
+   · El ESCALADO si sigue al area visible de ahora, para que nunca se
+     corte nada: con menos alto, el juego se ve un poco mas chico y
+     centrado, pero mide lo mismo.
+   · Y si el dedo esta haciendo zoom (`visualViewport.scale` > 1) no se
+     recalcula nada: pelear contra el gesto de alguien deja la pantalla
+     dando saltos.
+   =========================================================== */
+let baseVw=0, baseVh=0, baseHoriz=null;
 function fit(){
   const fighting=stage.classList.contains('fighting');
   const v=fighting?window.visualViewport:null;
+  /* Con el dedo ampliando, el area visible se encoge: hay que SEGUIR
+     recolocando para que los botones no queden fuera de la pantalla
+     —eso ya estaba probado y no se toca—, pero NO se puede tomar esa
+     medida como el tamano real del aparato. Si se tomara, hacer zoom
+     cambiaria el ancho del mundo, que es justo lo que se vino a
+     arreglar. Asi que el zoom mueve el encuadre y nunca la base. */
+  const zoom=(window.visualViewport&&window.visualViewport.scale)||1;
+  const estable=zoom<=1.01;
   const frame=$("safeFrame"),css=getComputedStyle(frame);
   const left=parseFloat(css.paddingLeft),right=parseFloat(css.paddingRight);
   const top=parseFloat(css.paddingTop),bottom=parseFloat(css.paddingBottom);
@@ -393,7 +439,13 @@ function fit(){
   const stable=fighting && matchMedia('(pointer:coarse)').matches?frame.getBoundingClientRect().height:height;
   const vw=width-left-right,vh=Math.min(height,stable||height)-top-bottom;
   if(vw<=0 || vh<=0)return;
-  const logical=Math.round(Math.min(1280,Math.max(960,540*vw/vh)));
+  const horiz=innerWidth>=innerHeight;
+  const otraPantalla = baseHoriz!==horiz || !baseVw || Math.abs(vw-baseVw)>baseVw*0.04;
+  if(!fighting && estable){
+    if(otraPantalla){ baseHoriz=horiz; baseVw=vw; baseVh=vh; }
+    else if(vh>baseVh) baseVh=vh;
+  }else if(!baseVw){ baseHoriz=horiz; baseVw=vw; baseVh=vh; }
+  const logical=Math.round(Math.min(1280,Math.max(960,540*baseVw/baseVh)));
   const changed=logical!==STAGE_W;
   STAGE_W=logical;
   stage.style.width=logical+"px";
@@ -1259,14 +1311,23 @@ setTimeout(function(){
 
 /* Registro del service worker. Solo sirve en hosting real: en el
    artefacto la pagina vive en un contexto aislado y falla, asi que se
-   ignora en silencio en vez de ensuciar la consola. */
-if("serviceWorker" in navigator && location.protocol === "https:"){
+   ignora en silencio en vez de ensuciar la consola.
+
+   Fuera de HTTPS se registra SOLO si se pide con `?sw=1`, y la razon
+   es concreta: `127.0.0.1` tambien es contexto seguro, asi que al
+   dejarlo entrar siempre el service worker empezo a servir `demo.js`
+   desde su cache y las suites que lo sustituyen para instrumentarlo
+   dejaron de poder hacerlo —`test-ruta` cayo entera—. Con la bandera,
+   la unica que lo enciende es la suite que lo esta probando, y en
+   produccion no cambia nada porque ahi manda el HTTPS. */
+if("serviceWorker" in navigator &&
+   (location.protocol === "https:" || location.search.indexOf("sw=1") >= 0)){
   window.addEventListener("load", function(){
     navigator.serviceWorker.register("sw.js").catch(function(){});
   });
 }
 </script>
 
-<script src="game/stages.js?v=51"></script>
-<script src="demo.js?v=51"></script>
+<script src="game/stages.js?v=53"></script>
+<script src="demo.js?v=53"></script>
 </body></html>

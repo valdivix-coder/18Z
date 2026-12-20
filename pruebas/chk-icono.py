@@ -155,15 +155,41 @@ def main():
         w = open(rs, encoding="utf-8").read()
         ok('addEventListener("fetch"' in w,
            "atiende fetch (sin eso Android no ofrece instalar)")
-        # RED PRIMERO: el fetch tiene que ir ANTES que la cache, o un
-        # telefono se queda con la version vieja sin enterarse.
-        ok(w.index("fetch(req)") < w.index("caches.match"),
-           "va a la red primero y a la cache solo si no hay red")
+        # ANTES: «red primero, archivo por archivo». La regla cambio a
+        # proposito y lo que la sustituye es mas fuerte, no mas debil.
+        # Red primero por archivo deja al telefono al dia pero permite
+        # algo peor que estar desactualizado: servir el `inicio.html`
+        # nuevo con el `demo.js` viejo cuando la senal falla a mitad.
+        # Ahora la unidad es la VERSION —el armazon se descarga entero o
+        # no se instala—, y lo que se vigila es eso:
+        # Ojo: se busca la LLAMADA, no la palabra — el comentario de
+        # arriba del archivo la nombra y la comprobacion pasaba sola.
+        ok("self.skipWaiting()" in w and
+           w.index("Promise.all") < w.index("self.skipWaiting()"),
+           "el armazon se descarga ENTERO antes de tomar el mando")
+        ok("caches.delete(CACHE)" in w,
+           "y una descarga a medias no deja su cache detras")
+        # El DOCUMENTO si sigue yendo a la red primero: es lo unico que
+        # puede enterarse de que hay una version nueva.
+        ok(w.index("function documento") < w.index("caches.match"),
+           "el documento va a la red primero, con la copia de paracaidas")
+        ok("searchParams.has(\"v\")" in w,
+           "y lo que lleva version en la URL se sirve de la cache sin preguntar")
     ok('navigator.serviceWorker.register("sw.js")' in s, "el HTML lo registra")
 
     # ---- 7. Vercel ------------------------------------------------------
     v = json.load(open(os.path.join(RAIZ, "vercel.json"), encoding="utf-8"))
     reglas = {h["source"]: h["headers"] for h in v.get("headers", [])}
+    # El documento se pide por «/», no por «/inicio.html»: Vercel casa
+    # la regla con la RUTA PEDIDA y no con la reescrita, asi que sin esta
+    # entrada la portada se servia sin Cache-Control y el navegador podia
+    # quedarse con la de ayer. Es la otra mitad de «no se mezcla».
+    ok("/" in reglas, "la direccion raiz tiene su propia regla de cache",
+       sorted(reglas))
+    if "/" in reglas:
+        ok(any("no-cache" in h["value"] for h in reglas["/"]),
+           "y es no-cache, para que el documento se revalide siempre",
+           reglas["/"])
     clave = [k for k in reglas if "manifest.json" in k]
     ok(bool(clave), "vercel.json tiene una regla para el manifiesto")
     if clave:

@@ -40,6 +40,90 @@ conviene que quede escrito cuál manda, porque las dos tocan `inicio.html`:
   También fija que un cuadro de ocho segundos —volver de segundo plano— no
   adelante el mundo de golpe.
 
+## La presentación es estable: el mundo no cambia de tamaño solo
+
+Reportado jugando: «a veces se agranda la pantalla, como si yo la ampliara; eso
+desarma la jugabilidad». No era el teléfono. El ancho del MUNDO salía de la
+proporción del área visible (`540*vw/vh`), y en un teléfono esa proporción cambia
+sin que nadie toque nada: al desplazar, la barra del navegador se esconde y el alto
+crece. Medido a 844 px de ancho, que es un iPhone en horizontal:
+
+| alto visible | mundo | escala |
+|---|---|---|
+| 390 (barra a la vista) | 1169 px | 0,722 |
+| 414 | 1101 px | 0,767 |
+| 430 (barra escondida) | 1060 px | 0,796 |
+
+Un 10 % de zoom y 109 px de mundo por un gesto que el jugador no hizo.
+
+**Son dos cosas y antes eran una sola.** Ahora la BASE —el ancho del mundo— se mide
+una vez y se conserva; el ESCALADO sigue al área visible de ahora, para que nunca se
+corte nada. Reglas concretas:
+- Mientras se pelea no se rehace **nunca**: el mundo no puede cambiar a mitad de una
+  pelea. Lo pendiente se aplica al salir.
+- Fuera de la pelea solo se rehace al rotar o al cambiar la ventana de verdad —más de
+  un 4 % de **ancho**, que una barra de navegador no puede provocar porque solo toca
+  el alto—, y se adopta el alto más grande visto, que es el estado de pantalla
+  completa al que el teléfono tiende.
+- **El zoom con dos dedos mueve el encuadre y nunca la base.** Esto son dos cosas que
+  parecen una: el encuadre sí tiene que seguir al área visible mientras se amplía, o
+  los botones quedan fuera de la pantalla —`test-inicio` lo fija desde antes y romperlo
+  fue el primer intento, con la guarda que impedía recalcular—; lo que no puede moverse
+  es el ancho del mundo, porque entonces ampliar con los dedos cambiaría la partida.
+
+`test-estable` barre el recorrido completo de la barra y exige que el mundo y el
+lienzo no se muevan, que el escalado nunca crezca al achicarse la ventana, y que una
+rotación **sí** vuelva a medir — sin esa última, «congelar» sería dejar el juego con
+el tamaño equivocado para siempre y la prueba pasaría por el motivo contrario.
+
+## Una versión entera o ninguna
+
+El otro reporte: «vuelve y de repente se mezcla con otra versión, como que se corta un
+poco». Tenía causa exacta. El service worker iba a la red primero **archivo por
+archivo**, y cada uno caía a la caché por su cuenta cuando la red fallaba: con la señal
+a medias de una micro se podía servir el `inicio.html` NUEVO y, al segundo siguiente,
+el `demo.js` VIEJO. El juego arrancaba hecho de dos versiones. Con buena señal no se ve
+nunca, y pedirlo a mano no lo reproduce.
+
+Ahora la unidad es la VERSIÓN, no el archivo:
+- **El armazón —documento, estilos y los tres scripts— se descarga entero al
+  instalar.** Si falta uno, la instalación falla y el teléfono SIGUE con la versión
+  anterior completa. Mejor una versión vieja que funciona que una mezcla que no.
+- **Una descarga a medias no deja su caché detrás.** Sin eso dejaba de ser cierto que
+  «existe la caché z18-N» signifique «la versión N está entera», que es la invariante
+  de la que cuelga todo lo demás. **Lo encontró la prueba, no la lectura del código.**
+- Cada versión vive en su propia caché y al activarse se borran las demás. Como los
+  scripts llevan `?v=` en la URL, un archivo de otra versión ni siquiera puede
+  encontrarse.
+- El **documento** sí sigue yendo a la red primero —es lo único que puede enterarse de
+  que hay una versión nueva— pero con plazo de 3 s: una señal que conecta y no trae
+  datos dejaba la pantalla en blanco teniendo una copia buena guardada.
+- La dirección raíz (`/`) tiene ahora su propia regla `no-cache` en `vercel.json`.
+  Vercel casa las reglas con la **ruta pedida**, no con la reescrita, así que la regla
+  de `/inicio.html` no cubría a nadie: el documento se servía sin `Cache-Control`.
+
+**Y el número de versión deja de ser algo que haya que recordar.**
+`herramientas/sellar.py` calcula la huella del armazón —HTML, los tres scripts y el
+propio `sw.js`, porque cambiar cómo se cachea es cambiar de versión— y la escribe junto
+al número. `chk-arnes` la recalcula y falla si alguien tocó el juego y no subió la
+versión. Una correspondencia que hay que recordar a mano es una que un día se rompe en
+silencio, y de esa correspondencia depende ahora que no se mezclen dos versiones.
+
+```bash
+python3 herramientas/sellar.py          # sube la versión y sella: ANTES de publicar
+python3 herramientas/sellar.py --solo   # solo re-sella
+```
+
+**El número se VE en la portada** (`DEMO 05.1 · B53`), y `chk-arnes` exige que sea el
+que corre. Es la primera comprobación ante cualquier «me sigue apareciendo la versión
+anterior», y hay que poder hacerla sin entrar a ninguna consola.
+
+**Ojo con el service worker en las pruebas.** Fuera de HTTPS solo se registra con
+`?sw=1`. No es un capricho: `127.0.0.1` también es contexto seguro, y al dejarlo entrar
+siempre el service worker empezó a servir `demo.js` desde su caché, de modo que las
+suites que lo sustituyen para instrumentarlo dejaron de poder hacerlo — `test-ruta` se
+cayó entera. Con la bandera, la única que lo enciende es la suite que lo prueba.
+
 ## Lo que la etapa A necesita y no se puede hacer desde aquí
 
 `PLAN-18Z.md` § 03 A pide medir en aparatos reales: cinco arranques fríos y

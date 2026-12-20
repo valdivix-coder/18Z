@@ -121,6 +121,58 @@ def main():
             except SyntaxError as e:
                 ok(False, f"herramientas/{t} parsea", str(e))
 
+    # ---- 9. UNA VERSION ENTERA O NINGUNA ----
+    # El service worker sirve lo que lleva `?v=` desde la cache sin
+    # preguntar, porque ese numero cambia con el contenido. Eso es lo que
+    # impide que se mezclen dos versiones —el `inicio.html` nuevo
+    # corriendo con el `demo.js` viejo—, pero deja el juego colgando de
+    # que alguien se acuerde de subir el numero. Una correspondencia que
+    # hay que recordar a mano es una que un dia se rompe en silencio, asi
+    # que se comprueba aqui.
+    sys.path.insert(0, os.path.join(RAIZ, "herramientas"))
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "sellar", os.path.join(RAIZ, "herramientas", "sellar.py"))
+    sellar = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sellar)
+
+    html = open(os.path.join(RAIZ, "inicio.html"), encoding="utf-8").read()
+    sw = open(os.path.join(RAIZ, "sw.js"), encoding="utf-8").read()
+    versiones = set(re.findall(r"\?v=(\d+)", html))
+    ok(len(versiones) == 1,
+       "todos los archivos del armazon piden la MISMA version en inicio.html",
+       sorted(versiones))
+    mb = re.search(r'var BUILD = "(\d+)";', sw)
+    ok(bool(mb), "sw.js declara su BUILD")
+    if mb and len(versiones) == 1:
+        ok(mb.group(1) == versiones.pop(),
+           "y el BUILD del service worker es el mismo que el `?v=` del juego",
+           f"sw {mb.group(1)}")
+    # El numero a la vista en la portada tiene que ser el mismo: es la
+    # primera comprobacion ante cualquier «me sigue apareciendo la
+    # version anterior», y un rotulo que miente es peor que ninguno.
+    mv = re.search(r"· B(\d+)", html)
+    ok(bool(mv), "la portada muestra el numero de version")
+    if mv and mb:
+        ok(mv.group(1) == mb.group(1),
+           "y el numero que se ve es el que corre",
+           f"portada B{mv.group(1)} · sw {mb.group(1)}")
+    ms = re.search(r'var SELLO = "([0-9a-f]+)";', sw)
+    ok(bool(ms), "sw.js lleva el sello del armazon")
+    if ms:
+        ok(ms.group(1) == sellar.huella(),
+           "el sello corresponde al armazon de ahora "
+           "(si falla: tocaste el juego y no subiste la version — "
+           "corre `python3 herramientas/sellar.py`)",
+           f"sellado {ms.group(1)} · ahora {sellar.huella()}")
+    # Y que el armazon que el service worker precarga sea el de verdad:
+    # un archivo que exista y no este en la lista se quedaria fuera de la
+    # descarga atomica, que es justo por donde volveria la mezcla.
+    for pieza in ("demo.css", "identidad.js", "game/stages.js", "demo.js"):
+        ok(pieza + '?v="' in sw.replace('" + BUILD', '"'),
+           f"el service worker precarga {pieza}",
+           pieza)
+
     ayuda.resumen("chk-arnes")
 
 main()
