@@ -470,8 +470,9 @@ const Linea2=trenDe({
   avisoFin:'VAGÓN DESPEJADO   /   BAJA POR LA DERECHA  ▸',
   salida:{x:810,y:392},salidaManual:770,
   apagon:{tramo:2,umbral:.4,senal:60,emerg:90,retorno:30},
-  sigue:null,bono:true,conserva:false,
-  final:['STAGE 2 CLEAR','PARQUE O’HIGGINS   /   LAS RAMADAS TE ESPERAN','OTRA VEZ']
+  // R04: la etapa 2 paga su victoria al bajar y desde ahi se continua a las Ramadas (etapa 3).
+  sigue:'ramadas',bono:true,conserva:false,
+  final:['STAGE 2 CLEAR','PARQUE O’HIGGINS   /   LAS RAMADAS TE ESPERAN','RAMADAS  ▸']
 });
 
 // 18Z · Combinación de Los Héroes: el pasillo lateral de la Línea 1 a la Línea 2.

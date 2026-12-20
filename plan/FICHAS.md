@@ -83,6 +83,8 @@ código | C07 | test-ruta test-metro test-transiciones test-inicio
 
 **Aceptar.** Las cuatro puertas se cruzan con o sin armas. Avanzar, retroceder y volver no repite oleadas. Solo el arco tras despejar el último grupo concede bono y postal 3. Reanudar en el tercer sector conserva la partida. La nueva suite comprueba campaña y el modo de práctica aislado.
 
+Evidencia `pruebas/test-ramadas.py` solo el arco, tras despejar el ultimo grupo, concede la victoria de la etapa 3
+
 ## D03 · Terremoto con espuma de granadina
 código | R04 | test-ruta test-combate test-fisica test-inicio
 

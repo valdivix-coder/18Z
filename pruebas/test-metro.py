@@ -59,10 +59,11 @@ with sync_playwright() as pw:
        'y lo opcional sigue siendo opcional: el GAM es de la Alameda')
     # C04 cambio la cadena: la Linea 1 ya no cierra, desemboca en la combinacion.
     # C05 cierra la cadena: la Combinacion ya no es el final provisional.
-    ok(p.evaluate("Alameda.sigue==='metro' && Metro.sigue==='combinacion' && Combinacion.sigue==='linea2' && Linea2.sigue===null"),
-       'la cadena es Alameda -> Linea 1 -> Combinacion -> Linea 2, y la Linea 2 cierra la etapa')
-    ok(p.evaluate("[Alameda.bono,Metro.bono,Combinacion.bono,Linea2.bono].join()")=='true,false,false,true',
-       'solo cierran etapa con bono la Alameda y la Linea 2: bajar en Los Heroes no es un final')
+    # R04 alarga la cadena: la Linea 2 ya no cierra, continua a las Ramadas (etapa 3).
+    ok(p.evaluate("Alameda.sigue==='metro' && Metro.sigue==='combinacion' && Combinacion.sigue==='linea2' && Linea2.sigue==='ramadas' && Ramadas.sigue===null"),
+       'la cadena es Alameda -> Linea 1 -> Combinacion -> Linea 2 -> Ramadas, y las Ramadas cierran')
+    ok(p.evaluate("[Alameda.bono,Metro.bono,Combinacion.bono,Linea2.bono,Ramadas.bono].join()")=='true,false,false,true,true',
+       'solo cierran etapa con bono la Alameda, la Linea 2 y las Ramadas: bajar en Los Heroes no es un final')
     ok(p.evaluate("Alameda.etapa===1 && Metro.etapa===2 && Metro.assets.length===0"),
        'etapa 2, y sin un solo recurso nuevo que descargar')
     ok(p.evaluate("Metro.sectors.map(s=>s.name).join('|')")
@@ -728,8 +729,8 @@ with sync_playwright() as pw:
     ok(p.evaluate("JSON.stringify(Linea2.sectors.map(s=>s.waves))")==
        '[[["walk","walk"]],[["heavy","runner"]],[]]',
        'dos caminantes al salir, un pesado y un corredor en Toesca, y ninguna oleada en destino')
-    ok(p.evaluate("Linea2.etapa===2 && Linea2.sigue===null && Linea2.bono===true && Linea2.title==='LÍNEA 2'"),
-       'la Linea 2 cierra la etapa 2 con bono')
+    ok(p.evaluate("Linea2.etapa===2 && Linea2.sigue==='ramadas' && Linea2.bono===true && Linea2.title==='LÍNEA 2'"),
+       'la Linea 2 cierra la etapa 2 con bono y continua a las Ramadas')
     ok(p.evaluate("Metro.sectors.find(s=>s.id==='heroes').id!==Linea2.sectors[0].id"),
        'el control de Los Heroes L1 es distinto del de L2 (ids y claves propias)')
     # el contrato de las puertas tambien en la L2: dos ciclos completos, sin hoja abierta en marcha
@@ -787,12 +788,13 @@ with sync_playwright() as pw:
             ok('Última parada' in pr.evaluate("document.getElementById('resumenLogro').textContent"),
                'la postal 2 dice «Ultima parada»')
             pr.tap('#cerrarPostal')
-            # boton de continuacion sin etapa 3: reinicia la Linea 2, sin segundo bono ni victoria
+            # boton de continuacion: con la etapa 3 (R04) lleva a las Ramadas, conserva la partida
+            # y NO repite el bono ni la victoria de la etapa 2
             pr.tap('#retry')
             pr.wait_for_function("Arena.state.mode==='fight'")
             nuevo = pr.evaluate("probe('[route.via,route.safe.index,Math.round(score),kills,route.stairs]')")
-            ok(nuevo[0]=='linea2' and nuevo[1]==0 and nuevo[2]==0 and nuevo[4]==0 and not fallos,
-               'el boton de continuacion funciona aunque falte la etapa 3 (reinicia la L2) y no repite el bono', nuevo)
+            ok(nuevo[0]=='ramadas' and nuevo[1]==0 and nuevo[2]==fin['score'] and nuevo[3]==60 and nuevo[4]==0 and not fallos,
+               'el boton de continuacion lleva a las Ramadas con la partida puesta y sin repetir el bono', [nuevo,fin['score']])
             ok(pr.evaluate("window.__cortes.filter(x=>x==='win').length")==1,'y no vuelve a sonar la victoria')
         ctx.close()
 
