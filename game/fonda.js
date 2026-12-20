@@ -152,8 +152,83 @@ const Fonda=(()=>{
     ctx.fillStyle='#fff6db';ctx.fillRect(x+10,y+8,w*.4,8);ctx.fillStyle='#cf2446';ctx.fillRect(x+w*.55,y+6,12,10);
     ctx.fillStyle='#2a1a20';ctx.fillRect(x+6,y+42,6,14);ctx.fillRect(x+w-12,y+42,6,14);
   }
+  /* ---------- E01 · la banda y las parejas, al compas del RELOJ MUSICAL ----------
+     El tema `fonda` es un 6/8 de 1,5 s por compas (partitura.py: «fonda»: 1.5) y 16 compases:
+     un bucle de 24 s. La corchea dura 0,25 s; los acentos caen en las corcheas 0 y 3; y el
+     motivo re, la, fa, mi suena en los compases 0, 4, 8 y 12, en las corcheas 0, 1, 3 y 5.
+     Todo lo que baila sale de UN numero, `r.tema` (segundos dentro del bucle): demo.js lo
+     toma del reloj del audio si suena y de pasos fijos si no, y la pausa lo conserva porque
+     la musica no se detiene —solo baja— y los pasos no avanzan. */
+  const COMPAS=1.5,CORCHEA=.25,BUCLE=24,MOTIVO=[0,1,3,5],MIEMBROS=['pandero','guitarra','acordeon'];
+  const ESCENARIO_X=sectors[3].start+640,BASE_ESCENARIO=308;
+  const PAREJAS=sectors.slice(0,4).flatMap((s,i)=>[310,640,1060].map((d,j)=>s.start+d+((i*3+j)%2)*14));
+  function pulso(t){
+    t=Number.isFinite(t)?((t%BUCLE)+BUCLE)%BUCLE:0;
+    const compas=Math.floor(t/COMPAS),b=(t%COMPAS)/CORCHEA,corchea=Math.min(5,Math.floor(b));
+    let motivo=-1;
+    if(compas%4===0)for(let j=0;j<4;j++)if(b>=MOTIVO[j])motivo=j;
+    return {t,compas,corchea,frac:b-corchea,fase:(t%COMPAS)/COMPAS,
+      acento:corchea===0||corchea===3,fuerte:corchea===0,motivo};
+  }
+  const NEGRO='#07040c';
+  function silueta(ctx,x,y,col){            // cabeza y torso a contraluz, con el filo de la luz
+    ctx.fillStyle=NEGRO;ctx.beginPath();ctx.arc(x,y-46,13,0,Math.PI*2);ctx.fill();
+    ctx.fillRect(x-17,y-32,34,48);ctx.fillRect(x-14,y+16,10,26);ctx.fillRect(x+4,y+16,10,26);
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-46,13,Math.PI*1.1,Math.PI*1.9);ctx.stroke();
+  }
+  function banda(ctx,ex,p,quieto){
+    const y=BASE_ESCENARIO-52;
+    const sube=quieto?0:(p.acento?1-p.frac:0);     // el golpe de cada acento, que se apaga en la corchea
+    // pandero: brazo arriba y abajo, y los cascabeles destellan en el acento
+    let x=ex+90;silueta(ctx,x,y,'#ffcf61');
+    const cy=y-4-sube*12;
+    ctx.fillStyle='#d9a45a';ctx.beginPath();ctx.arc(x+26,cy,15,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#cf2446';ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle=NEGRO;ctx.beginPath();ctx.arc(x+26,cy,8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=sube>.3?'#fff6db':'#8f6a3a';
+    for(let k=0;k<6;k++){const a=k*Math.PI/3;ctx.fillRect(x+26+Math.cos(a)*15-1.5,cy+Math.sin(a)*15-1.5,3,3);}
+    // guitarra: cuerpo de madera y mano que rasguea abajo/arriba en cada corchea
+    x=ex+190;silueta(ctx,x,y,'#ffcf61');
+    ctx.fillStyle='#b8743a';ctx.beginPath();ctx.ellipse(x+4,y+4,18,14,-.35,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x-10,y-4,11,9,-.35,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=NEGRO;ctx.beginPath();ctx.arc(x+4,y+4,5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#5a361e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-16,y-8);ctx.lineTo(x-46,y-30);ctx.stroke();
+    const rasga=quieto?0:(p.corchea%2?-1:1)*(1-p.frac);
+    ctx.strokeStyle=NEGRO;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(x+14,y-22);ctx.lineTo(x+22,y+4+rasga*9);ctx.stroke();
+    // acordeon: el fuelle se abre y se cierra una vez por compas
+    x=ex+290;silueta(ctx,x,y,'#ffcf61');
+    const abre=quieto?.5:.5+.5*Math.sin(p.fase*Math.PI*2);
+    const w=18+abre*22;
+    ctx.fillStyle='#cf2446';ctx.fillRect(x-30-w/2,y-12,16,34);ctx.fillRect(x+14+w/2,y-12,16,34);
+    ctx.fillStyle='#fff6db';for(let k=0;k<5;k++)ctx.fillRect(x-28-w/2,y-8+k*6,6,3);
+    ctx.fillStyle='#e8d3a0';
+    for(let k=0;k<4;k++){const fx=x-14-w/2+k*(28+w)/4;ctx.fillRect(fx,y-10+(k%2)*2,3+0,30-(k%2)*4);}
+    // las cuatro luces del motivo (re, la, fa, mi): se encienden en su corchea, una por nota
+    for(let j=0;j<4;j++){
+      ctx.fillStyle=p.motivo===j?'#ffcf61':'#6a4658';
+      ctx.beginPath();ctx.arc(ex+130+j*40,186,6,0,Math.PI*2);ctx.fill();
+      if(p.motivo===j){ctx.globalAlpha=.25;ctx.beginPath();ctx.arc(ex+130+j*40,186,15,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+    }
+  }
+  function pareja(ctx,x,k,p,quieto){
+    const bal=quieto?0:Math.sin(p.fase*Math.PI*2+k)*6,hop=quieto||!p.acento?0:-3*(1-p.frac);
+    const y=378+hop,c1=['#cf2446','#2a4fb0','#8bd34a','#ffcf61'][k%4],c2=['#fff6db','#ffd9a8','#e8d3a0'][k%3];
+    ctx.fillStyle='#00000040';ctx.beginPath();ctx.ellipse(x,373,32,4,0,0,Math.PI*2);ctx.fill();   // sin pisar el piso de combate (y>=381)
+    for(const [dx,col,falda] of [[-15+bal*.5,c1,0],[15-bal*.5,c2,1]]){
+      const cx=x+dx;
+      ctx.fillStyle='#2a1a20';ctx.fillRect(cx-6,y-14,5,14);ctx.fillRect(cx+1,y-14,5,14);
+      ctx.fillStyle=col;
+      if(falda){ctx.beginPath();ctx.moveTo(cx-6,y-40);ctx.lineTo(cx+6,y-40);ctx.lineTo(cx+12+bal,y-12);ctx.lineTo(cx-12+bal,y-12);ctx.fill();}
+      else ctx.fillRect(cx-7,y-42,14,30);
+      ctx.fillStyle='#e0a878';ctx.beginPath();ctx.arc(cx,y-50,7,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=falda?'#2a1a20':'#8f4a2a';ctx.fillRect(cx-7,y-58,14,5);
+    }
+    // el panuelo: el gesto de la cueca, siempre arriba y a la vista
+    const ang=quieto?-.6:Math.sin(p.fase*Math.PI*4+k)*.7;
+    ctx.save();ctx.translate(x+22,y-46);ctx.rotate(ang);ctx.fillStyle='#fff6db';ctx.fillRect(-1,-14,10,10);ctx.restore();
+  }
   function back(ctx,r){
-    const cam=r.cam;
+    const cam=r.cam,quieto=!!r.reducido,p=pulso(quieto?0:(typeof r.tema==='number'?r.tema:0));
     ctx.save();
     luz(ctx,0,0,960,394,'#2a1430','#5a2a2a');                               // pared de madera, luz calida
     for(let x=-(Math.round(cam*.6)%120);x<960;x+=120){ctx.fillStyle='#00000030';ctx.fillRect(x,40,3,340);}   // tablones
@@ -174,10 +249,12 @@ const Fonda=(()=>{
     if(ex>-420&&ex<1000){
       ctx.fillStyle='#120a1a';ctx.fillRect(ex,196,380,100);
       ctx.fillStyle='#8f4a2a';ctx.fillRect(ex-8,290,396,18);
-      ctx.fillStyle='#cf2446';ctx.fillRect(ex,196,380,22);
-      ctx.fillStyle='#fff6db';ctx.font='700 14px Bungee, sans-serif';ctx.textAlign='center';ctx.fillText('GRAN FONDA GRAN',ex+190,213);
-      for(let i=0;i<4;i++){ctx.fillStyle='#050308';ctx.beginPath();ctx.arc(ex+60+i*86,262,15,0,Math.PI*2);ctx.fill();ctx.fillRect(ex+46+i*86,274,28,26);}  // la banda, a contraluz
+      ctx.fillStyle='#cf2446';ctx.fillRect(ex,150,380,22);                // el letrero, sobre el escenario: la banda no lo tapa
+      ctx.fillStyle='#fff6db';ctx.font='700 14px Bungee, sans-serif';ctx.textAlign='center';ctx.fillText('GRAN FONDA GRAN',ex+190,167);
+      banda(ctx,ex,p,quieto);          // la banda, a contraluz y al compas
     }
+    // las parejas bailan DETRAS de las mesas: se dibujan antes y el mobiliario las tapa en parte
+    PAREJAS.forEach((wx,k)=>{const sx=wx-cam;if(sx>-80&&sx<1040)pareja(ctx,sx,k,p,quieto);});
     // las mesas RESERVADAS (E02: aun sin romper), pegadas al fondo y fuera del corredor
     for(const s of sectors)for(const q of s.reservas||[]){
       const sx=q.x-cam;if(sx>-160&&sx<1040)mesa(ctx,sx,328,q.w);
@@ -223,6 +300,7 @@ const Fonda=(()=>{
     sectors,get,length,load,save,create,travel,visible,avance,wave,pista,aviso,recogidas,consumir,back,front,
     assets:[],music:'fonda',title:'GRAN FONDA',aria:'La Gran Fonda Gran',
     goal:'Despeja la pista hasta la grieta',
+    pulso,banda:{x:ESCENARIO_X,base:BASE_ESCENARIO,miembros:MIEMBROS,parejas:PAREJAS,compas:COMPAS,corchea:CORCHEA,bucle:BUCLE,motivo:MOTIVO},
     salida:{x:660,y:392},
     // Sin jefe todavia: la prueba termina en la grieta SIN victoria, bono ni postal, y su control se conserva.
     sigue:null,bono:false,conserva:true,

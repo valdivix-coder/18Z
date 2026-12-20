@@ -302,5 +302,125 @@ with sync_playwright() as pw:
     ok(capas['huecos']==[],'el interior se dibuja entero, sin agujeros', capas['huecos'])
     ok(capas['frenteCentro']==0,'delante de la zona de combate no hay nada', capas)
     ctx.close()
+
+    # ---------- 7 · E01: la banda y las parejas, al compas del reloj musical ----------
+    ctx, p, fallos = abrir()
+    PART = (Path(ayuda.RAIZ) / 'herramientas' / 'partitura.py').read_text()
+    bar = float(re.search(r'"fonda":\s*\(([\d.]+),', PART).group(1))
+    motivo_p = json.loads(re.search(r'beat=t\+(\[[\d,]+\])\[j\]', PART).group(1))
+    en_fonda = re.search(r'if i in \((0,4,8,12)\)', PART)
+    info = p.evaluate("Fonda.banda")
+    ok(info['compas'] == bar and info['motivo'] == motivo_p and en_fonda is not None,
+       'el reloj visual usa el compas y el motivo (re, la, fa, mi) de la partitura, no numeros propios', [info['compas'], info['motivo'], bar, motivo_p])
+    dur = float(__import__('subprocess').run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
+            str(Path(ayuda.RAIZ) / 'assets' / 'fonda-44.mp3')], capture_output=True, text=True).stdout.strip())
+    ok(abs(dur - info['bucle']) < .2 and info['bucle'] == 16 * bar, 'el bucle son 16 compases y coincide con la duracion del tema real', [dur, info['bucle']])
+    P = lambda t: p.evaluate("t=>Fonda.pulso(t)", t)
+    casos = [(0, 0, 0, True, True, 0), (.25, 0, 1, False, False, 1), (.75, 0, 3, True, False, 2), (1.25, 0, 5, False, False, 3),
+             (1.5, 1, 0, True, True, -1), (6, 4, 0, True, True, 0), (6.8, 4, 3, True, False, 2), (24, 0, 0, True, True, 0)]
+    mal = [(t, P(t)) for t, c, k, a, f_, m in casos
+           if not (P(t)['compas'] == c and P(t)['corchea'] == k and P(t)['acento'] == a and P(t)['fuerte'] == f_ and P(t)['motivo'] == m)]
+    ok(mal == [], 'el pulso cae donde cae la musica: acentos en corcheas 0 y 3, motivo en los compases 0, 4, 8 y 12', mal)
+    ok(P(None)['t'] == 0 and P(float('nan'))['t'] == 0 and P(-1.5)['compas'] == 15, 'un reloj roto o negativo no rompe el pulso')
+
+    def tomar(t, cam_extra=-300, reducido=False, tema=True):
+        return p.evaluate("""([t,cam,red,usar])=>{const ex=Fonda.banda.x;
+          const r=Object.assign(Fonda.create('pedrito',false),{cam:ex+cam,reducido:red});if(usar)r.tema=t;
+          const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
+          Fonda.back(l,r,[]);
+          const d=l.getImageData(0,0,960,540).data;let h=0;const alto=[];
+          for(let i=0;i<d.length;i+=4){h=(h*31+d[i]*3+d[i+1]*7+d[i+2]*11)>>>0;}
+          return {h,piso:Array.from(d.slice(381*960*4)).reduce((a,v,i)=>(a*31+v)>>>0,0),
+                  cuenta:c=>0,data:null};}""", [t, cam_extra, reducido, tema])
+    # una toma de 20 s a 8 cuadros por segundo: cambia, es periodica de 6 s y no toca el piso de combate
+    ts = [i * .125 for i in range(160)]
+    tomas = [tomar(t) for t in ts]
+    distintas = len({x['h'] for x in tomas[:48]})
+    periodica = all(tomas[i]['h'] == tomas[i + 48]['h'] for i in range(0, 112))
+    ok(distintas >= 20, 'con sonido: la banda y las parejas se mueven (20 s de toma, no es una imagen fija)', distintas)
+    ok(periodica, 'y la toma es periodica con el motivo (cada cuatro compases = 6 s): vuelve al mismo cuadro', None)
+    ok(len({x['piso'] for x in tomas}) == 1, 'la banda y las parejas NO tocan el piso de combate (y>=381) en ningun cuadro')
+    ok(tomar(0.01)['h'] == tomar(24.01)['h'], 'el bucle cierra: 24 s despues vuelve a la misma pose')
+    mudas = {tomar(0, tema=False)['h'] for _ in range(3)}
+    ok(len(mudas) == 1, 'sin reloj (sin audio y antes del primer paso) se dibuja una pose fija, sin error')
+    red = {tomar(t, reducido=True)['h'] for t in ts[:48]}
+    ok(len(red) == 1, 'modo reducido: la pose queda quieta en cualquier momento del tema')
+    # identificables: cada instrumento deja su color en su sitio, tambien en reducido
+    col = p.evaluate("""red=>{const ex=Fonda.banda.x;
+      const r=Object.assign(Fonda.create('pedrito',false),{cam:ex-300,reducido:red,tema:.01});
+      const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
+      Fonda.back(l,r,[]);
+      const n=(x0,x1,rgb)=>{const d=l.getImageData(300+x0,200,x1-x0,110).data;let c=0;
+        for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-rgb[0])+Math.abs(d[i+1]-rgb[1])+Math.abs(d[i+2]-rgb[2])<60)c++;return c;};
+      return {pandero:n(60,140,[217,164,90]),guitarra:n(150,240,[184,116,58]),acordeon:n(240,350,[232,211,160]),
+              acordeonRojo:n(240,350,[207,36,70])};}""", False)
+    ok(col['pandero'] > 40 and col['guitarra'] > 60 and col['acordeon'] > 15 and col['acordeonRojo'] > 100,
+       'se identifican el pandero, la guitarra y el acordeon por su forma y color', col)
+    col_r = p.evaluate("""()=>{const ex=Fonda.banda.x;
+      const r=Object.assign(Fonda.create('pedrito',false),{cam:ex-300,reducido:true,tema:3});
+      const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
+      Fonda.back(l,r,[]);
+      const d=l.getImageData(360,200,80,110).data;let c=0;
+      for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-217)+Math.abs(d[i+1]-164)+Math.abs(d[i+2]-90)<60)c++;return c;}""")
+    ok(col_r > 40, 'en modo reducido siguen legibles los instrumentos (el pandero se ve entero)', col_r)
+    # cada integrante se mueve por su cuenta; las parejas tambien cuando el escenario no esta a la vista
+    def region(t, x0, x1, y0=200, y1=310, cam=-300):
+        return p.evaluate("""([t,cam,x0,x1,y0,y1])=>{const ex=Fonda.banda.x;
+          const r=Object.assign(Fonda.create('pedrito',false),{cam:ex+cam,tema:t});
+          const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
+          Fonda.back(l,r,[]);const d=l.getImageData(x0,y0,x1-x0,y1-y0).data;let h=0;
+          for(let i=0;i<d.length;i++)h=(h*31+d[i])>>>0;return h;}""", [t, cam, x0, x1, y0, y1])
+    ok(region(.01, 350, 450, 215) != region(.2, 350, 450, 215), 'el pandero se mueve con el acento', None)
+    ok(region(.01, 450, 535, 215) != region(.26, 450, 535, 215), 'la guitarra rasguea corchea a corchea', None)
+    ok(region(0, 540, 660, 215) != region(.375, 540, 660, 215), 'el fuelle del acordeon se abre y se cierra dentro del compas', None)
+    ok(region(.01, 60, 900, 300, 380, cam=-3000) != region(.2, 60, 900, 300, 380, cam=-3000) if False else
+       len({region(t, 0, 960, 290, 380, cam=-2200) for t in (0, .1, .3, .5, .7, .9)}) >= 4,
+       'las parejas bailan solas, con el escenario fuera de cuadro', None)
+    ok(not fallos, 'dibujar la banda no produce errores', fallos)
+    ctx.close()
+
+    # --- el reloj dentro del juego: audio vivo, pausa sin duplicar musica, bucle y reapertura
+    ba = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
+    ca = ba.new_context(viewport=dict(width=844, height=390), has_touch=True, is_mobile=True)
+    pa = ca.new_page(); pa.set_default_timeout(12000)
+    fa = []; pa.on('pageerror', lambda e: fa.append(str(e)))
+    pa.route('**/demo.js*', lambda r: r.fulfill(content_type='application/javascript',
+        body=SRC.replace('  return {open,prepare', 'window.probe=f=>eval(f); return {open,prepare')))
+    pa.add_init_script("""window.__ini=0;const o=AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start=function(...a){if(this.loop&&this.buffer&&Math.abs(this.buffer.duration-24)<.1)window.__ini++;return o.apply(this,a)};""")
+    pa.goto(ayuda.servidor()); pa.tap('#skip'); pa.wait_for_selector('#title.ready')
+    pa.evaluate("""([h,x])=>{localStorage.setItem('18z.hero',h);for(const [k,v] of Object.entries(x))localStorage.setItem(k,v);}""",
+                ['pedrito', fonda('pedrito', hp=100, consumos=['corazon', 'arma'])])
+    pa.reload(); pa.wait_for_selector('#title.ready')
+    pa.tap('#credits'); pa.tap('#goBtn'); pa.wait_for_function("Arena.state.mode==='fight'")
+    pa.wait_for_function("A.song&&A.cue==='fonda'&&A.song.buffer&&A.live()")
+    pa.evaluate("window.__ini=1")
+    rl = pa.evaluate("probe('[relojTema(),((A.ctx.currentTime-A.origin)%A.song.buffer.duration+A.song.buffer.duration)%A.song.buffer.duration,steps/60]')")
+    pa.wait_for_timeout(700)
+    rl2 = pa.evaluate("probe('[relojTema(),((A.ctx.currentTime-A.origin)%A.song.buffer.duration+A.song.buffer.duration)%A.song.buffer.duration,steps/60]')")
+    ok(abs(rl[0] - rl[1]) < .1 and abs(rl2[0] - rl2[1]) < .1 and rl2[0] != rl[0] and abs(rl[0] - rl[2]) > .001,
+       'con el tema sonando, el reloj visual es el del audio (no el de los pasos)', [rl, rl2])
+    ok(pa.evaluate("A.song.loop===true"), 'el tema de la Fonda es un bucle')
+    ini0 = pa.evaluate("window.__ini")
+    fase0 = pa.evaluate("probe('relojTema()')")
+    for _ in range(3):
+        pa.evaluate("probe('pause()')"); pa.wait_for_timeout(250)
+        pa.evaluate("probe('resume()')"); pa.wait_for_timeout(250)
+    ok(pa.evaluate("window.__ini") == ini0, 'pausar y reanudar tres veces no arranca otra copia de la musica', [ini0, pa.evaluate("window.__ini")])
+    fase1 = pa.evaluate("probe('relojTema()')")
+    ok(0.5 < ((fase1 - fase0) + 24.03) % 24.03 < 2.2, 'la fase se conserva a traves de la pausa: la musica no se reinicia', [fase0, fase1])
+    pa.evaluate("probe('exit()')"); pa.wait_for_selector('#title.ready')
+    pa.tap('#credits'); pa.tap('#goBtn'); pa.wait_for_function("Arena.state.mode==='fight'")
+    pa.wait_for_function("A.cue==='fonda'&&A.song&&A.song.buffer&&window.__ini>"+str(ini0))
+    pa.wait_for_timeout(600)
+    ok(pa.evaluate("window.__ini") == ini0 + 1, 'reabrir la Fonda arranca UNA sola copia del tema', [ini0, pa.evaluate("window.__ini")])
+    ok(not fa, 'sin errores con el audio vivo', fa)
+    ca.close(); ba.close()
+
+    # --- sin audio, el pulso sale de pasos fijos y avanza con la simulacion
+    ctx, pr, fallos = a_la_fonda(fonda('pedrito', hp=100, consumos=['corazon', 'arma']))
+    r0 = pr.evaluate("probe('(()=>{const s=A.song;A.song=null;const r=[steps,relojTema()];A.song=s;return r})()')")
+    ok(abs(r0[1] - r0[0] / 60) < 1e-9, 'sin tema sonando el reloj es steps/60 (pasos fijos)', r0)
+    ctx.close()
     b.close()
 ayuda.resumen("test-fonda")

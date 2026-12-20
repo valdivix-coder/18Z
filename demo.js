@@ -1063,10 +1063,21 @@ window.Arena = (() => {
       ctx.restore();
     }
   }
+  // E01: el reloj musical. Con el tema sonando (aunque el sonido este silenciado: el bucle sigue
+  // corriendo) manda el reloj del audio; sin audio, pasos fijos de simulacion. En pausa la musica
+  // sigue y los pasos se detienen, asi que en los dos casos la fase se conserva al volver.
+  function relojTema(){
+    const dur=A.song?.buffer?.duration;
+    if(A.started&&A.live()&&A.song&&A.cue===via.music&&dur>0&&A.ctx){
+      const t=A.ctx.currentTime-A.origin;
+      return ((t%dur)+dur)%dur;
+    }
+    return steps/60;
+  }
   function draw(){
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,960,540);
-    if(route){route.reducido=REDUCE;via.back(ctx,route,art);}
+    if(route){route.reducido=REDUCE;route.tema=relojTema();via.back(ctx,route,art);}
     if(route?.stairs>=96){coach.hidden=true;return;}
     if(!REDUCE && p.attack && p.kind==='power' && p.age>=3){
       ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=hero.color;

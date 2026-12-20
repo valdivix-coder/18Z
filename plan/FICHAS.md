@@ -125,7 +125,7 @@ código | D07 | test-ruta test-combate test-transiciones test-sw test-fonda
 Evidencia `pruebas/test-fonda.py` el receptor descarta una carga imposible SIN tirar salud, puntaje, bajas ni vidas
 
 ## E01 · Banda de cueca completa
-código | R05 | test-audio test-fisica test-estable
+código | R05 | test-audio test-fisica test-estable test-fonda
 
 **Archivos.** Interior, audio y prueba de fonda. **Pasos.** Pandero, guitarra y acordeón al fondo. Parejas bailando detrás de mesas, faroles y banderines. Reutilizar el motivo de cuatro notas descrito en CALIDAD. Sincronizar acentos desde el reloj musical y conservar fase al pausar. Si no hay audio, mantener el pulso visual con pasos fijos. Mantenerse en segundo plano durante los avisos.
 
