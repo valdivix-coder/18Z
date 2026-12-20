@@ -20,7 +20,10 @@ const Metro=(()=>{
     ['ucatolica','U. Católica', 660,[['walk','runner'],['walk','heavy']]],
     ['slucia','Santa Lucía',    900,[['runner','walk','walk'],['heavy','runner']]],
     ['uchile','U. de Chile',    820,[['walk','heavy','runner'],['runner','runner','walk']]],
-    ['heroes','Los Héroes',    1040,[['heavy','runner','walk','walk'],['heavy','heavy','runner']]]
+    // R02: el tramo final de 1040 se parte en 520 + 520, asi que el largo sigue
+    // en 3420 y las otras cinco paradas no cambian de sitio ni de dificultad.
+    ['moneda','La Moneda',      520,[['walk','walk']]],
+    ['heroes','Los Héroes',     520,[['heavy','runner','walk','walk'],['heavy','heavy','runner']]]
   ];
   let length=0;
   const sectors=map.map(([id,name,tramo,waves],i)=>{
@@ -35,32 +38,62 @@ const Metro=(()=>{
   const PUERTAS=[150,480,810];
   const PUERTA=22;          // pasos que tarda una hoja en abrir o cerrar
   const ACEL=1/54;          // y los mismos en frenar: el tren pesa igual
-  const key='18z.metro.v1.';
+  // R02: lo que se persiste es el ID de la parada, no su posicion en la lista.
+  // Con un indice, insertar una estacion (La Moneda) habria movido en silencio
+  // el guardado de todo el que estuviera en Los Heroes. v1 guardaba `index`;
+  // se sigue LEYENDO, y solo el ultimo tramo cambio de sitio.
+  const key='18z.metro.v2.', keyV1='18z.metro.v1.';
+  const V1=['baquedano','ucatolica','slucia','uchile','heroes'];   // el orden de v1, congelado
   const memory=new Map();
   function fresh(id){
     return {version:1,id,index:0,hp:100,lives:3,kills:0,score:0,elapsed:0,best:0,assist:false};
   }
+  const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+  // `s` ya trae `index` numerico (interno); aqui solo se validan los demas campos.
+  const valido=(s,id)=>s&&s.id===id&&integer(s.index,0,last)&&integer(s.hp,1,100)
+    &&integer(s.lives,1,3)&&integer(s.kills,0,999)&&integer(s.score,0,99000)
+    &&integer(s.best,0,200)&&typeof s.assist==='boolean'
+    &&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<86400;
+  function leer(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}}
   function load(id){
-    try{
-      const s=memory.has(id)?memory.get(id):JSON.parse(localStorage.getItem(key+id));
-      const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
-      // La Alameda puede exigir que `kills` sea exactamente el acumulado de
-      // su índice; aquí no, porque el recuento viene heredado de la pata
-      // anterior y varía con la partida. Se acotan los rangos.
-      if(s?.version===1&&s.id===id&&integer(s.index,0,last)&&integer(s.hp,1,100)
-        &&integer(s.lives,1,3)&&integer(s.kills,0,999)&&integer(s.score,0,99000)
-        &&integer(s.best,0,200)&&typeof s.assist==='boolean'
-        &&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<86400)return {...s};
-    }catch{}
+    if(memory.has(id)){const m=memory.get(id);return m&&valido(m,id)?{...m}:null;}
+    // La Alameda puede exigir que `kills` sea el acumulado de su indice; aqui no:
+    // el recuento viene heredado de la pata anterior. Se acotan los rangos.
+    const n=leer(key+id);
+    if(n&&n.version===2){
+      const index=sectors.findIndex(x=>x.id===n.estacion);
+      const s=index<0?null:{...n,index};delete s?.estacion;delete s?.version;
+      return s&&valido({...s},id)?{version:1,...s}:null;
+    }
+    // v2 manda cuando existe: solo si falta se mira v1.
+    const v=leer(keyV1+id);
+    if(v&&v.version===1&&v.id===id&&integer(v.index,0,V1.length-1)){
+      const index=sectors.findIndex(x=>x.id===V1[v.index]);   // 0..3 igual; el 4 pasa a Los Heroes
+      const s={...v,index};
+      if(!valido(s,id))return null;
+      // v2 se escribe ANTES de retirar v1; si no se pudo escribir, v1 se queda.
+      if(save(id,s))try{localStorage.removeItem(keyV1+id);}catch{}
+      return {...s};
+    }
     return null;
   }
+  // La memoria es RESPALDO, no cache: solo manda cuando el almacenamiento fallo
+  // (sin permisos, lleno). Si la escritura sale bien, el almacenamiento es la
+  // unica verdad y la memoria se suelta.
   function save(id,s){
-    memory.set(id,s?{...s}:null);
+    // Un indice fuera de rango (viaje completado) no se persiste: no es una estacion.
+    if(s&&!integer(s.index,0,last)){memory.delete(id);return true;}
     try{
-      if(s)localStorage.setItem(key+id,JSON.stringify(s));
-      else localStorage.removeItem(key+id);
+      if(s){
+        const {index,version,...resto}=s;
+        localStorage.setItem(key+id,JSON.stringify({...resto,version:2,estacion:sectors[index].id}));
+      }else{localStorage.removeItem(key+id);localStorage.removeItem(keyV1+id);}
+      memory.delete(id);
       return true;
-    }catch{return false;}
+    }catch{
+      memory.set(id,s?{...s}:null);
+      return false;
+    }
   }
   // `semilla` es el traspaso desde la Alameda: vidas, puntos y zombies
   // siguen contando, que es lo que hace que sea una campaña y no dos demos.

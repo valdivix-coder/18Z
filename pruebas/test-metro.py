@@ -62,8 +62,13 @@ with sync_playwright() as pw:
     ok(p.evaluate("Alameda.etapa===1 && Metro.etapa===2 && Metro.assets.length===0"),
        'etapa 2, y sin un solo recurso nuevo que descargar')
     ok(p.evaluate("Metro.sectors.map(s=>s.name).join('|')")
-       =='Baquedano|U. Católica|Santa Lucía|U. de Chile|Los Héroes',
-       'cinco estaciones en direccion San Pablo')
+       =='Baquedano|U. Católica|Santa Lucía|U. de Chile|La Moneda|Los Héroes',
+       'seis estaciones en direccion San Pablo (R02 sumo La Moneda entre U. de Chile y Los Héroes)')
+    ok(p.evaluate("Metro.length")==3420 and p.evaluate("Metro.sectors.map(s=>s.id).join()")
+       =='baquedano,ucatolica,slucia,uchile,moneda,heroes','el largo sigue en 3420 y las paradas tienen ID estable')
+    ok(p.evaluate("JSON.stringify(Metro.sectors.map(s=>s.waves))")==
+       '[[["walk","walk"]],[["walk","runner"],["walk","heavy"]],[["runner","walk","walk"],["heavy","runner"]],[["walk","heavy","runner"],["runner","runner","walk"]],[["walk","walk"]],[["heavy","runner","walk","walk"],["heavy","heavy","runner"]]]',
+       'las oleadas de las otras cinco paradas no cambiaron de dificultad; La Moneda trae dos caminantes')
     ok(p.evaluate("Metro.sectors.every(s=>s.floor[0]===381&&s.floor[1]===467)"),
        'el pasillo es la franja de la arena: el combate no se recalibra')
 
@@ -88,8 +93,8 @@ with sync_playwright() as pw:
        'NUNCA una hoja abierta con el tren en marcha', viaje['abiertasEnMarcha'])
     ok(viaje['moviendoConPuerta']==0,
        'y el tren no recorre un solo metro con las puertas sin cerrar', viaje['moviendoConPuerta'])
-    ok([x[1] for x in viaje['paradas']]==[0,660,1560,2380,3420],
-       'para en las cinco estaciones y clavado en cada una', viaje['paradas'])
+    ok([x[1] for x in viaje['paradas']]==[0,660,1560,2380,2900,3420],
+       'para en las seis estaciones y clavado en cada una (0, 660, 1560, 2380, 2900, 3420)', viaje['paradas'])
     ok(viaje['stairs']==1, 'y al despejar la ultima se baja', viaje)
 
     # El tren tampoco se mueve mientras el pasillo esté ocupado: `locked`.
@@ -114,7 +119,7 @@ with sync_playwright() as pw:
     puertas = run("""
       const r=Metro.create('pedrito',false);
       const x=[];
-      for(const i of [0,1,2,3,4]){
+      for(const i of [0,1,2,3,4,5]){
         r.safe.index=i;
         for(let n=1;n<=Metro.sectors[i].waves.length;n++)
           for(const z of Metro.wave(r,n,1,0)) x.push(z.entrada);
@@ -224,6 +229,89 @@ with sync_playwright() as pw:
       return r?[r.safe.index,Math.round(r.cam)]:null;
     })()""")
     ok(vale==[2,1560], 'y uno valido reanuda en su estacion', vale)
+
+    # ---------- R02 · guardados con ID estable (v2) y lectura de v1 ----------
+    mig = p.evaluate("""(()=>{
+      const out={};
+      const v1=i=>({version:1,id:'pedrito',index:i,hp:63,lives:2,kills:29,score:4850,elapsed:80,best:7,assist:true});
+      const prueba=(i)=>{
+        Metro.save('pedrito',null);
+        localStorage.removeItem('18z.metro.v2.pedrito');
+        localStorage.setItem('18z.metro.v1.pedrito',JSON.stringify(v1(i)));
+        const l=Metro.load('pedrito');
+        return {l:l&&l.index, v2:JSON.parse(localStorage.getItem('18z.metro.v2.pedrito')||'null'),
+                v1:localStorage.getItem('18z.metro.v1.pedrito')};
+      };
+      out.viejo4=prueba(4);   // el antiguo ultimo tramo ahora es Los Heroes (indice 5)
+      out.viejo3=prueba(3);
+      out.viejo0=prueba(0);
+      out.viejo5=prueba(5);   // invalido en v1: no se vuelve una estacion valida
+      out.viejoNeg=prueba(-1);
+      Metro.save('pedrito',null);localStorage.removeItem('18z.metro.v2.pedrito');
+      localStorage.removeItem('18z.metro.v1.pedrito');
+      return out;
+    })()""")
+    ok(mig['viejo4']['l']==5 and mig['viejo4']['v2']['estacion']=='heroes',
+       'el antiguo indice 4 reaparece en Los Heroes', mig['viejo4'])
+    ok(mig['viejo3']['l']==3 and mig['viejo3']['v2']['estacion']=='uchile'
+       and mig['viejo0']['l']==0 and mig['viejo0']['v2']['estacion']=='baquedano',
+       'los indices 0 a 3 conservan su estacion', [mig['viejo3'],mig['viejo0']])
+    ok(mig['viejo4']['v1'] is None and mig['viejo0']['v1'] is None,
+       'v2 se escribe antes de retirar v1, y entonces v1 se retira')
+    ok(mig['viejo5']['l'] is None and mig['viejo5']['v2'] is None and mig['viejoNeg']['l'] is None,
+       'el antiguo indice 5 y los negativos no son estaciones validas', [mig['viejo5'],mig['viejoNeg']])
+
+    v2 = p.evaluate("""(()=>{
+      const o={};
+      Metro.save('pedrito',null);
+      const base=Metro.create('pedrito',false,{hp:70,lives:3,kills:25,score:3300});
+      base.safe.index=4;                       // La Moneda
+      Metro.save('pedrito',base.safe);
+      const raw=JSON.parse(localStorage.getItem('18z.metro.v2.pedrito'));
+      o.raw=[raw.version,raw.estacion,'index' in raw];
+      Metro.save('pedrito',null);
+      localStorage.setItem('18z.metro.v2.pedrito',JSON.stringify(raw));
+      const l=Metro.load('pedrito'); o.cam=l&&Math.round(Metro.create('pedrito',true).cam);
+      o.moneda=l&&l.index;
+      // v2 gana a v1 cuando existen las dos
+      localStorage.setItem('18z.metro.v2.pedrito',JSON.stringify(raw));
+      localStorage.setItem('18z.metro.v1.pedrito',JSON.stringify({version:1,id:'pedrito',index:0,hp:10,lives:1,kills:0,score:0,elapsed:1,best:0,assist:false}));
+      o.gana=Metro.load('pedrito')?.score;
+      // un ID desconocido o un v2 roto no es una partida
+      Metro.save('pedrito',null);
+      localStorage.setItem('18z.metro.v2.pedrito',JSON.stringify(Object.assign({},raw,{estacion:'narnia'})));
+      localStorage.removeItem('18z.metro.v1.pedrito');
+      o.desconocido=Metro.load('pedrito');
+      Metro.save('pedrito',null);
+      localStorage.setItem('18z.metro.v2.pedrito','{');
+      o.roto=Metro.load('pedrito');
+      // completar el viaje no guarda un indice fuera de rango
+      Metro.save('pedrito',null);localStorage.removeItem('18z.metro.v2.pedrito');
+      const fin=Metro.create('pedrito',false);fin.safe.index=Metro.sectors.length;
+      o.finRet=Metro.save('pedrito',fin.safe);
+      o.fin=localStorage.getItem('18z.metro.v2.pedrito');
+      localStorage.removeItem('18z.metro.v2.pedrito');Metro.save('pedrito',null);
+      return o;
+    })()""")
+    ok(v2['raw']==[2,'moneda',False],'se persiste el ID de la parada, no un indice', v2['raw'])
+    ok(v2['moneda']==4 and v2['cam']==2900,'La Moneda reanuda en la posicion 2900', v2)
+    ok(v2['gana']==3300,'v2 manda sobre v1 cuando existen las dos', v2)
+    ok(v2['desconocido'] is None and v2['roto'] is None,'un ID desconocido o un v2 roto no son partida', v2)
+    ok(v2['fin'] is None and v2['finRet'] is True,
+       'completar el viaje no guarda un indice fuera de rango ni lo anuncia como fallo de guardado', v2)
+
+    # Sin permisos de almacenamiento: no revienta y la sesion sigue en memoria.
+    sinperm = p.evaluate("""(()=>{
+      const orig=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(){throw Error('denegado')};
+      try{
+        const r=Metro.create('pedrito',false);
+        const ok=Metro.save('pedrito',r.safe);
+        const l=Metro.load('pedrito');
+        return [ok,!!l];
+      }finally{Storage.prototype.setItem=orig;Metro.save('pedrito',null);}
+    })()""")
+    ok(sinperm==[False,True],'sin permisos save avisa con false y la sesion sigue en memoria', sinperm)
 
     # ---------- 6 · el marcador y las pistas ----------
     ok(run("return via.etapa===2 && via.title==='LÍNEA 1' && route.via==='metro'"),

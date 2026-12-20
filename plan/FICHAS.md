@@ -30,6 +30,8 @@ código | R01 | test-metro test-ruta test-medicion
 
 **Aceptar.** Posiciones acumuladas 0, 660, 1560, 2380, 2900 y 3420. El antiguo índice 4 reaparece en Los Héroes, el nuevo ID de La Moneda en 2900. Probar guardados previos, corruptos y sin permisos. Actualizar las dos expectativas antiguas de cinco estaciones explicando el cambio, conservar los límites de bucles, las dos invariantes de puertas y la misma dificultad en las otras cinco paradas.
 
+Evidencia `pruebas/test-metro.py` el antiguo indice 4 reaparece en Los Heroes
+
 ## R03 · Combate dentro del túnel
 código | R02 | test-metro test-combate test-fisica test-ruta
 
