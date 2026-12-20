@@ -42,6 +42,7 @@ window.Arena = (() => {
     else if(steps<p.breakUntil)hint='¡GUARDIA ROTA!   /   ATACA';
     else if(!assisted && foes.some(e=>e.guard && Math.abs(e.x-p.x)<310))
       hint=touch.matches?'ROMPE LA GUARDIA CON PUÑO O ESPECIAL':'ROMPE LA GUARDIA CON J O ESPECIAL';
+    else if(p.eq)hint=(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+'   /   '+Equipo.TIPOS[p.eq.tipo].nombre+(p.ofrece?'   /   E CAMBIA':'');
     else if(!p.usedGrab && canGrab())hint=touch.matches?'TOCA AGARRE PARA LANZAR':'I   /   AGARRA Y LANZA';
     else if(!route && steps<105 && !p.attacks)hint='SANTA LUCÍA   /   RESISTE 3 OLEADAS';
     else if(wave===1 && steps<600){
@@ -122,6 +123,7 @@ window.Arena = (() => {
   }
   function press(name){
     if(!active()||route?.stairs||keys.has(name))return;
+    if(name==='equip'){cambiarEquipo();return;}
     if((p.grip||p.jump)&&(name==='hit'||name==='kick')){
       if(p.grip||name!=='kick'||p.airKick||p.jump<=moves.kick.wind)return;
     }
@@ -158,6 +160,7 @@ window.Arena = (() => {
     }
     if(p.dodge&&(name==='hit'||name==='kick')){keys.delete(name);return;}
     if(route?.banner>0&&!route.locked&&(name==='hit'||name==='kick'))route.banner=0;
+    if(name==='hit'&&p.eq){$('hit').classList.add('pressed');return;}   // con equipo, J lo USA: ni puño ni carga
     if(name==='hit'||name==='kick'){
       $(name).classList.add('pressed');
       if(name==='kick')cancelCharge();
@@ -179,6 +182,7 @@ window.Arena = (() => {
     A.paused=mode!=='ready';A.level();
     clearInput(); report.hidden=false;
     for(const id of ['pad',...buttons]) $(id).hidden=true;
+    $('equip').hidden=true;
     $('result').textContent=name; $('stats').textContent=body;
     $('pause').disabled=true;
     $('retry').textContent=action||''; $('retry').hidden=!action;
@@ -366,18 +370,78 @@ window.Arena = (() => {
     p.lastContact=steps;
     p.best=Math.max(p.best||0,p.chain);
     if(!route)score+=25;
-    if(e.hp<=0){
-      kills++;
-      if(route){
-        route.chain=steps-route.killStep<=180?Math.min(10,route.chain+1):0;
-        route.killStep=steps;
-        score+=Math.round((e.heavy?200:e.runner?150:100)*(1+route.chain/10));
-      }else score+=e.heavy?200:100;
-    }
+    if(e.hp<=0)bajaDe(e);
     if(kind==='hit')p.connected=true;
     if(now-lastImpact>.06){
       A.fx(kind==='hit'&&!finisher?'punch':'kick',e.x);
       lastImpact=now;
+    }
+  }
+  function bajaDe(e){
+    kills++;
+    if(route){
+      route.chain=steps-route.killStep<=180?Math.min(10,route.chain+1):0;
+      route.killStep=steps;
+      score+=Math.round((e.heavy?200:e.runner?150:100)*(1+route.chain/10));
+    }else score+=e.heavy?200:100;
+  }
+  /* ---------- EQUIPO (modulo compartido: game/equipo.js) ----------
+     Recogidas que cambian lo que hace J. El tiempo es de JUEGO (un paso por
+     `tick`), asi la pausa no lo gasta. Lo puro (numeros, cono, objetivos) vive en
+     `Equipo`; aqui solo lo que toca al mundo. */
+  function equipar(tipo){
+    p.eq=Equipo.nuevo(tipo);
+    cancelCharge();queued=null;fired=keys.has('hit');   // el dedo que ya estaba en J no carga el especial
+    A.fx('power',p.x);
+    notice('¡'+Equipo.TIPOS[tipo].nombre+'!   /   MANTÉN '+(touch.matches?'PUÑO':'J'),120);
+  }
+  function tomar(it){route.tomadas.add(it.id);equipar(it.tipo);}
+  // La primera recogida se toma SOLA al tocarla; con equipo puesto solo se OFRECE
+  // (E o el boton contextual): nunca se pisa un equipo sin que la persona lo pida.
+  function recogerTick(){
+    p.ofrece=null;
+    const lista=route&&!p.jump?via.recogidas?.(route):null;
+    if(!lista)return;
+    const mundoX=route.cam+p.x;
+    for(const it of lista){
+      if(Math.abs(it.x-mundoX)<34&&Math.abs(it.y-p.y)<30){
+        if(!p.eq)tomar(it);else p.ofrece=it;
+        return;
+      }
+    }
+  }
+  function cambiarEquipo(){
+    if(!p.ofrece||!p.eq)return;
+    const it=p.ofrece;p.ofrece=null;tomar(it);
+  }
+  function pulsoEquipo(){
+    const T=Equipo.TIPOS[p.eq.tipo];
+    const lista=Equipo.objetivos(p.eq,p,foes,hondo(p.y));
+    for(const e of lista){
+      e.hp-=T.dano;
+      e.x=capped(e.x+p.face*T.empuje,36,924);
+      p.chain=steps-p.lastContact<=72?p.chain+1:1;p.lastContact=steps;p.best=Math.max(p.best||0,p.chain);
+      if(!route)score+=25;
+      bursts.push({x:e.x,y:e.y-90*hondo(e.y),color:T.colores.borde,life:.16});
+      if(e.hp<=0)bajaDe(e);
+    }
+    if(lista.length){p.attacks=(p.attacks||0)+1;if(now-lastImpact>.06){A.fx('swish',p.x);lastImpact=now;}}
+  }
+  function equipoTick(){
+    recogerTick();
+    const eq=p.eq;
+    if(!eq)return;
+    const usa=keys.has('hit')&&!p.hurt&&!p.dodge&&!p.jump&&!p.grip&&!p.attack;
+    eq.activo=usa;
+    if(usa){
+      if(eq.pulso===0)pulsoEquipo();
+      eq.pulso=(eq.pulso+1)%Equipo.TIPOS[eq.tipo].pulso;
+    }else eq.pulso=0;
+    if(--eq.pasos<=0){
+      // Agotado: vuelve el puño. Si J sigue abajo no carga el especial: hay que
+      // soltar y volver a pulsar (`fired` se limpia al soltar).
+      p.eq=null;p.ofrece=null;held=0;fired=keys.has('hit');
+      A.fx('click',p.x);
     }
   }
   function attack(kind){
@@ -410,7 +474,7 @@ window.Arena = (() => {
   }
   function combat(){
     if(p.cool) p.cool--;
-    if(!p.jump&&keys.has('hit')&&!fired&&!p.magic){
+    if(!p.jump&&keys.has('hit')&&!fired&&!p.magic&&!p.eq){
       held=Math.min(chargeTime,held+1);
       if(held===30)A.fx('charge',p.x);
     }
@@ -656,6 +720,7 @@ window.Arena = (() => {
       if(!p.jump&&Math.floor(p.stride*4)!==Math.floor((p.stride-dt)*4))A.fx("boot",p.x);
     }
 
+    equipoTick();
     advanceEffects();
     foes=foes.filter(e=>e.hp>0);
     for(const e of foes){
@@ -794,8 +859,53 @@ window.Arena = (() => {
       ctx.fill();ctx.restore();
     }
     if(player && !p.jump && !p.grip && !p.moving && !p.attack && !REDUCE)ctx.translate(0,Math.round(Math.sin(now*4)*1.5));
+    if(player&&p.eq){                       // mochila a la espalda (detras del cuerpo)
+      const C=Equipo.TIPOS[p.eq.tipo].colores;
+      ctx.fillStyle=C.mochila;ctx.fillRect(-w*.47+adjust,-h*.68,w*.2,h*.26);
+      ctx.fillStyle=C.borde;ctx.fillRect(-w*.47+adjust,-h*.52,w*.2,h*.05);
+    }
     ctx.drawImage(player?art[1]:art[2],...box,-w/2+adjust,-h+4,w,h);
+    if(player&&p.eq){                       // manguera: de la mochila a las manos, a la altura de la cintura
+      const C=Equipo.TIPOS[p.eq.tipo].colores;
+      ctx.strokeStyle=C.borde;ctx.lineWidth=4*z;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(-w*.3+adjust,-h*.5);ctx.quadraticCurveTo(0,-h*.28,w*.22+adjust,-h*.44);ctx.stroke();
+      ctx.fillStyle=C.centro;ctx.beginPath();ctx.arc(w*.24+adjust,-h*.44,4.5*z,0,Math.PI*2);ctx.fill();
+    }
     ctx.restore();
+  }
+  // Recogidas en el piso y espuma: se dibujan ANTES de las franjas de aviso y de los
+  // cuerpos, asi nunca tapan un rostro ni el aviso de un ataque.
+  function dibujarEquipo(){
+    const lista=route?via.recogidas?.(route):null;
+    if(lista)for(const it of lista){
+      const sx=it.x-route.cam;
+      if(sx<-40||sx>1000)continue;
+      const z=hondo(it.y),bob=REDUCE?0:Math.sin(now*4+it.x)*3;
+      const C=Equipo.TIPOS[it.tipo].colores;
+      ctx.save();ctx.translate(sx,it.y);
+      ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-2,26*z,6*z,0,0,Math.PI*2);ctx.fill();
+      ctx.translate(0,-18*z+bob);ctx.scale(z,z);
+      ctx.fillStyle=C.mochila;ctx.fillRect(-12,-22,24,34);                // mochila
+      ctx.fillStyle=C.borde;ctx.fillRect(-12,-6,24,7);
+      ctx.fillStyle='#2a0f1c';ctx.fillRect(-5,-28,10,6);
+      ctx.lineWidth=2;ctx.strokeStyle='#ffffffcc';ctx.strokeRect(-12,-22,24,34);
+      ctx.restore();
+    }
+    if(p.eq&&p.eq.activo){
+      const T=Equipo.TIPOS[p.eq.tipo],z=hondo(p.y),L=T.cono.alcance*z;
+      ctx.save();ctx.translate(p.x+p.face*18,p.y);ctx.scale(p.face,1);
+      ctx.beginPath();ctx.moveTo(0,-T.cono.ancho0*z);ctx.lineTo(L,-T.cono.ancho1*z);
+      ctx.lineTo(L,T.cono.ancho1*z);ctx.lineTo(0,T.cono.ancho0*z);ctx.closePath();
+      ctx.globalAlpha=.3;ctx.fillStyle=T.colores.centro;ctx.fill();
+      ctx.globalAlpha=.85;ctx.lineWidth=3;ctx.strokeStyle=T.colores.borde;ctx.stroke();
+      for(let i=0;i<9;i++){                                              // espuma: marfil al centro, rosa al borde
+        const t=((i/9)+(REDUCE?0:now*1.3))%1,x=t*L,r=(6+t*14)*z;
+        const y=Math.sin(i*2.3)*Equipo.semiancho(p.eq.tipo,t*T.cono.alcance)*z*.55-(14+26*t)*z;
+        ctx.globalAlpha=(1-t)*.75;ctx.fillStyle=T.colores.centro;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+        ctx.lineWidth=2;ctx.strokeStyle=T.colores.borde;ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
   function draw(){
     ctx.setTransform(scale,0,0,scale,0,0);
@@ -811,6 +921,7 @@ window.Arena = (() => {
       const zc=hondo(p.y);
       ctx.arc(p.x,p.y-85*zc,92*zc,-Math.PI/2,Math.PI*(held/chargeTime*2-.5));ctx.stroke();
     }
+    dibujarEquipo();
     for(const e of foes){
       if(!e.warn && !e.dash)continue;
       ctx.save();ctx.translate(e.x,e.y);ctx.scale(e.face,1);
@@ -921,6 +1032,13 @@ window.Arena = (() => {
     ctx.fillStyle='#443351';ctx.fillRect(22,94,224,6);
     ctx.fillStyle=p.magic?'#988ea1':hero.color;
     ctx.fillRect(22,94,224*(p.magic?1-p.magic/recharge:held/chargeTime),6);
+    if(p.eq){
+      const T=Equipo.TIPOS[p.eq.tipo];
+      text(T.nombre+'   '+Math.ceil(p.eq.pasos/60)+' S',22,108,11,T.colores.borde);
+      ctx.fillStyle='#3a2a44';ctx.fillRect(22,113,200,4);
+      ctx.fillStyle=T.colores.borde;ctx.fillRect(22,113,200*p.eq.pasos/T.pasos,4);
+    }
+    $('equip').hidden=!(p.eq&&p.ofrece&&mode==='fight');
     text(p.magic?'RECARGA '+(p.magic/60).toFixed(1)+' S':fired?'SUELTA EL PUÑO':held>6?'CARGANDO '+hero.power.toUpperCase():'MANTÉN PUÑO · 1,2 S',22,91,11,hero.color);
   }
   function loop(time){
@@ -935,7 +1053,7 @@ window.Arena = (() => {
     if(active())frame=requestAnimationFrame(loop);
   }
   const bindings={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowdown:'down',
-    arrowleft:'left',arrowright:'right',j:'hit',k:'kick',l:'jump',i:'grab',' ':'dodge'};
+    arrowleft:'left',arrowright:'right',j:'hit',k:'kick',l:'jump',i:'grab',e:'equip',' ':'dodge'};
   document.addEventListener('keydown',e=>{
     if($('postal').open||mode==='off'||e.defaultPrevented)return;
     if(e.key==='Escape'&&!e.repeat){
@@ -974,6 +1092,8 @@ window.Arena = (() => {
     };
     el.onclick=e=>{if(!e.detail){press(name);release(name);}};
   }
+  $('equip').onpointerdown=e=>{if(!active())return;e.preventDefault();press('equip');};
+  $('equip').onclick=e=>{if(!e.detail)press('equip');};
   $('pause').onclick=pause;
   window.addEventListener('blur',pause);
   window.addEventListener("resize",()=>{if(innerHeight>innerWidth*1.02)pause();});

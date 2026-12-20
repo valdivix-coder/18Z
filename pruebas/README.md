@@ -28,7 +28,7 @@ suite declarada no está en el disco, **falla** en vez de saltársela.
 | `test-demo.py` | Intro, activación de música, combate, pausa, victoria y derrota | Verifica tanto la entrada directa como la selección de Pedrito |
 | `test-ruta.py` | Campaña y progreso | Tres héroes, cámara, reanudar, derrota y postal |
 | `test-metro.py` | Línea 1: el vagón y el contrato de las puertas | Ninguna hoja abierta con el tren en marcha, en ningún paso de la pata entera. Lee del propio `demo.js` qué le exige el motor a un escenario, para que el contrato no se escriba a mano |
-| `test-ramadas.py` | Etapa 3: las Ramadas | Cuatro puertas (2, 3, 3 y 3), solo el arco paga bono y postal 3, retroceder no repite, reanudar en el tercer sector y práctica aislada. Aspecto provisional declarado |
+| `test-ramadas.py` | Etapa 3: las Ramadas | Cuatro puertas (2, 3, 3 y 3), solo el arco paga bono y postal 3, retroceder no repite, reanudar en el tercer sector y práctica aislada. Aspecto provisional declarado. También el equipo (D03): cono, pulsos, 1200 pasos, pausa, agotar, recoger y sustituir |
 | `test-medicion.py` | Medidas locales | Inyecta contadores en memoria para comprobar reloj, pausa, daño y primera pose. |
 | `test-guardia.py` | La pose de combate del selector no es un péndulo | Todo —peso, flexión y finta— salía del mismo seno: se veía fluida y mecánica a la vez. Anota además dos medidas que se probaron y NO separan |
 | `test-estable.py` | El juego no cambia de tamaño solo | El ancho del mundo salía de la proporción visible: esconder la barra del navegador movía 109 px de mundo y un 10 % de zoom a mitad de pelea |

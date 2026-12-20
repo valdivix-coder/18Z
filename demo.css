@@ -276,6 +276,14 @@
 #arena #jump{right:87px;background:#5b318bdd}
 #arena #grab{right:199px;background:#67421bcb}
 #arena #grab.available,#arena #dodge.recover{background:#fbd451;color:#180921;text-shadow:none;border-color:#fff7cb}
+/* Boton contextual del equipo: solo aparece cuando hay una recogida para sustituir.
+   Centrado abajo, entre la palanca y la esquiva. Mide 76 en el escenario para que el
+   dedo lo encuentre aunque el telefono lo reduzca a ~0,72 (844x390): 54 px reales. */
+#arena #equip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);min-width:124px;height:76px;
+ border:3px solid #fff7cb;border-radius:12px;background:#ff8fb8e6;color:#2a0f1c;font-size:13px;line-height:1.1;
+ padding:0 12px;touch-action:none;box-shadow:0 3px #080615aa}
+#arena #equip[hidden]{display:none}
+#arena #equip b{display:block;font-size:19px}
 #arena.lefty #jump{right:auto;left:87px}
 #arena.lefty #grab{right:auto;left:199px}
 #arena :is(#grab,#jump).overlap:not(.available):not(:active){background:#14092860;border-color:#ffffff91;

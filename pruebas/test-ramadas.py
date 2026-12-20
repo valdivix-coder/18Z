@@ -222,5 +222,155 @@ with sync_playwright() as pw:
     ok(pr.evaluate("localStorage.getItem('18z.ramadas.v1.pedrito')") == antes,
        'y la practica no escribe ni borra el guardado de la campaña')
     ctx.close()
+    # ---------- D03 · TERREMOTO CON ESPUMA DE GRANADINA ----------
+    # Modulo compartido de equipo (game/equipo.js). Cono de 245 con semiancho lineal
+    # de 14 a 48; mantener J aplica 6 de daño y 7 de empuje cada 12 pasos a los TRES
+    # objetivos mas proximos; dura 1200 pasos de juego equipado.
+    ctx, p, fallos = abrir()
+    ok(p.evaluate("Equipo.TIPOS.terremoto.pasos===1200 && Equipo.TIPOS.terremoto.pulso===12"
+                  " && Equipo.TIPOS.terremoto.dano===6 && Equipo.TIPOS.terremoto.empuje===7"
+                  " && Equipo.TIPOS.terremoto.objetivos===3 && Equipo.TIPOS.terremoto.cono.alcance===245"),
+       'el terremoto trae los numeros de la ficha: 1200 pasos, pulso de 12, daño 6, empuje 7, tres objetivos, cono de 245')
+    ok(p.evaluate("[0,245,122.5,300,-9].map(d=>Equipo.semiancho('terremoto',d)).join()") == '14,48,31,48,14',
+       'el semiancho crece lineal de 14 a 48 a lo largo del cono (y no se sale de esos limites)')
+    ctx.close()
+
+    def en_ramadas(extra=None):
+        ctx, pr, fallos = abrir('pedrito', extra or {})
+        pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+        pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);route=Ramadas.create('pedrito',false,{hp:100,lives:3,kills:0,score:0});
+          via=Ramadas;reset();mode='fight';p.inv=9999;foes=[];reserve=[];})()`)""")
+        return ctx, pr, fallos
+
+    BLANCO = "{x:%d,y:%d,face:-1,hp:100,cool:999,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0,fijo:[%d,%d]}"
+    def blancos(lista):
+        return "[" + ",".join(BLANCO % (x, y, x, y) for x, y in lista) + "]"
+    FIJAR = "foes.forEach(e=>{if(e.fijo&&e.hp>0){e.x=e.fijo[0];e.y=e.fijo[1];e.cool=999;}});"
+
+    # --- 120 pasos continuos: diez pulsos y 60 de daño por objetivo alcanzado
+    ctx, pr, fallos = en_ramadas()
+    r = pr.evaluate("""probe(`(()=>{
+      p.x=300;p.y=421;p.face=1;p.eq=Equipo.nuevo('terremoto');
+      foes=%s;
+      // el 4.o mas cercano (dentro del cono pero fuera del top 3) y uno A LAS ESPALDAS
+      foes.push(...%s);
+      const hp0=foes.map(e=>e.hp);let pulsos=0;
+      press('hit');
+      for(let i=0;i<120;i++){ const antes=foes.map(e=>e.hp); tick(); %s
+        if(foes.some((e,j)=>e.hp<antes[j]))pulsos++; }
+      release('hit');
+      return {pulsos,dano:foes.map((e,j)=>hp0[j]-e.hp),pasos:p.eq.pasos};})()`)""" % (
+        blancos([(400,421),(450,421),(500,421)]), blancos([(530,421),(150,421)]), FIJAR))
+    ok(r['pulsos']==10,'120 pasos continuos producen diez pulsos', r)
+    ok(r['dano'][:3]==[60,60,60],'60 de daño por cada objetivo alcanzado', r)
+    ok(r['dano'][3]==0 and r['dano'][4]==0,'el cuarto blanco y el que esta a las espaldas reciben cero', r)
+    ok(r['pasos']==1200-120,'el equipo gasta un paso de juego por paso', r)
+    ctx.close()
+
+    # --- el cono: fuera de alcance y fuera del carril no se toca
+    ctx, pr, fallos = en_ramadas()
+    c = pr.evaluate("""probe(`(()=>{
+      p.x=300;p.y=421;p.face=1;p.eq=Equipo.nuevo('terremoto');
+      const t=(dx,dy)=>({x:300+dx,y:421+dy,hp:100,face:-1});
+      const casos={dentro:t(100,0),lejos:t(260,0),carrilAncho:t(240,46),carrilEstrecho:t(40,30),justo:t(100,14+34*100/245-1)};
+      const lista=Equipo.objetivos(p.eq,p,Object.values(casos),1);
+      return Object.keys(casos).filter(k=>lista.includes(casos[k]));})()`)""")
+    ok(c==['dentro','carrilAncho','justo'] or sorted(c)==sorted(['dentro','carrilAncho','justo']),
+       'cono: dentro del alcance y del semiancho SI (14 cerca, 48 lejos); a 260 y a 30 de carril cerca NO', c)
+    ctx.close()
+
+    # --- pausa: no consume tiempo
+    ctx, pr, fallos = en_ramadas()
+    pa = pr.evaluate("""probe(`(()=>{
+      p.eq=Equipo.nuevo('terremoto');
+      for(let i=0;i<30;i++)tick();
+      const a=p.eq.pasos;
+      pause();for(let i=0;i<200;i++){draw();}      // en pausa el reloj de juego no corre
+      const b=p.eq.pasos;
+      resume();cancelAnimationFrame(frame);for(let i=0;i<10;i++)tick();
+      return {a,b,c:p.eq.pasos};})()`)""")
+    ok(pa['a']==pa['b'] and pa['c']==pa['a']-10,'la pausa no consume tiempo del equipo', pa)
+    ctx.close()
+
+    # --- agotar: devuelve el puño y obliga a volver a pulsar; K y la esquiva siguen libres
+    ctx, pr, fallos = en_ramadas()
+    ag = pr.evaluate("""probe(`(()=>{
+      p.x=300;p.y=421;p.face=1;foes=[];p.eq=Equipo.nuevo('terremoto');p.eq.pasos=5;
+      press('hit');
+      for(let i=0;i<4;i++)tick();
+      const antes={eq:!!p.eq,ataques:p.attacks||0,carga:held};
+      for(let i=0;i<6;i++)tick();
+      const tras={eq:!!p.eq,carga:held,fired};
+      // sigue manteniendo J: NO carga el especial hasta soltar y volver a pulsar
+      for(let i=0;i<40;i++)tick();
+      const sin={carga:held};
+      release('hit');press('hit');for(let i=0;i<10;i++)tick();
+      const otra={carga:held};
+      release('hit');
+      return {antes,tras,sin,otra};})()`)""")
+    ok(ag['antes']['eq'] and not ag['tras']['eq'],'agotar retira el equipo', ag)
+    ok(ag['antes']['carga']==0 and ag['sin']['carga']==0 and ag['otra']['carga']>0,
+       'con el equipo J no carga el especial; agotado, hay que soltar y volver a pulsar para recuperar el puño', ag)
+    k = pr.evaluate("""probe(`(()=>{
+      foes=[];p.eq=Equipo.nuevo('terremoto');p.cool=0;p.hurt=0;p.attack=0;
+      press('hit');press('kick');for(let i=0;i<3;i++)tick();
+      const patada=p.kind==='kick'&&p.attack>0;release('kick');release('hit');
+      p.dodgeCool=0;p.cool=0;p.attack=0;press('dodge');release('dodge');
+      return {patada,esquiva:p.dodge>0,eq:!!p.eq};})()`)""")
+    ok(k['patada'] and k['esquiva'] and k['eq'],'K y la esquiva siguen libres con el equipo puesto', k)
+    ctx.close()
+
+    # --- recoger: automatica al tocar; sustituir con E o con el boton contextual de 48 px
+    ctx, pr, fallos = en_ramadas()
+    rec = pr.evaluate("""probe(`(()=>{
+      const it=via.recogidas(route);const a=it[0];
+      p.eq=null;p.x=a.x-route.cam;p.y=a.y;p.jump=0;
+      tick();
+      const auto={eq:p.eq&&p.eq.tipo,tomada:route.tomadas.has(a.id),quedan:via.recogidas(route).length};
+      return {auto,total:it.length};})()`)""")
+    ok(rec['total']==3 and rec['auto']['eq']=='terremoto' and rec['auto']['tomada'] and rec['auto']['quedan']==2,
+       'la primera recogida es automatica al tocarla y no vuelve a aparecer', rec)
+    sub = pr.evaluate("""probe(`(()=>{
+      const b=via.recogidas(route)[0];
+      p.eq.pasos=100;p.x=b.x-route.cam;p.y=b.y;
+      tick();
+      const sinAuto={pasos:p.eq.pasos>=99&&p.eq.pasos<=100,oferta:!!p.ofrece};
+      press('equip');release('equip');
+      return {sinAuto,tras:p.eq.pasos,tomada:route.tomadas.has(b.id)};})()`)""")
+    ok(sub['sinAuto']['pasos'] and sub['sinAuto']['oferta'],'con equipo puesto, tocar otra recogida NO la toma sola: la ofrece', sub)
+    ok(sub['tras']==1200 and sub['tomada'],'E sustituye y renueva la duracion', sub)
+    # el boton contextual: visible solo si hay algo que sustituir, de 48 px o mas
+    bt = pr.evaluate("""probe(`(()=>{
+      const c=via.recogidas(route)[0];p.x=c.x-route.cam;p.y=c.y;tick();draw();
+      const el=document.getElementById('equip');
+      const r=el.getBoundingClientRect();
+      return {visible:!el.hidden,w:r.width,h:r.height};})()`)""")
+    ok(bt['visible'] and bt['w']>=48 and bt['h']>=48,
+       'el boton contextual aparece cuando hay una recogida para sustituir y mide 48 px o mas', bt)
+    nb = pr.evaluate("""probe(`(()=>{p.x=60;p.y=421;tick();draw();return document.getElementById('equip').hidden;})()`)""")
+    ok(nb is True,'y se esconde cuando no hay nada que sustituir', nb)
+    ctx.close()
+
+    # --- visual: la espuma va DEBAJO de los cuerpos, asi no tapa rostro ni aviso de ataque
+    ctx, pr, fallos = en_ramadas()
+    vis = pr.evaluate("""probe(`(()=>{
+      p.x=300;p.y=421;p.face=1;
+      foes=[{x:520,y:421,face:-1,hp:100,cool:999,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:40,rest:0,push:0,runner:true}];
+      const px=(x0,y0,w,h)=>{draw();return ctx.getImageData(x0*scale,y0*scale,w*scale,h*scale).data.join();};
+      p.eq=null;
+      const cara0=px(270,230,60,60), aviso0=px(490,250,60,60), franja0=px(520,396,200,50);
+      p.eq=Equipo.nuevo('terremoto');p.eq.activo=true;
+      const cara1=px(270,230,60,60), aviso1=px(490,250,60,60);
+      // CONTRAPARTE: sin esto la prueba pasa tambien si la espuma no existe. Se exige que
+      // la espuma SI se vea en el piso, delante de quien rocia, y que las recogidas se dibujen.
+      p.eq=null;const suelo0=px(340,396,140,64);
+      p.eq=Equipo.nuevo('terremoto');p.eq.activo=true;const suelo1=px(340,396,140,64);
+      p.eq=null;const it=via.recogidas(route)[0];route.cam=it.x-480;p.x=100;p.y=421;
+      const rec0=px(460,it.y-60,40,70);route.tomadas.add(it.id);const rec1=px(460,it.y-60,40,70);
+      return {cara:cara0===cara1,aviso:aviso0===aviso1,seVeEspuma:suelo0!==suelo1,seVeRecogida:rec0!==rec1};})()`)""")
+    ok(vis['cara'] and vis['aviso'],'la espuma no tapa el rostro ni el aviso de ataque', vis)
+    ok(vis['seVeEspuma'] and vis['seVeRecogida'],
+       'pero SI se ven: la espuma en el piso delante de quien rocia y la recogida en su sitio', vis)
+    ctx.close()
     b.close()
 ayuda.resumen("test-ramadas")

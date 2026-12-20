@@ -27,6 +27,10 @@ const Ramadas=(()=>{
       ranuras:[{x:start+260,y:405},{x:start+420,y:445},{x:start+600,y:425}]};
   });
   const length=ANCHO*map.length,last=sectors.length-1,limit=length-960;
+  // Que hay en cada sitio reservado. D03: tres terremotos (uno por sector que no es
+  // la salida); D04 y D05 sumaran la parrilla y la bazuca en las ranuras libres.
+  const RECOGIDAS=[{sector:'entrada',slot:1,tipo:'terremoto'},{sector:'feria',slot:1,tipo:'terremoto'},
+    {sector:'arco',slot:2,tipo:'terremoto'}];
   const ARCO=length-300;            // el arco, al final del último sector
   const SALIDA_ARCO=ARCO-10;        // se cruza al llegar a el
   const get=id=>sectors.find(s=>s.id===id)??null;
@@ -72,7 +76,7 @@ const Ramadas=(()=>{
     const world=sectors[Math.min(safe.index,last)].start+230;
     const cam=Math.max(0,world-390);
     return {via:'ramadas',safe,cam,x:world-cam,locked:false,wait:0,stairs:0,banner:0,
-      volatile:false,chain:0,killStep:-9999};
+      volatile:false,chain:0,killStep:-9999,tomadas:new Set()};
   }
   function travel(r,player){
     const world=r.cam+player.x;
@@ -84,6 +88,13 @@ const Ramadas=(()=>{
     if(gate!==undefined&&world>=gate){r.locked=true;return true;}
     if(r.safe.index>last&&world>=SALIDA_ARCO)r.stairs=1;
     return false;
+  }
+  // Recogidas todavía en el piso (en coordenadas de MUNDO). Las ya tomadas no vuelven.
+  function recogidas(r){
+    return RECOGIDAS.map(q=>{
+      const s=sectors.find(z=>z.id===q.sector),n=s.ranuras[q.slot];
+      return {id:q.sector+'-'+q.slot,tipo:q.tipo,x:n.x,y:n.y};
+    }).filter(it=>!r.tomadas?.has(it.id));
   }
   const visible=r=>Math.max(0,Math.min(last,sectors.findIndex(s=>r.cam+480<s.start+s.width)<0?last:sectors.findIndex(s=>r.cam+480<s.start+s.width)));
   const avance=(r,player)=>Math.min(1,(r.cam+player.x)/length);
@@ -219,7 +230,7 @@ const Ramadas=(()=>{
     ctx.restore();
   }
   return {id:'ramadas',etapa:3,provisional:true,sectors,get,length,load,save,create,travel,visible,
-    avance,wave,pista,aviso,back,front,
+    avance,wave,pista,aviso,recogidas,back,front,
     assets:[],music:'ramadas',title:'RAMADAS',aria:'Ramadas del Parque O’Higgins',
     goal:'Cruza las cuatro puertas hasta el arco de la Gran Fonda Gran',
     salida:{x:660,y:392},sigue:null,bono:true,conserva:false,

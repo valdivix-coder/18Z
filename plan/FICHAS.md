@@ -86,7 +86,7 @@ código | C07 | test-ruta test-metro test-transiciones test-inicio
 Evidencia `pruebas/test-ramadas.py` solo el arco, tras despejar el ultimo grupo, concede la victoria de la etapa 3
 
 ## D03 · Terremoto con espuma de granadina
-código | R04 | test-ruta test-combate test-fisica test-inicio
+código | R04 | test-ruta test-combate test-fisica test-inicio test-ramadas
 
 **Archivos.** Módulo compartido de equipo, `demo.js`, controles, escenario del parque y prueba de ramadas.
 
@@ -95,14 +95,14 @@ código | R04 | test-ruta test-combate test-fisica test-inicio
 **Aceptar.** Con blancos fijos, 120 pasos continuos producen diez pulsos y 60 de daño por objetivo alcanzado. Cuarto blanco y objetivo a espaldas, cero. Pausa no consume tiempo. No tapar rostro ni aviso de ataque. Agotar restaura el control de puño.
 
 ## D04 · Parrilla roja
-código | D03 | test-ruta test-combate test-fisica test-inicio
+código | D03 | test-ruta test-combate test-fisica test-inicio test-ramadas
 
 **Archivos.** Equipo y prueba de ramadas. **Pasos.** Delantal blanco «I ♥ PARRILLERO», parrilla con dos ruedas 72 unidades detrás. Sin colisión. Comienza con dos choripanes, suma uno cada 48 pasos hasta tres. Cada pulsación lanza uno en 30 pasos, alcance 325, daño 24, altura 256 × t × (1 − t) con t de 0 a 1. La sombra sigue el suelo. Si no queda ninguno, esperar la siguiente cocción sin retirar el equipo.
 
 **Aceptar.** Agotar, esperar 47 pasos sin reposición y comprobar una al paso 48 desde reiniciar el reloj. Altura máxima 64 al paso 15. Al girar se invierten carro y siguiente tiro. No invertir las letras. La parrilla no atora una puerta ni golpea al dueño. Pausa detiene cocción y proyectil.
 
 ## D05 · Bazuca de seis empanadas
-código | D03 | test-ruta test-combate test-fisica test-inicio
+código | D03 | test-ruta test-combate test-fisica test-inicio test-ramadas
 
 **Archivos.** Equipo y prueba de ramadas. **Pasos.** Tubo corto de cobre, empanada con repulgue dorado, contador visible. Seis lanzamientos. Separación mínima de 33 pasos, velocidad 540 por segundo y alcance 440. Estallar ante primer blanco o alcance. Daño redondeado de 46 − 22 × radio / 88 hasta radio 88 incluido. El dueño queda excluido.
 
