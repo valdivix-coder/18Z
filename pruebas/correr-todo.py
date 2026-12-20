@@ -19,6 +19,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 # un segundo), despues lo lento.
 SUITES = [
     "chk-arnes.py",         # el arnes se mira a si mismo, y va primero
+    "chk-relevo.py",        # las tareas pendientes tienen ficha y una ruta de ejecución
     "chk-arte.py",          # integridad de los dibujos, sin navegador
     "chk-icono.py",         # el icono, el manifiesto y la instalacion
     "test-reparto.py",      # la lista unica calza con los archivos

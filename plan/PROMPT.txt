@@ -1,0 +1,5 @@
+Continúa 18Z desde la revisión actual del repositorio. Lee AGENTS.md. Verifica el estado de Git y ejecuta python3 herramientas/relevo.py desde la raíz. Trabaja únicamente en la primera ficha disponible del canal de código, salvo que te indique otra. No reconstruyas funciones ya presentes. Si un dato actual contradice las notas históricas, conserva la evidencia del código y las pruebas.
+
+Lee plan/CALIDAD.md y la ficha seleccionada. Reproduce el problema en una prueba acotada, aplica el cambio mínimo y comprueba el resultado normal, el fallo y la reanudación. Respeta la guía visual y el guardado por personaje. No alteres la dificultad para que pase una prueba. Si faltan dispositivos o material gráfico, no declares esa tarea terminada. Sigue con lo independiente.
+
+Sella solo los cambios que afectan al juego. Ejecuta todas las pruebas y verifica el tablero. Actualiza el estado solo si hay evidencia. No publiques fuera de lo autorizado. Informa en español de la versión probada, qué cambió, cómo probarlo, pruebas y limitaciones, porcentaje con denominador y próxima ficha. No digas que está desplegado si solo lo probaste localmente.

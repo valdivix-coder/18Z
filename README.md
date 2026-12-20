@@ -1,11 +1,15 @@
-# 18Z · Demo 05.3 · La Alameda
+# 18Z · Demo 05.4 · La Alameda y la Línea 1
+
+[Probar el juego](https://18-z.vercel.app/) · [Avance](avance.png) · [Escuchar el informe B61](informe-05-4.mp3) · [Texto](informe-05-4.txt)
+
+**Para retomar el desarrollo**, leer [AGENTS.md](AGENTS.md) y ejecutar `python3 herramientas/relevo.py` desde la raíz. El [plan vigente](PLAN-18Z.md) y sus [fichas](plan/FICHAS.md) sustituyen los planes numerados. Hay un [mensaje para copiar al siguiente modelo](plan/PROMPT.txt).
 
 Demo en JavaScript para celular horizontal. Desde la raíz del proyecto ejecutar
 `python3 -m http.server 3000` y abrir http://localhost:3000/inicio.html.
-En Vercel la ruta raíz sirve esa misma página. La demo 05.3 ofrece tres luchadores y cinco fichas.
+En Vercel la ruta raíz sirve esa misma página. La demo 05.4 ofrece tres luchadores y cinco fichas.
 Elige Campaña · 01 para ir desde La Moneda hasta los torniquetes de Baquedano.
 Pedrito, La Mon y El Toño tienen partidas independientes. Práctica mantiene las tres oleadas del cerro.
-El Metro jugable corresponde a la fase C.
+En el resultado de la Alameda pulsa «LÍNEA 1» para subir al vagón. B61 llega hasta Los Héroes. La combinación y la llegada a Parque O’Higgins siguen pendientes. Tras recargar, Campaña todavía puede abrir la Alameda aunque exista un control del Metro. Ver [R01](plan/CASO-R01.md).
 Juego rápido recuerda al último luchador de la sesión.
 
 - Movimiento con WASD, flechas o palanca táctil.
@@ -29,12 +33,16 @@ manifest.json        para instalarlo en el teléfono (nombre e iconos)
 sw.js                service worker: red primero, caché solo sin señal
 assets/              dibujos, rostros, fondos, intro, logotipo, música
 reserva/             dibujos retirados de la selección
-pruebas/             la regresión — 19 suites. `python3 correr-todo.py`
+game/                escenarios de la Alameda y del Metro
+pruebas/             regresión completa con python3 pruebas/correr-todo.py
+plan/                fichas, criterios de aceptación y archivo histórico
 herramientas/        recorte de fondo, rostros y alta de personajes
 CLAUDE.md            el contexto y las decisiones, para retomarlo
 ```
 
 ## Sumar un personaje
+
+Primero revisar el [protocolo de alta](plan/CALIDAD.md). La herramienta prepara recursos, pero por sí sola no habilita un luchador.
 
 ```bash
 python3 herramientas/sumar-personaje.py dibujo.png elmario "El Mario"
@@ -70,13 +78,13 @@ sobre blanco y se vería como un cuadrado blanco— y el `maskable` mete el arte
 80% central, que es lo único que Android garantiza al aplicarle la forma del
 sistema. Nada de esto se nota desde el escritorio, así que lo vigila `chk-icono.py`.
 
-## Informe 05.3 · B59
+## Histórico 05.3 · B59
 
 [Probar en Vercel](https://18-z.vercel.app/) · [Gráfico](informe-05-3.png) · [Texto para lector de voz](informe-05-3.txt) · [Narración sintética](informe-05-3.mp3)
 
 - El plan registra 29 de 55 tareas cerradas (52,7 %). Se conservan las 55 tareas de B58. La fase B completa sus nueve objetivos funcionales. La campaña termina en los torniquetes. Los recursos visuales de los movimientos usan las poses disponibles.
 - Para regenerar la lámina, ejecutar `python3 herramientas/avance.py informe-05-3.png` con Pillow y DejaVu Sans. La voz usa el mismo modelo de Piper que el informe anterior.
-- Quedan seis validaciones en dispositivos físicos y veinte tareas entre el Metro, las ramadas y la Gran Fonda Gran. Para medir en el teléfono, toca tres veces la firma de Neuralia en la portada. Ver `CLAUDE.md` para el protocolo.
+- Quedan seis validaciones en dispositivos físicos y veinte tareas entre el Metro, las ramadas y la Gran Fonda Gran. Para medir en el teléfono, toca tres veces la firma de Neuralia en la portada. Ver [el protocolo](plan/CALIDAD.md).
 
 ## Histórico 05.2 · B58
 

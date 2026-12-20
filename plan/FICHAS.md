@@ -1,0 +1,230 @@
+# 18Z · Fichas de ejecución
+
+La primera línea de cada ficha indica canal, requisitos y suites de partida. Un guion significa que no hay dependencia. El orden fija la prioridad dentro del canal. Los identificadores R describen correcciones necesarias fuera del porcentaje. A, C, D y E remiten a la posición exacta de cada tarea en el tablero. No cambiar el título de una sin actualizar el otro.
+
+En cada ficha, convierte «Aceptar» en comprobaciones observables antes de implementar. Si una ficha tiene varios pasos, hazlos en orden y conserva un punto de retorno tras cada prueba. No marques avances parciales. Todas heredan las reglas de CALIDAD.md.
+
+## R01 · Continuar el Metro desde la portada tras recargar
+código | - | test-metro test-ruta test-inicio test-gestos test-seleccion
+
+**Resultado.** El jugador que ya entró al Metro puede cerrar la aplicación y retomar su estación con el mismo personaje. Es la primera tarea porque una campaña más larga amplifica el coste de perder el acceso a una partida.
+
+**Archivos.** `inicio.html` en `#credits`, `SEL.choose`, `SEL.entrar` y `salir`. `demo.js` en `Arena.open` y el traspaso de `#retry`. `game/metro.js` en `load/save/create`. Pruebas en `pruebas/test-metro.py` y `test-ruta.py`.
+
+1. Reproducir con el fragmento de [CASO-R01.md](CASO-R01.md). En B61 la clave es válida y Campaña muestra «INICIAR RUTA». Al entrar se obtienen tres vidas y cero puntos en la Alameda.
+2. Dentro del selector de campaña, resolver el destino al seleccionar cada héroe. Si tiene un control válido de Metro, ofrecer «CONTINUAR · LÍNEA 1» como acción principal y «ALAMEDA» como alternativa independiente. Mantener el CTA de portada, la práctica, el álbum y el acceso rápido. En ausencia de Metro, respetar la ruta actual. No persistir un destino global.
+3. Pasar `'metro'` a `Arena.open` al continuar. Al cruzar desde la Alameda guardar de inmediato la semilla antes de la primera pelea. Si ya existe otra partida de Metro de ese héroe, ofrecer continuarla o confirmar el reemplazo. Al cancelar, mantener ambas. No borrar otras claves.
+4. Probar tras recarga real, sin llamar a `SEL.entrar('metro')` ni a `Arena.open` desde la prueba. Conservar la comprobación existente de volver a empezar la Alameda mediante la acción explícita.
+5. Si falla el almacenamiento, mantener la sesión en memoria y mostrar «SIN GUARDADO LOCAL». No anunciar persistencia. Evitar un quinto botón en portada.
+
+**Aceptar.** Pedrito, estación Santa Lucía de L1, dos vidas, 63 de salud, 29 bajas, 4850 puntos, mejor racha 7, asistencia registrada y tiempo de al menos 80 s antes de recibir daño. Alternar con La Mon sin guardado y volver. Una clave rota no bloquea la Alameda. Doble toque no crea dos partidas. Probar también la primera estación con cero combates del Metro. La confirmación de una campaña nueva no cambia la práctica.
+
+## R02 · Incluir La Moneda en Línea 1 y preservar guardados
+código | R01 | test-metro test-ruta test-medicion
+
+**Archivos.** `game/metro.js` en `map`, `load`, `save`, `travel`, dibujo del indicador y progreso. Revisar `demo.js` en `resolveRoute` y el último control.
+
+**Pasos.** Añadir La Moneda entre U. de Chile y Los Héroes con una oleada de dos caminantes. Dividir el tramo final de 1040 en 520 y 520. Mantener 3420 de largo, el orden de oleadas previas y las tres puertas. Identificar las paradas por ID estable al persistir. Si se introduce v2, leer v1 cuando falte v2, mapear índice antiguo 4 a `heroes` y escribir v2 antes de retirar v1. No interpretar el antiguo índice 5 inválido como una estación válida. No guardar un índice fuera de rango al completar el viaje.
+
+**Aceptar.** Posiciones acumuladas 0, 660, 1560, 2380, 2900 y 3420. El antiguo índice 4 reaparece en Los Héroes, el nuevo ID de La Moneda en 2900. Probar guardados previos, corruptos y sin permisos. Actualizar las dos expectativas antiguas de cinco estaciones explicando el cambio, conservar los límites de bucles, las dos invariantes de puertas y la misma dificultad en las otras cinco paradas.
+
+## R03 · Combate dentro del túnel
+código | R02 | test-metro test-combate test-fisica test-ruta
+
+**Archivos.** `game/metro.js` en `travel`, `wave` y `pista`. `demo.js` en `resolveRoute`, `reinforce` y muerte. B61 vacía el pasillo antes de arrancar. El guion pide también combate en marcha.
+
+**Pasos.** En el primer prototipo, en el tramo U. Católica a Santa Lucía, levantar un pasajero zombi del asiento central al cruzar el 35 % del tramo. Marcar una única aparición por viaje y conservar su estado en pausa. El movimiento del tren y el bloqueo de salida son independientes. Continuar la marcha. Si sigue vivo al frenar, esperar detenido y con puertas cerradas antes de recibir al grupo del andén. Anunciar el peligro con gesto y sonido. No generar enemigos a través del vidrio. Reiniciar el evento y el puntaje juntos al repetir el tramo desde un control anterior.
+
+**Aceptar.** Con velocidad positiva hay un enemigo atacable y cero entradas por puertas. Pausa antes y después del umbral, derrota, reintento y juego a 30, 60 y 120 Hz conservan una aparición y una recompensa como máximo. Mantener tres rivales activos como máximo. La cámara del túnel no empuja al héroe ni deja la parada sin abrir.
+
+## C04 · Combinación en Los Héroes
+código | R03 | test-metro test-ruta test-transiciones test-sw
+
+**Archivos.** `game/metro.js`, `demo.js` en `descend`, `#retry`, `via` y carga, `inicio.html` en selector, `identidad.js` en postales.
+
+**Pasos.** Reemplazar el final provisional por un pasillo lateral con flecha, símbolo y rótulo «L2 · Hospital El Pino». Cambiar rojo a amarillo. Incorporar dos caminantes y un corredor. Usar el ciclo de campaña con un punto de control de combinación. Ampliar el registro de escenarios y resolverlos por ID en apertura, reintento y cambio de héroe. Evitar que un valor desconocido reinicie la Alameda. Cargar el arte de destino antes de abandonar la escena actual. Si L2 todavía falta, terminar con «Combinación lista · Fin de la prueba» sin victoria ficticia.
+
+**Aceptar.** Dejar el vagón, vencer tres enemigos y cruzar una vez. El traspaso conserva los datos de campaña. Cero bonos de etapa, cero postales de victoria y cero llamadas a la victoria final en Los Héroes. Recargar en el pasillo, pausar en el cambio y recuperar tras fallo de carga sin salto de etapa, duplicación ni pantalla negra.
+
+## C05 · Línea 2 hasta Parque O'Higgins
+código | C04 | test-metro test-ruta test-audio test-transiciones
+
+**Archivos.** Compartir la física del tren de `game/metro.js` con datos de línea independientes. Revisar `demo.js`, guardado, selector y `identidad.js`.
+
+**Pasos.** Los Héroes L2 → Toesca → Parque O’Higgins, sentido Hospital El Pino. Propuesta de tramos 0, 840, 780. Embarcar dos caminantes al salir, un pesado y un corredor en Toesca. En destino, despejar el vagón y habilitar el descenso por la derecha. Conservar los límites del pasillo, señalización amarilla con «L2», ventanas frías, aviso de freno y timbre de apertura. Diferenciar el control de Los Héroes L1 del de L2.
+
+**Aceptar.** Desde portada hasta el andén con los tres luchadores. Dos ciclos sin puertas abiertas en movimiento, llegada sin oleada infinita, cuenta de vidas correcta al morir y reintentar en Toesca. Una sola transición de victoria, un bono de 1000 + 5 × salud restante y postal 2 solo tras salir. Nada de eso se concede por esperar dentro del tren. Comprobar el botón de continuación aunque aún falte la etapa 3.
+
+## C07 · Apagón con esquiva y salida libre
+código | C05 | test-metro test-combate test-fisica test-inicio test-audio
+
+**Archivos.** `game/metro.js` en el túnel, `demo.js` en aviso, golpe y salida, `inicio.html` en audio.
+
+**Pasos.** Una falla entre Toesca y Parque O’Higgins al 40 %. Señal de 60 pasos, luz de emergencia 90 y retorno suave 30. Conservar suelo, siluetas, sombra, icono, HUD y franja de carga. Usar la embestida existente si está disponible. Ofrecer salida hacia el carril libre. Con movimiento reducido dejar una luz fija. No usar destellos blancos repetidos.
+
+**Aceptar.** Sin sonido se puede anticipar y evitar el golpe. La pausa congela el evento. Con asistencia, sin asistencia y con esquiva en recarga queda una maniobra posible. Cero daño durante el descenso. La salida y la postal se producen una vez, incluso tras un segundo toque.
+
+## R04 · Conectar el parque con las ramadas
+código | C07 | test-ruta test-metro test-transiciones test-inicio
+
+**Archivos.** Nuevo escenario en `game/`, registro de rutas, guardado por héroe, música y postal. Usar el contrato de CALIDAD. Añadir `test-ramadas.py` al corredor y a la guía de pruebas.
+
+**Pasos.** Cuatro sectores de 1400 unidades con puerta a 750 de cada inicio. Salida del Metro, entrada al parque, feria de volantines y comida, arco de la Gran Fonda Gran. Grupos iniciales de dos, tres, tres y tres. Reutilizar caminante, pesado y corredor. Ubicar humo y rueda detrás del jugador, vendedores asustados fuera del combate, guirnaldas sobre el HUD jugable y papeles en los bordes. Reservar espacio para tres recogidas. Sin arte final, probar con módulos locales y declarar el aspecto provisional.
+
+**Aceptar.** Las cuatro puertas se cruzan con o sin armas. Avanzar, retroceder y volver no repite oleadas. Solo el arco tras despejar el último grupo concede bono y postal 3. Reanudar en el tercer sector conserva la partida. La nueva suite comprueba campaña y el modo de práctica aislado.
+
+## D03 · Terremoto con espuma de granadina
+código | R04 | test-ruta test-combate test-fisica test-inicio
+
+**Archivos.** Módulo compartido de equipo, `demo.js`, controles, escenario del parque y prueba de ramadas.
+
+**Pasos.** Primera recogida automática al tocarla. Para sustituir, E o botón contextual de 48 px. J usa el objeto mientras está equipado, K y la esquiva siguen libres. Conservar el especial al soltar y volver a pulsar tras agotarlo. Mochila, manguera, centro marfil y borde rosado. Cono de 245, semiancho lineal desde 14 hasta 48. Duración de 1200 pasos de juego equipado. Mantener J aplica 6 de daño y 7 de empuje cada 12 pasos a los tres objetivos más próximos.
+
+**Aceptar.** Con blancos fijos, 120 pasos continuos producen diez pulsos y 60 de daño por objetivo alcanzado. Cuarto blanco y objetivo a espaldas, cero. Pausa no consume tiempo. No tapar rostro ni aviso de ataque. Agotar restaura el control de puño.
+
+## D04 · Parrilla roja
+código | D03 | test-ruta test-combate test-fisica test-inicio
+
+**Archivos.** Equipo y prueba de ramadas. **Pasos.** Delantal blanco «I ♥ PARRILLERO», parrilla con dos ruedas 72 unidades detrás. Sin colisión. Comienza con dos choripanes, suma uno cada 48 pasos hasta tres. Cada pulsación lanza uno en 30 pasos, alcance 325, daño 24, altura 256 × t × (1 − t) con t de 0 a 1. La sombra sigue el suelo. Si no queda ninguno, esperar la siguiente cocción sin retirar el equipo.
+
+**Aceptar.** Agotar, esperar 47 pasos sin reposición y comprobar una al paso 48 desde reiniciar el reloj. Altura máxima 64 al paso 15. Al girar se invierten carro y siguiente tiro. No invertir las letras. La parrilla no atora una puerta ni golpea al dueño. Pausa detiene cocción y proyectil.
+
+## D05 · Bazuca de seis empanadas
+código | D03 | test-ruta test-combate test-fisica test-inicio
+
+**Archivos.** Equipo y prueba de ramadas. **Pasos.** Tubo corto de cobre, empanada con repulgue dorado, contador visible. Seis lanzamientos. Separación mínima de 33 pasos, velocidad 540 por segundo y alcance 440. Estallar ante primer blanco o alcance. Daño redondeado de 46 − 22 × radio / 88 hasta radio 88 incluido. El dueño queda excluido.
+
+**Aceptar.** A distancia 0, 44, 88 y 89 producir 46, 35, 24 y 0. Un solo impacto por víctima y disparo. Intentos prematuros no gastan munición. Tras el sexto, conservar el proyectil hasta estallar y devolver el puño sin un séptimo tiro.
+
+## D07 · Guardar la carga al cruzar el arco
+código | D03 D04 D05 | test-ruta test-combate test-sw test-inicio
+
+**Archivos.** Guardado del parque, traspaso y equipo. **Pasos.** Guardar versión, tipo, munición, tiempo, cocción y espera en enteros acotados, sin objetos de la escena. Restituir el control previo al perder vida. Desechar proyectiles en vuelo al dejar el nivel. Las partidas anteriores sin equipo siguen válidas. Rechazar campos imposibles sin invalidar la salud o el puntaje válidos.
+
+**Aceptar.** Probar arco sin equipo, cuatro tiros restantes, parrilla vacía a un paso de cocer y un segundo de chorro. Recargar y reintentar no rellena munición, no cobra bono adicional y no transfiere el equipo a otro héroe. Verificar el receptor real al cerrar R05.
+
+## R05 · Entrar a la Gran Fonda Gran
+código | D07 | test-ruta test-combate test-transiciones test-sw
+
+**Archivos.** Escenario de interior, registro de rutas, equipo y guardado. Añadir `test-fonda.py` y registrarla. **Pasos.** Cuatro grupos de 4, 4, 3 y 3 con reserva y máximo tres activos a la vez. Corredor libre de 70 unidades. Conservar equipo y combo histórico. Crear control previo a la grieta. Ofrecer corazón que suma 30 hasta 100 y una elección de arma antes del duelo. Marcar consumos y no duplicar recompensas.
+
+**Aceptar.** Entrar con cada equipo y sin equipo. Al limpiar la pista conservar el control. Hasta que haya jefe, detenerse explícitamente como prueba sin victoria, bono ni postal final. Cambiar de héroe y regresar no borra el control.
+
+## E01 · Banda de cueca completa
+código | R05 | test-audio test-fisica test-estable
+
+**Archivos.** Interior, audio y prueba de fonda. **Pasos.** Pandero, guitarra y acordeón al fondo. Parejas bailando detrás de mesas, faroles y banderines. Reutilizar el motivo de cuatro notas descrito en CALIDAD. Sincronizar acentos desde el reloj musical y conservar fase al pausar. Si no hay audio, mantener el pulso visual con pasos fijos. Mantenerse en segundo plano durante los avisos.
+
+**Aceptar.** Una toma de 20 s con sonido y otra en silencio. La banda se identifica, no cubre ataques y el cambio a pausa no duplica la música al volver. El modo reducido conserva poses legibles. Probar bucle y reapertura.
+
+## E02 · Mesas rompibles
+código | R05 | test-ruta test-combate test-fisica
+
+**Archivos.** Interior y prueba de fonda. **Pasos.** Dos mesas fuera del paso central en cada sector. Acumular 36 de daño por mesa usando los mismos impactos, pasar una vez de intacta a dañada y rota. Sin daño al público. Las astillas son cosméticas. Persistir el estado al cerrar el control.
+
+**Aceptar.** Dos puños rompen una mesa, un impacto no se repite por cuadro. Con todas intactas existe paso libre de 70. Con todas rotas no hay barreras invisibles. Ninguna suma bajas ni mantiene el bloqueo de oleada.
+
+## E03 · Salida especial del Toño
+código | E01 E02 | test-seleccion test-ruta test-transiciones
+
+**Archivos.** Selector, grieta, parte y registros de campaña. **Pasos.** Avisar «Final alternativo» al elegir a El Toño en campaña. Evaluar el ID `eltono` antes de crear un jefe. Usar la viñeta de la sección 14 de la guía, sin emblemas ni personajes de terceros. El desenlace es una derrota narrativa. Permitir cambiar de luchador y conservar el control anterior. No cambiar práctica.
+
+**Aceptar.** Ver y omitir la secuencia deja cero jefes, cero bono de victoria y un solo desenlace alternativo. El aviso está ausente en práctica. Reintentar con La Mon sigue la ruta normal. No transferir suplantando el ID del guardado anterior.
+
+## E04 · Relevo del Emperador al 50 %
+código | E03 | test-combate test-fisica test-ruta test-audio
+
+**Archivos.** Máquina de estados del jefe, control previo y prueba de fonda. **Pasos.** Para el resto del reparto, 600 de salud. Ciclo de 480 pasos con 54 de aviso, 36 de carga, 144 de exposición de medallas y 246 de reagrupación. Máximo dos agentes. Fuera de exposición recibe un cuarto del daño redondeado, mínimo uno. Al cruzar 300, fijar 300, limpiar agentes, ataques, reservas y proyectiles, dejar un corazón de 30 e iniciar un único relevo. Usar diálogo satírico como ficción de la guía 13.
+
+**Aceptar.** Probar 301 menos 1, 301 menos 46 y dos daños simultáneos. Cada caso produce un relevo, un corazón y ninguna victoria. El jugador no recibe daño durante el diálogo. Al recargar usar el control previo de forma consistente.
+
+## E05 · Al omitir el diálogo solo Lucía ataca
+código | E04 | test-transiciones test-combate test-audio test-fisica
+
+**Archivos.** Relevo, segundo jefe, entrada y prueba de fonda. **Pasos.** Usar una única función idempotente de cierre de escena. La Vieja Lucía entra con 850 de salud. Orden inicial de ataques, tres sacos con sombra, hasta dos seguidoras y fuego con 66 pasos de aviso y 132 de recuperación. Bajo 340 invertir orden de sacos y fuego. Liberar un carril en cada aviso. Al entrar, el primer jefe y sus eventos quedan inactivos.
+
+**Aceptar.** Comparar al primer paso jugable la escena completa, omisión al inicio, al medio, al final y doble toque. Mismo estado, salud y audio, sin agente residual. Con pausa, reanudación y asistencia se percibe el aviso. A 341 y 339 comprobar ambos patrones.
+
+## E06 · Victoria y final oscuro con registros separados
+código | E05 D06 | test-ruta test-inicio test-transiciones test-audio test-sw
+
+**Archivos.** Parte, persistencia, `identidad.js` y pruebas de fonda. **Pasos.** Solo llegar a cero de salud de la última jefa adjudica victoria. Cerrar una vez, separar historial de victoria, derrota y desenlace alternativo. Mostrar postal de intento o victoria según el registro. Conservar «Mi postal» y descarga local sin envío automático.
+
+**Aceptar.** Siete recorridos, seis victorias posibles y un final alternativo. Derrota ordinaria sin victoria. Repetir, recargar y pulsar dos veces sin duplicar premio. Verificar ambas dimensiones de PNG y que el nombre, lugar, modo y puntaje concuerdan. Probar con y sin soporte de compartir.
+
+## C01 · La Mami jugable
+arte | - | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro
+
+**Archivos.** Reparto, atlas, capacidad, voz y pruebas de personaje según CALIDAD. **Pasos.** Confirmar recursos de combate suministrados y permitidos para `lamami`. Mantener acento turquesa. Rol de control de espacio. Especial propuesto «Respiro» que interrumpe preparaciones a ambos lados con 18 de daño dentro de 155 de radio, sin curación y sin alterar la recarga común.
+
+**Aceptar.** Matriz de alta completa. Una interrupción por objetivo en radio. Un blanco fuera no recibe efecto. Conservar los poderes de los tres iniciales. Mientras falte material dejar la ficha visible en reserva.
+
+## C02 · El Boris jugable
+arte | C01 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro
+
+**Archivos.** Mismo proceso de alta con `elboris`. **Pasos.** Acento naranja. Rol de potencia frontal. Especial propuesto «Portazo» de 60 de daño al primer objetivo a 180 de frente, profundidad de 33 y 12 pasos adicionales de recuperación del especial. No modificar el puño común.
+
+**Aceptar.** Probar ambos sentidos, fila de dos rivales y rival detrás. Solo recibe daño el primero de frente. Matriz de alta completa. La habilidad de un héroe no contamina al siguiente.
+
+## D01 · Tatán jugable
+arte | C02 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro
+
+**Archivos.** Mismo proceso de alta con `tatan`. **Pasos.** Acento oro. La aureola es decorativa y queda fuera de la colisión. Especial propuesto «Destello» con dos pulsos de 18 de daño separados por 15 pasos, en radio 135. Con movimiento reducido sustituir el destello por contorno fijo.
+
+**Aceptar.** Altura de pies y cuerpo sin incluir aureola. Dos impactos como máximo por blanco. No duplicar bajas, no atacar tras abandonar la arena. Matriz de alta completa.
+
+## D02 · La Tía Evelyn jugable
+arte | D01 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro
+
+**Archivos.** Mismo proceso de alta con `tiaevelyn`. **Pasos.** Acento violeta. Especial propuesto «Barrido» de arco bajo frontal con 30 de daño, alcance 205 y profundidad de 45. Rompe la guardia una vez. No renombrar la ficha ni cambiar la posición de las demás manualmente.
+
+**Aceptar.** Matriz de alta completa. Probar escudo, corredor y rival a la espalda. La grilla termina en ocho fichas, siete luchadores habilitados y Falzate en reserva.
+
+## D06 · Las tres armas en los siete cuerpos
+código | C01 C02 D01 D02 D03 D04 D05 | test-reparto test-combate test-inicio test-fisica
+
+**Archivos.** Puntos de anclaje del equipo por héroe y prueba de ramadas. **Pasos.** Ajustar mochila, boca de bazuca, manos, delantal y arrastre según el atlas. No escalar el personaje para hacer calzar un arma. La silueta del rostro queda libre y el texto nunca se refleja.
+
+**Aceptar.** 7 × 3 × 2 = 42 combinaciones de héroe, objeto y orientación. Capturar contacto y giro en profundidad 381, 421 y 467. Comprobar origen de disparo, alcance, agotamiento y pausa. Con tres luchadores solo hay una prueba parcial. No cerrar hasta verificar siete.
+
+## A06 · Cinco arranques fríos y cinco calientes en iPhone
+dispositivo | - | test-medicion test-inicio test-estable
+
+**Archivos.** Copia de `plan/mediciones.csv` en un informe de pruebas. **Pasos.** iPhone físico, Safari e instalación en pantalla de inicio. Seguir protocolo de CALIDAD con cinco pares frío/caliente por condición de sonido.
+
+**Aceptar.** Veinte filas con versión, equipo, condiciones, tiempos, cadencia y errores. Registrar los fallos. Esta ficha acredita el muestreo. Los umbrales se cierran aparte.
+
+## A07 · Lo mismo en un Android de gama media
+dispositivo | - | test-medicion test-inicio test-estable
+
+**Archivos.** Misma plantilla. **Pasos.** Android físico de gama media con Chrome instalado como aplicación. Repetir el mismo protocolo de A06 e incluir una corrida adicional de un minuto con movimiento reducido.
+
+**Aceptar.** Veinte inicios registrados y corrida reducida separada. Anotar modelo, sistema, frecuencia de pantalla, versión de Chrome y modo. No extrapolar del emulador.
+
+## A08 · Póster antes de 1,5 s, medido en aparato
+dispositivo | A06 A07 | test-portada test-medicion
+
+**Archivos.** Registros de A06 y A07 con tiempos de vídeo o traza. **Pasos.** Medir desde apertura hasta el primer cuadro en que el póster sea identificable. FCP solo contextualiza la lectura.
+
+**Aceptar.** Menos de 1500 ms en todas las muestras válidas de ambos equipos en la red del protocolo. Mostrar mediana, peor caso y número de fallos por equipo y condición. Una celda vacía o una medición solo de FCP no acredita el póster.
+
+## A09 · Pelea en menos de 3 s, medido en aparato
+dispositivo | A06 A07 | test-inicio test-medicion
+
+**Archivos.** Registros de A06 y A07. **Pasos.** Usar acceso rápido con el mismo héroe y recursos ya cargados. Medir desde toque hasta primer cuadro que acepta entrada. Registrar por separado la lectura de `MEDIDA.pelea`.
+
+**Aceptar.** Menos de 3000 ms en todos los arranques calientes. Documentar el peor caso. Si un permiso, error o doble toque impide entrar, registrar fallo y repetir tras corregirlo.
+
+## A10 · 60 fps en gama media, 30 en modo reducido
+dispositivo | A07 | test-medicion test-fisica test-estable
+
+**Archivos.** Trazas y tabla Android. **Pasos.** Repetir un minuto con tres enemigos y un especial. Separar cadencia del bucle y fotogramas presentados. Comparar normal con movimiento reducido. Registrar mediana y percentil 95 de duración.
+
+**Aceptar.** Objetivo de mediana de 60 fps en el dispositivo de gama media y al menos 30 en reducido. Exigir traza de cuadros presentados. No contar como cuadros la suma de pasos de simulación. Documentar tirones aun si pasa la mediana.
+
+## A11 · Errores al volver de segundo plano, en aparato
+dispositivo | A06 A07 | test-inicio test-audio test-estable test-gestos
+
+**Archivos.** Registros y capturas de ambos equipos. **Pasos.** Salir 30 segundos y volver desde portada, carga de puño y frenada del tren. Repetir en ambos teléfonos.
+
+**Aceptar.** Seis vueltas con cero errores, combate en pausa al volver, entrada soltada, sin audio duplicado ni salto de reloj. Se conserva el encuadre y el estado del control. Anotar cualquier pérdida aunque el panel no arroje excepción.

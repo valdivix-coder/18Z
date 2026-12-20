@@ -1,0 +1,9 @@
+Informe de avance de Zombis en el Dieciocho. Demo cinco punto cuatro, versión be sesenta y uno.
+
+La Alameda ya conecta con la Línea uno del Metro. Al terminar la primera etapa, elige Línea uno para subir al vagón en Baquedano. La prueba llega hasta Los Héroes. Todavía falta combinar con la Línea dos y bajar en Parque O’Higgins.
+
+El tablero registra treinta y dos tareas terminadas de cincuenta y seis. Eso equivale al cincuenta y siete coma uno por ciento. Se cuentan tareas, sin estimar cuánto tiempo llevará terminar el juego. Desde la versión anterior se completaron dos tareas del Metro y se incorporó al tablero la activación del sonido con el primer gesto.
+
+La prioridad es recuperar la partida desde la portada. En una prueba con dos vidas y cuatro mil ochocientos cincuenta puntos, el guardado del Metro seguía intacto. Al volver a Campaña, el juego inició otra partida en la Alameda.
+
+Esta entrega deja una prueba para detectar ese fallo y una guía de trabajo para el siguiente equipo. El juego sigue en la misma versión. Se separaron las veinticuatro tareas pendientes de cinco trabajos de integración que no suman puntos al tablero. Seis validaciones requieren teléfonos reales.

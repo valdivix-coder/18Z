@@ -13,7 +13,6 @@ regresion demuestran. Marcar una como hecha exige poder senalar donde:
 la columna `prueba` dice que lo sostiene.
 """
 import os, sys
-from PIL import Image, ImageDraw, ImageFont
 
 TINTA   = (18, 14, 35)
 HUESO   = (255, 243, 220)
@@ -100,6 +99,7 @@ PLAN = [
 ]
 
 def fuente(nom, tam):
+    from PIL import ImageFont
     for r in ("/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf" % nom,):
         if os.path.exists(r):
             return ImageFont.truetype(r, tam)
@@ -112,6 +112,7 @@ def porcentaje(p):
 def dibuja(destino):
     """Genera una sola lámina 4:5 a partir del alcance comprobado."""
     from pathlib import Path
+    from PIL import Image, ImageDraw, ImageFont
     import re
     raiz = Path(__file__).resolve().parents[1]
     version = re.search(r"DEMO [0-9.]+ · B\d+", (raiz / "inicio.html").read_text()).group()
@@ -152,7 +153,8 @@ def dibuja(destino):
     texto(498, 504, f"{hechas} tareas completas", 38)
     texto(498, 563, f"{total-hechas} pendientes", 38, claro, "r")
     recurso("p-pedrito.webp", 1020, 222, 340, 413)
-    texto(498, 612, f"{hechas-26:+} tareas desde B58", 28, celeste)
+    por_medir = sum(not t[1] for t in PLAN[2][1])
+    texto(498, 612, f"{por_medir} pendientes en móviles", 28, celeste)
 
     d.rounded_rectangle((48, 661, 1392, 1337), 26, fill=PANEL)
     texto(85, 721, "FASES DEL PLAN", 43, HUESO, "t")
@@ -176,11 +178,11 @@ def dibuja(destino):
         texto(1130, y, f"{h} / {n}", 32, HUESO, "r", "rm")
         texto(1351, y, porcentaje(p), 34, color, "b", "rm")
 
-    texto(70, 1403, "NUEVO: LÍNEA 1", 34, LIMA, "t")
-    texto(737, 1403, "SIGUIENTE PASO", 34, celeste, "t")
+    texto(70, 1403, "LÍNEA 1  /  B61", 34, LIMA, "t")
+    texto(737, 1403, "PRIORIDAD  /  B61", 34, celeste, "t")
     d.line((694, 1388, 694, 1593), fill=pista, width=3)
-    for x, lineas in [(70, ["El vagón de Baquedano a Los", "Héroes. Las puertas solo abren", "con el tren detenido."]),
-                      (737, ["Medir arranque y fluidez en", "iPhone y Android. Después, La", "Mami y El Boris jugables."])]:
+    for x, lineas in [(70, ["De Baquedano a Los Héroes.", "Faltan la combinación y la salida", "en Parque O’Higgins."]),
+                      (737, ["Retomar la partida de Metro", "desde la portada y medir fluidez", "en iPhone y Android reales."])]:
         for j, linea in enumerate(lineas):
             texto(x, 1469+j*50, linea, 34, HUESO, "r")
     d.line((68, 1630, 1372, 1630), fill=pista, width=3)
