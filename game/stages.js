@@ -177,6 +177,6 @@ const Alameda=(()=>{
     back,front,wave,pista,aviso,avance,
     assets:['ruta05','hitos05'],music:'cerro',title:'ALAMEDA',
     aria:'Campaña de la Alameda',goal:'Avanza hasta el Metro Baquedano',
-    salida:{x:480,y:345},sigue:'metro',
+    salida:{x:480,y:345},sigue:'metro',bono:true,conserva:false,
     final:['STAGE 1 CLEAR','RUMBO AL METRO   /   EL TREN TE ESPERA','LÍNEA 1  ▸']};
 })();

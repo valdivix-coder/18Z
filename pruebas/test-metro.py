@@ -57,8 +57,11 @@ with sync_playwright() as pw:
     ok(p.evaluate("ks=>ks.every(k=>'gam' in Alameda || !ks.includes('gam'))",exigidas)
        and p.evaluate("!('gam' in Metro) && 'gam' in Alameda"),
        'y lo opcional sigue siendo opcional: el GAM es de la Alameda')
-    ok(p.evaluate("Alameda.sigue==='metro' && Metro.sigue===null"),
-       'la Alameda sigue en la Linea 1, y la Linea 1 cierra la cadena')
+    # C04 cambio la cadena: la Linea 1 ya no cierra, desemboca en la combinacion.
+    ok(p.evaluate("Alameda.sigue==='metro' && Metro.sigue==='combinacion' && Combinacion.sigue===null"),
+       'la cadena es Alameda -> Linea 1 -> Combinacion, y la Combinacion cierra por ahora')
+    ok(p.evaluate("[Alameda.bono,Metro.bono,Combinacion.bono].join()")=='true,false,false',
+       'solo la Alameda concede bono de etapa: bajar en Los Heroes no es un final')
     ok(p.evaluate("Alameda.etapa===1 && Metro.etapa===2 && Metro.assets.length===0"),
        'etapa 2, y sin un solo recurso nuevo que descargar')
     ok(p.evaluate("Metro.sectors.map(s=>s.name).join('|')")
@@ -598,6 +601,123 @@ with sync_playwright() as pw:
     pr.evaluate("()=>{Storage.prototype.setItem=function(){throw Error('denegado')}}")
     pr.evaluate("probe('checkpoint()')")
     ok(pr.evaluate("probe('route.volatile')") is True,'sin almacenamiento se marca SIN GUARDADO LOCAL')
+    ctx.close()
+    # ---------- C04 · COMBINACION EN LOS HEROES ----------
+    # Desde la portada, con botones reales y recarga real. El final de la Linea 1
+    # NO es una victoria: la etapa 2 se completa al bajar en Parque O'Higgins
+    # (C05), asi que aqui no hay bono, ni postal de victoria, ni `Firma.cut('win')`.
+    HEROES_V1 = dict(GUARDADO, index=4, kills=40, score=6100, lives=2, hp=70)   # v1 idx 4 = Los Heroes
+    ESPIA = """()=>{window.__cortes=[];const o=Firma.cut;Firma.cut=function(...a){window.__cortes.push(a[0]||'');return o.apply(this,a)}}"""
+    LIMPIAR = """
+      cancelAnimationFrame(frame);p.inv=9999;let n=0;
+      while(n++<%d && mode==='fight' && !(%s)){ foes=[];reserve=[];tick(); }
+      return [n,route.stairs,route.safe.index,mode];"""
+    def a_los_heroes():
+        ctx,pg,fallos = abrir(HEROES_V1)
+        pg.evaluate(ESPIA)
+        pg.tap('#credits'); pg.tap('#goBtn'); pg.wait_for_function("Arena.state.mode==='fight'")
+        return ctx,pg,fallos
+    def cruzar_vagon(pg):
+        pg.evaluate("s=>probe(s)","(()=>{"+LIMPIAR%(20000,'false')+"})()")
+        pg.wait_for_function("Arena.state.mode==='result'")
+
+    ctx,pr,fallos = a_los_heroes()
+    antes = pr.evaluate("probe('[Math.round(score),kills,route.safe.lives]')")
+    cruzar_vagon(pr)
+    fin = pr.evaluate("""()=>({texto:document.getElementById('result').textContent,
+        boton:document.getElementById('retry').textContent,
+        compartir:!document.getElementById('share').hidden,
+        score:Math.round(Number(probe('score'))),cortes:window.__cortes})""")
+    ok(fin['score']==antes[0],'bajar del vagon no concede bono de etapa', [antes,fin])
+    ok(not fin['compartir'] and 'win' not in fin['cortes'],
+       'ni postal de victoria ni llamada a la victoria final en Los Heroes', fin)
+    ok(fin['boton'].startswith('COMBINACIÓN'),'el parte ofrece pasar a la combinacion, no volver a empezar', fin)
+    ok(pr.evaluate("Metro.load('pedrito')!==null"),
+       'cerrar la app en este parte no pierde la Linea 1: su guardado sigue ahi hasta cruzar')
+    pr.evaluate("probe('pause()')")   # pausar en el cambio no hace nada ni rompe
+    ok(pr.evaluate("probe('mode')")=='result','pausar en el parte de cambio es inofensivo')
+
+    # fallo de carga del arte de destino: sin salto de etapa, sin duplicar, sin pantalla negra
+    pr.evaluate("()=>{Combinacion.assets=['no-existe']}")
+    pr.tap('#retry'); pr.wait_for_timeout(500)
+    roto = pr.evaluate("""()=>({via:probe('route.via'),mode:probe('mode'),
+        titulo:document.getElementById('result').textContent,
+        reporte:!document.getElementById('report').hidden,
+        metro:!!Metro.load('pedrito'),comb:!!Combinacion.load('pedrito')})""")
+    ok(roto['via']=='metro' and roto['mode']=='result' and roto['reporte'] and roto['metro'] and not roto['comb'],
+       'si el arte de destino no carga: no hay salto de etapa, ni pantalla negra, ni partida duplicada', roto)
+    ok('CONEXI' in roto['titulo'].upper(),'y lo dice en palabras', roto)
+    pr.evaluate("()=>{Combinacion.assets=[]}")
+    pr.evaluate("document.getElementById('retry').click();document.getElementById('retry').click()")
+    pr.wait_for_function("Arena.state.mode==='fight'")
+    cr = pr.evaluate("probe('[route.via,route.safe.index,route.safe.lives,kills,Math.round(score),route.locked,wave]')")
+    ok(cr[0]=='combinacion' and cr[1]==0 and cr[2]==2 and cr[3]==antes[1] and cr[4]==antes[0],
+       'el traspaso conserva vidas, bajas y puntos; y el doble toque abre una sola', cr)
+    ok(pr.evaluate("Combinacion.load('pedrito')?.score")==antes[0] and pr.evaluate("Metro.load('pedrito')")is None,
+       'la semilla queda guardada antes de pelear y la Linea 1 se libera')
+
+    # pausar en el cambio: dentro de la primera pelea de la combinacion
+    pr.evaluate("probe('pause()')"); pr.evaluate("probe('resume()')")
+    ok(pr.evaluate("probe('mode')")=='fight','pausar y seguir dentro de la combinacion funciona')
+
+    # tres enemigos: dos caminantes y un corredor
+    tres = pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;const roles=[];let n=0,k0=kills;
+      while(n++<9000 && !route.stairs && route.safe.index===0){
+        for(const e of foes){const r=e.runner?'runner':e.heavy?'heavy':'walk'; if(!e.visto){e.visto=1;roles.push(r);}}
+        tick(); if(foes.length&&n%3===0){damage(foes[0],999,1,'kick');}
+      }
+      return {roles,kills:kills-k0,index:route.safe.index,locked:route.locked,max:foes.length};})()`)""")
+    ok(sorted(tres['roles'])==['runner','walk','walk'] and tres['kills']==3,
+       'hay que vencer tres: dos caminantes y un corredor', tres)
+
+    # el pasillo libre: punto de control, recargar y seguir sin repetir la pelea
+    ok(pr.evaluate("Combinacion.load('pedrito')?.index")==1,'al vencerlos queda un punto de control de combinacion')
+    pr.reload(); pr.wait_for_selector('#title.ready')
+    pr.tap('#credits')
+    txt = pr.locator('#goBtn').inner_text()
+    ok('CONTINUAR' in txt and 'COMBINACI' in txt.upper(),'tras recargar en el pasillo, Campaña ofrece continuar la combinacion', txt)
+    pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    rec = pr.evaluate("probe('[route.via,route.safe.index,route.locked,foes.length,kills,route.safe.lives]')")
+    ok(rec[0]=='combinacion' and rec[1]==1 and rec[2] is False and rec[3]==0 and rec[4]==antes[1]+3,
+       'se recupera el pasillo libre, sin repetir la pelea', rec)
+
+    # cruzar UNA vez: sin bono, sin postal, sin victoria; fin de la prueba
+    pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);window.__cortes=[];p.inv=9999;p.x=900;})()`)""")
+    pr.evaluate("""()=>{window.__cortes=[];const o=Firma.cut;Firma.cut=function(...a){window.__cortes.push(a[0]||'');return o.apply(this,a)}}""")
+    sc = pr.evaluate("probe('Math.round(score)')")
+    pr.evaluate("probe(`(()=>{let n=0;while(n++<400&&mode==='fight')tick();})()`)")
+    pr.wait_for_function("Arena.state.mode==='result'")
+    fin2 = pr.evaluate("""()=>({t:document.getElementById('result').textContent,
+        c:!document.getElementById('share').hidden,w:window.__cortes,
+        score:Math.round(Number(probe('score'))),btn:document.getElementById('retry').textContent})""")
+    ok('COMBINACI' in fin2['t'].upper() and 'FIN DE LA PRUEBA' in fin2['t'].upper(),
+       'termina con «Combinacion lista · Fin de la prueba»', fin2)
+    ok(fin2['score']==sc and not fin2['c'] and 'win' not in fin2['w'],
+       'sin victoria ficticia: cero bono, cero postal, cero victoria final', fin2)
+    k1 = pr.evaluate("probe('[kills,Math.round(score),mode]')")
+    pr.wait_for_timeout(600)      # el lazo real sigue corriendo: no debe volver a cruzar ni pagar
+    ok(pr.evaluate("probe('[kills,Math.round(score),mode]')")==k1 and pr.evaluate("Combinacion.load('pedrito')") is None,
+       'cruzar ocurre una sola vez y libera el guardado', k1)
+    ok(not fallos,'sin errores en la combinacion',fallos)
+    ctx.close()
+
+    # un valor desconocido no reinicia la Alameda ni abre nada
+    ctx,pr,fallos = abrir(None)
+    pr.evaluate("Arena.open(GRILLA.find(h=>h.id==='pedrito'),'narnia')")
+    pr.wait_for_timeout(300)
+    ok(pr.evaluate("Arena.state.mode")=='off' and pr.evaluate("document.getElementById('arena').hidden"),
+       'un destino desconocido no abre la Alameda ni nada', pr.evaluate("Arena.state.mode"))
+    ctx.close()
+
+    # cambio de heroe dentro de la combinacion: se resuelve por ID
+    ctx,pr,fallos = a_los_heroes()
+    cruzar_vagon(pr); pr.tap('#retry'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.evaluate("probe('exit(true)')"); pr.wait_for_selector('#pg-sel.on')
+    h1 = pr.locator('#pg-sel h1').inner_text()
+    pr.evaluate("document.querySelectorAll('#slots .slot')[GRILLA.findIndex(h=>h.id==='lamon')].click()")
+    pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    ok('COMBINACI' in h1.upper() and pr.evaluate("probe('route.via')")=='combinacion',
+       'cambiar de heroe dentro de la combinacion conserva la pata', h1)
     ctx.close()
     b.close()
 ayuda.resumen("test-metro")

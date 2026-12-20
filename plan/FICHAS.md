@@ -52,6 +52,8 @@ código | R03 | test-metro test-ruta test-transiciones test-sw
 
 **Aceptar.** Dejar el vagón, vencer tres enemigos y cruzar una vez. El traspaso conserva los datos de campaña. Cero bonos de etapa, cero postales de victoria y cero llamadas a la victoria final en Los Héroes. Recargar en el pasillo, pausar en el cambio y recuperar tras fallo de carga sin salto de etapa, duplicación ni pantalla negra.
 
+Evidencia `pruebas/test-metro.py` sin victoria ficticia: cero bono, cero postal, cero victoria final
+
 ## C05 · Línea 2 hasta Parque O'Higgins
 código | C04 | test-metro test-ruta test-audio test-transiciones
 

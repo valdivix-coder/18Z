@@ -371,8 +371,142 @@ const Metro=(()=>{
     ctx.restore();
   }
   return {id:'metro',etapa:2,sectors,get,length,load,save,create,travel,visible,
-    avance,wave,pista,aviso,pasajero,back,front,sigue:null,
+    avance,wave,pista,aviso,pasajero,back,front,
     assets:[],music:'tunel',title:'LÍNEA 1',aria:'Línea 1 hacia San Pablo',
     goal:'Aguanta el vagón hasta Los Héroes',salida:{x:810,y:392},
-    final:['LÍNEA 1 DESPEJADA','COMBINACIÓN EN LOS HÉROES   /   FIN DE LA PRUEBA']};
+    // C04: Los Héroes es una COMBINACIÓN, no un final. Sin bono ni victoria (la
+    // etapa 2 se completa al bajar en Parque O'Higgins), y su guardado se
+    // conserva hasta cruzar al pasillo.
+    sigue:'combinacion',bono:false,conserva:true,
+    final:['LOS HÉROES','COMBINACIÓN   /   L2 · HOSPITAL EL PINO','COMBINACIÓN  ▸']};
+})();
+
+// 18Z · Combinación de Los Héroes: el pasillo lateral de la Línea 1 a la Línea 2.
+//
+// Es un escenario de UNA pantalla, con el mismo contrato que la Alameda y la
+// Línea 1 (`demo.js` no sabe cuál está jugando). Amarillo en vez de rojo: es el
+// color de la L2. Se pelea con tres rivales —dos caminantes y un corredor— y se
+// cruza por la escalera de la derecha UNA vez. La Línea 2 todavía no existe, así
+// que el final es «Combinación lista · Fin de la prueba»: sin bono, sin postal de
+// victoria y sin victoria final (eso es de la etapa 2, al bajar en Parque O'Higgins).
+const Combinacion=(()=>{
+  const sectors=[{id:'pasillo',name:'Los Héroes · L2',start:0,width:960,gate:480,
+    waves:[['walk','walk'],['runner']],exit:'clear',floor:[381,467],music:'tunel'}];
+  const length=960,last=0;
+  const get=id=>sectors.find(s=>s.id===id)??null;
+  const key='18z.comb.v1.';
+  const memory=new Map();
+  const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+  function fresh(id){
+    return {version:1,id,index:0,hp:100,lives:3,kills:0,score:0,elapsed:0,best:0,assist:false};
+  }
+  const valido=(s,id)=>s&&s.version===1&&s.id===id&&integer(s.index,0,1)&&integer(s.hp,1,100)
+    &&integer(s.lives,1,3)&&integer(s.kills,0,999)&&integer(s.score,0,99000)
+    &&integer(s.best,0,200)&&typeof s.assist==='boolean'
+    &&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<86400;
+  function load(id){
+    try{
+      const s=memory.has(id)?memory.get(id):JSON.parse(localStorage.getItem(key+id));
+      return valido(s,id)?{...s}:null;
+    }catch{return null;}
+  }
+  // Memoria como RESPALDO, igual que la Linea 1: solo manda si el almacenamiento fallo.
+  function save(id,s){
+    try{
+      if(s)localStorage.setItem(key+id,JSON.stringify(s));else localStorage.removeItem(key+id);
+      memory.delete(id);return true;
+    }catch{memory.set(id,s?{...s}:null);return false;}
+  }
+  function create(id,resume,semilla){
+    const safe=(resume&&load(id))||Object.assign(fresh(id),semilla||{});
+    return {via:'combinacion',safe,cam:0,x:230,llegado:safe.index>=1,
+      locked:false,wait:0,stairs:0,banner:0,volatile:false,chain:0,killStep:-9999};
+  }
+  // Antes de la pelea: arranca sola, una vez. Despues: cruzar por la derecha, una vez.
+  function travel(r,player){
+    if(r.safe.index>=1){
+      if(player.x>=880&&!r.stairs)r.stairs=1;
+      return false;
+    }
+    if(!r.llegado){r.llegado=true;r.locked=true;return true;}
+    return false;
+  }
+  const visible=()=>0;
+  const avance=(r,player)=>r.safe.index<1?.1:.5+.5*Math.min(1,Math.max(0,player.x/880));
+  function wave(r,n,side,steps){
+    const group=sectors[0].waves[n-1]||[];
+    return group.map((role,i)=>({role,edge:i%2?-side:side,at:steps+[0,40][i],y:[408,446][i]}));
+  }
+  function pista(r,tactil){
+    if(r.stairs)return 'BAJANDO A LA LÍNEA 2';
+    return tactil?'PALANCA   /   SIGUE LA FLECHA AMARILLA  ▸':'D O FLECHA DERECHA   /   SIGUE LA FLECHA AMARILLA  ▸';
+  }
+  const aviso=()=>['PASILLO LIBRE   /   L2 · HOSPITAL EL PINO  ▸',130];
+  function luz(ctx,x,y,w,h,a,b){
+    const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);
+    ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  }
+  function flecha(ctx,x,y,w,color){
+    ctx.fillStyle=color;
+    ctx.beginPath();ctx.moveTo(x,y-14);ctx.lineTo(x+w-30,y-14);ctx.lineTo(x+w-30,y-30);
+    ctx.lineTo(x+w,y);ctx.lineTo(x+w-30,y+30);ctx.lineTo(x+w-30,y+14);ctx.lineTo(x,y+14);
+    ctx.closePath();ctx.fill();
+  }
+  function back(ctx,r){
+    ctx.save();
+    luz(ctx,0,0,960,394,'#1b1424','#2a2030');
+    // techo con luz de emergencia AMARILLA (L2)
+    ctx.fillStyle='#120c1f';ctx.fillRect(0,0,960,58);
+    luz(ctx,0,44,960,16,'#ffcf6188','#ffcf6100');
+    for(let x=52;x<960;x+=152){ctx.fillStyle='#4a3a1f';ctx.fillRect(x,12,58,9);ctx.fillStyle='#ffd978';ctx.fillRect(x+3,14,52,4);}
+    // pared de azulejo con la franja amarilla de la linea
+    luz(ctx,0,64,960,244,'#2c2434','#1e1727');
+    for(let x=0;x<960;x+=64){ctx.fillStyle='#ffffff08';ctx.fillRect(x,64,2,244);}
+    ctx.fillStyle='#ffcf61';ctx.fillRect(0,214,960,18);
+    ctx.fillStyle='#6b5730';ctx.fillRect(0,232,960,4);
+    // rotulo grande: simbolo L2 + destino
+    ctx.fillStyle='#120d1f';ctx.fillRect(180,84,600,104);
+    ctx.fillStyle='#ffcf61';ctx.fillRect(184,88,592,96);
+    ctx.fillStyle='#120d1f';ctx.beginPath();ctx.arc(244,136,34,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ffcf61';ctx.font='700 30px Bungee, sans-serif';ctx.textAlign='center';ctx.fillText('L2',244,148);
+    ctx.fillStyle='#120d1f';ctx.textAlign='left';ctx.font='700 30px Bungee, sans-serif';
+    ctx.fillText('HOSPITAL EL PINO',302,130);
+    ctx.font='700 17px Bungee, sans-serif';ctx.fillText('COMBINACIÓN  ·  LOS HÉROES',302,164);
+    flecha(ctx,690,136,70,'#120d1f');
+    // hueco de la escalera a la derecha
+    luz(ctx,800,236,160,72,'#07040f','#120d1f');
+    for(let i=0;i<5;i++){ctx.fillStyle=i%2?'#2a2030':'#3a2e40';ctx.fillRect(800+i*8,244+i*12,160-i*8,10);}
+    ctx.fillStyle='#ffcf61';ctx.fillRect(792,232,8,76);
+    // piso
+    luz(ctx,0,308,960,73,'#211a2d','#17111f');
+    luz(ctx,0,381,960,159,'#2e2338','#1a1326');
+    ctx.fillStyle='#45354f';ctx.fillRect(0,381,960,4);
+    // flecha amarilla pintada en el piso, repetida hacia la derecha
+    for(let x=120;x<800;x+=170){ctx.globalAlpha=.5;flecha(ctx,x,430,96,'#ffcf61');ctx.globalAlpha=1;}
+    // al bajar, la escalera se traga la escena
+    if(r.stairs>75){
+      ctx.globalAlpha=Math.min(1,(r.stairs-75)/21);
+      luz(ctx,0,0,960,540,'#3a2f12','#120d1f');
+      ctx.fillStyle='#ffcf61';ctx.fillRect(0,196,960,46);
+      ctx.fillStyle='#120d1f';ctx.font='26px Bungee, sans-serif';ctx.textAlign='center';
+      ctx.fillText('LÍNEA 2',480,230);
+      ctx.globalAlpha=1;
+    }
+    const sombra=ctx.createLinearGradient(0,0,0,540);
+    sombra.addColorStop(0,'#0d0722aa');sombra.addColorStop(.42,'#12072710');sombra.addColorStop(1,'#15082688');
+    ctx.fillStyle=sombra;ctx.fillRect(0,0,960,540);
+    ctx.restore();
+  }
+  function front(ctx){
+    ctx.save();
+    ctx.fillStyle='#120c1f';ctx.fillRect(0,516,960,24);
+    ctx.fillStyle='#ffcf6155';ctx.fillRect(0,512,960,4);
+    ctx.restore();
+  }
+  return {id:'combinacion',etapa:2,sectors,get,length,load,save,create,travel,visible,
+    avance,wave,pista,aviso,back,front,
+    assets:[],music:'tunel',title:'COMBINACIÓN',aria:'Combinación en Los Héroes',
+    goal:'Cruza el pasillo hasta la Línea 2',salida:{x:880,y:392},
+    sigue:null,bono:false,conserva:false,
+    final:['COMBINACIÓN LISTA · FIN DE LA PRUEBA','LA LÍNEA 2 TODAVÍA NO ESTÁ ABIERTA','OTRA VEZ']};
 })();

@@ -16,6 +16,13 @@ window.Arena = (() => {
   // este archivo no sabe en cuál está: pregunta a `via` y ya. Es lo que hace
   // que la etapa C no tenga que volver a tocar el motor.
   let via=Alameda;
+  // C04: registro de escenarios, resuelto SIEMPRE por ID. `true` es la Campaña
+  // desde la portada (la Alameda). Un valor desconocido NO cae en la Alameda:
+  // antes `campaign==='metro'?Metro:Alameda` mandaba cualquier otra cosa a
+  // reiniciarla, y con un escenario mas eso habria borrado el avance de otro.
+  const VIAS={alameda:Alameda,metro:Metro,combinacion:Combinacion};
+  const viaDe=c=>c===true?Alameda:Object.hasOwn(VIAS,c)?VIAS[c]:null;
+  let pasando=false;
   function guidance(){
     let hint='';
     if(!active() || next)hint='';
@@ -185,7 +192,8 @@ window.Arena = (() => {
     if(mode!=='off'||!choice.power) return;
     const pedido=performance.now();
     pideDesde=0;
-    via=campaign==='metro'?Metro:Alameda;
+    if(campaign&&!viaDe(campaign))return;   // destino desconocido: no se toca nada
+    via=campaign?viaDe(campaign):Alameda;
     route=campaign?via.create(choice.id,true):null;
     panel.classList.toggle('campaign',!!route);
     panel.setAttribute('aria-label',route?via.aria:'Santa Lucía');
@@ -246,7 +254,7 @@ window.Arena = (() => {
     A.scene(change?"elenco":"cenizas");
     ++serial; cancelAnimationFrame(frame); clearInput(); mode='off';
     panel.hidden=true; stage.classList.remove('fighting'); fit(); $('studio').hidden=false;
-    const campaign=route?(route.via==='metro'?'metro':true):false;route=null;
+    const campaign=route?(route.via==='alameda'?true:route.via):false;route=null;
     if(change){SEL.entrar(campaign);return;}
     Firma.cut(); titleOn(true); FX.on(); $('replayBtn').style.display='';
     document.activeElement?.blur();
@@ -510,14 +518,15 @@ window.Arena = (() => {
   // PORTADA o cerrar la app cancela y deja ambas partidas como estaban.
   let pideDesde=0;
   function confirmado(){
-    const otro=Metro.load(hero.id);
+    const otro=VIAS[via.sigue]?.load(hero.id);
     if(!otro)return true;
     const t=performance.now();
     if(pideDesde&&t-pideDesde>700){pideDesde=0;return true;}
     if(!pideDesde){
       pideDesde=t;
-      $('retry').textContent='REEMPLAZAR TU LÍNEA 1 GUARDADA ▸';
-      $('stats').textContent+='\nYA TIENES UNA PARTIDA DE LÍNEA 1. TOCA DE NUEVO PARA REEMPLAZARLA, O VUELVE A LA PORTADA PARA CONSERVARLAS.';
+      const nom=VIAS[via.sigue].title;
+      $('retry').textContent='REEMPLAZAR TU '+nom+' GUARDADA ▸';
+      $('stats').textContent+='\nYA TIENES UNA PARTIDA DE '+nom+'. TOCA DE NUEVO PARA REEMPLAZARLA, O VUELVE A LA PORTADA PARA CONSERVARLAS.';
     }
     return false;
   }
@@ -579,12 +588,19 @@ window.Arena = (() => {
     const meta=via.salida;
     p.stride+=dt;p.x+=(meta.x-p.x)*.085;p.y=route.entryY+(meta.y-route.entryY)*Math.min(1,t*2);
     if(t<1)return;
-    mode='result';via.save(hero.id,null);route.cleared=true;
-    const bonus=1000+5*p.hp;
-    score+=bonus;Firma.cut('win');
-    // La Alameda ofrece subir al tren; el vagón, volver a intentarlo. Lo
-    // decide el escenario, porque es el que sabe qué viene después.
-    message(via.final[0],via.final[1]+'\n'+kills+' ZOMBIES   ·   '+Math.ceil(now)+' S   ·   '+(p.usedAssist?'ASISTIDO':'NORMAL')+'\n'+(score-bonus)+' + '+bonus+' BONO   =   '+score+' PTS',via.final[2]||'OTRA VEZ',true);
+    mode='result';route.cleared=true;
+    // C04: solo un escenario que CIERRA una etapa (`bono`) concede el bono y la
+    // victoria. Bajar en Los Heroes es una combinacion, no un final: la etapa 2
+    // se completa al bajar en Parque O'Higgins. Y si hay un destino que continua,
+    // el guardado propio se conserva hasta cruzar: cerrar la app en este parte no
+    // debe costar la partida.
+    if(!(via.sigue&&via.conserva))via.save(hero.id,null);
+    const bonus=via.bono?1000+5*p.hp:0;
+    score+=bonus;
+    if(via.bono)Firma.cut('win');else Firma.sound('wave');
+    const resumen=kills+' ZOMBIES   ·   '+Math.ceil(now)+' S   ·   '+(p.usedAssist?'ASISTIDO':'NORMAL')+'\n'+
+      (bonus?(score-bonus)+' + '+bonus+' BONO   =   '+score+' PTS':score+' PTS');
+    message(via.final[0],via.final[1]+'\n'+resumen,via.final[2]||'OTRA VEZ',!!via.bono);
   }
   function tick(){
     if(route?.stairs){descend();return;}
@@ -950,18 +966,10 @@ window.Arena = (() => {
     wakeAudio();
     if(mode==='error'){mode='off';open(hero,route?route.via:false);return;}
     if(mode==='life'||mode==='result'){
-      if(route?.cleared&&via.sigue&&!confirmado()){return;}
       if(route?.cleared&&via.sigue){
-        // EL TRASPASO. La partida sigue siendo UNA: vidas, puntos y zombies
-        // se heredan, que es lo que separa una campaña de dos demos sueltas.
-        const semilla={hp:p.hp,lives:route.safe.lives,kills,score,
-          elapsed:now,best:p.best||0,assist:!!p.usedAssist};
-        via=via.sigue==='metro'?Metro:Alameda;
-        route=via.create(hero.id,false,semilla);
-        checkpoint();   // R01: la semilla se guarda YA; cerrar en la primera pelea no la pierde
-        A.scene(via.music);
-        panel.setAttribute('aria-label',via.aria);
-        $('fight').setAttribute('aria-label',via.goal);
+        if(pasando||!confirmado())return;
+        traspaso();      // asincrono: carga el arte de destino ANTES de dejar esta escena
+        return;
       }
       else if(route)route=via.create(hero.id,mode==='life');
       reset();
@@ -969,8 +977,37 @@ window.Arena = (() => {
 
     resume();
   };
+  // EL TRASPASO. La partida sigue siendo UNA: vidas, puntos y zombies se heredan,
+  // que es lo que separa una campaña de dos demos sueltas. Y es TODO o NADA: se
+  // carga el arte del destino primero; si falla, la escena actual, su guardado y
+  // su boton quedan intactos (sin salto de etapa, sin duplicar, sin pantalla negra).
+  async function traspaso(){
+    pasando=true;
+    try{
+      const sig=VIAS[via.sigue],previa=via;
+      const semilla={hp:p.hp,lives:route.safe.lives,kills,score,
+        elapsed:now,best:p.best||0,assist:!!p.usedAssist};
+      let extra;
+      try{extra=await Promise.all(sig.assets.map(load));}
+      catch{
+        if(mode!=='result')return;
+        message('SIN CONEXIÓN','No se pudo cargar el siguiente tramo.\nTu partida sigue guardada. Vuelve a intentarlo.','REINTENTAR');
+        return;
+      }
+      if(mode!=='result'||via!==previa)return;      // cambio de pantalla mientras cargaba
+      art.splice(4,art.length,...extra);
+      via=sig;
+      route=via.create(hero.id,false,semilla);
+      checkpoint();   // R01: la semilla se guarda YA; cerrar en la primera pelea no la pierde
+      if(!route.volatile&&previa.sigue&&previa.conserva)previa.save(hero.id,null);
+      A.scene(via.music);
+      panel.setAttribute('aria-label',via.aria);
+      $('fight').setAttribute('aria-label',via.goal);
+      reset();resume();
+    }finally{pasando=false;}
+  }
   $('share').onclick=()=>{
-    if(mode==='result')Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:p.hp>0});
+    if(mode==='result'&&via.bono)Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:p.hp>0});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
   return {open,prepare,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
