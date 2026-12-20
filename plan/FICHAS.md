@@ -72,6 +72,8 @@ código | C05 | test-metro test-combate test-fisica test-inicio test-audio
 
 **Aceptar.** Sin sonido se puede anticipar y evitar el golpe. La pausa congela el evento. Con asistencia, sin asistencia y con esquiva en recarga queda una maniobra posible. Cero daño durante el descenso. La salida y la postal se producen una vez, incluso tras un segundo toque.
 
+Evidencia `pruebas/test-metro.py` la pausa congela el evento y al seguir retoma donde iba
+
 ## R04 · Conectar el parque con las ramadas
 código | C07 | test-ruta test-metro test-transiciones test-inicio
 

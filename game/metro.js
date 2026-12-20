@@ -96,6 +96,9 @@ const trenDe=cfg=>{
     // se reinician juntos. Desde el indice 2 en adelante ese tramo ya se corrio.
     return {via:cfg.id,safe,cam:sectors[safe.index].start,x:306,
       pasajero:cfg.pasajero?(safe.index>=cfg.pasajero.tramo?1:0):1,abordo:false,frenaOn:false,sonido:null,
+      // C07 · el apagon. fase 0 pendiente, 1 señal, 2 luz de emergencia, 3 retorno, 4 hecho.
+      // Vive en la ruta (como el pasajero): reanudar desde un control crea una ruta nueva.
+      apagon:cfg.apagon?{fase:safe.index>=cfg.apagon.tramo?4:0,t:0,golpe:false,aviso:false}:null,
       speed:0,doors:0,lean:0,anden:safe.index?1:0,
       locked:false,wait:0,stairs:0,banner:0,volatile:false,chain:0,killStep:-9999};
   }
@@ -146,7 +149,37 @@ const trenDe=cfg=>{
     // se va. Calculado a secas saltaba de 1 a 0 en el paso en que el tren
     // arranca, que es justo cuando se está mirando por la ventana.
     r.anden+=((falta<=200?1-falta/200:0)-r.anden)*.08;
+    if(r.apagon&&r.apagon.fase<4&&r.safe.index===cfg.apagon.tramo)avanzaApagon(r);
     return false;
+  }
+  // C07 · la falla. Atada a la POSICION (umbral del tramo) y a PASOS (no a reloj):
+  // igual a 30, 60 y 120 Hz, y la pausa la congela porque solo corre dentro de
+  // `travel`, que se llama una vez por paso. El tren sigue su marcha: la falla y
+  // el movimiento son independientes (no abre puertas ni frena por ella).
+  function avanzaApagon(r){
+    const c=cfg.apagon,a=r.apagon;
+    const ini=sectors[c.tramo-1].start,fin=sectors[c.tramo].start;
+    if(a.fase===0){
+      if((r.cam-ini)/(fin-ini)>=c.umbral){a.fase=1;a.t=0;a.aviso=true;}
+      return;
+    }
+    a.t++;
+    if(a.fase===1&&a.t>=c.senal){a.fase=2;a.t=0;a.golpe=true;}
+    else if(a.fase===2&&a.t>=c.emerg){a.fase=3;a.t=0;}
+    else if(a.fase===3&&a.t>=c.retorno){a.fase=4;a.t=0;}
+  }
+  // Cuanto se oscurece el FONDO (0 = nada). Sube, se sostiene y vuelve sin
+  // parpadear: un solo cambio de sentido en toda la falla, y nunca blanco. Con
+  // movimiento reducido es una luz fija. Solo se usa en `back`: suelo, siluetas,
+  // sombras, iconos, HUD y la franja de carga se dibujan DESPUES y no se tocan.
+  function penumbra(r,reducido){
+    const a=r.apagon;
+    if(!a||a.fase<1||a.fase>3)return 0;
+    const c=cfg.apagon;
+    if(reducido)return .4;
+    if(a.fase===1)return .3*a.t/c.senal;
+    if(a.fase===2)return .3+.35*Math.min(1,a.t/20);
+    return .65*(1-a.t/c.retorno);
   }
   // R03 · el pasajero. Un solo evento por viaje, atado a la POSICION del tren y
   // no al reloj (por eso es igual a 30, 60 y 120 Hz). Devuelve una vez el sitio
@@ -174,6 +207,9 @@ const trenDe=cfg=>{
   function pista(r,tactil){
     if(r.stairs)return cfg.pistaFin;
     if(r.safe&&r.safe.index>last)return 'BAJA POR LA PUERTA DE LA DERECHA  ▸';
+    if(r.apagon&&r.apagon.fase===1)return 'FALLA ELÉCTRICA   /   PREPÁRATE';
+    if(r.apagon&&(r.apagon.fase===2||r.apagon.fase===3)&&r.speed>.1)
+      return tactil?'SAL DEL CARRIL ↕   /   ESQUIVA O SALTA':'SAL DEL CARRIL ↕   /   ESPACIO ESQUIVA · L SALTA';
     if(r.abordo)return r.speed>.1?'EL TREN SIGUE   /   VENCE AL PASAJERO':'PASAJERO A BORDO   /   NO ABREN HASTA VENCERLO';
     if(r.doors>0)return '¡SUBEN POR LAS PUERTAS!';
     if(r.locked)return '';
@@ -336,6 +372,15 @@ const trenDe=cfg=>{
       g.addColorStop(0,'#ff7a8022');g.addColorStop(1,'#ff7a8000');
       ctx.fillStyle=g;ctx.fillRect(x-168,381,336,159);
     }
+    const pen=penumbra(r,!!r.reducido);
+    if(pen>0){
+      ctx.fillStyle='rgba(6,3,16,'+pen+')';ctx.fillRect(0,0,960,381);       // pared, ventanas, techo
+      ctx.fillStyle='rgba(6,3,16,'+(pen*.4)+')';ctx.fillRect(0,381,960,159); // el suelo se conserva
+      // luz de emergencia: ambar fijo en el techo, sin pulso ni blanco
+      ctx.globalAlpha=Math.min(1,pen*1.5);ctx.fillStyle=cfg.color;
+      for(let x=52;x<960;x+=152)ctx.fillRect(x+3,14,52,4);
+      ctx.globalAlpha=1;
+    }
     // Al bajar, el vagón se apaga y queda el andén: es la misma idea que
     // la escalera de la Alameda, dicha con la luz en vez de con una lámina.
     if(r.stairs>75){
@@ -375,7 +420,7 @@ const trenDe=cfg=>{
     ctx.restore();
   }
   return {id:cfg.id,etapa:cfg.etapa,sectors,get,length,load,save,create,travel,visible,
-    avance,wave,pista,aviso,pasajero,back,front,
+    avance,wave,pista,aviso,pasajero,penumbra,back,front,
     assets:[],music:'tunel',title:cfg.title,aria:cfg.aria,goal:cfg.goal,salida:cfg.salida,
     sigue:cfg.sigue,bono:cfg.bono,conserva:cfg.conserva,final:cfg.final};
 };
@@ -424,6 +469,7 @@ const Linea2=trenDe({
   andenFin:'PARQUE O’HIGGINS',pistaFin:'PARQUE O’HIGGINS   /   LAS RAMADAS TE ESPERAN',
   avisoFin:'VAGÓN DESPEJADO   /   BAJA POR LA DERECHA  ▸',
   salida:{x:810,y:392},salidaManual:770,
+  apagon:{tramo:2,umbral:.4,senal:60,emerg:90,retorno:30},
   sigue:null,bono:true,conserva:false,
   final:['STAGE 2 CLEAR','PARQUE O’HIGGINS   /   LAS RAMADAS TE ESPERAN','OTRA VEZ']
 });

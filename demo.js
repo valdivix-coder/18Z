@@ -540,6 +540,15 @@ window.Arena = (() => {
     Firma.sound('wave');A.voice(11,q.x,.8,.5);
     bursts.push({x:q.x,y:q.y-70,color:'#ffcf61',life:.16});
   }
+  // C07: en la penumbra sale una embestida del corredor que ya existe (misma franja
+  // roja, mismo golpe de 12) apuntada AL CARRIL DEL JUGADOR. Siempre hay salida: el
+  // aviso dura 52 pasos (64 con asistencia, mas que los 36/47 normales) y sirve
+  // salir del carril, esquivar o saltar; con la esquiva en recarga queda el salto.
+  function embestidaDeApagon(){
+    const lado=p.x<480?1:-1;
+    foes.push({x:capped(p.x+lado*225,60,900),y:p.y,face:-lado,runner:true,heavy:false,guard:false,apagon:true,
+      hp:32,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:assisted?64:52,rest:0,push:0,landed:false});
+  }
   function resolveRoute(){
     const safe=route.safe;
     if(!p.hp){
@@ -565,6 +574,12 @@ window.Arena = (() => {
       const llego=via.travel(route,p);
       // C05: el aviso de freno y el timbre de apertura los dispara el tren, una vez cada uno.
       if(route.sonido){if(route.sonido==='freno')A.fx('sweep',480);else A.coin();route.sonido=null;}
+      const ap=route.apagon;
+      if(ap){
+        // C07: el aviso se ve (texto) ademas de oirse; sin sonido igual se anticipa.
+        if(ap.aviso){ap.aviso=false;notice('¡FALLA ELÉCTRICA!   /   SAL DEL CARRIL',170);A.fx('apagon',480);}
+        if(ap.golpe&&foes.length<3){ap.golpe=false;embestidaDeApagon();}
+      }
       if(llego){
         cards=[];wave=0;spawn();Firma.sound('wave');
       }else if(route.stairs){
@@ -785,7 +800,7 @@ window.Arena = (() => {
   function draw(){
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,960,540);
-    if(route)via.back(ctx,route,art);
+    if(route){route.reducido=REDUCE;via.back(ctx,route,art);}
     if(route?.stairs>=96){coach.hidden=true;return;}
     if(!REDUCE && p.attack && p.kind==='power' && p.age>=3){
       ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=hero.color;

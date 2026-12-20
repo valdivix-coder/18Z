@@ -834,5 +834,167 @@ with sync_playwright() as pw:
     ok('sweep' in sn and 'coin' in sn,'el tren avisa el freno y suena el timbre de apertura', sn)
     ok(not fallos,'sin errores en la Linea 2',fallos)
     ctx.close()
+    # ---------- C07 · APAGON CON ESQUIVA Y SALIDA LIBRE ----------
+    # Falla electrica entre Toesca y Parque O'Higgins al 40 % del tramo. Señal de
+    # 60 pasos, luz de emergencia 90 y retorno suave 30. El tren NO se detiene
+    # (el apagon es independiente del movimiento) y la amenaza es la embestida
+    # del corredor que ya existe: franja roja visible, y siempre una salida.
+    L2T = dict(version=2,id='pedrito',estacion='toesca',hp=100,lives=3,kills=60,score=9000,
+               elapsed=200,best=9,assist=False)
+    def l2_toesca(extra_ctx=None, asistido=False):
+        ctx,pg,fallos = abrir(None,'pedrito',{'18z.l2.v1.pedrito':_json.dumps(dict(L2T,assist=asistido))})
+        pg.tap('#credits'); pg.tap('#goBtn'); pg.wait_for_function("Arena.state.mode==='fight'")
+        # vencer a Toesca y viajar hasta justo ANTES del umbral
+        pg.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;let n=0;
+          if(%s)assisted=true;
+          while(n++<9000&&!(route.safe.index===2&&!route.locked)){foes=[];reserve=[];tick();}
+          const um=Linea2.sectors[1].start+.4*(Linea2.sectors[2].start-Linea2.sectors[1].start);
+          n=0;while(n++<9000&&route.cam<um-3){tick();}})()`)""" % ('true' if asistido else 'false'))
+        return ctx,pg,fallos
+
+    ctx,pr,fallos = l2_toesca()
+    fases = pr.evaluate("""probe(`(()=>{
+      const ev=[];let n=0,prev=route.apagon.fase,t0=0;
+      const vel=[];
+      while(n++<1500&&route.apagon.fase<4){
+        tick(); vel.push(route.speed>0);
+        if(route.apagon.fase!==prev){ev.push([prev,route.apagon.fase,n-t0]);t0=n;prev=route.apagon.fase;}
+        foes=foes.filter(e=>e.apagon);          // solo interesa el evento
+        p.hp=100;
+      }
+      return {ev,mov:vel.every(Boolean)||vel.slice(0,vel.length-1).every(Boolean),n,fase:route.apagon.fase,
+              puertas:route.doors,locked:route.locked};})()`)""")
+    dur = [e[2] for e in fases['ev']]
+    ok([e[:2] for e in fases['ev']]==[[0,1],[1,2],[2,3],[3,4]],'el evento recorre senal, emergencia y retorno, y termina', fases)
+    ok(dur[1:]==[60,90,30],'60 pasos de señal, 90 de luz de emergencia y 30 de retorno', dur)
+    ok(fases['puertas']==0 and not fases['locked'],'el tren no se detiene ni abre por el apagon (es independiente del movimiento)', fases)
+    ctx.close()
+
+    # la amenaza es real y SIEMPRE hay salida: quieto recibe el golpe; las demas maniobras no
+    def maniobra(nombre, accion, asistido=False, esquiva_en_recarga=False):
+        ctx,pr,fallos = l2_toesca(asistido=asistido)
+        r = pr.evaluate("""probe(`(()=>{
+          p.inv=0;p.hp=100;clearInput();%s
+          let n=0,vio=0,franja=false;
+          while(n++<400&&!route.apagon.golpe&&route.apagon.fase<2)tick();
+          // la embestida se crea en el paso siguiente
+          tick();
+          const e=foes.find(e=>e.apagon);
+          const antes={warn:e&&e.warn,y:e&&Math.round(e.y)===Math.round(p.y),face:e&&e.face};
+          // Se mide SOLO la embestida: cuando acaba su carga (aviso + carrera), el
+          // corredor vuelve a su combate normal y eso es otra cosa.
+          let guion=0,empezo=false;
+          for(let i=0;i<260&&mode==='fight';i++){
+            %s
+            tick();
+            if(e.warn>0||e.dash>0)empezo=true;
+            if(empezo&&!e.warn&&!e.dash)break;
+          }
+          return {antes,hp:p.hp,fase:route.apagon.fase,landed:e&&e.landed};})()`)""" % (
+            "p.dodgeCool=70;" if esquiva_en_recarga else "", accion))
+        ctx.close()
+        return r
+    quieto = maniobra('quieto','')
+    ok(quieto['antes']['warn']>=36 and quieto['antes']['y'] and quieto['hp']<100,
+       'la embestida apunta al carril del jugador, avisa con la franja y, de quedarse quieto, pega', quieto)
+    sal = maniobra('carril',"if(i===3)press('up'); if(i===30)release('up');")
+    ok(sal['hp']==100,'salir del carril: sin dano', sal)
+    esq = maniobra('esquiva',"if(i===12){press('dodge');release('dodge');}")
+    ok(esq['hp']==100,'con esquiva: sin dano', esq)
+    salto = maniobra('salto',"if(i===44){press('jump');release('jump');}", esquiva_en_recarga=True)
+    ok(salto['hp']==100 and salto['antes']['warn']>=36,
+       'con la esquiva en recarga queda el salto, y tambien se puede', salto)
+    asis = maniobra('asistido',"if(i===5)press('up'); if(i===40)release('up');", asistido=True)
+    ok(asis['hp']==100 and asis['antes']['warn']>=47,'con asistencia el aviso es mas largo y hay salida', asis)
+
+    # la pausa congela el evento
+    ctx,pr,fallos = l2_toesca()
+    pau = pr.evaluate("""probe(`(()=>{
+      let n=0; while(n++<400&&route.apagon.fase<2)tick();
+      for(let i=0;i<10;i++)tick();
+      const a=[route.apagon.fase,route.apagon.t,route.cam];
+      pause(); for(let i=0;i<5;i++){}         // en pausa no corre ningun paso
+      const b=[route.apagon.fase,route.apagon.t,route.cam];
+      resume(); cancelAnimationFrame(frame); for(let i=0;i<5;i++)tick();
+      return {a,b,c:[route.apagon.fase,route.apagon.t]};})()`)""")
+    ok(pau['a']==pau['b'] and pau['c'][0]==pau['a'][0] and pau['c'][1]==pau['a'][1]+5,
+       'la pausa congela el evento y al seguir retoma donde iba', pau)
+    ctx.close()
+
+    # sin sonido: todo lo necesario para anticipar es VISIBLE (aviso, penumbra, franja)
+    ctx,pr,fallos = l2_toesca()
+    vis = pr.evaluate("""probe(`(()=>{
+      A.on=false;
+      let n=0; while(n++<200&&route.apagon.fase<1)tick();
+      const aviso=[route.banner>0,String(route.notice||'')];
+      for(let i=0;i<5;i++)tick();
+      const pen1=Linea2.penumbra(route,false);
+      while(n++<400&&!foes.some(e=>e.apagon))tick();
+      const franja=foes.some(e=>e.apagon&&e.warn>0);
+      return {aviso,pen1,franja};})()`)""")
+    ok(vis['aviso'][0] and 'FALLA' in vis['aviso'][1].upper() and vis['pen1']>0 and vis['franja'],
+       'sin sonido se anticipa: aviso en pantalla, penumbra que avanza y franja de carga visible', vis)
+    ctx.close()
+
+    # penumbra: monotona (sube, se sostiene, baja) y SIN destellos; con movimiento reducido, fija
+    pen = p.evaluate("""(()=>{
+      const r=Linea2.create('pedrito',false);r.safe.index=2;
+      const c={senal:60,emerg:90,retorno:30},serie=[],fija=[];
+      const tramo=(f,n)=>{for(let t=0;t<n;t++){r.apagon={fase:f,t};serie.push(+Linea2.penumbra(r,false).toFixed(4));fija.push(Linea2.penumbra(r,true));}};
+      tramo(1,60);tramo(2,90);tramo(3,30);
+      let cambios=0;for(let i=2;i<serie.length;i++){const a=serie[i-1]-serie[i-2],b=serie[i]-serie[i-1];
+        if(a!==0&&b!==0&&Math.sign(a)!==Math.sign(b))cambios++;}
+      r.apagon={fase:0,t:0};const fuera0=Linea2.penumbra(r,false);r.apagon={fase:4,t:0};
+      return {cambios,max:Math.max(...serie),ini:serie[0],fin:serie[serie.length-1],
+              fijaUnica:[...new Set(fija)].length,fuera:[fuera0,Linea2.penumbra(r,false)]};
+    })()""")
+    ok(pen['cambios']<=1 and pen['ini']==0 and pen['max']<=.7 and pen['fijaUnica']==1 and pen['fuera']==[0,0],
+       'la luz sube, se sostiene y vuelve suave (sin parpadeos); con movimiento reducido es una luz fija', pen)
+
+    # se conservan suelo y siluetas: el apagon oscurece el fondo, no el piso del combate
+    luz = pr_ctx = None
+    ctx,pr,fallos = l2_toesca()
+    suelo = pr.evaluate("""probe(`(()=>{
+      const l=document.createElement('canvas').getContext('2d');l.canvas.width=960;l.canvas.height=540;
+      const lum=(r)=>{l.clearRect(0,0,960,540);Linea2.back(l,r);Linea2.front(l,r);
+        const px=(x,y)=>{const d=l.getImageData(x,y,1,1).data;return d[0]+d[1]+d[2];};
+        return {pared:px(300,150),suelo:px(300,450)+px(700,470)};};
+      const base=Object.assign(Linea2.create('pedrito',false),{cam:1200});base.safe.index=2;
+      const a=lum(base);
+      const oscuro=Object.assign(Linea2.create('pedrito',false),{cam:1200});oscuro.safe.index=2;oscuro.apagon={fase:2,t:60};
+      const b=lum(oscuro);
+      return {a,b};})()`)""")
+    ok(suelo['b']['pared']<suelo['a']['pared']*.75 and suelo['b']['suelo']>suelo['a']['suelo']*.75,
+       'la penumbra oscurece el fondo y conserva el suelo del combate', suelo)
+    ctx.close()
+
+    # cero daño en el descenso, y la salida + la postal ocurren UNA vez aunque se toque dos veces
+    L2P = dict(version=2,id='pedrito',estacion='parque',hp=70,lives=3,kills=60,score=9000,
+               elapsed=200,best=9,assist=False)
+    ctx,pr,fallos = abrir(None,'pedrito',{'18z.l2.v1.pedrito':_json.dumps(L2P)})
+    pr.evaluate("()=>{window.__cortes=[];const o=Firma.cut;Firma.cut=function(...a){window.__cortes.push(a[0]||'');return o.apply(this,a)}}")
+    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);p.inv=0;
+      let n=0; while(n++<600&&!(route.safe.index>2)){foes=[];reserve=[];tick();}
+      // un corredor en plena carga justo cuando se empieza a bajar
+      foes=[{x:p.x+60,y:p.y,face:-1,runner:true,hp:32,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:12,warn:0,rest:0,push:0,landed:false}];
+      p.x=800;})()`)""")
+    hp0 = pr.evaluate("probe('p.hp')")
+    pr.evaluate("probe(`(()=>{let n=0;while(n++<600&&mode==='fight')tick();})()`)")
+    pr.wait_for_function("Arena.state.mode==='result'")
+    hp1 = pr.evaluate("probe('p.hp')")
+    ok(hp1==hp0,'cero dano durante el descenso, incluso con un corredor en plena carga', [hp0,hp1])
+    pr.evaluate("()=>{window.__blobs=0;const o=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(...a){window.__blobs++;return o.apply(this,a)}}")
+    pr.evaluate("document.getElementById('share').click();document.getElementById('share').click()")
+    pr.wait_for_selector('#bajar')
+    pr.wait_for_timeout(1500)
+    ok(pr.evaluate("document.querySelectorAll('dialog[open]').length")==1 and pr.evaluate("window.__blobs")==1,
+       'la postal se abre y se pinta una sola vez aunque se toque dos veces', pr.evaluate("window.__blobs"))
+    pr.evaluate("document.getElementById('cerrarPostal').click()")
+    pr.evaluate("document.getElementById('retry').click();document.getElementById('retry').click()")
+    pr.wait_for_function("Arena.state.mode==='fight'")
+    ok(pr.evaluate("window.__cortes.filter(x=>x==='win').length")==1 and not fallos,
+       'una sola victoria y ningun error tras tocar dos veces la postal y el boton', [pr.evaluate("window.__cortes"),fallos])
+    ctx.close()
     b.close()
 ayuda.resumen("test-metro")

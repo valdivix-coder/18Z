@@ -80,7 +80,7 @@ PLAN = [
    ("Línea 1 hacia San Pablo", 1, "test-metro"), ("Combinación en Los Héroes", 1, "test-metro"),
    ("Línea 2 hasta Parque O'Higgins", 1, "test-metro"),
    ("Puertas solo con el tren detenido", 1, "test-metro"),
-   ("Apagón con esquiva y salida libre", 0, ""),
+   ("Apagón con esquiva y salida libre", 1, "test-metro"),
  ]),
  ("Etapa D · Ramadas", [
    ("Tatán jugable", 0, ""), ("La Tía Evelyn jugable", 0, ""),

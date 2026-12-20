@@ -213,6 +213,7 @@ const Postal=(()=>{
   }
   function open(result){
     const box=$('postal');
+    if(box.open)return;      // C07: un segundo toque no vuelve a abrir (showModal lanzaria)
     data=result;
     $('resumenLogro').textContent=(data.win?badges[data.stage]:'Nuevo intento')+' · '+data.hero.nom+' · '+data.score+' pts';
     box.onclose=clear;
