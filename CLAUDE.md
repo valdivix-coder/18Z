@@ -1,10 +1,12 @@
-# 18Z · Demo 05.2 · Santa Lucía y la Alameda
+# 18Z · Demo 05.3 · Santa Lucía y la Alameda
 
-## Retomar desde B58
+## Retomar desde B59
 
 La cámara de campaña en `game/stages.js` dibuja el recorrido continuo y el primer plano. La esquiva usa Espacio o el botón táctil. El movimiento dura 12 pasos con 66 de recarga a 60 Hz, sin invulnerabilidad. Mantener los controles para zurdos y las pruebas de aviso, pared, pausa y recarga. La portada queda en caché durante la instalación. Las arenas y el audio se guardan al usarlos.
 
-El tablero vigente es `herramientas/avance.py`. Exigir evidencia para marcar una tarea. No mezclar las puntuaciones parciales del informe 05.1. Seguir con pruebas de arranque en aparatos reales y con salto, agarre y recuperación en la Alameda.
+El tablero vigente es `herramientas/avance.py`. Exigir evidencia para marcar una tarea. No mezclar las puntuaciones parciales del informe 05.1. La fase B ya cubre las nueve tareas. Mantener el conteo de tareas binarias por versión, sin confundirlo con un porcentaje del tiempo estimado. Siguiente validación de la fase A en aparatos físicos. La fase C empieza con la prueba de un vagón entre Baquedano y Universidad Católica en dirección San Pablo.
+
+El salto dura 36 pasos a 60 Hz y alcanza 84 unidades. La altura es independiente del carril y solo evita la carga del corredor a partir de 48 unidades. La patada en el aire hace 34 de daño una vez y respeta la guardia. El agarre captura al rival más cercano a 94 unidades ajustadas por profundidad, sin escudo ni carga, y lo proyecta detrás del jugador en 20 pasos. Aplica 36 de daño al blanco y 18 a vecinos de la caída. Una interrupción suelta al rival. La recuperación tras daño de 12 o más dura 27 pasos y se cancela con Esquiva incluso durante la recarga. Conservar el daño y el plazo de invulnerabilidad originales. Ver `test-combate.py`, `test-fisica.py` y `test-inicio.py` antes de cambiar estos valores.
 
 ## Cuál es la línea del juego (dic 2026)
 

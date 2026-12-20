@@ -33,6 +33,91 @@ with sync_playwright() as pw:
               return foes.map(e=>100-e.hp)
             """)
             ok(hp==[[48,0,48],[36,36,0],[54,0,0]][i],"alcance y daño por orientación",(i,sign,hp))
+        ok(run("""
+          press('jump');release('jump');press('right');
+          const y=p.y,z=[];
+          for(let j=0;j<36;j++){
+            tick();z.push(p.height);
+            if(j===17){press('jump');release('jump');press('dodge');release('dodge');}
+          }
+          return Math.max(...z)===84&&p.x>425&&p.y===y&&p.height===0&&!p.jump&&!p.dodge;
+        """),'parábola de 36 pasos sin doble salto ni cambio de profundidad')
+        ok(run("""
+          const r={x:p.x+190,y:p.y,face:-1,warn:5,landed:false};
+          foes=[];reserve=[];press('jump');release('jump');
+          for(let t=0;t<23;t++){tick();runCharge(r,-190);}
+          return !r.landed&&p.hp===100&&r.rest===42&&p.inv===0;
+        """),'saltar deja expuesto al corredor sin conceder invulnerabilidad')
+        ok(run("""
+          let e=foes[0];e.x=p.x+115;e.y=p.y;e.hp=100;
+          press('jump');release('jump');
+          for(let i=0;i<8;i++)tick();
+          press('kick');release('kick');
+          for(let i=0;i<35;i++){tick();press('kick');release('kick');}
+          return e.hp===66&&p.attacks===1&&!p.jump;
+        """),'una patada aérea por salto y un contacto por enemigo')
+        for side in (-1,1):
+            ok(run("""
+              const side=%d;p.x=480;
+              const e=foes[0];e.x=p.x+side*86;e.y=p.y;e.wind=.1;
+              const otra={...e,x:p.x-side*150,wind:0,cool:5};
+              foes.push(otra);
+              press('grab');release('grab');
+              for(let j=0;j<20;j++){tick();draw();}
+              return !p.grip&&e.hp===0&&otra.hp===18&&kills===1&&p.hp===100&&
+                     (e.x-p.x)*side<0&&p.face===-side;
+            """%side),'lanzar al otro lado y golpear al segundo zombi una vez')
+        ok(run("""
+          const e=foes[0];e.x=p.x+65;e.y=p.y;e.guard=true;
+          if(canGrab())return false;
+          e.guard=false;e.dash=8;if(canGrab())return false;
+          e.dash=0;e.y=p.y-37;if(canGrab())return false;
+          e.y=p.y;e.x=p.x+100;press('grab');
+          return !p.grip&&p.missUntil>0&&e.hp===36;
+        """),'el agarre respeta escudo, distancia, carril y carga')
+        ok(run("""
+          const e=foes[0];e.x=p.x+68;e.y=p.y;
+          press('grab');release('grab');tick();hurtPlayer({face:1},10);
+          for(let t=0;t<25;t++)tick();
+          return !p.grip&&e.hp===36&&p.hp===90;
+        """),'un golpe cancela el agarre sin daño fantasma')
+        ok(run("""
+          p.dodgeCool=50;hurtPlayer({face:1},16);freeze=0;
+          for(let t=0;t<8;t++)tick();
+          const grace=p.inv;
+          press('dodge');release('dodge');
+          for(let t=0;t<12;t++)tick();
+          return !p.recover&&!p.hurt&&!p.dodge&&p.hp===84&&p.inv<grace&&p.y===467&&p.dodgeCool===54;
+        """),'levantarse cambia de carril sin curar ni prolongar protección')
+        ok(run("""
+          hurtPlayer({face:-1},12);freeze=0;
+          for(let t=0;t<14;t++)tick();
+          if(!p.recover||p.hurt)return false;
+          for(let t=0;t<12;t++)tick();
+          if(!p.recover)return false;
+          tick();return !p.hurt&&!p.recover&&p.hp===88&&p.y===421;
+        """),'recuperación automática si no se toca el botón')
+        ok(run("""
+          hurtPlayer({face:-1},16);freeze=0;
+          for(let t=0;t<14;t++)tick();
+          press('hit');release('hit');tick();
+          return !p.recover&&p.attack>0&&p.kind==='hit';
+        """),'el golpe fuerte permite contraatacar con el ritmo original')
+        ok(run("""
+          press('jump');release('jump');
+          for(let t=0;t<10;t++)tick();
+          const h=p.height;
+          pause();draw();resume();cancelAnimationFrame(frame);
+          if(!active()||p.height!==h||p.jump!==26)return false;
+          for(let t=0;t<26;t++)tick();
+          return !p.height&&!p.jump&&p.cool>0;
+        """),'la pausa conserva la trayectoria y el aterrizaje tiene recuperación')
+        ok(run("""
+          const e=foes[0];e.x=p.x+66;e.y=p.y;
+          press('grab');release('grab');press('hit');
+          for(let t=0;t<56;t++)tick();
+          return !p.grip&&held===0&&kills===1&&p.attacks===1;
+        """),'sin carga diferida al tocar puño durante el lanzamiento')
         for key in ['','k','jk','activo','ayuda']:
             result=run("""const key='%s';assisted=key==='ayuda';
               if(key==='jk')press('hit');

@@ -34,6 +34,19 @@ with sync_playwright() as pw:
     page.tap('#goBtn')
     page.wait_for_function("Arena.state.mode==='fight'")
     ok(page.evaluate("Arena.state.hero==='lamon' && !coach.hidden"),'entrada inmediata con indicación')
+    for left in (False,True):
+        ok(page.evaluate('''left=>{
+          arena.classList.toggle('lefty',left);
+          const boxes=[jump,grab,kick,hit,dodge,pad].map(b=>b.getBoundingClientRect());
+          return boxes.every((a,i)=>boxes.slice(i+1).every(b=>a.right<=b.left||b.right<=a.left||
+            a.bottom<=b.top||b.bottom<=a.top));
+        }''',left),'seis controles sin solapamiento',left)
+    page.evaluate("arena.classList.remove('lefty')")
+    page.tap('#jump')
+    page.wait_for_function('Arena.state.height>0')
+    page.tap('#kick')
+    ok(page.evaluate("Arena.state.jump>0&&Arena.state.attack==='kick'"),'patada aérea con dos toques')
+    page.wait_for_function('Arena.state.jump===0')
     shot('juego')
     page.tap('#pause')
     shot('pausa')
@@ -52,7 +65,7 @@ with sync_playwright() as pw:
         page.set_viewport_size(dict(width=w,height=h))
         page.wait_for_function('''([w,h])=>innerWidth===w && innerHeight===h &&
           Math.abs(stage.getBoundingClientRect().height-Math.min(w*540/parseFloat(stage.style.width),h))<1''',arg=[w,h])
-        targets('pause','hit','kick','dodge','sndBtn')
+        targets('pause','hit','kick','dodge','grab','jump','sndBtn')
         ok(page.evaluate("pad.getBoundingClientRect().left>kick.getBoundingClientRect().right"),'zurdo sin solapamiento')
     page.tap('#dodge')
     page.wait_for_function('Arena.state.dodgeCool>0')
@@ -65,7 +78,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(140)
         ok(page.evaluate("""factor=>{
           const v=visualViewport;
-          return Math.abs(v.scale-factor)<.02 && [stage,fight,pad,hit,kick,dodge,pause,sndBtn].every(el=>{
+          return Math.abs(v.scale-factor)<.02 && [stage,fight,pad,hit,kick,dodge,grab,jump,pause,sndBtn].every(el=>{
             const r=el.getBoundingClientRect();
             return r.width>0 && r.left>=v.offsetLeft-1 && r.top>=v.offsetTop-1 &&
                    r.right<=v.offsetLeft+v.width+1 && r.bottom<=v.offsetTop+v.height+1;

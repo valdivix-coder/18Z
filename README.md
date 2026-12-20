@@ -1,8 +1,8 @@
-# 18Z · Demo 05.2 · La Alameda
+# 18Z · Demo 05.3 · La Alameda
 
 Demo en JavaScript para celular horizontal. Desde la raíz del proyecto ejecutar
 `python3 -m http.server 3000` y abrir http://localhost:3000/inicio.html.
-En Vercel la ruta raíz sirve esa misma página. La demo 05.2 ofrece tres luchadores y cinco fichas.
+En Vercel la ruta raíz sirve esa misma página. La demo 05.3 ofrece tres luchadores y cinco fichas.
 Elige Campaña · 01 para ir desde La Moneda hasta los torniquetes de Baquedano.
 Pedrito, La Mon y El Toño tienen partidas independientes. Práctica mantiene las tres oleadas del cerro.
 El Metro jugable corresponde a la fase C.
@@ -12,6 +12,9 @@ Juego rápido recuerda al último luchador de la sesión.
 - J da un puñetazo. Mantén J o Puño 1,2 s para lanzar un especial. Suelta para volver a cargar. La recarga dura 2,4 s.
 - K o Patada tiene más alcance y empuja al enemigo.
 - Espacio o Esquiva cambia de carril. Orienta con arriba o abajo, o deja que elija el lado libre. La recarga dura 1,1 segundos. Sigues expuesto si no sales de la trayectoria.
+- L o Salto. Puedes avanzar en el aire y tocar K o Patada una vez antes de caer. La altura evita la carga del corredor solo durante la parte alta del salto.
+- I o Agarre se enciende al tener cerca un zombi vulnerable en tu carril. Lo lanzas detrás de ti y el impacto puede alcanzar a otro. Primero quita la guardia del pesado con puño. Un golpe de otro enemigo interrumpe el lanzamiento.
+- Si un corredor o un pesado te golpea, el botón Esquiva cambia a Levanta durante 0,45 segundos. Tócalo o pulsa Espacio para salir de la trayectoria antes. La salud perdida se mantiene.
 - Escape pausa o reanuda. Cambiar abre el selector.
 - El menú Banda sonora permite escuchar los seis temas. Santa Lucía atenúa la música durante golpes y pausa. Si el navegador bloquea el audio, toca el altavoz.
 - La composición se puede regenerar con `python3 herramientas/partitura.py` usando FluidSynth 3, TimGM6mb, NumPy, SciPy y ffmpeg. El banco base de esfuerzos se regenera con `python3 herramientas/voces.py` y espeakng-loader 0.2.4.
@@ -67,14 +70,22 @@ sobre blanco y se vería como un cuadrado blanco— y el `maskable` mete el arte
 80% central, que es lo único que Android garantiza al aplicarle la forma del
 sistema. Nada de esto se nota desde el escritorio, así que lo vigila `chk-icono.py`.
 
-## Informe 05.2 · B58
+## Informe 05.3 · B59
+
+[Probar en Vercel](https://18-z.vercel.app/) · [Gráfico](informe-05-3.png) · [Texto para lector de voz](informe-05-3.txt) · [Narración sintética](informe-05-3.mp3)
+
+- El plan registra 29 de 55 tareas cerradas (52,7 %). Se conservan las 55 tareas de B58. La fase B completa sus nueve objetivos funcionales. La campaña termina en los torniquetes. Los recursos visuales de los movimientos usan las poses disponibles.
+- Para regenerar la lámina, ejecutar `python3 herramientas/avance.py informe-05-3.png` con Pillow y DejaVu Sans. La voz usa el mismo modelo de Piper que el informe anterior.
+- Quedan seis validaciones en dispositivos físicos y veinte tareas entre el Metro, las ramadas y la Gran Fonda Gran. Para medir en el teléfono, toca tres veces la firma de Neuralia en la portada. Ver `CLAUDE.md` para el protocolo.
+
+## Histórico 05.2 · B58
 
 [Probar en Vercel](https://18-z.vercel.app/) · [Gráfico](informe-05-2.png) · [Texto para lector de voz](informe-05-2.txt) · [Narración sintética](informe-05-2.mp3)
 
 - El plan suma 26 de 55 tareas cerradas (47,3 %). El informe histórico 05.1 contaba 42 tareas con crédito parcial. Los porcentajes usan escalas distintas.
-- Para emitir el gráfico, actualizar las evidencias en `herramientas/avance.py` y ejecutar `python3 herramientas/avance.py informe-05-2.png` con Pillow y DejaVu Sans. Los archivos de narración son una instantánea de esta entrega, con el modelo de voz de la portada.
+- Los archivos de narración son una instantánea de esta entrega, con el modelo de voz de la portada.
 - La cámara desplaza el paisaje de la Alameda y los objetos cercanos a velocidades distintas. El aviso de embestida indica cómo esquivar. La portada se instala junto al código. Para jugar sin conexión carga antes la campaña con tu personaje y deja que termine la actualización.
-- Primero medir la fase A en iPhone y Android físicos. En la B quedan salto, agarre y recuperación. El juego termina por ahora en Baquedano.
+- Al cerrar esa entrega quedaban el salto, el agarre y la recuperación en la fase B.
 
 ## Ajustes 05.1
 

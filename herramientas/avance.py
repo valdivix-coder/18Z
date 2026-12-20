@@ -43,7 +43,7 @@ PLAN = [
    ("Una versión entera o ninguna (nada de mezclas)", 1, "test-sw"),
    ("El número de versión se ve y se sella solo", 1, "chk-arnes"),
  ]),
- ("Demo 05.2 · Santa Lucía y la Alameda", [
+ ("Demo 05.3 · Santa Lucía y la Alameda", [
    ("Portada, intro y banda sonora", 1, "test-inicio"),
    ("Selector de ocho, tres jugables", 1, "test-seleccion"),
    ("Combate: puño, patada y especial por carga", 1, "test-combate"),
@@ -70,8 +70,8 @@ PLAN = [
  ("Etapa B · Alameda completa", [
    ("Añadir La Mon y El Toño a la ruta", 1, "test-ruta"),
    ("Encadenar los cinco hitos hasta Baquedano", 1, "test-ruta"),
-   ("Salto", 0, ""), ("Agarre", 0, ""), ("Esquiva", 1, "test-combate y test-inicio"),
-   ("Recuperación", 0, ""), ("Guardado de partida", 1, "test-ruta"),
+   ("Salto", 1, "test-combate, test-fisica y test-inicio"), ("Agarre", 1, "test-combate"), ("Esquiva", 1, "test-combate y test-inicio"),
+   ("Recuperación", 1, "test-combate"), ("Guardado de partida", 1, "test-ruta"),
    ("Cierre frente a los torniquetes", 1, "test-ruta"),
    ("Omitir diálogo y bono una sola vez", 1, "test-ruta"),
  ]),
@@ -150,7 +150,8 @@ def dibuja(destino):
     texto(487, 396, porcentaje(pct), 123, HUESO, "t")
     texto(498, 504, f"{hechas} tareas completas", 38)
     texto(498, 563, f"{total-hechas} pendientes", 38, claro, "r")
-    recurso("p-lamon.webp", 1020, 222, 340, 413)
+    recurso("p-pedrito.webp", 1020, 222, 340, 413)
+    texto(498, 612, f"{hechas-26:+} tareas desde B58", 28, celeste)
 
     d.rounded_rectangle((48, 661, 1392, 1337), 26, fill=PANEL)
     texto(85, 721, "FASES DEL PLAN", 43, HUESO, "t")
@@ -174,11 +175,11 @@ def dibuja(destino):
         texto(1130, y, f"{h} / {n}", 32, HUESO, "r", "rm")
         texto(1351, y, porcentaje(p), 34, color, "b", "rm")
 
-    texto(70, 1403, "YA PUEDES JUGAR", 34, LIMA, "t")
+    texto(70, 1403, "COMBATE EN LA ALAMEDA", 34, LIMA, "t")
     texto(737, 1403, "SIGUIENTE PASO", 34, celeste, "t")
     d.line((694, 1388, 694, 1593), fill=pista, width=3)
-    for x, lineas in [(70, ["La Moneda a Baquedano con tres", "luchadores. Usa la nueva esquiva", "para salir de la franja roja."]),
-                      (737, ["Medir el arranque y la fluidez en", "iPhone y Android. Después, sumar", "salto, agarre y recuperación."])]:
+    for x, lineas in [(70, ["Salta y patea en el aire. Agarra", "y lanza zombis. Usa la esquiva", "para levantarte tras un golpe."]),
+                      (737, ["Medir arranque y fluidez en", "iPhone y Android. Luego, probar", "el primer vagón del Metro."])]:
         for j, linea in enumerate(lineas):
             texto(x, 1469+j*50, linea, 34, HUESO, "r")
     d.line((68, 1630, 1372, 1630), fill=pista, width=3)

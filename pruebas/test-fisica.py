@@ -39,7 +39,7 @@ after("window.Arena = (() => {", """
     window.mundo=()=>({
       steps, wave, kills, score: Math.round(score),
       p:{x:+p.x.toFixed(4), y:+p.y.toFixed(4), hp:p.hp,
-         face:p.face, attacks:p.attacks||0, best:p.best||0},
+         jump:p.jump, height:p.height, face:p.face, attacks:p.attacks||0, best:p.best||0},
       foes: foes.map((e,i)=>({i, x:+e.x.toFixed(4), y:+e.y.toFixed(4),
                               hp:e.hp, face:e.face}))
     });
@@ -69,6 +69,7 @@ GUION = """window.guion=(s)=>{
   if(s===275)suelta('hit');
   if(s===300)pulsa('up');
   if(s===330)suelta('up');
+  if(s===335){pulsa('jump');suelta('jump');}
 };"""
 
 with sync_playwright() as pw:
@@ -91,6 +92,8 @@ with sync_playwright() as pw:
         mundos[hz] = pg.evaluate("([ms,n])=>correr(ms,n)", [1000 / hz, SEG * hz])
 
     base = mundos[60]
+    ok(0 < base["p"]["jump"] < 36 and base["p"]["height"] > 0,
+       "la igualdad entre los tres relojes se mide en pleno salto", base["p"])
     ok(base["steps"] > 300, "la simulacion avanzo de verdad", base["steps"])
     ok(base["p"]["attacks"] >= 3, "y el guion llego a pegar", base["p"]["attacks"])
     ok(len(base["foes"]) > 0 or base["kills"] > 0,

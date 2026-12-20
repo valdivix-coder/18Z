@@ -248,3 +248,17 @@
 #arena #dodge b{display:block;font:700 27px/1.2 system-ui}
 #arena #dodge.waiting{background:#1c2134df;border-color:#8895ad}
 #arena.lefty #dodge{left:257px;right:auto}
+
+/* Segunda fila, centrada entre los tres botones principales. */
+#arena #jump,#arena #grab{position:absolute;bottom:125px;width:88px;height:88px;
+ border-radius:50%;border:3px solid #fff9;font-size:13px;line-height:1.15;
+ padding:0;touch-action:none;text-shadow:0 2px 2px #100d23;
+ box-shadow:inset 0 0 0 4px #100d2366,0 3px #080615aa}
+#arena :is(#jump,#grab) b{display:block;font-size:22px}
+#arena #jump{right:87px;background:#5b318bdd}
+#arena #grab{right:199px;background:#67421bcb}
+#arena #grab.available,#arena #dodge.recover{background:#fbd451;color:#180921;text-shadow:none;border-color:#fff7cb}
+#arena.lefty #jump{right:auto;left:87px}
+#arena.lefty #grab{right:auto;left:199px}
+#arena :is(#grab,#jump).overlap:not(.available):not(:active){background:#14092860;border-color:#ffffff91;
+ box-shadow:none;text-shadow:1px 1px 2px #000,-1px -1px 2px #000}
