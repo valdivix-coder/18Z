@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="es-CL">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>18-Z: Zombies en el 18</title>
@@ -18,9 +20,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#120a10">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Pixelify+Sans:wght@400;700&display=swap">
+<meta name="description" content="Sobrevive al apocalipsis en Santiago con tres luchadores. Un arcade chileno de Neuralia.">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
+<link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/icon-512.png">
+<link rel="stylesheet" href="demo.css?v=51">
+<link rel="preload" href="demo.js?v=51" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -34,7 +40,10 @@
   --bone:#ffeccd; --dim:#c2a288;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:#000;overflow:hidden}
+html,body{height:100%;margin:0;background:#000;overflow:hidden;overscroll-behavior:none}
+#safeFrame{position:fixed;visibility:hidden;pointer-events:none;width:100%;height:100%;height:100svh;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#stage.fighting{touch-action:none;-webkit-touch-callout:none}
 body{
   font-family:"Pixelify Sans","Trebuchet MS",system-ui,sans-serif;
   color:var(--bone);-webkit-font-smoothing:none;
@@ -109,25 +118,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   26%{background-position:-90% 0;opacity:1} 32%{opacity:0}
   100%{background-position:-90% 0;opacity:0}
 }
-
-#cast{position:absolute;inset:0;pointer-events:none}
-.fig{position:absolute;opacity:0;will-change:transform,opacity}
-/* la sombra difusa vive en la imagen, que no se anima: el navegador la
-   calcula una vez y despues solo mueve la capa */
-.fig img{width:100%;height:100%;object-fit:contain;
-  filter:drop-shadow(0 8px 10px rgba(0,0,0,.72)) drop-shadow(0 0 22px rgba(255,120,30,.22))}
-.fig .sway{position:absolute;inset:0;will-change:transform}
-/* suben desde fuera del cuadro y se juntan un poco hacia el centro */
-.fig.in{animation:figRise .98s cubic-bezier(.17,.88,.25,1.05) both,
-                  fadeIn .36s ease-out both}
-@keyframes figRise{
-  from{transform:translate(var(--dx,0px),136px)}
-  to{transform:translate(0px,0px)}
-}
-@keyframes sway{from{transform:translateY(0)}to{transform:translateY(-5px)}}
-.fsh{position:absolute;border-radius:50%;opacity:0;transition:opacity .55s ease;
-  background:radial-gradient(ellipse,rgba(0,0,0,.6),rgba(0,0,0,.2) 55%,transparent 72%)}
-.fsh.in{opacity:1}
 
 /* ---------- barra inferior ---------- */
 #bar{
@@ -223,9 +213,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 
 /* ===================================================================
    SELECCION DE PERSONAJE
-   El modulo es una sola imagen. La grilla y el panel derecho salen de
-   ella con dos recortes complementarios: asi la cortina puede bajar
-   sola sin partir el archivo en dos y sin costura visible al final.
    =================================================================== */
 #pg-sel{position:absolute;inset:0;opacity:0;visibility:hidden}
 #pg-sel.on{opacity:1;visibility:visible}
@@ -237,232 +224,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #selFx.on{opacity:1}
 #pg-sel .dim{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(4,2,8,.28),rgba(4,2,8,.72))}
-
-#selMod{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  height:100%;aspect-ratio:1672/941}
-#selMod.shake{animation:modShake .34s cubic-bezier(.36,.07,.19,.97)}
-@keyframes modShake{
-  0%,100%{transform:translate(-50%,-50%)}
-  18%{transform:translate(calc(-50% - 4px),calc(-50% + 5px))}
-  42%{transform:translate(calc(-50% + 4px),calc(-50% - 3px))}
-  68%{transform:translate(calc(-50% - 2px),calc(-50% + 2px))}
-}
-.modImg{position:absolute;inset:0;background:url("assets/sel-mod.webp") center/100% 100% no-repeat}
-.modR{clip-path:inset(0 0 0 65.371%)}
-.modL{clip-path:inset(0 34.629% 0 0)}
-
-/* --- la cortina metalica --- */
-#curtain{position:absolute;inset:0;clip-path:inset(0 34.629% 100% 0)}
-#curtain.roll{animation:curtainDown 1.18s forwards}
-@keyframes curtainDown{
-  0%{clip-path:inset(0 34.629% 100% 0);animation-timing-function:cubic-bezier(.45,0,.85,.5)}
-  74%{clip-path:inset(0 34.629% 0% 0);animation-timing-function:cubic-bezier(.3,0,.5,1)}
-  85%{clip-path:inset(0 34.629% 3.6% 0);animation-timing-function:cubic-bezier(.4,0,.25,1)}
-  100%{clip-path:inset(0 34.629% 0% 0)}
-}
-/* las lamas: dan la lectura de persiana mientras baja y despues se van */
-#slats{position:absolute;inset:0;pointer-events:none;opacity:0;
-  background:repeating-linear-gradient(180deg,
-    rgba(0,0,0,.42) 0 2px, rgba(170,200,255,.09) 2px 3px, transparent 3px 12px)}
-#curtain.roll #slats{animation:slatsFade 1.18s ease-out forwards}
-@keyframes slatsFade{0%{opacity:.85}62%{opacity:.62}100%{opacity:0}}
-/* el riel que va al filo de la cortina */
-#rail{position:absolute;left:0;width:65.371%;height:11px;top:0;margin-top:-6px;opacity:0;
-  pointer-events:none;border-radius:3px;
-  background:linear-gradient(180deg,#f7e2b4,#c98a2e 42%,#6b3b0d 70%,#1a0d04);
-  box-shadow:0 0 18px 4px rgba(255,150,40,.55),0 6px 22px rgba(0,0,0,.7)}
-#rail.roll{animation:railDown 1.18s forwards}
-@keyframes railDown{
-  0%{top:0;opacity:1;animation-timing-function:cubic-bezier(.45,0,.85,.5)}
-  74%{top:100%;animation-timing-function:cubic-bezier(.3,0,.5,1)}
-  85%{top:96.4%;animation-timing-function:cubic-bezier(.4,0,.25,1)}
-  97%{top:100%;opacity:1}
-  100%{top:100%;opacity:0}
-}
-
-/* --- casillas --- */
-#slots{position:absolute;inset:0}
-.slot{position:absolute;padding:0;border:0;background:none;border-radius:7px;
-  overflow:hidden;cursor:pointer;touch-action:manipulation}
-.slot img{width:100%;height:100%;object-fit:cover;display:block;
-  transition:transform .25s ease, filter .25s ease}
-.slot.lock{cursor:default}
-.slot.free:hover img{transform:scale(1.06)}
-.slot.free::after{content:"";position:absolute;inset:0;border-radius:6px;
-  box-shadow:inset 0 0 0 2px rgba(255,200,90,0);transition:box-shadow .2s}
-.slot.free:hover::after{box-shadow:inset 0 0 0 2px rgba(255,200,90,.55)}
-.slot.sel img{filter:saturate(1.22) brightness(1.14) contrast(1.05);transform:scale(1.04)}
-.slot.sel::after{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 12px 2px rgba(255,194,51,.5)}
-/* el resplandor va de filtro y no de sombra: la casilla recorta lo suyo
-   (lo necesita para redondear la cara) y una sombra exterior no saldria */
-.slot.sel{animation:slotPop .34s cubic-bezier(.2,1.5,.4,1);
-  filter:drop-shadow(0 0 7px rgba(255,194,51,.95)) drop-shadow(0 0 16px rgba(255,140,30,.6))}
-@keyframes slotPop{0%{transform:scale(.9)}100%{transform:scale(1)}}
-.slot.no{animation:slotNo .3s}
-/* PRONTO: la casilla se VE pero no se puede elegir. Esconderla habria
-   sido mas simple y peor —el reparto se leeria como de uno solo, y lo
-   que se quiere decir es "vienen mas"—. La cara va en gris y hundida
-   para que se lea de un vistazo que no esta disponible, y la cinta
-   dice por que: sin texto, una cara apagada parece un error de carga. */
-.slot.pronto{cursor:default}
-.slot.pronto img{filter:grayscale(.88) brightness(.42) contrast(.95)}
-.slot.pronto::after{content:"PRONTO";position:absolute;left:0;right:0;bottom:0;
-  font-family:Bungee,Impact,sans-serif;font-size:6px;letter-spacing:.09em;
-  text-align:center;padding:1.5px 0 2px;color:#f6d9a6;
-  background:linear-gradient(0deg,rgba(14,6,20,.92),rgba(14,6,20,.55));
-  text-shadow:0 1px 0 #000}
-.plate.pronto{color:#8e8296;text-shadow:0 1px 0 #000}
-@keyframes slotNo{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.plate{position:absolute;display:flex;align-items:center;justify-content:center;
-  font-family:Bungee,Impact,sans-serif;letter-spacing:.02em;color:#ffe9c4;
-  text-shadow:0 1px 0 #000,0 0 8px rgba(255,150,50,.5);
-  white-space:nowrap;overflow:hidden;pointer-events:none}
-.plate.sel{color:#fff6de;text-shadow:0 1px 0 #3a1602,0 0 12px rgba(255,194,51,.95)}
-/* inline-block para que el condensado de ultimo recurso pueda aplicarse */
-.plate span,#p1NameTxt{display:inline-block;transform-origin:center}
-
-/* --- panel del jugador --- */
-#p1Box{position:absolute;display:flex;align-items:flex-end;justify-content:center;
-  box-sizing:border-box;padding-bottom:6px}
-#p1Sprite{max-width:97%;max-height:97%;object-fit:contain;opacity:0;
-  filter:drop-shadow(0 10px 12px rgba(0,0,0,.7)) drop-shadow(0 0 26px rgba(255,140,40,.28))}
-#p1Sprite.in{animation:p1In .62s cubic-bezier(.17,.88,.25,1.05) forwards}
-@keyframes p1In{from{opacity:0;transform:translateY(46px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
-#p1Sprite.idle{animation:p1Idle 2.9s ease-in-out infinite;opacity:1}
-/* reposo de pelea: el peso sube y baja y el cuerpo gira apenas, como
-   quien se sostiene en la punta de los pies esperando el primer golpe */
-@keyframes p1Idle{
-  0%{transform:translateY(0) rotate(-.55deg) scale(1)}
-  50%{transform:translateY(-5px) rotate(.45deg) scale(1.014)}
-  100%{transform:translateY(0) rotate(-.55deg) scale(1)}
-}
-#p1Glow{position:absolute;border-radius:50%;pointer-events:none;opacity:0;
-  background:radial-gradient(ellipse,rgba(255,180,70,.5),transparent 70%)}
-#p1Glow.in{animation:p1Glow .7s ease-out}
-@keyframes p1Glow{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.5)}}
-#p1Hint.off{animation:none;opacity:0}
-#p1Hint{position:absolute;display:flex;align-items:center;justify-content:center;
-  transition:opacity .3s ease;
-  font-size:12px;letter-spacing:.2em;color:#5d7fb8;text-align:center;pointer-events:none;
-  animation:hintPulse 2.4s ease-in-out infinite}
-@keyframes hintPulse{0%,100%{opacity:.5}50%{opacity:.95}}
-#p1Name{position:absolute;display:flex;align-items:center;justify-content:center;
-  font-family:Bungee,Impact,sans-serif;color:#ffeccd;white-space:nowrap;pointer-events:none;
-  text-shadow:0 2px 0 #2a1204,0 0 16px rgba(255,150,50,.75)}
-#p1Name.hit{animation:nmPop .34s cubic-bezier(.2,1.5,.4,1)}
-@keyframes nmPop{0%{transform:scale(.72);filter:brightness(2.2)}100%{transform:scale(1);filter:none}}
-
-/* --- continuar: la chapa esta pintada en el modulo; aqui va su estado --- */
-#goBtn{position:absolute;padding:0;border:0;background:none;border-radius:16px;
-  cursor:default;touch-action:manipulation;transition:transform .09s}
-#goBtn.arm{cursor:pointer}
-#goBtn::before{content:"";position:absolute;inset:4%;border-radius:12px;
-  background:rgba(5,2,8,.66);transition:background .35s}
-#goBtn.arm::before{background:rgba(5,2,8,0)}
-#goBtn.arm{animation:goPulse 1.3s ease-in-out infinite}
-@keyframes goPulse{0%,100%{filter:drop-shadow(0 0 0 rgba(255,150,40,0))}
-  50%{filter:drop-shadow(0 0 16px rgba(255,160,50,.9))}}
-#goBtn.arm:active{transform:translateY(4px) scale(.985)}
-#goBtn .sheen{position:absolute;inset:6%;border-radius:10px;overflow:hidden;opacity:0}
-#goBtn.arm .sheen{opacity:1}
-#goBtn .sheen::after{content:"";position:absolute;top:-30%;bottom:-30%;width:26%;
-  background:linear-gradient(105deg,transparent,rgba(255,240,200,.55),transparent);
-  animation:sheen 3.4s ease-in-out 1s infinite}
-@keyframes sheen{0%{left:-40%}55%{left:120%}100%{left:120%}}
-
-/* ===================================================================
-   LA ARENA
-   El lienzo se dibuja a la resolucion REAL del aparato y se estira por
-   CSS al tamano del escenario: dibujar a 960x540 y dejar que el
-   navegador lo agrande deja los sprites borrosos en un telefono con
-   pantalla densa, que es justo donde se juega.
-   =================================================================== */
-#pg-arena{position:absolute;inset:0;opacity:0;visibility:hidden;background:#07040c}
-#pg-arena.on{opacity:1;visibility:visible}
-#ring2d{position:absolute;inset:0;width:100%;height:100%;display:block}
-#hud{position:absolute;inset:0;pointer-events:none}
-
-/* --- la palanca --- */
-#pal{
-  position:absolute;left:14px;bottom:12px;width:124px;height:124px;border-radius:50%;
-  background:radial-gradient(circle,rgba(10,5,14,.72),rgba(10,5,14,.3) 70%,transparent);
-  border:2px solid rgba(255,196,106,.26);touch-action:none;
-}
-#pal i{
-  position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;
-  border-radius:50%;background:radial-gradient(circle at 38% 34%,#ffd27a,#c2761c 60%,#5d3306);
-  box-shadow:0 3px 0 rgba(0,0,0,.6),0 0 16px rgba(255,150,40,.45);
-  will-change:transform;
-}
-
-/* --- los dos golpes --- */
-/* En diagonal y no en fila: el pulgar derecho gira sobre su nudillo,
-   asi que dos botones en linea obligan a estirar la mano. En diagonal
-   los dos caen dentro del mismo arco. */
-#botones{position:absolute;right:16px;bottom:10px;width:188px;height:150px;touch-action:none}
-#botones button{
-  position:absolute;width:88px;height:88px;border-radius:50%;
-  font-family:Bungee,Impact,sans-serif;font-size:11px;letter-spacing:.04em;
-  color:#fff3dc;text-shadow:0 2px 0 rgba(0,0,0,.6);
-  border:3px solid rgba(255,196,106,.85);
-  box-shadow:0 4px 0 rgba(40,4,6,.9),0 8px 20px rgba(0,0,0,.6);
-  transition:transform .07s;touch-action:none;
-}
-#bPatada{left:0;bottom:4px;background:linear-gradient(180deg,#2d5aa6,#15306a)}
-#bPuno{right:0;bottom:48px;background:linear-gradient(180deg,#9e141a,#5e080c)}
-#botones button:active,#botones button.on{transform:translateY(4px) scale(.95)}
-/* El aro de carga NO es un adorno: es la unica forma de saber cuanto
-   falta para el especial sin soltar el boton y perderlo. */
-#carga{
-  position:absolute;inset:-7px;border-radius:50%;pointer-events:none;
-  background:conic-gradient(var(--gold) calc(var(--c,0)*1turn),transparent 0);
-  opacity:0;transition:opacity .12s;
-  -webkit-mask:radial-gradient(circle,transparent 46px,#000 47px);
-          mask:radial-gradient(circle,transparent 46px,#000 47px);
-}
-#bPuno.cargando #carga{opacity:1}
-#bPuno.listo{animation:cargaLista .5s ease-in-out infinite alternate}
-@keyframes cargaLista{
-  from{box-shadow:0 4px 0 rgba(40,4,6,.9),0 0 0 0 rgba(255,194,51,.9)}
-  to{box-shadow:0 4px 0 rgba(40,4,6,.9),0 0 0 13px rgba(255,194,51,0)}
-}
-
-#bPausa{
-  position:absolute;right:106px;top:22px;width:46px;height:46px;border-radius:12px;
-  background:rgba(12,5,9,.78);border:2px solid rgba(255,138,30,.5);
-  color:var(--ember-hi);font-family:Bungee,Impact,sans-serif;font-size:15px;
-}
-
-/* --- el parte: entre oleadas, en pausa y al final --- */
-/* `hidden` lo unico que hace es poner `display:none` desde la hoja del
-   NAVEGADOR, asi que cualquier `display` propio le gana y el elemento se
-   queda a la vista con el atributo puesto. Por eso esta regla: sin ella
-   el parte tapaba la pelea y el juego parecia colgado. */
-#parte[hidden]{display:none}
-#parte{
-  position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;
-  background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(6,3,10,.74),rgba(6,3,10,.93));
-}
-#parte h2{
-  font-family:Bungee,Impact,sans-serif;font-size:30px;margin:0;color:var(--bone);
-  text-shadow:0 3px 0 #2a1204,0 0 22px rgba(255,150,50,.7);letter-spacing:.02em;
-}
-#parte p{margin:0;font-size:13px;line-height:1.7;color:var(--dim);letter-spacing:.08em;white-space:pre-line}
-#parte .pbtns{display:flex;gap:12px;margin-top:4px}
-#parte button{
-  font-family:Bungee,Impact,sans-serif;font-size:15px;padding:11px 26px;border-radius:10px;
-  color:#fff3dc;border:3px solid rgba(255,196,106,.85);
-  background:linear-gradient(180deg,rgba(158,20,26,.96),rgba(94,8,12,.96));
-  box-shadow:0 4px 0 rgba(40,4,6,.9);
-}
-#parte #bSalir,#parte #bOtro{
-  background:linear-gradient(180deg,rgba(48,44,58,.96),rgba(24,20,32,.96));
-  border-color:rgba(226,214,200,.4)}
-#parte button[hidden]{display:none}
-#parte button:active{transform:translateY(3px)}
-
-@media (prefers-reduced-motion:reduce){ #bPuno.listo{animation:none} }
 
 #rotate{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;
   align-items:center;justify-content:center;gap:16px;background:var(--ash);text-align:center;padding:24px}
@@ -480,12 +241,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 }
 </style>
 
+<body><div id="safeFrame" aria-hidden="true"></div>
 <div id="backdrop"></div>
 
 <div id="stage">
-  <video id="vid" autoplay muted playsinline webkit-playsinline preload="auto"
+  <video id="vid" muted playsinline webkit-playsinline preload="none"
          poster="assets/intro-frame0.webp"
          aria-label="Intro: Santiago en llamas durante el apocalipsis zombi">
+    <source src="assets/apertura.mp4" type="video/mp4">
     <source src="assets/intro.mp4" type="video/mp4">
     <source src="assets/intro.webm" type="video/webm">
   </video>
@@ -497,64 +260,62 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.1</span></div>
+  <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
+  <button id="skip" type="button">SALTAR INTRO ▸</button>
   <div id="title">
     <div id="bar" aria-hidden="true"></div>
     <div id="logoWrap"><img src="assets/logo.webp" alt="Zombies en el 18"><div id="shine" aria-hidden="true"></div></div>
-    <div id="cast" aria-label="Los seis personajes en pose de pelea"></div>
     <div id="ctaGlow" aria-hidden="true"></div>
-    <div id="cta"><span class="st">★</span>TOCA PARA INICIAR<span class="st">★</span></div>
-    <div id="credits"><b>CRÉDITOS 01</b> · 1 JUGADOR · v2.0</div>
+    <button id="cta" disabled>▶ PRÁCTICA · SANTA LUCÍA</button><button id="roster" disabled>JUEGO RÁPIDO</button>
+    <button id="listen" disabled>♫ BANDA SONORA</button>
+    <button id="credits" disabled><b>CAMPAÑA · 01</b><br>LA ALAMEDA</button>
   </div>
 
+  <section id="album" aria-label="Banda sonora" hidden>
+    <h1>BANDA SONORA</h1>
+    <div id="tracks">
+      <button data-cue="cenizas">Apertura <b>Alameda en cenizas</b></button>
+      <button data-cue="elenco">Selección <b>El último llamado</b></button>
+      <button data-cue="cerro">01 · Alameda <b>Santa Lucía resiste</b></button>
+      <button data-cue="tunel">02 · Metro <b>Bajo Santiago</b></button>
+      <button data-cue="ramadas">03 · Parque O’Higgins <b>Ramadas al anochecer</b></button>
+      <button data-cue="fonda">04 · Gran Fonda Gran <b>La última cueca</b></button>
+    </div>
+    <button id="closeAlbum">‹ VOLVER</button>
+  </section>
   <section id="pg-sel" aria-label="Selección de personaje">
     <img id="selBg" src="assets/sel-bg.webp" alt="" aria-hidden="true">
     <canvas id="selFx" width="960" height="540" aria-hidden="true"></canvas>
     <div class="dim" aria-hidden="true"></div>
-    <div id="selMod">
-      <div class="modImg modR" aria-hidden="true"></div>
-      <div id="p1Box" aria-hidden="true">
-        <img id="p1Sprite" alt="">
-      </div>
-      <div id="p1Glow" aria-hidden="true"></div>
-      <div id="p1Hint">TOCA UNA CARA<br>PARA ELEGIR</div>
-      <div id="p1Name"><span id="p1NameTxt">SIN SELECCIÓN</span></div>
-      <div id="curtain">
-        <div class="modImg modL" aria-hidden="true"></div>
-        <div id="slots" role="group" aria-label="Reparto: elige tu personaje"></div>
-        <div id="slats" aria-hidden="true"></div>
-      </div>
-      <div id="rail" aria-hidden="true"></div>
-      <button id="goBtn" type="button" aria-label="Continuar: elige un personaje primero" aria-disabled="true"><span class="sheen"></span></button>
-    </div>
+    <header><img alt="18Z" src="assets/icon-512.png"><h1>ELIGE TU PERSONAJE</h1></header>
+    <div id="slots" role="group" aria-label="Personajes"></div>
+    <section id="choice" aria-live="polite">
+      <div id="p1Box"><div id="sello" aria-hidden="true">18</div><img id="p1Sprite" alt=""><canvas id="guardia" hidden aria-hidden="true"></canvas></div>
+      <div id="p1Name"><span id="p1NameTxt"></span></div>
+      <div id="p1Hint"></div>
+      <button id="goBtn" type="button"></button>
+      <button id="available" hidden>VER JUGABLES</button>
+    </section>
+    <footer><button id="back">‹ VOLVER</button><span>★ JUGABLE</span> <span>← ↑ ↓ → &nbsp; MOVER &nbsp; · &nbsp; ENTER &nbsp; ELEGIR</span></footer>
   </section>
 
-  <section id="pg-arena" aria-label="Combate" hidden>
-    <canvas id="ring2d" width="1280" height="720" aria-label="Combate contra oleadas de zombis"></canvas>
-    <div id="hud" aria-hidden="true"></div>
-    <!-- La palanca y los golpes viven en los DOS pulgares, y por eso
-         estan anclados a los bordes y no centrados: en horizontal el
-         telefono se agarra por las esquinas. -->
-    <div id="pal" aria-hidden="true"><i></i></div>
-    <div id="botones">
-      <button id="bPatada" type="button" aria-label="Patada">
-        <span>PATADA</span>
-      </button>
-      <button id="bPuno" type="button" aria-label="Puño. Mantener para el golpe especial">
-        <span>PUÑO</span><i id="carga"></i>
-      </button>
-    </div>
-    <button id="bPausa" type="button" aria-label="Pausa">II</button>
-    <div id="parte" hidden>
-      <h2 id="parteTit"></h2>
-      <p id="parteSub"></p>
-      <div class="pbtns">
-        <button id="bSigue" type="button">PELEAR</button>
-        <button id="bOtro" type="button" hidden>OTRO LUCHADOR</button>
-        <button id="bSalir" type="button">PORTADA</button>
-      </div>
-    </div>
+  <section id="arena" hidden aria-label="Santa Lucía">
+    <canvas width="1280" height="720" id="fight" aria-label="Combate contra tres oleadas"></canvas>
+    <div id="coach" role="status" aria-live="polite" hidden></div>
+    <div id="pad"><div></div></div>
+    <button id="hit" aria-label="Puño, mantener para especial"><b>J</b>PUÑO</button>
+    <button id="kick"><b>K</b>PATADA</button>
+    <button id="pause" aria-label="Pausar"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
+    <section id="report" hidden>
+      <h1 id="result" role="status"></h1><p id="stats"></p>
+      <label id="assistLabel"><input type="checkbox" id="assist"> Asistencia · repetir patada y avisos más largos</label>
+      <label id="leftLabel"><input type="checkbox" id="leftHand"> Ataques a la izquierda</label>
+      <button id="retry">REINTENTAR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
+      <button id="share" hidden>COMPARTIR RETO</button>
+      <small>18Z · NEURALIA</small>
+    </section>
   </section>
-
   <div id="flash" aria-hidden="true"></div>
   <div id="ring" aria-hidden="true"></div>
 
@@ -567,7 +328,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
         <path class="slash" d="M15 8.8l6 6.4M21 8.8l-6 6.4"/>
       </svg>
     </button>
-    <button id="replayBtn" aria-label="Ver la intro otra vez" title="Ver la intro otra vez">
+    <span id="enableAudio">TOCA PARA ACTIVAR SONIDO</span><button id="replayBtn" aria-label="Ver la intro otra vez" title="Ver la intro otra vez">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>
       </svg>
@@ -578,9 +339,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <div id="crt" aria-hidden="true"></div>
 <div id="rotate" aria-hidden="true">
   <div class="ph"></div><h2>GIRA EL TELÉFONO</h2>
-  <p>Zombies en el 18 se juega en horizontal</p>
+  <p>18Z se juega en horizontal</p>
 </div>
 
+<div id="cinta" aria-hidden="true"></div>
+<dialog id="postal" aria-labelledby="logroTitulo">
+  <canvas id="tarjeta" width="1080" height="1920" aria-label="Vista previa del resultado"></canvas>
+  <div><h2 id="logroTitulo">Tu postal</h2>
+    <div id="formatos"><button aria-pressed="true" id="historia">Historia 9:16</button><button aria-pressed="false" id="post">Post 4:5</button></div>
+    <p id="resumenLogro"></p>
+    <button id="enviar" hidden>Compartir imagen</button>
+    <a id="bajar" hidden>Descargar PNG</a>
+    <p role="status" id="estadoLogro"></p>
+    <button id="cerrarPostal" autofocus>Volver</button>
+  </div>
+</dialog>
+<script src="identidad.js?v=51"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -590,338 +364,79 @@ var stage = $("stage");
 var STAGE_W = 960, STAGE_H = 540;
 
 /* ===========================================================
-   EL REPARTO — UNA SOLA LISTA, y es el unico sitio que hay que tocar
-   para sumar a alguien. Cada entrada necesita:
-
-     id       da el nombre de sus DOS archivos:
-                assets/p-<id>.webp  cuerpo entero, recortado al pixel
-                assets/f-<id>.webp  rostro, proporcion 135x82 (la casilla)
-     nom      como se escribe. La grilla lo pone en mayusculas sola:
-              escribirlo dos veces es la forma segura de que un dia
-              digan cosas distintas.
-     w,h      medidas del dibujo de cuerpo entero en su tamano original.
-              De aqui sale la escala COMPARTIDA, en la portada y en el
-              panel del jugador: por eso las diferencias de estatura son
-              las de verdad y no las de encajar a cada uno en su caja.
-     portada  su puesto en la fila de la pantalla de inicio, o null si
-              solo va en la grilla. En la portada caben SEIS: el septimo
-              encoge a todos los demas, asi que a partir de ahi se entra
-              con portada:null y se aparece solo en la seleccion.
-
-   COMO SE FIJA EL ALTO, que es lo que decide si alguien "se ve mas
-   grande". El alto de la tinta del dibujo NO sirve: incluye aureolas,
-   boinas y melenas, asi que normalizar por el hace que a quien lleva
-   algo encima se le encoja el cuerpo, y quien no lleva nada salga con
-   el cuerpo entero. De ahi venia que Don Francis se viera mas grande.
-   Lo que hace que un reparto se lea como UNO es que las CABEZAS midan
-   parecido. Medido en un mismo cuadro, con todos a 234 px de alto:
-   Don Francis 35 px de cara, Tatan 33, Pedrito 31, Don Alberto 31,
-   La Primera 27 — un 30% de diferencia.
-   Igualar las caras del todo daria alturas de 436 a 579 (33% de
-   diferencia) y La Primera pasaria por encima de todos. Asi que se
-   iguala CON TOPE: la altura se acerca a la que igualaria las caras
-   pero se acota a [470, 530], un ±6% que se lee como estatura normal.
-   Resultado: la disparidad de caras baja de 1,30 a 1,18 y la de
-   estaturas se queda en 1,13.
-
-   El orden de ESTA lista es el orden en que se escribio, y no significa
-   nada: la grilla se ordena sola por nombre y la portada se sortea.
-   Hay 30 casillas; de la 31 en adelante `armar()` avisa por consola.
+   El reparto activo. Solo los luchadores con poder tienen atlas de combate.
    =========================================================== */
 var PERSONAJES = [
-  {id:"laprimera",  nom:"La Primera",   w:392, h:530, sexo:"m"},
-  {id:"tatan",      nom:"Tatán",        w:410, h:477, sexo:"h"},
-  {id:"lanaya",     nom:"La Naya",      w:412, h:488, sexo:"m"},
-  {id:"kidd",       nom:"Kidd Tutú",    w:448, h:486, sexo:"h"},
-  {id:"lamon",      nom:"La Mon",       w:418, h:515, sexo:"m"},
-  {id:"elboris",    nom:"El Boris",     w:400, h:491, sexo:"h"},
-  {id:"donfrancis", nom:"Don Francis",  w:390, h:470, sexo:"h"},
-  {id:"eltono",     nom:"El Toño",      w:404, h:498, sexo:"h"},
-  {id:"carter",     nom:"Mr. Carter",   w:386, h:484, sexo:"h"},
-  {id:"felipito",   nom:"Felipito",     w:399, h:493, sexo:"h"},
-  {id:"lamami",     nom:"La Mami",      w:343, h:485, sexo:"m"},
-  {id:"soajanet",   nom:"La Soa Janet", w:362, h:488, sexo:"m"},
-  {id:"tiaevelyn",  nom:"La Tía Evelyn",w:292, h:497, sexo:"m"},
-  {id:"papurri",    nom:"El Papurri",   w:382, h:500, sexo:"h"},
-  {id:"compadre",   nom:"El Compadre",  w:410, h:493, sexo:"h"},
-  {id:"pedrito",    nom:"Pedrito",      w:426, h:530, sexo:"h"},
-  {id:"donalberto", nom:"Don Alberto",  w:419, h:530, sexo:"h"},
-  {id:"juancho",    nom:"Juancho",      w:382, h:470, sexo:"h"}
+  {id:"pedrito", nom:"Pedrito", w:426,h:530,sexo:"h", power:"Tarot",ability:"tarot",tip:"Perfora una fila", color:"#cb77ff"},
+  {id:"lamon", nom:"La Mon", w:418,h:515,sexo:"m", power:"Voz de trueno",ability:"voz",tip:"Empuja a ambos lados",color:"#ff5b9e"},
+  {id:"eltono", nom:"El Toño", w:404,h:498,sexo:"h", power:"Onda de choque",ability:"choque",tip:"Golpea de frente",color:"#6ecaff"},
+  {id:"tatan", nom:"Tatán", w:410,h:477,sexo:"h",color:"#ffc645"},
+  {id:"lamami", nom:"La Mami", w:343,h:485,sexo:"m",color:"#59cbc3"},
+  {id:"elboris", nom:"El Boris", w:400,h:491,sexo:"h",color:"#fe835c"},
+  {id:"tiaevelyn", nom:"La Soa Evelyn", w:292,h:497,sexo:"m",color:"#9797ff"},
+  {id:"falzate", nom:"Falzate", w:361,h:485,sexo:"h",color:"#a8d746"}
 ];
-
-/* ===========================================================
-   LA GRILLA VA EN ORDEN ALFABETICO, siempre.
-   Se DERIVA del nombre, no del orden en que se escribio la lista de
-   arriba: asi sumar a alguien es pegar una linea donde caiga y la
-   grilla se reordena sola. `localeCompare` con locale español para que
-   Tatán y La Tía Evelyn caigan donde corresponde y no detras de la Z.
-   =========================================================== */
-/* ===========================================================
-   EL ELENCO JUGABLE: OCHO.
-
-   `PERSONAJES` sigue teniendo a los dieciocho y no se toca: su arte
-   esta en el repositorio, la grilla de la seleccion no es el unico
-   sitio donde se usa —los que no se eligen son los ZOMBIS contra los
-   que se pelea— y borrar una linea de ahi seria tirar un dibujo.
-
-   Lo que se acota es QUIEN SE PUEDE ELEGIR, y es una sola lista. De
-   aqui salen la grilla, la portada, la escala del panel y la precarga,
-   asi que cambiar el elenco es cambiar estos ocho identificadores y
-   nada mas.
-
-   OJO: esta lista es mi mejor lectura de lo que pidio Simon, no una
-   certeza. Nombro cinco: Tatan, El Tono, El Boris, La Mami y La Tia
-   Evelyn. Pedrito entra porque es con quien se venia peleando. Los dos
-   que faltan —La Primera y Juancho— los elegi yo, y el criterio fue que
-   la alternancia de la portada necesita al menos tres de cada sexo para
-   armar una fila de cinco. Si alguno sobra o falta, es esta linea.
-
-   FALZATE (Juan Andres Salfate) NO ESTA, y no por olvido: no existe
-   `assets/p-falzate.webp`. En este proyecto el parecido con el dibujo
-   es innegociable, asi que inventarle una cara seria el peor error
-   posible. Llega su lamina y entra con un comando:
-       python3 herramientas/sumar-personaje.py dibujo.png falzate "Falzate"
-   =========================================================== */
-var ELENCO_IDS = ["tatan","eltono","elboris","lamami","tiaevelyn",
-                  "pedrito","laprimera","juancho"];
-var ELENCO = ELENCO_IDS.map(function(id){
-  var p = PERSONAJES.filter(function(c){ return c.id === id; })[0];
-  if(!p && window.console) console.warn("18Z: el elenco nombra a «"+id+"», que no esta en PERSONAJES.");
-  return p;
-}).filter(Boolean);
-
-var GRILLA = ELENCO.slice().sort(function(a, b){
-  return a.nom.localeCompare(b.nom, "es", {sensitivity:"base"});
-});
-
-/* ===========================================================
-   Y DE LOS OCHO, HOY SE PUEDE JUGAR CON UNA: LA MAMI.
-
-   Es una decision de Simon para esta primera prueba, y es la correcta:
-   la pelea se afina con UN personaje —fisica, alcance, peso del golpe—
-   y recien cuando esta bien se replica. Afinar ocho a la vez es no
-   afinar ninguno.
-
-   Lo que NO se hizo: sacar a los otros siete de la grilla. Esconderlos
-   habria sido una linea menos y diria algo falso —que el juego es de
-   una sola persona—; ademas la portada se quedaria sin alternancia
-   (hacen falta al menos tres de cada sexo para armar la fila de cinco)
-   y el reparto, que es la gracia del juego, desapareceria. Se quedan a
-   la vista, apagados y con la cinta PRONTO, que es exactamente lo que
-   son. Volver a abrirlos es sumar su `id` a esta lista.
-   =========================================================== */
-var JUGABLES_IDS = ["lamami"];
-var JUGABLE = Object.create(null);
-JUGABLES_IDS.forEach(function(id){
-  if(!PERSONAJES.some(function(c){ return c.id === id; })){
-    if(window.console) console.warn("18Z: «"+id+"» esta en JUGABLES_IDS y no en PERSONAJES.");
-    return;
-  }
-  if(ELENCO_IDS.indexOf(id) < 0 && window.console)
-    console.warn("18Z: «"+id+"» es jugable pero no esta en el elenco, asi que no sale en la grilla.");
-  JUGABLE[id] = true;
-});
-function esJugable(p){ return !!(p && JUGABLE[p.id]); }
-
-/* ===========================================================
-   LA PORTADA SE SORTEA EN CADA CARGA: cinco, alternando hombre y
-   mujer, centrados.
-
-   No hay protagonista. Elegir seis fijos seria decidir quienes son los
-   importantes, y en este juego todos lo son — asi que la fila cambia
-   cada vez que se abre. Con 15 personajes hay miles de combinaciones, y
-   crecen solas a medida que entra gente nueva: no hay nada que ajustar.
-
-   Alterna h-m-h-m-h o m-h-m-h-m, eligiendo el arranque al azar entre
-   los que la composicion del reparto permita. Hoy hay 9 hombres y 6
-   mujeres, asi que los dos arranques son posibles; si algun dia no
-   alcanzan, `portadaDelDia()` cae al que si se pueda armar y, si no hay
-   ninguno, a una seleccion sin alternar antes que dejar la fila corta.
-   =========================================================== */
-var PORTADA_N = 5;
-
-function revolver(a){                       /* Fisher-Yates */
-  var i, j, t;
-  for(i = a.length - 1; i > 0; i--){
-    j = Math.floor(Math.random() * (i + 1));
-    t = a[i]; a[i] = a[j]; a[j] = t;
-  }
-  return a;
-}
-
-function portadaDelDia(n){
-  n = n || PORTADA_N;
-  var h = revolver(ELENCO.filter(function(p){ return p.sexo === "h"; }));
-  var m = revolver(ELENCO.filter(function(p){ return p.sexo === "m"; }));
-  /* cuantos hacen falta de cada uno segun con quien se empiece */
-  function alcanza(primero){
-    var a = primero === "h" ? h : m, b = primero === "h" ? m : h;
-    return a.length >= Math.ceil(n/2) && b.length >= Math.floor(n/2);
-  }
-  var puede = ["h", "m"].filter(alcanza);
-  if(!puede.length){
-    /* el reparto no da para alternar: mejor cinco sin alternar que una
-       fila corta, y la portada nunca se queda a medias */
-    return revolver(ELENCO.slice()).slice(0, Math.min(n, ELENCO.length));
-  }
-  var primero = puede[Math.floor(Math.random() * puede.length)];
-  var a = primero === "h" ? h : m, b = primero === "h" ? m : h, fila = [], i;
-  for(i = 0; i < n; i++) fila.push(i % 2 === 0 ? a[i >> 1] : b[i >> 1]);
-  return fila;
-}
-
-var CAST = portadaDelDia();
-/* Busqueda por id sobre TODOS, no solo sobre la portada: quien no salga
-   hoy en la fila igual necesita sus medidas para el panel derecho. */
-var POR_ID = {};
-PERSONAJES.forEach(function(p){ POR_ID[p.id] = p; });
-
-/* La linea de suelo sale de un PRESUPUESTO, no de probar numeros:
-   6 (aire) + 228 (logotipo) + 12 (hueco) + 234 (personajes) = 474, y lo
-   que queda abajo —8 + 50 del boton + 8— es justo lo que pide la llamada
-   a tocar ya crecida. Si se toca una de estas piezas hay que volver a
-   cuadrar la suma; por eso estan todas escritas aqui y no repartidas. */
-var FEET = 474;
-
-(function buildCast(){
-  var box = $("cast"), frag = document.createDocumentFragment();
-  CAST.forEach(function(c, i){
-    var sh = document.createElement("div");
-    sh.className = "fsh"; sh.id = "sh-" + c.id; sh.setAttribute("aria-hidden","true");
-    frag.appendChild(sh);
-  });
-  CAST.forEach(function(c, i){
-    var f = document.createElement("div");
-    f.className = "fig"; f.id = "fig-" + c.id;
-    c.wait = 0.14 + i*0.075;                       /* la ola, de izquierda a derecha */
-    c.dx = Math.round((i - (CAST.length-1)/2) * 5.6) + "px";
-    f.style.animationDelay = c.wait + "s";
-    f.style.setProperty("--dx", c.dx);
-    var sw = document.createElement("div");
-    sw.className = "sway";
-    var im = document.createElement("img");
-    im.src = "assets/p-" + c.id + ".webp"; im.alt = c.nom;
-    sw.appendChild(im); f.appendChild(sw); frag.appendChild(f);
-  });
-  box.appendChild(frag);
-})();
-
-/* El mas alto de TODO el reparto. La escala se acota contra este numero
-   y no contra el mas alto de los cinco que salieron hoy: si se midiera
-   contra el subconjunto, un mismo personaje se veria de distinto tamano
-   segun con quien le toque salir, y la fila cambiaria de escala en cada
-   carga. Asi lo unico que cambia es QUIENES salen. */
-var ALTO_MAYOR = 0;
-ELENCO.forEach(function(p){ if(p.h > ALTO_MAYOR) ALTO_MAYOR = p.h; });
-var ALTO_EN_PANTALLA = 234;                 /* lo que mide el mas alto */
-
-function layout(){
-  var W = STAGE_W, M = 24, G = 9, n = CAST.length, i;
-  var sumW = 0; for(i=0;i<n;i++) sumW += CAST[i].w;
-  /* una sola escala para los cinco: entran completos y sin pisarse */
-  var k = (W - 2*M - G*(n-1)) / sumW;
-  k = Math.min(k, ALTO_EN_PANTALLA / ALTO_MAYOR);
-  var total = sumW*k + G*(n-1), x = (W - total)/2;
-  for(i=0;i<n;i++){
-    var c = CAST[i], w = c.w*k, h = c.h*k;
-    var f = $("fig-"+c.id);
-    f.style.cssText += ";left:"+Math.round(x)+"px;top:"+Math.round(FEET-h)+
-                       "px;width:"+Math.round(w)+"px;height:"+Math.round(h)+"px";
-    var sw = w*0.74, sh = $("sh-"+c.id);
-    sh.style.cssText += ";left:"+Math.round(x+(w-sw)/2)+"px;top:"+(FEET-12)+
-                        "px;width:"+Math.round(sw)+"px;height:16px";
-    x += w + G;
-  }
-  /* La llamada a tocar se coloca DESDE la linea de suelo MEDIDA, y su
-     resplandor se calca de la caja que acaba de resultar. Con el numero
-     escrito a mano ya se sento una vez encima de unas botas: cualquier
-     cambio de escala del reparto lo volvia a romper en silencio. */
-  var cta = $("cta"), gl = $("ctaGlow"), yCta = FEET + 8;
-  cta.style.top = yCta + "px";
-  gl.style.cssText += ";top:" + (yCta + 3) + "px;width:" + Math.round(cta.offsetWidth * 0.95) +
-                      "px;height:" + Math.max(12, cta.offsetHeight - 10) + "px";
-
-  /* El hueco del logotipo se calcula contra el techo FIJO del reparto y
-     no contra el mas alto de hoy: si no, el logotipo cambiaria de tamano
-     segun a quien le tocara salir. */
-  var tops = FEET - ALTO_EN_PANTALLA;
-  var lw = Math.min(478, W*0.46), lh = lw*0.5953;
-  if(lh > tops - 12){ lh = Math.max(148, tops - 12); lw = lh/0.5953; }
-  var lg = $("logoWrap");
-  lg.style.width = Math.round(lw)+"px"; lg.style.height = Math.round(lh)+"px";
-  lg.style.left = Math.round((W-lw)/2)+"px"; lg.style.top = "6px";
-}
-
+var GRILLA = PERSONAJES.slice();
+// Preferencias locales opcionales. El juego también funciona sin almacenamiento.
+const prefs={
+  get(key){try{return localStorage.getItem('18z.'+key)}catch{return null}},
+  set(key,value){try{localStorage.setItem('18z.'+key,value)}catch{}}
+};
 function fit(){
-  var vw = window.innerWidth, vh = window.innerHeight;
-  /* el escenario se estira hasta el ancho real del telefono: asi la fila
-     de seis respira y no quedan bandas negras a los lados */
-  STAGE_W = Math.round(Math.min(1280, Math.max(960, 540 * (vw/vh))));
-  stage.style.width = STAGE_W + "px";
-  stage.style.transform = "translate(-50%,-50%) scale(" + Math.min(vw/STAGE_W, vh/540) + ")";
-  $("rotate").classList.toggle("on", vh > vw * 1.02);
-  layout();
-  if(window.FX && FX.resize) FX.resize();
-  if(window.SELFX && SELFX.resize) SELFX.resize();
+  const fighting=stage.classList.contains('fighting');
+  const v=fighting?window.visualViewport:null;
+  const frame=$("safeFrame"),css=getComputedStyle(frame);
+  const left=parseFloat(css.paddingLeft),right=parseFloat(css.paddingRight);
+  const top=parseFloat(css.paddingTop),bottom=parseFloat(css.paddingBottom);
+  const width=v?.width||innerWidth,height=v?.height||innerHeight;
+  // En teléfonos, ocultar la barra de navegación no debe agrandar el combate.
+  const stable=fighting && matchMedia('(pointer:coarse)').matches?frame.getBoundingClientRect().height:height;
+  const vw=width-left-right,vh=Math.min(height,stable||height)-top-bottom;
+  if(vw<=0 || vh<=0)return;
+  const logical=Math.round(Math.min(1280,Math.max(960,540*vw/vh)));
+  const changed=logical!==STAGE_W;
+  STAGE_W=logical;
+  stage.style.width=logical+"px";
+  stage.style.left=((v?.offsetLeft||0)+left+vw/2)+"px";
+  stage.style.top=((v?.offsetTop||0)+top+vh/2)+"px";
+  stage.style.transform="translate(-50%,-50%) scale("+Math.min(vw/logical,vh/540)+")";
+  $("rotate").classList.toggle("on",innerHeight>innerWidth*1.02);
+  if(changed && window.FX)FX.resize();
+  if(changed && window.SELFX)SELFX.resize();
 }
-window.addEventListener("resize", fit);
-window.addEventListener("orientationchange", function(){ setTimeout(fit, 120); });
+let layoutFrame=0;
+function requestFit(){
+  if(!layoutFrame)layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;fit();});
+}
+window.addEventListener("resize",requestFit);
+window.addEventListener("pageshow",requestFit);
+window.visualViewport?.addEventListener("resize",requestFit);
+window.visualViewport?.addEventListener("scroll",requestFit);
+window.addEventListener("orientationchange",()=>{requestFit();setTimeout(requestFit,180);});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)requestFit();});
 fit();
 
 /* ===========================================================
    AMBIENTE
    =========================================================== */
 var A = {
-  ctx:null, master:null, bus:null, amb:null, mus:null, verb:null,
-  on:true, started:false, timers:[],
-  /* ---------------------------------------------------------------
-     TRES BUSES Y UN LIMITADOR, y no un solo nudo donde todo se suma.
-
-     Antes todo —ambiente, golpes, arpegios— caia en `bus`, asi que
-     "subir la musica" era subirlo todo y "bajar el ambiente" era bajar
-     tambien los golpes. Con tres buses cada familia tiene su mando:
-
-       mus  la banda sonora        se APAGA al entrar a la arena
-       amb  el ambiente de fondo   sigue sonando en la arena
-       bus  los efectos (golpes)   nunca se tocan: son la respuesta
-                                   al dedo y tienen que llegar siempre
-
-     El limitador va al final porque un golpe fuerte encima de un
-     acorde ya sumaba por encima de 1.0 y el navegador recortaba la
-     onda: eso es el chasquido sucio que se oia al pegar con la musica
-     arriba. Recortar con una rampa (el `knee`) en vez de con una
-     pared es la diferencia entre "fuerte" y "roto".
-     --------------------------------------------------------------- */
+  ctx:null, master:null, bus:null, verb:null, on:true, started:false, timers:new Set(),
   init:function(){
     if(this.ctx) return true;
     var C = window.AudioContext || window.webkitAudioContext;
     if(!C) return false;
     try{ this.ctx = new C(); }catch(e){ return false; }
+    this.ctx.addEventListener("statechange",function(){if(A.live() && A.on && !document.hidden) A.start(); paintSnd();});
     this.master = this.ctx.createGain(); this.master.gain.value = 0;
-    var lim = this.ctx.createDynamicsCompressor();
-    lim.threshold.value = -8; lim.knee.value = 10; lim.ratio.value = 12;
-    lim.attack.value = 0.004; lim.release.value = 0.18;
-    this.master.connect(lim); lim.connect(this.ctx.destination);
-    this.verb = this.ctx.createConvolver(); this.verb.buffer = this.impulse(2.6, 2.4);
-    var vg = this.ctx.createGain(); vg.gain.value = 0.38;
+    var limiter=this.ctx.createDynamicsCompressor();
+    limiter.threshold.value=-9; limiter.knee.value=6; limiter.ratio.value=8;
+    this.master.connect(limiter); limiter.connect(this.ctx.destination);
+    this.verb = this.ctx.createConvolver(); this.verb.buffer = this.impulse(1.3, 2.6);
+    var vg = this.ctx.createGain(); vg.gain.value = 0.18;
     this.verb.connect(vg); vg.connect(this.master);
-    this.bus = this.ctx.createGain(); this.bus.gain.value = 0.92;
+    this.bus = this.ctx.createGain(); this.bus.gain.value = 0.45;
     this.bus.connect(this.master); this.bus.connect(this.verb);
-    this.amb = this.ctx.createGain(); this.amb.gain.value = 0.62;
-    this.amb.connect(this.master); this.amb.connect(this.verb);
-    this.mus = this.ctx.createGain(); this.mus.gain.value = 0;
-    this.mus.connect(this.master); this.mus.connect(this.verb);
     return true;
-  },
-  /* Cada bus se mueve con rampa y no de un salto: un cambio de ganancia
-     instantaneo en WebAudio es un escalon en la onda, y un escalon se
-     oye como un "pop". */
-  nivel:function(bus, valor, seg){
-    if(!this[bus]) return;
-    var t = this.ctx.currentTime, g = this[bus].gain;
-    g.cancelScheduledValues(t);
-    g.setValueAtTime(g.value, t);
-    g.linearRampToValueAtTime(valor, t + (seg === undefined ? 0.6 : seg));
   },
   live:function(){ return !!this.ctx && this.ctx.state === "running"; },
   impulse:function(dur, decay){
@@ -939,7 +454,7 @@ var A = {
     var s=this.ctx.createBufferSource(); s.buffer=this.noiseBuf(4); s.loop=true;
     var f=this.ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq; if(q) f.Q.value=q;
     var g=this.ctx.createGain(); g.gain.value=gain;
-    s.connect(f); f.connect(g); g.connect(this.amb); s.start();
+    s.connect(f); f.connect(g); g.connect(this.bus); s.start();
     return {gain:g, filt:f};
   },
   lfo:function(target,rate,depth,base){
@@ -964,28 +479,169 @@ var A = {
     this.started = true;
     var t=this.ctx.currentTime;
     this.master.gain.setValueAtTime(0.0001,t);
-    this.master.gain.linearRampToValueAtTime(this.on?0.85:0, t+1.4);
+    this.master.gain.linearRampToValueAtTime(this.on?0.85:0, t+0.28);
     var fire=this.loopNoise(0.30,"lowpass",520);
     this.lfo(fire.gain.gain,0.13,0.11,0.30); this.lfo(fire.filt.frequency,0.09,190,520);
     var far=this.loopNoise(0.085,"bandpass",1500,0.7); this.lfo(far.gain.gain,0.06,0.04,0.085);
     var rum=this.ctx.createOscillator(), rg=this.ctx.createGain();
     rum.type="sine"; rum.frequency.value=34; rg.gain.value=0.11;
-    rum.connect(rg); rg.connect(this.amb); rum.start();
+    rum.connect(rg); rg.connect(this.bus); rum.start();
     this.lfo(rg.gain,0.077,0.07,0.11);
     var wind=this.loopNoise(0.05,"highpass",900); this.lfo(wind.gain.gain,0.041,0.035,0.05);
     var self=this;
     function every(min,max,fn){
       (function go(){
-        self.timers.push(setTimeout(function(){ if(self.started){ fn(); go(); } },
-          (min+Math.random()*(max-min))*1000));
+        var id=setTimeout(function(){ self.timers.delete(id); if(self.started){ if(self.live() && self.on) fn(); go(); } },
+          (min+Math.random()*(max-min))*1000); self.timers.add(id);
       })();
     }
     every(0.10,0.55,function(){ self.crackle(); });
-    every(6.5,14,function(){ self.groan(); });
+    every(6.5,14,function(){ if(self.fighting && !self.paused) self.voice(13,Math.random()*960,.8,.16); });
     every(9,20,function(){ self.siren(); });
     every(13,26,function(){ self.chopper(); });
-    every(7,17,function(){ self.boomFar(); });
-    this.chopper(6);
+    every(7,17,function(){ self.boomFar(); if(self.fighting&&!self.paused)self.fx("thunder",130); });
+    this.noise=this.ctx.createBuffer(1,this.ctx.sampleRate,this.ctx.sampleRate);
+    const data=this.noise.getChannelData(0);
+    for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
+    this.buffer("voces").then(()=>this.announce()).catch(()=>{});
+    this.scene(this.cue,true);
+  },
+  cache:new Map(), cue:"cenizas", serial:0, wave:1, paused:false,
+  buffer:function(name){
+    if(!this.cache.has(name)){
+      const file=name==="voces"?"voces-51":name+"-44";
+      const task=fetch("assets/"+file+".mp3").then(r=>r.arrayBuffer())
+        .then(bytes=>this.ctx.decodeAudioData(bytes))
+        .catch(err=>{this.cache.delete(name);throw err;});
+      this.cache.set(name,task);
+      // Conservar voces y dos temas. Una fuente activa retiene su búfer hasta terminar.
+      for(const key of this.cache.keys()){
+        if(this.cache.size<=2+Number(this.cache.has("voces")))break;
+        if(!["voces",name,this.cue].includes(key))this.cache.delete(key);
+      }
+    }
+    return this.cache.get(name);
+  },
+  level:function(){
+    if(!this.track)return;
+    this.track.gain.cancelScheduledValues(this.ctx.currentTime);
+    const v=!$("album").hidden?.72:this.fighting?(this.paused?.085:.215+this.wave*.048):this.cue==="elenco"?.51:.67;
+    // Dejar sitio al nombre del juego incluso si la música acabó de cargar.
+    const speaking=this.narrator && this.cue==="cenizas" && this.titleUntil>this.ctx.currentTime;
+    this.track.gain.setTargetAtTime(speaking?.29:v,this.ctx.currentTime,speaking?.055:.12);
+    if(speaking)this.track.gain.setTargetAtTime(v,this.titleUntil,.27);
+  },
+  scene:function(name,restart=false){
+    if(name===this.cue&&!restart)return;
+    this.cue=name;
+    this.fighting=$("album").hidden && !["cenizas","elenco"].includes(name);
+    const epoch=++this.serial;
+    if(!this.started)return;
+    if(this.narrator){this.narrator.stop();this.narrator=null;}
+    this.buffer(name).then(buffer=>{
+      if(epoch!==this.serial)return;
+      if(name==="cenizas"&&!ended&&!playing&&!fallback)return;
+      const t=this.ctx.currentTime;
+      if(this.song){
+        this.track.gain.cancelScheduledValues(t);
+        this.track.gain.setTargetAtTime(0,t,.09);
+        this.song.stop(t+.54);
+      }
+      const src=this.song=this.ctx.createBufferSource(), gain=this.track=this.ctx.createGain();
+      src.buffer=buffer;src.loop=true;
+      gain.gain.value=0;src.connect(gain);gain.connect(this.master);
+      const offset=name==="cenizas"&&$("album").hidden?(ended?7.5:vid.currentTime):0;
+      this.origin=t-offset;
+      src.start(t,offset);
+      if(!ended && !fallback)gain.gain.value=.62;
+      this.level();
+    }).catch(()=>{});
+  },
+  announce:function(){
+    if(!ended || !this.pendingTitle || !this.live() || !this.started || !this.on || this.cue!=="cenizas")return;
+    this.pendingTitle=false;
+    this.voice(0,480,1,.82);
+  },
+  voice:function(index,x,rate,level){
+    if(!this.live()||!this.on||!this.started)return;
+    const epoch=this.serial;
+    this.buffer("voces").then(buffer=>{
+      if(epoch!==this.serial || !this.on || (index && this.paused))return;
+      const ac=this.ctx, t=ac.currentTime, src=ac.createBufferSource(),g=ac.createGain();
+      src.buffer=buffer; src.playbackRate.value=rate;
+      g.gain.value=level;
+      src.connect(g);if(index!==0)g.connect(this.verb);
+      if(ac.createStereoPanner){
+        const pan=ac.createStereoPanner();pan.pan.value=Math.max(-.8,Math.min(.8,(x-480)/700));
+        g.connect(pan);pan.connect(this.master);
+      }else g.connect(this.master);
+      if(index===0){
+        this.narrator=src;
+        this.titleUntil=t+2.91;
+        this.level();
+        src.onended=()=>{if(this.narrator===src)this.narrator=null;};
+        src.start(t+.23,0,4);
+      }else src.start(t,index,.94);
+    }).catch(()=>{});
+  },
+  duck:function(){
+    if(!this.track||this.paused||!this.fighting)return;
+    const t=this.ctx.currentTime, g=this.track.gain;
+    g.cancelScheduledValues(t);g.setTargetAtTime(.14,t,.012);
+    g.setTargetAtTime(.215+this.wave*.048,t+.095,.1);
+  },
+  // Cuerpo, roce y ataque por separado. El ruido se genera una sola vez.
+  fx:function(kind,x=480){
+    if(!this.live() || !this.on || !this.noise) return;
+    const ctx=this.ctx, t=ctx.currentTime, jitter=kind==="click"?1:.94+Math.random()*.12;
+    // Evita que un golpe múltiple tape el siguiente aviso.
+    const impact=kind==='punch'||kind==='kick'||kind==='hurt';
+    if(impact && this.lastImpactAt!==undefined && t-this.lastImpactAt<.034)return;
+    if(impact)this.lastImpactAt=t;
+    const out=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();
+    if(out.pan) out.pan.value=(x-480)/880;
+    out.connect(this.master); out.connect(this.verb);
+    const layer=(noise,from,to,level,dur,rise=.004,delay=0)=>{
+      const t=ctx.currentTime+delay;
+      const src=noise?ctx.createBufferSource():ctx.createOscillator();
+      const f=noise?ctx.createBiquadFilter():src, g=ctx.createGain();
+      if(noise){
+        src.buffer=this.noise; f.type="bandpass"; f.Q.value=.75; src.connect(f);
+      }
+      f.frequency.setValueAtTime(from*jitter,t);
+      f.frequency.exponentialRampToValueAtTime(to*jitter,t+dur);
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.linearRampToValueAtTime(level,t+rise);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      f.connect(g);g.connect(out);
+      if(noise) src.start(t,Math.random()*.18); else src.start(t);
+      src.stop(t+dur);
+    };
+    if(kind==="kick"||kind==="punch"||kind==="hurt")this.duck();
+    switch(kind){
+      case 'drag': layer(1,2100,330,.075,.24,.042);layer(0,92,48,.065,.09);break;
+      case 'boot': layer(1,810,410,.1,.1);layer(0,132,70,.09,.09);break;
+      case 'thunder': layer(1,940,95,.44,.75);layer(0,83,30,.36,.86);break;
+      case 'swish': layer(1,1250,220,.15,.15,.037);break;
+      case 'sweep': layer(1,460,2700,.18,.21,.08);break;
+      case 'charge': layer(1,240,2600,.085,.72,.6);break;
+      case 'power': layer(1,3500,290,.3,.68,.024);layer(0,174,41,.5,.5);break;
+      case 'block': layer(1,3200,960,.24,.075);layer(0,1174,880,.13,.19);layer(0,587,440,.14,.14);break;
+      case 'break': layer(1,4100,480,.32,.21);layer(0,293,73,.32,.23);break;
+      case 'kick':
+        layer(1,780,200,.51,.29);layer(0,146,44,.57,.27);
+        layer(1,4200,920,.23,.105);layer(0,220,73,.17,.19,.01,.029);break;
+      case 'hurt': layer(1,630,120,.54,.38);layer(0,119,31,.48,.36);break;
+      case 'punch':
+        layer(1,2450,310,.48,.145);layer(0,196,65,.5,.14);
+        layer(1,4900,1500,.16,.058,.002,.011);break;
+      case 'click': {
+        const root=293.665*2**(({tunel:-2,ramadas:3}[this.cue]||0)/12);
+        layer(1,3100,850,.16,.047);layer(0,root,root/2,.14,.081);
+        layer(0,root*2,root*2,.11,.105);layer(0,root*3,root*3,.065,.17,.026);
+        break;
+      }
+    }
   },
   crackle:function(){
     var t=this.ctx.currentTime, n=Math.floor(this.ctx.sampleRate*0.06);
@@ -995,35 +651,27 @@ var A = {
     var f=this.ctx.createBiquadFilter(); f.type="bandpass";
     f.frequency.value=1200+Math.random()*3200; f.Q.value=1.4;
     var g=this.ctx.createGain(); g.gain.value=0.05+Math.random()*0.10;
-    s.connect(f); f.connect(g); g.connect(this.amb); s.start(t);
-  },
-  groan:function(){
-    var t=this.ctx.currentTime, dur=1.1+Math.random()*1.1;
-    var o=this.ctx.createOscillator(), g=this.ctx.createGain(), f=this.ctx.createBiquadFilter();
-    o.type="sawtooth"; var base=62+Math.random()*40;
-    o.frequency.setValueAtTime(base,t); o.frequency.linearRampToValueAtTime(base*0.72,t+dur);
-    var v=this.ctx.createOscillator(), vg=this.ctx.createGain();
-    v.frequency.value=4.5+Math.random()*2.5; vg.gain.value=5;
-    v.connect(vg); vg.connect(o.frequency); v.start(t); v.stop(t+dur+0.1);
-    f.type="bandpass"; f.frequency.value=340+Math.random()*260; f.Q.value=3.2;
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(0.055,t+0.35);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(f); f.connect(g); g.connect(this.amb); o.start(t); o.stop(t+dur+0.1);
+    s.connect(f); f.connect(g); g.connect(this.bus); s.start(t);
   },
   siren:function(){
-    var t=this.ctx.currentTime, dur=4.2;
-    var o=this.ctx.createOscillator(), g=this.ctx.createGain(), f=this.ctx.createBiquadFilter();
-    o.type="triangle"; f.type="lowpass"; f.frequency.value=900;
-    o.frequency.setValueAtTime(470,t);
-    for(var k=0;k<4;k++){
-      o.frequency.linearRampToValueAtTime(620,t+k*1.05+0.52);
-      o.frequency.linearRampToValueAtTime(470,t+k*1.05+1.05);
+    const ac=this.ctx, t=ac.currentTime, osc=ac.createOscillator(), g=ac.createGain();
+    const pan=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();
+    if(pan.pan){
+      pan.pan.setValueAtTime(-.88,t);
+      pan.pan.linearRampToValueAtTime(.88,t+5.2);
     }
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(0.02,t+1.2);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(f); f.connect(g); g.connect(this.amb); o.start(t); o.stop(t+dur+0.1);
+    osc.type="triangle";
+    osc.frequency.setValueAtTime(535,t);
+    for(let i=0;i<4;i++){
+      const base=t+i*1.3;
+      osc.frequency.exponentialRampToValueAtTime(935-i*32,base+.49);
+      osc.frequency.exponentialRampToValueAtTime(510-i*16,base+1.3);
+    }
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.linearRampToValueAtTime(.044,t+2);
+    g.gain.exponentialRampToValueAtTime(.0001,t+5.2);
+    osc.connect(g);g.connect(pan);pan.connect(this.bus);pan.connect(this.verb);
+    osc.start(t);osc.stop(t+5.22);
   },
   chopper:function(dur){
     dur = dur || 7;
@@ -1041,8 +689,8 @@ var A = {
     s.connect(f); f.connect(amp); amp.connect(g);
     var pan = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
     if(pan){ pan.pan.setValueAtTime(0.85,t); pan.pan.linearRampToValueAtTime(-0.85,t+dur);
-             g.connect(pan); pan.connect(this.amb); }
-    else g.connect(this.amb);
+             g.connect(pan); pan.connect(this.bus); }
+    else g.connect(this.bus);
     chop.start(t); chop.stop(t+dur+0.1); s.start(t); s.stop(t+dur+0.1);
   },
   boomFar:function(){
@@ -1052,7 +700,7 @@ var A = {
     g.gain.setValueAtTime(0.0001,t);
     g.gain.exponentialRampToValueAtTime(0.10,t+0.05);
     g.gain.exponentialRampToValueAtTime(0.0001,t+1.3);
-    o.connect(g); g.connect(this.amb); o.start(t); o.stop(t+1.4);
+    o.connect(g); g.connect(this.verb); o.start(t); o.stop(t+1.4);
   },
 
   /* --- la entrada del titulo: subida de aire, golpe metalico y
@@ -1071,50 +719,7 @@ var A = {
     s.connect(f); f.connect(g); g.connect(this.bus);
     s.start(t); s.stop(t+dur+0.15);
   },
-  titleHit:function(){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this;
-    /* golpe metalico: parciales inarmonicos, como una chapa grande */
-    [[131,2.6,0.20],[197,2.2,0.16],[311,1.8,0.13],[467,1.4,0.10],[743,1.0,0.07],[1109,0.7,0.05]]
-      .forEach(function(p){
-        var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-        o.type="triangle"; o.frequency.setValueAtTime(p[0],t);
-        o.frequency.exponentialRampToValueAtTime(p[0]*0.985,t+p[1]);
-        g.gain.setValueAtTime(0.0001,t);
-        g.gain.exponentialRampToValueAtTime(p[2],t+0.006);
-        g.gain.exponentialRampToValueAtTime(0.0001,t+p[1]);
-        o.connect(g); g.connect(self.bus); g.connect(self.verb);
-        o.start(t); o.stop(t+p[1]+0.05);
-      });
-    /* chispa del impacto, corta y brillante */
-    var n=Math.floor(this.ctx.sampleRate*0.16);
-    var b=this.ctx.createBuffer(1,n,this.ctx.sampleRate), d=b.getChannelData(0);
-    for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.5);
-    var ns=this.ctx.createBufferSource(); ns.buffer=b;
-    var nf=this.ctx.createBiquadFilter(); nf.type="highpass"; nf.frequency.value=2600;
-    var ng=this.ctx.createGain(); ng.gain.value=0.22;
-    ns.connect(nf); nf.connect(ng); ng.connect(this.bus); ng.connect(this.verb); ns.start(t);
-    /* cola grave, sostenida y suave: peso sin golpe de bateria */
-    var sub=this.ctx.createOscillator(), sg=this.ctx.createGain();
-    sub.type="sine"; sub.frequency.setValueAtTime(58,t);
-    sub.frequency.exponentialRampToValueAtTime(41,t+1.6);
-    sg.gain.setValueAtTime(0.0001,t);
-    sg.gain.exponentialRampToValueAtTime(0.16,t+0.09);
-    sg.gain.exponentialRampToValueAtTime(0.0001,t+1.7);
-    sub.connect(sg); sg.connect(this.master); sub.start(t); sub.stop(t+1.8);
-    /* arpegio de arcade en re menor, la firma del titulo */
-    [[293.66,0.30],[349.23,0.40],[440.00,0.50],[587.33,0.60],[698.46,0.72]]
-      .forEach(function(p, k){
-        var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-        o.type="square"; o.frequency.value=p[0];
-        var d2 = (k===4) ? 0.85 : 0.24;
-        g.gain.setValueAtTime(0.0001,t+p[1]);
-        g.gain.exponentialRampToValueAtTime(k===4?0.13:0.10,t+p[1]+0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001,t+p[1]+d2);
-        o.connect(g); g.connect(self.bus); g.connect(self.verb);
-        o.start(t+p[1]); o.stop(t+p[1]+d2+0.05);
-      });
-  },
+  titleHit:function(){ this.pendingTitle=true;this.announce(); this.fx("power"); if(this.live()) this.clang(.54); },
   /* el peso de cada personaje al tocar el suelo: muy bajo, casi polvo */
   step:function(i){
     if(!this.live()) return;
@@ -1135,64 +740,7 @@ var A = {
     s.connect(fl); fl.connect(ng); ng.connect(this.bus); s.start(t);
   },
   /* acuse de que el sonido quedo encendido */
-  blip:function(){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this;
-    [[523,0],[784,0.08],[1046,0.16]].forEach(function(q){
-      var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-      o.type="triangle"; o.frequency.value=q[0];
-      g.gain.setValueAtTime(0.0001,t+q[1]);
-      g.gain.exponentialRampToValueAtTime(0.10,t+q[1]+0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+q[1]+0.26);
-      o.connect(g); g.connect(self.bus); g.connect(self.verb);
-      o.start(t+q[1]); o.stop(t+q[1]+0.32);
-    });
-  },
-  /* --- LA CORTINA METALICA ---
-     Una persiana no es un sonido: son cientos de lamas golpeandose.
-     Por eso esto no es una muestra sino una lluvia de chasquidos cuya
-     frecuencia sigue a la velocidad de la cortina, sobre un lecho de
-     ruido que se abre y se cierra con ella. El oido reconoce la
-     persiana por el RITMO, no por el timbre de un golpe suelto. */
-  shutter:function(dur){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this, D=dur||0.88;
-    /* lecho: ruido rodando, con el filtro subiendo mientras acelera */
-    var s=this.ctx.createBufferSource(); s.buffer=this.noiseBuf(2); s.loop=true;
-    var lp=this.ctx.createBiquadFilter(); lp.type="bandpass"; lp.frequency.value=380; lp.Q.value=0.9;
-    var g=this.ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(0.085,t+0.10);
-    g.gain.setValueAtTime(0.085,t+D*0.72);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+D+0.12);
-    lp.frequency.setValueAtTime(380,t);
-    lp.frequency.linearRampToValueAtTime(1150,t+D*0.78);
-    lp.frequency.linearRampToValueAtTime(520,t+D);
-    s.connect(lp); lp.connect(g); g.connect(this.bus); g.connect(this.verb);
-    s.start(t); s.stop(t+D+0.2);
-    /* las lamas: el intervalo se acorta segun cae y se alarga al frenar */
-    var u=0;
-    while(u < 0.995){
-      var v = u<0.74 ? (u/0.74) : 1;                  /* avance de la caida */
-      var rate = 13 + 30*v*v;                          /* lamas por segundo */
-      var dt = 1/rate;
-      var ts = t + u*D;
-      (function(ts, fuerte){
-        var n=Math.floor(self.ctx.sampleRate*0.012);
-        var b=self.ctx.createBuffer(1,n,self.ctx.sampleRate), d=b.getChannelData(0);
-        for(var k=0;k<n;k++) d[k]=(Math.random()*2-1)*Math.pow(1-k/n,2.6);
-        var sr2=self.ctx.createBufferSource(); sr2.buffer=b;
-        var bp=self.ctx.createBiquadFilter(); bp.type="bandpass";
-        bp.frequency.value=1500+Math.random()*1700; bp.Q.value=5.5;
-        var cg=self.ctx.createGain(); cg.gain.value=(0.030+Math.random()*0.028)*fuerte;
-        sr2.connect(bp); bp.connect(cg); cg.connect(self.bus); cg.connect(self.verb);
-        sr2.start(ts);
-      })(ts, 0.7+0.55*v);
-      u += dt/D;
-    }
-  },
-  /* El golpe al llegar abajo. Un metal no tiene armonicos enteros: sus
-     parciales son inarmonicos, y eso es lo unico que separa "metal" de
-     "tambor". Los cinco de abajo salen de esa razon, no de una escala. */
+  blip:function(){this.fx("click");},
   clang:function(fuerza){
     if(!this.live()) return;
     var t=this.ctx.currentTime, self=this, F=(fuerza===undefined?1:fuerza);
@@ -1224,371 +772,13 @@ var A = {
     sr.connect(hp); hp.connect(ng); ng.connect(this.bus); ng.connect(this.verb); sr.start(t);
   },
   /* elegir personaje: dos notas que suben, cortas y sin cola */
-  pick:function(){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this;
-    [[659,0,0.09],[988,0.055,0.14],[1319,0.11,0.20]].forEach(function(q,k){
-      var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-      o.type="square"; o.frequency.setValueAtTime(q[0],t+q[1]);
-      g.gain.setValueAtTime(0.0001,t+q[1]);
-      g.gain.exponentialRampToValueAtTime(k===2?0.13:0.10,t+q[1]+0.007);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+q[1]+q[2]);
-      o.connect(g); g.connect(self.bus); g.connect(self.verb);
-      o.start(t+q[1]); o.stop(t+q[1]+q[2]+0.04);
-    });
-    var n=Math.floor(this.ctx.sampleRate*0.05);
-    var b=this.ctx.createBuffer(1,n,this.ctx.sampleRate), d=b.getChannelData(0);
-    for(var k=0;k<n;k++) d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3);
-    var sr=this.ctx.createBufferSource(); sr.buffer=b;
-    var bp=this.ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=3200; bp.Q.value=2;
-    var ng=this.ctx.createGain(); ng.gain.value=0.05;
-    sr.connect(bp); bp.connect(ng); ng.connect(this.bus); sr.start(t);
-  },
-  /* casilla vacia: el zumbido de "todavia no". Grave y corto, nunca
-     estridente: es un aviso, no un castigo. */
-  deny:function(){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this;
-    [116,109].forEach(function(f,k){
-      var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-      o.type="square"; o.frequency.setValueAtTime(f,t);
-      o.frequency.exponentialRampToValueAtTime(f*0.72,t+0.17);
-      g.gain.setValueAtTime(0.0001,t+k*0.012);
-      g.gain.exponentialRampToValueAtTime(0.055,t+k*0.012+0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+0.20);
-      var lp=self.ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=900;
-      o.connect(lp); lp.connect(g); g.connect(self.bus);
-      o.start(t); o.stop(t+0.26);
-    });
-  },
-  /* CONTINUAR: el acorde de arrancar. Quinta y octava, que es lo que
-     suena a "vamos" en cualquier maquina recreativa. */
-  goHit:function(){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this;
-    [[196,0,0.9],[294,0.008,0.75],[392,0.016,0.62],[587,0.10,0.5],[784,0.20,0.85]]
-      .forEach(function(q){
-        var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-        o.type="square"; o.frequency.value=q[0];
-        var d2=q[0]>500?0.55:0.40;
-        g.gain.setValueAtTime(0.0001,t+q[1]);
-        g.gain.exponentialRampToValueAtTime(0.11*q[2],t+q[1]+0.009);
-        g.gain.exponentialRampToValueAtTime(0.0001,t+q[1]+d2);
-        o.connect(g); g.connect(self.bus); g.connect(self.verb);
-        o.start(t+q[1]); o.stop(t+q[1]+d2+0.06);
-      });
-    var n=Math.floor(this.ctx.sampleRate*0.42);
-    var b=this.ctx.createBuffer(1,n,this.ctx.sampleRate), d=b.getChannelData(0);
-    for(var k=0;k<n;k++) d[k]=(Math.random()*2-1);
-    var sr=this.ctx.createBufferSource(); sr.buffer=b;
-    var bp=this.ctx.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=1.1;
-    bp.frequency.setValueAtTime(320,t); bp.frequency.exponentialRampToValueAtTime(5200,t+0.34);
-    var ng=this.ctx.createGain();
-    ng.gain.setValueAtTime(0.0001,t);
-    ng.gain.exponentialRampToValueAtTime(0.055,t+0.26);
-    ng.gain.exponentialRampToValueAtTime(0.0001,t+0.44);
-    sr.connect(bp); bp.connect(ng); ng.connect(this.bus); ng.connect(this.verb); sr.start(t);
-  },
-  coin:function(){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, self=this;
-    [[988,0],[1319,0.075],[1568,0.15]].forEach(function(p){
-      var o=self.ctx.createOscillator(), g=self.ctx.createGain();
-      o.type="square"; o.frequency.value=p[0];
-      g.gain.setValueAtTime(0.0001,t+p[1]);
-      g.gain.exponentialRampToValueAtTime(0.16,t+p[1]+0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+p[1]+0.22);
-      o.connect(g); g.connect(self.master); g.connect(self.verb);
-      o.start(t+p[1]); o.stop(t+p[1]+0.3);
-    });
-  }
+  pick:function(){ this.fx("click"); },
+  deny:function(){ this.fx("hurt"); },
+  goHit:function(){ this.fx("sweep"); },
+  coin:function(){ this.fx("click"); if(this.live())this.clang(.25); }
 };
 
-/* ===========================================================
-   LA BANDA SONORA — sintetizada, como todo el audio de este juego.
-
-   POR QUE SINTETIZADA Y NO UN MP3. Un archivo de musica son dos o
-   tres megas que hay que descargar antes de que suene nada, se queda
-   en la cache del telefono cuando el juego cambia, y obliga a pedirle
-   la red al navegador en el peor momento. Esto pesa CERO bytes, suena
-   en el primer cuadro y no puede quedar desacompasado del juego
-   porque se genera contra el mismo reloj.
-
-   DE QUE ESTA HECHA, y por que cada pieza:
-
-   · EL PEDAL. Un re grave sostenido que no se mueve nunca. Es lo que
-     hace que una escena se lea como "algo va mal" sin decirlo: el
-     oido lo deja de escuchar a los diez segundos y solo nota su
-     ausencia. Por eso el silencio del arranque de la arena pega.
-   · EL COLCHON. Tres sierras desafinadas entre si por unos pocos
-     centesimos. La desafinacion es lo unico que separa "sintetizador"
-     de "orquesta": sin ella son tres osciladores, con ella es una
-     seccion de cuerdas.
-   · EL GOLPE DE METAL (`braam`). Parciales INARMONICOS, el mismo
-     criterio que ya usa `titleHit`: un metal no tiene armonicos
-     enteros, y es justo eso lo que separa "metal" de "tambor".
-   · LA GUITARRA. Es el guiño chileno, y es el corazon de esto.
-
-   EL GUIÑO CHILENO ESTA EN EL RITMO, NO EN UN ADORNO. La cueca va en
-   6/8 y su gracia es la HEMIOLA: el rasgueo acentua 1-3-5 mientras el
-   bajo acentua 1-4, asi que el mismo compas se oye en dos metricas a
-   la vez. Eso es lo que hace que una cueca suene a cueca aunque se
-   toque lenta y en menor, que es exactamente lo que hace falta aqui:
-   una fonda que ya no existe, oida de lejos. Un charango alegre
-   encima de un apocalipsis habria sido un chiste; esto es un duelo.
-
-   LA GUITARRA ES KARPLUS-STRONG DE VERDAD. Una rafaga de ruido
-   metida en una linea de retardo del largo de un periodo, con el eco
-   filtrado y realimentado: es el modelo fisico de una cuerda
-   pulsada, y suena a cuerda pulsada y no a "bip". Se genera en un
-   buffer y se cachea por nota, asi que pulsar la misma cuerda dos
-   veces no cuesta nada.
-
-   EL RELOJ NO ES `setTimeout`. Un temporizador de JavaScript llega
-   tarde y desigual —y mas en un telefono con el juego corriendo—, asi
-   que marcaria el ritmo cojeando. Se agenda POR ADELANTADO contra el
-   reloj del audio, que es el unico que no se desvia: cada 120 ms se
-   escribe todo lo que suena en los proximos 500 ms. El juego puede
-   tener un tiron de 200 ms y la musica no se entera.
-   =========================================================== */
-var MUS = (function(){
-  var ctx = null, bus = null, colchon = null, reloj = 0, paso = 0, vivo = false, escena = "";
-  var cuerdas = {};                       /* notas de guitarra ya generadas */
-  var sostenidos = [];                    /* lo que hay que apagar al parar */
-  var ADELANTO = 0.5, REVISA = 120;       /* segundos de margen, ms de revision */
-
-  /* Re menor, que es la tonalidad del arpegio del titulo: la musica y
-     el golpe del logotipo tienen que estar en la misma casa. */
-  var D1=36.71, D2=73.42, A2=110.00, F3=174.61, D3=146.83, A3=220.00,
-      D4=293.66, E4=329.63, F4=349.23, G4=392.00, A4=440.00, Bb4=466.16, C5=523.25, D5=587.33;
-  var COMPAS = 6, CORCHEA = 0.345;        /* 6/8 a ~58 negras con puntillo */
-
-  function nodo(tipo, f){ var o=ctx.createOscillator(); o.type=tipo; o.frequency.value=f; return o; }
-  function sobre(t, pico, sube, baja){
-    var g=ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(pico, t+sube);
-    g.gain.exponentialRampToValueAtTime(0.0001, t+sube+baja);
-    return g;
-  }
-
-  /* --- la cuerda pulsada --- */
-  function cuerda(freq, seg){
-    var clave = Math.round(freq)+"@"+seg;
-    if(cuerdas[clave]) return cuerdas[clave];
-    var sr=ctx.sampleRate, n=Math.floor(sr*seg), largo=Math.max(2,Math.round(sr/freq));
-    var b=ctx.createBuffer(1,n,sr), d=b.getChannelData(0), i;
-    /* La rafaga inicial decide el TIMBRE: ruido pelado da cuerda de
-       metal, ruido ya suavizado da cuerda de nailon. Una guitarra
-       criolla es de nailon, asi que se suaviza. */
-    var linea=new Float32Array(largo), previo=0;
-    for(i=0;i<largo;i++){ var r=Math.random()*2-1; previo=(previo+r)*0.5; linea[i]=previo; }
-    var pos=0, ultimo=0, amort=0.5 - Math.min(0.12, freq/4000);
-    for(i=0;i<n;i++){
-      var v=linea[pos];
-      d[i]=v;
-      /* el promedio con la muestra anterior es el filtro: cada vuelta
-         se come los agudos, que es como se apaga una cuerda de verdad */
-      ultimo = (v + ultimo) * amort + v * (0.5 - amort);
-      linea[pos] = ultimo * 0.996;
-      pos = (pos+1) % largo;
-    }
-    /* cola suave: cortar un buffer en seco deja un chasquido */
-    for(i=Math.floor(n*0.75);i<n;i++) d[i] *= 1-(i-n*0.75)/(n*0.25);
-    cuerdas[clave]=b;
-    return b;
-  }
-  function pulsa(freq, t, vol, seg){
-    var s=ctx.createBufferSource(); s.buffer=cuerda(freq, seg||1.5);
-    var g=ctx.createGain(); g.gain.value=vol;
-    s.connect(g); g.connect(bus); s.start(t);
-    return s;
-  }
-
-  /* --- el golpe de metal, inarmonico --- */
-  function braam(t, fuerza){
-    [[58,2.8],[87,2.4],[131,2.0],[197,1.5],[311,1.0]].forEach(function(par,i){
-      var o=nodo(i<2?"sine":"sawtooth", par[0]);
-      var g=ctx.createGain();
-      g.gain.setValueAtTime(0.0001,t);
-      g.gain.linearRampToValueAtTime(fuerza*(0.22/(i+1)), t+0.55);  /* ataque LENTO: eso es lo cinematografico */
-      g.gain.exponentialRampToValueAtTime(0.0001, t+par[1]);
-      var f=ctx.createBiquadFilter(); f.type="lowpass";
-      f.frequency.setValueAtTime(220,t); f.frequency.linearRampToValueAtTime(1400,t+0.5);
-      o.connect(f); f.connect(g); g.connect(bus);
-      o.start(t); o.stop(t+par[1]+0.1);
-    });
-  }
-
-  /* --- el bombo de piso, y el hueco que se abre para el --- */
-  function bombo(t, fuerza){
-    var o=nodo("sine",96), g=ctx.createGain();
-    o.frequency.setValueAtTime(96,t); o.frequency.exponentialRampToValueAtTime(41,t+0.22);
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(0.46*fuerza,t+0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+0.42);
-    o.connect(g); g.connect(bus); o.start(t); o.stop(t+0.5);
-    /* El chasquido del parche. Sin el, un seno grave es un "uf" y no un
-       golpe: el ataque de una percusion vive en los agudos. */
-    var n=Math.floor(ctx.sampleRate*0.02), b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0);
-    for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,6);
-    var sc=ctx.createBufferSource(); sc.buffer=b;
-    var sg=ctx.createGain(); sg.gain.value=0.07*fuerza;
-    sc.connect(sg); sg.connect(bus); sc.start(t);
-    agachar(t, fuerza);
-  }
-  /* SIDECHAIN. El pedal y el colchon se agachan un instante en cada
-     golpe y vuelven solos. Es el truco que hace respirar a una banda
-     sonora: sin el, lo sostenido tapa los transitorios y el ritmo se
-     oye como un zumbido con bultos. Medido antes y despues sobre la
-     envolvente: el pico pasaba un 68% por encima de la base, y eso es
-     justo lo que no se lee como pulso. */
-  function agachar(t, fuerza){
-    if(!colchon) return;
-    var g=colchon.gain, hondo=1-0.34*fuerza;
-    g.cancelScheduledValues(t);
-    g.setValueAtTime(1, t);
-    g.linearRampToValueAtTime(hondo, t+0.018);
-    g.linearRampToValueAtTime(1, t+0.30);
-  }
-
-  /* --- el tormento: la percusion de caja de la cueca, aqui en polvo --- */
-  function tormento(t, fuerza){
-    var n=Math.floor(ctx.sampleRate*0.07);
-    var b=ctx.createBuffer(1,n,ctx.sampleRate), d=b.getChannelData(0);
-    for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.5);
-    var s=ctx.createBufferSource(); s.buffer=b;
-    var f=ctx.createBiquadFilter(); f.type="bandpass"; f.frequency.value=2100; f.Q.value=0.8;
-    var g=ctx.createGain(); g.gain.value=0.11*fuerza;
-    s.connect(f); f.connect(g); g.connect(bus); s.start(t);
-  }
-
-  /* ===========================================================
-     LAS DOS ESCENAS
-
-     `portada` es el duelo: guitarra, pedal y un braam cada ocho
-     compases. `seleccion` aprieta —sube el colchon, mete el tormento
-     y acorta el braam— porque ahi ya se eligio pelear. Es el mismo
-     tema: lo que cambia es la tension, no la melodia, asi que pasar
-     de una pantalla a otra no se oye como cambiar de disco.
-     =========================================================== */
-  /* Rasgueo de cueca: los seis corcheas del compas. 2 = acento. */
-  var RASGUEO = [2,0,1,2,0,1];
-  /* EL MOTIVO: ocho compases que vuelven. Una nota por compas, y dos
-     silencios puestos a proposito.
-
-     Que VUELVA es la mitad del trabajo. Antes esto sacaba la nota de
-     una lista con un indice que avanzaba a saltos: no repetia nunca y
-     por eso no se recordaba nunca — sonaba a deambular, que es lo
-     contrario de un tema. Un motivo que regresa cada ocho compases es
-     lo que convierte un colchon en una banda sonora.
-
-     Los silencios de los compases 4 y 8 no son huecos: el 8 es el que
-     deja caer el braam del compas siguiente en el vacio, y el 4 es el
-     que hace que la segunda mitad se oiga como respuesta a la primera.
-     El si bemol del compas 7 es la unica nota ajena al acorde y es la
-     que duele; por eso va al final de la frase y no al principio. */
-  var MOTIVO = [[D5,2],[C5,0],[A4,3],[0,0],[F4,2],[G4,0],[A4,2],[0,0]];
-  var CONTRA  = [0,0,0,0,0,0,[Bb4,4],0];   /* la nota que duele, en su sitio */
-
-  function compasPortada(t, c){
-    var i, acento;
-    for(i=0;i<COMPAS;i++){
-      acento = RASGUEO[i];
-      if(!acento) continue;
-      /* la guitarra toca el acorde de re menor desplegado */
-      var nota = [D3,A3,F3,D4,A3,F3][i];
-      pulsa(nota, t+i*CORCHEA, acento===2?0.26:0.14, 1.4);
-    }
-    bombo(t, 1);                                  /* el bajo acentua 1... */
-    bombo(t+3*CORCHEA, 0.72);                     /* ...y 4: ahi esta la hemiola */
-    if(c%8===0) braam(t, 1);
-    if(c%4===2) pulsa(D2, t, 0.26, 2.6);
-    var m = MOTIVO[c%8];
-    if(m[0]) pulsa(m[0], t+m[1]*CORCHEA, 0.19, 2.1);
-    var x = CONTRA[c%8];
-    if(x) pulsa(x[0], t+x[1]*CORCHEA, 0.15, 1.9);
-  }
-  function compasSeleccion(t, c){
-    var i;
-    for(i=0;i<COMPAS;i++){
-      if(RASGUEO[i]) tormento(t+i*CORCHEA, RASGUEO[i]===2?1:0.5);
-    }
-    bombo(t,1); bombo(t+2*CORCHEA,0.6); bombo(t+3*CORCHEA,0.8);
-    if(c%4===0) braam(t, 0.8);
-    pulsa([D3,F3,A3,D4][c%4], t, 0.12, 1.2);
-  }
-
-  /* --- el pedal y el colchon, que no se reagendan: viven mientras viva la escena --- */
-  function sostener(){
-    var t=ctx.currentTime;
-    colchon = ctx.createGain(); colchon.gain.value = 1; colchon.connect(bus);
-    var sub=nodo("sine",D1), sg=ctx.createGain();
-    sg.gain.setValueAtTime(0.0001,t); sg.gain.linearRampToValueAtTime(0.22,t+3);
-    sub.connect(sg); sg.connect(colchon); sub.start(t);
-    sostenidos.push([sub,sg]);
-    /* tres sierras separadas por unos centesimos: eso es lo que suena
-       a seccion y no a oscilador */
-    [0,-7,+9].forEach(function(cent,i){
-      var o=nodo("sawtooth", D2*Math.pow(2,cent/1200)*(i===2?2:1));
-      var f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=300; f.Q.value=3;
-      var g=ctx.createGain();
-      g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.040,t+5);
-      /* el filtro respira muy lento: sin esto el colchon es una pared */
-      var l=nodo("sine",0.035), lg=ctx.createGain(); lg.gain.value=170;
-      l.connect(lg); lg.connect(f.frequency); l.start(t);
-      o.connect(f); f.connect(g); g.connect(colchon); o.start(t);
-      sostenidos.push([o,g],[l,null]);
-    });
-  }
-
-  function agenda(){
-    if(!vivo) return;
-    var limite = ctx.currentTime + ADELANTO;
-    while(reloj < limite){
-      if(escena==="seleccion") compasSeleccion(reloj, paso);
-      else compasPortada(reloj, paso);
-      reloj += COMPAS*CORCHEA; paso++;
-    }
-  }
-
-  return {
-    /* `escena` decide el arreglo. Llamarlo con la misma escena dos
-       veces no reinicia nada: el tema sigue donde iba, que es lo que
-       hace que volver de la seleccion a la portada no se note. */
-    tocar:function(cual){
-      if(!A.init() || !A.live()) return;
-      ctx = A.ctx; bus = A.mus;
-      if(vivo && escena===cual) return;
-      escena = cual;
-      if(!vivo){
-        vivo = true; reloj = ctx.currentTime + 0.12; paso = 0;
-        sostener(); agenda();
-        MUS._t = setInterval(agenda, REVISA);
-      }
-      A.nivel("mus", cual==="seleccion" ? 0.50 : 0.44, 2.2);
-    },
-    /* El silencio es una decision de diseño, no un apagon: se baja en
-       1,2 s para que la arena entre en un vacio y no en un corte. */
-    parar:function(seg){
-      if(!vivo) return;
-      A.nivel("mus", 0, seg===undefined?1.2:seg);
-      var ctxLocal = ctx, fin = ctxLocal.currentTime + (seg===undefined?1.2:seg) + 0.1;
-      clearInterval(MUS._t); MUS._t = 0; vivo = false; escena = "";
-      sostenidos.forEach(function(par){ try{ par[0].stop(fin); }catch(e){} });
-      sostenidos = [];
-    },
-    get sonando(){ return vivo; },
-    /* Sonda: deja LEER la ganancia del colchon, que es donde se ve el
-       ducking. Medirlo por la envolvente de salida no sirve —quitar el
-       ducking solo ensucia el pulso un poco y cualquier umbral que lo
-       cazara estaria elegido para que cayera—, y aqui lo que se quiere
-       comprobar es el mecanismo: que lo sostenido SE AGACHA en cada
-       golpe y vuelve solo. */
-    __pruebas: { colchon: function(){ return colchon ? colchon.gain.value : null; } }
-  };
-})();
-
+try { A.on=localStorage.getItem("18z.sound")!=="off"; } catch(e){}
 var sndBtn = $("sndBtn");
 function paintSnd(){
   var viva = A.live(), son = viva && A.on;
@@ -1597,23 +787,27 @@ function paintSnd(){
   sndBtn.classList.toggle("locked", !viva);    /* el navegador aun no deja */
   sndBtn.setAttribute("aria-pressed", son ? "true" : "false");
   sndBtn.setAttribute("aria-label", son ? "Silenciar el sonido" : "Activar el sonido");
+  $("enableAudio").hidden = viva || !A.on;
   sndBtn.title = son ? "Silenciar" : "Activar sonido";
 }
 /* Se reintenta varias veces por si el visor si concede el permiso: donde
    lo concede, el ambiente arranca junto con el video y nadie toca nada.
    Donde no, ningun codigo puede sonar antes de un toque. */
-function tryUnlock(){ if(A.live()) return; wakeAudio(); }
+function tryUnlock(){ if(!A.on || A.live()) return; wakeAudio(); }
 /* resume() es asincrono: lo que dependa de que el audio quedo vivo tiene
    que engancharse a su promesa, no correr en la linea siguiente. */
 function wakeAudio(alQuedarVivo){
+  if(!A.on || (A.live() && A.started && !alQuedarVivo)) return;
   if(!A.unlock()) return;
   function listo(){
-    if(A.on) A.start();
+    if(A.on){
+      A.start();A.announce();
+      if(ended && A.cue==="cenizas")A.buffer("elenco").catch(()=>{});
+    }
     paintSnd();
-    musicaDeLaPantalla();
     if(alQuedarVivo) alQuedarVivo();
   }
-  if(A.ctx.state === "suspended"){
+  if(!A.live()){
     var pr = A.ctx.resume();
     if(pr && pr.then) pr.then(listo, function(){ paintSnd(); });
     else listo();
@@ -1665,9 +859,12 @@ function makeFX(idLienzo, cuantasBrasas){
   }
   var cxs = new Float32Array(SW), cxs2 = new Float32Array(SW);
   var cys = new Float32Array(SH), cys2 = new Float32Array(SH), cys3 = new Float32Array(SH);
+  var pending, lastFX=0;
   function frame(ts){
     if(!running) return;
-    requestAnimationFrame(frame);
+    pending=requestAnimationFrame(frame);
+    if(ts-lastFX<32) return;
+    lastFX=ts;
     var W = cv.width, H = cv.height, t = ts/1000, x, y;
     cx.clearRect(0,0,W,H);
     if(ready){
@@ -1708,8 +905,8 @@ function makeFX(idLienzo, cuantasBrasas){
   return {
     prepare:function(imgEl){ try{ build(imgEl); }catch(e){} },
     resize:resize,
-    on:function(){ if(running) return; running = true; cv.classList.add("on"); requestAnimationFrame(frame); },
-    off:function(){ running = false; cv.classList.remove("on"); }
+    on:function(){ if(running) return; running = true; cv.classList.add("on"); if(!REDUCE) pending=requestAnimationFrame(frame); },
+    off:function(){ running = false; cancelAnimationFrame(pending); cv.classList.remove("on"); }
   };
 }
 var FX    = makeFX("fx", 62);
@@ -1724,19 +921,13 @@ var PARTS = ["logoWrap","bar","ctaGlow","cta","credits"];
 var ended = false, playing = false, clock = [];
 
 function titleOn(on){
+  $("cta").disabled=!on || !window.Arena;
+  $("credits").disabled=!on; $("roster").disabled=!on; $("listen").disabled=!on;
+  $("title").classList.toggle("ready", on);
+  $("skip").hidden=ended;
+  $("studio").hidden=SEL.abierta;
+  $("replayBtn").hidden=!on;
   PARTS.forEach(function(id){ $(id).classList.toggle("in", on); });
-  CAST.forEach(function(c, i){
-    var f = $("fig-"+c.id), sh = $("sh-"+c.id), sw = f.querySelector(".sway");
-    sh.style.transitionDelay = (c.wait + 0.55).toFixed(2) + "s";
-    /* el balanceo arranca recien cuando el personaje ya aterrizo, para
-       que no haya un tiron entre la entrada y el reposo */
-    sw.style.animation = on
-      ? "sway " + (3.9 + i*0.33).toFixed(2) + "s ease-in-out " +
-        (c.wait + 1.0).toFixed(2) + "s infinite alternate"
-      : "none";
-    f.classList.toggle("in", on);
-    sh.classList.toggle("in", on);
-  });
 }
 function clearClock(){ clock.forEach(clearTimeout); clock = []; }
 
@@ -1749,44 +940,24 @@ function fogonazo(conAro){
   if(conAro){ r.classList.remove("go"); void r.offsetWidth; r.classList.add("go"); }
 }
 
-/* UNA sola funcion decide que musica corresponde, y la llaman todas
-   las pantallas. Con la decision repartida por cada transicion ya
-   habia dos verdades —volver de la seleccion dejaba el arreglo de la
-   seleccion sonando en la portada— y el fallo solo se oye, asi que no
-   lo caza ninguna captura de pantalla. */
-/* Un UNICO sitio desde el que vibra el juego. Repartir `navigator.vibrate`
-   por el archivo es como se pierde el control de esto: en iPhone no existe
-   —comprobado en el aparato en otro proyecto, no supuesto— asi que ahi la
-   guarda es lo unico que hay, y el acuse tiene que ser visual igual. */
-function haptic(patron){
-  try{ if(navigator.vibrate) navigator.vibrate(patron); }catch(e){}
-}
-
-function musicaDeLaPantalla(){
-  if(!A.live() || !A.on){ return; }
-  if(window.ARENA && ARENA.abierta){ MUS.parar(); return; }
-  if(!ended){ MUS.parar(0.4); return; }   /* durante la intro manda el video */
-  MUS.tocar(SEL.abierta ? "seleccion" : "portada");
-}
-
-function toTitle(){
+function toTitle(returning=false){
   if(ended) return;
+  $("skip").hidden = true;
   ended = true; playing = false; clearClock();
-  fogonazo(true);
-  A.titleHit();
-  clock.push(setTimeout(musicaDeLaPantalla, 900));
-  setTimeout(function(){
+  prefs.set("intro","seen");
+  if(!returning)fogonazo(true);
+  $("prologo").classList.remove("roll");
+  if(A.started && (!A.song || vid.currentTime<7.35)) A.scene("cenizas",true);
+  if(!returning)A.titleHit();
+  clock.push(setTimeout(function(){
     still.classList.add("on");
     vid.classList.add("gone"); anim.classList.add("gone");
-    setTimeout(function(){ try{ vid.pause(); }catch(e){} }, 380);
+    clock.push(setTimeout(function(){ try{ vid.pause(); }catch(e){} }, 380));
     titleOn(true);
-    /* el fuego entra cuando la coreografia ya paso: durante la entrada
-       el cuadro se dedica entero a mover el logotipo y los seis */
-    clock.push(setTimeout(function(){ FX.on(); }, 1000));
-    CAST.forEach(function(c, i){
-      clock.push(setTimeout(function(){ A.step(i); }, (c.wait + 0.82) * 1000));
-    });
-  }, 90);
+    if(window.Arena)Arena.prepare(SEL.last);
+    FX.on();
+    if(A.started)A.buffer("elenco").catch(()=>{});
+  }, returning?0:90));
 }
 
 function armClock(ms){
@@ -1797,79 +968,96 @@ function armClock(ms){
 
 /* --- camino 2: WebP animado. Un <img> no depende del permiso de
        reproduccion automatica, asi que la intro siempre corre. --- */
+var attempt=0, fallback=false, risen=false;
 function useAnim(){
-  if(ended || playing) return;
-  try{ vid.pause(); vid.removeAttribute("src"); vid.load(); }catch(e){}
-  anim.onload = function(){
-    if(ended) return;
-    playing = true; anim.classList.add("on"); armClock(5000);
+  if(ended || fallback) return;
+  fallback=true;
+  vid.pause();
+  var current=attempt;
+  anim.onload=function(){
+    if(ended || current!==attempt) return;
+    playing=true;
+    anim.classList.add("on");
+    armClock(5000);
   };
-  anim.onerror = function(){ toTitle(); };
-  anim.src = "assets/intro-anim.webp";
+  anim.onerror=function(){if(current===attempt) toTitle();};
+  anim.src="assets/intro-anim.webp";
+  clock.push(setTimeout(toTitle,3500));
 }
 
 function startVideo(){
-  ended = false; playing = false; clearClock();
+  var current=++attempt;
+  ended=playing=fallback=risen=false;
+  clearClock();
   titleOn(false); FX.off();
   still.classList.remove("on");
-  vid.classList.remove("gone"); anim.classList.remove("gone"); anim.classList.remove("on");
-  vid.muted = true; vid.defaultMuted = true; vid.playsInline = true;
-  if(!vid.getAttribute("src") && !vid.querySelector("source")) { useAnim(); return; }
-  try{ vid.currentTime = 0; }catch(e){}
-  var p = vid.play();
-  if(p && p.then){
-    p.then(function(){
-      playing = true;
-      try{ vid.playbackRate = REDUCE ? 1 : 0.88; }catch(e){}
-    }).catch(function(){
-      setTimeout(function(){
-        if(ended || playing) return;
-        var q = vid.play();
-        if(q && q.then) q.then(function(){
-          playing = true;
-          try{ vid.playbackRate = REDUCE ? 1 : 0.88; }catch(e){}
-        }).catch(useAnim);
-        else playing = true;
-      }, 250);
+  vid.classList.remove("gone");
+  anim.classList.remove("gone","on");
+  anim.onload=anim.onerror=null; anim.removeAttribute("src");
+  if(REDUCE){ vid.pause(); toTitle(true); return; }
+  $("prologo").classList.remove("roll");
+  vid.muted=true; vid.playsInline=true;
+  try{
+    vid.currentTime=0; vid.playbackRate=1; A.pendingTitle=false; A.scene("cenizas",true);
+    // Dar al decodificador una breve ventaja en dispositivos con autoplay.
+    const ready=A.on && A.init()?A.buffer("cenizas").catch(()=>{}):Promise.resolve();
+    var play=Promise.race([ready,new Promise(r=>setTimeout(r,3200))]).then(()=>{
+      if(current===attempt&&!ended&&!document.hidden)return vid.play();
     });
-  } else playing = true;
-  if(REDUCE) setTimeout(toTitle, 500);
+    if(play) play.catch(function(){if(current===attempt && !document.hidden) useAnim();});
+  }catch(e){ useAnim(); }
+  clock.push(setTimeout(function(){if(!playing) useAnim();},6800));
+  clock.push(setTimeout(toTitle,16500));
 }
-
-var risen = false;
-vid.addEventListener("timeupdate", function(){
-  if(!vid.duration) return;
-  var left = (vid.duration - vid.currentTime) / (vid.playbackRate || 1);
-  if(!risen && left < 0.62){ risen = true; A.riser(); }
-  if(vid.currentTime >= vid.duration - 0.06) toTitle();
+vid.addEventListener("playing",function(){
+  if(ended || fallback){vid.pause();return;}
+  playing=true;
+  if(A.started && (!A.song || A.stalled || Math.abs(A.ctx.currentTime-A.origin-vid.currentTime)>.10))A.scene("cenizas",true);
+  A.stalled=false;
+  const prologo=$("prologo");
+  prologo.classList.add("roll");
+  for(const a of prologo.getAnimations()){a.currentTime=vid.currentTime*1000;a.play();}
 });
-vid.addEventListener("ended", toTitle);
-vid.addEventListener("error", function(){ if(!ended && !playing) useAnim(); });
+vid.addEventListener("waiting",()=>{
+  if(ended || fallback)return;
+  for(const a of $("prologo").getAnimations())a.pause();
+  if(playing && A.track){
+    A.stalled=true;
+    A.track.gain.setTargetAtTime(0,A.ctx.currentTime,.04);
+  }
+});
+vid.addEventListener("timeupdate",function(){
+  if(ended || fallback || !vid.duration) return;
+  if(!risen && vid.duration-vid.currentTime<0.62){risen=true; A.riser();}
+});
+vid.addEventListener("ended",function(){if(!fallback) toTitle();});
+vid.addEventListener("error",function(){if(attempt) useAnim();});
 
 /* ---------- toque en cualquier parte ---------- */
 function onTap(e){
+  if(!$("arena").hidden || !$("album").hidden) return;
+  var blocked=A.on && !A.live();
   if(e && e.target && e.target.closest && e.target.closest("#tools")) return;
   /* Destrabar va PRIMERO: un toque es un gesto valido para el navegador
      aunque esta pantalla no haga nada con el, y desperdiciarlo deja el
      sonido apagado sin motivo. */
   wakeAudio();
-  /* En la seleccion Y EN LA ARENA mandan sus propios controles: un toque
-     al aire no puede elegir, continuar ni —peor— abrir la seleccion por
-     encima de un combate en curso. Sin la guarda de la arena, cualquier
-     toque fuera de los botones la tapaba con la grilla y el juego
-     quedaba sonando debajo. Lo caza `test-transiciones` al volver. */
+  /* en la seleccion mandan sus propios controles: un toque al aire no
+     puede elegir ni continuar por nadie */
   if(SEL.abierta) return;
-  if(window.ARENA && ARENA.abierta) return;
-  if(!ended){ toTitle(); return; }
+  if(!ended){ if(!blocked) toTitle(); return; }
+  if($("roster").disabled) return;
   A.coin();
   SEL.entrar();          /* pone su propio destello: el corte es suyo */
 }
 document.addEventListener("pointerdown", onTap);
 document.addEventListener("keydown", function(e){
+  if(!$("arena").hidden || !$("album").hidden) return;
+  if(SEL.abierta) return;
   var f = document.activeElement;
   if(f && (f.tagName === "BUTTON" || f.tagName === "A")) return;
   if(e.key==="Enter"||e.key===" "){ e.preventDefault(); onTap(null); }
-  if(e.key==="Escape" && SEL.abierta) SEL.salir();
+
 });
 
 /* Atender el toque en pointerdown y no solo en click: en el telefono un
@@ -1879,50 +1067,68 @@ document.addEventListener("keydown", function(e){
 function alTocar(el, fn){
   var ultimo = 0;
   el.addEventListener("pointerdown", function(e){
-    e.stopPropagation(); ultimo = Date.now(); fn(e);
+    e.stopPropagation(); if(el.id==="cta") e.preventDefault(); ultimo = Date.now(); fn(e);
   });
   el.addEventListener("click", function(e){
     e.stopPropagation();
-    if(Date.now() - ultimo < 800) return;
+    if(e.detail && Date.now() - ultimo < 800) return;
     fn(e);
   });
 }
 
+function playTrack(name){
+  for(const btn of $("tracks").children)btn.setAttribute("aria-pressed",btn.dataset.cue===name);
+  A.scene(name,true);
+}
+alTocar($("listen"),()=>{
+  if(!A.on)sndBtn.click();
+  wakeAudio();A.pick();clearClock();titleOn(false);FX.off();
+  $("album").hidden=false;playTrack("cenizas");
+  $("tracks").firstElementChild.focus();
+});
+for(const btn of $("tracks").children)btn.onclick=()=>{A.pick();playTrack(btn.dataset.cue);};
+function closeAlbum(){
+  $("album").hidden=true;A.scene("cenizas",true);A.pick();titleOn(true);FX.on();
+  $("listen").focus();
+}
+$("closeAlbum").onclick=closeAlbum;
+document.addEventListener("keydown",e=>{if(!$("album").hidden&&e.key==="Escape"){e.preventDefault();closeAlbum();}});
+alTocar($("skip"),function(){wakeAudio(); A.pick(); toTitle();});
+alTocar($("enableAudio"),function(){wakeAudio();});
+$("credits").addEventListener("pointerdown",e=>e.stopPropagation());
+$("credits").addEventListener("click",()=>{if(!$("credits").disabled&&window.Arena){wakeAudio();SEL.entrar(true);}});
+alTocar($("cta"),function(){ if(!$("cta").disabled) onTap(null); });
+alTocar($("roster"),function(){ if(!$("roster").disabled){wakeAudio();Arena.open(SEL.last);} });
 alTocar(sndBtn, function(){
   /* Dos caminos que no se pueden mezclar:
      1) el audio todavia no esta destrabado -> destrabar y encender.
      2) ya esta vivo -> alternar encendido/apagado.
      Antes se forzaba A.on=true antes de alternar, asi que la alternancia
      siempre terminaba en apagado y el boton quedaba pegado. */
-  if(!A.live()){
+  if(!A.live() || !A.started){
     A.on = true;
+    try{localStorage.setItem("18z.sound","on");}catch(e){}
     wakeAudio(function(){
+      A.master.gain.setTargetAtTime(0.85,A.ctx.currentTime,0.05);
       A.blip();
-      /* si la intro todavia corre, se vuelve al cuadro 0: asi el sonido
-         y el video quedan juntos desde el principio, que es el punto */
-      if(!ended){ risen = false; startVideo(); }
     });
     paintSnd();
     return;
   }
   A.on = !A.on;
+  try{localStorage.setItem("18z.sound",A.on?"on":"off");}catch(e){}
   var t = A.ctx.currentTime;
   A.master.gain.cancelScheduledValues(t);
   A.master.gain.setValueAtTime(A.master.gain.value, t);
   if(A.on){
     A.start();
     A.master.gain.linearRampToValueAtTime(0.85, t + 0.22);
-    musicaDeLaPantalla();
   } else {
     A.master.gain.linearRampToValueAtTime(0, t + 0.18);
-    /* Silenciar NO puede ser solo bajar el volumen: la banda sonora
-       sigue agendando compases contra el reloj del audio, y en un
-       telefono eso es trabajo —y bateria— por algo que nadie oye. */
-    MUS.parar(0.18);
   }
   paintSnd();
 });
-alTocar($("replayBtn"), function(){ wakeAudio(); risen = false; startVideo(); });
+alTocar($("replayBtn"), function(){ wakeAudio(); A.pick(); risen = false; startVideo(); });
 $("tools").addEventListener("pointerdown", function(e){ e.stopPropagation(); });
 
 document.addEventListener("visibilitychange", function(){
@@ -1930,1359 +1136,127 @@ document.addEventListener("visibilitychange", function(){
     if(A.ctx && A.ctx.state==="running") A.ctx.suspend();
     try{ vid.pause(); }catch(e){}
   } else {
-    if(A.on && A.ctx && A.ctx.state==="suspended") A.ctx.resume().then(function(){ A.start(); paintSnd(); }, function(){});
+    if(A.on && A.ctx && !A.live()) A.ctx.resume().then(function(){ A.start(); paintSnd(); }, function(){});
     else tryUnlock();
-    if(!ended && playing){ try{ vid.play(); }catch(e){} }
+    if(!ended && !fallback){ vid.play().catch(useAnim); }
   }
 });
 
 /* ===========================================================
-   PANTALLA DE SELECCION
-   El modulo es UNA imagen usada dos veces con recortes
-   complementarios. Lo que baja es el recorte izquierdo; el panel
-   del jugador es el derecho y nunca se mueve, porque tiene que
-   estar ahi desde el primer cuadro.
-   Toda la geometria va en PORCENTAJE del modulo: asi el ancho del
-   escenario puede cambiar entre telefonos sin descolocar nada.
+   Selección con teclado y pantalla táctil.
    =========================================================== */
 var SEL = (function(){
-  var COLX = [7.4163,17.1651,26.8541,36.5431,46.2321,55.9211];  /* x de las 6 columnas */
-  var ROWY = [19.6599,35.9192,51.7535,68.3316,84.4846];         /* y de las 5 filas */
-  var SW_ = 8.0144, SH_ = 8.7141;                               /* casilla */
-  var PLX = [7.5957,17.2847,26.9737,36.6627,46.4115,56.1005];   /* x de los rotulos */
-  var PLY = [28.7991,44.9522,61.2115,77.3645,93.4113];          /* y de los rotulos */
-  var PW_ = 7.7153, PH_ = 3.2944;                               /* rotulo */
-
-  var mod = $("selMod"), cort = $("curtain"), riel = $("rail");
-  var caja = $("p1Box"), spr = $("p1Sprite"), pista = $("p1Hint");
-  var nombre = $("p1Name"), nombreTxt = $("p1NameTxt"), destello = $("p1Glow");
-  var go = $("goBtn"), pg = $("pg-sel"), cont = $("slots");
-  var abierta = false, rodando = false, elegido = null, relojes = [];
-  var armada = false, PK = 0;                 /* escala unica del reparto */
-  var CASILLAS = COLX.length * ROWY.length;   /* 30 */
-
-  function reloj(fn, ms){ relojes.push(setTimeout(fn, ms)); }
-  function limpiar(){ relojes.forEach(clearTimeout); relojes = []; }
-  /* Encoge el texto hasta que QUEPA, midiendo lo renderizado. La regla
-     anterior deducia el cuerpo de letra del largo del nombre con umbrales
-     escritos a mano, y "Don Francis" —el primer nombre que la puso a
-     prueba— se paso 3,4 px de su placa. Con personajes entrando de a
-     poco, acertar el umbral a ojo es cuestion de tiempo; medir no falla. */
-  function encajar(caja, texto, base, minimo){
-    var t = base, paso = base > 14 ? 0.6 : 0.3;
-    texto.style.transform = "";            /* sin esto un reajuste se acumula */
-    while(t > minimo){
-      caja.style.fontSize = t.toFixed(2) + "px";
-      if(texto.offsetWidth <= caja.clientWidth) return;
-      t -= paso;
+  const pg=$("pg-sel"), slots=$("slots"), go=$("goBtn");
+  const saved=prefs.get("hero");
+  let abierta=false, current=0, last=GRILLA.find(h=>h.power && h.id===saved)||GRILLA[0];
+  function quickLabel(){
+    $("roster").textContent="JUGAR · "+last.nom.toUpperCase();
+  }
+  quickLabel();
+  function choose(index){
+    current=index;
+    const hero=GRILLA[index];
+    for(const [i,el] of Array.from(slots.children).entries()){
+      el.setAttribute("aria-pressed",i===index);
+      el.tabIndex=i===index?0:-1;
     }
-    /* Por debajo del minimo la letra deja de leerse, asi que en vez de
-       seguir bajando se CONDENSA en horizontal. Un nombre completo y
-       angosto se lee; uno cortado no — y como la placa centra su texto,
-       el recorte se comeria las DOS puntas a la vez. */
-    caja.style.fontSize = minimo.toFixed(2) + "px";
-    caja.style.letterSpacing = "-.03em";
-    var mide = texto.offsetWidth, tope = caja.clientWidth;
-    if(mide > tope) texto.style.transform = "scaleX(" + (tope/mide).toFixed(3) + ")";
+    pg.style.setProperty('--accent',hero.color);
+    $("sello").textContent=String(index+1).padStart(2,"0");
+    if(hero.power)Arena.prepare(hero);
+    $("p1Sprite").src="assets/p-"+hero.id+".webp";
+    Firma.guard(hero.id);
+    $("p1NameTxt").textContent=hero.nom.toUpperCase();
+    $("p1Hint").textContent=hero.power?hero.power+" · "+hero.tip:"Próximamente";
+    go.disabled=!hero.power;
+    go.hidden=!hero.power;
+    $("available").hidden=!!hero.power;
+    go.textContent=campaign?(Alameda.load(hero.id)?"CONTINUAR ▸":"INICIAR RUTA ▸"):"PELEAR  ▸";
   }
-  function poner(el, x, y, w, h){
-    el.style.left = x + "%"; el.style.top = y + "%";
-    el.style.width = w + "%"; el.style.height = h + "%";
-  }
-
-  /* --- armar las 30 casillas una sola vez --- */
-  /* Los rotulos se miden contra la tipografia que este cargada en ese
-     momento. Si Bungee todavia no llego, lo medido fue la de respaldo y
-     al llegar la buena los anchos cambian: hay que volver a ajustar.
-     Sin esto, un nombre que aqui cabe justo se sale en el telefono. */
-  function reajustarRotulos(){
-    var pls = cont.querySelectorAll(".plate"), i;
-    for(i = 0; i < pls.length; i++){
-      if(!pls[i].firstChild) continue;
-      pls[i].style.letterSpacing = ".02em";
-      encajar(pls[i], pls[i].firstChild, 10, 6.4);
+  function build(){
+    for(const [i,hero] of GRILLA.entries()){
+      const el=document.createElement("button");
+      el.className="slot"; el.style.setProperty('--tint',hero.color);
+      el.innerHTML='<img alt=""><span class="plate"><span></span></span>';
+      el.firstChild.src="assets/f-"+hero.id+".webp";
+      el.lastChild.firstChild.textContent=hero.nom.toUpperCase();
+      el.setAttribute("aria-label",hero.nom+(hero.power?", jugable":", ficha"));
+      if(hero.power) el.classList.add("playable");
+      alTocar(el,()=>{if(abierta){choose(i); el.focus({preventScroll:true}); A.pick();}});
+      slots.appendChild(el);
     }
-    if(elegido){ nombre.style.letterSpacing = ""; encajar(nombre, nombreTxt, 21, 12); }
   }
-
-  function armar(){
-    if(armada) return; armada = true;
-    if(GRILLA.length > CASILLAS && window.console)
-      console.warn("Zombies en el 18: hay " + GRILLA.length +
-                   " personajes y solo " + CASILLAS + " casillas.");
-    /* LOS OCHO VAN CENTRADOS, no pegados arriba a la izquierda.
-
-       Con dieciocho, llenar la grilla de corrido se veia bien. Con ocho
-       deja veintidos casillas vacias a la derecha y abajo, y el bloque
-       se lee como una lista a medio cargar en vez de como un reparto.
-       Dos filas de cuatro en el centro usan las mismas casillas pintadas
-       en la lamina del modulo —no hay que redibujar nada— y el conjunto
-       queda simetrico respecto del eje, que es donde el ojo lo busca.
-
-       Se calcula y no se escribe a mano: con otro numero de personajes
-       el bloque se recentra solo, y asi sumar o quitar a alguien sigue
-       siendo cambiar una lista. */
-    var FILAS_USO = Math.min(ROWY.length, Math.ceil(GRILLA.length/4) || 1);
-    var POR_FILA  = Math.min(COLX.length, Math.ceil(GRILLA.length/FILAS_USO));
-    var COL0 = Math.floor((COLX.length - POR_FILA)/2);
-    /* Vertical se redondea hacia ABAJO del hueco (round y no floor): con
-       cinco filas y dos usadas el centro exacto no existe, y dejar mas
-       aire ARRIBA que abajo cuelga el bloque del techo. El ojo acepta
-       mejor el peso abajo — es el mismo centrado optico de un cartel. */
-    var FIL0 = Math.round((ROWY.length - FILAS_USO)/2);
-    var puesto = {};
-    for(var k = 0; k < GRILLA.length; k++){
-      var cc = COL0 + (k % POR_FILA), rr = FIL0 + Math.floor(k / POR_FILA);
-      if(rr < ROWY.length) puesto[rr + ":" + cc] = GRILLA[k];
+  function fitLabels(){
+    for(const plate of slots.querySelectorAll('.plate')){
+      const name=plate.firstChild;
+      const ratio=(plate.clientWidth-6)/name.offsetWidth;
+      name.style.transform=ratio<1?'scaleX('+ratio+')':'';
     }
-
-    var n = 0;
-    for(var r = 0; r < ROWY.length; r++){
-      for(var c = 0; c < COLX.length; c++, n++){
-        var quien = puesto[r + ":" + c] || null;
-        /* La casilla tiene TRES estados y no dos: libre, PRONTO (hay
-           alguien dibujado pero todavia no se puede jugar con el) y
-           vacia. `data-who` se pone solo en las libres, asi que lo que
-           mira la regresion sigue siendo "con quien se puede pelear". */
-        var listo = esJugable(quien);
-        var b = document.createElement("button");
-        b.className = "slot " + (quien ? (listo ? "free" : "pronto") : "lock");
-        b.type = "button";
-        poner(b, COLX[c], ROWY[r], SW_, SH_);
-        if(quien){
-          var im = document.createElement("img");
-          im.src = "assets/f-" + quien.id + ".webp"; im.alt = "";
-          /* Si el rostro no esta, la casilla vuelve a ser una vacia en vez
-             de quedar con el icono de imagen rota: al sumar personajes el
-             olvido tipico es subir el cuerpo y no la cara. */
-          im.onerror = (function(btn){ return function(){
-            btn.className = "slot lock"; btn.tabIndex = -1;
-            btn.setAttribute("aria-label", "Casilla bloqueada");
-            btn.innerHTML = "";
-          }; })(b);
-          b.appendChild(im);
-          if(listo){
-            b.setAttribute("aria-label", "Elegir a " + quien.nom);
-            b.dataset.who = quien.id;
-          }else{
-            /* el rotulo lo dice con palabras: una cara apagada sin
-               texto no distingue "todavia no" de "no cargo" */
-            b.setAttribute("aria-label", quien.nom + ", disponible pronto");
-            b.setAttribute("aria-disabled", "true");
-            b.dataset.pronto = quien.id;
-          }
-        } else {
-          b.setAttribute("aria-label", "Casilla bloqueada");
-          b.setAttribute("aria-disabled", "true");
-          b.tabIndex = -1;
-        }
-        cont.appendChild(b);
-
-        var pl = document.createElement("div");
-        pl.className = "plate";
-        poner(pl, PLX[c], PLY[r], PW_, PH_);
-        if(quien){
-          /* La mayuscula se calcula, no se escribe: el nombre vive una
-             sola vez en PERSONAJES y aqui se muestra como toca. */
-          var tx = document.createElement("span");
-          tx.textContent = quien.nom.toUpperCase();
-          pl.appendChild(tx);
-          if(!listo) pl.classList.add("pronto");
-          cont.appendChild(pl);
-          pl.style.letterSpacing = ".02em";
-          encajar(pl, tx, 10, 6.4);
-          b.plate = pl;
-        } else cont.appendChild(pl);
-
-        (function(btn, quien2, listo2){
-          alTocar(btn, function(){
-            if(quien2 && listo2) elegir(quien2, btn);
-            else negar(btn);
-          });
-        })(b, quien, listo);
-      }
-    }
-    /* el panel del jugador, el rotulo y la chapa de continuar */
-    poner(caja,   69.2584, 27.9490, 21.4115, 42.6142);
-    poner(pista,  69.2584, 27.9490, 21.4115, 42.6142);
-    poner(nombre, 65.7297, 73.5388, 28.8278,  8.9267);
-    poner(go,     65.7895, 84.1658, 30.3828, 14.4527);
-    poner(destello, 72.0, 40.0, 16.0, 26.0);
-
-    /* una sola escala para los seis: la calcula el mas alto y el mas
-       ancho contra la caja, y deja un 3% de aire para que el balanceo
-       del reposo no roce el marco */
-    var bw = caja.offsetWidth, bh = caja.offsetHeight, maxW = 0, maxH = 0;
-    /* contra TODOS y no solo contra la portada: quien entre con
-       portada:null tambien tiene que caber en este panel */
-    ELENCO.forEach(function(c){ if(c.w > maxW) maxW = c.w; if(c.h > maxH) maxH = c.h; });
-    /* 12 px de alto y un 5% de ancho quedan libres a proposito: el reposo
-       de pelea gira y crece un poco, y sin ese aire el marco le cortaria
-       un hombro justo en el cuadro mas alto del balanceo */
-    PK = Math.min((bh - 12) / maxH, bw * 0.95 / maxW);
-    /* CONTINUAR ya no vuelve a la portada: entra a pelear con quien se
-       eligio. La pantalla de seleccion se cierra SIN su destello, porque
-       el que vale es el de la arena: dos fogonazos seguidos se leen como
-       un parpadeo y no como un corte. */
-    alTocar(go, function(){
-      if(!abierta) return;
-      if(!elegido){ A.deny(); sacudir(); return; }
-      A.goHit();
-      abierta=false; limpiar();
-      pg.classList.remove("on"); SELFX.off();
-      cort.classList.remove("roll"); riel.classList.remove("roll");
-      $("replayBtn").style.display="";
-      fogonazo(true);
-      var quien=elegido;
-      setTimeout(function(){ ARENA.abrir(quien); }, 70);
-    });
-    if(document.fonts && document.fonts.ready) document.fonts.ready.then(reajustarRotulos);
   }
-
-  var tShake = 0;
-  function sacudir(){
-    clearTimeout(tShake);
-    mod.classList.remove("shake"); void mod.offsetWidth; mod.classList.add("shake");
-    tShake = setTimeout(function(){ mod.classList.remove("shake"); }, 400);
+  let campaign=false;
+  function entrar(route=false){
+    if(abierta || !$("arena").hidden) return;
+    campaign=route;
+    pg.querySelector("h1").textContent=campaign?"ALAMEDA · CAMPAÑA":"ELIGE TU PERSONAJE";
+    abierta=true; Firma.cut(); A.scene("elenco"); clearClock(); titleOn(false); FX.off();
+    if(A.started)A.buffer("cerro").catch(()=>{});
+    if(!slots.childElementCount) build();
+    pg.classList.add('on'); SELFX.on();
+    choose(GRILLA.indexOf(last)); fitLabels();
+    slots.children[current].focus({preventScroll:true});
   }
-
-  function negar(btn){
-    A.deny();
-    btn.classList.remove("no"); void btn.offsetWidth; btn.classList.add("no");
-    setTimeout(function(){ btn.classList.remove("no"); }, 320);
-  }
-
-  function elegir(quien, btn){
-    if(elegido === quien.id){ A.pick(); return; }
-    elegido = quien.id;
-    A.pick();
-    var todas = cont.querySelectorAll(".slot"), i;
-    for(i = 0; i < todas.length; i++){
-      todas[i].classList.remove("sel");
-      if(todas[i].plate) todas[i].plate.classList.remove("sel");
-    }
-    void btn.offsetWidth;
-    btn.classList.add("sel");
-    if(btn.plate) btn.plate.classList.add("sel");
-
-    pista.classList.add("off");
-    destello.classList.remove("in"); void destello.offsetWidth; destello.classList.add("in");
-    /* se cambia la imagen con la entrada apagada y se vuelve a encender:
-       si no, el segundo personaje aparece ya colocado y sin entrada */
-    spr.classList.remove("in", "idle");
-    var med = POR_ID[quien.id];
-    if(med && PK){
-      spr.style.width  = Math.round(med.w * PK) + "px";
-      spr.style.height = Math.round(med.h * PK) + "px";
-    }
-    spr.src = "assets/p-" + quien.id + ".webp";
-    void spr.offsetWidth;
-    spr.classList.add("in");
-    reloj(function(){ spr.classList.remove("in"); spr.classList.add("idle"); }, 640);
-
-    nombreTxt.textContent = quien.nom.toUpperCase();
-    nombre.style.letterSpacing = "";
-    encajar(nombre, nombreTxt, 21, 12);
-    nombre.classList.remove("hit"); void nombre.offsetWidth; nombre.classList.add("hit");
-
-    go.classList.add("arm");
-    go.setAttribute("aria-disabled", "false");
-    go.setAttribute("aria-label", "Pelear con " + quien.nom);
-  }
-
-  /* --- la cortina --- */
-  function bajarCortina(){
-    rodando = true;
-    cort.classList.remove("roll"); riel.classList.remove("roll");
-    void cort.offsetWidth; void riel.offsetWidth;
-    A.shutter(0.88);
-    cort.classList.add("roll"); riel.classList.add("roll");
-    /* el 74% del recorrido es donde toca el suelo por primera vez:
-       ahi va el golpe, no al final de la animacion */
-    reloj(function(){ A.clang(1); sacudir(); }, 874);
-    reloj(function(){ A.clang(0.34); }, 1180);      /* el asiento del rebote */
-    reloj(function(){ rodando = false; }, 1220);
-  }
-
-  /* El cambio de pantalla es un CORTE tapado por el destello, no un
-     fundido entre las dos. Dos razones y las dos pesan:
-     - Es el idioma de una recreativa. Las maquinas cortan; fundir suena
-       a presentacion de diapositivas.
-     - Un fundido obliga al telefono a dibujar las DOS escenas a la vez
-       durante medio segundo, con sus dos lienzos de fuego y sus dos
-       fondos. Era el momento mas caro de toda la app, y era evitable.
-     El destello llega a su maximo a los 52 ms y sigue casi entero hasta
-     pasados los 300, asi que el cambio a los 110 ocurre a plena luz. */
-  function entrar(){
-    if(abierta) return;
-    abierta = true; limpiar();
-    armar();
-    musicaDeLaPantalla();
-    if(!SELFXlisto) prepararFuego();
-    traerCuerpos();
-    fogonazo(true);
-    reloj(function(){
-      pg.classList.add("on");
-      titleOn(false); FX.off();                /* la portada se apaga bajo el destello */
-      $("replayBtn").style.display = "none";   /* la intro no se repite desde aqui */
-      SELFX.on();
-    }, 70);
-    reloj(bajarCortina, 330);
-  }
-
-  function salir(){
+  function salir(fight=false){
     if(!abierta) return;
-    abierta = false; limpiar();
-    A.goHit();
-    musicaDeLaPantalla();
-    fogonazo(true);
-    /* mismo corte al volver, y la coreografia de la portada arranca
-       DENTRO del destello: al apagarse, los seis ya vienen subiendo */
-    reloj(function(){
-      pg.classList.remove("on");
-      SELFX.off();
-      titleOn(true); FX.on();
-      $("replayBtn").style.display = "";
-      CAST.forEach(function(c, i){
-        reloj(function(){ A.step(i); }, (c.wait + 0.82) * 1000);
-      });
-    }, 70);
-    /* la cortina se rearma cuando ya no se ve, para que no se vea subir */
-    reloj(function(){
-      cort.classList.remove("roll"); riel.classList.remove("roll");
-    }, 200);
+    Firma.stop(); if(!fight)Firma.cut();
+    abierta=false; pg.classList.remove('on'); SELFX.off();
+    document.activeElement?.blur();
+    if(fight){last=GRILLA[current];prefs.set("hero",last.id);quickLabel();Arena.open(last,campaign);}
+    else{A.scene("cenizas");titleOn(true); FX.on(); A.goHit(); $("cta").focus({preventScroll:true});}
   }
-
-  /* El cuerpo entero de quienes NO salen en la portada se pide al ENTRAR
-     aqui, no al arrancar la app. Son ~50 KB cada uno y el reparto crece:
-     al arrancar serian cientos de KB de datos moviles gastados en gente
-     que quizas nadie llegue a mirar. Aqui hay 1,2 s de cortina por
-     delante y el gesto ya dijo que esta eligiendo. Los de la portada no
-     hacen falta: la pantalla de inicio ya los trajo. */
-  var cuerposPedidos = false;
-  function traerCuerpos(){
-    if(cuerposPedidos) return; cuerposPedidos = true;
-    PERSONAJES.forEach(function(c){
-      if(c.portada === null || c.portada === undefined){
-        var i = new Image(); i.src = "assets/p-" + c.id + ".webp";
-      }
-    });
-  }
-
-  /* el fuego de la fonda se saca del propio fondo, igual que en la
-     portada: nada que descargar y las llamas caen donde de verdad estan */
-  var SELFXlisto = false;
-  function prepararFuego(){
-    var bg = $("selBg");
-    function ya(){ SELFX.prepare(bg); SELFXlisto = true; }
-    if(bg.complete && bg.naturalWidth) ya();
-    else bg.addEventListener("load", ya, {once:true});
-  }
-
-  /* SONDA DE PRUEBAS. `mostrar(id)` pone a alguien en el panel saltandose
-     la comprobacion de si hoy es jugable.
-
-     Existe por una razon concreta: la regresion mide, personaje por
-     personaje, que el dibujo entre en el marco a la escala compartida
-     —que es como se descubrio que Don Francis se veia mas grande—. Con
-     siete de los ocho en PRONTO esa medida se apagaria para ellos sin
-     que nadie se enterara, y volverian a abrirse meses despues con el
-     encuadre sin mirar. La sonda no es una puerta trasera: no cambia
-     quien puede PELEAR (eso lo decide `JUGABLE` dentro de la arena) ni
-     arma el boton de continuar mas de lo que ya lo arma elegir. */
-  var sonda = {
-    mostrar: function(id){
-      var q = POR_ID[id];
-      var btn = cont.querySelector('.slot[data-who="'+id+'"], .slot[data-pronto="'+id+'"]');
-      if(!q || !btn) return null;
-      elegir(q, btn);
-      return elegido;
-    },
-    elegido: function(){ return elegido; }
-  };
-
-  return {
-    entrar:entrar, salir:salir, __pruebas:sonda,
-    get abierta(){ return abierta; },
-    get rodando(){ return rodando; }
-  };
+  alTocar($("available"),()=>{
+    choose(GRILLA.indexOf(last));slots.children[current].focus({preventScroll:true});A.pick();
+  });
+  alTocar(go,()=>{if(!go.disabled){wakeAudio(); salir(true);}});
+  alTocar($("back"),()=>salir());
+  document.addEventListener("keydown",e=>{
+    if(!abierta || e.defaultPrevented) return;
+    const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];
+    if(offset){
+      e.preventDefault(); choose((current+offset+8)%8); A.pick();
+      slots.children[current].focus({preventScroll:true});
+    }else if(e.key==="Escape"){
+      e.preventDefault();salir();
+    }else if(e.key==="Enter" && (e.target.closest(".slot") || e.target===document.body)){
+      e.preventDefault(); if(!e.repeat) (go.disabled?$("available"):go).click();
+    }
+  });
+  window.addEventListener('resize',fitLabels);
+  document.fonts.ready.then(fitLabels);
+  const bg=$("selBg");
+  if(bg.complete)SELFX.prepare(bg);
+  else bg.onload=()=>SELFX.prepare(bg);
+  return {entrar,salir,get abierta(){return abierta;},get last(){return last;}};
 })();
 
-/* ===========================================================
-   LA ARENA — el combate.
-
-   DOS BOTONES DE GOLPE Y NO UNO, y la diferencia tiene que notarse en
-   el dedo o son dos botones para lo mismo:
-
-     PUÑO    rapido, corto, 12 de dano. Encadena: tres seguidos y el
-             tercero pega el doble. Es el boton del que se abusa.
-     PATADA  lento, largo, 24 de dano y EMPUJA. Es el boton con el que
-             se abre hueco cuando hay tres encima.
-     ESPECIAL  se carga MANTENIENDO el puno. A los 0,6 s el boton
-             avisa, y al soltar sale. Barre en arco, empuja a todos y
-             no se puede volver a cargar por unos segundos.
-
-   Que el especial salga al SOLTAR y no al llegar a la carga es lo que
-   lo vuelve una decision: se puede sostener esperando a que se junten.
-   Si saliera solo, cargar seria un temporizador y no una jugada.
-
-   EL ARTE SALE DEL REPARTO QUE YA ESTA EN GIT. No hay laminas de
-   animacion: cada personaje tiene UN dibujo y la animacion se hace con
-   transformaciones —inclinar, estirar, adelantar— que es lo mismo que
-   ya hace el reposo de pelea del panel PLAYER 1. Asi los DIECIOCHO son
-   jugables sin dibujar nada, en vez de uno solo.
-
-   Y LOS ZOMBIS SON EL PROPIO REPARTO, zombificado al cargar: se le
-   quita el color a la piel, se hunden los medios tonos y se tira el
-   conjunto a verde. Encaja con lo que el juego dice que pasa —en el 18
-   se convirtieron todos— y no cuesta un solo dibujo nuevo.
-   =========================================================== */
-var ARENA = (function(){
-  var pg=$("pg-arena"), cv=$("ring2d"), cx=cv.getContext("2d", {alpha:false});
-  var parte=$("parte"), pal=$("pal"), palNudo=pal.firstElementChild;
-  var bPuno=$("bPuno"), bPatada=$("bPatada"), carga=$("carga");
-
-  var W=960, H=540;                  /* unidades de diseno, como el resto */
-  var SUELO_ALTO=384, SUELO_BAJO=476;   /* la franja pisable, de fondo a frente */
-  var PASO=1/60, CARGA_MS=600, CARGA_TOPE=1500;
-
-  /* ===========================================================
-     EL MODELO DE MOVIMIENTO
-
-     Nadie arranca ni frena en un cuadro. Antes la velocidad se escribia
-     directo desde la palanca —soltar el dedo y el personaje quedaba
-     clavado en 16 ms—, y eso es lo que hacia que se sintiera una ficha
-     arrastrada y no un cuerpo. Ahora la entrada da ACELERACION, el roce
-     frena, y todo lo que empuja (un golpe recibido, una patada) mete un
-     IMPULSO en la misma velocidad. Un solo integrador para todo: no hay
-     un campo `empuje` aparte que pueda contradecir a la posicion.
-
-     Los numeros estan elegidos, no tanteados:
-       ACEL 1900 px/s^2 sobre VMAX 232 px/s  -> 0,12 s hasta la punta
-       ROCE 2600 px/s^2                      -> 0,09 s hasta parar
-     Por debajo de eso se siente resbaloso y por encima vuelve a ser una
-     ficha. Y el eje de PROFUNDIDAD va al 58% del horizontal, que es la
-     proporcion con la que un plano inclinado se lee como suelo y no
-     como pared.
-     =========================================================== */
-  var ACEL=1900, ROCE=2600, VMAX_X=232, VMAX_Y=134;
-  var ACEL_Z=1150, ROCE_Z=1800;        /* el zombi arranca y frena peor */
-  var ROCE_EMPUJE=1500;                /* lo que frena a quien va volando */
-
-  /* PERSPECTIVA. Quien esta al fondo se dibuja mas chico y se mueve mas
-     lento en pantalla: son las dos mitades de la misma ilusion, y con
-     una sola el suelo se lee como una pared. El 0,80 del fondo contra
-     el 1,00 del frente son 20 puntos, que es lo que se nota sin que un
-     personaje parezca cambiar de estatura al caminar. */
-  var Z_FONDO=0.80;
-  function escalaDe(y){
-    var t=(y-SUELO_ALTO)/(SUELO_BAJO-SUELO_ALTO);
-    return Z_FONDO + (1-Z_FONDO)*(t<0?0:(t>1?1:t));
-  }
-
-  var abierta=false, modo="off", lazo=0, deuda=0, previo=0, reloj=0, congela=0;
-  var yo=null, zs=[], golpes=[], brasas=[], oleada=0, puntos=0, caidos=0, pausaProxima=0;
-  var teclas=Object.create(null), palX=0, palY=0, palDedo=null;
-  var fondo=null, listos=Object.create(null), zTonos=Object.create(null);
-  var pulsando=0, cargado=false, enfriaEsp=0, serie=0;
-  var dpr=1;
-
-  var lim=function(v,a,b){ return v<a?a:(v>b?b:v); };
-  /* Dos cuerpos estan "a la misma altura" si su diferencia de
-     PROFUNDIDAD cabe en el ancho de un cuerpo. Antes eran 34 px fijos
-     sobre una franja de 78: casi todo el escenario contaba como la
-     misma linea, asi que la profundidad no significaba nada al pegar.
-     Ahora son 26 escalados, o sea una cuarta parte de la franja. */
-  var cerca=function(a,b){ return Math.abs(a.y-b.y) < 26*escalaDe((a.y+b.y)/2); };
-
-  /* ---------- arte ---------- */
-  function cargarSprite(id){
-    if(listos[id]) return listos[id];
-    listos[id]=new Promise(function(ok,mal){
-      var im=new Image();
-      im.onload=function(){ ok(im); };
-      im.onerror=mal;
-      im.src="assets/p-"+id+".webp";
-    });
-    return listos[id];
-  }
-  /* La zombificacion se hornea UNA vez por personaje y se guarda. Hacerlo
-     con `ctx.filter` en cada cuadro habria sido una linea, pero ese filtro
-     no existe en los Safari que todavia andan sueltos y ahi los zombis
-     habrian salido a todo color, sin ningun aviso. */
-  function zombificar(im){
-    var c=document.createElement("canvas");
-    c.width=im.naturalWidth; c.height=im.naturalHeight;
-    var g=c.getContext("2d");
-    g.drawImage(im,0,0);
-    var d;
-    try{ d=g.getImageData(0,0,c.width,c.height); }catch(e){ return im; }
-    var p=d.data;
-    for(var i=0;i<p.length;i+=4){
-      if(!p[i+3]) continue;
-      var r=p[i], v=p[i+1], a=p[i+2];
-      var luz=(r*0.299+v*0.587+a*0.114)/255;
-      /* contraste hacia abajo: un zombi es un cuerpo sin sangre, y eso
-         en imagen es menos luz en los medios y mas en los bordes */
-      luz=Math.pow(luz,1.35);
-      p[i]  = lim(luz*150+10,0,255);
-      p[i+1]= lim(luz*176+22,0,255);
-      p[i+2]= lim(luz*118+16,0,255);
-    }
-    g.putImageData(d,0,0);
-    return c;
-  }
-
-  /* ---------- sonidos de la arena ---------- */
-  /* Cada uno dice una cosa distinta y por eso no comparten timbre: si
-     pegar y recibir sonaran parecido, en medio de tres zombis no se
-     sabria cual de las dos acaba de pasar. */
-  function sfx(cual, fuerza){
-    if(!A.live() || !A.on) return;
-    var ac=A.ctx, t=ac.currentTime, f=fuerza===undefined?1:fuerza;
-    function tono(tipo,de,a,pico,largo,destino){
-      var o=ac.createOscillator(), g=ac.createGain();
-      o.type=tipo; o.frequency.setValueAtTime(de,t);
-      o.frequency.exponentialRampToValueAtTime(Math.max(20,a),t+largo);
-      g.gain.setValueAtTime(0.0001,t);
-      g.gain.exponentialRampToValueAtTime(pico*f,t+0.006);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+largo);
-      o.connect(g); g.connect(destino||A.bus); o.start(t); o.stop(t+largo+0.03);
-    }
-    function ruido(largo,hz,q,pico,tipo){
-      var n=Math.floor(ac.sampleRate*largo);
-      var b=ac.createBuffer(1,n,ac.sampleRate), d=b.getChannelData(0);
-      for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
-      var s=ac.createBufferSource(); s.buffer=b;
-      var fl=ac.createBiquadFilter(); fl.type=tipo||"bandpass"; fl.frequency.value=hz; fl.Q.value=q;
-      var g=ac.createGain(); g.gain.value=pico*f;
-      s.connect(fl); fl.connect(g); g.connect(A.bus); s.start(t);
-    }
-    if(cual==="puno"){ tono("triangle",210,70,0.20,0.10); ruido(0.07,1700,1.1,0.13); }
-    else if(cual==="patada"){ tono("sine",150,44,0.30,0.20); ruido(0.12,900,0.8,0.17); }
-    else if(cual==="aire"){ ruido(0.09,2600,0.6,0.05,"highpass"); }
-    else if(cual==="recibe"){ tono("square",128,40,0.22,0.24); ruido(0.16,480,0.7,0.14,"lowpass"); }
-    else if(cual==="carga"){ tono("sawtooth",120,760,0.07,CARGA_MS/1000); }
-    else if(cual==="especial"){
-      tono("sawtooth",320,52,0.26,0.7); tono("sine",70,36,0.34,0.9);
-      ruido(0.5,1200,0.5,0.20); A.clang(0.7);
-    }
-    else if(cual==="cae"){ tono("triangle",190,48,0.18,0.5); ruido(0.3,320,0.6,0.12,"lowpass"); }
-  }
-
-  /* ---------- actores ---------- */
-  function nuevoYo(id){
-    /* Solo se pelea con quien esta HABILITADO. Si llega otro id —una
-       pantalla vieja en cache, un enlace guardado— se cae al primero de
-       la lista en vez de arrancar una pelea con alguien que todavia no
-       esta afinado. */
-    if(!JUGABLE[id]) id=JUGABLES_IDS[0];
-    var m=POR_ID[id]||POR_ID.lamami||PERSONAJES[0];
-    return {id:m.id, nom:m.nom, med:m, x:300, y:434, vx:0, vy:0, cara:1,
-            vida:100, maxVida:100, masa:1.35,
-            espera:0, golpe:0, tipo:"", cadena:0, ultimo:-9, dolor:0, inv:0,
-            tranco:0, moviendo:false, brillo:0, cuerpo:30};
-  }
-  function nuevoZ(i, duro){
-    /* el zombi es otro del reparto, y nunca el que se esta jugando */
-    var pool=PERSONAJES.filter(function(c){ return c.id!==yo.id; });
-    var m=pool[(serie++ + i*5) % pool.length];
-    var lado=(i%2?-1:1);
-    return {id:m.id, med:m, duro:!!duro,
-            x:lado>0?W+40+i*58:-40-i*58,
-            y:SUELO_ALTO+((i*37)%(SUELO_BAJO-SUELO_ALTO)),
-            vx:0, vy:0, cara:-lado, vida:duro?70:40, maxVida:duro?70:40,
-            masa:duro?1.5:1, espera:0.5+i*0.28, carga:0, golpe:0,
-            dolor:0, tranco:0, cuerpo:duro?32:27,
-            cayendo:0, muerto:false, bamboleo:Math.random()*6.3};
-  }
-
-  /* ---------- dano ---------- */
-  /* Un golpe mete un IMPULSO en la velocidad y el roce se encarga del
-     resto. Antes se escribia la posicion a mano (`x += dir*26`), que es
-     un salto: el zombi aparecia 26 px mas alla sin haber recorrido el
-     camino. Dividir por la masa es lo que hace que el pesado encaje el
-     mismo golpe y se mueva menos, sin tener que escribir dos numeros. */
-  function pegarA(z, n, dir, impulso){
-    if(z.vida<=0) return;
-    z.vida-=n; z.dolor=0.26; z.carga=0; z.golpe=0; z.espera=0.5;
-    z.vx += dir*impulso/z.masa;
-    var esc=escalaDe(z.y);
-    chispa(z.x-dir*16*esc, z.y-104*esc, n>=24?"#ffd24a":"#ff7a3c",
-           (n>=24?1.25:1)*esc);
-    congela=Math.min(0.09, congela+(n>=24?0.055:0.03));
-    sacude(n>=40?7:(n>=24?4:2));
-    puntos+=12+n;
-    if(z.vida<=0){
-      caidos++; puntos+=z.duro?180:90; sfx("cae");
-      z.muerto=true; z.cayendo=0.0001;        /* se cae, no desaparece */
-      z.vx += dir*70/z.masa; z.vy -= 10;
-      congela=Math.min(0.12, congela+0.05);
-    }
-  }
-  /* La sacudida de camara es un desplazamiento del LIENZO, no de la
-     escena: mover a los actores obligaria a deshacerlo antes de calcular
-     cualquier colision, y bastaria olvidarse una vez para que el combate
-     dependiera de la camara. */
-  var temblor=0;
-  function sacude(n){ temblor=Math.max(temblor,n); }
-  function chispa(x,y,color,escala){
-    brasas.push({x:x,y:y,c:color,v:0.18,e:escala||1});
-  }
-
-  /* ---------- los tres golpes ---------- */
-  function golpear(tipo){
-    if(modo!=="pelea" || yo.espera>0 || yo.dolor>0) return;
-    var alcance, dano, empuje, recupera;
-    if(tipo==="puno"){
-      yo.cadena = (reloj-yo.ultimo < 0.62) ? (yo.cadena+1)%3 : 0;
-      yo.ultimo = reloj;
-      var remate = yo.cadena===2;
-      alcance=118; dano=remate?26:12; empuje=remate?150:60; recupera=remate?0.40:0.24;
-    }else if(tipo==="patada"){
-      alcance=158; dano=24; empuje=330; recupera=0.40;
-    }else{                                   /* especial */
-      alcance=330; dano=46; empuje=620; recupera=0.62;
-      enfriaEsp=6; yo.brillo=0.9;
-    }
-    /* EL ALCANCE SE MIDE EN EL SUELO, no en pixeles de pantalla. Un
-       brazo no se alarga por acercarse a la camara: lo que cambia es
-       cuantos pixeles ocupa. Sin escalarlo, el mismo golpe llegaba mas
-       lejos en el fondo que en el frente —y en el fondo todo se dibuja
-       mas chico, asi que se veia fallar pegando—. */
-    var escYo = escalaDe(yo.y);
-    alcance *= escYo;
-    /* El propio golpe empuja a quien lo da hacia adelante: es el peso
-       del cuerpo yendo detras del brazo, y es lo que hace que pegar se
-       sienta. La patada empuja mas porque se lanza con todo el cuerpo. */
-    yo.vx += yo.cara*(tipo==="patada"?95:(tipo==="especial"?60:48));
-    yo.golpe=tipo==="especial"?0.34:0.19; yo.tipo=tipo; yo.espera=recupera;
-    /* mirar a quien se tiene mas cerca, salvo que el dedo diga otra cosa */
-    if(!teclas.izq && !teclas.der && Math.abs(palX)<0.2){
-      var mejor=null, d=1e9;
-      for(var k=0;k<zs.length;k++){
-        var dd=Math.abs(zs[k].x-yo.x);
-        if(zs[k].vida>0 && cerca(yo,zs[k]) && dd<d){ d=dd; mejor=zs[k]; }
-      }
-      if(mejor && d<alcance+60) yo.cara=Math.sign(mejor.x-yo.x)||yo.cara;
-    }
-    var tocado=false;
-    for(var i=0;i<zs.length;i++){
-      var z=zs[i];
-      if(z.vida<=0) continue;
-      var rel=(z.x-yo.x)*yo.cara;
-      if(rel>=-18*escYo && rel<=alcance && (tipo==="especial" || cerca(yo,z))){
-        pegarA(z, dano, yo.cara, empuje); tocado=true;
-      }
-    }
-    if(tipo==="especial"){ sfx("especial"); destello=0.42; }
-    else if(tocado) sfx(tipo);
-    else sfx("aire");
-  }
-
-  /* ---------- el paso de simulacion ---------- */
-  /* UN SOLO INTEGRADOR PARA TODO EL MUNDO. La entrada (o la IA) mete
-     ACELERACION, el roce frena, los golpes meten IMPULSO, y recien al
-     final se escribe la posicion. Antes habia tres caminos que escribian
-     `x` por su cuenta —la palanca, el paso del zombi y un campo `empuje`
-     aparte—, asi que un zombi golpeado mientras caminaba se movia dos
-     veces en el mismo cuadro y el empuje se podia cancelar solo. */
-  var ESCORZO=0.58;   /* cuanto vale un paso en profundidad contra uno al lado */
-
-  /* Acelerar no puede pasar del tope por si mismo, pero tampoco puede
-     FRENAR lo que ya venia mas rapido por un golpe: ahi manda el roce.
-     Sin esa segunda mitad, correr contra el empuje lo anulaba en un
-     cuadro y un golpe no empujaba nada. */
-  function avanza(v, dv, tope){
-    var n=v+dv;
-    if(Math.abs(n)>tope && Math.abs(n)>Math.abs(v))
-      return Math.abs(v)>tope ? v : (n<0?-tope:tope);
-    return n;
-  }
-  /* Y el roce distingue CAMINAR de VOLAR: por encima del tope lo que
-     hay es empuje y frena con `ROCE_EMPUJE` aunque se este acelerando;
-     por debajo, solo frena quien solto el dedo. De ahi sale que un
-     golpe se note y que soltar la palanca no deje al personaje clavado
-     en un cuadro. */
-  function roza(v, tope, acelera, roce){
-    var fr = Math.abs(v)>tope+0.5 ? ROCE_EMPUJE : (acelera?0:roce);
-    var d = fr*PASO;
-    if(v>d) return v-d;
-    if(v<-d) return v+d;
-    return fr>0 ? 0 : v;
-  }
-  function mover(a, min, max){
-    a.x+=a.vx*PASO; a.y+=a.vy*PASO;
-    if(a.x<min){ a.x=min; if(a.vx<0) a.vx=0; }
-    if(a.x>max){ a.x=max; if(a.vx>0) a.vx=0; }
-    if(a.y<SUELO_ALTO){ a.y=SUELO_ALTO; if(a.vy<0) a.vy=0; }
-    if(a.y>SUELO_BAJO){ a.y=SUELO_BAJO; if(a.vy>0) a.vy=0; }
-  }
-  /* NADIE OCUPA EL SITIO DE OTRO. Sin esto el jugador podia quedarse
-     DENTRO de un zombi —dos siluetas superpuestas, imposible saber a
-     quien se le esta pegando— y los zombis se apilaban en una sola
-     columna. Se resuelve como dos discos en el PLANO DEL SUELO: la
-     profundidad se divide por el escorzo para medir en la misma unidad
-     que el ancho, o un metro de separacion al lado y un metro hacia el
-     fondo no valdrian lo mismo. Se reparte al reves de la masa: el
-     pesado cede menos, con el mismo criterio que el impulso. */
-  function separar(a,b){
-    var e=(escalaDe(a.y)+escalaDe(b.y))/2;
-    var r=(a.cuerpo+b.cuerpo)*e;
-    var dx=b.x-a.x, dy=(b.y-a.y)/ESCORZO;
-    var d=Math.hypot(dx,dy);
-    if(d<0.01){ dx=(a.cara||1); dy=0; d=1; }   /* exactamente encima */
-    if(d>=r) return;
-    var falta=(r-d)/d, ma=1/a.masa, mb=1/b.masa, mt=ma+mb;
-    a.x-=dx*falta*(ma/mt); a.y-=dy*ESCORZO*falta*(ma/mt);
-    b.x+=dx*falta*(mb/mt); b.y+=dy*ESCORZO*falta*(mb/mt);
-    a.y=lim(a.y,SUELO_ALTO,SUELO_BAJO); b.y=lim(b.y,SUELO_ALTO,SUELO_BAJO);
-  }
-
-  function paso(){
-    if(congela>0){ congela-=PASO; return; }
-    reloj+=PASO;
-    enfriaEsp=Math.max(0,enfriaEsp-PASO);
-    ["espera","golpe","dolor","inv","brillo"].forEach(function(k){ yo[k]=Math.max(0,yo[k]-PASO); });
-    destello=Math.max(0,destello-PASO);
-    temblor=Math.max(0,temblor-26*PASO);
-
-    /* ---- el jugador ---- */
-    var ex=palX+(teclas.der?1:0)-(teclas.izq?1:0);
-    var ey=palY+(teclas.aba?1:0)-(teclas.arr?1:0);
-    var largo=Math.hypot(ex,ey);
-    yo.moviendo = !yo.dolor && !yo.golpe && largo>0.14;
-    if(yo.moviendo){
-      var n=Math.max(1,largo);
-      yo.vx=avanza(yo.vx, ex/n*ACEL*PASO, VMAX_X);
-      yo.vy=avanza(yo.vy, ey/n*ACEL*ESCORZO*PASO, VMAX_Y);
-      if(Math.abs(ex)>0.18) yo.cara=Math.sign(ex);
-    }
-    yo.vx=roza(yo.vx, VMAX_X, yo.moviendo, ROCE);
-    yo.vy=roza(yo.vy, VMAX_Y, yo.moviendo, ROCE);
-    mover(yo, 44, W-44);
-    /* El tranco avanza con la VELOCIDAD y no con el tiempo: al frenar,
-       el vaiven se apaga solo en vez de cortarse a media zancada. */
-    yo.tranco += PASO*Math.hypot(yo.vx, yo.vy/ESCORZO)/VMAX_X;
-
-    /* ---- los zombis ---- */
-    for(var i=0;i<zs.length;i++){
-      var z=zs[i];
-      if(z.muerto){
-        /* Ya no manda nadie: solo queda el cuerpo frenando. La caida se
-           dibuja en `actor()`; aqui solo avanza su reloj. */
-        z.cayendo=Math.min(1, z.cayendo+PASO/0.6);
-        z.vx=roza(z.vx,0,false,ROCE_EMPUJE);
-        z.vy=roza(z.vy,0,false,ROCE_EMPUJE);
-        mover(z,-160,W+160);
-        continue;
-      }
-      z.dolor=Math.max(0,z.dolor-PASO);
-      z.golpe=Math.max(0,z.golpe-PASO);
-      z.espera-=PASO;
-      var vel=(z.duro?46:58+oleada*7), anda=false;
-      if(z.dolor<=0 && z.golpe<=0){
-        var sep=yo.x-z.x;
-        z.cara=Math.sign(sep)||z.cara;
-        if(z.carga>0){
-          z.carga-=PASO;
-          if(z.carga<=0){
-            z.golpe=0.2; z.espera=1.15;
-            if(yo.inv<=0 && Math.abs(sep)<112*escalaDe(yo.y) && cerca(z,yo)){
-              yo.vida=Math.max(0,yo.vida-(z.duro?15:9));
-              yo.inv=0.85; yo.dolor=0.24; yo.golpe=0;
-              /* IMPULSO, no teletransporte: antes eran 20 px escritos a
-                 mano y el golpe se veia como un salto de la imagen. */
-              yo.vx += z.cara*300/yo.masa;
-              sfx("recibe");
-              chispa(yo.x, yo.y-96*escalaDe(yo.y), "#ff2f55", 1.1*escalaDe(yo.y));
-              congela=Math.max(congela,0.05); sacude(5);
-            }
-          }
-        }else if(Math.abs(sep)>84 || !cerca(yo,z)){
-          z.vx=avanza(z.vx, Math.sign(sep)*ACEL_Z*PASO,
-                      Math.abs(sep)>84 ? vel : vel*0.45);
-          var dz=yo.y-z.y;
-          if(Math.abs(dz)>5)
-            z.vy=avanza(z.vy, Math.sign(dz)*ACEL_Z*ESCORZO*PASO, vel*ESCORZO);
-          anda=true;
-        }else if(z.espera<=0){
-          z.carga=z.duro?0.66:0.46;
-          /* El gruñido va AQUI y no en un temporizador suelto: avisa de
-             que ese zombi va a pegar, asi que es informacion y no
-             decorado. Es lo que reemplaza a la musica en la arena. */
-          if(Math.random()<0.55) A.groan();
-        }
-      }
-      z.vx=roza(z.vx, vel, anda, ROCE_Z);
-      z.vy=roza(z.vy, vel*ESCORZO, anda, ROCE_Z);
-      mover(z,-160,W+160);
-      z.tranco += PASO*Math.hypot(z.vx, z.vy/ESCORZO)/vel;
-    }
-
-    /* ---- los cuerpos no se atraviesan ---- */
-    for(i=0;i<zs.length;i++){
-      if(zs[i].muerto) continue;
-      separar(yo, zs[i]);
-      for(var j=i+1;j<zs.length;j++) if(!zs[j].muerto) separar(zs[i], zs[j]);
-    }
-    yo.x=lim(yo.x,44,W-44);
-
-    /* compactar en SITIO, sin crear un array nuevo por cuadro. Un cuerpo
-       se va cuando TERMINA de caer, no en el cuadro del golpe: antes se
-       esfumaba y el remate no se llegaba a ver. */
-    var k=0;
-    for(i=0;i<zs.length;i++) if(zs[i].vida>0 || zs[i].cayendo<1) zs[k++]=zs[i];
-    zs.length=k;
-    k=0;
-    for(i=0;i<brasas.length;i++){ brasas[i].v-=PASO; if(brasas[i].v>0) brasas[k++]=brasas[i]; }
-    brasas.length=k;
-
-    var quedan=false;
-    for(i=0;i<zs.length;i++) if(zs[i].vida>0){ quedan=true; break; }
-    if(yo.vida<=0){ terminar(false); }
-    else if(!quedan){
-      if(oleada>=3) terminar(true);
-      else if(!pausaProxima){ pausaProxima=reloj+1.2; yo.vida=Math.min(yo.maxVida,yo.vida+16); }
-      else if(reloj>=pausaProxima) sembrar();
-    }
-  }
-
-  /* ---------- dibujo ---------- */
-  function actor(a, esYo){
-    var im = esYo ? a.arte : zTonos[a.id];
-    if(!im) return;
-    /* LA PERSPECTIVA ES LA MITAD DE QUE EL SUELO SE LEA COMO SUELO.
-       Antes el alto era una constante, asi que alguien al fondo medía
-       lo mismo que alguien al frente y la franja pisable se leia como
-       una pared pintada. Con 20 puntos de escala entre los dos bordes
-       el piso aparece sin dibujar ni una linea de fuga. */
-    var esc = escalaDe(a.y);
-    var alto = (esYo?214:(a.duro?208:194))*esc;
-    var ancho = im.width*alto/im.height;
-    var cae = (!esYo && a.muerto) ? a.cayendo : 0;
-    cx.save();
-    cx.translate(a.x, a.y);
-    cx.globalAlpha=1;
-    /* la sombra encoge con la profundidad —es la misma mancha vista de
-       mas lejos— y se desvanece con el cuerpo que cae */
-    cx.fillStyle="rgba(8,4,12,"+(0.55*(1-cae*0.55)).toFixed(3)+")";
-    cx.beginPath(); cx.ellipse(0,-2,ancho*0.3,7*esc,0,0,6.2832); cx.fill();
-    cx.scale(esYo?a.cara:-a.cara, 1);
-    /* LA ANIMACION SALE DE UN SOLO DIBUJO. Cada estado es una
-       deformacion distinta, no un fotograma: el puno adelanta y
-       estira, la patada se echa atras y luego se abre, el dolor gira.
-       El vaiven del caminar es un seno sobre el tranco, que es lo que
-       evita el paso de robot de un contador entero. */
-    var incl=0, desX=0, escY=1, escX=1;
-    if(cae){
-      /* CAER ES UNA ROTACION SOBRE EL PIE, no una desaparicion. El
-         cuerpo gira hacia donde lo mando el golpe, se aplasta al tocar
-         el suelo y recien al final se desvanece. Desvanecerlo desde el
-         primer cuadro habria sido una linea menos y el remate no se
-         veria: lo que hace que matar a uno se sienta es verlo caer. */
-      var g=1-Math.pow(1-Math.min(1,cae/0.7),3);     /* frena al llegar */
-      incl=1.44*g; escY=1-0.13*g; desX=10*g;
-      if(cae>0.72) cx.globalAlpha=1-(cae-0.72)/0.28;
-    }
-    else if(esYo && a.golpe>0){
-      var f=1-a.golpe/(a.tipo==="especial"?0.34:0.19);
-      if(a.tipo==="puno"){ desX=26*Math.sin(f*Math.PI); escX=1+0.07*Math.sin(f*Math.PI); }
-      else if(a.tipo==="patada"){ desX=34*Math.sin(f*Math.PI); incl=-0.13*Math.sin(f*Math.PI); escY=1-0.05*Math.sin(f*Math.PI); }
-      else { escX=1+0.16*Math.sin(f*Math.PI); escY=1+0.10*Math.sin(f*Math.PI); }
-    }else if(a.dolor>0){ incl=0.16; desX=-7; }
-    else if(a.moviendo || (!esYo && a.tranco)){
-      var sv=Math.sin(a.tranco*11);
-      escY=1+0.028*sv; escX=1-0.018*sv; incl=0.035*sv;
-    }
-    if(!esYo && a.carga>0){ incl=-0.1; desX=6; }
-    cx.rotate(incl);
-    if(esYo && a.inv>0 && (reloj*16|0)%2) cx.globalAlpha=0.5;
-    if(esYo && a.brillo>0){
-      cx.shadowColor="rgba(255,206,80,"+a.brillo.toFixed(2)+")";
-      cx.shadowBlur=34*a.brillo;
-    }
-    if(!esYo && a.dolor>0 && !cae){ cx.globalAlpha=0.92; }
-    cx.drawImage(im, -ancho/2*escX+desX*esc, -alto*escY+4, ancho*escX, alto*escY);
-    cx.restore();
-    if(!esYo && a.carga>0){
-      cx.save(); cx.translate(a.x,a.y-alto-10);
-      cx.fillStyle="#ffda44"; cx.font="700 "+Math.round(26*esc)+"px Bungee, sans-serif";
-      cx.textAlign="center";
-      cx.fillText("!",0,0); cx.restore();
-    }
-  }
-
-  var orden=[], escena=null, destello=0;
-  var MARGEN=10;    /* el aire que la sacudida de camara no puede gastar */
-
-  /* EL ESCENARIO SE COMPONE UNA SOLA VEZ. El fondo es un dibujo de
-     1920x1080 y se reescalaba en CADA cuadro, con tres rellenos de
-     pantalla completa encima —velo y vineta— que no cambian nunca: eran
-     cuatro operaciones del tamano de la pantalla por cuadro para dibujar
-     siempre lo mismo. Ahora se hornea aqui, al medir, y pintar es UN
-     drawImage ya del tamano justo.
-
-     El velo y la vineta no son adorno: el fondo TIENE QUE PERDER. Es un
-     dibujo lleno de detalle y los luchadores son siluetas del mismo
-     tamano, asi que sin hundirlo el ojo no encuentra al personaje en
-     medio del escombro. Es lo mismo que hace `.atmos.vig` en la portada.
-     Y la tercera capa es nueva: una franja calida sobre la zona pisable,
-     que es lo unico que dice donde se puede caminar. */
-  function componer(){
-    escena=null;
-    if(!fondo) return;
-    var m=MARGEN, vw=W+2*m, vh=H+2*m;
-    var c=document.createElement("canvas");
-    c.width=Math.round(vw*dpr); c.height=Math.round(vh*dpr);
-    var g=c.getContext("2d");
-    g.setTransform(dpr,0,0,dpr,0,0);
-    /* encuadre "cover", el mismo de la portada: estirarlo deformaba el
-       cerro segun el ancho del telefono */
-    var r=Math.max(vw/fondo.width, vh/fondo.height);
-    g.drawImage(fondo,(vw-fondo.width*r)/2,(vh-fondo.height*r)/2,
-                      fondo.width*r, fondo.height*r);
-    g.fillStyle="rgba(10,4,24,.58)"; g.fillRect(0,0,vw,vh);
-    var gr=g.createRadialGradient(vw/2,vh*0.52,vh*0.25,vw/2,vh*0.52,vw*0.62);
-    gr.addColorStop(0,"rgba(0,0,0,0)");
-    gr.addColorStop(1,"rgba(4,2,10,.72)");
-    g.fillStyle=gr; g.fillRect(0,0,vw,vh);
-    var sg=g.createLinearGradient(0,m+SUELO_ALTO-34,0,m+SUELO_BAJO+46);
-    sg.addColorStop(0,"rgba(255,138,42,0)");
-    sg.addColorStop(0.42,"rgba(255,126,38,.07)");
-    sg.addColorStop(1,"rgba(8,3,14,.46)");
-    g.fillStyle=sg;
-    g.fillRect(0,m+SUELO_ALTO-34,vw,(SUELO_BAJO-SUELO_ALTO)+80);
-    escena=c;
-  }
-
-  function pintar(){
-    cx.setTransform(cv.width/W,0,0,cv.width/W,0,0);
-    /* LA SACUDIDA MUEVE EL LIENZO, no la escena: desplazar a los actores
-       obligaria a deshacerlo antes de calcular cualquier colision, y
-       bastaria olvidarlo una vez para que el combate dependiera de la
-       camara. Por eso el escenario se dibuja con `MARGEN` de sobra: sin
-       ese aire, al sacudir asomaria el borde negro del lienzo. */
-    var sx=0, sy=0;
-    if(temblor>0.2){
-      sx=(Math.random()*2-1)*temblor;
-      sy=(Math.random()*2-1)*temblor*0.6;
-    }
-    cx.save(); cx.translate(sx,sy);
-    if(escena) cx.drawImage(escena,-MARGEN,-MARGEN,W+2*MARGEN,H+2*MARGEN);
-    else { cx.fillStyle="#120a10"; cx.fillRect(-MARGEN,-MARGEN,W+2*MARGEN,H+2*MARGEN); }
-
-    orden.length=0;
-    for(var i=0;i<zs.length;i++) orden.push(zs[i]);
-    orden.push(yo);
-    orden.sort(porY);
-    for(i=0;i<orden.length;i++) actor(orden[i], orden[i]===yo);
-
-    for(i=0;i<brasas.length;i++){
-      var b=brasas[i], k=b.v/0.18;
-      cx.save(); cx.globalAlpha=k; cx.translate(b.x,b.y);
-      cx.fillStyle=b.c;
-      var r=(10+34*(1-k))*b.e;
-      cx.beginPath();
-      for(var j=0;j<14;j++){
-        var rr=r*(j%2?0.34:1), ang=j*0.4488;
-        cx.lineTo(Math.cos(ang)*rr, Math.sin(ang)*rr);
-      }
-      cx.closePath(); cx.fill(); cx.restore();
-    }
-    /* EL DESTELLO DEL ESPECIAL VA DENTRO DEL LIENZO, centrado en quien
-       lo lanza, y no es el `fogonazo()` de las transiciones. Aquel cubre
-       la pantalla entera: sirve para tapar un CORTE entre pantallas, que
-       pasa una vez, pero aqui saldria cada seis segundos lavando el HUD
-       y los botones. Dentro del lienzo el golpe se lee donde ocurre y la
-       barra de vida se sigue viendo, que en pleno combate importa mas. */
-    if(destello>0){
-      var d=destello/0.42;
-      var g=cx.createRadialGradient(yo.x,yo.y-90,10,yo.x,yo.y-90,420);
-      g.addColorStop(0,"rgba(255,246,214,"+(0.85*d).toFixed(3)+")");
-      g.addColorStop(0.45,"rgba(255,170,60,"+(0.34*d).toFixed(3)+")");
-      g.addColorStop(1,"rgba(255,120,30,0)");
-      cx.fillStyle=g; cx.fillRect(0,0,W,H);
-    }
-    cx.restore();
-    /* el HUD NO se sacude: un numero que tiembla no se lee, y la barra
-       de vida es justo lo que hay que poder mirar cuando hay temblor */
-    hud();
-  }
-  function porY(a,b){ return a.y-b.y; }
-
-  function rotulo(txt,x,y,tam,color,alin){
-    cx.font="700 "+tam+"px Bungee, sans-serif";
-    cx.textAlign=alin||"left";
-    cx.lineJoin="round"; cx.lineWidth=4; cx.strokeStyle="#120e23";
-    cx.strokeText(txt,x,y); cx.fillStyle=color||"#fff3dc"; cx.fillText(txt,x,y);
-  }
-  function hud(){
-    cx.fillStyle="rgba(10,6,16,.72)";
-    cx.fillRect(14,12,250,56);
-    rotulo(yo.nom.toUpperCase(),24,34,15,"#ffeccd");
-    cx.fillStyle="#4a0f1e"; cx.fillRect(24,42,218,12);
-    var v=yo.vida/yo.maxVida;
-    cx.fillStyle=v>0.3?"#6fd12b":"#ff5945";
-    cx.fillRect(24,42,218*v,12);
-    /* El contador se aparta 128 px del canto: ahi viven el boton de
-       sonido y el de pausa (hasta W-152), y un numero debajo de un boton
-       es un numero que no existe. */
-    rotulo("OLEADA "+oleada+"/3", W-170, 34, 16, "#ffc233", "right");
-    rotulo(String(puntos).padStart(6,"0"), W-170, 56, 13, "#c2a288", "right");
-    if(enfriaEsp>0){
-      rotulo("ESPECIAL "+Math.ceil(enfriaEsp)+"s", W/2, 34, 13, "#8d7f93", "center");
-    }else if(cargado){
-      rotulo("¡SUELTA!", W/2, 34, 16, "#ffc233", "center");
-    }
-    if(pausaProxima && reloj<pausaProxima)
-      rotulo("AGUANTA...", W/2, 150, 24, "#d4ff56", "center");
-  }
-
-  /* ---------- lazo ---------- */
-  /* Paso fijo con deuda acumulada: el combate se calcula SIEMPRE a 60
-     por segundo aunque el telefono pinte a 40, asi que el alcance de un
-     golpe no depende de lo que rinda el aparato. Y la deuda se acota:
-     sin tope, volver de segundo plano con 8 segundos acumulados haria
-     480 pasos en un cuadro y el juego daria un salto. */
-  function vuelta(t){
-    if(modo!=="pelea"){ lazo=0; return; }
-    lazo=requestAnimationFrame(vuelta);
-    var dt=(t-previo)/1000; previo=t;
-    deuda+=Math.min(0.25, dt);
-    var n=0;
-    while(deuda>=PASO && n<8 && modo==="pelea"){ paso(); deuda-=PASO; n++; }
-    if(deuda>PASO) deuda=PASO;
-    pintar();
-  }
-
-  /* ---------- medidas del lienzo ---------- */
-  function medir(){
-    dpr=Math.min(2, window.devicePixelRatio||1);
-    var w=Math.round(STAGE_W*dpr), h=Math.round(540*dpr);
-    if(cv.width!==w){ cv.width=w; cv.height=h; }
-    W=STAGE_W;
-    componer();   /* el escenario depende del ancho: se rehornea al medir */
-  }
-
-  /* ---------- oleadas y partes ---------- */
-  function sembrar(){
-    oleada++; pausaProxima=0;
-    var cuantos=Math.min(5, oleada+1);
-    for(var i=0;i<cuantos;i++) zs.push(nuevoZ(i, oleada>1 && i%2===1));
-    decir("");
-  }
-  function decir(tit, sub, boton, conCambio){
-    if(!tit){ parte.hidden=true; return; }
-    parte.hidden=false;
-    $("parteTit").textContent=tit;
-    $("parteSub").textContent=sub||"";
-    $("bSigue").textContent=boton||"SEGUIR";
-    $("bSigue").hidden=!boton;
-    /* "OTRO LUCHADOR" solo al TERMINAR. En la pausa no: ahi la pregunta
-       es si se sigue o no, y un tercer camino a mitad de pelea es una
-       salida accidental. Al acabar, en cambio, es justo lo que se
-       quiere hacer, y obligaba a pasar por la portada y volver a entrar. */
-    $("bOtro").hidden=!conCambio;
-    soltarTodo();
-  }
-  function terminar(gano){
-    modo="fin"; cancelAnimationFrame(lazo); lazo=0;
-    if(gano){ puntos+=yo.vida*6; A.coin(); } else A.deny();
-    decir(gano?"¡AGUANTASTE!":"TE COMIERON",
-      caidos+" ZOMBIS   ·   "+puntos+" PUNTOS   ·   "+Math.ceil(reloj)+" S",
-      "OTRA VEZ", true);
-  }
-  function pausar(){
-    if(modo!=="pelea") return;
-    modo="pausa"; cancelAnimationFrame(lazo); lazo=0;
-    decir("PAUSA","OLEADA "+oleada+" DE 3   ·   "+puntos+" PUNTOS","SEGUIR");
-  }
-  function seguir(){
-    if(modo==="fin"){ arrancar(yo.id); return; }
-    decir(""); modo="pelea"; previo=performance.now(); deuda=0;
-    cancelAnimationFrame(lazo); lazo=requestAnimationFrame(vuelta);
-  }
-
-  /* ---------- entrada ---------- */
-  function soltarTodo(){
-    teclas=Object.create(null); palX=palY=0; palDedo=null;
-    palNudo.style.transform="";
-    pulsando=0; cargado=false;
-    bPuno.classList.remove("cargando","listo");
-    carga.style.setProperty("--c",0);
-  }
-  var tCarga=0;
-  function pisarPuno(){
-    if(modo!=="pelea") return;
-    pulsando=performance.now();
-    if(enfriaEsp<=0){
-      bPuno.classList.add("cargando");
-      sfx("carga", 0.5);
-      tCarga=requestAnimationFrame(pintarCarga);
-    }
-  }
-  function pintarCarga(){
-    if(!pulsando){ return; }
-    var ms=performance.now()-pulsando;
-    var f=lim(ms/CARGA_MS,0,1);
-    carga.style.setProperty("--c", f.toFixed(3));
-    if(f>=1 && !cargado){ cargado=true; bPuno.classList.add("listo"); haptic(18); }
-    tCarga=requestAnimationFrame(pintarCarga);
-  }
-  function soltarPuno(){
-    cancelAnimationFrame(tCarga);
-    if(!pulsando || modo!=="pelea"){ soltarVisual(); return; }
-    var ms=performance.now()-pulsando;
-    pulsando=0;
-    /* Mantenerlo DEMASIADO no es cargar mas: a los 1,5 s se suelta
-       solo como puno normal. Sin ese tope, apoyar el pulgar sin
-       querer dejaba el especial colgado y el juego se sentia trabado. */
-    if(cargado && ms<=CARGA_TOPE && enfriaEsp<=0) golpear("especial");
-    else golpear("puno");
-    soltarVisual();
-  }
-  function soltarVisual(){
-    pulsando=0; cargado=false;
-    bPuno.classList.remove("cargando","listo");
-    carga.style.setProperty("--c",0);
-  }
-
-  var MAPA={w:"arr",a:"izq",s:"aba",d:"der",arrowup:"arr",arrowleft:"izq",
-            arrowdown:"aba",arrowright:"der"};
-  document.addEventListener("keydown",function(e){
-    if(!abierta) return;
-    var k=e.key.toLowerCase();
-    if(e.key==="Escape" && !e.repeat){ modo==="pelea"?pausar():(modo==="pausa"?seguir():cerrar()); return; }
-    if(MAPA[k]){ teclas[MAPA[k]]=1; e.preventDefault(); return; }
-    if(k==="j" && !e.repeat){ pisarPuno(); e.preventDefault(); }
-    if(k==="k" && !e.repeat){ golpear("patada"); e.preventDefault(); }
-  });
-  document.addEventListener("keyup",function(e){
-    if(!abierta) return;
-    var k=e.key.toLowerCase();
-    if(MAPA[k]) delete teclas[MAPA[k]];
-    if(k==="j") soltarPuno();
-  });
-
-  function moverPal(e){
-    if(palDedo!==e.pointerId) return;
-    var r=pal.getBoundingClientRect();
-    palX=lim((e.clientX-r.left-r.width/2)/(r.width*0.3),-1,1);
-    palY=lim((e.clientY-r.top-r.height/2)/(r.height*0.3),-1,1);
-    palNudo.style.transform="translate("+(palX*30).toFixed(1)+"px,"+(palY*30).toFixed(1)+"px)";
-  }
-  pal.addEventListener("pointerdown",function(e){
-    if(palDedo!=null) return;
-    palDedo=e.pointerId; pal.setPointerCapture(palDedo); moverPal(e); e.preventDefault();
-  });
-  pal.addEventListener("pointermove",moverPal);
-  pal.addEventListener("lostpointercapture",function(e){
-    if(palDedo===e.pointerId){ palDedo=null; palX=palY=0; palNudo.style.transform=""; }
-  });
-
-  bPuno.addEventListener("pointerdown",function(e){
-    bPuno.setPointerCapture(e.pointerId); pisarPuno(); e.preventDefault(); e.stopPropagation();
-  });
-  bPuno.addEventListener("lostpointercapture",soltarPuno);
-  bPatada.addEventListener("pointerdown",function(e){
-    bPatada.setPointerCapture(e.pointerId); golpear("patada"); e.preventDefault(); e.stopPropagation();
-  });
-  $("bPausa").addEventListener("pointerdown",function(e){ e.stopPropagation(); pausar(); });
-  /* `stopPropagation` ademas de la guarda de `onTap`: dos cerrojos y no
-     uno, porque el de arriba depende de que `abierta` siga en pie y
-     `cerrar()` justo lo baja. Sin esto, el toque que cierra la arena
-     llegaba al documento con la arena ya cerrada y abria la seleccion. */
-  $("bSigue").addEventListener("pointerdown",function(e){ e.stopPropagation(); });
-  $("bSalir").addEventListener("pointerdown",function(e){ e.stopPropagation(); });
-  $("bSigue").addEventListener("click",function(e){ e.stopPropagation(); seguir(); });
-  $("bSalir").addEventListener("click",function(e){ e.stopPropagation(); cerrar(); });
-  $("bOtro").addEventListener("pointerdown",function(e){ e.stopPropagation(); });
-  $("bOtro").addEventListener("click",function(e){
-    e.stopPropagation(); cerrar();
-    /* se espera a que la portada este puesta: la seleccion se dibuja
-       ENCIMA de ella y entrar antes deja la cortina bajando sobre un
-       titulo a medio montar */
-    setTimeout(function(){ SEL.entrar(); }, 260);
-  });
-  window.addEventListener("blur",function(){ if(abierta) pausar(); });
-
-  /* ---------- abrir y cerrar ---------- */
-  async function arrancar(id){
-    yo=nuevoYo(id);
-    zs.length=0; brasas.length=0; orden.length=0;
-    oleada=0; puntos=0; caidos=0; reloj=0; congela=0; pausaProxima=0;
-    enfriaEsp=0; soltarTodo();
-    decir("CARGANDO…","");
-    var im=await cargarSprite(yo.id);
-    yo.arte=im;
-    /* zombificar a los demas puede tardar: se hace mientras el parte
-       esta puesto, no a mitad de la primera oleada */
-    var otros=PERSONAJES.filter(function(c){ return c.id!==yo.id; }).slice(0,8);
-    await Promise.all(otros.map(function(c){
-      return cargarSprite(c.id).then(function(x){ if(!zTonos[c.id]) zTonos[c.id]=zombificar(x); })
-        .catch(function(){});
-    }));
-    if(!fondo){
-      fondo=await new Promise(function(ok){
-        var f=new Image(); f.onload=function(){ ok(f); }; f.onerror=function(){ ok(null); };
-        f.src="assets/intro-frame0.webp";
-      });
-    }
-    medir(); sembrar(); modo="listo";
-    decir(yo.nom.toUpperCase(),
-      "AGUANTA TRES OLEADAS\n\nPUÑO  golpea rápido · MANTÉN para el especial\nPATADA  lenta, pero empuja\nPalanca o WASD para moverte",
-      "PELEAR");
-    pintar();
-  }
-  function abrir(id){
-    if(abierta) return;
-    abierta=true; modo="carga";
-    MUS.parar(0.9);
-    A.nivel("amb", 0.78, 1.4);     /* el ambiente SUBE: es lo que queda cuando se va la musica */
-    titleOn(false); FX.off();
-    try{ vid.pause(); }catch(e){}
-    $("replayBtn").style.display="none";   /* "ver la intro" no significa nada peleando */
-    pg.hidden=false;
-    requestAnimationFrame(function(){ pg.classList.add("on"); });
-    arrancar(id);
-  }
-  function cerrar(){
-    if(!abierta) return;
-    abierta=false; modo="off";
-    cancelAnimationFrame(lazo); lazo=0; soltarTodo();
-    pg.classList.remove("on");
-    setTimeout(function(){ if(!abierta) pg.hidden=true; }, 220);
-    A.nivel("amb", 0.62, 1.2);
-    $("replayBtn").style.display="";
-    titleOn(true); FX.on();
-    musicaDeLaPantalla();
-  }
-  window.addEventListener("resize", function(){ if(abierta){ medir(); if(modo!=="pelea") pintar(); } });
-
-  /* SONDA DE PRUEBAS. Existe para poder MEDIR la diferencia entre el
-     puno y la patada, que es la unica forma de impedir que un dia
-     alguien los iguale "para simplificar" y nadie se entere.
-
-     Colocar un zombi a una distancia exacta no se puede hacer desde
-     fuera: entra caminando y la distancia cambia cada cuadro. Sin esto,
-     la prueba tendria que esperar a que pasara por el sitio justo, que
-     es como se escriben las pruebas que fallan sin motivo.
-
-     No es una puerta trasera: solo mueve y lee lo que ya esta en
-     pantalla, no cambia reglas ni da ventaja, y el juego no la llama
-     nunca. */
-  var sonda = {
-    PASO: PASO,
-    colocar: function(dist){
-      if(!zs.length) zs.push(nuevoZ(0,false));
-      /* APARTAR AL RESTO es parte de colocar, no un detalle. `golpear()`
-         se encara solo hacia el zombi MAS CERCANO, asi que con otro a la
-         izquierda el golpe salia para el otro lado y la medida decia que
-         la patada no alcanzaba —un falso fallo que costo una vuelta—.
-         Se los manda al fondo y lejos, no se los borra: el combate
-         sigue siendo el de verdad, con su lista y sus oleadas. */
-      for(var i=1;i<zs.length;i++){
-        zs[i].x=-500-i*90; zs[i].y=SUELO_ALTO; zs[i].vx=0; zs[i].vy=0;
-        zs[i].espera=99; zs[i].carga=0; zs[i].golpe=0;
-      }
-      var z=zs[0];
-      z.vida=200; z.maxVida=200; z.muerto=false; z.cayendo=0;
-      z.dolor=0; z.golpe=0; z.carga=0; z.espera=9; z.vx=0; z.vy=0;
-      yo.cara=1; yo.espera=0; yo.dolor=0; yo.golpe=0; yo.inv=9;
-      yo.vx=0; yo.vy=0;
-      /* AL BORDE DE ADELANTE, donde `escalaDe` vale 1, para que la
-         prueba mida los alcances de la tabla y no los de una
-         profundidad cualquiera. Desde que el alcance escala con la
-         perspectiva, "118 px" solo significa algo si se dice donde. */
-      yo.x=200; yo.y=SUELO_BAJO; z.y=SUELO_BAJO; z.x=yo.x+dist;
-      return z.x-yo.x;
-    },
-    /* la perspectiva se puede leer desde fuera: es lo que permite
-       comprobar que el mismo golpe alcanza MENOS metido en el fondo */
-    escala: function(y){ return escalaDe(y); },
-    franja: function(){ return [SUELO_ALTO, SUELO_BAJO]; },
-    ponY:   function(y){ yo.y=y; if(zs.length) zs[0].y=y; return yo.y; },
-    /* recolocar SIN tocar la vida: es lo que permite medir cuantos
-       golpes cuesta tumbar a uno. `colocar` la repone a proposito —para
-       medir alcance hace falta que sobreviva— y mezclar las dos cosas
-       en una sola funcion daria un zombi inmortal. */
-    ponX:   function(dist){
-      if(!zs.length) return null;
-      yo.espera=0; yo.dolor=0; yo.golpe=0; yo.inv=9; yo.cara=1;
-      zs[0].x=yo.x+dist; zs[0].y=yo.y; zs[0].vx=0; zs[0].vy=0;
-      zs[0].dolor=0; zs[0].golpe=0; zs[0].carga=0; zs[0].espera=9;
-      return zs[0].x-yo.x;
-    },
-    vidaZ: function(){ return zs.length?zs[0].vida:null; },
-    xZ:    function(){ return zs.length?Math.round(zs[0].x):null; },
-    yYo:   function(){ return yo?Math.round(yo.y*10)/10:null; },
-    vYo:   function(){ return yo?Math.round(Math.hypot(yo.vx,yo.vy)) : null; },
-    /* distancia entre los dos cuerpos en el plano del suelo, que es
-       donde se decide si se estan atravesando */
-    distancia: function(){
-      if(!zs.length||!yo) return null;
-      var dx=zs[0].x-yo.x, dy=(zs[0].y-yo.y)/0.58;
-      return Math.round(Math.hypot(dx,dy));
-    },
-    empujar: function(v){ if(yo) yo.vx=v; },
-    /* el escenario horneado: si deja de existir, pintar vuelve a
-       reescalar 1920x1080 en cada cuadro sin que nadie lo note */
-    escena: function(){ return escena ? {w:escena.width, h:escena.height} : null; },
-    /* cuanto cuesta un cuadro de dibujo, medido aqui dentro: desde
-       fuera solo se puede medir el lazo entero, que incluye la
-       simulacion y el tiempo que el navegador decida esperar */
-    costePintar: function(n){
-      var t0=performance.now();
-      for(var i=0;i<n;i++) pintar();
-      return (performance.now()-t0)/n;
-    },
-    /* un paso de simulacion a mano, para medir la fisica sin depender
-       de cuando el navegador entregue el proximo cuadro */
-    pasos: function(n){ var g=congela; congela=0; for(var i=0;i<n;i++) paso(); congela=g; },
-    palanca: function(x,y){ palX=x; palY=y; },
-    temblor: function(){ return Math.round(temblor*100)/100; },
-    muertos: function(){
-      var n=0; for(var i=0;i<zs.length;i++) if(zs[i].muerto) n++; return n;
-    },
-    enfriarYa: function(){ enfriaEsp=0; },
-    /* Llegar al parte final de verdad —dejandose pegar durante tres
-       oleadas— tomaria minuto y medio por prueba. Esto solo adelanta el
-       reloj hasta el desenlace; el desenlace lo decide el juego. */
-    rendirse: function(){ if(yo) yo.vida=0; }
-  };
-
-  return { abrir:abrir, cerrar:cerrar, __pruebas:sonda,
-           get abierta(){ return abierta; },
-           get estado(){ return {modo:modo, oleada:oleada, puntos:puntos, caidos:caidos,
-                                 vida:yo?yo.vida:null, zombis:zs.length, cargado:cargado,
-                                 enfria:enfriaEsp, quien:yo?yo.id:null}; } };
-})();
-
+document.addEventListener("click",e=>{
+  if(e.target.closest("#arena button:not(#hit):not(#kick)")) A.fx("click");
+},true);
 /* ---------- arranque ---------- */
 paintSnd();
-wakeAudio();
-[220, 900, 2200, 4200].forEach(function(d){ setTimeout(tryUnlock, d); });
+if(prefs.get('intro')==='seen' || navigator.connection?.saveData)toTitle(true);
+else startVideo();
+if(A.on && A.init()){
+  if(A.live()) wakeAudio();
+  else A.ctx.resume().then(tryUnlock,paintSnd);
+}
+// En iOS el gesto válido puede llegar recién al soltar el dedo.
+document.addEventListener("touchend", tryUnlock, {passive:true});
 if(still.complete) FX.prepare(still);
 else still.addEventListener("load", function(){ FX.prepare(still); }, {once:true});
 
-/* Las piezas de la segunda pantalla se traen mientras corre la intro,
-   no cuando se toca: el modulo son 360 KB y la cortina tiene que poder
-   bajar en el cuadro siguiente al toque, no medio segundo despues. */
 setTimeout(function(){
-  var lista = ["sel-mod.webp", "sel-bg.webp"];
-  /* Solo los ROSTROS: son ~16 KB y tienen que estar en el cuadro en que
-     la cortina termina de subir. La lista sale de PERSONAJES y no escrita
-     a mano: sumar a alguien y olvidar su cara daria una casilla en blanco
-     el primer segundo. Los CUERPOS ya no vienen de aqui — ver abajo. */
-  ELENCO.forEach(function(c){ lista.push("f-" + c.id + ".webp"); });
-  lista.forEach(function(n){ var i = new Image(); i.src = "assets/" + n; });
-}, 1600);
+  PERSONAJES.forEach(c=>{const im=new Image();im.src="assets/f-"+c.id+".webp";});
+}, 1200);
 
-startVideo();
-setTimeout(function(){ if(!ended && !playing) startVideo(); }, 900);
-setTimeout(function(){ if(!ended && !playing) useAnim(); }, 2200);
-setTimeout(function(){ if(!ended && !playing) toTitle(); }, 14000);
 /* Registro del service worker. Solo sirve en hosting real: en el
    artefacto la pagina vive en un contexto aislado y falla, asi que se
    ignora en silencio en vez de ensuciar la consola. */
@@ -3292,3 +1266,7 @@ if("serviceWorker" in navigator && location.protocol === "https:"){
   });
 }
 </script>
+
+<script src="game/stages.js?v=51"></script>
+<script src="demo.js?v=51"></script>
+</body></html>

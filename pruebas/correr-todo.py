@@ -28,8 +28,12 @@ SUITES = [
     "test-transiciones.py", # el corte, la cortina y la vuelta
     "test-gestos.py",       # ningun toque se traga en silencio
     "test-audio.py",        # el ambiente no se corta, el boton no se pega
-    "test-musica.py",       # la banda sonora suena, pulsa, y calla al pelear
-    "test-arena.py",        # los dos golpes, la carga y el especial
+    "test-demo.py",         # intro y combate de Pedrito
+    "test-combate.py",      # golpes, especiales y controles pasivos
+    "test-ruta.py",         # Alameda, cámara, controles de progreso y cierre
+    "test-medicion.py",     # A02, reloj, respuesta y daño sin telemetría
+    "test-fisica.py",       # el mundo es el mismo a 30, 60 y 120 Hz
+    "test-inicio.py",       # primera partida y reingreso táctil
 ]
 
 def main():

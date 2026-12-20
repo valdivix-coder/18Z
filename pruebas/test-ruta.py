@@ -1,0 +1,85 @@
+"""La misma simulación de campaña con reloj manual solo en la página de pruebas."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import ayuda
+from ayuda import ok
+
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=ayuda.chromium_path(),args=['--no-sandbox'])
+    p=b.new_page(viewport=dict(width=960,height=540),has_touch=True)
+    errors=[]
+    p.set_default_timeout(7500)
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    source=(Path(ayuda.RAIZ)/'demo.js').read_text()
+    p.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',
+        body=source.replace('  return {open,prepare','window.probe=f=>eval(f); return {open,prepare')))
+    p.goto(ayuda.servidor())
+    p.tap('#skip')
+    p.tap('#credits')
+    p.tap('#goBtn')
+    p.wait_for_function("Arena.state.mode==='fight'")
+    def run(code):
+        return p.evaluate('s=>probe(s)','(()=>{cancelAnimationFrame(frame);'+code+'})()')
+    ok(run('return route && !foes.length && !route.locked'),'campaña sin combate prematuro')
+    ok(p.evaluate("!Alameda.get('no-existe') && Alameda.sectors.every(s=>s.exit==='clear'||Alameda.get(s.exit))"),'destinos válidos')
+    ok(p.evaluate('Alameda.length===8100'),'longitud del mundo')
+    for index,width in [(0,960),(1,640),(2,1280),(0,1280)]:
+        p.set_viewport_size(dict(width=width,height=round(width*9/16)))
+        p.evaluate('async i=>{probe("exit()");await Arena.open(GRILLA[i],true)}',index)
+        state=run("""
+          const log=[];
+          for(let t=0;t<20000&&active();t++){
+            if(!route.locked)press("right");else release("right");
+            if(route.locked && t%18===0){
+              const k=t%54===0?'kick':'hit';press(k);release(k);
+            }
+            const old=route.safe.index;
+            tick();
+            if(route.cam<0||route.cam>7140)throw Error('cámara');
+            if(old!==route.safe.index){
+              if(foes.length||reserve.length)throw Error('puerta prematura');
+              log.push(kills);
+            }
+          }
+          draw();return {...Arena.state,log}
+        """)
+        ok(state['mode']=='result' and state['hp']>0 and state['log']==[3,7,13,20,23],'cinco salidas sin duplicar',state)
+        ok(state['score']==3210+1000+5*state['hp'],'bono único y puntaje',state)
+        if width==960: baseline=state
+        if index==0:ok(state==baseline,'mismo mundo en dos resoluciones')
+        ok(run("return !Alameda.load(hero.id)"),'se libera partida completada')
+    p.tap('#share')
+    p.wait_for_selector('#bajar')
+    ok(p.evaluate("resumenLogro.textContent.includes('Rumbo al Metro')"),'postal de etapa 1')
+    p.tap('#cerrarPostal')
+    p.tap('#retry')
+    ok(run("""press('right');for(let i=0;i<2000&&active();i++){
+        if(route.locked){release('right');if(i%20===0){press('kick');release('kick');}}
+        tick();if(route.safe.index===1)break;
+      }return route.safe.index===1"""),'primer control')
+    result=run("""press('left');for(let i=0;i<300;i++)tick();release('left');
+        press('right');for(let i=0;i<300;i++)tick();release('right');
+        return [route.safe.index,score,route.locked,kills]""")
+    ok(result[0]==1 and result[2:]==[False,3],'retroceso sin repetir el primer combate',result)
+    for n in [2,1]:
+        life=run("press('right');for(let i=0;i<5000&&active();i++)tick();return Arena.state")
+        ok(life['mode']=='life' and life['lives']==n,'descuento de vida',life)
+        if n==2:
+            p.tap('#retry')
+            ok(run('return p.hp===100 && score===route.safe.score && kills===3'),'restaurar control')
+    p.reload()
+    p.wait_for_selector('#title.ready')
+    p.tap('#credits')
+    ok(p.locator('#goBtn').inner_text().startswith('CONTINUAR'),'continuar tras recargar')
+    p.tap('#goBtn')
+    p.wait_for_function("Arena.state.mode==='fight'")
+    ok(run('return route.safe.lives===1 && kills===3 && score===route.safe.score'),'recarga conserva vida y puntos')
+    ok(run("press('right');for(let i=0;i<5000&&active();i++)tick();return mode==='result'&&!p.hp&&!Alameda.load(hero.id)"),'derrota en la tercera vida')
+    p.reload()
+    ok(p.evaluate("""()=>{localStorage.setItem('18z.run.v1.pedrito','{');return !Alameda.load('pedrito')}"""),'guardado corrupto')
+    ok(p.evaluate("""()=>{Storage.prototype.setItem=()=>{throw Error('denegado')};
+      const s=Alameda.create('lamon',false).safe;
+      return !Alameda.save('lamon',s)&&Alameda.load('lamon').lives===3}"""),'sin permiso conserva sesión')
+    ok(not errors,'sin errores de navegador',errors)
+    b.close()
+ayuda.resumen('test-ruta')

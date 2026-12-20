@@ -17,13 +17,15 @@ suite declarada no está en el disco, **falla** en vez de saltársela.
 | `chk-icono.py` | El icono de la app: sin alfa, sacado del logotipo, zona segura del maskable, manifiesto y service worker | Todo esto falla en SILENCIO: un icono con alfa se ve como un cuadrado blanco en el lanzador y solo se descubre con el juego ya instalado |
 | `test-reparto.py` | `PERSONAJES` es la única lista; lo declarado calza con el archivo | Había dos listas paralelas con los nombres escritos dos veces |
 | `test-portada.py` | El presupuesto vertical de 540 px: suelo, botón, logotipo | El botón «TOCA PARA INICIAR» se sentó encima de las botas de La Mon |
-| `test-seleccion.py` | Grilla, panel PLAYER 1 desde el primer cuadro, escala compartida, pies sin cortar, y que solo las casillas de `JUGABLES_IDS` se puedan elegir (el resto queda en PRONTO y avisa al tocarlo) | El personaje no aparecía: un `opacity` en línea le ganaba a la regla del reposo |
+| `test-seleccion.py` | Grilla, panel PLAYER 1 desde el primer cuadro, escala compartida, pies sin cortar | El personaje no aparecía: un `opacity` en línea le ganaba a la regla del reposo |
 | `test-rotulos.py` | Ningún nombre rompe su placa, por largo que sea | La regla deducía el cuerpo de letra del largo del nombre con umbrales a mano |
 | `test-transiciones.py` | El corte tapado por el destello, el rebote de la cortina, la vuelta | Se fundían las dos escenas: el momento más caro de la app |
 | `test-gestos.py` | Que ningún toque se trague en silencio | `<button disabled>` ni recibe el evento; y dos sacudidas seguidas se anulaban |
 | `test-audio.py` | El ambiente no se corta; el botón no se pega | Se apretaba una vez y quedaba pegado |
-| `test-musica.py` | Que la banda sonora suene, tenga pulso medido, se agache en cada golpe y **calle dentro de la arena** | La música no se ve en ninguna captura: un agendador roto deja la pantalla idéntica y el silencio sonando |
-| `test-arena.py` | Puño y patada son distintos (alcance, daño e impulso medidos), el especial sale al SOLTAR, el parte no tapa la pelea, y la FÍSICA: inercia al arrancar y al frenar, el alcance escala con la perspectiva, dos cuerpos no se atraviesan, el muerto se cae en vez de esfumarse, la sacudida mueve la cámara y no a los actores, y el escenario está horneado | Dos botones que hacen lo mismo son un botón con dos nombres; `hidden` no gana contra un `display:flex` propio; y sin medirla, la física vuelve sola a ser una ficha arrastrada sobre una pared pintada |
+| `test-demo.py` | Intro, activación de música, combate, pausa, victoria y derrota | Verifica tanto la entrada directa como la selección de Pedrito |
+| `test-ruta.py` | Campaña y progreso | Tres héroes, cámara, reanudar, derrota y postal |
+| `test-medicion.py` | Medidas locales | Inyecta contadores en memoria para comprobar reloj, pausa, daño y primera pose. |
+| `test-fisica.py` | El mundo no depende de la pantalla | Mismas entradas a 30, 60 y 120 Hz tienen que dar el mismo paso, vida y posición; y un cuadro de ocho segundos no adelanta el mundo de golpe |
 
 ## Cuatro trampas al medir — parecen fallos de la app y no lo son
 

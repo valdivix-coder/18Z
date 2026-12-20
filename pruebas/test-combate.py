@@ -1,0 +1,116 @@
+"""Prueba en memoria del mismo tick del juego. El acceso interno solo existe en esta página de prueba."""
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import ayuda
+from ayuda import ok
+
+with sync_playwright() as pw:
+    # La ruta sale de `ayuda`, no escrita a mano: Playwright renombro
+    # `chrome-linux` a `chrome-linux64` y esta suite —la unica junto con
+    # test-inicio que la traia fija— se cayo entera sin que el juego
+    # tuviera nada. Una sola suite con la ruta propia es una suite que se
+    # apaga sola el dia que el entorno se mueve.
+    b=pw.chromium.launch(executable_path=ayuda.chromium_path(),args=['--no-sandbox'])
+    pg=b.new_page(viewport=dict(width=960,height=540))
+    code=(Path(ayuda.RAIZ)/'demo.js').read_text()
+    hook="""window.probe=(fn)=>eval(fn);"""
+    pg.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',body=code.replace('  return {open,prepare',hook+'  return {open,prepare')))
+    pg.goto(ayuda.servidor())
+    pg.evaluate("toTitle()")
+    pg.wait_for_selector('#title.ready')
+    def run(body):
+        return pg.evaluate('s=>probe(s)', '(()=>{reset();mode="fight";assisted=false;'+body+'})()')
+    for i in range(3):
+        pg.evaluate('i=>Arena.open(GRILLA[i])',i)
+        for sign in [1,-1]:
+            hp=run(f"p.x=480;p.face={sign};"+"""
+              foes=[100,-90,400].map(d=>({x:p.x+p.face*d,y:p.y,hp:100}));
+              castPower();for(let j=0;j<90;j++)advanceEffects();
+              return foes.map(e=>100-e.hp)
+            """)
+            ok(hp==[[48,0,48],[36,36,0],[54,0,0]][i],"alcance y daño por orientación",(i,sign,hp))
+        for key in ['','k','jk','activo','ayuda']:
+            result=run("""const key='%s';assisted=key==='ayuda';
+              if(key==='jk')press('hit');
+              if(['k','jk','ayuda'].includes(key))press('kick');
+              let warns=0;
+              for(let t=0;t<9000 && active();t++){
+                if(key==='activo'){
+                  if(t===0)press('right');
+                  if(t===13)release('right');
+                  const warn=foes.find(e=>e.warn);
+                  if(warn && !keys.has('up') && !keys.has('down')){
+                    warns++;press(p.y>424?'up':'down');
+                  }
+                  if(!warn){release('up');release('down');}
+                  if(t%%18===0 && !warn){const key=wave===1 || t%%54===0?'kick':'hit';press(key);release(key);}
+                }
+                tick();
+              }
+              return {...Arena.state,warns}
+            """%key)
+            print(i,key,result['hp'],result['kills'],result['warns'])
+            if key=='activo':
+                ok(result['kills']==9 and result['hp']>0 and result['warns']>0,'victoria con desplazamiento y esquiva',result)
+            elif key=='ayuda':
+                ok(result['attacks']>2,'repetición asistida')
+            else:
+                ok(result['hp']==0 and result['mode']=='result','sin victoria pasiva',(i,key,result))
+        for button in ['hit','kick']:
+            for interval in (15,20,25,30,35):
+                result=run("""for(let t=0;t<9000 && active();t++){
+                    if(t%%%d===0){press('%s');release('%s');}tick();
+                  }return [mode,kills,p.hp]"""%(interval,button,button))
+                ok(result[0]=='result' and result[2]==0,'repetición inmóvil',(i,button,interval,result))
+        for face in (-1,1):
+            ok(run("""p.x=480;p.face=%d;let e=foes[0];e.x=p.x+p.face*106;e.hp=100;
+                for(let t=0;t<54;t++){if(t%%18===0){press('hit');release('hit');}tick();}
+                return e.hp===32 && p.best===3 && p.attacks===3"""%face),'tres contactos y remate',(i,face))
+        ok(run("""let e=foes[0];e.x=p.x+100;e.guard=true;e.hp=100;
+                  castPower();for(let i=0;i<20;i++)advanceEffects();
+                  return !e.guard && e.hp===100-powers[hero.ability].damage"""),"el especial rompe la guardia",i)
+        if i==0:
+            ok(run("""$('assist').checked=true;resume();pause();$('assist').checked=false;resume();
+                      p.hp=0;tick();return $('stats').textContent.includes('CON ASISTENCIA')"""),'resultados conservan el uso de asistencia')
+
+            ok(run("""while(foes[0].x-p.x>moves.kick.range && steps<600)tick();
+                      return steps===195"""),"primer blanco a 3,25 segundos sin desplazamiento")
+            ok(run("""let e=foes[0];damage(e,5,1,'hit');damage(e,5,1,'hit');
+                      hurtPlayer(e,10);return p.best===2 && p.chain===0"""),"racha de impactos termina al recibir daño")
+            for attack,first,last,dmg in [('hit',2,7,18),('kick',6,14,29)]:
+                for step in [first-1,first,last,last+1]:
+                    hp=run("""foes=[0,1].map(()=>({x:650,y:p.y,hp:100}));
+                       attack('%s');
+                       for(let i=1;i<=20;i++){
+                         if(i===%d)for(const e of foes)e.x=p.x+100;
+                         combat();
+                       }return foes.map(e=>e.hp)"""%(attack,step))
+                    ok(hp==[100-(dmg if step<=last else 0)]*2,'entrada y contacto único',(attack,step,hp))
+                ok(run("""let e=foes[0];e.x=p.x+100;attack('%s');
+                    for(let i=1;i<%d;i++)combat();return e.hp===36"""%(attack,first)),'anticipación sin daño',attack)
+            ok(run("""let e=foes[0];e.guard=true;damage(e,29,1,'kick');
+                if(!e.guard||e.hp!==36||score)return false;
+                damage(e,18,1,'hit');return !e.guard && e.hp===18"""),'guardia y apertura')
+            ok(run("""let e=foes[0];e.runner=true;damage(e,18,1,'hit');
+                if(e.hp!==36||score||p.connected)return false;
+                e.rest=20;damage(e,18,1,'hit');return e.hp===18 && p.connected"""),'corredor vulnerable al fallar')
+            for length,count in [(71,0),(72,1),(300,1)]:
+                ok(run(f"press('hit');for(let i=0;i<{length};i++)combat();release('hit');combat();combat();return cards.length")==count,'límite de carga',length)
+            ok(run("press('hit');for(let i=0;i<55;i++)combat();press('kick');return held===0 && fired"),'cancelación por patada')
+            ok(run("press('hit');for(let i=0;i<55;i++)combat();hurtPlayer(foes[0],10);return held===0 && fired"),'cancelación por daño')
+            ok(run("""press('hit');for(let i=0;i<72;i++)combat();combat();combat();
+                      for(let i=0;i<300;i++)tick();return p.attacks===2"""),"mantener J cinco segundos no repite")
+            ok(run("""let r=foes[0];r.runner=true;r.x=540;r.y=p.y;r.cool=0;
+                      tick();const y=r.y;press('up');for(let i=0;i<54;i++)tick();
+                      return r.rest===42 && r.y===y && p.hp===100 && Math.abs(r.x-300)<.01"""),"esquiva y recuperación de la carga")
+            ok(run("""let r=foes[0];r.runner=true;r.x=540;r.y=p.y;r.cool=0;
+                      for(let i=0;i<58;i++)tick();return p.hp===88"""),"carga inflige daño una vez")
+        elif i==1:
+            ok(run("""foes=[[0,0],[192,0],[0,68],[0,69]].map(([x,y])=>({x:p.x+x,y:p.y+y,hp:60}));
+                      castPower();return foes.map(e=>e.hp).join()==='24,24,24,60'"""),"centro y borde del pulso")
+        else:
+            ok(run("""foes=[300,301,-1].map(x=>({x:p.x+x,y:p.y,hp:60,guard:true}));
+                      castPower();return !foes[0].guard && foes[0].hp===6 && foes[1].hp===60 && foes[2].hp===60"""),"frente y ruptura de guardia")
+        pg.evaluate("probe('exit()')")
+    b.close()
+ayuda.resumen("test-combate")

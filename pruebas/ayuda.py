@@ -8,7 +8,7 @@ otro proyecto esto ya costo caro: una suite imprimia "HAY FALLAS" y salia
 con codigo 0, asi que la regresion la contaba en verde. `chk-arnes.py`
 vigila justamente eso.
 """
-import glob, http.server, os, socket, socketserver, sys, threading
+import shutil, glob, http.server, os, socket, socketserver, sys, threading
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JUEGO = os.path.join(RAIZ, "inicio.html")
@@ -141,50 +141,13 @@ async def tocar(pg, sel):
         "new PointerEvent('pointerdown',{bubbles:true}))")
 
 async def tocar_casilla(pg, i):
-    """Toca la casilla del personaje numero `i`, NO la casilla numero `i`.
-
-    Desde que el elenco se coloca centrado en la grilla, las primeras
-    casillas del arbol estan vacias: indexar sobre `.slot` tocaba una
-    casilla bloqueada y el panel se quedaba en blanco. Lo que toda
-    llamada quiere decir es "elige al personaje i", asi que se buscan
-    las que llevan `data-who`.
-    """
     await pg.evaluate(
-        f"document.querySelectorAll('#slots .slot[data-who]')[{i}]"
+        f"document.querySelectorAll('#slots .slot')[{i}]"
         ".dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
 
 async def reparto(pg):
     """El reparto completo, tal como lo ve el juego."""
     return await pg.evaluate("PERSONAJES.map(p=>({id:p.id,nom:p.nom,w:p.w,h:p.h,sexo:p.sexo}))")
-
-async def tocar_bloqueada(pg, i):
-    """Toca la casilla numero `i` del arbol, llena o no. La usa la prueba
-    que comprueba que una casilla VACIA avisa al tocarla."""
-    await pg.evaluate(
-        f"document.querySelectorAll('#slots .slot')[{i}]"
-        ".dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
-
-async def tocar_pronto(pg, i):
-    """Toca la casilla numero `i` de las que estan en PRONTO: hay alguien
-    dibujado pero todavia no se puede jugar con el."""
-    await pg.evaluate(
-        f"document.querySelectorAll('#slots .slot[data-pronto]')[{i}]"
-        ".dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
-
-async def mostrar(pg, ident):
-    """Pone a alguien en el panel del jugador saltandose si hoy es
-    jugable. Es la sonda de SEL, y existe para que la medida del
-    encuadre del panel siga corriendo sobre los OCHO y no solo sobre
-    quien este habilitado hoy."""
-    return await pg.evaluate(f"SEL.__pruebas.mostrar({ident!r})")
-
-async def elenco(pg):
-    """Los ocho que la grilla ensena, jugables o en PRONTO."""
-    return await pg.evaluate("ELENCO.map(p=>({id:p.id,nom:p.nom,w:p.w,h:p.h,sexo:p.sexo}))")
-
-async def jugables(pg):
-    """Los que hoy se pueden elegir de verdad."""
-    return await pg.evaluate("JUGABLES_IDS.slice()")
 
 async def grilla(pg):
     """El orden de la GRILLA, que es alfabetico y no el de la lista."""

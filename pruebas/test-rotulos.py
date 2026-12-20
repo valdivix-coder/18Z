@@ -67,13 +67,13 @@ async def main():
         for f in filas[:len(LARGOS)]:
             ok(f["texto"] <= f["placa"] + 0.5, f"nombre largo «{f['n']}» sigue cabiendo",
                f"{f['texto']:.1f} / {f['placa']:.1f}")
-        chicos = [f for f in filas[:len(LARGOS)] if f["letra"] < 10]
-        ok(len(chicos) == len(LARGOS), "los nombres largos encogieron de verdad",
+        chicos = [f for f in filas[:len(LARGOS)] if f["letra"] >= 14]
+        ok(len(chicos) == len(LARGOS), "se conserva el alto de los nombres largos",
            [(f["n"], f["letra"]) for f in filas[:len(LARGOS)]])
         # y el ultimo recurso: condensar en vez de cortar
         cond = await pg.evaluate("""[...document.querySelectorAll('#slots .plate')]
           .filter(p=>p.textContent).slice(0,3).map(p=>getComputedStyle(p.firstChild).transform)""")
-        ok(any(c != "none" for c in cond),
+        ok(all(c != "none" for c in cond),
            "al tope, el nombre se CONDENSA en vez de cortarse", cond)
         ok(not errores, "sin errores de JavaScript (nombres largos)", errores[:2])
         await b.close()

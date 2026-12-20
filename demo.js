@@ -1,0 +1,747 @@
+/* 18Z · primera arena. Las posiciones están en unidades de un escenario de 960 × 540. */
+window.Arena = (() => {
+  const panel = $('arena'), ctx = $('fight').getContext('2d');
+  const pad = $('pad'), report = $('report');
+  const keys = new Set();
+  const coach=$('coach'), touch=matchMedia('(pointer:coarse)');
+  for(const id of ['assist','leftHand']){
+    $(id).checked=prefs.get(id)==='1';
+    $(id).onchange=()=>{prefs.set(id,$(id).checked?'1':'0');A.pick();};
+  }
+  let route=null;
+  function guidance(){
+    let hint='';
+    if(!active() || next)hint='';
+    else if(route&&!route.locked){
+      if(route.stairs)hint='LÍNEA 1   /   DIRECCIÓN SAN PABLO';
+      else if(route.banner>0)hint=route.notice;
+      else if(route.safe.index===5)hint='ENTRA AL METRO   ▸';
+      else hint=touch.matches?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON D O FLECHA DERECHA  ▸';
+    }
+    else if(foes.some(e=>e.warn))hint='↑  SAL DE LA FRANJA  ↓';
+    else if(foes.some(e=>e.runner && e.rest))hint='¡AHORA!   /   CONTRAATACA';
+    else if(steps<p.evadeUntil)hint=touch.matches?'FRENA AL CORREDOR CON PATADA':'K   /   FRENA AL CORREDOR';
+    else if(steps<p.breakUntil)hint='¡GUARDIA ROTA!   /   ATACA';
+    else if(!assisted && foes.some(e=>e.guard && Math.abs(e.x-p.x)<310))
+      hint=touch.matches?'ROMPE LA GUARDIA CON PUÑO O ESPECIAL':'ROMPE LA GUARDIA CON J O ESPECIAL';
+    else if(!route && steps<105 && !p.attacks)hint='SANTA LUCÍA   /   RESISTE 3 OLEADAS';
+    else if(wave===1 && steps<600){
+      if(!p.stride && !p.attacks && steps<180)hint=touch.matches?'MUEVE LA PALANCA':'MUÉVETE CON WASD O FLECHAS';
+      else if(held>6)hint='SIGUE PULSANDO PARA CARGAR';
+      else if(!p.usedHit)hint=touch.matches?'TOCA PUÑO PARA GOLPEAR':'J   /   PUÑO';
+      else if(!p.usedKick)hint=touch.matches?'TOCA PATADA PARA ALEJARLOS':'K   /   PATADA';
+      else if(!p.usedPower)hint=(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+' 1,2 S   /   '+hero.power.toUpperCase();
+    }
+    if(coach.textContent!==hint)coach.textContent=hint;
+    if(coach.hidden===Boolean(hint))coach.hidden=!hint;
+  }
+  const art = [], images=new Map();
+  const chargeTime=72, recharge=144;
+  const controls=new Map();
+  let assisted=false, reserve=[], steps=0;
+  const powers={
+    tarot:{damage:48,speed:445,length:620,width:32},
+    voz:{damage:36,rx:192,ry:68,push:74},
+    choque:{damage:54,reach:300,width:42,push:48}
+  };
+  let hero, queued, held=0, fired=false, scale, lastImpact=-1;
+  const moves={
+    hit:{wind:2,active:6,recover:7,range:121,damage:18},
+    kick:{wind:6,active:9,recover:13,range:155,damage:29},
+    power:{wind:3,active:12,recover:8}
+  };
+  let mode='off', p, foes, cards, bursts, score, kills, wave, next,
+      now, last, debt, freeze, stick, dx=0, dy=0, frame, serial=0;
+  const dt = 1/60;
+  const capped = (x,a,b)=>Math.max(a,Math.min(b,x));
+  const close = (a,b)=>Math.abs(a.y-b.y)<33;
+  const active = ()=>mode==='fight';
+  const clamp = actor=>{
+    actor.x=capped(actor.x,50,910);
+    actor.y=capped(actor.y,381,467);
+  };
+  function load(name){
+    if(!images.has(name)){
+      const img=new Image();
+      images.set(name,new Promise((resolve,reject)=>{
+        img.onload=()=>resolve(img);
+        img.onerror=()=>{images.delete(name);reject();};
+        img.src='assets/'+name+'.webp';
+      }));
+    }
+    return images.get(name);
+  }
+  function release(name){
+    keys.delete(name);
+    if(name==='hit'){held=0;fired=false;}
+    if(name==='hit'||name==='kick') $(name).classList.remove('pressed');
+  }
+  function press(name){
+    if(!active()||route?.stairs||keys.has(name))return;
+    keys.add(name);
+    if(route?.banner>0&&!route.locked&&(name==='hit'||name==='kick'))route.banner=0;
+    if(name==='hit'||name==='kick'){
+      $(name).classList.add('pressed');
+      if(name==='kick')cancelCharge();
+      if(name==='hit' && p.magic)fired=true;
+      queued={name,ttl:10};
+    }
+  }
+  function cancelCharge(){
+    held=0;
+    if(keys.has('hit'))fired=true;
+  }
+  function clearInput(){
+    controls.clear();
+    release("hit"); release("kick"); queued=null; keys.clear(); dx=dy=0; stick=null; pad.firstElementChild.style.transform='';
+  }
+  function message(name,body,action,canShare=false){
+    report.classList.toggle('settings',mode==='pause');
+    coach.hidden=true;
+    A.paused=mode!=='ready';A.level();
+    clearInput(); report.hidden=false;
+    for(const id of ['hit','kick','pad']) $(id).hidden=true;
+    $('result').textContent=name; $('stats').textContent=body;
+    $('pause').disabled=true;
+    $('retry').textContent=action||''; $('retry').hidden=!action;
+    $('share').hidden=!canShare;
+    $('share').textContent='MI POSTAL';
+    if(action)$('retry').focus({preventScroll:true});
+  }
+  const assetsFor=h=>['cerro-01','arena-'+h.id,'zombi-01','f-'+h.id];
+  function prepare(h){Promise.all(assetsFor(h).map(load)).catch(()=>{});}
+  async function open(choice=SEL.last,campaign=false){
+    if(mode!=='off'||!choice.power) return;
+    route=campaign?Alameda.create(choice.id,true):null;
+    panel.classList.toggle('campaign',!!route);
+    panel.setAttribute('aria-label',route?'Campaña de la Alameda':'Santa Lucía');
+    $('fight').setAttribute('aria-label',route?'Avanza hasta el Metro Baquedano':'Combate contra tres oleadas');
+    Firma.cut(); hero=choice; A.wave=1; A.paused=true; A.scene("cerro");
+    const run=++serial;
+    mode='loading'; clearClock(); titleOn(false); FX.off(); vid.pause();
+    $('studio').hidden=true; stage.classList.add('fighting'); fit();
+    panel.hidden=false; A.coin();
+    message(route?'ALAMEDA':'SANTA LUCÍA','Preparando la pelea…');
+    const files=assetsFor(hero);
+    if(route)files.push('ruta05','hitos05');
+    try{
+      const loaded=await Promise.all(files.map(load));
+      if(run!==serial)return;
+      art.splice(0,art.length,...loaded);
+    }
+    catch(e){
+      if(run===serial){mode='error';message('SIN CONEXIÓN','Faltan recursos de la arena.','REINTENTAR');}
+      return;
+    }
+    if(run!==serial) return;
+    scale=window.innerWidth<1000?1:4/3;
+    $('fight').width=960*scale; $('fight').height=540*scale;
+    panel.style.setProperty('--scene','url('+art[0].src+')');
+    $('fight').style.backgroundImage='linear-gradient(#12072b22,#14092633),url('+art[0].src+')';
+    reset();resume();
+    if(document.hidden || innerHeight>innerWidth*1.02)pause();
+  }
+  function reset(){
+    cancelAnimationFrame(frame); clearInput();
+    lastImpact=-1; steps=0;
+    p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0};
+    foes=[]; cards=[]; bursts=[]; score=kills=wave=now=next=freeze=debt=0;
+    mode='ready';
+    if(route){
+      const safe=route.safe;
+      Object.assign(p,{x:route.x,hp:safe.hp,best:safe.best,usedAssist:safe.assist});
+      score=safe.score;kills=safe.kills;now=safe.elapsed;
+      if(safe.index)notice('PUNTO DE CONTROL   /   AVANZA  ▸',100);
+    }else spawn();
+    draw();
+  }
+  function resume(){
+    for(const id of ['hit','kick','pad']) $(id).hidden=false;
+    document.activeElement?.blur();
+    A.paused=false;A.level();
+    assisted=$('assist').checked;
+    if(assisted)p.usedAssist=true;
+    if(route&&p.usedAssist&&!route.safe.assist){route.safe.assist=true;checkpoint();}
+    panel.classList.toggle('lefty',$('leftHand').checked);
+    if(!route&&mode==='ready')A.voice(11,860,.95,.44);
+    $('pause').disabled=false; report.hidden=true; clearInput(); mode='fight'; last=performance.now();
+    draw();cancelAnimationFrame(frame); frame=requestAnimationFrame(loop);
+  }
+  function exit(change=false){
+    A.scene(change?"elenco":"cenizas");
+    ++serial; cancelAnimationFrame(frame); clearInput(); mode='off';
+    panel.hidden=true; stage.classList.remove('fighting'); fit(); $('studio').hidden=false;
+    const campaign=!!route;route=null;
+    if(change){SEL.entrar(campaign);return;}
+    Firma.cut(); titleOn(true); FX.on(); $('replayBtn').style.display='';
+    document.activeElement?.blur();
+  }
+  function pause(){
+    if(!active()) return;
+    cancelAnimationFrame(frame); mode='pause';
+    const how=touch.matches?'Palanca para moverte · Puño y patada':'WASD o flechas · J puño · K patada';
+    message('PAUSA',hero.nom+'  /  '+(route?Alameda.sectors[Alameda.visible(route)].name+' · '+route.safe.lives+' vidas':'Oleada '+wave+' de 3')+'  /  '+score+' pts\n'+how+'\nMantén '+(touch.matches?'puño':'J')+' 1,2 s para '+hero.power+' · '+hero.tip,'SEGUIR');
+  }
+  function spawn(){
+    wave++; if(wave>1)Firma.sound(wave===3?"last":"wave"); next=0; A.wave=wave;A.level();
+    if(active())A.voice(11,820,.86+wave*.07,.39);
+    const side=p.x>480?-1:1;
+    if(route){
+      const group=Alameda.sectors[route.safe.index].waves[wave-1];
+      reserve=group.map((role,i)=>({role,edge:i%2&&route.safe.index? -side:side,
+        at:steps+[0,36,94,135][i],y:[408,450,390,429][i]}));
+      reinforce();return;
+    }
+    reserve=[
+      [['walk',side,0],['walk',side,90]],
+      [['walk',side,0],['heavy',-side,0],['runner',side,50]],
+      [['walk',side,0],['walk',-side,0],['runner',side,45],['heavy',-side,45]]
+    ][wave-1].map(([role,edge,delay],i)=>({role,edge,at:steps+delay,y:[396,453,429,388][i]}));
+    reinforce();
+  }
+  function reinforce(){
+    while(foes.length<3 && reserve.length && reserve[0].at<=steps){
+      const {role,edge,y}=reserve.shift();
+      foes.push({x:wave===1 && steps===0?656:edge===1?912:48,y,face:-edge,runner:role==='runner',heavy:role==='heavy',guard:role==='heavy',
+        hp:{walk:36,heavy:60,runner:32}[role],cool:.5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0});
+    }
+  }
+  function impact(x,y,color,pause=2){
+    bursts.push({x,y,color,life:.16});
+    freeze=Math.max(freeze,pause);
+  }
+  function damage(e,n,dir,kind){
+    if(e.hp<=0) return;
+    // El corredor esquiva puños altos hasta perder impulso por patada, especial o carga fallida.
+    if(e.runner && !assisted && kind==='hit' && !e.exposed && !e.rest){
+      e.slipUntil=steps+12;p.evadeUntil=steps+48;
+      A.fx('swish',e.x);
+      return;
+    }
+    if(e.runner){e.exposed=true;e.slipUntil=0;p.evadeUntil=0;}
+    // Un bloqueo no interrumpe la preparación del pesado ni suma puntos.
+    if(e.guard && !assisted && kind==='kick'){
+      e.blockUntil=steps+16;
+      impact(e.x-dir*37,e.y-85,'#68ddff',2);
+      A.fx('block',e.x);
+      return;
+    }
+    if(e.guard){
+      e.guard=false;e.blockUntil=0;
+      if(!assisted){p.breakUntil=steps+40;A.fx('break',e.x);}
+    }
+    e.hp-=n; e.hurt=kind==='kick'?.39:.25; e.wind=e.attack=e.warn=e.dash=0; e.cool=.55;
+    const finisher=kind==='hit' && p.combo===2;
+    // Serie geométrica de retroceso. Los dos primeros puños mantienen el objetivo en alcance.
+    const room=Math.max(0,moves.hit.range-Math.abs(e.x-p.x));
+    const speed=kind==='kick'?630:finisher?720:kind==='hit'?Math.min(65,room*(1-.86)/dt):240;
+    e.push=dir*speed*(e.heavy?.65:1);
+    const color=kind==='power'?hero.color:kind==='kick'?'#75cfff':'#ffb323';
+    impact(e.x-dir*24,e.y-(kind==='kick'?104:119),color,finisher?4:kind==='hit'?2:3);
+    if(finisher)p.finishUntil=steps+32;
+    // Contar contactos reales (también un golpe a varios objetivos).
+    p.chain=steps-p.lastContact<=72?p.chain+1:1;
+    p.lastContact=steps;
+    p.best=Math.max(p.best||0,p.chain);
+    if(!route)score+=25;
+    if(e.hp<=0){
+      kills++;
+      if(route){
+        route.chain=steps-route.killStep<=180?Math.min(10,route.chain+1):0;
+        route.killStep=steps;
+        score+=Math.round((e.heavy?200:e.runner?150:100)*(1+route.chain/10));
+      }else score+=e.heavy?200:100;
+    }
+    if(kind==='hit')p.connected=true;
+    if(now-lastImpact>.06){
+      A.fx(kind==='hit'&&!finisher?'punch':'kick',e.x);
+      lastImpact=now;
+    }
+  }
+  function attack(kind){
+    let nearest=moves[kind].range||960;
+    const axis=dx+Number(keys.has('right'))-Number(keys.has('left'));
+    if(Math.abs(axis)>=.15)p.face=Math.sign(axis);
+    else{
+      for(const e of foes){
+        const gap=e.x-p.x;
+        if(close(p,e)&&Math.abs(gap)<=nearest){
+          nearest=Math.abs(gap);p.face=Math.sign(gap)||p.face;
+        }
+      }
+    }
+    const voice={pedrito:5,lamon:7,eltono:9}[hero.id];
+    A.voice(voice+(kind!=='hit'?1:0),p.x,(kind==='power'?.86:1)+Math.random()*.08,.34);
+    const m=moves[kind];
+    if(kind==='hit')p.usedHit=true;
+    if(kind==='kick')p.usedKick=true;
+    p.attacks=(p.attacks||0)+1;
+    p.struck=new Set();
+    p.kind=kind;p.age=0;p.attack=m.wind+m.active;p.cool=p.attack+m.recover;
+    if(kind==='hit'){
+      p.combo=p.connected && steps-p.previous<42?(p.combo+1)%3:0;
+      p.previous=steps; A.fx('swish',p.x);
+    }else if(kind==='kick') A.fx('sweep',p.x);
+    else{fired=true; held=0;}
+    p.connected=false;
+  }
+  function combat(){
+    if(p.cool) p.cool--;
+    if(keys.has('hit')&&!fired&&!p.magic){
+      held=Math.min(chargeTime,held+1);
+      if(held===30)A.fx('charge',p.x);
+    }
+    if(!p.cool&&!p.hurt){
+      if(held>=chargeTime) attack('power');
+      else if(queued) attack(queued.name);
+      else if(assisted && keys.has('kick')) attack('kick');
+      queued=null;
+    }
+    if(queued && --queued.ttl<=0)queued=null;
+    if(!p.attack)return;
+    p.attack--;p.age++;
+    const m=moves[p.kind];
+    if(p.age<m.wind || p.age>=m.wind+m.active)return;
+    if(p.kind==='power'){
+      if(p.age!==m.wind)return;
+      p.magic=recharge;
+      p.usedPower=true;castPower();
+      A.fx('power',p.x); return;
+    }
+    for(const e of foes){
+      const d=(e.x-p.x)*p.face;
+      if(!p.struck.has(e) && d>=-15 && d<=m.range && close(p,e)){
+        p.struck.add(e);
+        damage(e,p.kind==='hit'&&p.combo===2?32:m.damage,p.face,p.kind);
+      }
+    }
+  }
+  function castPower(){
+    const type=hero.ability, spec=powers[type];
+    cards.push({type,base:p.x,x:p.x,y:p.y,dir:p.face,seen:new Set(),age:0});
+    if(type==='tarot')return;
+    for(const e of foes){
+      const x=e.x-p.x,y=e.y-p.y;
+      const inside=type==='voz' ? (x/spec.rx)**2+(y/spec.ry)**2<=1
+        : x*p.face>=0 && x*p.face<=spec.reach && Math.abs(y)<=spec.width;
+      if(!inside)continue;
+      const dir=Math.sign(x)||p.face;
+
+      damage(e,spec.damage,dir,'power');
+      e.push=0;
+      e.x=capped(e.x+dir*spec.push,36,924);
+    }
+  }
+  function advanceEffects(){
+    const spec=powers.tarot;
+    for(const card of cards){
+      card.age++;
+      if(card.type!=='tarot')continue;
+      const start=card.x;
+      const end=Math.min(spec.length,card.age*spec.speed*dt);
+      card.x=card.base+end*card.dir;
+      for(const e of foes){
+        if(!card.seen.has(e) && (e.x-start)*card.dir>=0 && (e.x-card.x)*card.dir<=0 && Math.abs(e.y-card.y)<=spec.width){
+          damage(e,spec.damage,card.dir,'power');card.seen.add(e);
+        }
+      }
+    }
+    cards=cards.filter(c=>c.type==='tarot'?c.age*spec.speed*dt<spec.length:c.age<16);
+  }
+  function hurtPlayer(e,amount){
+    if(p.inv)return;
+    p.hp=Math.max(0,p.hp-amount);p.inv=.86;p.hurt=.23;p.attack=0;
+    cancelCharge();p.connected=false;queued=null;p.chain=0;
+    if(route)route.chain=0;
+    p.x+=e.face*18;clamp(p);A.fx('hurt',p.x);impact(p.x,p.y-95,'#ff294f');
+  }
+  function occupied(){return foes.some(o=>o.wind>0 || o.warn || o.dash);}
+  function runCharge(e,gap){
+    if(e.rest){e.rest--;return true;}
+    if(e.warn){
+      if(--e.warn===0){e.dash=18;A.fx('sweep',e.x);}
+      return true;
+    }
+    if(e.dash){
+      e.x=capped(e.x+e.face*240/18,36,924);
+      if(!e.landed && Math.abs(p.x-e.x)<24 && Math.abs(p.y-e.y)<24){
+        e.landed=true;hurtPlayer(e,12);
+      }
+      if(--e.dash===0){e.cool=72*dt;e.rest=e.landed?0:42;}
+      return true;
+    }
+    if(e.cool>0 || occupied() || Math.abs(gap)<180 || Math.abs(gap)>250 || Math.abs(p.y-e.y)>=24)return false;
+    e.face=Math.sign(gap);e.warn=assisted?47:36;e.landed=false;
+    A.voice(12,e.x,1.16,.48);
+    return true;
+  }
+  function notice(str,duration){
+    route.notice=str;route.banner=duration;
+  }
+  function checkpoint(){
+    route.volatile=!Alameda.save(hero.id,route.safe);
+  }
+  function resolveRoute(){
+    const safe=route.safe;
+    if(!p.hp){
+      safe.lives--;safe.hp=100;safe.assist=!!p.usedAssist;
+      if(safe.lives){
+        checkpoint();
+        mode='life';Firma.sound('loss');
+        message('¡ARRIBA!','Vidas restantes · '+safe.lives+'   /   '+safe.score+' pts en el control','CONTINUAR');
+      }else{
+        Alameda.save(hero.id,null);
+        mode='result';Firma.cut('loss');
+        message('TE ATRAPARON',score+' PTS   /   '+kills+' ZOMBIES   /   '+Math.ceil(now)+' S','OTRA VEZ',true);
+      }
+      return;
+    }
+    if(!route.locked){
+      if(route.banner>0)route.banner--;
+      if(Alameda.travel(route,p)){
+        cards=[];wave=0;spawn();Firma.sound('wave');
+      }else if(route.stairs){
+        clearInput();p.attack=p.cool=0;p.moving=true;cards=[];route.entryY=p.y;
+        A.fx('sweep');
+      }
+      return;
+    }
+    if(foes.length||reserve.length)return;
+    const sector=Alameda.sectors[safe.index];
+    if(wave<sector.waves.length){
+      if(!next){next=now+1.3;p.hp=Math.min(100,p.hp+14);}
+      if(now>=next)spawn();
+      return;
+    }
+    if(++route.wait<36)return;
+    route.locked=false;route.wait=0;cards=[];
+    Object.assign(safe,{index:safe.index+1,score,kills,hp:p.hp,elapsed:now,best:p.best||0,assist:!!p.usedAssist});
+    checkpoint();Firma.sound('wave');
+    if(sector.id==='kiosco')notice('VENDEDOR   /   ¡AL PARQUE O’HIGGINS! TOMA EL METRO  ▸',260);
+    else notice(safe.index===5?'BAJA AL METRO  ▸':'PASO LIBRE   /   '+Alameda.sectors[safe.index].name.toUpperCase()+'  ▸',110);
+  }
+  function descend(){
+    const t=++route.stairs/96;
+    p.stride+=dt;p.x+=(480-p.x)*.085;p.y=route.entryY+(345-route.entryY)*Math.min(1,t*2);
+    if(t<1)return;
+    mode='result';Alameda.save(hero.id,null);
+    const bonus=1000+5*p.hp;
+    score+=bonus;Firma.cut('win');
+    message('STAGE 1 CLEAR','RUMBO AL METRO   /   FIN DE LA DEMO\n'+kills+' ZOMBIES   ·   '+Math.ceil(now)+' S   ·   '+(p.usedAssist?'ASISTIDO':'NORMAL')+'\n'+(score-bonus)+' + '+bonus+' BONO   =   '+score+' PTS','OTRA VEZ',true);
+  }
+  function tick(){
+    if(route?.stairs){descend();return;}
+    if(freeze>0){freeze--;return;}
+    now+=dt;steps++;reinforce();
+    if(p.magic)p.magic--;
+    for(const key of ['hurt','inv']) p[key]=Math.max(0,p[key]-dt);
+    combat();
+    let x=dx+Number(keys.has('right'))-Number(keys.has('left'));
+    let y=dy+Number(keys.has('down'))-Number(keys.has('up'));
+    const norm=Math.max(1,Math.hypot(x,y));
+    p.moving=!p.hurt && !p.attack && Math.hypot(x,y)>0;
+    if(p.moving){
+      p.x+=x/norm*218*dt; p.y+=y/norm*133*dt;
+      if(Math.abs(x)>.15) p.face=Math.sign(x);
+      p.stride+=dt; clamp(p);
+      if(Math.floor(p.stride*4)!==Math.floor((p.stride-dt)*4))A.fx("boot",p.x);
+    }
+
+    advanceEffects();
+    foes=foes.filter(e=>e.hp>0);
+    for(const e of foes){
+      e.hurt=Math.max(0,e.hurt-dt);e.cool-=dt;e.attack=Math.max(0,e.attack-dt);
+      if(e.hurt){e.x=capped(e.x+e.push*dt,36,924);e.push*=.86;}
+      if(e.hurt||e.attack) continue;
+      const gap=p.x-e.x;
+      if(e.runner && runCharge(e,gap))continue;
+      if(e.wind>0){
+        e.wind=Math.max(0,e.wind-dt);
+        if(!e.wind){
+          e.attack=.18; e.cool=e.heavy?1.3:1.1;
+          if(!p.inv && gap*e.face>=-10 && Math.abs(gap)<106 && close(e,p)){
+            hurtPlayer(e,e.heavy?16:10);
+          }
+        }
+      }else{
+        e.face=Math.sign(gap)||e.face;
+        if(Math.abs(gap)>78 || !close(p,e)){
+          if(Math.abs(gap)>78) e.x+=e.face*(e.heavy?44:e.runner?86:60)*dt;
+          e.y+=capped(p.y-e.y,-39*dt,39*dt);e.stride+=dt;
+          if(Math.floor(e.stride*1.85)!==Math.floor((e.stride-dt)*1.85))A.fx("drag",e.x);
+        }else if(e.cool<=0 && !occupied()){
+          e.wind=(e.heavy?42:30)*(assisted?1.3:1)*dt;
+          A.voice(e.heavy?12:14,e.x,e.heavy?.82:1.06,.38);
+        }
+        for(const o of foes){
+          if(o!==e && Math.abs(o.x-e.x)<51 && Math.abs(o.y-e.y)<32){
+            e.y=capped(e.y+(e.y>o.y?1:-1)*dt*45,370,468);
+          }
+        }
+      }
+    }
+    bursts=bursts.filter(b=>(b.life-=dt)>0);
+    if(route){resolveRoute();return;}
+    if(!p.hp || (!foes.length && !reserve.length && wave===3)){
+      mode='result';
+      const win=!!p.hp;
+      if(win)score+=p.hp*5;
+      Firma.cut(win?'win':'loss');
+      message(win?'¡SANTA LUCÍA RESISTE!':'TE ATRAPARON',(p.usedAssist?'CON ASISTENCIA':'NORMAL')+'   ·   '+kills+' ZOMBIES   ·   '+score+' PTS   ·   '+Math.ceil(now)+' S'+(p.best>1?'\nMEJOR RACHA · '+p.best+' IMPACTOS':''),'OTRA VEZ',true);
+    }else if(!foes.length && !reserve.length){
+      if(!next){next=now+1.3;p.hp=Math.min(100,p.hp+14);}
+      if(now>=next)spawn();
+    }
+  }
+  // Regiones de los dos atlas. Anclar los pies y respetar la altura de cada pose.
+  const atlas={
+    pedrito:[[51,11,278,350],[419,12,297,348],[861,11,161,351],[25,396,331,350],[416,393,327,355],[777,396,338,352]],
+    lamon:[[55,10,271,352],[421,13,310,347],[862,10,184,352],[56,398,296,350],[402,390,345,358],[804,397,305,351]],
+    eltono:[[52,20,274,341],[431,18,281,336],[866,16,165,341],[21,405,317,338],[409,395,325,351],[794,402,324,342]]
+  };
+  const enemyRects=[[45,17,403,454],[556,22,328,450],[971,14,560,457],
+    [38,526,414,475],[549,528,322,472],[970,525,563,476]];
+  function text(str,x,y,size,color='#fff',align='left'){
+    ctx.textAlign=align;ctx.font=size+'px Bungee, sans-serif';
+    ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#120e23';
+    ctx.strokeText(str,x,y);ctx.fillStyle=color;ctx.fillText(str,x,y);
+  }
+  // Desplazamientos del atlas en unidades de la arena. Ancla trasera para el puño
+  // y apoyo central para el paso corto, la patada y el retorno.
+  const offsets={
+    pedrito:[0,0,1,17,49,15],
+    lamon:[0,0,0,7,42,10],
+    eltono:[0,0,-15,11,45,17]
+  };
+  function sprite(a){
+    const player=a===p;
+    const walk=Math.floor(a.stride*9)%4;
+    const strike=p.attack && p.age>=moves[p.kind].wind;
+    const plant=p.kind==='kick' && !p.hurt && !p.moving && !strike &&
+      (p.attack || p.cool>moves.kick.recover-5);
+    const idx=player?(strike?({power:5,kick:4,hit:3})[p.kind]:plant?2:p.moving?[1,2,0,2][walk]:0)
+      :(a.heavy?3:0)+(a.attack?2:walk%2);
+    const box=(player?atlas[hero.id]:enemyRects)[idx];
+    const h=player?177:a.heavy?169:162;
+    const w=box[2]*h/box[3];
+    ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));
+    ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-3,60,8,0,0,Math.PI*2);ctx.fill();
+    if(!player && close(p,a) && Math.abs(a.x-p.x)<=moves.kick.range){
+      ctx.strokeStyle=Math.abs(a.x-p.x)<=moves.hit.range?'#caff41':'#84d9ff';
+      ctx.lineWidth=3;ctx.stroke();
+      if(Math.abs(a.x-p.x)<=moves.hit.range){
+        ctx.beginPath();ctx.ellipse(0,-3,46,5,0,0,Math.PI*2);ctx.stroke();
+      }
+    }
+    if(a.heavy && a.guard && !assisted){
+      ctx.save();
+      ctx.translate(0,-h-26);
+      ctx.fillStyle=steps<a.blockUntil?'#eaffff':'#256da4';
+      ctx.lineWidth=3;ctx.strokeStyle='#cdffff';
+      ctx.beginPath();ctx.moveTo(-15,-11);ctx.lineTo(0,-15);ctx.lineTo(15,-11);
+      ctx.lineTo(12,6);ctx.lineTo(0,16);ctx.lineTo(-12,6);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#091b34';ctx.fillRect(-7,-3,14,5);
+      if(steps<a.blockUntil)text('BLOQUEO',0,-22,16,'#99edff','center');
+      ctx.restore();
+    }
+    if(a.runner&&!a.wind){
+      text(a.rest?'¡AHORA!':a.warn?'¡ESQUIVA!':steps<a.slipUntil?'ESQUIVA':a.exposed||assisted?'»':'» PATADA',0,-h-10,17,a.rest?'#beff3d':'#ffb952','center');
+    }
+    if(a.wind)text('!',a.guard&&!assisted?32:0,-h-3,28,'#ffda44','center');
+    ctx.scale(player?a.face:-a.face,1);
+    if(steps<a.slipUntil && !REDUCE)ctx.rotate(.22);
+    if(a.warn||a.dash)ctx.rotate(a.dash?-.26:-.14);
+    if(a.hurt&&!REDUCE)ctx.rotate((player?-1:1)*.16*Math.min(1,a.hurt*7));
+    if(player && p.inv>0 && Math.floor(now*14)%2) ctx.globalAlpha=.64;
+    if(!player&&a.wind)ctx.translate(7,0);
+    const adjust=player?offsets[hero.id][idx]:a.attack?-19:0;
+    if(player && strike && !REDUCE && idx!==5){
+      // El arco muestra el límite efectivo aun si la pose es más corta.
+      const kick=idx===4, end=moves[p.kind].range;
+      ctx.save();ctx.globalAlpha=.85*(1-(p.age-moves[p.kind].wind)/moves[p.kind].active);
+      ctx.fillStyle=kick?'#88eaff':'#ffcf52';
+      ctx.beginPath();ctx.moveTo(59,kick?-68:-127);
+      ctx.quadraticCurveTo(end-9,kick?-82:-140,end,kick?-132:-130);
+      ctx.quadraticCurveTo(end-15,kick?-69:-117,59,kick?-68:-127);
+      ctx.fill();ctx.restore();
+    }
+    if(player && !p.moving && !p.attack && !REDUCE)ctx.translate(0,Math.round(Math.sin(now*4)*1.5));
+    ctx.drawImage(player?art[1]:art[2],...box,-w/2+adjust,-h+4,w,h);
+    ctx.restore();
+  }
+  function draw(){
+    ctx.setTransform(scale,0,0,scale,0,0);
+    ctx.clearRect(0,0,960,540);
+    if(route)Alameda.back(ctx,route,art);
+    if(route?.stairs>=96){coach.hidden=true;return;}
+    if(!REDUCE && p.attack && p.kind==='power' && p.age>=3){
+      ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=hero.color;
+      ctx.fillRect(0,0,960,540);ctx.globalAlpha=1;
+    }
+    if(held>10){
+      ctx.beginPath();ctx.strokeStyle=hero.color;ctx.lineWidth=5;
+      ctx.arc(p.x,p.y-85,92,-Math.PI/2,Math.PI*(held/chargeTime*2-.5));ctx.stroke();
+    }
+    for(const e of foes){
+      if(!e.warn && !e.dash)continue;
+      ctx.save();ctx.translate(e.x,e.y);ctx.scale(e.face,1);
+      const reach=e.warn?240:e.dash*240/18;
+      ctx.fillStyle='#ed231e77';ctx.fillRect(0,-24,reach,48);
+      ctx.lineWidth=3;ctx.strokeStyle='#ffda65';ctx.strokeRect(0,-24,reach,48);
+      for(let x=16;x<reach-16;x+=36){
+        ctx.beginPath();ctx.moveTo(x,-12);ctx.lineTo(x+14,0);ctx.lineTo(x,12);ctx.stroke();
+      }
+      ctx.restore();
+    }
+    for(const c of cards){
+      if(c.type==='tarot')continue;
+      const spec=powers[c.type];
+      ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir,1);
+      ctx.globalAlpha=1-c.age/16;ctx.fillStyle=hero.color+'77';ctx.strokeStyle='#fff';ctx.lineWidth=3;
+      ctx.beginPath();
+      if(c.type==='voz')ctx.ellipse(0,0,spec.rx,spec.ry,0,0,Math.PI*2);
+      else ctx.rect(0,-spec.width,spec.reach,2*spec.width);
+      ctx.fill();ctx.stroke();
+      ctx.strokeStyle=hero.color;ctx.lineWidth=5;
+      for(let j=0;j<3;j++){
+        ctx.beginPath();
+        if(c.type==='voz')ctx.ellipse(0,-18*j,spec.rx-12*j,spec.ry-6*j,0,0,Math.PI*2);
+        else {const x=spec.reach-j*36;ctx.moveTo(x-22,-90);ctx.lineTo(x,-38);ctx.lineTo(x-22,16);}
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if(route?.stairs){
+      const t=Math.max(0,route.stairs/96-.5)*2;
+      ctx.save();ctx.beginPath();ctx.rect(0,0,960,358);ctx.clip();
+      ctx.translate(p.x,p.y+178*t);ctx.scale(1-.32*t,1-.32*t);ctx.translate(-p.x,-p.y);
+      ctx.globalAlpha=Math.min(1,(96-route.stairs)/21);sprite(p);ctx.restore();
+    }else for(const actor of [...foes,p].sort((a,b)=>a.y-b.y)) sprite(actor);
+    for(const c of cards){
+      if(c.type!=='tarot')continue;
+      for(let j=-1;j<=1;j++){
+      ctx.save();ctx.translate(c.x-Math.abs(j)*c.dir*17,c.y-99+j*21);
+      ctx.rotate(j*.55+now*5);
+      ctx.fillStyle='#cc52ff';ctx.fillRect(-12,-16,24,32);
+      ctx.fillStyle='#ffd865';ctx.fillRect(-10,-14,20,28);
+      ctx.fillStyle='#471279';ctx.fillRect(-8,-12,16,24);
+      ctx.fillStyle='#ffdc5f';ctx.fillRect(-4,-4,8,8);
+      ctx.restore();
+    }
+    }
+    for(const b of bursts){
+      ctx.save();ctx.translate(b.x,b.y);ctx.globalAlpha=b.life/.16;
+      for(const [color,r] of [[b.color,48],['#fffde2',27]]){
+        ctx.fillStyle=color;ctx.beginPath();
+        for(let i=0;i<20;i++){
+          const size=r*(i%2?.23:1);
+          ctx.lineTo(Math.cos(i*.314)*size,Math.sin(i*.314)*size);
+        }
+        ctx.closePath();ctx.fill();
+      }
+      ctx.restore();
+    }
+    if(mode==='ready')return;
+    guidance();
+    ctx.fillStyle='#120d20da';ctx.fillRect(14,12,244,65);
+    ctx.drawImage(art[3],64,0,200,200,17,14,60,60);
+    text(hero.nom.toUpperCase(),80,36,18);
+    ctx.fillStyle='#601226';ctx.fillRect(81,44,165,13);
+    ctx.fillStyle=p.hp>25?'#ffe05d':'#ff5945';ctx.fillRect(81,44,p.hp*1.65,13);
+    text(String(score).padStart(6,'0')+' PTS',80,72,12);
+    if(route){
+      const n=route.locked?route.safe.index:Alameda.visible(route);
+      const sector=Alameda.sectors[n];
+      ctx.fillStyle='#110e21dd';ctx.fillRect(294,12,381,61);
+      text(Alameda.gam(route.cam+480)>.5?'1–4   /   GAM':'1–'+(n+1)+'   /   '+sector.name.toUpperCase(),484,36,18,'#fff6db','center');
+      ctx.fillStyle='#5a4b69';ctx.fillRect(314,52,340,5);
+      ctx.fillStyle='#bdff41';ctx.fillRect(314,52,340*(route.cam+p.x)/Alameda.length,5);
+      for(const s of Alameda.sectors){
+        ctx.fillStyle=s.gate<=(route.cam+p.x)?'#bdff41':'#fff6db';
+        ctx.fillRect(310+340*s.gate/Alameda.length,49,9,11);
+      }
+      text('× '+route.safe.lives,758,38,21,'#ffcf61','right');
+      if(route.locked)text(wave+' / '+sector.waves.length,758,65,16,'#fff','right');
+      if(route.volatile)text('SIN GUARDADO LOCAL',480,96,15,'#ffcf61','center');
+    }else text('OLEADA '+wave+'/3',768,40,19,'#ffe679','right');
+    if((!route||route.locked)&&p.chain>=2 && steps-p.lastContact<=72){
+      text((steps<p.finishUntil?'¡REMATE!  ':'')+p.chain+' IMPACTOS',26,138,20,'#ffdc54');
+      ctx.fillStyle='#ffdc54';ctx.fillRect(26,145,146*(1-(steps-p.lastContact)/72),4);
+    }
+    if(next)text(route?'¡REFUERZOS!':wave===1?'¡ESQUIVA LA FRANJA ROJA!':'¡SIGUE!',480,168,27,'#d4ff56','center');
+    ctx.fillStyle='#161029de';ctx.fillRect(14,77,244,29);
+    ctx.fillStyle='#443351';ctx.fillRect(22,94,224,6);
+    ctx.fillStyle=p.magic?'#988ea1':hero.color;
+    ctx.fillRect(22,94,224*(p.magic?1-p.magic/recharge:held/chargeTime),6);
+    text(p.magic?'RECARGA '+(p.magic/60).toFixed(1)+' S':fired?'SUELTA EL PUÑO':held>6?'CARGANDO '+hero.power.toUpperCase():'MANTÉN PUÑO · 1,2 S',22,91,11,hero.color);
+  }
+  function loop(time){
+    if(!active())return;
+    debt+=Math.min(.1,(time-last)/1000);last=time;
+    if(debt<dt){frame=requestAnimationFrame(loop);return;}
+    while(debt>=dt && active()){tick();debt-=dt;}
+    draw();
+    if(active())frame=requestAnimationFrame(loop);
+  }
+  const bindings={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowdown:'down',
+    arrowleft:'left',arrowright:'right',j:'hit',k:'kick'};
+  document.addEventListener('keydown',e=>{
+    if($('postal').open||mode==='off'||e.defaultPrevented)return;
+    if(e.key==='Escape'&&!e.repeat){
+      if(active())pause();else if(mode==='pause')resume();else exit();
+    }else if(e.key==='Enter' && !e.repeat && !report.hidden && !e.target.closest('button,input')){
+      $('retry').click();
+    }else if(active()){
+      const key=bindings[e.key.toLowerCase()];
+      if(key){if(!e.repeat)press(key);e.preventDefault();}
+    }
+  });
+  document.addEventListener('keyup',e=>release(bindings[e.key.toLowerCase()]));
+  function move(e){
+    if(stick!==e.pointerId)return;
+    const r=pad.getBoundingClientRect();
+    const x=(e.clientX-r.left-r.width/2)/(.28*r.width);
+    const y=(e.clientY-r.top-r.height/2)/(.28*r.height);
+    const radius=Math.hypot(x,y);
+    const strength=radius>.15?Math.min(1,(radius-.15)/.85)/radius:0;
+    dx=x*strength;dy=y*strength;
+    pad.firstElementChild.style.transform='translate('+dx*32+'px,'+dy*32+'px)';
+  }
+  pad.onpointerdown=e=>{if(stick==null){stick=e.pointerId;pad.setPointerCapture(stick);move(e);}};
+  pad.onpointermove=move;
+  pad.onpointercancel=pad.onpointerup=pad.onlostpointercapture=e=>{if(stick===e.pointerId){stick=null;dx=dy=0;pad.firstElementChild.style.transform='';}};
+  for(const name of ['hit','kick']){
+    const el=$(name);
+    el.onpointerdown=e=>{
+      if(!active())return;
+      if(controls.has(name))return;
+      controls.set(name,e.pointerId);
+      el.setPointerCapture(e.pointerId);press(name);
+    };
+    el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>{
+      if(controls.get(name)===e.pointerId){controls.delete(name);release(name);}
+    };
+    el.onclick=e=>{if(!e.detail){press(name);release(name);}};
+  }
+  $('pause').onclick=pause;
+  window.addEventListener('blur',pause);
+  window.addEventListener("resize",()=>{if(innerHeight>innerWidth*1.02)pause();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+  $('exit').onclick=()=>exit();
+  $('change').onclick=()=>exit(true);
+  $('retry').onclick=()=>{
+    wakeAudio();
+    if(mode==='error'){mode='off';open(hero,!!route);return;}
+    if(mode==='life'||mode==='result'){
+      if(route)route=Alameda.create(hero.id,mode==='life');
+      reset();
+    }
+
+    resume();
+  };
+  $('share').onclick=()=>{
+    if(mode==='result')Postal.open({stage:route?1:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:p.hp>0});
+  };
+  if($('title').classList.contains('ready')) $('cta').disabled=false;
+  return {open,prepare,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
+})();
