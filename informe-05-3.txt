@@ -1,0 +1,11 @@
+Informe de avance de Zombis en el Dieciocho. Demo cinco punto tres, versión be cincuenta y nueve.
+
+La Alameda ya cumple las nueve tareas previstas para su primera versión jugable. Puedes recorrerla con Pedrito, La Mon o el Toño, desde La Moneda hasta el Metro Baquedano.
+
+Hay tres novedades de combate. Primero, puedes saltar sobre un corredor y lanzar una patada en el aire. Segundo, cuando se ilumine el botón de agarre, puedes lanzar un zombi contra otro. Tercero, si recibes un golpe fuerte, pulsa esquiva cuando aparezca la palabra levanta. Así recuperas el control antes, sin recuperar la salud perdida.
+
+El avance general pasó del cuarenta y siete coma tres al cincuenta y dos coma siete por ciento. Son veintinueve tareas completas de cincuenta y cinco. Quedan veintiséis. El cálculo da el mismo peso a cada tarea, aunque algunas requieran más tiempo.
+
+En la prueba de actualización, la partida conservó las vidas y el puntaje incluso al volver a abrir el juego sin conexión.
+
+La prioridad ahora es medir el arranque y la fluidez en teléfonos reales. La próxima etapa jugable será el Metro. El primer objetivo es que el tren se detenga, abra las puertas y deje entrar una nueva oleada de zombis. Después vendrán las ramadas y la Gran Fonda Gran.

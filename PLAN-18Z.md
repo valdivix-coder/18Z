@@ -1,3 +1,17 @@
+# 18Z · Estado actual · Demo 05.3 · B59
+
+El recorrido de La Moneda a Baquedano funciona con tres luchadores, ocho oleadas, puntos de control y cierre en los torniquetes. Están disponibles salto, patada aérea, agarre, esquiva y recuperación. El informe [gráfico](informe-05-3.png), el [texto accesible](informe-05-3.txt) y el [audio](informe-05-3.mp3) describen esta versión.
+
+Se completaron 29 de las 55 tareas. La fase B reúne las nueve funciones previstas. La fase A necesita validación en teléfonos físicos. Los apartados de demos anteriores registran las decisiones de cada entrega. Para controles y criterios vigentes consultar `README.md` y `herramientas/avance.py`.
+
+## Próximo tramo de la fase C
+
+1. Recibir el resultado de etapa una sola vez. Mantener el personaje, los puntos y las vidas. Comprobar que la práctica siga independiente.
+2. Probar un vagón de Línea 1 desde Baquedano hacia Universidad Católica. Separar en el código marcha, frenada, parada, apertura, embarque, cierre y arranque. Impedir el movimiento del tren con puertas abiertas y el ingreso de zombis antes de la parada.
+3. Repetir el ciclo con pausa en cada estado, sin duplicar pasajeros ni oleadas. Verificar visibilidad de avisos y botones en ambos modos de mano. Extender el trayecto hasta Los Héroes solo después de validar este tramo.
+
+## Archivo de versiones anteriores
+
 # 18Z · Demo 03 · Santa Lucía
 
 La portada vuelve al logo original y el selector muestra el icono completo.

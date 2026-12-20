@@ -1,4 +1,12 @@
-# 18Z · Demo 05.1 · Santa Lucía y la Alameda
+# 18Z · Demo 05.3 · Santa Lucía y la Alameda
+
+## Retomar desde B59
+
+La cámara de campaña en `game/stages.js` dibuja el recorrido continuo y el primer plano. La esquiva usa Espacio o el botón táctil. El movimiento dura 12 pasos con 66 de recarga a 60 Hz, sin invulnerabilidad. Mantener los controles para zurdos y las pruebas de aviso, pared, pausa y recarga. La portada queda en caché durante la instalación. Las arenas y el audio se guardan al usarlos.
+
+El tablero vigente es `herramientas/avance.py`. Exigir evidencia para marcar una tarea. No mezclar las puntuaciones parciales del informe 05.1. La fase B ya cubre las nueve tareas. Mantener el conteo de tareas binarias por versión, sin confundirlo con un porcentaje del tiempo estimado. Siguiente validación de la fase A en aparatos físicos. La fase C empieza con la prueba de un vagón entre Baquedano y Universidad Católica en dirección San Pablo.
+
+El salto dura 36 pasos a 60 Hz y alcanza 84 unidades. La altura es independiente del carril y solo evita la carga del corredor a partir de 48 unidades. La patada en el aire hace 34 de daño una vez y respeta la guardia. El agarre captura al rival más cercano a 94 unidades ajustadas por profundidad, sin escudo ni carga, y lo proyecta detrás del jugador en 20 pasos. Aplica 36 de daño al blanco y 18 a vecinos de la caída. Una interrupción suelta al rival. La recuperación tras daño de 12 o más dura 27 pasos y se cancela con Esquiva incluso durante la recarga. Conservar el daño y el plazo de invulnerabilidad originales. Ver `test-combate.py`, `test-fisica.py` y `test-inicio.py` antes de cambiar estos valores.
 
 ## Cuál es la línea del juego (dic 2026)
 
@@ -225,42 +233,42 @@ HUD dentro, el alto medido era constante y la comprobación pasaba igual quitand
 perspectiva — pasó), que una distancia que alcanza al frente no alcance al fondo, y
 que en 421 el puño llegue exactamente a 121. Tres mutaciones, cada una cae.
 
-## La esquiva, y la recuperación que viene con ella (etapa B)
+## La esquiva es un cambio de carril, no un parpadeo de invulnerabilidad
 
-Hasta la B58 la única defensa era caminar. Eso deja el combate en una sola dirección
-—atacar o esperar— y choca con lo que la propia etapa A pide: «que mantener pulsado
-un botón tenga una contrapartida». Cargar el especial te deja doce pasos quieto y sin
-nada que hacer si el pesado arranca su golpe.
+Hasta la B58 la única defensa era caminar, y eso deja el combate en una sola dirección
+—atacar o esperar—. La B58 y la B59 la resolvieron con **tres botones propios**
+(Esquiva, Salto y Agarre; Espacio, L e I con teclado) en vez de con un gesto: en
+horizontal el pulgar ya tiene palanca, puño y patada, pero el botón se lee de un
+vistazo y el entrenador puede nombrarlo.
 
-**Tres tiempos, como todo golpe de este juego** (guía, sección 06):
-activa (11 pasos, te desplazas rápido y eres **intocable**), recupera (15 pasos, ya
-eres tocable y no puedes atacar) y espera (38 pasos desde el inicio, no puedes volver
-a esquivar). Los tres hacen falta: sin recuperación, esquivar sería gratis y el juego
-se volvería apretar el gesto sin parar; sin espera, se encadenaría una esquiva con
-otra y se cruzaría la pantalla sin tocar nada.
+**La pieza de diseño es que NO da invulnerabilidad.** `p.inv` no se toca: lo que te
+salva es haber salido del carril, no haberte vuelto intangible doce pasos. Son 52
+unidades de desplazamiento lateral en 12 pasos, con la velocidad cayendo al final
+(`u*(2-u)`), y 66 pasos de recarga. Que la defensa sea **espacial** es lo que la
+engancha con el resto del motor: la carga del corredor falla porque pasa por donde ya
+no estás, la profundidad cambia el tamaño del cuerpo al cruzar, y esquivar nunca
+puede degenerar en apretar un botón mientras llueven golpes. Atacar esquivando no
+hace nada (el puño y la patada se descartan), así que el movimiento cuesta su turno.
 
-**La recuperación temprana** es la otra mitad: esquivar DENTRO del dolor de un golpe
-recibido te saca del aturdimiento, a cambio de la espera completa. Te libera ahora y
-te deja sin esquiva para lo que venga — una decisión de riesgo, no un regalo.
+**Si la pared impide salir hacia donde apunta el gesto, se sale hacia el otro lado.**
+Sin eso, pegado al borde del carril la esquiva se gastaba la recarga sin mover al
+jugador: un botón que a veces no hace nada y nunca dice por qué.
 
-**El gesto es doble toque de dirección**, palanca o tecla. No hay un tercer botón y no
-se inventó uno: la pantalla ya tiene palanca, puño y patada, y en horizontal no sobra
-sitio para el pulgar. En la palanca, la dirección sale del **último rumbo con fuerza**
-y no de dónde está el dedo en el instante del segundo toque: ahí el dedo acaba de
-aterrizar y la palanca está en cero, así que leerla daría siempre «hacia atrás».
-El entrenador lo dice cuando hace falta (un corredor cargando, o estar aturdido).
+**La recuperación temprana es la otra mitad.** Un golpe de 12 o más deja 27 pasos de
+aturdimiento, y Esquiva los cancela —incluso durante la recarga— a cambio de levantarte
+sin esquiva para lo que venga. Es la decisión de riesgo que convierte el aturdimiento
+en algo que se juega en vez de algo que se espera.
 
-`test-combate` lo fija con cinco propiedades y cinco mutaciones, cada una cae: que un
-solo toque no esquive, que durante la parte activa no se reciba daño, que no se pueda
-atacar ni esquivando ni recuperándose, que la espera impida encadenar, y que esquivar
-aturdido cuente como rescate.
-
-**Y el doble toque se mide en PASOS DE SIMULACIÓN, no en milisegundos de reloj.** El
-primer intento usaba `performance.now()` y rompió `test-fisica`: con el mismo guion de
-entradas, a 30, 60 y 120 Hz las teclas caen en el mismo paso pero a distinta hora, así
-que la esquiva salía o no salía según los cuadros que pintara el teléfono. Son 18
-pasos (0,3 s). Es exactamente el fallo que esa suite existe para cazar, y lo cazó al
-primer intento.
+**Hubo una segunda implementación en paralelo y se descartó la mía, no la suya.** La
+de la rama `claude/...` era doble toque de dirección con 11 pasos **intocables**,
+recuperación de 15 y espera de 38. Funcionaba y estaba probada, pero las i-frames son
+justo lo que hace que una esquiva se pueda apretar a ciegas, y el doble toque obliga a
+medir plazos —el primer intento usó `performance.now()` y rompió `test-fisica`, porque
+a 30, 60 y 120 Hz las teclas caen en el mismo paso pero a distinta hora; hubo que
+pasarlo a pasos de simulación—. El botón dedicado no tiene ese problema. **Lo que sí
+sobrevive de aquel intento es la lección:** cualquier plazo de entrada se mide en
+PASOS DE SIMULACIÓN, nunca en milisegundos de reloj, y `test-fisica` existe para
+cazarlo.
 
 ## El sonido arranca con el primer gesto, sea cual sea
 

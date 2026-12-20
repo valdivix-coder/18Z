@@ -8,26 +8,29 @@ window.Arena = (() => {
     $(id).checked=prefs.get(id)==='1';
     $(id).onchange=()=>{prefs.set(id,$(id).checked?'1':'0');A.pick();};
   }
+  const buttons=['hit','kick','dodge','jump','grab'];
+  const flight=36, lift=84, throwTime=20;
   let route=null;
   function guidance(){
     let hint='';
     if(!active() || next)hint='';
+    else if(p.recover)hint=touch.matches?'¡TOCA ESQUIVA PARA LEVANTARTE!':'¡ESPACIO PARA LEVANTARTE!';
+    else if(p.grip)hint='¡LANZAMIENTO!';
+    else if(p.jump&&!p.airKick)hint=touch.matches?'PATADA EN EL AIRE':'K   /   PATADA AÉREA';
+    else if(steps<p.missUntil)hint='ACÉRCATE A UN ZOMBI SIN ESCUDO';
     else if(route&&!route.locked){
       if(route.stairs)hint='LÍNEA 1   /   DIRECCIÓN SAN PABLO';
       else if(route.banner>0)hint=route.notice;
       else if(route.safe.index===5)hint='ENTRA AL METRO   ▸';
       else hint=touch.matches?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON D O FLECHA DERECHA  ▸';
     }
-    else if(p.esq>0)hint='¡INTOCABLE!';
-    else if(foes.some(e=>e.warn))hint=touch.matches
-      ? 'DOBLE TOQUE EN LA PALANCA PARA ESQUIVAR'
-      : 'DOBLE TOQUE DE DIRECCIÓN PARA ESQUIVAR';
-    else if(p.hurt>0 && !p.esqEspera)hint='DOBLE TOQUE  /  SÁCATE DE ENCIMA';
+    else if(foes.some(e=>e.warn))hint=p.dodgeCool?(touch.matches?'SALTA SOBRE LA CARGA':'L   /   SALTA SOBRE LA CARGA'):touch.matches?'TOCA ESQUIVA   ↕':'ESPACIO   /   ESQUIVA';
     else if(foes.some(e=>e.runner && e.rest))hint='¡AHORA!   /   CONTRAATACA';
     else if(steps<p.evadeUntil)hint=touch.matches?'FRENA AL CORREDOR CON PATADA':'K   /   FRENA AL CORREDOR';
     else if(steps<p.breakUntil)hint='¡GUARDIA ROTA!   /   ATACA';
     else if(!assisted && foes.some(e=>e.guard && Math.abs(e.x-p.x)<310))
       hint=touch.matches?'ROMPE LA GUARDIA CON PUÑO O ESPECIAL':'ROMPE LA GUARDIA CON J O ESPECIAL';
+    else if(!p.usedGrab && canGrab())hint=touch.matches?'TOCA AGARRE PARA LANZAR':'I   /   AGARRA Y LANZA';
     else if(!route && steps<105 && !p.attacks)hint='SANTA LUCÍA   /   RESISTE 3 OLEADAS';
     else if(wave===1 && steps<600){
       if(!p.stride && !p.attacks && steps<180)hint=touch.matches?'MUEVE LA PALANCA':'MUÉVETE CON WASD O FLECHAS';
@@ -41,43 +44,6 @@ window.Arena = (() => {
   }
   const art = [], images=new Map();
   const chargeTime=72, recharge=144;
-  /* =====================================================================
-     LA ESQUIVA, Y LA RECUPERACION QUE VIENE CON ELLA  (etapa B del plan)
-
-     Hasta aqui la unica defensa era caminar. Eso deja el combate en una
-     sola direccion: atacar o esperar. Y choca con lo que la propia
-     etapa A pide —«que mantener pulsado un boton tenga una
-     contrapartida»—: cargar el especial te deja doce pasos quieto y sin
-     nada que hacer si el pesado arranca su golpe.
-
-     TRES TIEMPOS, como todo golpe de este juego (guia, seccion 06):
-       · ACTIVA (11 pasos): te desplazas rapido y eres INTOCABLE;
-       · RECUPERA (15 pasos): ya eres tocable y no puedes atacar;
-       · ESPERA (38 pasos desde que empieza): no puedes volver a esquivar.
-     Los tres hacen falta. Sin recuperacion, esquivar seria gratis y el
-     juego se volveria apretar el gesto sin parar; sin espera, se podria
-     encadenar esquiva con esquiva y cruzar la pantalla sin tocar nada.
-
-     Y LA RECUPERACION TEMPRANA: esquivar DENTRO del dolor de un golpe
-     recibido te saca antes del aturdimiento, a cambio de la espera
-     completa. Es lo que el plan llama «recuperacion», y es una decision
-     de riesgo: te libera ahora y te deja sin esquiva para lo que venga.
-
-     EL GESTO es doble toque de direccion —palanca o tecla—. No hay un
-     tercer boton y no se iba a inventar uno: la pantalla ya tiene
-     palanca, puno y patada, y en horizontal no sobra sitio para el
-     pulgar. El doble toque es el gesto que cualquier juego de pelea usa
-     para desplazarse, asi que se reconoce sin explicarlo — y de todos
-     modos el entrenador lo dice cuando hace falta.
-     ===================================================================== */
-  const ESQ_ACTIVA=11, ESQ_RECUPERA=15, ESQ_ESPERA=38;
-  /* EL DOBLE TOQUE SE MIDE EN PASOS DE SIMULACION, no en milisegundos
-     de reloj. Con `performance.now()` el mismo guion de entradas daba
-     mundos distintos a 30, 60 y 120 Hz —las teclas caen en el mismo
-     PASO pero a distinta hora— y el juego dejaba de ser el mismo en
-     todos los telefonos. Lo caza `test-fisica`, y lo cazo: esta esquiva
-     rompio esa suite en su primer intento. 18 pasos son 0,3 s. */
-  const ESQ_VELOCIDAD=330, ESQ_DOBLE=18;
   const controls=new Map();
   let assisted=false, reserve=[], steps=0;
   const powers={
@@ -144,10 +110,41 @@ window.Arena = (() => {
   }
   function press(name){
     if(!active()||route?.stairs||keys.has(name))return;
-    if(name==='left'||name==='right'||name==='up'||name==='down'){
-      if(tocoDireccion(name)){ keys.add(name); return; }
+    if((p.grip||p.jump)&&(name==='hit'||name==='kick')){
+      if(p.grip||name!=='kick'||p.airKick||p.jump<=moves.kick.wind)return;
     }
     keys.add(name);
+    if(p.grip)return;
+    if(p.jump){
+      if(name==='kick'){
+        p.airKick=true;attack('kick');
+      }
+      return;
+    }
+    if(name==='jump'||name==='grab'){
+      if(p.hurt||p.attack||p.cool||p.dodge)return;
+      cancelCharge();queued=null;p.connected=false;p.missUntil=p.recover=0;
+      if(name==='jump'){
+        p.jump=flight;p.airKick=false;A.fx('swish',p.x);
+      }else beginThrow();
+      return;
+    }
+    if(name==='dodge'){
+      if(p.recover){
+        p.recover=0;p.hurt=p.cool=0;
+        A.fx('boot',p.x);
+      }
+      else if(p.dodgeCool || p.hurt || p.attack || p.cool)return;
+      const axis=dy+Number(keys.has('down'))-Number(keys.has('up'));
+      let dir=Math.abs(axis)>.2?Math.sign(axis):p.y<=424?1:-1;
+      // Si la pared impide salir del carril, usar el lado con espacio.
+      if(Math.abs(capped(p.y+dir*52,381,467)-p.y)<26)dir=-dir;
+      p.dodgeFrom=p.y;p.dodgeTo=capped(p.y+dir*52,381,467);
+      p.dodge=12;p.dodgeCool=66;
+      cancelCharge();queued=null;p.connected=false;
+      A.fx('swish',p.x);return;
+    }
+    if(p.dodge&&(name==='hit'||name==='kick')){keys.delete(name);return;}
     if(route?.banner>0&&!route.locked&&(name==='hit'||name==='kick'))route.banner=0;
     if(name==='hit'||name==='kick'){
       $(name).classList.add('pressed');
@@ -156,45 +153,6 @@ window.Arena = (() => {
       queued={name,ttl:10};
     }
   }
-  /* `dir` es la direccion del gesto; si viene en cero se esquiva hacia
-     ATRAS, que es lo que quiere decir un doble toque sin rumbo claro. */
-  function esquivar(ex,ey){
-    if(!active()||route?.stairs) return false;
-    if(p.esq>0||p.esqRec>0||p.esqEspera>0) return false;
-    /* Dentro del dolor SI se puede: es la recuperacion temprana. Dentro
-       de un ataque propio no, o el golpe se cancelaria solo. */
-    if(p.attack>0) return false;
-    const largo=Math.hypot(ex,ey);
-    if(largo<.2){ ex=-p.face; ey=0; }
-    else { ex/=largo; ey/=largo; }
-    const rescate = p.hurt>0;
-    if(rescate){ p.hurt=0; p.rescates++; }
-    p.esq=ESQ_ACTIVA; p.esqRec=ESQ_RECUPERA; p.esqEspera=ESQ_ESPERA;
-    p.esqX=ex; p.esqY=ey*.62;          /* el eje de profundidad va al 62 % */
-    p.inv=Math.max(p.inv,(ESQ_ACTIVA+2)/60);
-    p.esquivas++;
-    cancelCharge(); queued=null; p.attack=0; p.combo=0;
-    A.fx('swish',p.x);
-    A.voice(13,p.x,1.12,.26);
-    impact(p.x-p.face*10,p.y-18,rescate?'#ffda44':'#84d9ff',0);
-    return true;
-  }
-  /* Doble toque de direccion. Se guarda CUANDO se toco cada direccion y
-     no un contador: con un contador, tocar izquierda y despues derecha
-     contaria como doble y se esquivaria sin querer. */
-  const ultimaDir={};
-  function tocoDireccion(nombre){
-    const t=steps;
-    const antes=ultimaDir[nombre];
-    ultimaDir[nombre]=t;
-    /* `antes > t` significa que el contador se reinicio entre los dos
-       toques (otra pelea): no es un doble toque, es basura de la
-       anterior. */
-    if(antes===undefined || antes>t || t-antes>ESQ_DOBLE) return false;
-    ultimaDir[nombre]=0;
-    const d={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[nombre];
-    return d ? esquivar(d[0],d[1]) : false;
-  }
   function cancelCharge(){
     held=0;
     if(keys.has('hit'))fired=true;
@@ -202,15 +160,13 @@ window.Arena = (() => {
   function clearInput(){
     controls.clear();
     release("hit"); release("kick"); queued=null; keys.clear(); dx=dy=0; stick=null; pad.firstElementChild.style.transform='';
-    for(const k in ultimaDir) delete ultimaDir[k];
-    ultimoPad=-999; rumboPad=[0,0];
   }
   function message(name,body,action,canShare=false){
     report.classList.toggle('settings',mode==='pause');
     coach.hidden=true;
     A.paused=mode!=='ready';A.level();
     clearInput(); report.hidden=false;
-    for(const id of ['hit','kick','pad']) $(id).hidden=true;
+    for(const id of ['pad',...buttons]) $(id).hidden=true;
     $('result').textContent=name; $('stats').textContent=body;
     $('pause').disabled=true;
     $('retry').textContent=action||''; $('retry').hidden=!action;
@@ -256,8 +212,7 @@ window.Arena = (() => {
   function reset(){
     cancelAnimationFrame(frame); clearInput();
     lastImpact=-1; steps=0;
-    p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0,
-       esq:0,esqRec:0,esqEspera:0,esqX:0,esqY:0,esquivas:0,rescates:0};
+    p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0,dodge:0,dodgeCool:0,jump:0,height:0,grip:null,recover:0};
     foes=[]; cards=[]; bursts=[]; score=kills=wave=now=next=freeze=debt=0;
     mode='ready';
     if(route){
@@ -269,7 +224,7 @@ window.Arena = (() => {
     draw();
   }
   function resume(){
-    for(const id of ['hit','kick','pad']) $(id).hidden=false;
+    for(const id of ['pad',...buttons]) $(id).hidden=false;
     document.activeElement?.blur();
     A.paused=false;A.level();
     assisted=$('assist').checked;
@@ -292,7 +247,7 @@ window.Arena = (() => {
   function pause(){
     if(!active()) return;
     cancelAnimationFrame(frame); mode='pause';
-    const how=touch.matches?'Palanca para moverte · Puño y patada':'WASD o flechas · J puño · K patada';
+    const how=touch.matches?'Salto + Patada · Agarre de cerca · Esquiva para levantarte':'WASD · J puño · K patada · L salto · I agarre · Espacio esquiva';
     message('PAUSA',hero.nom+'  /  '+(route?Alameda.sectors[Alameda.visible(route)].name+' · '+route.safe.lives+' vidas':'Oleada '+wave+' de 3')+'  /  '+score+' pts\n'+how+'\nMantén '+(touch.matches?'puño':'J')+' 1,2 s para '+hero.power+' · '+hero.tip,'SEGUIR');
   }
   function spawn(){
@@ -323,8 +278,46 @@ window.Arena = (() => {
     bursts.push({x,y,color,life:.16});
     freeze=Math.max(freeze,pause);
   }
+  // El agarre elige al más próximo en la misma calle. El enemigo sigue en
+  // la lista de la oleada y recibe daño por la vía común, solo al aterrizar.
+  function canGrab(){
+    if(p.hurt||p.cool||p.dodge||p.jump||p.grip)return null;
+    let distance=94*hondo(p.y),target=null;
+    for(const e of foes){
+      const gap=Math.abs(e.x-p.x);
+      if(e.hp>0&&close(e,p)&&gap<=distance&&!e.dash&&!e.warn&&(!e.guard||assisted)){
+        target=e;distance=gap;
+      }
+    }
+    return target;
+  }
+  function beginThrow(){
+    const e=canGrab();
+    if(!e){p.missUntil=steps+38;p.cool=8;return;}
+    p.usedGrab=true;p.attacks=(p.attacks||0)+1;
+    p.face=Math.sign(e.x-p.x)||p.face;
+    p.grip={e,start:e.x,age:0};
+    e.wind=e.attack=e.hurt=e.rest=0;e.cool=.55;
+    A.fx('block',p.x);
+  }
+  function advanceThrow(){
+    const g=p.grip,e=g.e;
+    if(e.hp<=0){p.grip=null;return;}
+    const t=++g.age/throwTime;
+    const end=capped(p.x-p.face*119*hondo(p.y),36,924);
+    e.x=g.start+(end-g.start)*t*t*(3-2*t);
+    e.y+=(p.y-e.y)*.25;
+    if(g.age<throwTime)return;
+    p.grip=null;p.face*=-1;p.cool=15;
+    damage(e,36,p.face,'throw');
+    for(const other of foes){
+      if(e!==other&&close(e,other)&&Math.abs(e.x-other.x)<65*hondo(e.y))
+        damage(other,18,p.face,'throw');
+    }
+    impact(e.x,e.y-10,'#ffcc60',4);
+  }
   function damage(e,n,dir,kind){
-    if(e.hp<=0) return;
+    if(e.hp<=0 || e===p.grip?.e) return;
     // El corredor esquiva puños altos hasta perder impulso por patada, especial o carga fallida.
     if(e.runner && !assisted && kind==='hit' && !e.exposed && !e.rest){
       e.slipUntil=steps+12;p.evadeUntil=steps+48;
@@ -372,6 +365,7 @@ window.Arena = (() => {
     }
   }
   function attack(kind){
+    p.recover=0;
     let nearest=moves[kind].range*hondo(p.y)||960;
     const axis=dx+Number(keys.has('right'))-Number(keys.has('left'));
     if(Math.abs(axis)>=.15)p.face=Math.sign(axis);
@@ -400,11 +394,11 @@ window.Arena = (() => {
   }
   function combat(){
     if(p.cool) p.cool--;
-    if(keys.has('hit')&&!fired&&!p.magic){
+    if(!p.jump&&keys.has('hit')&&!fired&&!p.magic){
       held=Math.min(chargeTime,held+1);
       if(held===30)A.fx('charge',p.x);
     }
-    if(!p.cool&&!p.hurt&&!p.esq&&!p.esqRec){
+    if(!p.jump&&!p.cool&&!p.hurt){
       if(held>=chargeTime) attack('power');
       else if(queued) attack(queued.name);
       else if(assisted && keys.has('kick')) attack('kick');
@@ -426,7 +420,7 @@ window.Arena = (() => {
       const d=(e.x-p.x)*p.face;
       if(!p.struck.has(e) && d>=-15 && d<=alcance && close(p,e)){
         p.struck.add(e);
-        damage(e,p.kind==='hit'&&p.combo===2?32:m.damage,p.face,p.kind);
+        damage(e,p.kind==='hit'&&p.combo===2?32:p.jump?34:m.damage,p.face,p.kind);
       }
     }
   }
@@ -465,7 +459,13 @@ window.Arena = (() => {
   }
   function hurtPlayer(e,amount){
     if(p.inv)return;
-    p.hp=Math.max(0,p.hp-amount);p.inv=.86;p.hurt=.23;p.attack=0;
+    p.hp=Math.max(0,p.hp-amount);p.inv=.86;p.hurt=.23;p.attack=0;p.dodge=0;
+    // Un impacto fuerte abre una ventana de recuperación. Nunca repone
+    // salud ni extiende la invulnerabilidad otorgada por el impacto.
+    p.jump=p.height=0;p.grip=null;p.missUntil=0;
+    p.recover=amount>=12&&p.hp>0?27:0;
+    // El aturdimiento conserva los 0,23 s originales. Hasta el paso 27
+    // se puede cambiar de carril incluso si la esquiva estaba recargando.
     cancelCharge();p.connected=false;queued=null;p.chain=0;
     if(route)route.chain=0;
     p.x+=e.face*18;clamp(p);A.fx('hurt',p.x);impact(p.x,p.y-95,'#ff294f');
@@ -479,7 +479,7 @@ window.Arena = (() => {
     }
     if(e.dash){
       e.x=capped(e.x+e.face*240/18,36,924);
-      if(!e.landed && Math.abs(p.x-e.x)<24 && Math.abs(p.y-e.y)<24){
+      if(!e.landed && p.height<48 && Math.abs(p.x-e.x)<24 && Math.abs(p.y-e.y)<24){
         e.landed=true;hurtPlayer(e,12);
       }
       if(--e.dash===0){e.cool=72*dt;e.rest=e.landed?0:42;}
@@ -516,7 +516,7 @@ window.Arena = (() => {
       if(Alameda.travel(route,p)){
         cards=[];wave=0;spawn();Firma.sound('wave');
       }else if(route.stairs){
-        clearInput();p.attack=p.cool=0;p.moving=true;cards=[];route.entryY=p.y;
+        clearInput();p.attack=p.cool=p.jump=p.height=p.dodge=0;p.moving=true;cards=[];route.entryY=p.y;
         A.fx('sweep');
       }
       return;
@@ -550,35 +550,40 @@ window.Arena = (() => {
     now+=dt;steps++;reinforce();
     if(p.magic)p.magic--;
     for(const key of ['hurt','inv']) p[key]=Math.max(0,p[key]-dt);
-    if(p.esqEspera>0)p.esqEspera--;
-    if(p.esqRec>0 && p.esq<=0)p.esqRec--;
-    combat();
+    if(p.dodgeCool)p.dodgeCool--;
+    if(p.recover)p.recover--;
+    const throwing=!!p.grip;
+    if(p.jump){
+      // Altura independiente de la profundidad. La sombra, la cámara y
+      // el orden de dibujo siguen usando el punto de apoyo en el piso.
+      const t=1-(--p.jump)/flight;
+      p.height=4*lift*t*(1-t);
+      if(!p.jump){
+        p.attack=0;p.cool=Math.max(p.cool,7);A.fx('boot',p.x);
+      }
+    }
+    const dodging=p.dodge>0;
+    if(dodging){
+      const u=1-(--p.dodge)/12;
+      p.y=p.dodgeFrom+(p.dodgeTo-p.dodgeFrom)*u*(2-u);
+      p.stride+=dt*1.7;
+    }else if(throwing)advanceThrow();
+    else combat();
     let x=dx+Number(keys.has('right'))-Number(keys.has('left'));
     let y=dy+Number(keys.has('down'))-Number(keys.has('up'));
     const norm=Math.max(1,Math.hypot(x,y));
-    if(p.esq>0){
-      /* LA ESQUIVA MANDA sobre la palanca mientras dura: si la entrada
-         siguiera sumando, soltar el dedo a mitad la cortaria y el gesto
-         seria distinto cada vez. */
-      p.esq--;
-      const f=p.esq/ESQ_ACTIVA;                 /* frena al final */
-      p.x+=p.esqX*ESQ_VELOCIDAD*(.35+.65*f)*dt;
-      p.y+=p.esqY*ESQ_VELOCIDAD*(.35+.65*f)*dt;
-      clamp(p);
-      p.moving=false;
-    }else{
-    p.moving=!p.hurt && !p.attack && Math.hypot(x,y)>0;
-    if(p.moving){
+    p.moving=dodging||(!throwing && !p.hurt && (!p.attack||p.jump) && Math.hypot(x,y)>0);
+    if(p.moving&&!dodging){
       p.x+=x/norm*218*dt; p.y+=y/norm*133*dt;
-      if(Math.abs(x)>.15) p.face=Math.sign(x);
+      if(Math.abs(x)>.15&&!p.attack) p.face=Math.sign(x);
       p.stride+=dt; clamp(p);
-      if(Math.floor(p.stride*4)!==Math.floor((p.stride-dt)*4))A.fx("boot",p.x);
-    }
+      if(!p.jump&&Math.floor(p.stride*4)!==Math.floor((p.stride-dt)*4))A.fx("boot",p.x);
     }
 
     advanceEffects();
     foes=foes.filter(e=>e.hp>0);
     for(const e of foes){
+      if(e===p.grip?.e)continue;
       e.hurt=Math.max(0,e.hurt-dt);e.cool-=dt;e.attack=Math.max(0,e.attack-dt);
       if(e.hurt){e.x=capped(e.x+e.push*dt,36,924);e.push*=.86;}
       if(e.hurt||e.attack) continue;
@@ -603,7 +608,7 @@ window.Arena = (() => {
           A.voice(e.heavy?12:14,e.x,e.heavy?.82:1.06,.38);
         }
         for(const o of foes){
-          if(o!==e && Math.abs(o.x-e.x)<51 && Math.abs(o.y-e.y)<32){
+          if(o!==e && o!==p.grip?.e && Math.abs(o.x-e.x)<51 && Math.abs(o.y-e.y)<32){
             e.y=capped(e.y+(e.y>o.y?1:-1)*dt*45,370,468);
           }
         }
@@ -648,7 +653,7 @@ window.Arena = (() => {
     const strike=p.attack && p.age>=moves[p.kind].wind;
     const plant=p.kind==='kick' && !p.hurt && !p.moving && !strike &&
       (p.attack || p.cool>moves.kick.recover-5);
-    const idx=player?(strike?({power:5,kick:4,hit:3})[p.kind]:plant?2:p.moving?[1,2,0,2][walk]:0)
+    const idx=player?(p.grip?3:p.jump&&!strike?1:strike?({power:5,kick:4,hit:3})[p.kind]:plant?2:p.moving?[1,2,0,2][walk]:0)
       :(a.heavy?3:0)+(a.attack?2:walk%2);
     const box=(player?atlas[hero.id]:enemyRects)[idx];
     const z=hondo(a.y);
@@ -656,9 +661,24 @@ window.Arena = (() => {
     const w=box[2]*h/box[3];
     ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));
     /* la sombra encoge con el cuerpo: es la misma mancha vista de mas lejos */
-    ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-3,60*z,8*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-3,(60-(player?p.height*.25:0))*z,8*z,0,0,Math.PI*2);ctx.fill();
+    if(player&&p.jump)ctx.translate(0,-Math.round(p.height*z));
+    if(player&&p.recover&&p.hurt&&!REDUCE)ctx.rotate(-p.face*.65*p.hurt/.23);
+    if(a===p.grip?.e){
+      const t=p.grip.age/throwTime;
+      ctx.translate(0,-Math.sin(Math.PI*t)*93*z);
+      if(!REDUCE){
+        ctx.translate(0,-h/2);ctx.rotate(-p.face*Math.PI*2*t);ctx.translate(0,h/2);
+      }
+    }
+    if(player && p.dodge && !REDUCE){
+      ctx.strokeStyle='#89efff';ctx.lineWidth=3;
+      for(const x of [-44,-31,31,44]){
+        ctx.beginPath();ctx.moveTo(x,-8);ctx.lineTo(x*1.15,p.dodgeFrom-p.y-9);ctx.stroke();
+      }
+    }
     const zp=hondo(p.y);
-    if(!player && close(p,a) && Math.abs(a.x-p.x)<=moves.kick.range*zp){
+    if(!player && a!==p.grip?.e && close(p,a) && Math.abs(a.x-p.x)<=moves.kick.range*zp){
       ctx.strokeStyle=Math.abs(a.x-p.x)<=moves.hit.range*zp?'#caff41':'#84d9ff';
       ctx.lineWidth=3;ctx.stroke();
       if(Math.abs(a.x-p.x)<=moves.hit.range*zp){
@@ -684,12 +704,6 @@ window.Arena = (() => {
     if(steps<a.slipUntil && !REDUCE)ctx.rotate(.22);
     if(a.warn||a.dash)ctx.rotate(a.dash?-.26:-.14);
     if(a.hurt&&!REDUCE)ctx.rotate((player?-1:1)*.16*Math.min(1,a.hurt*7));
-    if(player && p.esq>0){
-      /* inclinada hacia donde va y medio transparente: es lo que dice
-         «ahora no me pueden tocar» sin un rotulo encima */
-      ctx.rotate(-.34*(p.esqX*a.face>=0?1:-1));
-      ctx.globalAlpha=.78;
-    }
     if(player && p.inv>0 && Math.floor(now*14)%2) ctx.globalAlpha=.64;
     if(!player&&a.wind)ctx.translate(7,0);
     const adjust=player?offsets[hero.id][idx]:a.attack?-19:0;
@@ -703,7 +717,7 @@ window.Arena = (() => {
       ctx.quadraticCurveTo(end-15,kick?-69:-117,59,kick?-68:-127);
       ctx.fill();ctx.restore();
     }
-    if(player && !p.moving && !p.attack && !REDUCE)ctx.translate(0,Math.round(Math.sin(now*4)*1.5));
+    if(player && !p.jump && !p.grip && !p.moving && !p.attack && !REDUCE)ctx.translate(0,Math.round(Math.sin(now*4)*1.5));
     ctx.drawImage(player?art[1]:art[2],...box,-w/2+adjust,-h+4,w,h);
     ctx.restore();
   }
@@ -780,8 +794,26 @@ window.Arena = (() => {
       }
       ctx.restore();
     }
+    if(route)Alameda.front(ctx,route);
     if(mode==='ready')return;
     guidance();
+    const dodge=$('dodge');
+    // Deja ver las piernas detrás de la segunda fila sin mover su área táctil.
+    const left=panel.classList.contains('lefty');
+    for(const [id,x] of [['jump',131],['grab',243]]){
+      const center=left?x:960-x;
+      const near=a=>Math.abs(a.x-center)<102;
+      $(id).classList.toggle('overlap',near(p)||foes.some(near));
+    }
+    $('grab').classList.toggle('available',!!canGrab());
+    dodge.classList.toggle('recover',!!p.recover);
+    const remaining=p.recover?0:p.dodgeCool?Math.ceil(p.dodgeCool/6)/10:0;
+    if(dodge.dataset.wait!==String(remaining)||dodge.lastChild.textContent!==(p.recover?'LEVANTA':'ESQUIVA')){
+      dodge.dataset.wait=remaining;
+      dodge.lastChild.textContent=p.recover?'LEVANTA':'ESQUIVA';
+      dodge.classList.toggle('waiting',!!remaining);
+      dodge.firstChild.textContent=remaining?remaining.toFixed(1).replace('.',','):'↕';
+    }
     ctx.fillStyle='#120d20da';ctx.fillRect(14,12,244,65);
     ctx.drawImage(art[3],64,0,200,200,17,14,60,60);
     text(hero.nom.toUpperCase(),80,36,18);
@@ -792,7 +824,7 @@ window.Arena = (() => {
       const n=route.locked?route.safe.index:Alameda.visible(route);
       const sector=Alameda.sectors[n];
       ctx.fillStyle='#110e21dd';ctx.fillRect(294,12,381,61);
-      text(Alameda.gam(route.cam+480)>.5?'1–4   /   GAM':'1–'+(n+1)+'   /   '+sector.name.toUpperCase(),484,36,18,'#fff6db','center');
+      text(Alameda.gam(route.cam+480)?'1–4   /   GAM':'1–'+(n+1)+'   /   '+sector.name.toUpperCase(),484,36,18,'#fff6db','center');
       ctx.fillStyle='#5a4b69';ctx.fillRect(314,52,340,5);
       ctx.fillStyle='#bdff41';ctx.fillRect(314,52,340*(route.cam+p.x)/Alameda.length,5);
       for(const s of Alameda.sectors){
@@ -826,7 +858,7 @@ window.Arena = (() => {
     if(active())frame=requestAnimationFrame(loop);
   }
   const bindings={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowdown:'down',
-    arrowleft:'left',arrowright:'right',j:'hit',k:'kick'};
+    arrowleft:'left',arrowright:'right',j:'hit',k:'kick',l:'jump',i:'grab',' ':'dodge'};
   document.addEventListener('keydown',e=>{
     if($('postal').open||mode==='off'||e.defaultPrevented)return;
     if(e.key==='Escape'&&!e.repeat){
@@ -847,26 +879,12 @@ window.Arena = (() => {
     const radius=Math.hypot(x,y);
     const strength=radius>.15?Math.min(1,(radius-.15)/.85)/radius:0;
     dx=x*strength;dy=y*strength;
-    if(Math.hypot(dx,dy)>.35) rumboPad=[dx,dy];
     pad.firstElementChild.style.transform='translate('+dx*32+'px,'+dy*32+'px)';
   }
-  /* DOBLE TOQUE EN LA PALANCA = esquiva. La direccion sale de donde
-     quedo el pulgar en el toque anterior, no de donde esta ahora: en el
-     instante del segundo toque el dedo acaba de aterrizar y la palanca
-     todavia esta en cero, asi que leerla ahora daria siempre «hacia
-     atras». Se guarda el ultimo rumbo con fuerza suficiente. */
-  let ultimoPad=-999, rumboPad=[0,0];
-  pad.onpointerdown=e=>{
-    if(stick!=null) return;
-    const t=steps;
-    if(t-ultimoPad<=ESQ_DOBLE && t>=ultimoPad && esquivar(rumboPad[0],rumboPad[1])){
-      ultimoPad=-999;
-    }else ultimoPad=t;
-    stick=e.pointerId;pad.setPointerCapture(stick);move(e);
-  };
+  pad.onpointerdown=e=>{if(stick==null){stick=e.pointerId;pad.setPointerCapture(stick);move(e);}};
   pad.onpointermove=move;
   pad.onpointercancel=pad.onpointerup=pad.onlostpointercapture=e=>{if(stick===e.pointerId){stick=null;dx=dy=0;pad.firstElementChild.style.transform='';}};
-  for(const name of ['hit','kick']){
+  for(const name of buttons){
     const el=$(name);
     el.onpointerdown=e=>{
       if(!active())return;
@@ -899,5 +917,5 @@ window.Arena = (() => {
     if(mode==='result')Postal.open({stage:route?1:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:p.hp>0});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
-  return {open,prepare,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y,esquiva:p?.esq||0,esqRec:p?.esqRec||0,esqEspera:p?.esqEspera||0,esquivas:p?.esquivas||0,rescates:p?.rescates||0};}};
+  return {open,prepare,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
 })();

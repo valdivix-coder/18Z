@@ -36,23 +36,24 @@ SUITES = _suites()
 # (etapa, [(tarea, hecha, quien_lo_sostiene)])
 PLAN = [
  ("Base · arnés y publicación", [
-   ("La línea de Codex es la que está en main y en el teléfono", 1, "despliegue"),
+   ("Versión en main y disponible para instalar", 1, "despliegue"),
    ("El arnés corre entero en este entorno", 1, "%d suites" % SUITES),
    ("El mundo es el mismo a 30, 60 y 120 Hz", 1, "test-fisica"),
    ("El juego no cambia de tamaño solo", 1, "test-estable"),
    ("Una versión entera o ninguna (nada de mezclas)", 1, "test-sw"),
    ("El número de versión se ve y se sella solo", 1, "chk-arnes"),
  ]),
- ("Demo 05.1 · Santa Lucía y la Alameda", [
+ ("Demo 05.3 · Santa Lucía y la Alameda", [
    ("Portada, intro y banda sonora", 1, "test-inicio"),
    ("Selector de ocho, tres jugables", 1, "test-seleccion"),
    ("Combate: puño, patada y especial por carga", 1, "test-combate"),
    ("Campaña de La Moneda a Baquedano", 1, "test-ruta"),
    ("Modo asistido y controles para zurdos", 1, "test-inicio"),
-   ("Reparto al día: Falzate con sombrero lima, La Tía Evelyn", 1, "chk-arte"),
+   ("Reparto al día: Falzate con sombrero, La Tía Evelyn", 1, "chk-arte"),
    ("Grilla en orden alfabético", 1, "test-reparto"),
    ("Guardia del selector con peso, respiración y retardo", 1, "test-guardia"),
    ("Perspectiva por profundidad en la arena", 1, "test-combate"),
+   ("El sonido arranca con el primer gesto, sea cual sea", 1, "test-audio"),
  ]),
  ("Etapa A · Ajustar Santa Lucía y el arranque", [
    ("Palanca y los dos ataques a la vez, sin solaparse", 1, "test-inicio"),
@@ -60,7 +61,6 @@ PLAN = [
    ("Instrumentación de reloj, pausa y daño", 1, "test-medicion"),
    ("Animación de guardia que convenza", 1, "test-guardia"),
    ("El teléfono se mide solo: panel de medición", 1, "test-medicion"),
-   ("El sonido arranca con el primer gesto, sea cual sea", 1, "test-audio"),
    ("Cinco arranques fríos y cinco calientes en iPhone", 0, "Simón"),
    ("Lo mismo en un Android de gama media", 0, "Simón"),
    ("Póster antes de 1,5 s, medido en aparato", 0, "Simón"),
@@ -71,10 +71,8 @@ PLAN = [
  ("Etapa B · Alameda completa", [
    ("Añadir La Mon y El Toño a la ruta", 1, "test-ruta"),
    ("Encadenar los cinco hitos hasta Baquedano", 1, "test-ruta"),
-   ("Salto", 0, ""), ("Agarre", 0, ""),
-   ("Esquiva (doble toque, intocable, con espera)", 1, "test-combate"),
-   ("Recuperación temprana del aturdimiento", 1, "test-combate"),
-   ("Guardado de partida", 1, "test-ruta"),
+   ("Salto", 1, "test-combate, test-fisica y test-inicio"), ("Agarre", 1, "test-combate"), ("Esquiva", 1, "test-combate y test-inicio"),
+   ("Recuperación", 1, "test-combate"), ("Guardado de partida", 1, "test-ruta"),
    ("Cierre frente a los torniquetes", 1, "test-ruta"),
    ("Omitir diálogo y bono una sola vez", 1, "test-ruta"),
  ]),
@@ -107,68 +105,95 @@ def fuente(nom, tam):
             return ImageFont.truetype(r, tam)
     return ImageFont.load_default()
 
+def porcentaje(p):
+    return f"{100*p:.1f}".removesuffix(".0").replace(".", ",") + " %"
+
+
 def dibuja(destino):
-    W, H = 1240, 1240
-    im = Image.new("RGB", (W, H), TINTA)
-    d = ImageDraw.Draw(im)
-    tit = fuente("-Bold", 34); sub = fuente("", 17)
-    eti = fuente("-Bold", 19); chi = fuente("", 15); num = fuente("-Bold", 22)
-
+    """Genera una sola lámina 4:5 a partir del alcance comprobado."""
+    from pathlib import Path
+    import re
+    raiz = Path(__file__).resolve().parents[1]
+    version = re.search(r"DEMO [0-9.]+ · B\d+", (raiz / "inicio.html").read_text()).group()
     hechas = sum(t[1] for _, ts in PLAN for t in ts)
-    total  = sum(len(ts) for _, ts in PLAN)
-    pct    = hechas / total
+    total = sum(len(ts) for _, ts in PLAN)
+    pct = hechas / total
+    ancho, alto = 1440, 1800
+    im = Image.new("RGB", (ancho, alto), TINTA)
+    d = ImageDraw.Draw(im)
+    claro, pista, celeste = "#bdb9da", "#3c3658", "#7deaff"
+    cartel = str(raiz / "assets/bungee.ttf")
 
-    d.text((44, 34), "18-Z · AVANCE DEL PLAN", font=tit, fill=HUESO)
-    d.text((46, 78), "Tareas derivadas de PLAN-18Z.md. El porcentaje se calcula, no se escribe.",
-           font=sub, fill=GRIS)
+    def texto(x, y, valor, tam=32, color=HUESO, estilo="b", ancla="lm"):
+        f = ImageFont.truetype(cartel, tam) if estilo == "t" else fuente("-Bold" if estilo == "b" else "", tam)
+        d.text((x, y), valor, font=f, fill=color, anchor=ancla)
 
-    # ---- anillo del total ----
-    cx, cy, r = W - 150, 108, 66
-    d.ellipse([cx-r, cy-r, cx+r, cy+r], fill=PANEL)
-    d.pieslice([cx-r, cy-r, cx+r, cy+r], -90, -90 + 360*pct, fill=LIMA)
-    d.ellipse([cx-r+17, cy-r+17, cx+r-17, cy+r-17], fill=TINTA)
-    txt = "%d%%" % round(pct*100)
-    b = d.textbbox((0,0), txt, font=num)
-    d.text((cx-(b[2]-b[0])/2, cy-(b[3]-b[1])/2-4), txt, font=num, fill=HUESO)
-    t2 = "%d/%d" % (hechas, total)
-    b = d.textbbox((0,0), t2, font=chi)
-    d.text((cx-(b[2]-b[0])/2, cy+20), t2, font=chi, fill=GRIS)
+    def recurso(nombre, x, y, w, h):
+        with Image.open(raiz / "assets" / nombre) as src:
+            icono = src.convert("RGBA")
+            icono.thumbnail((w, h), Image.Resampling.LANCZOS)
+            im.paste(icono, (x + (w-icono.width)//2, y + (h-icono.height)//2), icono)
 
-    y = 150
-    for etapa, tareas in PLAN:
-        h = sum(t[1] for t in tareas); n = len(tareas); p = h/n
-        color = LIMA if p == 1 else (ORO if p > 0 else FRAM)
-        d.text((44, y), etapa.upper(), font=eti, fill=HUESO)
-        d.text((W-250, y+2), "%d/%d  ·  %d%%" % (h, n, round(p*100)),
-               font=chi, fill=color)
-        y += 27
-        # barra
-        bw = W - 88
-        d.rounded_rectangle([44, y, 44+bw, y+16], 8, fill=PANEL)
-        if p > 0:
-            d.rounded_rectangle([44, y, 44+max(16, bw*p), y+16], 8, fill=color)
-        y += 24
-        # tareas, en dos columnas
-        col = (W - 110) // 2
-        for i, (nom, hecha, quien) in enumerate(tareas):
-            cxx = 56 + (i % 2) * col
-            cyy = y + (i // 2) * 20
-            marca = "✓" if hecha else "·"
-            d.text((cxx, cyy), marca, font=chi, fill=color if hecha else GRIS)
-            rot = nom if not quien else "%s  (%s)" % (nom, quien)
-            d.text((cxx+16, cyy), rot, font=chi, fill=HUESO if hecha else GRIS)
-        y += ((len(tareas)+1)//2) * 20 + 18
+    # Cabecera del juego y corte de la versión.
+    d.rectangle((0, 0, ancho, 11), fill=LIMA)
+    recurso("logo.webp", 51, 26, 253, 156)
+    texto(333, 80, "AVANCE DEL JUEGO", 57, HUESO, "t")
+    texto(336, 139, "NEURALIA    /    INFORME DE DESARROLLO", 25, claro)
+    texto(1368, 104, version, 30, LIMA, "b", "rm")
+    d.line((68, 198, 1372, 198), fill=pista, width=3)
 
-    d.text((44, max(y+10, H-30)),
-           "Lo que falta de la etapa A no es codigo: son medidas en telefono.",
-           font=chi, fill=GRIS)
+    # El arco y el número comparten el mismo cociente sin redondear.
+    d.ellipse((73, 253, 427, 607), outline=pista, width=36)
+    d.arc((73, 253, 427, 607), -90, -90+360*pct, fill=LIMA, width=36)
+    texto(250, 410, str(hechas), 105, HUESO, "t", "mm")
+    texto(250, 484, f"DE {total}", 33, claro, "b", "mm")
+    texto(498, 286, "AVANCE GLOBAL", 30, LIMA)
+    texto(487, 396, porcentaje(pct), 123, HUESO, "t")
+    texto(498, 504, f"{hechas} tareas completas", 38)
+    texto(498, 563, f"{total-hechas} pendientes", 38, claro, "r")
+    recurso("p-pedrito.webp", 1020, 222, 340, 413)
+    texto(498, 612, f"{hechas-26:+} tareas desde B58", 28, celeste)
+
+    d.rounded_rectangle((48, 661, 1392, 1337), 26, fill=PANEL)
+    texto(85, 721, "FASES DEL PLAN", 43, HUESO, "t")
+    texto(1130, 721, "TAREAS", 24, claro, "b", "rm")
+    texto(1351, 721, "AVANCE", 24, claro, "b", "rm")
+    d.line((85, 768, 1351, 768), fill=pista, width=2)
+    filas = ["Base técnica", "Demo inicial", "Arranque y móviles", "La Alameda",
+             "Metro", "Ramadas", "Gran Fonda Gran"]
+    for i, (nombre, (_, ts)) in enumerate(zip(filas, PLAN, strict=True)):
+        h, n = sum(t[1] for t in ts), len(ts)
+        p = h/n
+        color = LIMA if p == 1 else ORO if h else claro
+        y = 819 + i*77
+        if i >= 2:
+            texto(87, y, "ABCDE"[i-2], 30, color, "t")
+        texto(145, y, nombre, 32)
+        x, w = 536, 425
+        d.rectangle((x, y-10, x+w, y+10), fill=pista)
+        if h:
+            d.rectangle((x, y-10, x+round(w*p), y+10), fill=color)
+        texto(1130, y, f"{h} / {n}", 32, HUESO, "r", "rm")
+        texto(1351, y, porcentaje(p), 34, color, "b", "rm")
+
+    texto(70, 1403, "COMBATE EN LA ALAMEDA", 34, LIMA, "t")
+    texto(737, 1403, "SIGUIENTE PASO", 34, celeste, "t")
+    d.line((694, 1388, 694, 1593), fill=pista, width=3)
+    for x, lineas in [(70, ["Salta y patea en el aire. Agarra", "y lanza zombis. Usa la esquiva", "para levantarte tras un golpe."]),
+                      (737, ["Medir arranque y fluidez en", "iPhone y Android. Luego, probar", "el primer vagón del Metro."])]:
+        for j, linea in enumerate(lineas):
+            texto(x, 1469+j*50, linea, 34, HUESO, "r")
+    d.line((68, 1630, 1372, 1630), fill=pista, width=3)
+    texto(70, 1685, f"Se cuentan {total} tareas con el mismo peso. El porcentaje no estima el tiempo restante.", 28, claro, "r")
+    texto(70, 1750, "FUENTE   /   PLAN DE 18Z", 25, claro)
+    texto(1370, 1750, "18-Z.VERCEL.APP", 26, LIMA, "b", "rm")
     im.save(destino)
     return hechas, total, pct
 
 if __name__ == "__main__":
     salida = sys.argv[1] if len(sys.argv) > 1 else "avance.png"
     h, t, p = dibuja(salida)
-    print("%s  ·  %d/%d tareas  ·  %d%%" % (salida, h, t, round(p*100)))
+    print(f"{salida} · {h}/{t} tareas · {porcentaje(p)}")
     for etapa, ts in PLAN:
         hh = sum(x[1] for x in ts)
-        print("  %-46s %2d/%2d  %3d%%" % (etapa, hh, len(ts), round(hh/len(ts)*100)))
+        print(f"  {etapa:46s} {hh:2}/{len(ts):2}  {porcentaje(hh/len(ts))}")

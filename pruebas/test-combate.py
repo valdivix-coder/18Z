@@ -33,6 +33,91 @@ with sync_playwright() as pw:
               return foes.map(e=>100-e.hp)
             """)
             ok(hp==[[48,0,48],[36,36,0],[54,0,0]][i],"alcance y daño por orientación",(i,sign,hp))
+        ok(run("""
+          press('jump');release('jump');press('right');
+          const y=p.y,z=[];
+          for(let j=0;j<36;j++){
+            tick();z.push(p.height);
+            if(j===17){press('jump');release('jump');press('dodge');release('dodge');}
+          }
+          return Math.max(...z)===84&&p.x>425&&p.y===y&&p.height===0&&!p.jump&&!p.dodge;
+        """),'parábola de 36 pasos sin doble salto ni cambio de profundidad')
+        ok(run("""
+          const r={x:p.x+190,y:p.y,face:-1,warn:5,landed:false};
+          foes=[];reserve=[];press('jump');release('jump');
+          for(let t=0;t<23;t++){tick();runCharge(r,-190);}
+          return !r.landed&&p.hp===100&&r.rest===42&&p.inv===0;
+        """),'saltar deja expuesto al corredor sin conceder invulnerabilidad')
+        ok(run("""
+          let e=foes[0];e.x=p.x+115;e.y=p.y;e.hp=100;
+          press('jump');release('jump');
+          for(let i=0;i<8;i++)tick();
+          press('kick');release('kick');
+          for(let i=0;i<35;i++){tick();press('kick');release('kick');}
+          return e.hp===66&&p.attacks===1&&!p.jump;
+        """),'una patada aérea por salto y un contacto por enemigo')
+        for side in (-1,1):
+            ok(run("""
+              const side=%d;p.x=480;
+              const e=foes[0];e.x=p.x+side*86;e.y=p.y;e.wind=.1;
+              const otra={...e,x:p.x-side*150,wind:0,cool:5};
+              foes.push(otra);
+              press('grab');release('grab');
+              for(let j=0;j<20;j++){tick();draw();}
+              return !p.grip&&e.hp===0&&otra.hp===18&&kills===1&&p.hp===100&&
+                     (e.x-p.x)*side<0&&p.face===-side;
+            """%side),'lanzar al otro lado y golpear al segundo zombi una vez')
+        ok(run("""
+          const e=foes[0];e.x=p.x+65;e.y=p.y;e.guard=true;
+          if(canGrab())return false;
+          e.guard=false;e.dash=8;if(canGrab())return false;
+          e.dash=0;e.y=p.y-37;if(canGrab())return false;
+          e.y=p.y;e.x=p.x+100;press('grab');
+          return !p.grip&&p.missUntil>0&&e.hp===36;
+        """),'el agarre respeta escudo, distancia, carril y carga')
+        ok(run("""
+          const e=foes[0];e.x=p.x+68;e.y=p.y;
+          press('grab');release('grab');tick();hurtPlayer({face:1},10);
+          for(let t=0;t<25;t++)tick();
+          return !p.grip&&e.hp===36&&p.hp===90;
+        """),'un golpe cancela el agarre sin daño fantasma')
+        ok(run("""
+          p.dodgeCool=50;hurtPlayer({face:1},16);freeze=0;
+          for(let t=0;t<8;t++)tick();
+          const grace=p.inv;
+          press('dodge');release('dodge');
+          for(let t=0;t<12;t++)tick();
+          return !p.recover&&!p.hurt&&!p.dodge&&p.hp===84&&p.inv<grace&&p.y===467&&p.dodgeCool===54;
+        """),'levantarse cambia de carril sin curar ni prolongar protección')
+        ok(run("""
+          hurtPlayer({face:-1},12);freeze=0;
+          for(let t=0;t<14;t++)tick();
+          if(!p.recover||p.hurt)return false;
+          for(let t=0;t<12;t++)tick();
+          if(!p.recover)return false;
+          tick();return !p.hurt&&!p.recover&&p.hp===88&&p.y===421;
+        """),'recuperación automática si no se toca el botón')
+        ok(run("""
+          hurtPlayer({face:-1},16);freeze=0;
+          for(let t=0;t<14;t++)tick();
+          press('hit');release('hit');tick();
+          return !p.recover&&p.attack>0&&p.kind==='hit';
+        """),'el golpe fuerte permite contraatacar con el ritmo original')
+        ok(run("""
+          press('jump');release('jump');
+          for(let t=0;t<10;t++)tick();
+          const h=p.height;
+          pause();draw();resume();cancelAnimationFrame(frame);
+          if(!active()||p.height!==h||p.jump!==26)return false;
+          for(let t=0;t<26;t++)tick();
+          return !p.height&&!p.jump&&p.cool>0;
+        """),'la pausa conserva la trayectoria y el aterrizaje tiene recuperación')
+        ok(run("""
+          const e=foes[0];e.x=p.x+66;e.y=p.y;
+          press('grab');release('grab');press('hit');
+          for(let t=0;t<56;t++)tick();
+          return !p.grip&&held===0&&kills===1&&p.attacks===1;
+        """),'sin carga diferida al tocar puño durante el lanzamiento')
         for key in ['','k','jk','activo','ayuda']:
             result=run("""const key='%s';assisted=key==='ayuda';
               if(key==='jk')press('hit');
@@ -186,99 +271,29 @@ with sync_playwright() as pw:
        'al frente alcanza mas lejos: 129 si, 134 ya no', tope)
     ok(tope['fondo'] and not tope['fondoFuera'],
        'y al fondo alcanza menos: 110 si, 114 ya no', tope)
+    dodge=run("""
+      reserve=[];foes=[];p.y=421;
+      press('dodge');release('dodge');
+      for(let i=0;i<12;i++)tick();
+      const end=p.y;
+      press('dodge');release('dodge');
+      const blocked=p.dodge===0;
+      for(let i=0;i<54;i++)tick();
+      press('down');press('dodge');release('dodge');release('down');
+      for(let i=0;i<12;i++)tick();
+      return [end,blocked,p.y,p.inv,p.attacks||0];
+    """)
+    ok(dodge==[467,True,415,0,0],'esquiva, recarga y borde sin invulnerabilidad',dodge)
+    for use in [True,False]:
+        result=run("""
+          reserve=[];foes=[];p.y=421;
+          const runner={x:p.x+190,y:p.y,face:-1,warn:12,landed:false};
+          if(%s)press('dodge');
+          for(let i=0;i<30;i++){tick();runCharge(runner,-190);}
+          return [p.hp,runner.landed];
+        """ % ('true' if use else 'false'))
+        ok(result==([100,False] if use else [88,True]),'salir del carril evita la carga',result)
     pg.evaluate("probe('exit()')")
 
-    # ========================= LA ESQUIVA =========================
-    # Tres tiempos, como todo golpe de este juego: activa (intocable),
-    # recupera (tocable y sin atacar) y espera (sin volver a esquivar).
-    # Los tres se comprueban, porque quitar cualquiera convierte la
-    # esquiva en un boton de invulnerabilidad.
-    pg.evaluate('c=>Arena.open(GRILLA.find(h=>h.id===c))', 'pedrito')
-    esq = pg.evaluate("""s=>probe(s)""", """(()=>{
-      reset();mode='fight';assisted=false;foes=[];
-      const r={};
-      // un solo toque NO esquiva: camina
-      press('left'); r.unSolo=p.esq; release('left');
-      // doble toque dentro del plazo SI
-      press('left'); release('left'); press('left');
-      r.doble=p.esq; r.dirX=Math.round(p.esqX);
-      release('left');
-      return r;
-    })()""")
-    ok(esq['unSolo'] == 0, 'un solo toque de direccion no esquiva', esq)
-    ok(esq['doble'] > 0, 'el doble toque si', esq)
-    ok(esq['dirX'] == -1, 'y se va hacia donde apunta el gesto', esq)
-
-    intocable = pg.evaluate("""s=>probe(s)""", """(()=>{
-      reset();mode='fight';
-      const e={x:p.x+40,y:p.y,hp:100,hurt:0,cool:0,wind:0,attack:0,stride:0,face:1,heavy:false};
-      foes=[e];
-      press('left');release('left');press('left');release('left');
-      const antes=p.hp;
-      hurtPlayer(e,20);                 // golpe en plena esquiva
-      const durante=p.hp;
-      for(let i=0;i<40;i++)tick();      // pasa la esquiva y la recuperacion
-      p.inv=0;
-      hurtPlayer(e,20);                 // ya tocable
-      return {antes,durante,despues:p.hp};
-    })()""")
-    ok(intocable['durante'] == intocable['antes'],
-       'durante la esquiva no se recibe dano', intocable)
-    ok(intocable['despues'] < intocable['durante'],
-       'y pasada la esquiva si', intocable)
-
-    bloqueo = pg.evaluate("""s=>probe(s)""", """(()=>{
-      reset();mode='fight';
-      foes=[{x:p.x+100,y:p.y,hp:100,hurt:0,cool:9,wind:0,attack:0,stride:0,face:-1}];
-      press('right');release('right');press('right');release('right');
-      // mientras dura la parte activa, atacar no hace nada
-      press('hit'); for(let i=0;i<6;i++)combat(); release('hit');
-      const enActiva=foes[0].hp;
-      while(p.esq>0)tick();
-      press('hit'); for(let i=0;i<6;i++)combat(); release('hit');
-      const enRecupera=foes[0].hp;
-      while(p.esqRec>0)tick();
-      p.cool=0;
-      foes[0].x=p.x+100;
-      press('hit'); for(let i=0;i<20;i++)combat(); release('hit');
-      return {enActiva,enRecupera,despues:foes[0].hp,espera:p.esqEspera};
-    })()""")
-    ok(bloqueo['enActiva'] == 100 and bloqueo['enRecupera'] == 100,
-       'no se puede atacar esquivando ni recuperandose', bloqueo)
-    ok(bloqueo['despues'] < 100, 'y despues si', bloqueo)
-
-    encadenar = pg.evaluate("""s=>probe(s)""", """(()=>{
-      reset();mode='fight';foes=[];
-      press('left');release('left');press('left');release('left');
-      const uno=p.esquivas;
-      while(p.esq>0||p.esqRec>0)tick();
-      press('left');release('left');press('left');release('left');
-      const dos=p.esquivas;             // la espera todavia corre
-      while(p.esqEspera>0)tick();
-      press('left');release('left');press('left');release('left');
-      return {uno,dos,tres:p.esquivas};
-    })()""")
-    ok(encadenar['dos'] == encadenar['uno'],
-       'no se encadena: la espera lo impide', encadenar)
-    ok(encadenar['tres'] == encadenar['uno'] + 1,
-       'y cuando la espera termina, vuelve', encadenar)
-
-    # LA RECUPERACION TEMPRANA: esquivar dentro del dolor saca del
-    # aturdimiento. Es la otra mitad de lo que el plan pide.
-    rescate = pg.evaluate("""s=>probe(s)""", """(()=>{
-      reset();mode='fight';
-      const e={x:p.x+40,y:p.y,hp:100,face:1,heavy:false};
-      foes=[e];
-      hurtPlayer(e,10);
-      const dolor=p.hurt>0;
-      p.inv=0;
-      press('left');release('left');press('left');release('left');
-      return {dolor, tras:p.hurt, rescates:p.rescates, esq:p.esq};
-    })()""")
-    ok(rescate['dolor'], 'el golpe aturde', rescate)
-    ok(rescate['tras'] == 0 and rescate['esq'] > 0,
-       'y esquivar dentro del aturdimiento saca de el', rescate)
-    ok(rescate['rescates'] == 1, 'y queda contado como rescate', rescate)
-    pg.evaluate("probe('exit()')")
     b.close()
 ayuda.resumen("test-combate")

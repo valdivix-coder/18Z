@@ -129,7 +129,9 @@ async def main():
                       f"/identidad.js?v={BUILD}",
                       f"/game/stages.js?v={BUILD}",
                       f"/demo.js?v={BUILD}",
-                      "/manifest.json"]:
+                      "/assets/logo.webp", "/assets/intro-frame0.webp",
+                      "/assets/sel-bg.webp", "/assets/bungee.ttf",
+                      "/assets/pixel.ttf", "/manifest.json"]:
             ok(pieza in guardado, f"el armazon trae {pieza}", guardado)
 
         # LA PROPIEDAD QUE LO RESUME. No se cuentan archivos: se exige que
@@ -189,6 +191,12 @@ async def main():
         ok(vivo["arena"] and vivo["etapas"] and vivo["marca"],
            "sin red el juego arranca entero desde la cache", vivo)
         ok(vivo["reparto"] == 8, "y con su reparto", vivo["reparto"])
+        ok(await pg2.evaluate("""async()=> {
+          const logo = new Image();
+          logo.src="assets/logo.webp";
+          await logo.decode();
+          return logo.naturalWidth>0;
+        }"""), "el logotipo se puede dibujar sin red")
         ok(not fallos, "sin errores de JavaScript estando sin red", fallos[:2])
 
         # Y EL PARACAIDAS, AISLADO. Lo de arriba no bastaba: con el

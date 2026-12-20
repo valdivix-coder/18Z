@@ -28,6 +28,22 @@ with sync_playwright() as pw:
     # recarga y espera encontrar la partida guardada del personaje por
     # defecto —que sigue siendo Pedrito, el de la demo—.
     HEROES = ['pedrito', 'lamon', 'eltono']
+    ok(run("""const samples=[];
+        const pencil=document.createElement('canvas').getContext('2d');
+        pencil.canvas.width=960;pencil.canvas.height=540;
+        function visit(cam){
+          pencil.clearRect(0,0,960,540);
+          Alameda.back(pencil,{cam,stairs:0},art);
+          Alameda.front(pencil,{cam},art);
+          const row=pencil.getImageData(0,310,960,1).data;
+          if(!row.every((v,i)=>i%4!==3||v===255))throw Error('vacío en el fondo');
+          return pencil.canvas.toDataURL('image/jpeg',.5);
+        }
+        const path=[0,1120,2520,4070,5000,6520,7140];
+        for(const cam of path)samples.push(visit(cam));
+        return new Set(samples).size===7 && path.reverse().every(cam=>visit(cam)===samples.pop());
+        """),'fondos continuos y reversibles en las cinco transiciones')
+    ok(run("""notice('VENDEDOR',260);press('hit');release('hit');return route.banner===0"""),'saltar aviso del vendedor con puño')
     for index,width in [(0,960),(1,640),(2,1280),(0,1280)]:
         p.set_viewport_size(dict(width=width,height=round(width*9/16)))
         p.evaluate('async c=>{probe("exit()");await Arena.open(GRILLA.find(h=>h.id===c),true)}',

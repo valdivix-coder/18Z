@@ -1,0 +1,11 @@
+Informe ejecutivo de Zombis en el Dieciocho. Versión cinco punto dos, compilación be cincuenta y ocho.
+
+Ya se puede recorrer la Alameda desde La Moneda hasta los torniquetes de Baquedano. Puedes elegir entre Pedrito, La Mon y el Toño para enfrentar ocho oleadas de zombis. Cada uno guarda su partida por separado.
+
+El avance global es del cuarenta y siete coma tres por ciento. Se completaron veintiséis de las cincuenta y cinco tareas del plan. Quedan veintinueve. Cada tarea vale lo mismo, aunque requiera más o menos trabajo. El informe anterior usaba otra escala.
+
+Esta versión mejora el desplazamiento del paisaje e incorpora la esquiva. Cuando veas la franja roja, toca el botón de esquiva o pulsa la barra espaciadora. El personaje cambia de carril y evita la embestida si reaccionas a tiempo.
+
+La base técnica y la primera demo cumplen sus objetivos. El arranque y las pruebas en móviles llevan cinco de once tareas. La Alameda lleva seis de nueve. Faltan el salto, el agarre y la recuperación.
+
+Pasaron las ochocientas veinticuatro comprobaciones automáticas. En una simulación sin conexión, la partida conservó las vidas y el puntaje. La prioridad ahora es medir el arranque y la fluidez en teléfonos reales. Después toca completar el combate y construir las tres etapas pendientes. Primero el Metro, luego las ramadas y, para el gran final, la Gran Fonda Gran.
