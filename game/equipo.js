@@ -21,9 +21,39 @@ const Equipo=(()=>{
       nombre:'TERREMOTO',pasos:1200,uso:'mantener',pulso:12,dano:6,empuje:7,objetivos:3,
       cono:{alcance:245,ancho0:14,ancho1:48},
       colores:{centro:'#fff6db',borde:'#ff8fb8',mochila:'#f4efe0'}
+    },
+    // Parrilla roja: delantal blanco «I ♥ PARRILLERO» y una parrilla con dos ruedas
+    // que va 72 unidades DETRAS, sin colisión. Cada pulsación lanza un choripán
+    // (vuelo de 30 pasos, alcance 325, 24 de daño, altura 256·t·(1−t)). Empieza con
+    // dos, cocina uno más cada 48 pasos hasta tres. Sin choripanes no se retira:
+    // espera la siguiente cocción. (La duración del equipo, 1200, no la fija la
+    // ficha: es la misma de los otros equipos.)
+    parrilla:{
+      nombre:'PARRILLA',pasos:1200,uso:'pulsar',inicial:2,max:3,coccion:48,
+      vuelo:30,alcance:325,dano:24,alto:256,carro:72,
+      colores:{centro:'#e0422c',borde:'#8f1d12',mochila:'#fff6db'}
     }
   };
-  const nuevo=tipo=>({tipo,pasos:TIPOS[tipo].pasos,pulso:0,activo:false});
+  const nuevo=tipo=>{
+    const T=TIPOS[tipo],eq={tipo,pasos:T.pasos,pulso:0,activo:false};
+    if(T.uso==='pulsar'){eq.municion=T.inicial;eq.coccion=0;eq.pedido=0;}
+    return eq;
+  };
+  // Un paso de cocción. Con el tope lleno el reloj no corre; al vaciarse arranca de 0.
+  // Devuelve true el paso en que se suma un choripán.
+  function cocina(eq){
+    const T=TIPOS[eq.tipo];
+    if(eq.municion>=T.max){eq.coccion=0;return false;}
+    if(++eq.coccion>=T.coccion){eq.coccion=0;eq.municion++;return true;}
+    return false;
+  }
+  // Altura del proyectil a `edad` pasos de su vuelo: 256·t·(1−t), t de 0 a 1 (64 en el paso 15).
+  function altura(tipo,edad){
+    const T=TIPOS[tipo],t=Math.min(1,Math.max(0,edad/T.vuelo));
+    return T.alto*t*(1-t);
+  }
+  // La parrilla va detrás de quien mira: cambia de lado al girar. Solo es dibujo.
+  const carro=(tipo,yo)=>({x:yo.x-yo.face*TIPOS[tipo].carro,y:yo.y});
   // Semiancho LINEAL del cono a `dx` unidades del origen: ancho0 en la boca de la
   // manguera y ancho1 en el alcance máximo, sin salirse de esos límites.
   function semiancho(tipo,dx){
@@ -43,5 +73,5 @@ const Equipo=(()=>{
       .slice(0,T.objetivos)
       .map(o=>o.e);
   }
-  return {TIPOS,nuevo,semiancho,objetivos};
+  return {TIPOS,nuevo,semiancho,objetivos,cocina,altura,carro};
 })();

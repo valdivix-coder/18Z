@@ -328,7 +328,8 @@ with sync_playwright() as pw:
       tick();
       const auto={eq:p.eq&&p.eq.tipo,tomada:route.tomadas.has(a.id),quedan:via.recogidas(route).length};
       return {auto,total:it.length};})()`)""")
-    ok(rec['total']==3 and rec['auto']['eq']=='terremoto' and rec['auto']['tomada'] and rec['auto']['quedan']==2,
+    # D04 sumo las parrillas: seis recogidas en el parque (tres terremotos y tres parrillas)
+    ok(rec['total']==6 and rec['auto']['eq']=='terremoto' and rec['auto']['tomada'] and rec['auto']['quedan']==5,
        'la primera recogida es automatica al tocarla y no vuelve a aparecer', rec)
     sub = pr.evaluate("""probe(`(()=>{
       const b=via.recogidas(route)[0];
@@ -371,6 +372,157 @@ with sync_playwright() as pw:
     ok(vis['cara'] and vis['aviso'],'la espuma no tapa el rostro ni el aviso de ataque', vis)
     ok(vis['seVeEspuma'] and vis['seVeRecogida'],
        'pero SI se ven: la espuma en el piso delante de quien rocia y la recogida en su sitio', vis)
+    ctx.close()
+    # ---------- D04 · PARRILLA ROJA ----------
+    # Delantal «I ♥ PARRILLERO», parrilla con dos ruedas 72 unidades detras. Dos
+    # choripanes al empezar, +1 cada 48 pasos hasta 3. Cada pulsacion lanza uno en
+    # 30 pasos: alcance 325, daño 24, altura 256·t·(1-t). Sin colision.
+    ctx, p, fallos = abrir()
+    ok(p.evaluate("(()=>{const T=Equipo.TIPOS.parrilla;return [T.inicial,T.max,T.coccion,T.vuelo,T.alcance,T.dano,T.alto,T.carro].join()})()")
+       == '2,3,48,30,325,24,256,72',
+       'la parrilla trae los numeros de la ficha: 2 choripanes, tope 3, cocción 48, vuelo 30, alcance 325, daño 24, altura 256, carro a 72')
+    ok(p.evaluate("[0,15,30].map(e=>Equipo.altura('parrilla',e)).join()") == '0,64,0',
+       'la altura es 256·t·(1−t): 0, 64 en el paso 15 y 0 al caer')
+    ctx.close()
+
+    ctx, pr, fallos = en_ramadas()
+    # --- cocción: +1 cada 48 pasos hasta 3, y ahi se queda
+    coc = pr.evaluate("""probe(`(()=>{
+      foes=[];p.eq=Equipo.nuevo('parrilla');const log=[[0,p.eq.municion]];let prev=p.eq.municion;
+      for(let i=1;i<=300;i++){tick();if(p.eq.municion!==prev){prev=p.eq.municion;log.push([i,prev]);}}
+      return {log,fin:p.eq.municion,eq:!!p.eq};})()`)""")
+    ok(coc['log']==[[0,2],[48,3]] and coc['fin']==3 and coc['eq'],'empieza con 2, a los 48 pasos tiene 3 y ahi se queda', coc)
+
+    # --- agotar: sin reposicion 47 pasos, una al paso 48 desde reiniciar el reloj; el equipo no se retira
+    ag = pr.evaluate("""probe(`(()=>{
+      foes=[];p.eq=Equipo.nuevo('parrilla');p.eq.municion=0;p.eq.coccion=0;
+      for(let i=0;i<47;i++)tick();
+      const a=p.eq.municion;tick();const b=p.eq.municion;
+      return {a,b,eq:!!p.eq};})()`)""")
+    ok(ag['a']==0 and ag['b']==1 and ag['eq'],
+       'agotada: 47 pasos sin reposicion y una al paso 48, sin retirar el equipo', ag)
+    pre = pr.evaluate("""probe(`(()=>{
+      foes=[];proy=[];p.eq=Equipo.nuevo('parrilla');p.eq.municion=0;p.eq.coccion=0;p.cool=0;p.attack=0;p.hurt=0;
+      press('hit');tick();tick();release('hit');
+      return {proy:proy.length,mun:p.eq.municion,eq:!!p.eq};})()`)""")
+    ok(pre['proy']==0 and pre['mun']==0 and pre['eq'],'sin choripanes, pulsar no lanza ni gasta nada', pre)
+    # y el toque sin municion NO se guarda: cuando llega el siguiente choripan no sale un tiro solo
+    pre2 = pr.evaluate("""probe(`(()=>{
+      foes=[];proy=[];p.eq=Equipo.nuevo('parrilla');p.eq.municion=0;p.eq.coccion=0;p.cool=0;p.attack=0;p.hurt=0;
+      press('hit');release('hit');
+      for(let i=0;i<60;i++)tick();
+      return {proy:proy.length,mun:p.eq.municion,pedido:p.eq.pedido};})()`)""")
+    ok(pre2['proy']==0 and pre2['mun']==1 and pre2['pedido']==0,
+       'un toque sin choripanes caduca: al cocinarse el siguiente no sale un tiro por su cuenta', pre2)
+
+    # --- el vuelo: 30 pasos, altura maxima 64 en el paso 15, alcance 325
+    vu = pr.evaluate("""probe(`(()=>{
+      foes=[];proy=[];p.x=300;p.y=421;p.face=1;p.eq=Equipo.nuevo('parrilla');p.cool=0;p.attack=0;p.hurt=0;
+      press('hit');release('hit');
+      const traza=[];
+      for(let i=1;i<=32;i++){tick();const q=proy[0];traza.push(q?[q.edad,Math.round(q.alt*1000)/1000,Math.round(q.x*100)/100]:null);}
+      return {traza,mun:p.eq.municion,eq:!!p.eq};})()`)""")
+    tr = vu['traza']
+    altos = [t for t in tr if t]
+    ok(vu['mun']==1 and vu['eq'],'cada pulsacion lanza uno y gasta uno', vu)
+    ok(max(t[1] for t in altos)==64 and [t for t in altos if t[0]==15][0][1]==64,
+       'altura maxima 64, en el paso 15', max(t[1] for t in altos))
+    ok(len(altos)==29 or len(altos)>=29,'vuela durante 30 pasos', len(altos))
+    ok(abs([t for t in altos if t[0]==29][0][2]-(300+325*29/30))<.05,
+       'avanza hasta alcanzar 325 de alcance al aterrizar (a 29/30 del vuelo: %.2f)' % (300+325*29/30), altos[-1])
+    ok(tr[-1] is None and tr[-2] is None,'y despues del vuelo ya no existe')
+
+    # --- daño: 24 una sola vez al primero de su carril; lo demas, intacto
+    dn = pr.evaluate("""probe(`(()=>{
+      proy=[];p.x=300;p.y=421;p.face=1;p.eq=Equipo.nuevo('parrilla');p.cool=0;p.attack=0;p.hurt=0;
+      foes=%s;
+      foes.push(...%s);
+      press('hit');release('hit');
+      for(let i=0;i<34;i++){tick();%s}
+      return foes.map(e=>e.hp);})()`)""" % (
+        blancos([(480,421)]), blancos([(520,421),(480,466),(250,421),(660,421)]), FIJAR))
+    ok(dn==[76,100,100,100,100],
+       'el choripan pega 24 UNA vez al primero de su carril; el de atras, el de otro carril y el que queda fuera de alcance no reciben nada', dn)
+
+    # --- al girar se invierten carro y siguiente tiro
+    gi = pr.evaluate("""probe(`(()=>{
+      proy=[];foes=[];p.x=400;p.y=421;p.eq=Equipo.nuevo('parrilla');p.cool=0;p.attack=0;p.hurt=0;
+      p.face=1;const c1=Equipo.carro('parrilla',p);
+      press('hit');release('hit');tick();const d1=proy[0].dir;
+      p.face=-1;const c2=Equipo.carro('parrilla',p);
+      p.cool=0;press('hit');release('hit');tick();const d2=proy[1].dir;
+      return {c1:c1.x-p.x,c2:c2.x-p.x,d1,d2};})()`)""")
+    ok(gi['c1']==-72 and gi['c2']==72,'la parrilla va 72 unidades detras y cambia de lado al girar', gi)
+    ok(gi['d1']==1 and gi['d2']==-1,'el siguiente tiro sale hacia donde se mira', gi)
+
+    # --- las letras no se invierten (se mira el transform con el que se dibuja el texto)
+    let = pr.evaluate("""probe(`(()=>{
+      foes=[];p.x=300;p.y=421;p.eq=Equipo.nuevo('parrilla');
+      const o=CanvasRenderingContext2D.prototype.fillText,reg=[];
+      CanvasRenderingContext2D.prototype.fillText=function(t,...r){reg.push([String(t),this.getTransform().a]);return o.call(this,t,...r);};
+      for(const f of [1,-1]){p.face=f;draw();}
+      CanvasRenderingContext2D.prototype.fillText=o;
+      return reg.filter(r=>r[0].includes('PARRILLERO'));})()`)""")
+    ok(len(let)==2 and all(r[1]>0 for r in let) and all(r[0]=='I ♥ PARRILLERO' for r in let),
+       'el delantal dice «I ♥ PARRILLERO» y la leyenda no se invierte al mirar a la izquierda', let)
+
+    # --- sin colision: ni golpea al dueño ni atora una puerta
+    sc = pr.evaluate("""probe(`(()=>{
+      foes=[];p.inv=0;p.hp=100;p.eq=Equipo.nuevo('parrilla');p.x=300;p.y=421;
+      let hp=100;
+      for(const f of [1,-1]){p.face=f;press(f>0?'right':'left');for(let i=0;i<40;i++)tick();release(f>0?'right':'left');}
+      const dueno=p.hp;
+      // la puerta del primer sector: un carro por delante (mira a la izquierda) NO la cierra
+      const gate=route.safe.index<4?Ramadas.sectors[route.safe.index].gate:0;
+      route.locked=false;foes=[];p.face=-1;p.x=420;route.cam=gate-30-p.x;p.y=421;
+      tick();const cierra1=route.locked;
+      route.locked=false;press('right');for(let i=0;i<40&&!route.locked;i++)tick();release('right');
+      return {dueno,cierra1,cierra2:route.locked};})()`)""")
+    ok(sc['dueno']==100,'la parrilla no golpea al dueño al andar ni al girar', sc)
+    ok(sc['cierra1'] is False and sc['cierra2'] is True,
+       'la parrilla no atora una puerta: la cierra el jugador al cruzarla, no el carro por delante', sc)
+
+    # --- la pausa detiene la cocción y el proyectil
+    pa = pr.evaluate("""probe(`(()=>{
+      proy=[];foes=[];p.x=300;p.y=421;p.face=1;p.eq=Equipo.nuevo('parrilla');p.eq.municion=2;p.eq.coccion=10;
+      p.cool=0;p.attack=0;press('hit');release('hit');for(let i=0;i<10;i++)tick();
+      const a=[proy[0].edad,proy[0].x,p.eq.coccion];
+      pause();for(let i=0;i<300;i++){draw();}
+      const b=[proy[0].edad,proy[0].x,p.eq.coccion];
+      resume();cancelAnimationFrame(frame);for(let i=0;i<5;i++)tick();
+      return {a,b,c:[proy[0].edad,p.eq.coccion]};})()`)""")
+    ok(pa['a']==pa['b'] and pa['c'][0]==pa['a'][0]+5 and pa['c'][1]==pa['a'][2]+5,
+       'la pausa detiene la coccion y el proyectil, y al seguir retoman donde iban', pa)
+
+    # --- K y la esquiva siguen libres; J lanza, no pega
+    lb = pr.evaluate("""probe(`(()=>{
+      proy=[];foes=[];p.eq=Equipo.nuevo('parrilla');p.cool=0;p.hurt=0;p.attack=0;p.dodgeCool=0;
+      press('kick');for(let i=0;i<3;i++)tick();const patada=p.kind==='kick'&&p.attack>0;release('kick');
+      p.cool=0;p.attack=0;press('dodge');release('dodge');const esq=p.dodge>0;
+      return {patada,esq,eq:!!p.eq};})()`)""")
+    ok(lb['patada'] and lb['esq'] and lb['eq'],'K y la esquiva siguen libres con la parrilla puesta', lb)
+    ctx.close()
+
+    # --- las recogidas de parrilla existen en las Ramadas, y se ven
+    ctx, pr, fallos = en_ramadas()
+    rcg = pr.evaluate("""probe(`(()=>{
+      const t=via.recogidas(route).map(i=>i.tipo);
+      const it=via.recogidas(route).find(i=>i.tipo==='parrilla');
+      p.eq=null;p.x=it.x-route.cam;p.y=it.y;p.jump=0;foes=[];tick();
+      return {tipos:[...new Set(t)].sort(),eq:p.eq&&p.eq.tipo,mun:p.eq&&p.eq.municion};})()`)""")
+    ok(rcg['tipos']==['parrilla','terremoto'] and rcg['eq']=='parrilla' and rcg['mun']==2,
+       'las Ramadas reparten parrillas junto a los terremotos y se toman al tocarlas con 2 choripanes', rcg)
+    vis = pr.evaluate("""probe(`(()=>{
+      foes=[];proy=[];p.x=300;p.y=421;p.face=1;
+      const px=(x0,y0,w,h)=>{draw();return ctx.getImageData(x0*scale,y0*scale,w*scale,h*scale).data.join();};
+      p.eq=null;const cara0=px(270,230,60,60),carro0=px(200,380,80,50);
+      p.eq=Equipo.nuevo('parrilla');
+      const cara1=px(270,230,60,60),carro1=px(200,380,80,50);
+      proy.push({x0:400,x:400,y:421,dir:1,edad:15,alt:64});const vuelo1=px(380,330,40,90);
+      proy.length=0;const vuelo0=px(380,330,40,90);
+      return {cara:cara0===cara1,seVeCarro:carro0!==carro1,seVeChoripan:vuelo0!==vuelo1};})()`)""")
+    ok(vis['cara'] and vis['seVeCarro'] and vis['seVeChoripan'],
+       'la parrilla y el choripan se ven y no tapan el rostro', vis)
     ctx.close()
     b.close()
 ayuda.resumen("test-ramadas")

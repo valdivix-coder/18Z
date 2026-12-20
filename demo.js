@@ -42,7 +42,7 @@ window.Arena = (() => {
     else if(steps<p.breakUntil)hint='¡GUARDIA ROTA!   /   ATACA';
     else if(!assisted && foes.some(e=>e.guard && Math.abs(e.x-p.x)<310))
       hint=touch.matches?'ROMPE LA GUARDIA CON PUÑO O ESPECIAL':'ROMPE LA GUARDIA CON J O ESPECIAL';
-    else if(p.eq)hint=(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+'   /   '+Equipo.TIPOS[p.eq.tipo].nombre+(p.ofrece?'   /   E CAMBIA':'');
+    else if(p.eq)hint=(Equipo.TIPOS[p.eq.tipo].uso==='pulsar'?(p.eq.municion?(touch.matches?'TOCA PUÑO':'J')+'   /   LANZA CHORIPÁN':'COCINANDO   /   ESPERA EL SIGUIENTE'):(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+'   /   '+Equipo.TIPOS[p.eq.tipo].nombre)+(p.ofrece?'   /   E CAMBIA':'');
     else if(!p.usedGrab && canGrab())hint=touch.matches?'TOCA AGARRE PARA LANZAR':'I   /   AGARRA Y LANZA';
     else if(!route && steps<105 && !p.attacks)hint='SANTA LUCÍA   /   RESISTE 3 OLEADAS';
     else if(wave===1 && steps<600){
@@ -64,7 +64,7 @@ window.Arena = (() => {
     voz:{damage:36,rx:192,ry:68,push:74},
     choque:{damage:54,reach:300,width:42,push:48}
   };
-  let hero, queued, held=0, fired=false, scale, lastImpact=-1;
+  let hero, queued, held=0, fired=false, scale, lastImpact=-1, proy=[];
   const moves={
     hit:{wind:2,active:6,recover:7,range:121,damage:18},
     kick:{wind:6,active:9,recover:13,range:155,damage:29},
@@ -160,7 +160,11 @@ window.Arena = (() => {
     }
     if(p.dodge&&(name==='hit'||name==='kick')){keys.delete(name);return;}
     if(route?.banner>0&&!route.locked&&(name==='hit'||name==='kick'))route.banner=0;
-    if(name==='hit'&&p.eq){$('hit').classList.add('pressed');return;}   // con equipo, J lo USA: ni puño ni carga
+    if(name==='hit'&&p.eq){
+      $('hit').classList.add('pressed');
+      if(Equipo.TIPOS[p.eq.tipo].uso==='pulsar')p.eq.pedido=8;   // una pulsacion = un tiro (se guarda 8 pasos)
+      return;
+    }   // con equipo, J lo USA: ni puño ni carga
     if(name==='hit'||name==='kick'){
       $(name).classList.add('pressed');
       if(name==='kick')cancelCharge();
@@ -232,7 +236,7 @@ window.Arena = (() => {
     cancelAnimationFrame(frame); clearInput();
     lastImpact=-1; steps=0;
     p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0,dodge:0,dodgeCool:0,jump:0,height:0,grip:null,recover:0};
-    foes=[]; cards=[]; bursts=[]; score=kills=wave=now=next=freeze=debt=0;
+    foes=[]; cards=[]; bursts=[]; proy=[]; score=kills=wave=now=next=freeze=debt=0;
     mode='ready';
     if(route){
       const safe=route.safe;
@@ -414,6 +418,25 @@ window.Arena = (() => {
     if(!p.ofrece||!p.eq)return;
     const it=p.ofrece;p.ofrece=null;tomar(it);
   }
+  function lanzarChoripan(){
+    const T=Equipo.TIPOS.parrilla;
+    p.eq.municion--;
+    proy.push({x0:p.x,x:p.x,y:p.y,dir:p.face,edad:0,alt:0,alc:T.alcance,vuelo:T.vuelo,dano:T.dano});
+    p.attacks=(p.attacks||0)+1;
+    A.fx('swish',p.x);
+  }
+  // Un paso de vuelo. Pega 24 UNA vez al primero de su carril que encuentre; si no, cae a los 30.
+  function proyTick(){
+    for(const q of proy){
+      q.edad++;
+      q.x=q.x0+q.dir*q.alc*q.edad/q.vuelo;
+      q.alt=Equipo.altura('parrilla',q.edad);
+      for(const e of foes){
+        if(e.hp>0&&Math.abs(e.x-q.x)<30&&close(e,q)){q.listo=true;damage(e,q.dano,q.dir,'item');break;}
+      }
+    }
+    proy=proy.filter(q=>!q.listo&&q.edad<q.vuelo);
+  }
   function pulsoEquipo(){
     const T=Equipo.TIPOS[p.eq.tipo];
     const lista=Equipo.objetivos(p.eq,p,foes,hondo(p.y));
@@ -431,12 +454,24 @@ window.Arena = (() => {
     recogerTick();
     const eq=p.eq;
     if(!eq)return;
-    const usa=keys.has('hit')&&!p.hurt&&!p.dodge&&!p.jump&&!p.grip&&!p.attack;
-    eq.activo=usa;
-    if(usa){
-      if(eq.pulso===0)pulsoEquipo();
-      eq.pulso=(eq.pulso+1)%Equipo.TIPOS[eq.tipo].pulso;
-    }else eq.pulso=0;
+    const T=Equipo.TIPOS[eq.tipo];
+    const libre=!p.hurt&&!p.dodge&&!p.jump&&!p.grip&&!p.attack;
+    if(T.uso==='mantener'){
+      const usa=keys.has('hit')&&libre;
+      eq.activo=usa;
+      if(usa){
+        if(eq.pulso===0)pulsoEquipo();
+        eq.pulso=(eq.pulso+1)%T.pulso;
+      }else eq.pulso=0;
+    }else{
+      // pulsar: la cocción corre sola; sin choripanes se espera la siguiente (el equipo no se retira)
+      eq.activo=false;
+      Equipo.cocina(eq);
+      if(eq.pedido>0){
+        eq.pedido--;
+        if(eq.municion>0&&libre){eq.pedido=0;lanzarChoripan();}
+      }
+    }
     if(--eq.pasos<=0){
       // Agotado: vuelve el puño. Si J sigue abajo no carga el especial: hay que
       // soltar y volver a pulsar (`fired` se limpia al soltar).
@@ -721,6 +756,7 @@ window.Arena = (() => {
     }
 
     equipoTick();
+    proyTick();
     advanceEffects();
     foes=foes.filter(e=>e.hp>0);
     for(const e of foes){
@@ -859,13 +895,20 @@ window.Arena = (() => {
       ctx.fill();ctx.restore();
     }
     if(player && !p.jump && !p.grip && !p.moving && !p.attack && !REDUCE)ctx.translate(0,Math.round(Math.sin(now*4)*1.5));
-    if(player&&p.eq){                       // mochila a la espalda (detras del cuerpo)
+    if(player&&p.eq?.tipo==='terremoto'){   // mochila a la espalda (detras del cuerpo)
       const C=Equipo.TIPOS[p.eq.tipo].colores;
       ctx.fillStyle=C.mochila;ctx.fillRect(-w*.47+adjust,-h*.68,w*.2,h*.26);
       ctx.fillStyle=C.borde;ctx.fillRect(-w*.47+adjust,-h*.52,w*.2,h*.05);
     }
     ctx.drawImage(player?art[1]:art[2],...box,-w/2+adjust,-h+4,w,h);
-    if(player&&p.eq){                       // manguera: de la mochila a las manos, a la altura de la cintura
+    if(player&&p.eq?.tipo==='parrilla'){    // delantal blanco: el texto se dibuja SIN el espejo del cuerpo
+      ctx.fillStyle='#fffdf2';ctx.fillRect(adjust-w*.15,-h*.56,w*.3,h*.27);
+      ctx.fillStyle='#8f1d12';ctx.fillRect(adjust-w*.15,-h*.56,w*.3,h*.03);
+      ctx.save();ctx.translate(adjust,-h*.36);ctx.scale(p.face,1);
+      text('I ♥ PARRILLERO',0,0,Math.max(4,6*z),'#8f1d12','center');
+      ctx.restore();
+    }
+    if(player&&p.eq?.tipo==='terremoto'){   // manguera: de la mochila a las manos, a la altura de la cintura
       const C=Equipo.TIPOS[p.eq.tipo].colores;
       ctx.strokeStyle=C.borde;ctx.lineWidth=4*z;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(-w*.3+adjust,-h*.5);ctx.quadraticCurveTo(0,-h*.28,w*.22+adjust,-h*.44);ctx.stroke();
@@ -885,11 +928,34 @@ window.Arena = (() => {
       ctx.save();ctx.translate(sx,it.y);
       ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-2,26*z,6*z,0,0,Math.PI*2);ctx.fill();
       ctx.translate(0,-18*z+bob);ctx.scale(z,z);
-      ctx.fillStyle=C.mochila;ctx.fillRect(-12,-22,24,34);                // mochila
-      ctx.fillStyle=C.borde;ctx.fillRect(-12,-6,24,7);
-      ctx.fillStyle='#2a0f1c';ctx.fillRect(-5,-28,10,6);
-      ctx.lineWidth=2;ctx.strokeStyle='#ffffffcc';ctx.strokeRect(-12,-22,24,34);
+      if(it.tipo==='parrilla'){
+        ctx.fillStyle=C.centro;ctx.fillRect(-16,-8,32,16);                // parrilla roja con sus patas
+        ctx.fillStyle=C.borde;ctx.fillRect(-16,-8,32,4);ctx.fillRect(-13,8,4,8);ctx.fillRect(9,8,4,8);
+        ctx.fillStyle='#2a0f1c';for(let g=-12;g<=12;g+=6)ctx.fillRect(g,-14,2,6);
+        ctx.lineWidth=2;ctx.strokeStyle='#ffffffcc';ctx.strokeRect(-16,-8,32,16);
+      }else{
+        ctx.fillStyle=C.mochila;ctx.fillRect(-12,-22,24,34);              // mochila
+        ctx.fillStyle=C.borde;ctx.fillRect(-12,-6,24,7);
+        ctx.fillStyle='#2a0f1c';ctx.fillRect(-5,-28,10,6);
+        ctx.lineWidth=2;ctx.strokeStyle='#ffffffcc';ctx.strokeRect(-12,-22,24,34);
+      }
       ctx.restore();
+    }
+    if(p.eq?.tipo==='parrilla'){            // la parrilla va DETRAS y cambia de lado al girar; sin colision
+      const c=Equipo.carro('parrilla',p),z=hondo(c.y),C=Equipo.TIPOS.parrilla.colores;
+      ctx.save();ctx.translate(c.x,c.y);ctx.scale(z,z);
+      ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-2,34,7,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=C.centro;ctx.fillRect(-26,-34,52,20);                  // cuba roja
+      ctx.fillStyle=C.borde;ctx.fillRect(-26,-34,52,5);
+      ctx.fillStyle='#2a0f1c';for(let g=-22;g<=22;g+=8)ctx.fillRect(g,-40,3,7);   // parrilla
+      for(const wx of [-16,16]){ctx.fillStyle='#1b1228';ctx.beginPath();ctx.arc(wx,-9,9,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#8c7f97';ctx.beginPath();ctx.arc(wx,-9,3,0,Math.PI*2);ctx.fill();}   // dos ruedas
+      for(let i=0;i<4;i++){ctx.globalAlpha=.4-i*.08;ctx.fillStyle='#bfb3c9';
+        ctx.beginPath();ctx.arc(-6+(REDUCE?0:Math.sin(now*3+i)*4),-46-i*11,5+i*2,0,Math.PI*2);ctx.fill();}
+      ctx.restore();
+    }
+    for(const q of proy){                    // sombra del choripan: sigue el SUELO
+      ctx.fillStyle='#120c1e99';ctx.beginPath();ctx.ellipse(q.x,q.y-2,12*hondo(q.y),4*hondo(q.y),0,0,Math.PI*2);ctx.fill();
     }
     if(p.eq&&p.eq.activo){
       const T=Equipo.TIPOS[p.eq.tipo],z=hondo(p.y),L=T.cono.alcance*z;
@@ -957,6 +1023,13 @@ window.Arena = (() => {
       ctx.translate(p.x,p.y+178*t);ctx.scale(1-.32*t,1-.32*t);ctx.translate(-p.x,-p.y);
       ctx.globalAlpha=Math.min(1,(96-route.stairs)/21);sprite(p);ctx.restore();
     }else for(const actor of [...foes,p].sort((a,b)=>a.y-b.y)) sprite(actor);
+    for(const q of proy){                    // el choripan, encima de los cuerpos (vuela a <= 64)
+      const z=hondo(q.y);
+      ctx.save();ctx.translate(q.x,q.y-q.alt*z-10*z);ctx.rotate(REDUCE?0:q.edad*.5*q.dir);ctx.scale(z,z);
+      ctx.fillStyle='#e9c98a';ctx.beginPath();ctx.ellipse(0,0,13,5.5,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#a8321f';ctx.beginPath();ctx.ellipse(0,0,12,3.2,0,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    }
     for(const c of cards){
       if(c.type!=='tarot')continue;
       for(let j=-1;j<=1;j++){
@@ -1037,6 +1110,12 @@ window.Arena = (() => {
       text(T.nombre+'   '+Math.ceil(p.eq.pasos/60)+' S',22,108,11,T.colores.borde);
       ctx.fillStyle='#3a2a44';ctx.fillRect(22,113,200,4);
       ctx.fillStyle=T.colores.borde;ctx.fillRect(22,113,200*p.eq.pasos/T.pasos,4);
+      if(T.uso==='pulsar'){                                   // choripanes: llenos, y el que se esta cocinando
+        for(let i=0;i<T.max;i++){
+          ctx.fillStyle=i<p.eq.municion?'#e9c98a':'#3a2a44';ctx.fillRect(22+i*20,122,16,7);
+          if(i===p.eq.municion&&p.eq.municion<T.max){ctx.fillStyle='#e0422c';ctx.fillRect(22+i*20,122,16*p.eq.coccion/T.coccion,7);}
+        }
+      }
     }
     $('equip').hidden=!(p.eq&&p.ofrece&&mode==='fight');
     text(p.magic?'RECARGA '+(p.magic/60).toFixed(1)+' S':fired?'SUELTA EL PUÑO':held>6?'CARGANDO '+hero.power.toUpperCase():'MANTÉN PUÑO · 1,2 S',22,91,11,hero.color);
