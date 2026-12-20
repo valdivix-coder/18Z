@@ -188,13 +188,60 @@ columna.
 python3 herramientas/avance.py avance.png
 ```
 
-## Lo que la etapa A necesita y no se puede hacer desde aquí
+## Perspectiva por profundidad
 
-`PLAN-18Z.md` § 03 A pide medir en aparatos reales: cinco arranques fríos y
-cinco calientes en un iPhone con Safari y en un Android de gama media, primer
-cuadro, toque, inicio de partida y errores al volver de segundo plano, con
-metas de póster antes de 1,5 s y pelea en menos de 3 s. Eso lo mide Simón en
-su teléfono; aquí solo se puede dejar el arnés listo y el camino verde.
+La franja pisable va de 381 (fondo) a 467 (frente) y hasta la B57 un cuerpo medía lo
+mismo en los dos bordes —`const h = player?177:...`, una constante—. Con eso el suelo
+no se lee como suelo sino como una pared pintada, y caminar hacia el fondo no se
+siente como alejarse sino como subir.
+
+`hondo(y)` vale **1 exactamente en 421**, y esa elección es la pieza clave: ahí nace el
+jugador y ahí está calibrado el combate. Los alcances del plan (121 el puño, 155 la
+patada) y el retroceso en serie geométrica están medidos a esa profundidad, así que
+anclando el 1 ahí **la calibración sigue valiendo tal cual** y la perspectiva solo
+varía alrededor: 0,93 al fondo y 1,09 al frente, 16 puntos de recorrido. Las 85
+comprobaciones de `test-combate` pasaron sin tocar un número.
+
+**Y escala el ALCANCE junto con el dibujo, no solo el dibujo.** En este motor una
+unidad horizontal es un píxel de pantalla a cualquier profundidad; si el cuerpo
+encogiera y el brazo no, al fondo el brazo se vería más largo que el cuerpo. Un brazo
+mide lo mismo en todas partes: lo que cambia es cuántos píxeles ocupa. Va a la vez en
+el dibujo, la sombra, los aros de alcance, el alcance de los tres golpes, el `room`
+del retroceso —que tiene que usar el MISMO alcance o el encadenado se descuadra—, el
+golpe del zombi, los especiales, las chispas y el aro de carga.
+
+`test-combate` lo fija con tres medidas: que el cuerpo se dibuje más chico al fondo
+(se mide la tinta del héroe sobre un lienzo limpio, **no** con `draw()` entero: con el
+HUD dentro, el alto medido era constante y la comprobación pasaba igual quitando la
+perspectiva — pasó), que una distancia que alcanza al frente no alcance al fondo, y
+que en 421 el puño llegue exactamente a 121. Tres mutaciones, cada una cae.
+
+## El teléfono se mide solo (etapa A)
+
+`PLAN-18Z.md` § 03 A pide medir en aparatos reales y eso no se puede hacer desde aquí:
+un Chromium de escritorio da un techo, no el número del teléfono. Lo que sí se puede
+hacer —y es lo que hay ahora— es que **el teléfono se mida solo**. Con un cronómetro
+en la mano, «¿cuánto tardó el póster?» se contesta con un número inventado; el
+navegador ya sabe exactamente cuándo pintó el primer contenido.
+
+`MEDIDA` recoge primer cuadro (`first-contentful-paint`), retardo del primer toque
+—del dedo al cuadro siguiente, que es lo que se percibe y no hay API que lo dé en
+Safari—, tiempo desde pulsar jugar hasta que corre la pelea, duración de cada cuadro
+del lazo, vueltas de segundo plano, errores, y si el arranque fue frío o caliente
+(`transferSize` de `demo.js`). **No se envía a ningún lado**: se lee y se copia.
+
+Se abre con **tres toques en el rótulo de Neuralia** de la portada. No hay botón a
+propósito: esto es para quien está probando, no parte del juego.
+
+**Y una trampa que costó media hora:** `const MEDIDA = ...` en un guion clásico NO
+queda en `window`, así que `demo.js` —que es otro archivo— no lo veía y las medidas
+del lazo se perdían en silencio, con el panel mostrando ceros convincentes. Va como
+`window.MEDIDA`, y `test-medicion` exige que el recuento de cuadros sea mayor que
+cero: con el enganche quitado, cae.
+
+Lo que queda de la etapa A son las seis medidas en aparato: cinco arranques fríos y
+cinco calientes en un iPhone con Safari y en un Android de gama media. Ahora son
+abrir, jugar un minuto, tocar tres veces el rótulo y copiar.
 
 # 18Z · Demo 03 · Santa Lucía
 

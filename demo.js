@@ -60,6 +60,31 @@ window.Arena = (() => {
     actor.x=capped(actor.x,50,910);
     actor.y=capped(actor.y,381,467);
   };
+  /* =====================================================================
+     PERSPECTIVA POR PROFUNDIDAD
+
+     La franja pisable va de 381 (fondo) a 467 (frente) y hasta ahora un
+     cuerpo medía lo mismo en los dos bordes: `const h=player?177:...`,
+     una constante. Con eso el suelo no se lee como suelo —se lee como
+     una pared pintada— y moverse hacia el fondo no se siente como
+     alejarse, solo como subir.
+
+     `hondo(y)` vale 1 EXACTAMENTE en 421, que es donde nace el jugador y
+     donde el combate esta calibrado. Esa eleccion no es decorativa: los
+     alcances del plan (121 el puno, 155 la patada) y el retroceso en
+     serie geometrica estan medidos a esa profundidad, y anclando el 1
+     ahi la calibracion sigue valiendo tal cual. Lo que la profundidad
+     hace es variar alrededor de ese punto: 0,93 al fondo y 1,09 al
+     frente, 16 puntos de recorrido.
+
+     Y escala el ALCANCE junto con el dibujo, no solo el dibujo. En este
+     motor una unidad horizontal es un pixel de pantalla a cualquier
+     profundidad, asi que si el cuerpo encogiera y el alcance no, al
+     fondo el brazo se veria mas largo que el cuerpo. Un brazo mide lo
+     mismo en todas partes; lo que cambia es cuantos pixeles ocupa.
+     ===================================================================== */
+  const PISO_REF=421, HONDURA=0.00186;
+  const hondo = y => 1 + (capped(y,381,467)-PISO_REF)*HONDURA;
   function load(name){
     if(!images.has(name)){
       const img=new Image();
@@ -112,6 +137,7 @@ window.Arena = (() => {
   function prepare(h){Promise.all(assetsFor(h).map(load)).catch(()=>{});}
   async function open(choice=SEL.last,campaign=false){
     if(mode!=='off'||!choice.power) return;
+    const pedido=performance.now();
     route=campaign?Alameda.create(choice.id,true):null;
     panel.classList.toggle('campaign',!!route);
     panel.setAttribute('aria-label',route?'Campaña de la Alameda':'Santa Lucía');
@@ -139,6 +165,7 @@ window.Arena = (() => {
     panel.style.setProperty('--scene','url('+art[0].src+')');
     $('fight').style.backgroundImage='linear-gradient(#12072b22,#14092633),url('+art[0].src+')';
     reset();resume();
+    if(window.MEDIDA) MEDIDA.pelea(performance.now()-pedido);
     if(document.hidden || innerHeight>innerWidth*1.02)pause();
   }
   function reset(){
@@ -233,11 +260,11 @@ window.Arena = (() => {
     e.hp-=n; e.hurt=kind==='kick'?.39:.25; e.wind=e.attack=e.warn=e.dash=0; e.cool=.55;
     const finisher=kind==='hit' && p.combo===2;
     // Serie geométrica de retroceso. Los dos primeros puños mantienen el objetivo en alcance.
-    const room=Math.max(0,moves.hit.range-Math.abs(e.x-p.x));
+    const room=Math.max(0,moves.hit.range*hondo(p.y)-Math.abs(e.x-p.x));
     const speed=kind==='kick'?630:finisher?720:kind==='hit'?Math.min(65,room*(1-.86)/dt):240;
     e.push=dir*speed*(e.heavy?.65:1);
     const color=kind==='power'?hero.color:kind==='kick'?'#75cfff':'#ffb323';
-    impact(e.x-dir*24,e.y-(kind==='kick'?104:119),color,finisher?4:kind==='hit'?2:3);
+    impact(e.x-dir*24,e.y-(kind==='kick'?104:119)*hondo(e.y),color,finisher?4:kind==='hit'?2:3);
     if(finisher)p.finishUntil=steps+32;
     // Contar contactos reales (también un golpe a varios objetivos).
     p.chain=steps-p.lastContact<=72?p.chain+1:1;
@@ -259,7 +286,7 @@ window.Arena = (() => {
     }
   }
   function attack(kind){
-    let nearest=moves[kind].range||960;
+    let nearest=moves[kind].range*hondo(p.y)||960;
     const axis=dx+Number(keys.has('right'))-Number(keys.has('left'));
     if(Math.abs(axis)>=.15)p.face=Math.sign(axis);
     else{
@@ -308,9 +335,10 @@ window.Arena = (() => {
       p.usedPower=true;castPower();
       A.fx('power',p.x); return;
     }
+    const alcance=m.range*hondo(p.y);
     for(const e of foes){
       const d=(e.x-p.x)*p.face;
-      if(!p.struck.has(e) && d>=-15 && d<=m.range && close(p,e)){
+      if(!p.struck.has(e) && d>=-15 && d<=alcance && close(p,e)){
         p.struck.add(e);
         damage(e,p.kind==='hit'&&p.combo===2?32:m.damage,p.face,p.kind);
       }
@@ -322,8 +350,9 @@ window.Arena = (() => {
     if(type==='tarot')return;
     for(const e of foes){
       const x=e.x-p.x,y=e.y-p.y;
-      const inside=type==='voz' ? (x/spec.rx)**2+(y/spec.ry)**2<=1
-        : x*p.face>=0 && x*p.face<=spec.reach && Math.abs(y)<=spec.width;
+      const zz=hondo(p.y);
+      const inside=type==='voz' ? (x/(spec.rx*zz))**2+(y/(spec.ry*zz))**2<=1
+        : x*p.face>=0 && x*p.face<=spec.reach*zz && Math.abs(y)<=spec.width;
       if(!inside)continue;
       const dir=Math.sign(x)||p.face;
 
@@ -459,7 +488,7 @@ window.Arena = (() => {
         e.wind=Math.max(0,e.wind-dt);
         if(!e.wind){
           e.attack=.18; e.cool=e.heavy?1.3:1.1;
-          if(!p.inv && gap*e.face>=-10 && Math.abs(gap)<106 && close(e,p)){
+          if(!p.inv && gap*e.face>=-10 && Math.abs(gap)<106*hondo(e.y) && close(e,p)){
             hurtPlayer(e,e.heavy?16:10);
           }
         }
@@ -522,15 +551,18 @@ window.Arena = (() => {
     const idx=player?(strike?({power:5,kick:4,hit:3})[p.kind]:plant?2:p.moving?[1,2,0,2][walk]:0)
       :(a.heavy?3:0)+(a.attack?2:walk%2);
     const box=(player?atlas[hero.id]:enemyRects)[idx];
-    const h=player?177:a.heavy?169:162;
+    const z=hondo(a.y);
+    const h=(player?177:a.heavy?169:162)*z;
     const w=box[2]*h/box[3];
     ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));
-    ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-3,60,8,0,0,Math.PI*2);ctx.fill();
-    if(!player && close(p,a) && Math.abs(a.x-p.x)<=moves.kick.range){
-      ctx.strokeStyle=Math.abs(a.x-p.x)<=moves.hit.range?'#caff41':'#84d9ff';
+    /* la sombra encoge con el cuerpo: es la misma mancha vista de mas lejos */
+    ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-3,60*z,8*z,0,0,Math.PI*2);ctx.fill();
+    const zp=hondo(p.y);
+    if(!player && close(p,a) && Math.abs(a.x-p.x)<=moves.kick.range*zp){
+      ctx.strokeStyle=Math.abs(a.x-p.x)<=moves.hit.range*zp?'#caff41':'#84d9ff';
       ctx.lineWidth=3;ctx.stroke();
-      if(Math.abs(a.x-p.x)<=moves.hit.range){
-        ctx.beginPath();ctx.ellipse(0,-3,46,5,0,0,Math.PI*2);ctx.stroke();
+      if(Math.abs(a.x-p.x)<=moves.hit.range*zp){
+        ctx.beginPath();ctx.ellipse(0,-3,46*z,5*z,0,0,Math.PI*2);ctx.stroke();
       }
     }
     if(a.heavy && a.guard && !assisted){
@@ -580,12 +612,13 @@ window.Arena = (() => {
     }
     if(held>10){
       ctx.beginPath();ctx.strokeStyle=hero.color;ctx.lineWidth=5;
-      ctx.arc(p.x,p.y-85,92,-Math.PI/2,Math.PI*(held/chargeTime*2-.5));ctx.stroke();
+      const zc=hondo(p.y);
+      ctx.arc(p.x,p.y-85*zc,92*zc,-Math.PI/2,Math.PI*(held/chargeTime*2-.5));ctx.stroke();
     }
     for(const e of foes){
       if(!e.warn && !e.dash)continue;
       ctx.save();ctx.translate(e.x,e.y);ctx.scale(e.face,1);
-      const reach=e.warn?240:e.dash*240/18;
+      const reach=(e.warn?240:e.dash*240/18)*hondo(e.y);
       ctx.fillStyle='#ed231e77';ctx.fillRect(0,-24,reach,48);
       ctx.lineWidth=3;ctx.strokeStyle='#ffda65';ctx.strokeRect(0,-24,reach,48);
       for(let x=16;x<reach-16;x+=36){
@@ -677,6 +710,9 @@ window.Arena = (() => {
   }
   function loop(time){
     if(!active())return;
+    /* el medidor de la etapa A se alimenta aqui: es el unico sitio donde
+       se sabe cuanto duro un cuadro de verdad */
+    if(window.MEDIDA && last) MEDIDA.cuadro(time-last);
     debt+=Math.min(.1,(time-last)/1000);last=time;
     if(debt<dt){frame=requestAnimationFrame(loop);return;}
     while(debt>=dt && active()){tick();debt-=dt;}

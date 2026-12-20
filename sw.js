@@ -35,8 +35,8 @@
      demas. Como los scripts llevan `?v=` en la URL, un archivo de otra
      version ni siquiera puede encontrarse.
    =================================================================== */
-var BUILD = "56";
-var SELLO = "6b92240f71b0";   /* huella del armazon, ver herramientas/sellar.py */
+var BUILD = "57";
+var SELLO = "7484823eb5d1";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* El armazon: lo que decide QUE VERSION del juego corre. El arte y la

@@ -75,5 +75,41 @@ with sync_playwright() as pw:
     ok(events[-1]['before']==5 and events[-1]['amount']==5,'daño efectivo antes de recuperar vida')
     pg.evaluate('pause.click();document.getElementById("exit").click()')
     ok(pg.evaluate('readStats()===null'),'limpieza al salir')
+
+    # ---------- EL MEDIDOR DE LA ETAPA A ----------
+    # El plan pide medir en aparatos reales y eso no se puede hacer desde
+    # aqui. Lo que si se comprueba es que el teléfono PUEDA medirse solo:
+    # que el panel exista, que no estorbe a quien juega, y que los
+    # numeros que muestra sean los del aparato y no cero.
+    ok(pg.evaluate("document.getElementById('medida').hidden"),
+       'el panel de medicion no se ve mientras se juega')
+    ok(pg.evaluate("!document.querySelector('#title button#medidaAbrir')"),
+       'y no gasta un boton de la portada')
+    pg.evaluate("studio.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+    ok(pg.evaluate("document.getElementById('medida').hidden"),
+       'un toque suelto en el rotulo no lo abre')
+    for _ in range(3):
+        pg.evaluate("studio.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+        pg.wait_for_timeout(90)
+    ok(not pg.evaluate("document.getElementById('medida').hidden"),
+       'tres toques seguidos en el rotulo lo abren')
+    txt = pg.evaluate("document.getElementById('medidaTxt').textContent")
+    print(txt.replace('\n', ' | '))
+    for linea in ['primer cuadro', 'retardo del toque', 'hasta la pelea',
+                  'fps mediana', 'peor cuadro', 'vueltas de segundo plano',
+                  'errores', 'arranque']:
+        ok(linea in txt, 'el informe trae «%s»' % linea)
+    # Los numeros tienen que ser del aparato, no ceros de relleno: si el
+    # medidor se desconectara del lazo del juego —ya paso, porque un
+    # `const` de guion clasico no queda en `window`— esto cae.
+    import re
+    m = re.search(r'cuadros medidos: (\d+)', txt)
+    ok(bool(m) and int(m.group(1)) > 30,
+       'midio cuadros de verdad durante la pelea', m and m.group(1))
+    m = re.search(r'primer cuadro: (\d+) ms', txt)
+    ok(bool(m) and int(m.group(1)) > 0, 'y el primer cuadro trae su tiempo', txt)
+    ok('18-Z · B' in txt, 'y dice que version se midio')
+    pg.evaluate("document.getElementById('medidaCerrar').click()")
+    ok(pg.evaluate("document.getElementById('medida').hidden"), 'y se cierra')
     browser.close()
 ayuda.resumen('test-medicion')

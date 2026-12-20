@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=56">
-<link rel="preload" href="demo.js?v=56" as="script">
+<link rel="stylesheet" href="demo.css?v=57">
+<link rel="preload" href="demo.js?v=57" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,8 +260,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.1 · B56</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.1 · B57</span></div>
   <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
+  <div id="medida" hidden role="dialog" aria-label="Medición de la etapa A">
+    <h2>MEDICIÓN · ETAPA A</h2>
+    <pre id="medidaTxt"></pre>
+    <div><button id="medidaCopiar" type="button">COPIAR</button>
+         <button id="medidaCerrar" type="button">CERRAR</button></div>
+  </div>
   <button id="skip" type="button">SALTAR INTRO ▸</button>
   <div id="title">
     <div id="bar" aria-hidden="true"></div>
@@ -354,7 +360,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=56"></script>
+<script src="identidad.js?v=57"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -441,6 +447,130 @@ const prefs={
      dando saltos.
    =========================================================== */
 let baseVw=0, baseVh=0, baseHoriz=null;
+/* ===========================================================
+   MEDICIÓN · ETAPA A
+
+   El plan (§ 03 A) pide medir en aparatos reales: cinco arranques fríos
+   y cinco calientes en un iPhone y en un Android de gama media, primer
+   cuadro, retardo del toque, inicio de partida, cuadros por segundo y
+   errores al volver de segundo plano. Nada de eso se puede medir desde
+   un escritorio: un Chromium aquí da un techo, no el número del
+   teléfono.
+
+   Lo que sí se puede hacer desde aquí —y es lo que hace esto— es que el
+   teléfono se mida SOLO. Cronómetro en mano, «¿cuánto tardó el póster?»
+   se contesta con un número inventado; el navegador, en cambio, ya sabe
+   exactamente cuándo pintó el primer contenido.
+
+   No cuesta nada cuando no se mira: son cuatro escuchas y un array de
+   duraciones de cuadro. No se envía a ningún lado —se lee en pantalla y
+   se copia—, que es lo contrario de instalar telemetría sin preguntar.
+
+   Se abre con TRES toques en el rótulo de Neuralia de la portada. Es
+   deliberado que no haya un botón: esto es para quien está probando, no
+   parte del juego.
+   =========================================================== */
+/* `window.` a proposito: un `const` de guion clasico NO queda en
+   `window`, asi que `demo.js` —que es otro archivo— no lo veria y las
+   medidas del lazo del juego se perderian en silencio. Paso. */
+window.MEDIDA=(()=>{
+  const d={fcp:null, toque:null, pelea:null, cuadros:[], errores:[],
+           reanudaciones:0, arranque:null};
+  try{
+    new PerformanceObserver(l=>{
+      for(const e of l.getEntries())
+        if(e.name==='first-contentful-paint') d.fcp=Math.round(e.startTime);
+    }).observe({type:'paint', buffered:true});
+  }catch(e){}
+  addEventListener('error', e=>{
+    if(d.errores.length<8) d.errores.push((e.message||e.type||'error').slice(0,70));
+  });
+  addEventListener('unhandledrejection', e=>{
+    if(d.errores.length<8) d.errores.push('promesa: '+String(e.reason).slice(0,60));
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden) d.reanudaciones++;
+  });
+  /* El retardo del primer toque: del dedo al cuadro SIGUIENTE. Es lo que
+     la persona percibe, y no hay API que lo dé en Safari. */
+  const primerToque=()=>{
+    const t=performance.now();
+    requestAnimationFrame(()=>{
+      if(d.toque==null) d.toque=Math.round(performance.now()-t);
+    });
+    removeEventListener('pointerdown', primerToque, true);
+  };
+  addEventListener('pointerdown', primerToque, true);
+  /* Frío o caliente: si el guion del juego vino de la red, el arranque
+     fue frío. `transferSize` es 0 cuando salió de una caché. */
+  addEventListener('load',()=>{
+    try{
+      const r=performance.getEntriesByType('resource')
+        .filter(x=>x.name.indexOf('demo.js')>=0)[0];
+      d.arranque = r ? (r.transferSize>0 ? 'frío (de la red)' : 'caliente (de caché)') : null;
+    }catch(e){}
+  });
+  function pct(v,q){
+    if(!v.length) return null;
+    const o=v.slice().sort((a,b)=>a-b);
+    return o[Math.min(o.length-1, Math.floor(o.length*q))];
+  }
+  /* El número de versión se lee del `?v=` del propio guion: escrito
+     aparte seria un tercer sitio que mantener al dia. */
+  function build(){
+    const t=document.querySelector('script[src*="demo.js"]');
+    const m=t && /[?&]v=(\d+)/.exec(t.getAttribute('src')||'');
+    return m?m[1]:'?';
+  }
+  function texto(){
+    const c=d.cuadros;
+    const med=pct(c,.5), p95=pct(c,.95), peor=c.length?Math.max.apply(null,c):null;
+    const fps=med?Math.round(1000/med):null;
+    const L=[];
+    L.push('18-Z · B'+build()+'  ·  '+innerWidth+'x'+innerHeight);
+    L.push('arranque: '+(d.arranque||'—'));
+    L.push('primer cuadro: '+(d.fcp!=null?d.fcp+' ms':'—')+'   (meta 1500)');
+    L.push('retardo del toque: '+(d.toque!=null?d.toque+' ms':'—'));
+    L.push('hasta la pelea: '+(d.pelea!=null?d.pelea+' ms':'—')+'   (meta 3000)');
+    L.push('cuadros medidos: '+c.length);
+    L.push('fps mediana: '+(fps!=null?fps:'—')+'   (meta 60, mínimo 30)');
+    L.push('cuadro p95: '+(p95!=null?p95.toFixed(1)+' ms':'—'));
+    L.push('peor cuadro: '+(peor!=null?peor.toFixed(1)+' ms':'—'));
+    L.push('vueltas de segundo plano: '+d.reanudaciones);
+    L.push('errores: '+(d.errores.length?d.errores.join(' | '):'ninguno'));
+    return L.join('\n');
+  }
+  return {
+    datos:d,
+    cuadro(ms){ if(d.cuadros.length<6000 && ms>0 && ms<2000) d.cuadros.push(ms); },
+    pelea(ms){ if(d.pelea==null) d.pelea=Math.round(ms); },
+    texto:texto,
+    abrir(){
+      $('medidaTxt').textContent=texto();
+      $('medida').hidden=false;
+    }
+  };
+})();
+(()=>{
+  let golpes=0, ultimo=0;
+  const abre=()=>{
+    const t=performance.now();
+    golpes = t-ultimo<900 ? golpes+1 : 1;
+    ultimo = t;
+    if(golpes>=3){ golpes=0; MEDIDA.abrir(); }
+  };
+  addEventListener('DOMContentLoaded',()=>{
+    $('studio').addEventListener('pointerdown', abre);
+    $('medidaCerrar').addEventListener('click',()=>{ $('medida').hidden=true; });
+    $('medidaCopiar').addEventListener('click',async()=>{
+      const b=$('medidaCopiar');
+      try{ await navigator.clipboard.writeText(MEDIDA.texto()); b.textContent='COPIADO'; }
+      catch(e){ b.textContent='NO SE PUDO'; }
+      setTimeout(()=>{ b.textContent='COPIAR'; }, 1400);
+    });
+  });
+})();
+
 function fit(){
   const fighting=stage.classList.contains('fighting');
   const v=fighting?window.visualViewport:null;
@@ -1357,6 +1487,6 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=56"></script>
-<script src="demo.js?v=56"></script>
+<script src="game/stages.js?v=57"></script>
+<script src="demo.js?v=57"></script>
 </body></html>

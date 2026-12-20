@@ -116,5 +116,76 @@ with sync_playwright() as pw:
             ok(run("""foes=[300,301,-1].map(x=>({x:p.x+x,y:p.y,hp:60,guard:true}));
                       castPower();return !foes[0].guard && foes[0].hp===6 && foes[1].hp===60 && foes[2].hp===60"""),"frente y ruptura de guardia")
         pg.evaluate("probe('exit()')")
+
+    # ===================== PERSPECTIVA POR PROFUNDIDAD =====================
+    # Lo que se fija, y en este orden porque el tercero es el que protege
+    # a los otros dos de volverse una regresion:
+    #  1. el cuerpo se DIBUJA mas chico al fondo que al frente;
+    #  2. el ALCANCE escala con el, porque en este motor una unidad
+    #     horizontal es un pixel a cualquier profundidad: si el cuerpo
+    #     encogiera y el brazo no, al fondo el brazo se veria mas largo
+    #     que el cuerpo;
+    #  3. y a la profundidad de REFERENCIA (421) el alcance es exactamente
+    #     el de la tabla del plan —121 y 155—, que es lo que deja intacta
+    #     la calibracion del encadenado.
+    pg.evaluate('c=>Arena.open(GRILLA.find(h=>h.id===c))', 'pedrito')
+    alto = pg.evaluate("""s=>probe(s)""", """(()=>{
+      reset();mode='fight';
+      // Se dibuja SOLO el heroe sobre un lienzo limpio. Con `draw()`
+      // entero, el HUD ocupaba un alto fijo y se comia la medida: la
+      // comprobacion pasaba igual quitando la perspectiva del dibujo
+      // —probado—, que es la peor clase de prueba que existe.
+      const med=(y)=>{
+        p.y=y; foes=[];
+        const cv=document.getElementById('fight');
+        const g=cv.getContext('2d');
+        g.setTransform(scale,0,0,scale,0,0);
+        g.clearRect(0,0,960,540);
+        sprite(p);
+        const d=g.getImageData(0,0,cv.width,cv.height).data;
+        let arriba=-1, abajo=-1;
+        for(let fy=0;fy<cv.height;fy++){
+          let hay=false;
+          for(let fx=0;fx<cv.width;fx+=3){
+            const i=((fy*cv.width)+fx)*4;
+            // el fondo del lienzo es transparente; el heroe es lo unico
+            // opaco que se dibuja con foes=[]
+            if(d[i+3]>60){hay=true;break;}
+          }
+          if(hay){ if(arriba<0)arriba=fy; abajo=fy; }
+        }
+        return abajo-arriba;
+      };
+      return {fondo:med(381), ref:med(421), frente:med(467)};
+    })()""")
+    ok(alto['fondo'] < alto['ref'] < alto['frente'],
+       'el mismo cuerpo se dibuja mas chico al fondo que al frente', alto)
+    ratio = alto['frente'] / max(1, alto['fondo'])
+    ok(1.10 < ratio < 1.25,
+       'y la diferencia es de un 16 % de punta a punta, no un salto',
+       f"frente/fondo = {ratio:.3f}")
+
+    # El alcance: una distancia que llega al frente no llega al fondo.
+    tope = pg.evaluate("""s=>probe(s)""", """(()=>{
+      reset();mode='fight';
+      const pega=(y,d)=>{
+        p.y=y; p.x=400; p.face=1; p.cool=0; p.attack=0; p.combo=0; p.hurt=0;
+        foes=[{x:p.x+d,y:y,hp:100,hurt:0,cool:9,wind:0,attack:0,stride:0}];
+        attack('hit'); for(let i=0;i<20;i++)combat();
+        return foes[0].hp<100;
+      };
+      // Los numeros salen de la tabla y de la escala, no de tantear:
+      // 121 al medio, x0,9256 al fondo (112) y x1,0856 al frente (131).
+      return {refDentro:pega(421,120), refFuera:pega(421,122),
+              frente:pega(467,129), frenteFuera:pega(467,134),
+              fondo:pega(381,110), fondoFuera:pega(381,114)};
+    })()""")
+    ok(tope['refDentro'] and not tope['refFuera'],
+       'a la profundidad de referencia el puno alcanza exactamente 121', tope)
+    ok(tope['frente'] and not tope['frenteFuera'],
+       'al frente alcanza mas lejos: 129 si, 134 ya no', tope)
+    ok(tope['fondo'] and not tope['fondoFuera'],
+       'y al fondo alcanza menos: 110 si, 114 ya no', tope)
+    pg.evaluate("probe('exit()')")
     b.close()
 ayuda.resumen("test-combate")
