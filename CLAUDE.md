@@ -12,14 +12,16 @@ personaje con su dibujo es innegociable**.
 
 ## ⏱️ Estado (léelo en 10 segundos)
 - **Hecho:** pantalla de inicio (intro en video + coreografía + banda sonora
-  sintetizada), **selección de personaje** (cortina metálica, ocho jugables) y
-  **LA ARENA: el combate**, con puño, patada y especial por carga.
-- **Reparto: 18 dibujos. Elenco jugable: 8.** `ELENCO_IDS` dice cuáles. Los otros
-  diez no se tiran: son los **zombis** contra los que se pelea.
+  sintetizada), **selección de personaje** (cortina metálica) y **LA ARENA: el
+  combate**, con puño, patada, especial por carga, física de verdad y perspectiva.
+- **Reparto: 18 dibujos. Elenco en la grilla: 8** (`ELENCO_IDS`). Los otros diez no
+  se tiran: son los **zombis** contra los que se pelea.
 - **El juego ya existe.** CONTINUAR entra a pelear con quien se eligió.
-- **Regresión: 12 suites, 766 comprobaciones**, dentro del repo en `pruebas/`.
+- **Jugable hoy: UNA, La Mami.** Decisión de Simón para la primera prueba de verdad.
+  Los otros siete del elenco siguen en la grilla, apagados y con la cinta **PRONTO**.
+- **Regresión: 12 suites**, dentro del repo en `pruebas/`.
   Se corre con `cd pruebas && python3 correr-todo.py`.
-- Versión publicada: **v1.9** (se ve al pie de la pantalla de inicio).
+- Versión publicada: **v2.0** (se ve al pie de la pantalla de inicio).
 
 ## Regla no negociable
 **El arnés vive DENTRO del repositorio.** Nada que sirva para verificar el juego
@@ -284,11 +286,16 @@ escalón en la onda, y un escalón se oye como un «pop».
 ## La arena: DOS golpes, y la diferencia se nota en el dedo
 Dos botones que hacen lo mismo son un botón con dos nombres, así que están medidos:
 
-| | alcance | daño | empuje | recuperación |
+| | alcance | daño | impulso | recuperación |
 |---|---|---|---|---|
-| **Puño** | 118 | 12 (26 al tercero) | 10 | 0,24 s |
-| **Patada** | 158 | 24 | 62 | 0,40 s |
-| **Especial** | 330 | 46 | 120 | 0,62 s + 6 s de espera |
+| **Puño** | 118 | 12 (26 al tercero) | 150 (300 al tercero) | 0,24 s |
+| **Patada** | 158 | 24 | 420 | 0,40 s |
+| **Especial** | 330 | 46 | 760 | 0,62 s + 6 s de espera |
+
+**El alcance de la tabla es el del BORDE DE ADELANTE.** Desde que hay perspectiva
+se mide en el suelo y no en píxeles de pantalla, así que al fondo vale un 80 %.
+`colocar()` deja a los dos en el borde de adelante justo para que «118» siga
+significando algo.
 
 El puño es del que se abusa; la patada es con la que se abre hueco cuando hay tres
 encima. `test-arena` coloca un zombi **a 140 px** —fuera del puño, dentro de la patada—
@@ -327,6 +334,99 @@ desde la hoja del NAVEGADOR. De ahí la regla `#parte[hidden]{display:none}`.
 no sabía de la arena: cualquier toque fuera de los botones la tapaba con la grilla. Van
 dos cerrojos —la guarda en `onTap` y `stopPropagation` en los botones del parte—, porque
 el primero depende de que `abierta` siga en pie y `cerrar()` justo la baja.
+
+## La física: un solo integrador, y el suelo es un suelo
+Lo que se sentía mal no era un número: eran tres caminos escribiendo la posición por
+su cuenta —la palanca, el paso del zombi y un campo `empuje` aparte—, así que un zombi
+golpeado mientras caminaba se movía dos veces en el mismo cuadro y el empuje se podía
+cancelar solo. Ahora **la entrada da aceleración, el roce frena, los golpes meten
+impulso, y recién al final se escribe la posición**.
+
+- **Los números están elegidos, no tanteados.** `ACEL 1900` px/s² sobre `VMAX 232` px/s
+  son 0,12 s hasta la punta; `ROCE 2600` son 0,09 s hasta parar. Por debajo se siente
+  resbaloso y por encima vuelve a ser una ficha arrastrada.
+- **`roza()` distingue caminar de volar.** Por encima del tope lo que hay es empuje y
+  frena con `ROCE_EMPUJE` aunque se esté acelerando; por debajo solo frena quien soltó
+  el dedo. Y `avanza()` no deja que acelerar pase del tope **pero tampoco que frene lo
+  que ya venía más rápido por un golpe**: sin esa segunda mitad, correr contra el
+  empuje lo anulaba en un cuadro y un golpe no empujaba nada.
+- **El golpe también empuja a quien lo da.** Es el peso del cuerpo yendo detrás del
+  brazo, y es la mitad de que pegar se sienta. La patada empuja más porque se lanza con
+  todo el cuerpo.
+- **Recibir un golpe es un impulso, no un teletransporte.** Eran 20 px escritos a mano
+  y se veía como un salto de la imagen.
+- **El tranco avanza con la VELOCIDAD, no con el tiempo:** al frenar, el vaivén se apaga
+  solo en vez de cortarse a media zancada.
+
+**La perspectiva es la mitad de que el suelo se lea como suelo.** Antes el alto era una
+constante: alguien al fondo medía lo mismo que alguien al frente y la franja pisable se
+leía como una pared pintada. `escalaDe(y)` va de **0,80 al fondo a 1,00 al frente** —20
+puntos, que es lo que se nota sin que nadie parezca cambiar de estatura al caminar— y
+alcanza a tres cosas a la vez: el tamaño del dibujo, la sombra y **el alcance de los
+golpes**. Lo tercero no es un adorno: sin escalar el alcance, el mismo golpe llegaría
+más lejos justo donde todo se dibuja más chico, y se vería fallar pegando.
+`test-arena` lo mide con un solo número —140 px, dentro de la patada al frente (158) y
+fuera al fondo (126)—, y los dos salen de la tabla, no de tantear hasta que pase.
+
+**Dos cuerpos no ocupan el mismo sitio.** El jugador se podía quedar DENTRO de un zombi
+—dos siluetas superpuestas, imposible saber a quién se le está pegando— y los zombis se
+apilaban en una columna. `separar()` los trata como dos discos **en el plano del
+suelo**: la profundidad se divide por el escorzo (0,58) para medirla en la misma unidad
+que el ancho, o un metro al lado y un metro hacia el fondo no valdrían lo mismo. Se
+reparte al revés de la masa, con el mismo criterio que el impulso: el pesado cede menos.
+
+**Un zombi muerto se CAE, no se esfuma.** Gira sobre el pie hacia donde lo mandó el
+golpe, se aplasta al tocar el suelo y recién al final se desvanece. Desvanecerlo desde
+el primer cuadro era una línea menos y se llevaba por delante lo único que hace que
+rematar a uno se sienta: verlo caer. Por eso la compactación de la lista mira
+`cayendo < 1` y no solo la vida.
+
+**La sacudida mueve el LIENZO, no la escena.** Desplazar a los actores obligaría a
+deshacerlo antes de calcular cualquier colisión, y bastaría olvidarlo una vez para que
+el combate dependiera de la cámara. El HUD no se sacude: un número que tiembla no se
+lee, y la barra de vida es justo lo que hay que poder mirar cuando hay temblor.
+
+## El escenario se hornea UNA vez
+El fondo es un dibujo de 1920×1080 y se **reescalaba en cada cuadro**, con tres rellenos
+de pantalla completa encima —velo y viñeta— que no cambian nunca: cuatro operaciones del
+tamaño de la pantalla por cuadro para dibujar siempre lo mismo. Ahora `componer()` lo
+cuece en un lienzo aparte al medir y pintar es **un** `drawImage` ya del tamaño justo.
+Medido con la sonda: **0,02 ms** por cuadro de dibujo, contra los 16,6 que caben en 60 fps.
+
+- **El velo y la viñeta no son adorno: el fondo tiene que perder.** Es un dibujo lleno
+  de detalle y los luchadores son siluetas del mismo tamaño; sin hundirlo, el ojo no
+  encuentra al personaje en medio del escombro. Es lo mismo que hace `.atmos.vig` en la
+  portada, y por eso el escenario respeta la guía gráfica sin repintarse.
+- **Encuadre «cover», no estirado.** Estirarlo deformaba el cerro según el ancho del
+  teléfono.
+- **La tercera capa es nueva:** una franja cálida sobre la zona pisable. Era lo único
+  que faltaba para que se vea **dónde** se puede caminar.
+- **`MARGEN = 10` px de aire alrededor**, porque si no, al sacudir la cámara asomaría el
+  borde negro del lienzo.
+
+## Hoy se juega con UNA: La Mami
+Decisión de Simón para esta primera prueba, y es la correcta: la pelea se afina con un
+personaje —física, alcance, peso del golpe— y recién cuando está bien se replica.
+Afinar ocho a la vez es no afinar ninguno. Es una lista: `JUGABLES_IDS`.
+
+- **Los otros siete NO se sacaron de la grilla.** Esconderlos era una línea menos y
+  decía algo falso —que el juego es de una sola persona—; además la portada se quedaba
+  sin alternancia (hacen falta tres de cada sexo para armar la fila de cinco) y el
+  reparto, que es la gracia del juego, desaparecía. Se quedan a la vista, apagados y con
+  la cinta **PRONTO**, que es exactamente lo que son.
+- **La casilla tiene TRES estados y no dos:** libre, PRONTO y vacía. `data-who` se pone
+  solo en las libres, así que lo que la regresión mira sigue siendo «con quién se puede
+  pelear»; las de PRONTO llevan `data-pronto` y `aria-disabled`.
+- **Sin texto, una cara apagada parece un error de carga.** De ahí la cinta.
+- **`nuevoYo()` también lo comprueba.** Si llega un id que no está habilitado —una
+  pantalla vieja en caché, un enlace guardado— se cae al primero de la lista en vez de
+  arrancar una pelea con alguien que todavía no está afinado.
+- **`SEL.__pruebas.mostrar(id)` existe por la regresión, no por el juego.** La suite
+  mide, personaje por personaje, que el dibujo entre en el marco a la escala compartida
+  —así se descubrió que Don Francis se veía más grande—. Con siete en PRONTO esa medida
+  se apagaría para ellos sin que nadie se enterara, y volverían a abrirse meses después
+  con el encuadre sin mirar. La sonda no cambia quién puede PELEAR: eso lo decide
+  `JUGABLE` dentro de la arena.
 
 ## El elenco son OCHO, y es UNA línea
 `PERSONAJES` sigue con los dieciocho: su arte está en el repo y los que no se eligen son

@@ -164,9 +164,27 @@ async def tocar_bloqueada(pg, i):
         f"document.querySelectorAll('#slots .slot')[{i}]"
         ".dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
 
+async def tocar_pronto(pg, i):
+    """Toca la casilla numero `i` de las que estan en PRONTO: hay alguien
+    dibujado pero todavia no se puede jugar con el."""
+    await pg.evaluate(
+        f"document.querySelectorAll('#slots .slot[data-pronto]')[{i}]"
+        ".dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+
+async def mostrar(pg, ident):
+    """Pone a alguien en el panel del jugador saltandose si hoy es
+    jugable. Es la sonda de SEL, y existe para que la medida del
+    encuadre del panel siga corriendo sobre los OCHO y no solo sobre
+    quien este habilitado hoy."""
+    return await pg.evaluate(f"SEL.__pruebas.mostrar({ident!r})")
+
 async def elenco(pg):
-    """Los jugables: el subconjunto de PERSONAJES que la grilla ofrece."""
+    """Los ocho que la grilla ensena, jugables o en PRONTO."""
     return await pg.evaluate("ELENCO.map(p=>({id:p.id,nom:p.nom,w:p.w,h:p.h,sexo:p.sexo}))")
+
+async def jugables(pg):
+    """Los que hoy se pueden elegir de verdad."""
+    return await pg.evaluate("JUGABLES_IDS.slice()")
 
 async def grilla(pg):
     """El orden de la GRILLA, que es alfabetico y no el de la lista."""

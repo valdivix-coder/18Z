@@ -299,6 +299,19 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   filter:drop-shadow(0 0 7px rgba(255,194,51,.95)) drop-shadow(0 0 16px rgba(255,140,30,.6))}
 @keyframes slotPop{0%{transform:scale(.9)}100%{transform:scale(1)}}
 .slot.no{animation:slotNo .3s}
+/* PRONTO: la casilla se VE pero no se puede elegir. Esconderla habria
+   sido mas simple y peor —el reparto se leeria como de uno solo, y lo
+   que se quiere decir es "vienen mas"—. La cara va en gris y hundida
+   para que se lea de un vistazo que no esta disponible, y la cinta
+   dice por que: sin texto, una cara apagada parece un error de carga. */
+.slot.pronto{cursor:default}
+.slot.pronto img{filter:grayscale(.88) brightness(.42) contrast(.95)}
+.slot.pronto::after{content:"PRONTO";position:absolute;left:0;right:0;bottom:0;
+  font-family:Bungee,Impact,sans-serif;font-size:6px;letter-spacing:.09em;
+  text-align:center;padding:1.5px 0 2px;color:#f6d9a6;
+  background:linear-gradient(0deg,rgba(14,6,20,.92),rgba(14,6,20,.55));
+  text-shadow:0 1px 0 #000}
+.plate.pronto{color:#8e8296;text-shadow:0 1px 0 #000}
 @keyframes slotNo{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .plate{position:absolute;display:flex;align-items:center;justify-content:center;
   font-family:Bungee,Impact,sans-serif;letter-spacing:.02em;color:#ffe9c4;
@@ -490,7 +503,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="cast" aria-label="Los seis personajes en pose de pelea"></div>
     <div id="ctaGlow" aria-hidden="true"></div>
     <div id="cta"><span class="st">★</span>TOCA PARA INICIAR<span class="st">★</span></div>
-    <div id="credits"><b>CRÉDITOS 01</b> · 1 JUGADOR · v1.9</div>
+    <div id="credits"><b>CRÉDITOS 01</b> · 1 JUGADOR · v2.0</div>
   </div>
 
   <section id="pg-sel" aria-label="Selección de personaje">
@@ -680,6 +693,35 @@ var ELENCO = ELENCO_IDS.map(function(id){
 var GRILLA = ELENCO.slice().sort(function(a, b){
   return a.nom.localeCompare(b.nom, "es", {sensitivity:"base"});
 });
+
+/* ===========================================================
+   Y DE LOS OCHO, HOY SE PUEDE JUGAR CON UNA: LA MAMI.
+
+   Es una decision de Simon para esta primera prueba, y es la correcta:
+   la pelea se afina con UN personaje —fisica, alcance, peso del golpe—
+   y recien cuando esta bien se replica. Afinar ocho a la vez es no
+   afinar ninguno.
+
+   Lo que NO se hizo: sacar a los otros siete de la grilla. Esconderlos
+   habria sido una linea menos y diria algo falso —que el juego es de
+   una sola persona—; ademas la portada se quedaria sin alternancia
+   (hacen falta al menos tres de cada sexo para armar la fila de cinco)
+   y el reparto, que es la gracia del juego, desapareceria. Se quedan a
+   la vista, apagados y con la cinta PRONTO, que es exactamente lo que
+   son. Volver a abrirlos es sumar su `id` a esta lista.
+   =========================================================== */
+var JUGABLES_IDS = ["lamami"];
+var JUGABLE = Object.create(null);
+JUGABLES_IDS.forEach(function(id){
+  if(!PERSONAJES.some(function(c){ return c.id === id; })){
+    if(window.console) console.warn("18Z: «"+id+"» esta en JUGABLES_IDS y no en PERSONAJES.");
+    return;
+  }
+  if(ELENCO_IDS.indexOf(id) < 0 && window.console)
+    console.warn("18Z: «"+id+"» es jugable pero no esta en el elenco, asi que no sale en la grilla.");
+  JUGABLE[id] = true;
+});
+function esJugable(p){ return !!(p && JUGABLE[p.id]); }
 
 /* ===========================================================
    LA PORTADA SE SORTEA EN CADA CARGA: cinco, alternando hombre y
@@ -1998,8 +2040,13 @@ var SEL = (function(){
     for(var r = 0; r < ROWY.length; r++){
       for(var c = 0; c < COLX.length; c++, n++){
         var quien = puesto[r + ":" + c] || null;
+        /* La casilla tiene TRES estados y no dos: libre, PRONTO (hay
+           alguien dibujado pero todavia no se puede jugar con el) y
+           vacia. `data-who` se pone solo en las libres, asi que lo que
+           mira la regresion sigue siendo "con quien se puede pelear". */
+        var listo = esJugable(quien);
         var b = document.createElement("button");
-        b.className = "slot " + (quien ? "free" : "lock");
+        b.className = "slot " + (quien ? (listo ? "free" : "pronto") : "lock");
         b.type = "button";
         poner(b, COLX[c], ROWY[r], SW_, SH_);
         if(quien){
@@ -2014,8 +2061,16 @@ var SEL = (function(){
             btn.innerHTML = "";
           }; })(b);
           b.appendChild(im);
-          b.setAttribute("aria-label", "Elegir a " + quien.nom);
-          b.dataset.who = quien.id;
+          if(listo){
+            b.setAttribute("aria-label", "Elegir a " + quien.nom);
+            b.dataset.who = quien.id;
+          }else{
+            /* el rotulo lo dice con palabras: una cara apagada sin
+               texto no distingue "todavia no" de "no cargo" */
+            b.setAttribute("aria-label", quien.nom + ", disponible pronto");
+            b.setAttribute("aria-disabled", "true");
+            b.dataset.pronto = quien.id;
+          }
         } else {
           b.setAttribute("aria-label", "Casilla bloqueada");
           b.setAttribute("aria-disabled", "true");
@@ -2032,18 +2087,19 @@ var SEL = (function(){
           var tx = document.createElement("span");
           tx.textContent = quien.nom.toUpperCase();
           pl.appendChild(tx);
+          if(!listo) pl.classList.add("pronto");
           cont.appendChild(pl);
           pl.style.letterSpacing = ".02em";
           encajar(pl, tx, 10, 6.4);
           b.plate = pl;
         } else cont.appendChild(pl);
 
-        (function(btn, quien2){
+        (function(btn, quien2, listo2){
           alTocar(btn, function(){
-            if(quien2) elegir(quien2, btn);
+            if(quien2 && listo2) elegir(quien2, btn);
             else negar(btn);
           });
-        })(b, quien);
+        })(b, quien, listo);
       }
     }
     /* el panel del jugador, el rotulo y la chapa de continuar */
@@ -2223,8 +2279,30 @@ var SEL = (function(){
     else bg.addEventListener("load", ya, {once:true});
   }
 
+  /* SONDA DE PRUEBAS. `mostrar(id)` pone a alguien en el panel saltandose
+     la comprobacion de si hoy es jugable.
+
+     Existe por una razon concreta: la regresion mide, personaje por
+     personaje, que el dibujo entre en el marco a la escala compartida
+     —que es como se descubrio que Don Francis se veia mas grande—. Con
+     siete de los ocho en PRONTO esa medida se apagaria para ellos sin
+     que nadie se enterara, y volverian a abrirse meses despues con el
+     encuadre sin mirar. La sonda no es una puerta trasera: no cambia
+     quien puede PELEAR (eso lo decide `JUGABLE` dentro de la arena) ni
+     arma el boton de continuar mas de lo que ya lo arma elegir. */
+  var sonda = {
+    mostrar: function(id){
+      var q = POR_ID[id];
+      var btn = cont.querySelector('.slot[data-who="'+id+'"], .slot[data-pronto="'+id+'"]');
+      if(!q || !btn) return null;
+      elegir(q, btn);
+      return elegido;
+    },
+    elegido: function(){ return elegido; }
+  };
+
   return {
-    entrar:entrar, salir:salir,
+    entrar:entrar, salir:salir, __pruebas:sonda,
     get abierta(){ return abierta; },
     get rodando(){ return rodando; }
   };
@@ -2265,8 +2343,42 @@ var ARENA = (function(){
   var bPuno=$("bPuno"), bPatada=$("bPatada"), carga=$("carga");
 
   var W=960, H=540;                  /* unidades de diseno, como el resto */
-  var SUELO_ALTO=392, SUELO_BAJO=470;
+  var SUELO_ALTO=384, SUELO_BAJO=476;   /* la franja pisable, de fondo a frente */
   var PASO=1/60, CARGA_MS=600, CARGA_TOPE=1500;
+
+  /* ===========================================================
+     EL MODELO DE MOVIMIENTO
+
+     Nadie arranca ni frena en un cuadro. Antes la velocidad se escribia
+     directo desde la palanca —soltar el dedo y el personaje quedaba
+     clavado en 16 ms—, y eso es lo que hacia que se sintiera una ficha
+     arrastrada y no un cuerpo. Ahora la entrada da ACELERACION, el roce
+     frena, y todo lo que empuja (un golpe recibido, una patada) mete un
+     IMPULSO en la misma velocidad. Un solo integrador para todo: no hay
+     un campo `empuje` aparte que pueda contradecir a la posicion.
+
+     Los numeros estan elegidos, no tanteados:
+       ACEL 1900 px/s^2 sobre VMAX 232 px/s  -> 0,12 s hasta la punta
+       ROCE 2600 px/s^2                      -> 0,09 s hasta parar
+     Por debajo de eso se siente resbaloso y por encima vuelve a ser una
+     ficha. Y el eje de PROFUNDIDAD va al 58% del horizontal, que es la
+     proporcion con la que un plano inclinado se lee como suelo y no
+     como pared.
+     =========================================================== */
+  var ACEL=1900, ROCE=2600, VMAX_X=232, VMAX_Y=134;
+  var ACEL_Z=1150, ROCE_Z=1800;        /* el zombi arranca y frena peor */
+  var ROCE_EMPUJE=1500;                /* lo que frena a quien va volando */
+
+  /* PERSPECTIVA. Quien esta al fondo se dibuja mas chico y se mueve mas
+     lento en pantalla: son las dos mitades de la misma ilusion, y con
+     una sola el suelo se lee como una pared. El 0,80 del fondo contra
+     el 1,00 del frente son 20 puntos, que es lo que se nota sin que un
+     personaje parezca cambiar de estatura al caminar. */
+  var Z_FONDO=0.80;
+  function escalaDe(y){
+    var t=(y-SUELO_ALTO)/(SUELO_BAJO-SUELO_ALTO);
+    return Z_FONDO + (1-Z_FONDO)*(t<0?0:(t>1?1:t));
+  }
 
   var abierta=false, modo="off", lazo=0, deuda=0, previo=0, reloj=0, congela=0;
   var yo=null, zs=[], golpes=[], brasas=[], oleada=0, puntos=0, caidos=0, pausaProxima=0;
@@ -2276,7 +2388,12 @@ var ARENA = (function(){
   var dpr=1;
 
   var lim=function(v,a,b){ return v<a?a:(v>b?b:v); };
-  var cerca=function(a,b){ return Math.abs(a.y-b.y)<34; };
+  /* Dos cuerpos estan "a la misma altura" si su diferencia de
+     PROFUNDIDAD cabe en el ancho de un cuerpo. Antes eran 34 px fijos
+     sobre una franja de 78: casi todo el escenario contaba como la
+     misma linea, asi que la profundidad no significaba nada al pegar.
+     Ahora son 26 escalados, o sea una cuarta parte de la franja. */
+  var cerca=function(a,b){ return Math.abs(a.y-b.y) < 26*escalaDe((a.y+b.y)/2); };
 
   /* ---------- arte ---------- */
   function cargarSprite(id){
@@ -2355,31 +2472,60 @@ var ARENA = (function(){
 
   /* ---------- actores ---------- */
   function nuevoYo(id){
-    var m=POR_ID[id]||POR_ID.pedrito||PERSONAJES[0];
-    return {id:m.id, nom:m.nom, med:m, x:300, y:430, cara:1, vida:100, maxVida:100,
-            espera:0, golpe:0, tipo:"", dano:0, cadena:0, ultimo:-9, dolor:0, inv:0,
-            tranco:0, moviendo:false, brillo:0};
+    /* Solo se pelea con quien esta HABILITADO. Si llega otro id —una
+       pantalla vieja en cache, un enlace guardado— se cae al primero de
+       la lista en vez de arrancar una pelea con alguien que todavia no
+       esta afinado. */
+    if(!JUGABLE[id]) id=JUGABLES_IDS[0];
+    var m=POR_ID[id]||POR_ID.lamami||PERSONAJES[0];
+    return {id:m.id, nom:m.nom, med:m, x:300, y:434, vx:0, vy:0, cara:1,
+            vida:100, maxVida:100, masa:1.35,
+            espera:0, golpe:0, tipo:"", cadena:0, ultimo:-9, dolor:0, inv:0,
+            tranco:0, moviendo:false, brillo:0, cuerpo:30};
   }
   function nuevoZ(i, duro){
     /* el zombi es otro del reparto, y nunca el que se esta jugando */
     var pool=PERSONAJES.filter(function(c){ return c.id!==yo.id; });
     var m=pool[(serie++ + i*5) % pool.length];
     var lado=(i%2?-1:1);
-    return {id:m.id, med:m, duro:duro, x:lado>0?W+40+i*58:-40-i*58, y:SUELO_ALTO+((i*37)%(SUELO_BAJO-SUELO_ALTO)),
-            cara:-lado, vida:duro?70:40, espera:0.5+i*0.28, carga:0, golpe:0,
-            dolor:0, tranco:0, empuje:0};
+    return {id:m.id, med:m, duro:!!duro,
+            x:lado>0?W+40+i*58:-40-i*58,
+            y:SUELO_ALTO+((i*37)%(SUELO_BAJO-SUELO_ALTO)),
+            vx:0, vy:0, cara:-lado, vida:duro?70:40, maxVida:duro?70:40,
+            masa:duro?1.5:1, espera:0.5+i*0.28, carga:0, golpe:0,
+            dolor:0, tranco:0, cuerpo:duro?32:27,
+            cayendo:0, muerto:false, bamboleo:Math.random()*6.3};
   }
 
   /* ---------- dano ---------- */
-  function pegarA(z, n, dir, empuje){
+  /* Un golpe mete un IMPULSO en la velocidad y el roce se encarga del
+     resto. Antes se escribia la posicion a mano (`x += dir*26`), que es
+     un salto: el zombi aparecia 26 px mas alla sin haber recorrido el
+     camino. Dividir por la masa es lo que hace que el pesado encaje el
+     mismo golpe y se mueva menos, sin tener que escribir dos numeros. */
+  function pegarA(z, n, dir, impulso){
     if(z.vida<=0) return;
     z.vida-=n; z.dolor=0.26; z.carga=0; z.golpe=0; z.espera=0.5;
-    z.empuje=dir*empuje;
-    chispa(z.x-dir*16, z.y-104, n>=24?"#ffd24a":"#ff7a3c", n>=24?1.25:1);
-    congela=Math.min(0.07, congela+0.035);
+    z.vx += dir*impulso/z.masa;
+    var esc=escalaDe(z.y);
+    chispa(z.x-dir*16*esc, z.y-104*esc, n>=24?"#ffd24a":"#ff7a3c",
+           (n>=24?1.25:1)*esc);
+    congela=Math.min(0.09, congela+(n>=24?0.055:0.03));
+    sacude(n>=40?7:(n>=24?4:2));
     puntos+=12+n;
-    if(z.vida<=0){ caidos++; puntos+=z.duro?180:90; sfx("cae"); }
+    if(z.vida<=0){
+      caidos++; puntos+=z.duro?180:90; sfx("cae");
+      z.muerto=true; z.cayendo=0.0001;        /* se cae, no desaparece */
+      z.vx += dir*70/z.masa; z.vy -= 10;
+      congela=Math.min(0.12, congela+0.05);
+    }
   }
+  /* La sacudida de camara es un desplazamiento del LIENZO, no de la
+     escena: mover a los actores obligaria a deshacerlo antes de calcular
+     cualquier colision, y bastaria olvidarse una vez para que el combate
+     dependiera de la camara. */
+  var temblor=0;
+  function sacude(n){ temblor=Math.max(temblor,n); }
   function chispa(x,y,color,escala){
     brasas.push({x:x,y:y,c:color,v:0.18,e:escala||1});
   }
@@ -2392,13 +2538,24 @@ var ARENA = (function(){
       yo.cadena = (reloj-yo.ultimo < 0.62) ? (yo.cadena+1)%3 : 0;
       yo.ultimo = reloj;
       var remate = yo.cadena===2;
-      alcance=118; dano=remate?26:12; empuje=remate?30:10; recupera=remate?0.40:0.24;
+      alcance=118; dano=remate?26:12; empuje=remate?150:60; recupera=remate?0.40:0.24;
     }else if(tipo==="patada"){
-      alcance=158; dano=24; empuje=62; recupera=0.40;
+      alcance=158; dano=24; empuje=330; recupera=0.40;
     }else{                                   /* especial */
-      alcance=330; dano=46; empuje=120; recupera=0.62;
+      alcance=330; dano=46; empuje=620; recupera=0.62;
       enfriaEsp=6; yo.brillo=0.9;
     }
+    /* EL ALCANCE SE MIDE EN EL SUELO, no en pixeles de pantalla. Un
+       brazo no se alarga por acercarse a la camara: lo que cambia es
+       cuantos pixeles ocupa. Sin escalarlo, el mismo golpe llegaba mas
+       lejos en el fondo que en el frente —y en el fondo todo se dibuja
+       mas chico, asi que se veia fallar pegando—. */
+    var escYo = escalaDe(yo.y);
+    alcance *= escYo;
+    /* El propio golpe empuja a quien lo da hacia adelante: es el peso
+       del cuerpo yendo detras del brazo, y es lo que hace que pegar se
+       sienta. La patada empuja mas porque se lanza con todo el cuerpo. */
+    yo.vx += yo.cara*(tipo==="patada"?95:(tipo==="especial"?60:48));
     yo.golpe=tipo==="especial"?0.34:0.19; yo.tipo=tipo; yo.espera=recupera;
     /* mirar a quien se tiene mas cerca, salvo que el dedo diga otra cosa */
     if(!teclas.izq && !teclas.der && Math.abs(palX)<0.2){
@@ -2414,7 +2571,7 @@ var ARENA = (function(){
       var z=zs[i];
       if(z.vida<=0) continue;
       var rel=(z.x-yo.x)*yo.cara;
-      if(rel>=-18 && rel<=alcance && (tipo==="especial" || cerca(yo,z))){
+      if(rel>=-18*escYo && rel<=alcance && (tipo==="especial" || cerca(yo,z))){
         pegarA(z, dano, yo.cara, empuje); tocado=true;
       }
     }
@@ -2424,72 +2581,158 @@ var ARENA = (function(){
   }
 
   /* ---------- el paso de simulacion ---------- */
+  /* UN SOLO INTEGRADOR PARA TODO EL MUNDO. La entrada (o la IA) mete
+     ACELERACION, el roce frena, los golpes meten IMPULSO, y recien al
+     final se escribe la posicion. Antes habia tres caminos que escribian
+     `x` por su cuenta —la palanca, el paso del zombi y un campo `empuje`
+     aparte—, asi que un zombi golpeado mientras caminaba se movia dos
+     veces en el mismo cuadro y el empuje se podia cancelar solo. */
+  var ESCORZO=0.58;   /* cuanto vale un paso en profundidad contra uno al lado */
+
+  /* Acelerar no puede pasar del tope por si mismo, pero tampoco puede
+     FRENAR lo que ya venia mas rapido por un golpe: ahi manda el roce.
+     Sin esa segunda mitad, correr contra el empuje lo anulaba en un
+     cuadro y un golpe no empujaba nada. */
+  function avanza(v, dv, tope){
+    var n=v+dv;
+    if(Math.abs(n)>tope && Math.abs(n)>Math.abs(v))
+      return Math.abs(v)>tope ? v : (n<0?-tope:tope);
+    return n;
+  }
+  /* Y el roce distingue CAMINAR de VOLAR: por encima del tope lo que
+     hay es empuje y frena con `ROCE_EMPUJE` aunque se este acelerando;
+     por debajo, solo frena quien solto el dedo. De ahi sale que un
+     golpe se note y que soltar la palanca no deje al personaje clavado
+     en un cuadro. */
+  function roza(v, tope, acelera, roce){
+    var fr = Math.abs(v)>tope+0.5 ? ROCE_EMPUJE : (acelera?0:roce);
+    var d = fr*PASO;
+    if(v>d) return v-d;
+    if(v<-d) return v+d;
+    return fr>0 ? 0 : v;
+  }
+  function mover(a, min, max){
+    a.x+=a.vx*PASO; a.y+=a.vy*PASO;
+    if(a.x<min){ a.x=min; if(a.vx<0) a.vx=0; }
+    if(a.x>max){ a.x=max; if(a.vx>0) a.vx=0; }
+    if(a.y<SUELO_ALTO){ a.y=SUELO_ALTO; if(a.vy<0) a.vy=0; }
+    if(a.y>SUELO_BAJO){ a.y=SUELO_BAJO; if(a.vy>0) a.vy=0; }
+  }
+  /* NADIE OCUPA EL SITIO DE OTRO. Sin esto el jugador podia quedarse
+     DENTRO de un zombi —dos siluetas superpuestas, imposible saber a
+     quien se le esta pegando— y los zombis se apilaban en una sola
+     columna. Se resuelve como dos discos en el PLANO DEL SUELO: la
+     profundidad se divide por el escorzo para medir en la misma unidad
+     que el ancho, o un metro de separacion al lado y un metro hacia el
+     fondo no valdrian lo mismo. Se reparte al reves de la masa: el
+     pesado cede menos, con el mismo criterio que el impulso. */
+  function separar(a,b){
+    var e=(escalaDe(a.y)+escalaDe(b.y))/2;
+    var r=(a.cuerpo+b.cuerpo)*e;
+    var dx=b.x-a.x, dy=(b.y-a.y)/ESCORZO;
+    var d=Math.hypot(dx,dy);
+    if(d<0.01){ dx=(a.cara||1); dy=0; d=1; }   /* exactamente encima */
+    if(d>=r) return;
+    var falta=(r-d)/d, ma=1/a.masa, mb=1/b.masa, mt=ma+mb;
+    a.x-=dx*falta*(ma/mt); a.y-=dy*ESCORZO*falta*(ma/mt);
+    b.x+=dx*falta*(mb/mt); b.y+=dy*ESCORZO*falta*(mb/mt);
+    a.y=lim(a.y,SUELO_ALTO,SUELO_BAJO); b.y=lim(b.y,SUELO_ALTO,SUELO_BAJO);
+  }
+
   function paso(){
     if(congela>0){ congela-=PASO; return; }
     reloj+=PASO;
     enfriaEsp=Math.max(0,enfriaEsp-PASO);
     ["espera","golpe","dolor","inv","brillo"].forEach(function(k){ yo[k]=Math.max(0,yo[k]-PASO); });
     destello=Math.max(0,destello-PASO);
+    temblor=Math.max(0,temblor-26*PASO);
 
+    /* ---- el jugador ---- */
     var ex=palX+(teclas.der?1:0)-(teclas.izq?1:0);
     var ey=palY+(teclas.aba?1:0)-(teclas.arr?1:0);
     var largo=Math.hypot(ex,ey);
     yo.moviendo = !yo.dolor && !yo.golpe && largo>0.14;
     if(yo.moviendo){
       var n=Math.max(1,largo);
-      yo.x=lim(yo.x+ex/n*224*PASO, 44, W-44);
-      yo.y=lim(yo.y+ey/n*136*PASO, SUELO_ALTO, SUELO_BAJO);
+      yo.vx=avanza(yo.vx, ex/n*ACEL*PASO, VMAX_X);
+      yo.vy=avanza(yo.vy, ey/n*ACEL*ESCORZO*PASO, VMAX_Y);
       if(Math.abs(ex)>0.18) yo.cara=Math.sign(ex);
-      yo.tranco+=PASO;
     }
+    yo.vx=roza(yo.vx, VMAX_X, yo.moviendo, ROCE);
+    yo.vy=roza(yo.vy, VMAX_Y, yo.moviendo, ROCE);
+    mover(yo, 44, W-44);
+    /* El tranco avanza con la VELOCIDAD y no con el tiempo: al frenar,
+       el vaiven se apaga solo en vez de cortarse a media zancada. */
+    yo.tranco += PASO*Math.hypot(yo.vx, yo.vy/ESCORZO)/VMAX_X;
 
+    /* ---- los zombis ---- */
     for(var i=0;i<zs.length;i++){
       var z=zs[i];
-      if(z.empuje){
-        z.x=lim(z.x+z.empuje*PASO*7, -60, W+60);
-        z.empuje*=0.86;
-        if(Math.abs(z.empuje)<2) z.empuje=0;
+      if(z.muerto){
+        /* Ya no manda nadie: solo queda el cuerpo frenando. La caida se
+           dibuja en `actor()`; aqui solo avanza su reloj. */
+        z.cayendo=Math.min(1, z.cayendo+PASO/0.6);
+        z.vx=roza(z.vx,0,false,ROCE_EMPUJE);
+        z.vy=roza(z.vy,0,false,ROCE_EMPUJE);
+        mover(z,-160,W+160);
+        continue;
       }
-      if(z.vida<=0) continue;
       z.dolor=Math.max(0,z.dolor-PASO);
       z.golpe=Math.max(0,z.golpe-PASO);
       z.espera-=PASO;
-      if(z.dolor>0 || z.golpe>0) continue;
-      var sep=yo.x-z.x;
-      z.cara=Math.sign(sep)||z.cara;
-      if(z.carga>0){
-        z.carga-=PASO;
-        if(z.carga<=0){
-          z.golpe=0.2; z.espera=1.15;
-          if(yo.inv<=0 && Math.abs(sep)<112 && cerca(z,yo)){
-            yo.vida=Math.max(0,yo.vida-(z.duro?15:9));
-            yo.inv=0.85; yo.dolor=0.24; yo.golpe=0;
-            yo.x=lim(yo.x+z.cara*20,44,W-44);
-            sfx("recibe"); chispa(yo.x, yo.y-96, "#ff2f55", 1.1);
-            congela=Math.max(congela,0.05);
+      var vel=(z.duro?46:58+oleada*7), anda=false;
+      if(z.dolor<=0 && z.golpe<=0){
+        var sep=yo.x-z.x;
+        z.cara=Math.sign(sep)||z.cara;
+        if(z.carga>0){
+          z.carga-=PASO;
+          if(z.carga<=0){
+            z.golpe=0.2; z.espera=1.15;
+            if(yo.inv<=0 && Math.abs(sep)<112*escalaDe(yo.y) && cerca(z,yo)){
+              yo.vida=Math.max(0,yo.vida-(z.duro?15:9));
+              yo.inv=0.85; yo.dolor=0.24; yo.golpe=0;
+              /* IMPULSO, no teletransporte: antes eran 20 px escritos a
+                 mano y el golpe se veia como un salto de la imagen. */
+              yo.vx += z.cara*300/yo.masa;
+              sfx("recibe");
+              chispa(yo.x, yo.y-96*escalaDe(yo.y), "#ff2f55", 1.1*escalaDe(yo.y));
+              congela=Math.max(congela,0.05); sacude(5);
+            }
           }
+        }else if(Math.abs(sep)>84 || !cerca(yo,z)){
+          z.vx=avanza(z.vx, Math.sign(sep)*ACEL_Z*PASO,
+                      Math.abs(sep)>84 ? vel : vel*0.45);
+          var dz=yo.y-z.y;
+          if(Math.abs(dz)>5)
+            z.vy=avanza(z.vy, Math.sign(dz)*ACEL_Z*ESCORZO*PASO, vel*ESCORZO);
+          anda=true;
+        }else if(z.espera<=0){
+          z.carga=z.duro?0.66:0.46;
+          /* El gruñido va AQUI y no en un temporizador suelto: avisa de
+             que ese zombi va a pegar, asi que es informacion y no
+             decorado. Es lo que reemplaza a la musica en la arena. */
+          if(Math.random()<0.55) A.groan();
         }
-      }else if(Math.abs(sep)>84 || !cerca(yo,z)){
-        if(Math.abs(sep)>84) z.x+=z.cara*(z.duro?46:58+oleada*7)*PASO;
-        z.y+=lim(yo.y-z.y,-40*PASO,40*PASO);
-        z.tranco+=PASO;
-      }else if(z.espera<=0){
-        z.carga=z.duro?0.66:0.46;
-        /* El gruñido va AQUI y no en un temporizador suelto: avisa de
-           que ese zombi va a pegar, asi que es informacion y no
-           decorado. Es lo que reemplaza a la musica en la arena. */
-        if(Math.random()<0.55) A.groan();
       }
-      /* que no se apilen: dos zombis en el mismo pixel son uno */
-      for(var j=0;j<zs.length;j++){
-        var o=zs[j];
-        if(o!==z && o.vida>0 && Math.abs(o.x-z.x)<48 && Math.abs(o.y-z.y)<30)
-          z.y=lim(z.y+(z.y>o.y?1:-1)*PASO*48, SUELO_ALTO, SUELO_BAJO);
-      }
+      z.vx=roza(z.vx, vel, anda, ROCE_Z);
+      z.vy=roza(z.vy, vel*ESCORZO, anda, ROCE_Z);
+      mover(z,-160,W+160);
+      z.tranco += PASO*Math.hypot(z.vx, z.vy/ESCORZO)/vel;
     }
-    /* compactar en SITIO, sin crear un array nuevo por cuadro */
+
+    /* ---- los cuerpos no se atraviesan ---- */
+    for(i=0;i<zs.length;i++){
+      if(zs[i].muerto) continue;
+      separar(yo, zs[i]);
+      for(var j=i+1;j<zs.length;j++) if(!zs[j].muerto) separar(zs[i], zs[j]);
+    }
+    yo.x=lim(yo.x,44,W-44);
+
+    /* compactar en SITIO, sin crear un array nuevo por cuadro. Un cuerpo
+       se va cuando TERMINA de caer, no en el cuadro del golpe: antes se
+       esfumaba y el remate no se llegaba a ver. */
     var k=0;
-    for(i=0;i<zs.length;i++) if(zs[i].vida>0 || zs[i].empuje) zs[k++]=zs[i];
+    for(i=0;i<zs.length;i++) if(zs[i].vida>0 || zs[i].cayendo<1) zs[k++]=zs[i];
     zs.length=k;
     k=0;
     for(i=0;i<brasas.length;i++){ brasas[i].v-=PASO; if(brasas[i].v>0) brasas[k++]=brasas[i]; }
@@ -2509,13 +2752,22 @@ var ARENA = (function(){
   function actor(a, esYo){
     var im = esYo ? a.arte : zTonos[a.id];
     if(!im) return;
-    var alto = esYo?214:(a.duro?208:194);
+    /* LA PERSPECTIVA ES LA MITAD DE QUE EL SUELO SE LEA COMO SUELO.
+       Antes el alto era una constante, asi que alguien al fondo medía
+       lo mismo que alguien al frente y la franja pisable se leia como
+       una pared pintada. Con 20 puntos de escala entre los dos bordes
+       el piso aparece sin dibujar ni una linea de fuga. */
+    var esc = escalaDe(a.y);
+    var alto = (esYo?214:(a.duro?208:194))*esc;
     var ancho = im.width*alto/im.height;
+    var cae = (!esYo && a.muerto) ? a.cayendo : 0;
     cx.save();
     cx.translate(a.x, a.y);
     cx.globalAlpha=1;
-    cx.fillStyle="rgba(8,4,12,.55)";
-    cx.beginPath(); cx.ellipse(0,-2,ancho*0.3,7,0,0,6.2832); cx.fill();
+    /* la sombra encoge con la profundidad —es la misma mancha vista de
+       mas lejos— y se desvanece con el cuerpo que cae */
+    cx.fillStyle="rgba(8,4,12,"+(0.55*(1-cae*0.55)).toFixed(3)+")";
+    cx.beginPath(); cx.ellipse(0,-2,ancho*0.3,7*esc,0,0,6.2832); cx.fill();
     cx.scale(esYo?a.cara:-a.cara, 1);
     /* LA ANIMACION SALE DE UN SOLO DIBUJO. Cada estado es una
        deformacion distinta, no un fotograma: el puno adelanta y
@@ -2523,15 +2775,25 @@ var ARENA = (function(){
        El vaiven del caminar es un seno sobre el tranco, que es lo que
        evita el paso de robot de un contador entero. */
     var incl=0, desX=0, escY=1, escX=1;
-    if(esYo && a.golpe>0){
+    if(cae){
+      /* CAER ES UNA ROTACION SOBRE EL PIE, no una desaparicion. El
+         cuerpo gira hacia donde lo mando el golpe, se aplasta al tocar
+         el suelo y recien al final se desvanece. Desvanecerlo desde el
+         primer cuadro habria sido una linea menos y el remate no se
+         veria: lo que hace que matar a uno se sienta es verlo caer. */
+      var g=1-Math.pow(1-Math.min(1,cae/0.7),3);     /* frena al llegar */
+      incl=1.44*g; escY=1-0.13*g; desX=10*g;
+      if(cae>0.72) cx.globalAlpha=1-(cae-0.72)/0.28;
+    }
+    else if(esYo && a.golpe>0){
       var f=1-a.golpe/(a.tipo==="especial"?0.34:0.19);
       if(a.tipo==="puno"){ desX=26*Math.sin(f*Math.PI); escX=1+0.07*Math.sin(f*Math.PI); }
       else if(a.tipo==="patada"){ desX=34*Math.sin(f*Math.PI); incl=-0.13*Math.sin(f*Math.PI); escY=1-0.05*Math.sin(f*Math.PI); }
       else { escX=1+0.16*Math.sin(f*Math.PI); escY=1+0.10*Math.sin(f*Math.PI); }
     }else if(a.dolor>0){ incl=0.16; desX=-7; }
     else if(a.moviendo || (!esYo && a.tranco)){
-      var s=Math.sin(a.tranco*11);
-      escY=1+0.028*s; escX=1-0.018*s; incl=0.035*s;
+      var sv=Math.sin(a.tranco*11);
+      escY=1+0.028*sv; escX=1-0.018*sv; incl=0.035*sv;
     }
     if(!esYo && a.carga>0){ incl=-0.1; desX=6; }
     cx.rotate(incl);
@@ -2540,33 +2802,75 @@ var ARENA = (function(){
       cx.shadowColor="rgba(255,206,80,"+a.brillo.toFixed(2)+")";
       cx.shadowBlur=34*a.brillo;
     }
-    if(!esYo && a.dolor>0){ cx.globalAlpha=0.92; }
-    cx.drawImage(im, -ancho/2*escX+desX, -alto*escY+4, ancho*escX, alto*escY);
+    if(!esYo && a.dolor>0 && !cae){ cx.globalAlpha=0.92; }
+    cx.drawImage(im, -ancho/2*escX+desX*esc, -alto*escY+4, ancho*escX, alto*escY);
     cx.restore();
     if(!esYo && a.carga>0){
       cx.save(); cx.translate(a.x,a.y-alto-10);
-      cx.fillStyle="#ffda44"; cx.font="700 26px Bungee, sans-serif"; cx.textAlign="center";
+      cx.fillStyle="#ffda44"; cx.font="700 "+Math.round(26*esc)+"px Bungee, sans-serif";
+      cx.textAlign="center";
       cx.fillText("!",0,0); cx.restore();
     }
   }
 
-  var orden=[], velo=null, destello=0;
+  var orden=[], escena=null, destello=0;
+  var MARGEN=10;    /* el aire que la sacudida de camara no puede gastar */
+
+  /* EL ESCENARIO SE COMPONE UNA SOLA VEZ. El fondo es un dibujo de
+     1920x1080 y se reescalaba en CADA cuadro, con tres rellenos de
+     pantalla completa encima —velo y vineta— que no cambian nunca: eran
+     cuatro operaciones del tamano de la pantalla por cuadro para dibujar
+     siempre lo mismo. Ahora se hornea aqui, al medir, y pintar es UN
+     drawImage ya del tamano justo.
+
+     El velo y la vineta no son adorno: el fondo TIENE QUE PERDER. Es un
+     dibujo lleno de detalle y los luchadores son siluetas del mismo
+     tamano, asi que sin hundirlo el ojo no encuentra al personaje en
+     medio del escombro. Es lo mismo que hace `.atmos.vig` en la portada.
+     Y la tercera capa es nueva: una franja calida sobre la zona pisable,
+     que es lo unico que dice donde se puede caminar. */
+  function componer(){
+    escena=null;
+    if(!fondo) return;
+    var m=MARGEN, vw=W+2*m, vh=H+2*m;
+    var c=document.createElement("canvas");
+    c.width=Math.round(vw*dpr); c.height=Math.round(vh*dpr);
+    var g=c.getContext("2d");
+    g.setTransform(dpr,0,0,dpr,0,0);
+    /* encuadre "cover", el mismo de la portada: estirarlo deformaba el
+       cerro segun el ancho del telefono */
+    var r=Math.max(vw/fondo.width, vh/fondo.height);
+    g.drawImage(fondo,(vw-fondo.width*r)/2,(vh-fondo.height*r)/2,
+                      fondo.width*r, fondo.height*r);
+    g.fillStyle="rgba(10,4,24,.58)"; g.fillRect(0,0,vw,vh);
+    var gr=g.createRadialGradient(vw/2,vh*0.52,vh*0.25,vw/2,vh*0.52,vw*0.62);
+    gr.addColorStop(0,"rgba(0,0,0,0)");
+    gr.addColorStop(1,"rgba(4,2,10,.72)");
+    g.fillStyle=gr; g.fillRect(0,0,vw,vh);
+    var sg=g.createLinearGradient(0,m+SUELO_ALTO-34,0,m+SUELO_BAJO+46);
+    sg.addColorStop(0,"rgba(255,138,42,0)");
+    sg.addColorStop(0.42,"rgba(255,126,38,.07)");
+    sg.addColorStop(1,"rgba(8,3,14,.46)");
+    g.fillStyle=sg;
+    g.fillRect(0,m+SUELO_ALTO-34,vw,(SUELO_BAJO-SUELO_ALTO)+80);
+    escena=c;
+  }
+
   function pintar(){
     cx.setTransform(cv.width/W,0,0,cv.width/W,0,0);
-    if(fondo) cx.drawImage(fondo,0,0,W,H); else { cx.fillStyle="#120a10"; cx.fillRect(0,0,W,H); }
-    /* EL FONDO TIENE QUE PERDER. Es un dibujo lleno de detalle y los
-       luchadores son siluetas del mismo tamano: sin hundirlo, el ojo no
-       encuentra al personaje en medio del escombro. Son dos capas y no
-       una: un velo parejo que lo manda al fondo, y una vineta que cierra
-       los bordes para que la mirada caiga al centro, que es donde se
-       pelea. Es lo mismo que ya hace `.atmos.vig` en la portada. */
-    cx.fillStyle="rgba(10,4,24,.58)"; cx.fillRect(0,0,W,H);
-    if(!velo || velo.w!==W){
-      velo={w:W, g:cx.createRadialGradient(W/2,H*0.52,H*0.25,W/2,H*0.52,W*0.62)};
-      velo.g.addColorStop(0,"rgba(0,0,0,0)");
-      velo.g.addColorStop(1,"rgba(4,2,10,.72)");
+    /* LA SACUDIDA MUEVE EL LIENZO, no la escena: desplazar a los actores
+       obligaria a deshacerlo antes de calcular cualquier colision, y
+       bastaria olvidarlo una vez para que el combate dependiera de la
+       camara. Por eso el escenario se dibuja con `MARGEN` de sobra: sin
+       ese aire, al sacudir asomaria el borde negro del lienzo. */
+    var sx=0, sy=0;
+    if(temblor>0.2){
+      sx=(Math.random()*2-1)*temblor;
+      sy=(Math.random()*2-1)*temblor*0.6;
     }
-    cx.fillStyle=velo.g; cx.fillRect(0,0,W,H);
+    cx.save(); cx.translate(sx,sy);
+    if(escena) cx.drawImage(escena,-MARGEN,-MARGEN,W+2*MARGEN,H+2*MARGEN);
+    else { cx.fillStyle="#120a10"; cx.fillRect(-MARGEN,-MARGEN,W+2*MARGEN,H+2*MARGEN); }
 
     orden.length=0;
     for(var i=0;i<zs.length;i++) orden.push(zs[i]);
@@ -2600,6 +2904,9 @@ var ARENA = (function(){
       g.addColorStop(1,"rgba(255,120,30,0)");
       cx.fillStyle=g; cx.fillRect(0,0,W,H);
     }
+    cx.restore();
+    /* el HUD NO se sacude: un numero que tiembla no se lee, y la barra
+       de vida es justo lo que hay que poder mirar cuando hay temblor */
     hud();
   }
   function porY(a,b){ return a.y-b.y; }
@@ -2655,6 +2962,7 @@ var ARENA = (function(){
     var w=Math.round(STAGE_W*dpr), h=Math.round(540*dpr);
     if(cv.width!==w){ cv.width=w; cv.height=h; }
     W=STAGE_W;
+    componer();   /* el escenario depende del ancho: se rehornea al medir */
   }
 
   /* ---------- oleadas y partes ---------- */
@@ -2868,14 +3176,75 @@ var ARENA = (function(){
     PASO: PASO,
     colocar: function(dist){
       if(!zs.length) zs.push(nuevoZ(0,false));
+      /* APARTAR AL RESTO es parte de colocar, no un detalle. `golpear()`
+         se encara solo hacia el zombi MAS CERCANO, asi que con otro a la
+         izquierda el golpe salia para el otro lado y la medida decia que
+         la patada no alcanzaba —un falso fallo que costo una vuelta—.
+         Se los manda al fondo y lejos, no se los borra: el combate
+         sigue siendo el de verdad, con su lista y sus oleadas. */
+      for(var i=1;i<zs.length;i++){
+        zs[i].x=-500-i*90; zs[i].y=SUELO_ALTO; zs[i].vx=0; zs[i].vy=0;
+        zs[i].espera=99; zs[i].carga=0; zs[i].golpe=0;
+      }
       var z=zs[0];
-      z.vida=200; z.dolor=0; z.golpe=0; z.carga=0; z.empuje=0; z.espera=9;
+      z.vida=200; z.maxVida=200; z.muerto=false; z.cayendo=0;
+      z.dolor=0; z.golpe=0; z.carga=0; z.espera=9; z.vx=0; z.vy=0;
       yo.cara=1; yo.espera=0; yo.dolor=0; yo.golpe=0; yo.inv=9;
-      yo.x=200; yo.y=430; z.y=430; z.x=yo.x+dist;
+      yo.vx=0; yo.vy=0;
+      /* AL BORDE DE ADELANTE, donde `escalaDe` vale 1, para que la
+         prueba mida los alcances de la tabla y no los de una
+         profundidad cualquiera. Desde que el alcance escala con la
+         perspectiva, "118 px" solo significa algo si se dice donde. */
+      yo.x=200; yo.y=SUELO_BAJO; z.y=SUELO_BAJO; z.x=yo.x+dist;
       return z.x-yo.x;
+    },
+    /* la perspectiva se puede leer desde fuera: es lo que permite
+       comprobar que el mismo golpe alcanza MENOS metido en el fondo */
+    escala: function(y){ return escalaDe(y); },
+    franja: function(){ return [SUELO_ALTO, SUELO_BAJO]; },
+    ponY:   function(y){ yo.y=y; if(zs.length) zs[0].y=y; return yo.y; },
+    /* recolocar SIN tocar la vida: es lo que permite medir cuantos
+       golpes cuesta tumbar a uno. `colocar` la repone a proposito —para
+       medir alcance hace falta que sobreviva— y mezclar las dos cosas
+       en una sola funcion daria un zombi inmortal. */
+    ponX:   function(dist){
+      if(!zs.length) return null;
+      yo.espera=0; yo.dolor=0; yo.golpe=0; yo.inv=9; yo.cara=1;
+      zs[0].x=yo.x+dist; zs[0].y=yo.y; zs[0].vx=0; zs[0].vy=0;
+      zs[0].dolor=0; zs[0].golpe=0; zs[0].carga=0; zs[0].espera=9;
+      return zs[0].x-yo.x;
     },
     vidaZ: function(){ return zs.length?zs[0].vida:null; },
     xZ:    function(){ return zs.length?Math.round(zs[0].x):null; },
+    yYo:   function(){ return yo?Math.round(yo.y*10)/10:null; },
+    vYo:   function(){ return yo?Math.round(Math.hypot(yo.vx,yo.vy)) : null; },
+    /* distancia entre los dos cuerpos en el plano del suelo, que es
+       donde se decide si se estan atravesando */
+    distancia: function(){
+      if(!zs.length||!yo) return null;
+      var dx=zs[0].x-yo.x, dy=(zs[0].y-yo.y)/0.58;
+      return Math.round(Math.hypot(dx,dy));
+    },
+    empujar: function(v){ if(yo) yo.vx=v; },
+    /* el escenario horneado: si deja de existir, pintar vuelve a
+       reescalar 1920x1080 en cada cuadro sin que nadie lo note */
+    escena: function(){ return escena ? {w:escena.width, h:escena.height} : null; },
+    /* cuanto cuesta un cuadro de dibujo, medido aqui dentro: desde
+       fuera solo se puede medir el lazo entero, que incluye la
+       simulacion y el tiempo que el navegador decida esperar */
+    costePintar: function(n){
+      var t0=performance.now();
+      for(var i=0;i<n;i++) pintar();
+      return (performance.now()-t0)/n;
+    },
+    /* un paso de simulacion a mano, para medir la fisica sin depender
+       de cuando el navegador entregue el proximo cuadro */
+    pasos: function(n){ var g=congela; congela=0; for(var i=0;i<n;i++) paso(); congela=g; },
+    palanca: function(x,y){ palX=x; palY=y; },
+    temblor: function(){ return Math.round(temblor*100)/100; },
+    muertos: function(){
+      var n=0; for(var i=0;i<zs.length;i++) if(zs[i].muerto) n++; return n;
+    },
     enfriarYa: function(){ enfriaEsp=0; },
     /* Llegar al parte final de verdad —dejandose pegar durante tres
        oleadas— tomaria minuto y medio por prueba. Esto solo adelanta el

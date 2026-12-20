@@ -62,8 +62,12 @@ async def main():
         ok(await pg.evaluate("p1NameTxt.textContent") == uno,
            "volver a tocar al mismo personaje lo deja igual")
 
-        # cambiar de personaje limpia el aro del anterior
-        await ayuda.tocar_casilla(pg, 1)
+        # Cambiar de personaje limpia el aro del anterior. Va por la
+        # sonda porque hoy solo hay UNA casilla elegible: lo que se mide
+        # aqui es que no queden dos aros encendidos, y eso tiene que
+        # seguir vigilado el dia que se habilite la segunda.
+        otro = await pg.evaluate("ELENCO.map(p=>p.id).find(i=>JUGABLES_IDS.indexOf(i)<0)")
+        await ayuda.mostrar(pg, otro)
         await pg.wait_for_timeout(800)
         sel = await pg.evaluate("document.querySelectorAll('#slots .slot.sel').length")
         ok(sel == 1, "solo una casilla queda marcada a la vez", sel)
@@ -104,7 +108,9 @@ async def main():
 
         # el teclado no le roba Enter a un boton enfocado
         await ayuda.a_seleccion(pg)
-        await pg.evaluate("document.querySelectorAll('#slots .slot.free')[2].focus()")
+        # la PRIMERA libre: desde que solo una esta habilitada, indexar
+        # en la tercera era buscar una casilla que ya no existe
+        await pg.evaluate("document.querySelector('#slots .slot.free').focus()")
         await pg.keyboard.press("Enter")
         await pg.wait_for_timeout(800)
         ok(await pg.evaluate("SEL.abierta"), "Enter sobre una casilla no cierra la pantalla")

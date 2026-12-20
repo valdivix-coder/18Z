@@ -38,22 +38,54 @@ async def main():
            "la cortina todavia esta recogida", temprano["clip"])
         await pg.wait_for_timeout(1700)
 
+        jug = await ayuda.jugables(pg)
         g = await pg.evaluate("""(()=>{
           const s=[...document.querySelectorAll('#slots .slot')];
           const libres=s.filter(x=>x.classList.contains('free'));
-          return {total:s.length, libres:libres.length,
+          const pronto=s.filter(x=>x.classList.contains('pronto'));
+          const cara=x=>{const i=x.querySelector('img');
+                         return {id:x.dataset.who||x.dataset.pronto,
+                                 cargo:!!i&&i.naturalWidth>0};};
+          return {total:s.length, libres:libres.length, pronto:pronto.length,
                   bloq:s.filter(x=>x.classList.contains('lock')).length,
-                  rostros:libres.map(x=>{const i=x.querySelector('img');
-                    return {id:x.dataset.who, cargo:!!i&&i.naturalWidth>0};}),
+                  ids:libres.map(x=>x.dataset.who),
+                  rostros:libres.concat(pronto).map(cara),
+                  prontoConWho:pronto.filter(x=>x.dataset.who).length,
+                  prontoSinAria:pronto.filter(x=>x.getAttribute('aria-disabled')!=='true').length,
                   tabIndex:s.filter(x=>x.classList.contains('lock')&&x.tabIndex!==-1).length};
         })()""")
         ok(g["total"] == 30, "la grilla tiene 30 casillas", g["total"])
-        ok(g["libres"] == len(rep), "hay una casilla por personaje",
-           f"{g['libres']} casillas vs {len(rep)} personajes")
+        ok(g["libres"] + g["pronto"] == len(rep),
+           "hay una casilla con cara por cada uno del elenco",
+           f"{g['libres']}+{g['pronto']} vs {len(rep)}")
+        # El contrato de hoy: se juega con UNA y las otras siete se ven
+        # apagadas. Lo que se fija es la CORRESPONDENCIA con la lista, no
+        # el numero 1: el dia que se abra otra, esto sigue valiendo.
+        ok(g["libres"] == len(jug), "solo las habilitadas se pueden elegir",
+           f"{g['libres']} libres vs {len(jug)} en JUGABLES_IDS")
+        ok(sorted(g["ids"]) == sorted(jug), "y son exactamente esas", g["ids"])
+        ok(g["pronto"] == len(rep) - len(jug), "el resto del elenco queda en PRONTO",
+           g["pronto"])
+        ok(g["prontoConWho"] == 0,
+           "una casilla en PRONTO no se anuncia como elegible (sin data-who)",
+           g["prontoConWho"])
+        ok(g["prontoSinAria"] == 0, "y lo dice para un lector de pantalla",
+           g["prontoSinAria"])
         ok(g["bloq"] == 30 - len(rep), "el resto queda bloqueado", g["bloq"])
         ok(g["tabIndex"] == 0, "las casillas vacias salen del recorrido con tabulador")
         faltan = [r["id"] for r in g["rostros"] if not r["cargo"]]
         ok(not faltan, "todos los rostros cargaron", faltan)
+
+        # tocar una de PRONTO no elige a nadie: avisa y deja el panel como estaba
+        antes = await pg.evaluate("SEL.__pruebas.elegido()")
+        await ayuda.tocar_pronto(pg, 0)
+        await pg.wait_for_timeout(120)
+        tras = await pg.evaluate("""(()=>({
+          eleg:SEL.__pruebas.elegido(),
+          aviso:!!document.querySelector('#slots .slot.no')
+        }))()""")
+        ok(tras["eleg"] == antes, "tocar una casilla en PRONTO no la elige", tras["eleg"])
+        ok(tras["aviso"], "pero avisa en vez de tragarse el toque")
 
         # PK: la escala compartida sale del mas alto y el mas ancho de TODOS
         pk = await pg.evaluate("""(()=>{
@@ -63,13 +95,18 @@ async def main():
         })()""")
 
         for i, p in enumerate(rep):
-            await ayuda.tocar_casilla(pg, i)
+            await ayuda.mostrar(pg, p["id"])
             await pg.wait_for_timeout(120)
         await pg.wait_for_timeout(700)
 
-        # uno por uno, comprobando escala y que no se corte
+        # Uno por uno, comprobando escala y que no se corte. Va por la
+        # SONDA y no tocando la casilla porque siete de los ocho estan en
+        # PRONTO: si esta medida solo corriera sobre quien esta
+        # habilitado hoy, los otros se volverian a abrir meses despues
+        # con el encuadre sin mirar, que es justo el fallo que esta
+        # prueba encontro la primera vez.
         for i, p in enumerate(rep):
-            await ayuda.tocar_casilla(pg, i)
+            await ayuda.mostrar(pg, p["id"])
             # 700 ms: la entrada del personaje dura 620 y arranca 46 px mas
             # abajo. Midiendo antes, TODOS parecen cortados por el marco —
             # que es lo que paso al escribir esto.

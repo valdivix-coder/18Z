@@ -78,7 +78,7 @@ async def main():
         # El contrato cambio a proposito. Antes el boton cerraba la
         # seleccion y rehacia la portada; ahora abre la arena con quien se
         # eligio, que es lo que el juego prometia desde el principio.
-        await ayuda.tocar_casilla(pg, 1)
+        await ayuda.tocar_casilla(pg, 0)
         await pg.wait_for_timeout(400)
         await ayuda.tocar(pg, "#goBtn")
         await pg.wait_for_timeout(2600)
