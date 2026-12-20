@@ -56,7 +56,8 @@ with sync_playwright() as pw:
        'grupos iniciales de dos, tres, tres y tres')
     ok(p.evaluate("Ramadas.sectors.every(s=>s.waves.every(w=>w.every(r=>['walk','heavy','runner'].includes(r))))"),
        'reutiliza caminante, pesado y corredor, sin enemigos nuevos')
-    ok(p.evaluate("Ramadas.etapa===3 && Ramadas.bono===true && Ramadas.sigue===null && Ramadas.music==='ramadas'"
+    # R05: las Ramadas dejaron de cerrar la cadena; continuan a la Gran Fonda (etapa 4).
+    ok(p.evaluate("Ramadas.etapa===3 && Ramadas.bono===true && Ramadas.sigue==='fonda' && Ramadas.music==='ramadas'"
                   " && Ramadas.provisional===true"),
        'etapa 3 con bono, musica propia y el aspecto declarado PROVISIONAL')
     ranuras = p.evaluate("Ramadas.sectors.map(s=>s.ranuras)")

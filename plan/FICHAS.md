@@ -116,11 +116,13 @@ código | D03 D04 D05 | test-ruta test-combate test-sw test-inicio test-ramadas
 **Aceptar.** Probar arco sin equipo, cuatro tiros restantes, parrilla vacía a un paso de cocer y un segundo de chorro. Recargar y reintentar no rellena munición, no cobra bono adicional y no transfiere el equipo a otro héroe. Verificar el receptor real al cerrar R05.
 
 ## R05 · Entrar a la Gran Fonda Gran
-código | D07 | test-ruta test-combate test-transiciones test-sw
+código | D07 | test-ruta test-combate test-transiciones test-sw test-fonda
 
 **Archivos.** Escenario de interior, registro de rutas, equipo y guardado. Añadir `test-fonda.py` y registrarla. **Pasos.** Cuatro grupos de 4, 4, 3 y 3 con reserva y máximo tres activos a la vez. Corredor libre de 70 unidades. Conservar equipo y combo histórico. Crear control previo a la grieta. Ofrecer corazón que suma 30 hasta 100 y una elección de arma antes del duelo. Marcar consumos y no duplicar recompensas.
 
 **Aceptar.** Entrar con cada equipo y sin equipo. Al limpiar la pista conservar el control. Hasta que haya jefe, detenerse explícitamente como prueba sin victoria, bono ni postal final. Cambiar de héroe y regresar no borra el control.
+
+Evidencia `pruebas/test-fonda.py` el receptor descarta una carga imposible SIN tirar salud, puntaje, bajas ni vidas
 
 ## E01 · Banda de cueca completa
 código | R05 | test-audio test-fisica test-estable

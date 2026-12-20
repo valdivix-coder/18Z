@@ -20,7 +20,7 @@ window.Arena = (() => {
   // desde la portada (la Alameda). Un valor desconocido NO cae en la Alameda:
   // antes `campaign==='metro'?Metro:Alameda` mandaba cualquier otra cosa a
   // reiniciarla, y con un escenario mas eso habria borrado el avance de otro.
-  const VIAS={alameda:Alameda,metro:Metro,combinacion:Combinacion,linea2:Linea2,ramadas:Ramadas};
+  const VIAS={alameda:Alameda,metro:Metro,combinacion:Combinacion,linea2:Linea2,ramadas:Ramadas,fonda:Fonda};
   const viaDe=c=>c===true?Alameda:Object.hasOwn(VIAS,c)?VIAS[c]:null;
   let pasando=false;
   function guidance(){
@@ -42,6 +42,7 @@ window.Arena = (() => {
     else if(steps<p.breakUntil)hint='¡GUARDIA ROTA!   /   ATACA';
     else if(!assisted && foes.some(e=>e.guard && Math.abs(e.x-p.x)<310))
       hint=touch.matches?'ROMPE LA GUARDIA CON PUÑO O ESPECIAL':'ROMPE LA GUARDIA CON J O ESPECIAL';
+    else if(p.ofrece&&!p.eq)hint=(touch.matches?'TOCA CAMBIAR':'E')+'   /   ELIGE '+Equipo.TIPOS[p.ofrece.tipo].nombre;
     else if(p.eq)hint=(Equipo.TIPOS[p.eq.tipo].uso==='pulsar'?(p.eq.municion?(touch.matches?'TOCA PUÑO':'J')+'   /   '+(p.eq.tipo==='bazuca'?'LANZA EMPANADA':'LANZA CHORIPÁN'):'COCINANDO   /   ESPERA EL SIGUIENTE'):(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+'   /   '+Equipo.TIPOS[p.eq.tipo].nombre)+(p.ofrece?'   /   E CAMBIA':'');
     else if(!p.usedGrab && canGrab())hint=touch.matches?'TOCA AGARRE PARA LANZAR':'I   /   AGARRA Y LANZA';
     else if(!route && steps<105 && !p.attacks)hint='SANTA LUCÍA   /   RESISTE 3 OLEADAS';
@@ -402,7 +403,18 @@ window.Arena = (() => {
     A.fx('power',p.x);
     notice('¡'+Equipo.TIPOS[tipo].nombre+'!   /   MANTÉN '+(touch.matches?'PUÑO':'J'),120);
   }
-  function tomar(it){route.tomadas.add(it.id);equipar(it.tipo);}
+  function tomar(it){
+    route.tomadas.add(it.id);
+    if(it.tipo==='corazon'){                 // el corazon: +30, sin pasar de 100
+      p.hp=Math.min(100,p.hp+30);
+      A.fx('power',p.x);notice('+30 DE SALUD',90);
+    }else equipar(it.tipo);
+    if(it.consume){                           // lo consumido queda MARCADO en el control: no se cobra dos veces
+      via.consumir?.(route,it);
+      route.safe.hp=p.hp;
+      checkpoint(true);
+    }
+  }
   // La primera recogida se toma SOLA al tocarla; con equipo puesto solo se OFRECE
   // (E o el boton contextual): nunca se pisa un equipo sin que la persona lo pida.
   function recogerTick(){
@@ -412,13 +424,15 @@ window.Arena = (() => {
     const mundoX=route.cam+p.x;
     for(const it of lista){
       if(Math.abs(it.x-mundoX)<34&&Math.abs(it.y-p.y)<30){
-        if(!p.eq)tomar(it);else p.ofrece=it;
+        // El corazon se toma siempre; un arma sin equipo tambien, salvo que sea una ELECCION (`elige`),
+        // que solo se ofrece: tomar la primera que se roza dejaria sin elegir.
+        if(it.tipo==='corazon'||(!p.eq&&!it.elige))tomar(it);else p.ofrece=it;
         return;
       }
     }
   }
   function cambiarEquipo(){
-    if(!p.ofrece||!p.eq)return;
+    if(!p.ofrece)return;
     const it=p.ofrece;p.ofrece=null;tomar(it);
   }
   function lanzarChoripan(){
@@ -764,7 +778,7 @@ window.Arena = (() => {
     // se completa al bajar en Parque O'Higgins. Y si hay un destino que continua,
     // el guardado propio se conserva hasta cruzar: cerrar la app en este parte no
     // debe costar la partida.
-    if(!(via.sigue&&via.conserva))via.save(hero.id,null);
+    if(!via.conserva)via.save(hero.id,null);   // un escenario que CONSERVA su control (Metro, combinacion, Fonda) no lo borra al terminar
     const bonus=via.bono?1000+5*p.hp:0;
     score+=bonus;
     if(via.bono)Firma.cut('win');else Firma.sound('wave');
@@ -985,11 +999,14 @@ window.Arena = (() => {
       const sx=it.x-route.cam;
       if(sx<-40||sx>1000)continue;
       const z=hondo(it.y),bob=REDUCE?0:Math.sin(now*4+it.x)*3;
-      const C=Equipo.TIPOS[it.tipo].colores;
+      const C=Equipo.TIPOS[it.tipo]?.colores;
       ctx.save();ctx.translate(sx,it.y);
       ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-2,26*z,6*z,0,0,Math.PI*2);ctx.fill();
       ctx.translate(0,-18*z+bob);ctx.scale(z,z);
-      if(it.tipo==='bazuca'){
+      if(it.tipo==='corazon'){
+        ctx.fillStyle='#e0245a';ctx.beginPath();ctx.moveTo(0,10);ctx.bezierCurveTo(-22,-8,-12,-22,0,-9);ctx.bezierCurveTo(12,-22,22,-8,0,10);ctx.fill();
+        ctx.lineWidth=2;ctx.strokeStyle='#ffffffcc';ctx.stroke();
+      }else if(it.tipo==='bazuca'){
         ctx.fillStyle=C.borde;ctx.fillRect(-18,-6,36,12);ctx.fillStyle='#e8a15a';ctx.fillRect(-18,-6,36,3);
         ctx.fillStyle=C.centro;ctx.beginPath();ctx.arc(0,-8,8,Math.PI,0);ctx.fill();
         ctx.lineWidth=2;ctx.strokeStyle='#ffffffcc';ctx.strokeRect(-18,-6,36,12);
@@ -1200,7 +1217,7 @@ window.Arena = (() => {
         }
       }
     }
-    $('equip').hidden=!(p.eq&&p.ofrece&&mode==='fight');
+    $('equip').hidden=!(p.ofrece&&mode==='fight');
     text(p.magic?'RECARGA '+(p.magic/60).toFixed(1)+' S':fired?'SUELTA EL PUÑO':held>6?'CARGANDO '+hero.power.toUpperCase():'MANTÉN PUÑO · 1,2 S',22,91,11,hero.color);
   }
   function loop(time){
@@ -1271,7 +1288,8 @@ window.Arena = (() => {
         traspaso();      // asincrono: carga el arte de destino ANTES de dejar esta escena
         return;
       }
-      else if(route)route=via.create(hero.id,mode==='life');
+      // Un escenario que conserva su control y no continua a otro (la Fonda) vuelve a el con «otra vez».
+      else if(route)route=via.create(hero.id,mode==='life'||(route.cleared&&via.conserva&&!via.sigue));
       reset();
     }
 

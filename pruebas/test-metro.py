@@ -60,9 +60,9 @@ with sync_playwright() as pw:
     # C04 cambio la cadena: la Linea 1 ya no cierra, desemboca en la combinacion.
     # C05 cierra la cadena: la Combinacion ya no es el final provisional.
     # R04 alarga la cadena: la Linea 2 ya no cierra, continua a las Ramadas (etapa 3).
-    ok(p.evaluate("Alameda.sigue==='metro' && Metro.sigue==='combinacion' && Combinacion.sigue==='linea2' && Linea2.sigue==='ramadas' && Ramadas.sigue===null"),
-       'la cadena es Alameda -> Linea 1 -> Combinacion -> Linea 2 -> Ramadas, y las Ramadas cierran')
-    ok(p.evaluate("[Alameda.bono,Metro.bono,Combinacion.bono,Linea2.bono,Ramadas.bono].join()")=='true,false,false,true,true',
+    ok(p.evaluate("Alameda.sigue==='metro' && Metro.sigue==='combinacion' && Combinacion.sigue==='linea2' && Linea2.sigue==='ramadas' && Ramadas.sigue==='fonda' && Fonda.sigue===null"),
+       'la cadena es Alameda -> Linea 1 -> Combinacion -> Linea 2 -> Ramadas -> Gran Fonda, y la Fonda cierra por ahora (R05)')
+    ok(p.evaluate("[Alameda.bono,Metro.bono,Combinacion.bono,Linea2.bono,Ramadas.bono,Fonda.bono].join()")=='true,false,false,true,true,false',
        'solo cierran etapa con bono la Alameda, la Linea 2 y las Ramadas: bajar en Los Heroes no es un final')
     ok(p.evaluate("Alameda.etapa===1 && Metro.etapa===2 && Metro.assets.length===0"),
        'etapa 2, y sin un solo recurso nuevo que descargar')

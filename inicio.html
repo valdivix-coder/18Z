@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=73">
-<link rel="preload" href="demo.js?v=73" as="script">
+<link rel="stylesheet" href="demo.css?v=74">
+<link rel="preload" href="demo.js?v=74" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,7 +260,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B73</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B74</span></div>
   <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -373,7 +373,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=73"></script>
+<script src="identidad.js?v=74"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -1420,11 +1420,11 @@ var SEL = (function(){
        de la Linea 1, y no se persiste en ningun sitio: la fuente de verdad es
        el guardado. Con partida de Metro la accion principal es continuarla y la
        Alameda queda como alternativa independiente; sin ella, la ruta de siempre. */
-    const VIA={alameda:Alameda,metro:Metro,combinacion:Combinacion,linea2:Linea2,ramadas:Ramadas};
-    const NOM={metro:"LÍNEA 1",combinacion:"COMBINACIÓN",linea2:"LÍNEA 2",ramadas:"RAMADAS"};
+    const VIA={alameda:Alameda,metro:Metro,combinacion:Combinacion,linea2:Linea2,ramadas:Ramadas,fonda:Fonda};
+    const NOM={metro:"LÍNEA 1",combinacion:"COMBINACIÓN",linea2:"LÍNEA 2",ramadas:"RAMADAS",fonda:"GRAN FONDA"};
     /* C04: se elige la pata mas avanzada con partida valida de ESTE heroe. */
     destino=!campaign?false:campaign!==true?campaign:
-      !hero.power?true:Ramadas.load(hero.id)?"ramadas":Linea2.load(hero.id)?"linea2":Combinacion.load(hero.id)?"combinacion":Metro.load(hero.id)?"metro":true;
+      !hero.power?true:Fonda.load(hero.id)?"fonda":Ramadas.load(hero.id)?"ramadas":Linea2.load(hero.id)?"linea2":Combinacion.load(hero.id)?"combinacion":Metro.load(hero.id)?"metro":true;
     const guardada=destino&&destino!==true&&VIA[destino]?!!VIA[destino].load(hero.id):false;
     go.textContent=!campaign?"PELEAR  ▸":guardada&&campaign===true?"CONTINUAR · "+NOM[destino]+" ▸":
       ((destino===true?Alameda:VIA[destino]).load(hero.id)?"CONTINUAR ▸":"INICIAR RUTA ▸");
@@ -1454,7 +1454,7 @@ var SEL = (function(){
   function entrar(route=false){
     if(abierta || !$("arena").hidden) return;
     campaign=route;
-    pg.querySelector("h1").textContent=campaign?({metro:"LÍNEA 1",combinacion:"COMBINACIÓN",linea2:"LÍNEA 2",ramadas:"RAMADAS"}[campaign]||"ALAMEDA")+" · CAMPAÑA":"ELIGE TU PERSONAJE";
+    pg.querySelector("h1").textContent=campaign?({metro:"LÍNEA 1",combinacion:"COMBINACIÓN",linea2:"LÍNEA 2",ramadas:"RAMADAS",fonda:"GRAN FONDA"}[campaign]||"ALAMEDA")+" · CAMPAÑA":"ELIGE TU PERSONAJE";
     abierta=true; Firma.cut(); A.scene("elenco"); clearClock(); titleOn(false); FX.off();
     if(A.started)A.buffer("cerro").catch(()=>{});
     if(!slots.childElementCount) build();
@@ -1557,9 +1557,10 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=73"></script>
-<script src="game/metro.js?v=73"></script>
-<script src="game/equipo.js?v=73"></script>
-<script src="game/ramadas.js?v=73"></script>
-<script src="demo.js?v=73"></script>
+<script src="game/stages.js?v=74"></script>
+<script src="game/metro.js?v=74"></script>
+<script src="game/equipo.js?v=74"></script>
+<script src="game/ramadas.js?v=74"></script>
+<script src="game/fonda.js?v=74"></script>
+<script src="demo.js?v=74"></script>
 </body></html>
