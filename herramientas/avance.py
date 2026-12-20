@@ -78,7 +78,7 @@ PLAN = [
  ("Etapa C · Metro", [
    ("La Mami jugable", 0, ""), ("El Boris jugable", 0, ""),
    ("Línea 1 hacia San Pablo", 1, "test-metro"), ("Combinación en Los Héroes", 1, "test-metro"),
-   ("Línea 2 hasta Parque O'Higgins", 0, ""),
+   ("Línea 2 hasta Parque O'Higgins", 1, "test-metro"),
    ("Puertas solo con el tren detenido", 1, "test-metro"),
    ("Apagón con esquiva y salida libre", 0, ""),
  ]),

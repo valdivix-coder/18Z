@@ -12,19 +12,10 @@
 // la patada) con su retroceso en serie geométrica están medidos contra esa
 // franja. Un pasillo más estrecho habría obligado a recalibrar el combate
 // entero para ganar cuatro píxeles de verosimilitud.
-const Metro=(()=>{
+const trenDe=cfg=>{
   // [id, rótulo, tramo hasta aquí, oleadas]. El tramo va en unidades de
   // túnel: una por paso a velocidad de crucero, así que 660 ≈ 11 s.
-  const map=[
-    ['baquedano','Baquedano',    0,[['walk','walk']]],
-    ['ucatolica','U. Católica', 660,[['walk','runner'],['walk','heavy']]],
-    ['slucia','Santa Lucía',    900,[['runner','walk','walk'],['heavy','runner']]],
-    ['uchile','U. de Chile',    820,[['walk','heavy','runner'],['runner','runner','walk']]],
-    // R02: el tramo final de 1040 se parte en 520 + 520, asi que el largo sigue
-    // en 3420 y las otras cinco paradas no cambian de sitio ni de dificultad.
-    ['moneda','La Moneda',      520,[['walk','walk']]],
-    ['heroes','Los Héroes',     520,[['heavy','runner','walk','walk'],['heavy','heavy','runner']]]
-  ];
+  const map=cfg.map;
   let length=0;
   const sectors=map.map(([id,name,tramo,waves],i)=>{
     length+=tramo;
@@ -42,8 +33,8 @@ const Metro=(()=>{
   // Con un indice, insertar una estacion (La Moneda) habria movido en silencio
   // el guardado de todo el que estuviera en Los Heroes. v1 guardaba `index`;
   // se sigue LEYENDO, y solo el ultimo tramo cambio de sitio.
-  const key='18z.metro.v2.', keyV1='18z.metro.v1.';
-  const V1=['baquedano','ucatolica','slucia','uchile','heroes'];   // el orden de v1, congelado
+  const key=cfg.key, keyV1=cfg.keyV1||null;
+  const V1=cfg.V1||[];   // el orden de v1, congelado (solo la Linea 1 tuvo v1)
   const memory=new Map();
   function fresh(id){
     return {version:1,id,index:0,hp:100,lives:3,kills:0,score:0,elapsed:0,best:0,assist:false};
@@ -66,7 +57,7 @@ const Metro=(()=>{
       return s&&valido({...s},id)?{version:1,...s}:null;
     }
     // v2 manda cuando existe: solo si falta se mira v1.
-    const v=leer(keyV1+id);
+    const v=keyV1?leer(keyV1+id):null;
     if(v&&v.version===1&&v.id===id&&integer(v.index,0,V1.length-1)){
       const index=sectors.findIndex(x=>x.id===V1[v.index]);   // 0..3 igual; el 4 pasa a Los Heroes
       const s={...v,index};
@@ -87,7 +78,7 @@ const Metro=(()=>{
       if(s){
         const {index,version,...resto}=s;
         localStorage.setItem(key+id,JSON.stringify({...resto,version:2,estacion:sectors[index].id}));
-      }else{localStorage.removeItem(key+id);localStorage.removeItem(keyV1+id);}
+      }else{localStorage.removeItem(key+id);if(keyV1)localStorage.removeItem(keyV1+id);}
       memory.delete(id);
       return true;
     }catch{
@@ -103,18 +94,29 @@ const Metro=(()=>{
     // 1 = ya salio. Vive en la RUTA y no en el guardado: reanudar desde un control
     // crea una ruta nueva, asi que evento y puntaje (que vuelve al del control)
     // se reinician juntos. Desde el indice 2 en adelante ese tramo ya se corrio.
-    return {via:'metro',safe,cam:sectors[safe.index].start,x:306,pasajero:safe.index>=2?1:0,abordo:false,
+    return {via:cfg.id,safe,cam:sectors[safe.index].start,x:306,
+      pasajero:cfg.pasajero?(safe.index>=cfg.pasajero.tramo?1:0):1,abordo:false,frenaOn:false,sonido:null,
       speed:0,doors:0,lean:0,anden:safe.index?1:0,
       locked:false,wait:0,stairs:0,banner:0,volatile:false,chain:0,killStep:-9999};
   }
   // Devuelve true cuando las puertas acaban de quedar abiertas en la
   // estación: ese es el momento en que sube una oleada.
-  function travel(r){
-    if(r.safe.index>last){r.stairs=r.stairs||1;return false;}
+  function travel(r,player){
+    if(r.safe.index>last){
+      // C05: en destino de una linea con `salidaManual` las puertas QUEDAN abiertas y
+      // el descenso solo ocurre cuando el jugador llega a la puerta de la derecha:
+      // esperar dentro del tren no concede nada. Sin ella (Linea 1) se baja solo.
+      if(cfg.salidaManual){
+        r.speed=0;r.doors=1;r.anden=1;r.locked=false;
+        if(player&&player.x>=cfg.salidaManual&&!r.stairs)r.stairs=1;
+        return false;
+      }
+      r.stairs=r.stairs||1;return false;
+    }
     const meta=sectors[r.safe.index];
     const falta=meta.start-r.cam;
     if(falta<=0){
-      r.speed=0;r.lean+=(0-r.lean)*.12;r.anden=1;
+      r.speed=0;r.lean+=(0-r.lean)*.12;r.anden=1;r.frenaOn=false;
       // EL CONTRATO DE LAS PUERTAS: solo se mueven con el tren detenido, y
       // el tren solo arranca con las puertas cerradas. Las dos mitades
       // viven aquí, una encima de la otra, para que no se puedan separar.
@@ -126,13 +128,14 @@ const Metro=(()=>{
         // Abiertas del todo: suben. `locked` deja al tren esperando hasta
         // que el pasillo quede limpio —el conductor no cierra con zombies
         // dentro—, que es lo mismo que la Alameda hace en cada hito.
-        if(r.doors>=1){r.locked=true;return true;}
+        if(r.doors>=1){r.locked=true;r.sonido='timbre';return true;}
       }
       return false;
     }
     if(r.doors>0){r.doors=Math.max(0,r.doors-1/PUERTA);return false;}
     const frenada=r.speed*r.speed/(2*ACEL);
     const antes=r.speed;
+    if(falta<=frenada&&r.speed>0&&!r.frenaOn){r.frenaOn=true;r.sonido='freno';}   // el aviso de freno suena una vez por parada
     r.speed=falta<=frenada?Math.max(0,r.speed-ACEL):Math.min(1,r.speed+ACEL);
     r.cam=Math.min(meta.start,r.cam+r.speed);
     // La inercia es SOLO visual: las correas y el letrero se van hacia
@@ -149,9 +152,9 @@ const Metro=(()=>{
   // no al reloj (por eso es igual a 30, 60 y 120 Hz). Devuelve una vez el sitio
   // del asiento del que se levanta; con el pasillo lleno (3 rivales) espera sin
   // consumirse. Nunca entra por una puerta: sale de un asiento, dentro del vagon.
-  const TRAMO_PASAJERO=2, UMBRAL_PASAJERO=.35, ASIENTO={x:645,y:392};
+  const {tramo:TRAMO_PASAJERO,umbral:UMBRAL_PASAJERO,asiento:ASIENTO}=cfg.pasajero||{};
   function pasajero(r,vivos){
-    if(r.pasajero||r.safe.index!==TRAMO_PASAJERO||r.locked||r.speed<=0)return null;
+    if(!cfg.pasajero||r.pasajero||r.safe.index!==TRAMO_PASAJERO||r.locked||r.speed<=0)return null;
     const a=sectors[TRAMO_PASAJERO-1].start,b=sectors[TRAMO_PASAJERO].start;
     if((r.cam-a)/(b-a)<UMBRAL_PASAJERO||r.cam>=b)return null;
     if(vivos>=3)return null;
@@ -169,7 +172,8 @@ const Metro=(()=>{
     });
   }
   function pista(r,tactil){
-    if(r.stairs)return 'LOS HÉROES   /   COMBINACIÓN LÍNEA 2';
+    if(r.stairs)return cfg.pistaFin;
+    if(r.safe&&r.safe.index>last)return 'BAJA POR LA PUERTA DE LA DERECHA  ▸';
     if(r.abordo)return r.speed>.1?'EL TREN SIGUE   /   VENCE AL PASAJERO':'PASAJERO A BORDO   /   NO ABREN HASTA VENCERLO';
     if(r.doors>0)return '¡SUBEN POR LAS PUERTAS!';
     if(r.locked)return '';
@@ -180,7 +184,7 @@ const Metro=(()=>{
     // Y aquí se dice en voz alta lo que el contrato garantiza: el tren no
     // arranca hasta que las hojas están cerradas.
     return [next?'PUERTAS CERRADAS   /   PRÓXIMA: '+next.name.toUpperCase()+'  ▸'
-                :'VAGÓN DESPEJADO   /   BAJA EN LOS HÉROES  ▸',130];
+                :cfg.avisoFin,130];
   }
   /* ---------- el vagón ----------
      Luz de emergencia, no luz de vagón. Un interior blanco de verdad
@@ -254,7 +258,7 @@ const Metro=(()=>{
       // La goma es una junta, no una franja de marca: delgada y oscura,
       // con el rojo de la línea solo a la altura de la mano.
       ctx.fillStyle='#2a1420';ctx.fillRect(lado<0?bx+hoja-4:bx,64,4,250);
-      ctx.fillStyle='#cf2446';ctx.fillRect(lado<0?bx+hoja-4:bx,214,4,56);
+      ctx.fillStyle=cfg.color;ctx.fillRect(lado<0?bx+hoja-4:bx,214,4,56);
       ctx.fillStyle='#8d8098';ctx.fillRect(lado<0?bx+hoja-19:bx+14,224,5,30);
     }
     ctx.fillStyle=r.doors>0?'#ffcf61':'#6b5730';
@@ -265,10 +269,10 @@ const Metro=(()=>{
     luz(ctx,0,0,960,394,'#171026','#241a2e');
     // Techo con la luz de emergencia de la línea.
     ctx.fillStyle='#120c1f';ctx.fillRect(0,0,960,58);
-    luz(ctx,0,44,960,16,'#cf244688','#cf244600');
+    luz(ctx,0,44,960,16,cfg.color+'88',cfg.color+'00');
     for(let x=52;x<960;x+=152){
-      ctx.fillStyle='#3b2030';ctx.fillRect(x,12,58,9);
-      ctx.fillStyle='#ff6a73';ctx.fillRect(x+3,14,52,4);
+      ctx.fillStyle=cfg.lampOsc;ctx.fillRect(x,12,58,9);
+      ctx.fillStyle=cfg.lampa;ctx.fillRect(x+3,14,52,4);
     }
     // Pared del fondo: ventanas y las tres puertas.
     const puertas=PUERTAS;
@@ -299,7 +303,7 @@ const Metro=(()=>{
       ctx.save();
       ctx.globalAlpha=Math.min(1,(r.anden-.25)/.35);
       ctx.fillStyle='#120d1f';ctx.fillRect(410,100,140,40);
-      ctx.fillStyle='#cf2446';ctx.fillRect(414,104,132,32);
+      ctx.fillStyle=cfg.color;ctx.fillRect(414,104,132,32);
       ctx.fillStyle='#fff6db';ctx.font='14px Bungee, sans-serif';ctx.textAlign='center';
       ctx.fillText(sectors[Math.min(last,r.safe.index)].name.toUpperCase(),480,126);
       ctx.restore();
@@ -318,7 +322,7 @@ const Metro=(()=>{
     // Zócalo: sin él quedaban setenta píxeles de pared vacía entre el
     // asiento y el suelo, justo a la altura de los pies.
     luz(ctx,0,308,960,73,'#211a2d','#17111f');
-    ctx.fillStyle='#cf244655';ctx.fillRect(0,312,960,3);
+    ctx.fillStyle=cfg.color+'55';ctx.fillRect(0,312,960,3);
     // Piso del pasillo: la franja pisable, con su veta y su junta.
     luz(ctx,0,381,960,159,'#2e2338','#1a1326');
     ctx.fillStyle='#45354f';ctx.fillRect(0,381,960,4);
@@ -337,9 +341,9 @@ const Metro=(()=>{
     if(r.stairs>75){
       ctx.globalAlpha=Math.min(1,(r.stairs-75)/21);
       luz(ctx,0,0,960,540,'#2b2436','#120d1f');
-      ctx.fillStyle='#cf2446';ctx.fillRect(0,196,960,46);
+      ctx.fillStyle=cfg.color;ctx.fillRect(0,196,960,46);
       ctx.fillStyle='#fff6db';ctx.font='26px Bungee, sans-serif';ctx.textAlign='center';
-      ctx.fillText('LOS HÉROES',480,230);
+      ctx.fillText(cfg.andenFin,480,230);
       ctx.fillStyle='#ffcf61';ctx.fillRect(0,420,960,9);
       ctx.globalAlpha=1;
     }
@@ -370,16 +374,59 @@ const Metro=(()=>{
     }
     ctx.restore();
   }
-  return {id:'metro',etapa:2,sectors,get,length,load,save,create,travel,visible,
+  return {id:cfg.id,etapa:cfg.etapa,sectors,get,length,load,save,create,travel,visible,
     avance,wave,pista,aviso,pasajero,back,front,
-    assets:[],music:'tunel',title:'LÍNEA 1',aria:'Línea 1 hacia San Pablo',
-    goal:'Aguanta el vagón hasta Los Héroes',salida:{x:810,y:392},
-    // C04: Los Héroes es una COMBINACIÓN, no un final. Sin bono ni victoria (la
-    // etapa 2 se completa al bajar en Parque O'Higgins), y su guardado se
-    // conserva hasta cruzar al pasillo.
-    sigue:'combinacion',bono:false,conserva:true,
-    final:['LOS HÉROES','COMBINACIÓN   /   L2 · HOSPITAL EL PINO','COMBINACIÓN  ▸']};
-})();
+    assets:[],music:'tunel',title:cfg.title,aria:cfg.aria,goal:cfg.goal,salida:cfg.salida,
+    sigue:cfg.sigue,bono:cfg.bono,conserva:cfg.conserva,final:cfg.final};
+};
+
+// ---- Linea 1 (la de siempre, ahora como datos) ----
+const Metro=trenDe({
+  id:'metro',etapa:2,title:'LÍNEA 1',aria:'Línea 1 hacia San Pablo',goal:'Aguanta el vagón hasta Los Héroes',
+  map:[
+    ['baquedano','Baquedano',    0,[['walk','walk']]],
+    ['ucatolica','U. Católica', 660,[['walk','runner'],['walk','heavy']]],
+    ['slucia','Santa Lucía',    900,[['runner','walk','walk'],['heavy','runner']]],
+    ['uchile','U. de Chile',    820,[['walk','heavy','runner'],['runner','runner','walk']]],
+    // R02: el tramo final de 1040 se parte en 520 + 520, asi que el largo sigue
+    // en 3420 y las otras cinco paradas no cambian de sitio ni de dificultad.
+    ['moneda','La Moneda',      520,[['walk','walk']]],
+    ['heroes','Los Héroes',     520,[['heavy','runner','walk','walk'],['heavy','heavy','runner']]]
+  ],
+  key:'18z.metro.v2.',keyV1:'18z.metro.v1.',V1:['baquedano','ucatolica','slucia','uchile','heroes'],
+  pasajero:{tramo:2,umbral:.35,asiento:{x:645,y:392}},
+  color:'#cf2446',lampa:'#ff6a73',lampOsc:'#3b2030',
+  andenFin:'LOS HÉROES',pistaFin:'LOS HÉROES   /   COMBINACIÓN LÍNEA 2',avisoFin:'VAGÓN DESPEJADO   /   BAJA EN LOS HÉROES  ▸',
+  salida:{x:810,y:392},
+  // C04: Los Héroes es una COMBINACIÓN, no un final. Sin bono ni victoria (la
+  // etapa 2 se completa al bajar en Parque O'Higgins), y su guardado se
+  // conserva hasta cruzar al pasillo.
+  sigue:'combinacion',bono:false,conserva:true,
+  final:['LOS HÉROES','COMBINACIÓN   /   L2 · HOSPITAL EL PINO','COMBINACIÓN  ▸']
+});
+
+// ---- Linea 2 (C05): Los Héroes -> Toesca -> Parque O'Higgins, sentido Hospital El Pino ----
+// Comparte TODA la física del tren con la Línea 1 y solo cambia de datos: el
+// amarillo de la línea, tramos 0 / 840 / 780, dos caminantes al salir, un pesado y
+// un corredor en Toesca, y NINGUNA oleada en destino (llegar no puede ser una
+// pelea infinita). En Parque O'Higgins las puertas quedan abiertas y se baja por
+// la derecha: solo entonces se completa la etapa 2 (bono y postal).
+const Linea2=trenDe({
+  id:'linea2',etapa:2,title:'LÍNEA 2',aria:'Línea 2 hacia Hospital El Pino',
+  goal:'Llega a Parque O’Higgins y baja por la puerta de la derecha',
+  map:[
+    ['heroes2','Los Héroes · L2',   0,[['walk','walk']]],
+    ['toesca','Toesca',           840,[['heavy','runner']]],
+    ['parque','Parque O’Higgins', 780,[]]
+  ],
+  key:'18z.l2.v1.',
+  color:'#ffcf61',lampa:'#ffe9a6',lampOsc:'#4a3a1f',
+  andenFin:'PARQUE O’HIGGINS',pistaFin:'PARQUE O’HIGGINS   /   LAS RAMADAS TE ESPERAN',
+  avisoFin:'VAGÓN DESPEJADO   /   BAJA POR LA DERECHA  ▸',
+  salida:{x:810,y:392},salidaManual:770,
+  sigue:null,bono:true,conserva:false,
+  final:['STAGE 2 CLEAR','PARQUE O’HIGGINS   /   LAS RAMADAS TE ESPERAN','OTRA VEZ']
+});
 
 // 18Z · Combinación de Los Héroes: el pasillo lateral de la Línea 1 a la Línea 2.
 //
@@ -507,6 +554,7 @@ const Combinacion=(()=>{
     avance,wave,pista,aviso,back,front,
     assets:[],music:'tunel',title:'COMBINACIÓN',aria:'Combinación en Los Héroes',
     goal:'Cruza el pasillo hasta la Línea 2',salida:{x:880,y:392},
-    sigue:null,bono:false,conserva:false,
-    final:['COMBINACIÓN LISTA · FIN DE LA PRUEBA','LA LÍNEA 2 TODAVÍA NO ESTÁ ABIERTA','OTRA VEZ']};
+    // C05: la L2 ya existe. El guardado se conserva hasta cruzar a ella.
+    sigue:'linea2',bono:false,conserva:true,
+    final:['COMBINACIÓN','L2 · HOSPITAL EL PINO','LÍNEA 2  ▸']};
 })();

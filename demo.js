@@ -20,7 +20,7 @@ window.Arena = (() => {
   // desde la portada (la Alameda). Un valor desconocido NO cae en la Alameda:
   // antes `campaign==='metro'?Metro:Alameda` mandaba cualquier otra cosa a
   // reiniciarla, y con un escenario mas eso habria borrado el avance de otro.
-  const VIAS={alameda:Alameda,metro:Metro,combinacion:Combinacion};
+  const VIAS={alameda:Alameda,metro:Metro,combinacion:Combinacion,linea2:Linea2};
   const viaDe=c=>c===true?Alameda:Object.hasOwn(VIAS,c)?VIAS[c]:null;
   let pasando=false;
   function guidance(){
@@ -562,7 +562,10 @@ window.Arena = (() => {
       route.abordo=foes.length>0||reserve.length>0;
       const asiento=via.pasajero?.(route,foes.length);
       if(asiento)levantarPasajero(asiento);
-      if(via.travel(route,p)){
+      const llego=via.travel(route,p);
+      // C05: el aviso de freno y el timbre de apertura los dispara el tren, una vez cada uno.
+      if(route.sonido){if(route.sonido==='freno')A.fx('sweep',480);else A.coin();route.sonido=null;}
+      if(llego){
         cards=[];wave=0;spawn();Firma.sound('wave');
       }else if(route.stairs){
         clearInput();p.attack=p.cool=p.jump=p.height=p.dodge=0;p.moving=true;cards=[];route.entryY=p.y;

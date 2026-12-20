@@ -1418,11 +1418,11 @@ var SEL = (function(){
        de la Linea 1, y no se persiste en ningun sitio: la fuente de verdad es
        el guardado. Con partida de Metro la accion principal es continuarla y la
        Alameda queda como alternativa independiente; sin ella, la ruta de siempre. */
-    const VIA={alameda:Alameda,metro:Metro,combinacion:Combinacion};
-    const NOM={metro:"LÍNEA 1",combinacion:"COMBINACIÓN"};
+    const VIA={alameda:Alameda,metro:Metro,combinacion:Combinacion,linea2:Linea2};
+    const NOM={metro:"LÍNEA 1",combinacion:"COMBINACIÓN",linea2:"LÍNEA 2"};
     /* C04: se elige la pata mas avanzada con partida valida de ESTE heroe. */
     destino=!campaign?false:campaign!==true?campaign:
-      !hero.power?true:Combinacion.load(hero.id)?"combinacion":Metro.load(hero.id)?"metro":true;
+      !hero.power?true:Linea2.load(hero.id)?"linea2":Combinacion.load(hero.id)?"combinacion":Metro.load(hero.id)?"metro":true;
     const guardada=destino&&destino!==true&&VIA[destino]?!!VIA[destino].load(hero.id):false;
     go.textContent=!campaign?"PELEAR  ▸":guardada&&campaign===true?"CONTINUAR · "+NOM[destino]+" ▸":
       ((destino===true?Alameda:VIA[destino]).load(hero.id)?"CONTINUAR ▸":"INICIAR RUTA ▸");
@@ -1452,7 +1452,7 @@ var SEL = (function(){
   function entrar(route=false){
     if(abierta || !$("arena").hidden) return;
     campaign=route;
-    pg.querySelector("h1").textContent=campaign?({metro:"LÍNEA 1",combinacion:"COMBINACIÓN"}[campaign]||"ALAMEDA")+" · CAMPAÑA":"ELIGE TU PERSONAJE";
+    pg.querySelector("h1").textContent=campaign?({metro:"LÍNEA 1",combinacion:"COMBINACIÓN",linea2:"LÍNEA 2"}[campaign]||"ALAMEDA")+" · CAMPAÑA":"ELIGE TU PERSONAJE";
     abierta=true; Firma.cut(); A.scene("elenco"); clearClock(); titleOn(false); FX.off();
     if(A.started)A.buffer("cerro").catch(()=>{});
     if(!slots.childElementCount) build();

@@ -58,10 +58,11 @@ with sync_playwright() as pw:
        and p.evaluate("!('gam' in Metro) && 'gam' in Alameda"),
        'y lo opcional sigue siendo opcional: el GAM es de la Alameda')
     # C04 cambio la cadena: la Linea 1 ya no cierra, desemboca en la combinacion.
-    ok(p.evaluate("Alameda.sigue==='metro' && Metro.sigue==='combinacion' && Combinacion.sigue===null"),
-       'la cadena es Alameda -> Linea 1 -> Combinacion, y la Combinacion cierra por ahora')
-    ok(p.evaluate("[Alameda.bono,Metro.bono,Combinacion.bono].join()")=='true,false,false',
-       'solo la Alameda concede bono de etapa: bajar en Los Heroes no es un final')
+    # C05 cierra la cadena: la Combinacion ya no es el final provisional.
+    ok(p.evaluate("Alameda.sigue==='metro' && Metro.sigue==='combinacion' && Combinacion.sigue==='linea2' && Linea2.sigue===null"),
+       'la cadena es Alameda -> Linea 1 -> Combinacion -> Linea 2, y la Linea 2 cierra la etapa')
+    ok(p.evaluate("[Alameda.bono,Metro.bono,Combinacion.bono,Linea2.bono].join()")=='true,false,false,true',
+       'solo cierran etapa con bono la Alameda y la Linea 2: bajar en Los Heroes no es un final')
     ok(p.evaluate("Alameda.etapa===1 && Metro.etapa===2 && Metro.assets.length===0"),
        'etapa 2, y sin un solo recurso nuevo que descargar')
     ok(p.evaluate("Metro.sectors.map(s=>s.name).join('|')")
@@ -690,14 +691,14 @@ with sync_playwright() as pw:
     fin2 = pr.evaluate("""()=>({t:document.getElementById('result').textContent,
         c:!document.getElementById('share').hidden,w:window.__cortes,
         score:Math.round(Number(probe('score'))),btn:document.getElementById('retry').textContent})""")
-    ok('COMBINACI' in fin2['t'].upper() and 'FIN DE LA PRUEBA' in fin2['t'].upper(),
-       'termina con «Combinacion lista · Fin de la prueba»', fin2)
+    ok('COMBINACI' in fin2['t'].upper() and fin2['btn'].startswith('LÍNEA 2'),
+       'al cruzar la combinacion, el parte ofrece la Linea 2 (C05 reemplaza el «Fin de la prueba» provisional de C04)', fin2)
     ok(fin2['score']==sc and not fin2['c'] and 'win' not in fin2['w'],
        'sin victoria ficticia: cero bono, cero postal, cero victoria final', fin2)
     k1 = pr.evaluate("probe('[kills,Math.round(score),mode]')")
     pr.wait_for_timeout(600)      # el lazo real sigue corriendo: no debe volver a cruzar ni pagar
-    ok(pr.evaluate("probe('[kills,Math.round(score),mode]')")==k1 and pr.evaluate("Combinacion.load('pedrito')") is None,
-       'cruzar ocurre una sola vez y libera el guardado', k1)
+    ok(pr.evaluate("probe('[kills,Math.round(score),mode]')")==k1 and pr.evaluate("Combinacion.load('pedrito')?.index")==1,
+       'cruzar ocurre una sola vez y el guardado se conserva hasta pasar a la Linea 2', k1)
     ok(not fallos,'sin errores en la combinacion',fallos)
     ctx.close()
 
@@ -718,6 +719,120 @@ with sync_playwright() as pw:
     pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     ok('COMBINACI' in h1.upper() and pr.evaluate("probe('route.via')")=='combinacion',
        'cambiar de heroe dentro de la combinacion conserva la pata', h1)
+    ctx.close()
+    # ---------- C05 · LINEA 2 HASTA PARQUE O'HIGGINS ----------
+    ok(p.evaluate("Linea2.sectors.map(s=>s.id).join()")=='heroes2,toesca,parque'
+       and p.evaluate("Linea2.sectors.map(s=>s.start).join()")=='0,840,1620'
+       and p.evaluate("Linea2.length")==1620,
+       'Linea 2: Los Heroes L2 -> Toesca -> Parque O\'Higgins con tramos 0, 840 y 780')
+    ok(p.evaluate("JSON.stringify(Linea2.sectors.map(s=>s.waves))")==
+       '[[["walk","walk"]],[["heavy","runner"]],[]]',
+       'dos caminantes al salir, un pesado y un corredor en Toesca, y ninguna oleada en destino')
+    ok(p.evaluate("Linea2.etapa===2 && Linea2.sigue===null && Linea2.bono===true && Linea2.title==='LÍNEA 2'"),
+       'la Linea 2 cierra la etapa 2 con bono')
+    ok(p.evaluate("Metro.sectors.find(s=>s.id==='heroes').id!==Linea2.sectors[0].id"),
+       'el control de Los Heroes L1 es distinto del de L2 (ids y claves propias)')
+    # el contrato de las puertas tambien en la L2: dos ciclos completos, sin hoja abierta en marcha
+    ciclos = run("""
+      const r=Linea2.create('pedrito',false);
+      let n=0,abiertasEnMarcha=0,mov=0,paradas=[],ult=-1;
+      const jug={x:306};
+      while(n++<9000 && !r.stairs){
+        const antes=r.cam;
+        if(!r.locked){ if(Linea2.travel(r,jug)) paradas.push([r.safe.index,Math.round(r.cam)]); }
+        else if(n-ult>90){ r.locked=false; ult=n; r.safe.index++; }
+        if(r.locked&&ult<0)ult=n;
+        if(r.doors>0&&r.speed>0)abiertasEnMarcha++;
+        if(r.doors>0&&r.cam>antes)mov++;
+        if(r.safe.index>2&&n>8000)break;
+      }
+      return {n,abiertasEnMarcha,mov,paradas,index:r.safe.index,stairs:r.stairs,doors:r.doors};""")
+    ok(ciclos['abiertasEnMarcha']==0 and ciclos['mov']==0,
+       'L2: nunca una hoja abierta con el tren en marcha, en dos ciclos', ciclos)
+    ok([x[1] for x in ciclos['paradas']]==[0,840,1620] and ciclos['stairs']==0 and ciclos['doors']==1,
+       'para en las tres estaciones; en destino queda con las puertas abiertas y NO baja solo', ciclos)
+
+    # --- desde la portada, con los tres luchadores, hasta el anden
+    for h in ('pedrito','lamon','eltono'):
+        L2 = dict(version=2,id=h,estacion='toesca',hp=80,lives=3,kills=60,score=9000,elapsed=200,best=9,assist=False)
+        ctx,pr,fallos = abrir(None,h,{'18z.l2.v1.'+h:_json.dumps(L2)})
+        pr.evaluate("()=>{window.__cortes=[];const o=Firma.cut;Firma.cut=function(...a){window.__cortes.push(a[0]||'');return o.apply(this,a)}}")
+        pr.tap('#credits')
+        t = pr.locator('#goBtn').inner_text()
+        ok('CONTINUAR' in t and 'LÍNEA 2' in t, h+': Campaña ofrece continuar la Linea 2', t)
+        pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+        ini = pr.evaluate("probe('[route.via,route.safe.index,Math.round(route.cam),hero.id]')")
+        ok(ini==['linea2',1,840,h],h+': reanuda en Toesca', ini)
+        # vencer a Toesca y llegar a Parque
+        pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;let n=0;
+          while(n++<30000 && !(route.safe.index>2)){foes=[];reserve=[];tick();}})()`)""")
+        # destino: sin oleada infinita, puertas abiertas, NADA concedido por esperar dentro
+        sc = pr.evaluate("probe('Math.round(score)')")
+        pr.evaluate("""probe(`(()=>{p.x=306;for(let i=0;i<900;i++){foes=[];reserve=[];tick();}})()`)""")
+        esp = pr.evaluate("probe('[mode,route.stairs,Math.round(score),foes.length,reserve.length,route.doors,route.locked,wave]')")
+        ok(esp[0]=='fight' and esp[1]==0 and esp[2]==sc and esp[3]==0 and esp[4]==0 and esp[5]==1 and esp[6] is False,
+           h+': en destino no hay oleada infinita y esperar dentro del tren no concede nada', esp)
+        # bajar por la derecha: bono unico, postal 2 solo tras salir
+        hp = pr.evaluate("probe('p.hp')")
+        pr.evaluate("""probe(`(()=>{p.x=800;let n=0;while(n++<600&&mode==='fight')tick();})()`)""")
+        pr.wait_for_function("Arena.state.mode==='result'")
+        fin = pr.evaluate("""()=>({t:document.getElementById('result').textContent,
+          btn:document.getElementById('retry').textContent,share:!document.getElementById('share').hidden,
+          score:Math.round(Number(probe('score'))),w:window.__cortes.filter(x=>x==='win').length})""")
+        ok(fin['score']==sc+1000+5*hp and fin['w']==1 and fin['share'],
+           h+': una sola victoria, bono 1000 + 5 x salud y postal disponible', [sc,hp,fin])
+        ok(fin['t'].startswith('STAGE 2'),h+': la etapa 2 se completa al bajar', fin)
+        if h=='pedrito':
+            pr.tap('#share'); pr.wait_for_selector('#bajar')
+            ok('Última parada' in pr.evaluate("document.getElementById('resumenLogro').textContent"),
+               'la postal 2 dice «Ultima parada»')
+            pr.tap('#cerrarPostal')
+            # boton de continuacion sin etapa 3: reinicia la Linea 2, sin segundo bono ni victoria
+            pr.tap('#retry')
+            pr.wait_for_function("Arena.state.mode==='fight'")
+            nuevo = pr.evaluate("probe('[route.via,route.safe.index,Math.round(score),kills,route.stairs]')")
+            ok(nuevo[0]=='linea2' and nuevo[1]==0 and nuevo[2]==0 and nuevo[4]==0 and not fallos,
+               'el boton de continuacion funciona aunque falte la etapa 3 (reinicia la L2) y no repite el bono', nuevo)
+            ok(pr.evaluate("window.__cortes.filter(x=>x==='win').length")==1,'y no vuelve a sonar la victoria')
+        ctx.close()
+
+    # --- morir en Toesca: vidas correctas y reintento en Toesca
+    L2 = dict(version=2,id='pedrito',estacion='toesca',hp=80,lives=3,kills=60,score=9000,elapsed=200,best=9,assist=False)
+    ctx,pr,fallos = abrir(None,'pedrito',{'18z.l2.v1.pedrito':_json.dumps(L2)})
+    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    vidas=[]
+    for i in range(3):
+        pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=0;p.hp=0;tick();})()`)")
+        vidas.append(pr.evaluate("probe('[mode,route.safe.lives,route.safe.index]')"))
+        if i<2:
+            pr.tap('#retry'); pr.wait_for_function("Arena.state.mode==='fight'")
+            vidas.append(pr.evaluate("probe('[mode,route.safe.lives,route.safe.index,Math.round(route.cam)]')"))
+    ok(vidas[0]==['life',2,1] and vidas[1]==['fight',2,1,840] and vidas[2]==['life',1,1]
+       and vidas[3]==['fight',1,1,840] and vidas[4]==['result',0,1],
+       'morir en Toesca descuenta una vida y reintenta en Toesca; sin vidas termina', vidas)
+    ok(pr.evaluate("Linea2.load('pedrito')") is None,'sin vidas, la Linea 2 no deja guardado')
+    ctx.close()
+
+    # --- del pasillo a la L2, y los sonidos del tren
+    ctx,pr,fallos = abrir(None,'pedrito',{'18z.comb.v1.pedrito':_json.dumps(
+        dict(version=1,id='pedrito',index=1,hp=90,lives=2,kills=45,score=7000,elapsed=150,best=8,assist=False))})
+    pr.tap('#credits')
+    ok('COMBINACI' in pr.locator('#goBtn').inner_text().upper(),'con combinacion guardada Campaña la ofrece')
+    pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;p.x=900;let n=0;while(n++<400&&mode==='fight')tick();})()`)")
+    pr.wait_for_function("Arena.state.mode==='result'")
+    ok(pr.locator('#retry').inner_text().startswith('LÍNEA 2'),'el parte de la combinacion ofrece la Linea 2')
+    pr.evaluate("()=>{window.__s=[];const f=A.fx;A.fx=function(k,...r){window.__s.push(k);return f.call(this,k,...r)};const c=A.coin;A.coin=function(...r){window.__s.push('coin');return c.apply(this,r)}}")
+    pr.tap('#retry'); pr.wait_for_function("Arena.state.mode==='fight'")
+    l2 = pr.evaluate("probe('[route.via,route.safe.index,route.safe.lives,kills,Math.round(score),route.safe.hp]')")
+    ok(l2[0]=='linea2' and l2[2]==2 and l2[3]==45 and l2[4]==7000,
+       'el traspaso a la Linea 2 conserva vidas, bajas y puntos', l2)
+    ok(pr.evaluate("Combinacion.load('pedrito')") is None and pr.evaluate("Linea2.load('pedrito')?.score")==7000,
+       'y la semilla de la L2 queda guardada antes de pelear, liberando la combinacion')
+    pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;let n=0;while(n++<4000&&route.safe.index<1){foes=[];reserve=[];tick();}for(let i=0;i<1400;i++){foes=[];reserve=[];tick();}})()`)")
+    sn = pr.evaluate("window.__s")
+    ok('sweep' in sn and 'coin' in sn,'el tren avisa el freno y suena el timbre de apertura', sn)
+    ok(not fallos,'sin errores en la Linea 2',fallos)
     ctx.close()
     b.close()
 ayuda.resumen("test-metro")
