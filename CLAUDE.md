@@ -1,3 +1,53 @@
+# 18Z · Demo 05.1 · Santa Lucía y la Alameda
+
+## Cuál es la línea del juego (dic 2026)
+
+Hubo DOS líneas de desarrollo en paralelo sobre la misma base `c68703c`, y
+conviene que quede escrito cuál manda, porque las dos tocan `inicio.html`:
+
+- **Ésta** (`feat/neuralia-santa-lucia`, hoy en `main`) es el juego: arte real de
+  Santa Lucía, atlas de seis poses, campaña de la Alameda, seis pistas, modo
+  asistido, controles para zurdos, `PLAN-18Z.md` y `GUIA-04-4.md`.
+- La otra (`claude/game-start-character-select-7x748f`) construyó una arena
+  propia sobre los retratos del reparto, sin arte nuevo. **No va a producción.**
+  Lo que aporta y sí vale la pena mirar está escrito en su `CLAUDE.md`: el
+  integrador único de movimiento, la perspectiva por profundidad y la
+  separación de cuerpos. **No se trajeron tal cual**, y el motivo es concreto:
+  el retroceso de aquí es una serie geométrica calibrada a propósito
+  (`e.push*=.86`) para que los dos primeros puños mantengan al blanco dentro
+  del alcance, y el alcance en unidades (121 / 155) está medido contra esa
+  calibración. Cambiar el integrador sin rehacer esos números rompería el
+  encadenado, que es la jugada central. Se traen cuando haya con qué medirlo
+  en un teléfono, no antes.
+
+## Lo que se arregló al retomar
+
+- **El arnés no arrancaba en este entorno, y no era culpa del juego.**
+  Playwright renombró `chrome-linux` a `chrome-linux64`, así que
+  `chromium_path()` no encontraba nada y Playwright lanzaba su compilación por
+  defecto, que aquí no existe: las doce suites de navegador caían en 0,4 s.
+  Ahora se buscan varios patrones y manda `Z18_CHROME` si está. Además
+  `test-combate.py` y `test-inicio.py` traían `/usr/bin/chromium` escrito a
+  mano: **una suite con la ruta propia es una suite que se apaga sola** el día
+  que el entorno se mueve, así que las dos pasan por `ayuda.chromium_path()`.
+- **`test-fisica.py`**, que faltaba y la guía pedía por escrito (sección 06):
+  las mismas entradas a 30, 60 y 120 Hz tienen que dejar el mundo idéntico
+  —paso, id, vida y posición—. Las entradas se programan por PASO de
+  simulación y no por cuadro; programadas por cuadro, a 30 Hz se pulsaría la
+  mitad de veces y la prueba mediría el guion en vez del motor. Comprobado
+  rompiéndolo: con `tick()` una vez por cuadro en vez de por deuda, caen
+  cuatro comprobaciones y el mensaje dice cuántos pasos se desviaron.
+  También fija que un cuadro de ocho segundos —volver de segundo plano— no
+  adelante el mundo de golpe.
+
+## Lo que la etapa A necesita y no se puede hacer desde aquí
+
+`PLAN-18Z.md` § 03 A pide medir en aparatos reales: cinco arranques fríos y
+cinco calientes en un iPhone con Safari y en un Android de gama media, primer
+cuadro, toque, inicio de partida y errores al volver de segundo plano, con
+metas de póster antes de 1,5 s y pelea en menos de 3 s. Eso lo mide Simón en
+su teléfono; aquí solo se puede dejar el arnés listo y el camino verde.
+
 # 18Z · Demo 03 · Santa Lucía
 
 La portada vuelve al logo original y el selector muestra el icono completo.

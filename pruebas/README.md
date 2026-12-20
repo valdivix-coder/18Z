@@ -25,6 +25,7 @@ suite declarada no está en el disco, **falla** en vez de saltársela.
 | `test-demo.py` | Intro, activación de música, combate, pausa, victoria y derrota | Verifica tanto la entrada directa como la selección de Pedrito |
 | `test-ruta.py` | Campaña y progreso | Tres héroes, cámara, reanudar, derrota y postal |
 | `test-medicion.py` | Medidas locales | Inyecta contadores en memoria para comprobar reloj, pausa, daño y primera pose. |
+| `test-fisica.py` | El mundo no depende de la pantalla | Mismas entradas a 30, 60 y 120 Hz tienen que dar el mismo paso, vida y posición; y un cuadro de ocho segundos no adelanta el mundo de golpe |
 
 ## Cuatro trampas al medir — parecen fallos de la app y no lo son
 

@@ -5,7 +5,12 @@ import ayuda
 from ayuda import ok
 
 with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    # La ruta sale de `ayuda`, no escrita a mano: Playwright renombro
+    # `chrome-linux` a `chrome-linux64` y esta suite —la unica junto con
+    # test-inicio que la traia fija— se cayo entera sin que el juego
+    # tuviera nada. Una sola suite con la ruta propia es una suite que se
+    # apaga sola el dia que el entorno se mueve.
+    b=pw.chromium.launch(executable_path=ayuda.chromium_path(),args=['--no-sandbox'])
     pg=b.new_page(viewport=dict(width=960,height=540))
     code=(Path(ayuda.RAIZ)/'demo.js').read_text()
     hook="""window.probe=(fn)=>eval(fn);"""

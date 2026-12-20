@@ -5,7 +5,8 @@ import os
 import ayuda
 from ayuda import ok
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--autoplay-policy=document-user-activation-required'])
+    # misma razon que en test-combate: la ruta la sabe `ayuda`
+    browser=pw.chromium.launch(executable_path=ayuda.chromium_path(),args=['--no-sandbox','--autoplay-policy=document-user-activation-required'])
     page=browser.new_page(viewport={'width':640,'height':360},is_mobile=True,has_touch=True)
     page.set_default_timeout(8000)
     errors=[]

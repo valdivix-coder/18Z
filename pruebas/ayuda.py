@@ -73,9 +73,26 @@ def servidor():
 
 # ---------------------------------------------------------------- navegador
 def chromium_path():
-    for p in sorted(glob.glob("/opt/pw-browsers/chromium-*/chrome-linux/chrome"), reverse=True):
-        return p
-    return shutil.which("chromium")
+    """Donde esta el Chromium de este entorno.
+
+    Se buscan VARIOS nombres de carpeta a proposito. Playwright renombro
+    `chrome-linux` a `chrome-linux64` entre versiones, y con un solo patron
+    la regresion entera se cayo de golpe sin que la app tuviera nada: al no
+    encontrar ruta se lanzaba el Chromium POR DEFECTO, que apunta a una
+    compilacion que este entorno no trae. `Z18_CHROME` manda sobre todo,
+    para el dia que corra en otra maquina —un runner de CI, por ejemplo—.
+    """
+    fijo = os.environ.get("Z18_CHROME")
+    if fijo and os.path.exists(fijo):
+        return fijo
+    patrones = ["/opt/pw-browsers/chromium-*/chrome-linux*/chrome",
+                "/opt/pw-browsers/chromium-*/*/chrome-linux*/chrome",
+                "/root/.cache/ms-playwright/chromium-*/chrome-linux*/chrome"]
+    for patron in patrones:
+        for p in sorted(glob.glob(patron), reverse=True):
+            if os.access(p, os.X_OK):
+                return p
+    return None
 
 async def navegador(pw, **kw):
     ruta = chromium_path()
