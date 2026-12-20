@@ -156,6 +156,8 @@ código | - | test-inicio test-gestos test-combate test-estable test-ramadas
 
 **Aceptar.** I1–I5 en ambas manos. Eje en cero al siguiente paso, otro dedo intacto, inmediato cambio de dirección al estar libre, sin disparos tras pausa, sin caducar un contacto legítimo sostenido 10 s. Adjuntar fallo de partida y aserción que lo cubre.
 
+Evidencia `pruebas/test-inicio.py` la dirección opuesta se acepta en el primer paso libre
+
 ## R07 · Evitar salidas involuntarias y reanudación durante la carga
 código | R06 | test-gestos test-inicio test-seleccion test-transiciones test-audio
 

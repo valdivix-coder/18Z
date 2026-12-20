@@ -117,14 +117,25 @@ window.Arena = (() => {
     }
     return images.get(name);
   }
-  function release(name){
+  // R06: una accion puede tener varias FUENTES vivas (tecla y dedo). Soltar una no apaga a la otra;
+  // sin fuente (limpieza global: pausa, foco, ocultacion, cambio de modo) se suelta de todas.
+  const origen=new Map();
+  function release(name,src){
+    if(src!==undefined){
+      const s=origen.get(name);
+      if(s){s.delete(src);if(s.size)return;}
+    }
+    origen.delete(name);
     keys.delete(name);
     if(name==='hit'){held=0;fired=false;}
     if(name==='hit'||name==='kick') $(name).classList.remove('pressed');
   }
-  function press(name){
-    if(!active()||route?.stairs||keys.has(name))return;
+  function press(name,src='tecla'){
+    if(!active()||route?.stairs)return;
     if(name==='equip'){cambiarEquipo();return;}
+    let fuentes=origen.get(name);if(!fuentes)origen.set(name,fuentes=new Set());
+    fuentes.add(src);
+    if(keys.has(name))return;
     if((p.grip||p.jump)&&(name==='hit'||name==='kick')){
       if(p.grip||name!=='kick'||p.airKick||p.jump<=moves.kick.wind)return;
     }
@@ -179,7 +190,9 @@ window.Arena = (() => {
   }
   function clearInput(){
     controls.clear();
-    release("hit"); release("kick"); queued=null; keys.clear(); dx=dy=0; stick=null; pad.firstElementChild.style.transform='';
+    release("hit"); release("kick"); queued=null; keys.clear(); origen.clear(); dx=dy=0; stick=null; pad.firstElementChild.style.transform='';
+    // el pedido de equipo pendiente (hasta 8 pasos) tampoco puede sobrevivir a una pausa o a un cambio de modo
+    if(p?.eq)p.eq.pedido=0;
   }
   function message(name,body,action,canShare=false){
     report.classList.toggle('settings',mode==='pause');
@@ -1288,7 +1301,7 @@ window.Arena = (() => {
       if(key){if(!e.repeat)press(key);e.preventDefault();}
     }
   });
-  document.addEventListener('keyup',e=>release(bindings[e.key.toLowerCase()]));
+  document.addEventListener('keyup',e=>release(bindings[e.key.toLowerCase()],'tecla'));
   function move(e){
     if(stick!==e.pointerId)return;
     const r=pad.getBoundingClientRect();
@@ -1299,21 +1312,38 @@ window.Arena = (() => {
     dx=x*strength;dy=y*strength;
     pad.firstElementChild.style.transform='translate('+dx*32+'px,'+dy*32+'px)';
   }
-  pad.onpointerdown=e=>{if(stick==null){stick=e.pointerId;pad.setPointerCapture(stick);move(e);}};
+  // R06: un dueño por funcion, identificado por el puntero. La reserva se hace DESPUES de confirmar
+  // la captura (si lanza, no queda nada reservado) y soltar es idempotente: cualquier final —en el
+  // elemento o en el documento— llega a `finalizar`, que solo toca a SU dueño.
+  function soltarPad(){stick=null;dx=dy=0;pad.firstElementChild.style.transform='';}
+  function finalizar(id){
+    if(stick===id)soltarPad();
+    for(const [name,pid] of [...controls])if(pid===id){controls.delete(name);release(name,'p'+id);}
+  }
+  const soltarContactos=()=>{if(stick!=null)soltarPad();for(const [name,pid] of [...controls]){controls.delete(name);release(name,'p'+pid);}};
+  pad.onpointerdown=e=>{
+    if(!active()||stick!=null)return;
+    try{pad.setPointerCapture(e.pointerId);}catch{return;}
+    stick=e.pointerId;move(e);
+  };
   pad.onpointermove=move;
-  pad.onpointercancel=pad.onpointerup=pad.onlostpointercapture=e=>{if(stick===e.pointerId){stick=null;dx=dy=0;pad.firstElementChild.style.transform='';}};
+  pad.onpointercancel=pad.onpointerup=pad.onlostpointercapture=e=>finalizar(e.pointerId);
+  for(const tipo of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(tipo,e=>finalizar(e.pointerId),true);
+  // un movimiento de raton o lapiz sin boton activo es un final perdido; el pulgar quieto NO se suelta por tiempo
+  document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&!e.buttons)finalizar(e.pointerId);},true);
+  // sin dedos en pantalla no puede haber ningun contacto: solo se mira la CUENTA, no los identificadores
+  for(const tipo of ['touchend','touchcancel'])document.addEventListener(tipo,e=>{if(e.touches.length===0)soltarContactos();},true);
+  window.addEventListener('pagehide',()=>{if(active())pause();else clearInput();});
   for(const name of buttons){
     const el=$(name);
     el.onpointerdown=e=>{
       if(!active())return;
       if(controls.has(name))return;
-      controls.set(name,e.pointerId);
-      el.setPointerCapture(e.pointerId);press(name);
+      try{el.setPointerCapture(e.pointerId);}catch{return;}
+      controls.set(name,e.pointerId);press(name,'p'+e.pointerId);
     };
-    el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>{
-      if(controls.get(name)===e.pointerId){controls.delete(name);release(name);}
-    };
-    el.onclick=e=>{if(!e.detail){press(name);release(name);}};
+    el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>finalizar(e.pointerId);
+    el.onclick=e=>{if(!e.detail){press(name,'clic');release(name,'clic');}};
   }
   $('equip').onpointerdown=e=>{if(!active())return;e.preventDefault();press('equip');};
   $('equip').onclick=e=>{if(!e.detail)press('equip');};
