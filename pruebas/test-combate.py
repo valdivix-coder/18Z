@@ -187,5 +187,98 @@ with sync_playwright() as pw:
     ok(tope['fondo'] and not tope['fondoFuera'],
        'y al fondo alcanza menos: 110 si, 114 ya no', tope)
     pg.evaluate("probe('exit()')")
+
+    # ========================= LA ESQUIVA =========================
+    # Tres tiempos, como todo golpe de este juego: activa (intocable),
+    # recupera (tocable y sin atacar) y espera (sin volver a esquivar).
+    # Los tres se comprueban, porque quitar cualquiera convierte la
+    # esquiva en un boton de invulnerabilidad.
+    pg.evaluate('c=>Arena.open(GRILLA.find(h=>h.id===c))', 'pedrito')
+    esq = pg.evaluate("""s=>probe(s)""", """(()=>{
+      reset();mode='fight';assisted=false;foes=[];
+      const r={};
+      // un solo toque NO esquiva: camina
+      press('left'); r.unSolo=p.esq; release('left');
+      // doble toque dentro del plazo SI
+      press('left'); release('left'); press('left');
+      r.doble=p.esq; r.dirX=Math.round(p.esqX);
+      release('left');
+      return r;
+    })()""")
+    ok(esq['unSolo'] == 0, 'un solo toque de direccion no esquiva', esq)
+    ok(esq['doble'] > 0, 'el doble toque si', esq)
+    ok(esq['dirX'] == -1, 'y se va hacia donde apunta el gesto', esq)
+
+    intocable = pg.evaluate("""s=>probe(s)""", """(()=>{
+      reset();mode='fight';
+      const e={x:p.x+40,y:p.y,hp:100,hurt:0,cool:0,wind:0,attack:0,stride:0,face:1,heavy:false};
+      foes=[e];
+      press('left');release('left');press('left');release('left');
+      const antes=p.hp;
+      hurtPlayer(e,20);                 // golpe en plena esquiva
+      const durante=p.hp;
+      for(let i=0;i<40;i++)tick();      // pasa la esquiva y la recuperacion
+      p.inv=0;
+      hurtPlayer(e,20);                 // ya tocable
+      return {antes,durante,despues:p.hp};
+    })()""")
+    ok(intocable['durante'] == intocable['antes'],
+       'durante la esquiva no se recibe dano', intocable)
+    ok(intocable['despues'] < intocable['durante'],
+       'y pasada la esquiva si', intocable)
+
+    bloqueo = pg.evaluate("""s=>probe(s)""", """(()=>{
+      reset();mode='fight';
+      foes=[{x:p.x+100,y:p.y,hp:100,hurt:0,cool:9,wind:0,attack:0,stride:0,face:-1}];
+      press('right');release('right');press('right');release('right');
+      // mientras dura la parte activa, atacar no hace nada
+      press('hit'); for(let i=0;i<6;i++)combat(); release('hit');
+      const enActiva=foes[0].hp;
+      while(p.esq>0)tick();
+      press('hit'); for(let i=0;i<6;i++)combat(); release('hit');
+      const enRecupera=foes[0].hp;
+      while(p.esqRec>0)tick();
+      p.cool=0;
+      foes[0].x=p.x+100;
+      press('hit'); for(let i=0;i<20;i++)combat(); release('hit');
+      return {enActiva,enRecupera,despues:foes[0].hp,espera:p.esqEspera};
+    })()""")
+    ok(bloqueo['enActiva'] == 100 and bloqueo['enRecupera'] == 100,
+       'no se puede atacar esquivando ni recuperandose', bloqueo)
+    ok(bloqueo['despues'] < 100, 'y despues si', bloqueo)
+
+    encadenar = pg.evaluate("""s=>probe(s)""", """(()=>{
+      reset();mode='fight';foes=[];
+      press('left');release('left');press('left');release('left');
+      const uno=p.esquivas;
+      while(p.esq>0||p.esqRec>0)tick();
+      press('left');release('left');press('left');release('left');
+      const dos=p.esquivas;             // la espera todavia corre
+      while(p.esqEspera>0)tick();
+      press('left');release('left');press('left');release('left');
+      return {uno,dos,tres:p.esquivas};
+    })()""")
+    ok(encadenar['dos'] == encadenar['uno'],
+       'no se encadena: la espera lo impide', encadenar)
+    ok(encadenar['tres'] == encadenar['uno'] + 1,
+       'y cuando la espera termina, vuelve', encadenar)
+
+    # LA RECUPERACION TEMPRANA: esquivar dentro del dolor saca del
+    # aturdimiento. Es la otra mitad de lo que el plan pide.
+    rescate = pg.evaluate("""s=>probe(s)""", """(()=>{
+      reset();mode='fight';
+      const e={x:p.x+40,y:p.y,hp:100,face:1,heavy:false};
+      foes=[e];
+      hurtPlayer(e,10);
+      const dolor=p.hurt>0;
+      p.inv=0;
+      press('left');release('left');press('left');release('left');
+      return {dolor, tras:p.hurt, rescates:p.rescates, esq:p.esq};
+    })()""")
+    ok(rescate['dolor'], 'el golpe aturde', rescate)
+    ok(rescate['tras'] == 0 and rescate['esq'] > 0,
+       'y esquivar dentro del aturdimiento saca de el', rescate)
+    ok(rescate['rescates'] == 1, 'y queda contado como rescate', rescate)
+    pg.evaluate("probe('exit()')")
     b.close()
 ayuda.resumen("test-combate")

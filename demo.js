@@ -18,7 +18,11 @@ window.Arena = (() => {
       else if(route.safe.index===5)hint='ENTRA AL METRO   ▸';
       else hint=touch.matches?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON D O FLECHA DERECHA  ▸';
     }
-    else if(foes.some(e=>e.warn))hint='↑  SAL DE LA FRANJA  ↓';
+    else if(p.esq>0)hint='¡INTOCABLE!';
+    else if(foes.some(e=>e.warn))hint=touch.matches
+      ? 'DOBLE TOQUE EN LA PALANCA PARA ESQUIVAR'
+      : 'DOBLE TOQUE DE DIRECCIÓN PARA ESQUIVAR';
+    else if(p.hurt>0 && !p.esqEspera)hint='DOBLE TOQUE  /  SÁCATE DE ENCIMA';
     else if(foes.some(e=>e.runner && e.rest))hint='¡AHORA!   /   CONTRAATACA';
     else if(steps<p.evadeUntil)hint=touch.matches?'FRENA AL CORREDOR CON PATADA':'K   /   FRENA AL CORREDOR';
     else if(steps<p.breakUntil)hint='¡GUARDIA ROTA!   /   ATACA';
@@ -37,6 +41,43 @@ window.Arena = (() => {
   }
   const art = [], images=new Map();
   const chargeTime=72, recharge=144;
+  /* =====================================================================
+     LA ESQUIVA, Y LA RECUPERACION QUE VIENE CON ELLA  (etapa B del plan)
+
+     Hasta aqui la unica defensa era caminar. Eso deja el combate en una
+     sola direccion: atacar o esperar. Y choca con lo que la propia
+     etapa A pide —«que mantener pulsado un boton tenga una
+     contrapartida»—: cargar el especial te deja doce pasos quieto y sin
+     nada que hacer si el pesado arranca su golpe.
+
+     TRES TIEMPOS, como todo golpe de este juego (guia, seccion 06):
+       · ACTIVA (11 pasos): te desplazas rapido y eres INTOCABLE;
+       · RECUPERA (15 pasos): ya eres tocable y no puedes atacar;
+       · ESPERA (38 pasos desde que empieza): no puedes volver a esquivar.
+     Los tres hacen falta. Sin recuperacion, esquivar seria gratis y el
+     juego se volveria apretar el gesto sin parar; sin espera, se podria
+     encadenar esquiva con esquiva y cruzar la pantalla sin tocar nada.
+
+     Y LA RECUPERACION TEMPRANA: esquivar DENTRO del dolor de un golpe
+     recibido te saca antes del aturdimiento, a cambio de la espera
+     completa. Es lo que el plan llama «recuperacion», y es una decision
+     de riesgo: te libera ahora y te deja sin esquiva para lo que venga.
+
+     EL GESTO es doble toque de direccion —palanca o tecla—. No hay un
+     tercer boton y no se iba a inventar uno: la pantalla ya tiene
+     palanca, puno y patada, y en horizontal no sobra sitio para el
+     pulgar. El doble toque es el gesto que cualquier juego de pelea usa
+     para desplazarse, asi que se reconoce sin explicarlo — y de todos
+     modos el entrenador lo dice cuando hace falta.
+     ===================================================================== */
+  const ESQ_ACTIVA=11, ESQ_RECUPERA=15, ESQ_ESPERA=38;
+  /* EL DOBLE TOQUE SE MIDE EN PASOS DE SIMULACION, no en milisegundos
+     de reloj. Con `performance.now()` el mismo guion de entradas daba
+     mundos distintos a 30, 60 y 120 Hz —las teclas caen en el mismo
+     PASO pero a distinta hora— y el juego dejaba de ser el mismo en
+     todos los telefonos. Lo caza `test-fisica`, y lo cazo: esta esquiva
+     rompio esa suite en su primer intento. 18 pasos son 0,3 s. */
+  const ESQ_VELOCIDAD=330, ESQ_DOBLE=18;
   const controls=new Map();
   let assisted=false, reserve=[], steps=0;
   const powers={
@@ -103,6 +144,9 @@ window.Arena = (() => {
   }
   function press(name){
     if(!active()||route?.stairs||keys.has(name))return;
+    if(name==='left'||name==='right'||name==='up'||name==='down'){
+      if(tocoDireccion(name)){ keys.add(name); return; }
+    }
     keys.add(name);
     if(route?.banner>0&&!route.locked&&(name==='hit'||name==='kick'))route.banner=0;
     if(name==='hit'||name==='kick'){
@@ -112,6 +156,45 @@ window.Arena = (() => {
       queued={name,ttl:10};
     }
   }
+  /* `dir` es la direccion del gesto; si viene en cero se esquiva hacia
+     ATRAS, que es lo que quiere decir un doble toque sin rumbo claro. */
+  function esquivar(ex,ey){
+    if(!active()||route?.stairs) return false;
+    if(p.esq>0||p.esqRec>0||p.esqEspera>0) return false;
+    /* Dentro del dolor SI se puede: es la recuperacion temprana. Dentro
+       de un ataque propio no, o el golpe se cancelaria solo. */
+    if(p.attack>0) return false;
+    const largo=Math.hypot(ex,ey);
+    if(largo<.2){ ex=-p.face; ey=0; }
+    else { ex/=largo; ey/=largo; }
+    const rescate = p.hurt>0;
+    if(rescate){ p.hurt=0; p.rescates++; }
+    p.esq=ESQ_ACTIVA; p.esqRec=ESQ_RECUPERA; p.esqEspera=ESQ_ESPERA;
+    p.esqX=ex; p.esqY=ey*.62;          /* el eje de profundidad va al 62 % */
+    p.inv=Math.max(p.inv,(ESQ_ACTIVA+2)/60);
+    p.esquivas++;
+    cancelCharge(); queued=null; p.attack=0; p.combo=0;
+    A.fx('swish',p.x);
+    A.voice(13,p.x,1.12,.26);
+    impact(p.x-p.face*10,p.y-18,rescate?'#ffda44':'#84d9ff',0);
+    return true;
+  }
+  /* Doble toque de direccion. Se guarda CUANDO se toco cada direccion y
+     no un contador: con un contador, tocar izquierda y despues derecha
+     contaria como doble y se esquivaria sin querer. */
+  const ultimaDir={};
+  function tocoDireccion(nombre){
+    const t=steps;
+    const antes=ultimaDir[nombre];
+    ultimaDir[nombre]=t;
+    /* `antes > t` significa que el contador se reinicio entre los dos
+       toques (otra pelea): no es un doble toque, es basura de la
+       anterior. */
+    if(antes===undefined || antes>t || t-antes>ESQ_DOBLE) return false;
+    ultimaDir[nombre]=0;
+    const d={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[nombre];
+    return d ? esquivar(d[0],d[1]) : false;
+  }
   function cancelCharge(){
     held=0;
     if(keys.has('hit'))fired=true;
@@ -119,6 +202,8 @@ window.Arena = (() => {
   function clearInput(){
     controls.clear();
     release("hit"); release("kick"); queued=null; keys.clear(); dx=dy=0; stick=null; pad.firstElementChild.style.transform='';
+    for(const k in ultimaDir) delete ultimaDir[k];
+    ultimoPad=-999; rumboPad=[0,0];
   }
   function message(name,body,action,canShare=false){
     report.classList.toggle('settings',mode==='pause');
@@ -171,7 +256,8 @@ window.Arena = (() => {
   function reset(){
     cancelAnimationFrame(frame); clearInput();
     lastImpact=-1; steps=0;
-    p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0};
+    p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0,
+       esq:0,esqRec:0,esqEspera:0,esqX:0,esqY:0,esquivas:0,rescates:0};
     foes=[]; cards=[]; bursts=[]; score=kills=wave=now=next=freeze=debt=0;
     mode='ready';
     if(route){
@@ -318,7 +404,7 @@ window.Arena = (() => {
       held=Math.min(chargeTime,held+1);
       if(held===30)A.fx('charge',p.x);
     }
-    if(!p.cool&&!p.hurt){
+    if(!p.cool&&!p.hurt&&!p.esq&&!p.esqRec){
       if(held>=chargeTime) attack('power');
       else if(queued) attack(queued.name);
       else if(assisted && keys.has('kick')) attack('kick');
@@ -464,16 +550,30 @@ window.Arena = (() => {
     now+=dt;steps++;reinforce();
     if(p.magic)p.magic--;
     for(const key of ['hurt','inv']) p[key]=Math.max(0,p[key]-dt);
+    if(p.esqEspera>0)p.esqEspera--;
+    if(p.esqRec>0 && p.esq<=0)p.esqRec--;
     combat();
     let x=dx+Number(keys.has('right'))-Number(keys.has('left'));
     let y=dy+Number(keys.has('down'))-Number(keys.has('up'));
     const norm=Math.max(1,Math.hypot(x,y));
+    if(p.esq>0){
+      /* LA ESQUIVA MANDA sobre la palanca mientras dura: si la entrada
+         siguiera sumando, soltar el dedo a mitad la cortaria y el gesto
+         seria distinto cada vez. */
+      p.esq--;
+      const f=p.esq/ESQ_ACTIVA;                 /* frena al final */
+      p.x+=p.esqX*ESQ_VELOCIDAD*(.35+.65*f)*dt;
+      p.y+=p.esqY*ESQ_VELOCIDAD*(.35+.65*f)*dt;
+      clamp(p);
+      p.moving=false;
+    }else{
     p.moving=!p.hurt && !p.attack && Math.hypot(x,y)>0;
     if(p.moving){
       p.x+=x/norm*218*dt; p.y+=y/norm*133*dt;
       if(Math.abs(x)>.15) p.face=Math.sign(x);
       p.stride+=dt; clamp(p);
       if(Math.floor(p.stride*4)!==Math.floor((p.stride-dt)*4))A.fx("boot",p.x);
+    }
     }
 
     advanceEffects();
@@ -584,6 +684,12 @@ window.Arena = (() => {
     if(steps<a.slipUntil && !REDUCE)ctx.rotate(.22);
     if(a.warn||a.dash)ctx.rotate(a.dash?-.26:-.14);
     if(a.hurt&&!REDUCE)ctx.rotate((player?-1:1)*.16*Math.min(1,a.hurt*7));
+    if(player && p.esq>0){
+      /* inclinada hacia donde va y medio transparente: es lo que dice
+         «ahora no me pueden tocar» sin un rotulo encima */
+      ctx.rotate(-.34*(p.esqX*a.face>=0?1:-1));
+      ctx.globalAlpha=.78;
+    }
     if(player && p.inv>0 && Math.floor(now*14)%2) ctx.globalAlpha=.64;
     if(!player&&a.wind)ctx.translate(7,0);
     const adjust=player?offsets[hero.id][idx]:a.attack?-19:0;
@@ -741,9 +847,23 @@ window.Arena = (() => {
     const radius=Math.hypot(x,y);
     const strength=radius>.15?Math.min(1,(radius-.15)/.85)/radius:0;
     dx=x*strength;dy=y*strength;
+    if(Math.hypot(dx,dy)>.35) rumboPad=[dx,dy];
     pad.firstElementChild.style.transform='translate('+dx*32+'px,'+dy*32+'px)';
   }
-  pad.onpointerdown=e=>{if(stick==null){stick=e.pointerId;pad.setPointerCapture(stick);move(e);}};
+  /* DOBLE TOQUE EN LA PALANCA = esquiva. La direccion sale de donde
+     quedo el pulgar en el toque anterior, no de donde esta ahora: en el
+     instante del segundo toque el dedo acaba de aterrizar y la palanca
+     todavia esta en cero, asi que leerla ahora daria siempre «hacia
+     atras». Se guarda el ultimo rumbo con fuerza suficiente. */
+  let ultimoPad=-999, rumboPad=[0,0];
+  pad.onpointerdown=e=>{
+    if(stick!=null) return;
+    const t=steps;
+    if(t-ultimoPad<=ESQ_DOBLE && t>=ultimoPad && esquivar(rumboPad[0],rumboPad[1])){
+      ultimoPad=-999;
+    }else ultimoPad=t;
+    stick=e.pointerId;pad.setPointerCapture(stick);move(e);
+  };
   pad.onpointermove=move;
   pad.onpointercancel=pad.onpointerup=pad.onlostpointercapture=e=>{if(stick===e.pointerId){stick=null;dx=dy=0;pad.firstElementChild.style.transform='';}};
   for(const name of ['hit','kick']){
@@ -779,5 +899,5 @@ window.Arena = (() => {
     if(mode==='result')Postal.open({stage:route?1:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:p.hp>0});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
-  return {open,prepare,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
+  return {open,prepare,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y,esquiva:p?.esq||0,esqRec:p?.esqRec||0,esqEspera:p?.esqEspera||0,esquivas:p?.esquivas||0,rescates:p?.rescates||0};}};
 })();

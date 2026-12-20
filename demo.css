@@ -239,3 +239,20 @@
   background:#1d1840;color:#fff3dc;border:2px solid #4b4480;border-radius:9px;
   padding:9px 16px;margin-right:8px;cursor:pointer;min-height:40px}
 #medida button:first-child{border-color:#caff41;color:#caff41}
+
+/* ---- la invitacion a oir, solo durante la intro ----
+   Va centrada y abajo, fuera del recorrido de la camara del video y
+   lejos de «SALTAR INTRO»: compite con el, no con la pieza. Y no
+   captura toques (`pointer-events:none`) porque cualquier toque de la
+   pantalla ya destraba el sonido — un boton aqui seria una puerta de
+   mas para el mismo gesto. */
+#oir{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:10px;padding:10px 18px;z-index:24;
+  background:#0d0820e0;border:2px solid #caff41;border-radius:999px;
+  color:#caff41;pointer-events:none;animation:oirLate 2.2s ease-in-out infinite}
+#oir b{font:700 13px Bungee,Impact,sans-serif;letter-spacing:.12em}
+#oir svg{width:22px;height:22px;display:block}
+@keyframes oirLate{0%,100%{opacity:.82;transform:translateX(-50%) scale(1)}
+  50%{opacity:1;transform:translateX(-50%) scale(1.045)}}
+@media(prefers-reduced-motion:reduce){#oir{animation:none}}
+#stage.fighting #oir,#stage:has(#pg-sel.on) #oir{display:none}

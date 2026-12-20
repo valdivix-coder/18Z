@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=57">
-<link rel="preload" href="demo.js?v=57" as="script">
+<link rel="stylesheet" href="demo.css?v=59">
+<link rel="preload" href="demo.js?v=59" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,8 +260,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.1 · B57</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.1 · B59</span></div>
   <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
+  <div id="oir" hidden aria-hidden="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+      <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"
+            stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <b>TOCA PARA OÍR SANTIAGO</b>
+  </div>
   <div id="medida" hidden role="dialog" aria-label="Medición de la etapa A">
     <h2>MEDICIÓN · ETAPA A</h2>
     <pre id="medidaTxt"></pre>
@@ -360,7 +368,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=57"></script>
+<script src="identidad.js?v=59"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -386,7 +394,7 @@ var PERSONAJES = [
      las boinas — normalizar por el alto de la tinta encoge el cuerpo de
      quien lleva algo puesto. 485 -> 492, y sigue bajo el techo del
      reparto (530 de Pedrito), asi que no mueve la escala de la portada. */
-  {id:"falzate", nom:"Falzate", w:361,h:492,sexo:"h",color:"#a8d746"}
+  {id:"falzate", nom:"Falzate", w:361,h:518,sexo:"h",color:"#a8d746"}
 ];
 /* LA GRILLA VA EN ORDEN ALFABETICO, y se DERIVA del nombre en vez de
    depender del orden en que se escribio la lista de arriba: asi sumar a
@@ -991,6 +999,11 @@ function paintSnd(){
   sndBtn.setAttribute("aria-pressed", son ? "true" : "false");
   sndBtn.setAttribute("aria-label", son ? "Silenciar el sonido" : "Activar el sonido");
   $("enableAudio").hidden = viva || !A.on;
+  /* La invitacion GRANDE solo durante la intro: es cuando el sonido es
+     la mitad de la pieza y cuando una etiqueta en una esquina no la ve
+     nadie. Al entrar al titulo manda el boton de siempre. */
+  var oir = $("oir");
+  if(oir) oir.hidden = viva || !A.on || ended;
   sndBtn.title = son ? "Silenciar" : "Activar sonido";
 }
 /* Se reintenta varias veces por si el visor si concede el permiso: donde
@@ -1147,6 +1160,7 @@ function toTitle(returning=false){
   if(ended) return;
   $("skip").hidden = true;
   ended = true; playing = false; clearClock();
+  paintSnd();   /* la invitacion grande es de la intro: aqui ya se fue */
   prefs.set("intro","seen");
   if(!returning)fogonazo(true);
   $("prologo").classList.remove("roll");
@@ -1274,6 +1288,16 @@ function alTocar(el, fn){
   });
   el.addEventListener("click", function(e){
     e.stopPropagation();
+    /* `e.detail` distingue el click de un PUNTERO (detail 1) del de un
+       TECLADO (detail 0), y hace falta: con Enter sobre un boton
+       enfocado no hay `pointerdown` delante y el click es la unica
+       forma de activarlo.
+
+       Se intento quitarlo —un toque tactil sintetico llega con detail 0
+       y se colaba, ejecutando el boton dos veces— y el remedio fue peor:
+       Enter sobre la portada dejo de abrir el selector. El doble disparo
+       del toque se resolvio donde de verdad dolia, excluyendo el boton
+       de sonido del destrabe global; esta linea se queda como estaba. */
     if(e.detail && Date.now() - ultimo < 800) return;
     fn(e);
   });
@@ -1304,11 +1328,21 @@ alTocar($("cta"),function(){ if(!$("cta").disabled) onTap(null); });
 alTocar($("roster"),function(){ if(!$("roster").disabled){wakeAudio();Arena.open(SEL.last);} });
 alTocar(sndBtn, function(){
   /* Dos caminos que no se pueden mezclar:
-     1) el audio todavia no esta destrabado -> destrabar y encender.
-     2) ya esta vivo -> alternar encendido/apagado.
+     1) ahora mismo NO SE OYE -> destrabar y encender.
+     2) se esta oyendo -> silenciar.
      Antes se forzaba A.on=true antes de alternar, asi que la alternancia
-     siempre terminaba en apagado y el boton quedaba pegado. */
-  if(!A.live() || !A.started){
+     siempre terminaba en apagado y el boton quedaba pegado.
+
+     Y la condicion es «se oye», la MISMA que pinta el icono, no «el
+     contexto esta vivo». La diferencia aparecio con el destrabe global:
+     el toque en este boton ya destraba el audio en fase de captura, asi
+     que para cuando corre esta funcion el contexto puede estar vivo y el
+     boton se iba por la rama de ALTERNAR — o sea, el primer toque en el
+     boton de sonido SILENCIABA en vez de encender. Atandolo a lo que el
+     icono muestra, el boton no puede hacer lo contrario de lo que
+     dibuja. */
+  var seOye = A.on && A.live() && A.started;
+  if(!seOye){
     A.on = true;
     try{localStorage.setItem("18z.sound","on");}catch(e){}
     wakeAudio(function(){
@@ -1318,17 +1352,12 @@ alTocar(sndBtn, function(){
     paintSnd();
     return;
   }
-  A.on = !A.on;
-  try{localStorage.setItem("18z.sound",A.on?"on":"off");}catch(e){}
+  A.on = false;
+  try{localStorage.setItem("18z.sound","off");}catch(e){}
   var t = A.ctx.currentTime;
   A.master.gain.cancelScheduledValues(t);
   A.master.gain.setValueAtTime(A.master.gain.value, t);
-  if(A.on){
-    A.start();
-    A.master.gain.linearRampToValueAtTime(0.85, t + 0.22);
-  } else {
-    A.master.gain.linearRampToValueAtTime(0, t + 0.18);
-  }
+  A.master.gain.linearRampToValueAtTime(0, t + 0.18);
   paintSnd();
 });
 alTocar($("replayBtn"), function(){ wakeAudio(); A.pick(); risen = false; startVideo(); });
@@ -1459,8 +1488,30 @@ if(A.on && A.init()){
   if(A.live()) wakeAudio();
   else A.ctx.resume().then(tryUnlock,paintSnd);
 }
-// En iOS el gesto válido puede llegar recién al soltar el dedo.
-document.addEventListener("touchend", tryUnlock, {passive:true});
+/* UN GESTO ES UN GESTO, VENGA DE DONDE VENGA.
+
+   `onTap` ya destrababa el sonido, pero solo cuando el toque LLEGABA a
+   el: `#tools`, `#credits`, los botones del parte y varios mas cortan la
+   propagacion a proposito, asi que si el primer gesto de la persona caia
+   en uno de ellos —y «SALTAR INTRO» es justamente lo primero que mucha
+   gente toca— el navegador daba el permiso y nadie lo usaba. El sonido
+   se quedaba apagado hasta el toque siguiente, que podia no llegar.
+
+   Esto escucha en fase de CAPTURA sobre `window`, asi que corre antes
+   que cualquier manejador y ninguno se lo puede comer. Es idempotente:
+   `tryUnlock` no hace nada si el audio ya esta vivo. En iOS el gesto
+   valido puede llegar recien al soltar el dedo, de ahi `touchend`. */
+["pointerdown", "touchend", "keydown"].forEach(function(ev){
+  addEventListener(ev, function(e){
+    /* EL BOTON DE SONIDO SE EXCLUYE, y no es un detalle: destrabar en
+       captura deja el audio VIVO antes de que corra su propio manejador,
+       asi que el boton leia «ya se oye» y el primer toque silenciaba en
+       vez de encender. Ese boton tiene sus dos caminos escritos y sabe
+       cual le toca; los demas no, y son los que esto viene a cubrir. */
+    if(e && e.target && e.target.closest && e.target.closest("#sndBtn")) return;
+    tryUnlock();
+  }, {capture:true, passive:true});
+});
 if(still.complete) FX.prepare(still);
 else still.addEventListener("load", function(){ FX.prepare(still); }, {once:true});
 
@@ -1487,6 +1538,6 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=57"></script>
-<script src="demo.js?v=57"></script>
+<script src="game/stages.js?v=59"></script>
+<script src="demo.js?v=59"></script>
 </body></html>

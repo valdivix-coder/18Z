@@ -81,6 +81,75 @@ async def main():
 
         ok(not errores, "sin errores de JavaScript", errores[:2])
         await b.close()
+
+        # ============ EL SONIDO ARRANCA CON EL PRIMER GESTO, SEA CUAL SEA ============
+        # Ningun navegador deja sonar sin un gesto, asi que lo que se
+        # puede garantizar es que NINGUN gesto se desperdicie. Varios
+        # botones cortan la propagacion a proposito —`alTocar` lo hace
+        # para todos—, de modo que el permiso que el navegador acababa de
+        # dar se perdia si el primer toque caia en uno que no llamara a
+        # `wakeAudio()` a mano. Se comprueba la PROPIEDAD sobre todos los
+        # botones de la portada y no sobre una lista escrita: el boton
+        # que alguien agregue manana entra solo.
+        for boton in await botones_de_portada(pw):
+            b2, pg2, _, _ = await abrir_sin_autoplay(pw)
+            await pg2.evaluate("i=>document.getElementById(i)"
+                               ".dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))",
+                               boton)
+            await pg2.wait_for_timeout(500)
+            ok(await pg2.evaluate("A.live()"),
+               "el primer toque en «%s» destraba el sonido" % boton)
+            await b2.close()
+
+        # UN TOQUE, UNA ACCION. `alTocar` escucha `pointerdown` Y `click`,
+        # y el guardia que evitaba la doble ejecucion miraba `e.detail`:
+        # el click sintetico de un toque tactil llega con detail 0, se
+        # colaba, y el boton se ejecutaba dos veces. En el de sonido eso
+        # era encender y silenciar en el mismo toque. Se mide por el
+        # resultado —tres toques tienen que dar oye / no oye / oye—
+        # porque contar llamadas exigiria instrumentar el juego.
+        b4, pg4, _, _ = await abrir_sin_autoplay(pw)
+        estados = []
+        for _ in range(3):
+            await pg4.tap("#sndBtn")
+            await pg4.wait_for_timeout(450)
+            estados.append(await pg4.evaluate("A.on && A.live() && A.started"))
+        ok(estados == [True, False, True],
+           "un toque es una accion: el boton de sonido alterna de a uno",
+           estados)
+        await b4.close()
+
+        # Y la invitacion grande solo existe mientras la intro corre.
+        b3, pg3, _, _ = await abrir_sin_autoplay(pw)
+        ok(not await pg3.evaluate("document.getElementById('oir').hidden"),
+           "durante la intro se invita a oir, en grande y al centro")
+        await pg3.evaluate("A.ctx.resume()")
+        await pg3.wait_for_timeout(400)
+        await pg3.evaluate("paintSnd()")
+        ok(await pg3.evaluate("document.getElementById('oir').hidden"),
+           "y se va sola en cuanto el sonido suena")
+        await b3.close()
     ayuda.resumen("test-audio")
+
+
+async def abrir_sin_autoplay(pw):
+    """Como llega un telefono: sin permiso de reproduccion automatica."""
+    b = await ayuda.navegador(pw, args=["--autoplay-policy=document-user-activation-required"])
+    pg = await b.new_page(viewport={"width": 844, "height": 390}, has_touch=True)
+    err = []
+    pg.on("pageerror", lambda e: err.append(str(e)))
+    await pg.goto(ayuda.servidor())
+    await pg.wait_for_timeout(900)
+    return b, pg, err, None
+
+
+async def botones_de_portada(pw):
+    b, pg, _, _ = await abrir_sin_autoplay(pw)
+    ids = await pg.evaluate("""[...document.querySelectorAll('button[id]')]
+        .filter(x=>!x.closest('[hidden]') && !x.closest('#arena') &&
+                   !x.closest('#pg-sel') && x.offsetParent)
+        .map(x=>x.id)""")
+    await b.close()
+    return ids
 
 asyncio.run(main())

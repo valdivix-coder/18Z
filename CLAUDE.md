@@ -126,15 +126,24 @@ cayó entera. Con la bandera, la única que lo enciende es la suite que lo prueb
 
 ## El reparto, al día (dic 2026)
 
-- **Falzate lleva sombrero.** Salfate se reconoce por tres cosas y el dibujo ya traía
-  dos —los lentes y la perilla—; faltaba la tercera. El sombrero está **pintado sobre
-  el dibujo existente** con `PIL`, no dibujado de nuevo: fieltro negro con copa
-  hundida, cinta, ala corta y grano, más la sombra proyectada sobre la frente. Costó
-  dos intentos y el primero enseña qué mirar: estaba demasiado arriba y demasiado
-  plano, y se leía como un vector pegado encima de una pintura. **Se juzga al tamaño
-  real de uso** —la casilla y el panel—, no a tamaño completo.
-  El dibujo creció 52 px por arriba, así que: la estatura NO se recalcula desde la
-  tinta (se conserva la escala del cuerpo, 485 → 492, regla de las aureolas y las
+- **Falzate lleva sombrero, y es VERDE LIMA.** Salfate se reconoce por tres cosas y
+  el dibujo ya traía dos —los lentes y la perilla—; faltaba la tercera. El modelo lo
+  eligió Simón: copa alta y ala ancha, al estilo del cantante de Jamiroquai. No es un
+  adorno al azar: Falzate ya llevaba el verde lima en su ficha (`#a8d746`) y en el
+  alien de la polera, así que el sombrero cierra su paleta en vez de pelearse con ella.
+  **La cara no se toca.** Los rasgos son de la lámina original —el parecido es
+  innegociable— y lo único que el sombrero deja sobre el rostro es su sombra.
+  El sombrero vive en `herramientas/sombrero-falzate.py`, no en un directorio
+  temporal: es la única forma de volver a generarlo si hay que corregirlo.
+  **Cuatro intentos, y cada uno enseña dónde mirar:** el primero flotaba sobre la
+  cabeza con un ala enorme y pelusa en todo el contorno (se leía como sombrero de San
+  Patricio con pasto); el segundo dejó dos elipses oscuras en las puntas del ala que
+  parecían orejas; el tercero mostró dos escalones en los hombros de la copa porque el
+  sombreado del cuerpo usaba `ab` (44) y la cúpula `aa` (40); el cuarto, un parche de
+  luz con canto vivo donde se tocaban dos gradientes parecidos pero distintos.
+  **Se juzga al tamaño real de uso** —la casilla y el panel—, no a tamaño completo.
+  El dibujo creció 89 px por arriba, así que: la estatura NO se recalcula desde la
+  tinta (se conserva la escala del cuerpo, 485 → 518, regla de las aureolas y las
   boinas), el lienzo se recorta a la tinta otra vez, y el rostro se regenera con
   `rostros.py` con su ancla nueva en `ajuste.json`.
 - **«La Soa Evelyn» pasó a «La Tía Evelyn».** Era un nombre escrito tal como llegó.
@@ -215,6 +224,71 @@ golpe del zombi, los especiales, las chispas y el aro de carga.
 HUD dentro, el alto medido era constante y la comprobación pasaba igual quitando la
 perspectiva — pasó), que una distancia que alcanza al frente no alcance al fondo, y
 que en 421 el puño llegue exactamente a 121. Tres mutaciones, cada una cae.
+
+## La esquiva, y la recuperación que viene con ella (etapa B)
+
+Hasta la B58 la única defensa era caminar. Eso deja el combate en una sola dirección
+—atacar o esperar— y choca con lo que la propia etapa A pide: «que mantener pulsado
+un botón tenga una contrapartida». Cargar el especial te deja doce pasos quieto y sin
+nada que hacer si el pesado arranca su golpe.
+
+**Tres tiempos, como todo golpe de este juego** (guía, sección 06):
+activa (11 pasos, te desplazas rápido y eres **intocable**), recupera (15 pasos, ya
+eres tocable y no puedes atacar) y espera (38 pasos desde el inicio, no puedes volver
+a esquivar). Los tres hacen falta: sin recuperación, esquivar sería gratis y el juego
+se volvería apretar el gesto sin parar; sin espera, se encadenaría una esquiva con
+otra y se cruzaría la pantalla sin tocar nada.
+
+**La recuperación temprana** es la otra mitad: esquivar DENTRO del dolor de un golpe
+recibido te saca del aturdimiento, a cambio de la espera completa. Te libera ahora y
+te deja sin esquiva para lo que venga — una decisión de riesgo, no un regalo.
+
+**El gesto es doble toque de dirección**, palanca o tecla. No hay un tercer botón y no
+se inventó uno: la pantalla ya tiene palanca, puño y patada, y en horizontal no sobra
+sitio para el pulgar. En la palanca, la dirección sale del **último rumbo con fuerza**
+y no de dónde está el dedo en el instante del segundo toque: ahí el dedo acaba de
+aterrizar y la palanca está en cero, así que leerla daría siempre «hacia atrás».
+El entrenador lo dice cuando hace falta (un corredor cargando, o estar aturdido).
+
+`test-combate` lo fija con cinco propiedades y cinco mutaciones, cada una cae: que un
+solo toque no esquive, que durante la parte activa no se reciba daño, que no se pueda
+atacar ni esquivando ni recuperándose, que la espera impida encadenar, y que esquivar
+aturdido cuente como rescate.
+
+**Y el doble toque se mide en PASOS DE SIMULACIÓN, no en milisegundos de reloj.** El
+primer intento usaba `performance.now()` y rompió `test-fisica`: con el mismo guion de
+entradas, a 30, 60 y 120 Hz las teclas caen en el mismo paso pero a distinta hora, así
+que la esquiva salía o no salía según los cuadros que pintara el teléfono. Son 18
+pasos (0,3 s). Es exactamente el fallo que esa suite existe para cazar, y lo cazó al
+primer intento.
+
+## El sonido arranca con el primer gesto, sea cual sea
+
+Ningún navegador deja sonar sin un gesto, así que lo que se puede garantizar es que
+**ningún gesto se desperdicie**. `onTap` ya destrababa, pero solo cuando el toque le
+llegaba: `alTocar` corta la propagación en todos los botones, de modo que si el primer
+toque de la persona caía en uno que no llamara a `wakeAudio()` a mano, el permiso que
+el navegador acababa de dar se perdía. Medido con la regresión: **el primer toque en
+«PRÁCTICA», en «JUGAR» o en «CAMPAÑA» no encendía el sonido.**
+
+Ahora hay una escucha en fase de **captura** sobre `window` para `pointerdown`,
+`touchend` y `keydown`: corre antes que cualquier manejador y ninguno se la puede
+comer. Y durante la intro hay una invitación grande y centrada —«TOCA PARA OÍR
+SANTIAGO»— que se va sola en cuanto suena; la etiqueta de la esquina no la veía nadie,
+y el sonido es la mitad de esa pieza.
+
+**El botón de sonido se EXCLUYE de esa escucha, y no es un detalle.** Destrabar en
+captura deja el audio vivo antes de que corra su propio manejador, así que el botón
+leía «ya se oye» y **el primer toque silenciaba en vez de encender**. Además su
+condición pasó a ser la misma que pinta el icono (`A.on && A.live() && A.started`): así
+el botón no puede hacer lo contrario de lo que dibuja.
+
+**Y una cosa que se intentó y se revirtió, anotada para que nadie la repita:** quitar
+el `e.detail` del guardia de `alTocar` —que deja pasar el click sintético de un toque
+táctil y ejecuta el botón dos veces—. El remedio fue peor: **Enter sobre la portada
+dejó de abrir el selector**, porque un click de teclado llega justamente con
+`detail 0` y el plazo lo bloqueaba. El doble disparo se resolvió donde dolía (la
+exclusión del botón de sonido); esa línea se queda como estaba.
 
 ## El teléfono se mide solo (etapa A)
 
