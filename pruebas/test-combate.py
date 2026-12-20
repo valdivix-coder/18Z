@@ -186,6 +186,28 @@ with sync_playwright() as pw:
        'al frente alcanza mas lejos: 129 si, 134 ya no', tope)
     ok(tope['fondo'] and not tope['fondoFuera'],
        'y al fondo alcanza menos: 110 si, 114 ya no', tope)
+    dodge=run("""
+      reserve=[];foes=[];p.y=421;
+      press('dodge');release('dodge');
+      for(let i=0;i<12;i++)tick();
+      const end=p.y;
+      press('dodge');release('dodge');
+      const blocked=p.dodge===0;
+      for(let i=0;i<54;i++)tick();
+      press('down');press('dodge');release('dodge');release('down');
+      for(let i=0;i<12;i++)tick();
+      return [end,blocked,p.y,p.inv,p.attacks||0];
+    """)
+    ok(dodge==[467,True,415,0,0],'esquiva, recarga y borde sin invulnerabilidad',dodge)
+    for use in [True,False]:
+        result=run("""
+          reserve=[];foes=[];p.y=421;
+          const runner={x:p.x+190,y:p.y,face:-1,warn:12,landed:false};
+          if(%s)press('dodge');
+          for(let i=0;i<30;i++){tick();runCharge(runner,-190);}
+          return [p.hp,runner.landed];
+        """ % ('true' if use else 'false'))
+        ok(result==([100,False] if use else [88,True]),'salir del carril evita la carga',result)
     pg.evaluate("probe('exit()')")
     b.close()
 ayuda.resumen("test-combate")

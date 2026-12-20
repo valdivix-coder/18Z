@@ -35,13 +35,12 @@
      demas. Como los scripts llevan `?v=` en la URL, un archivo de otra
      version ni siquiera puede encontrarse.
    =================================================================== */
-var BUILD = "57";
-var SELLO = "7484823eb5d1";   /* huella del armazon, ver herramientas/sellar.py */
+var BUILD = "58";
+var SELLO = "e94ce7eae9ea";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
-/* El armazon: lo que decide QUE VERSION del juego corre. El arte y la
-   musica no van aqui —son megas y no cambian el comportamiento—: se
-   guardan a medida que se usan. */
+/* La portada debe seguir visible si la primera apertura tras actualizar
+   ocurre sin red. El vídeo, las arenas y el sonido se guardan al usarlos. */
 var ARMAZON = [
   "./",
   "inicio.html",
@@ -49,6 +48,11 @@ var ARMAZON = [
   "identidad.js?v=" + BUILD,
   "game/stages.js?v=" + BUILD,
   "demo.js?v=" + BUILD,
+  "assets/logo.webp",
+  "assets/intro-frame0.webp",
+  "assets/sel-bg.webp",
+  "assets/bungee.ttf",
+  "assets/pixel.ttf",
   "manifest.json"
 ];
 

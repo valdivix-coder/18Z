@@ -1,4 +1,10 @@
-# 18Z · Demo 05.1 · Santa Lucía y la Alameda
+# 18Z · Demo 05.2 · Santa Lucía y la Alameda
+
+## Retomar desde B58
+
+La cámara de campaña en `game/stages.js` dibuja el recorrido continuo y el primer plano. La esquiva usa Espacio o el botón táctil. El movimiento dura 12 pasos con 66 de recarga a 60 Hz, sin invulnerabilidad. Mantener los controles para zurdos y las pruebas de aviso, pared, pausa y recarga. La portada queda en caché durante la instalación. Las arenas y el audio se guardan al usarlos.
+
+El tablero vigente es `herramientas/avance.py`. Exigir evidencia para marcar una tarea. No mezclar las puntuaciones parciales del informe 05.1. Seguir con pruebas de arranque en aparatos reales y con salto, agarre y recuperación en la Alameda.
 
 ## Cuál es la línea del juego (dic 2026)
 

@@ -52,8 +52,12 @@ with sync_playwright() as pw:
         page.set_viewport_size(dict(width=w,height=h))
         page.wait_for_function('''([w,h])=>innerWidth===w && innerHeight===h &&
           Math.abs(stage.getBoundingClientRect().height-Math.min(w*540/parseFloat(stage.style.width),h))<1''',arg=[w,h])
-        targets('pause','hit','kick','sndBtn')
+        targets('pause','hit','kick','dodge','sndBtn')
         ok(page.evaluate("pad.getBoundingClientRect().left>kick.getBoundingClientRect().right"),'zurdo sin solapamiento')
+    page.tap('#dodge')
+    page.wait_for_function('Arena.state.dodgeCool>0')
+    ok(page.evaluate("dodge.getBoundingClientRect().left>kick.getBoundingClientRect().right"),'esquiva táctil zurda separada')
+    page.wait_for_function('Arena.state.dodge===0')
     session=page.context.new_cdp_session(page)
     # El zoom cambia el área visible sin cambiar innerWidth ni causar window.resize.
     for factor in (1.75,1.25,1):
@@ -61,7 +65,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(140)
         ok(page.evaluate("""factor=>{
           const v=visualViewport;
-          return Math.abs(v.scale-factor)<.02 && [stage,fight,pad,hit,kick,pause,sndBtn].every(el=>{
+          return Math.abs(v.scale-factor)<.02 && [stage,fight,pad,hit,kick,dodge,pause,sndBtn].every(el=>{
             const r=el.getBoundingClientRect();
             return r.width>0 && r.left>=v.offsetLeft-1 && r.top>=v.offsetTop-1 &&
                    r.right<=v.offsetLeft+v.width+1 && r.bottom<=v.offsetTop+v.height+1;

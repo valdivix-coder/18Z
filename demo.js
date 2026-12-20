@@ -18,7 +18,7 @@ window.Arena = (() => {
       else if(route.safe.index===5)hint='ENTRA AL METRO   ▸';
       else hint=touch.matches?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON D O FLECHA DERECHA  ▸';
     }
-    else if(foes.some(e=>e.warn))hint='↑  SAL DE LA FRANJA  ↓';
+    else if(foes.some(e=>e.warn))hint=p.dodgeCool?'↑  SAL DE LA FRANJA  ↓':touch.matches?'TOCA ESQUIVA   ↕':'ESPACIO   /   ESQUIVA';
     else if(foes.some(e=>e.runner && e.rest))hint='¡AHORA!   /   CONTRAATACA';
     else if(steps<p.evadeUntil)hint=touch.matches?'FRENA AL CORREDOR CON PATADA':'K   /   FRENA AL CORREDOR';
     else if(steps<p.breakUntil)hint='¡GUARDIA ROTA!   /   ATACA';
@@ -104,6 +104,18 @@ window.Arena = (() => {
   function press(name){
     if(!active()||route?.stairs||keys.has(name))return;
     keys.add(name);
+    if(name==='dodge'){
+      if(p.dodgeCool || p.hurt || p.attack || p.cool)return;
+      const axis=dy+Number(keys.has('down'))-Number(keys.has('up'));
+      let dir=Math.abs(axis)>.2?Math.sign(axis):p.y<=424?1:-1;
+      // Si la pared impide salir del carril, usar el lado con espacio.
+      if(Math.abs(capped(p.y+dir*52,381,467)-p.y)<26)dir=-dir;
+      p.dodgeFrom=p.y;p.dodgeTo=capped(p.y+dir*52,381,467);
+      p.dodge=12;p.dodgeCool=66;
+      cancelCharge();queued=null;p.connected=false;
+      A.fx('swish',p.x);return;
+    }
+    if(p.dodge&&(name==='hit'||name==='kick')){keys.delete(name);return;}
     if(route?.banner>0&&!route.locked&&(name==='hit'||name==='kick'))route.banner=0;
     if(name==='hit'||name==='kick'){
       $(name).classList.add('pressed');
@@ -125,7 +137,7 @@ window.Arena = (() => {
     coach.hidden=true;
     A.paused=mode!=='ready';A.level();
     clearInput(); report.hidden=false;
-    for(const id of ['hit','kick','pad']) $(id).hidden=true;
+    for(const id of ['hit','kick','pad','dodge']) $(id).hidden=true;
     $('result').textContent=name; $('stats').textContent=body;
     $('pause').disabled=true;
     $('retry').textContent=action||''; $('retry').hidden=!action;
@@ -171,7 +183,7 @@ window.Arena = (() => {
   function reset(){
     cancelAnimationFrame(frame); clearInput();
     lastImpact=-1; steps=0;
-    p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0};
+    p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0,dodge:0,dodgeCool:0};
     foes=[]; cards=[]; bursts=[]; score=kills=wave=now=next=freeze=debt=0;
     mode='ready';
     if(route){
@@ -183,7 +195,7 @@ window.Arena = (() => {
     draw();
   }
   function resume(){
-    for(const id of ['hit','kick','pad']) $(id).hidden=false;
+    for(const id of ['hit','kick','pad','dodge']) $(id).hidden=false;
     document.activeElement?.blur();
     A.paused=false;A.level();
     assisted=$('assist').checked;
@@ -206,7 +218,7 @@ window.Arena = (() => {
   function pause(){
     if(!active()) return;
     cancelAnimationFrame(frame); mode='pause';
-    const how=touch.matches?'Palanca para moverte · Puño y patada':'WASD o flechas · J puño · K patada';
+    const how=touch.matches?'Palanca para moverte · Puño, patada y esquiva':'WASD o flechas · J puño · K patada · Espacio esquiva';
     message('PAUSA',hero.nom+'  /  '+(route?Alameda.sectors[Alameda.visible(route)].name+' · '+route.safe.lives+' vidas':'Oleada '+wave+' de 3')+'  /  '+score+' pts\n'+how+'\nMantén '+(touch.matches?'puño':'J')+' 1,2 s para '+hero.power+' · '+hero.tip,'SEGUIR');
   }
   function spawn(){
@@ -379,7 +391,7 @@ window.Arena = (() => {
   }
   function hurtPlayer(e,amount){
     if(p.inv)return;
-    p.hp=Math.max(0,p.hp-amount);p.inv=.86;p.hurt=.23;p.attack=0;
+    p.hp=Math.max(0,p.hp-amount);p.inv=.86;p.hurt=.23;p.attack=0;p.dodge=0;
     cancelCharge();p.connected=false;queued=null;p.chain=0;
     if(route)route.chain=0;
     p.x+=e.face*18;clamp(p);A.fx('hurt',p.x);impact(p.x,p.y-95,'#ff294f');
@@ -464,12 +476,18 @@ window.Arena = (() => {
     now+=dt;steps++;reinforce();
     if(p.magic)p.magic--;
     for(const key of ['hurt','inv']) p[key]=Math.max(0,p[key]-dt);
-    combat();
+    if(p.dodgeCool)p.dodgeCool--;
+    const dodging=p.dodge>0;
+    if(dodging){
+      const u=1-(--p.dodge)/12;
+      p.y=p.dodgeFrom+(p.dodgeTo-p.dodgeFrom)*u*(2-u);
+      p.stride+=dt*1.7;
+    }else combat();
     let x=dx+Number(keys.has('right'))-Number(keys.has('left'));
     let y=dy+Number(keys.has('down'))-Number(keys.has('up'));
     const norm=Math.max(1,Math.hypot(x,y));
-    p.moving=!p.hurt && !p.attack && Math.hypot(x,y)>0;
-    if(p.moving){
+    p.moving=dodging||(!p.hurt && !p.attack && Math.hypot(x,y)>0);
+    if(p.moving&&!dodging){
       p.x+=x/norm*218*dt; p.y+=y/norm*133*dt;
       if(Math.abs(x)>.15) p.face=Math.sign(x);
       p.stride+=dt; clamp(p);
@@ -557,6 +575,12 @@ window.Arena = (() => {
     ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));
     /* la sombra encoge con el cuerpo: es la misma mancha vista de mas lejos */
     ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-3,60*z,8*z,0,0,Math.PI*2);ctx.fill();
+    if(player && p.dodge && !REDUCE){
+      ctx.strokeStyle='#89efff';ctx.lineWidth=3;
+      for(const x of [-44,-31,31,44]){
+        ctx.beginPath();ctx.moveTo(x,-8);ctx.lineTo(x*1.15,p.dodgeFrom-p.y-9);ctx.stroke();
+      }
+    }
     const zp=hondo(p.y);
     if(!player && close(p,a) && Math.abs(a.x-p.x)<=moves.kick.range*zp){
       ctx.strokeStyle=Math.abs(a.x-p.x)<=moves.hit.range*zp?'#caff41':'#84d9ff';
@@ -674,8 +698,16 @@ window.Arena = (() => {
       }
       ctx.restore();
     }
+    if(route)Alameda.front(ctx,route);
     if(mode==='ready')return;
     guidance();
+    const dodge=$('dodge');
+    const remaining=p.dodgeCool?Math.ceil(p.dodgeCool/6)/10:0;
+    if(dodge.dataset.wait!==String(remaining)){
+      dodge.dataset.wait=remaining;
+      dodge.classList.toggle('waiting',!!remaining);
+      dodge.firstChild.textContent=remaining?remaining.toFixed(1).replace('.',','):'↕';
+    }
     ctx.fillStyle='#120d20da';ctx.fillRect(14,12,244,65);
     ctx.drawImage(art[3],64,0,200,200,17,14,60,60);
     text(hero.nom.toUpperCase(),80,36,18);
@@ -686,7 +718,7 @@ window.Arena = (() => {
       const n=route.locked?route.safe.index:Alameda.visible(route);
       const sector=Alameda.sectors[n];
       ctx.fillStyle='#110e21dd';ctx.fillRect(294,12,381,61);
-      text(Alameda.gam(route.cam+480)>.5?'1–4   /   GAM':'1–'+(n+1)+'   /   '+sector.name.toUpperCase(),484,36,18,'#fff6db','center');
+      text(Alameda.gam(route.cam+480)?'1–4   /   GAM':'1–'+(n+1)+'   /   '+sector.name.toUpperCase(),484,36,18,'#fff6db','center');
       ctx.fillStyle='#5a4b69';ctx.fillRect(314,52,340,5);
       ctx.fillStyle='#bdff41';ctx.fillRect(314,52,340*(route.cam+p.x)/Alameda.length,5);
       for(const s of Alameda.sectors){
@@ -720,7 +752,7 @@ window.Arena = (() => {
     if(active())frame=requestAnimationFrame(loop);
   }
   const bindings={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowdown:'down',
-    arrowleft:'left',arrowright:'right',j:'hit',k:'kick'};
+    arrowleft:'left',arrowright:'right',j:'hit',k:'kick',' ':'dodge'};
   document.addEventListener('keydown',e=>{
     if($('postal').open||mode==='off'||e.defaultPrevented)return;
     if(e.key==='Escape'&&!e.repeat){
@@ -746,7 +778,7 @@ window.Arena = (() => {
   pad.onpointerdown=e=>{if(stick==null){stick=e.pointerId;pad.setPointerCapture(stick);move(e);}};
   pad.onpointermove=move;
   pad.onpointercancel=pad.onpointerup=pad.onlostpointercapture=e=>{if(stick===e.pointerId){stick=null;dx=dy=0;pad.firstElementChild.style.transform='';}};
-  for(const name of ['hit','kick']){
+  for(const name of ['hit','kick','dodge']){
     const el=$(name);
     el.onpointerdown=e=>{
       if(!active())return;
@@ -779,5 +811,5 @@ window.Arena = (() => {
     if(mode==='result')Postal.open({stage:route?1:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:p.hp>0});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
-  return {open,prepare,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
+  return {open,prepare,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
 })();
