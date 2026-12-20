@@ -31,6 +31,7 @@ SUITES = [
     "test-demo.py",         # intro y combate de Pedrito
     "test-combate.py",      # golpes, especiales y controles pasivos
     "test-ruta.py",         # Alameda, cámara, controles de progreso y cierre
+    "test-metro.py",        # Linea 1: el vagon y el contrato de las puertas
     "test-medicion.py",     # A02, reloj, respuesta y daño sin telemetría
     "test-fisica.py",       # el mundo es el mismo a 30, 60 y 120 Hz
     "test-estable.py",      # el juego no cambia de tamano solo

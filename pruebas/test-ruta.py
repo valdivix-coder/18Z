@@ -74,7 +74,25 @@ with sync_playwright() as pw:
     p.wait_for_selector('#bajar')
     ok(p.evaluate("resumenLogro.textContent.includes('Rumbo al Metro')"),'postal de etapa 1')
     p.tap('#cerrarPostal')
+    # EL TRASPASO A LA LÍNEA 1. Desde la B61 despejar la Alameda no ofrece
+    # «OTRA VEZ» sino subir al tren, y la partida sigue siendo una: vidas,
+    # puntos y zombies se heredan. Para volver a probar la Alameda hay que
+    # salir a la portada, que es justo lo que esta prueba hace a continuación.
+    ok(p.locator('#retry').inner_text().startswith('LÍNEA 1'),
+       'despejada la Alameda, el parte ofrece el tren',p.locator('#retry').inner_text())
     p.tap('#retry')
+    p.wait_for_function("Arena.state.mode==='fight'")
+    ok(run("return [route.via,via.etapa,kills,route.safe.lives,Math.round(route.cam)]")
+       ==['metro',2,23,3,0],'y sube al tren con la partida puesta',
+       run("return [route.via,via.etapa,kills,route.safe.lives]"))
+    p.evaluate("probe('exit()')")   # el boton PORTADA vive en el parte, que
+    p.wait_for_selector('#title.ready')  # esta escondido mientras se pelea
+    p.tap('#credits')
+    p.tap('#goBtn')
+    p.wait_for_function("Arena.state.mode==='fight'")
+    vuelta=run("return [route.via,route.safe.index,kills,route.safe.lives]")
+    ok(vuelta==['alameda',0,0,3],
+       'y la Alameda se puede volver a empezar desde la portada',vuelta)
     ok(run("""press('right');for(let i=0;i<2000&&active();i++){
         if(route.locked){release('right');if(i%20===0){press('kick');release('kick');}}
         tick();if(route.safe.index===1)break;

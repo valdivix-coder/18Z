@@ -11,6 +11,11 @@ window.Arena = (() => {
   const buttons=['hit','kick','dodge','jump','grab'];
   const flight=36, lift=84, throwTime=20;
   let route=null;
+  // La pata de campaña que se está jugando. Las dos —la Alameda y la Línea 1—
+  // cumplen el mismo contrato (`create/travel/back/front/sectors/...`), así que
+  // este archivo no sabe en cuál está: pregunta a `via` y ya. Es lo que hace
+  // que la etapa C no tenga que volver a tocar el motor.
+  let via=Alameda;
   function guidance(){
     let hint='';
     if(!active() || next)hint='';
@@ -19,10 +24,10 @@ window.Arena = (() => {
     else if(p.jump&&!p.airKick)hint=touch.matches?'PATADA EN EL AIRE':'K   /   PATADA AÉREA';
     else if(steps<p.missUntil)hint='ACÉRCATE A UN ZOMBI SIN ESCUDO';
     else if(route&&!route.locked){
-      if(route.stairs)hint='LÍNEA 1   /   DIRECCIÓN SAN PABLO';
-      else if(route.banner>0)hint=route.notice;
-      else if(route.safe.index===5)hint='ENTRA AL METRO   ▸';
-      else hint=touch.matches?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON D O FLECHA DERECHA  ▸';
+      // En la Alameda la pista es «avanza»; en el vagón no hay a dónde
+      // avanzar, así que cada pata dice la suya y aquí solo se pregunta.
+      if(route.banner>0)hint=route.notice;
+      else hint=via.pista(route,touch.matches);
     }
     else if(foes.some(e=>e.warn))hint=p.dodgeCool?(touch.matches?'SALTA SOBRE LA CARGA':'L   /   SALTA SOBRE LA CARGA'):touch.matches?'TOCA ESQUIVA   ↕':'ESPACIO   /   ESQUIVA';
     else if(foes.some(e=>e.runner && e.rest))hint='¡AHORA!   /   CONTRAATACA';
@@ -179,18 +184,19 @@ window.Arena = (() => {
   async function open(choice=SEL.last,campaign=false){
     if(mode!=='off'||!choice.power) return;
     const pedido=performance.now();
-    route=campaign?Alameda.create(choice.id,true):null;
+    via=campaign==='metro'?Metro:Alameda;
+    route=campaign?via.create(choice.id,true):null;
     panel.classList.toggle('campaign',!!route);
-    panel.setAttribute('aria-label',route?'Campaña de la Alameda':'Santa Lucía');
-    $('fight').setAttribute('aria-label',route?'Avanza hasta el Metro Baquedano':'Combate contra tres oleadas');
-    Firma.cut(); hero=choice; A.wave=1; A.paused=true; A.scene("cerro");
+    panel.setAttribute('aria-label',route?via.aria:'Santa Lucía');
+    $('fight').setAttribute('aria-label',route?via.goal:'Combate contra tres oleadas');
+    Firma.cut(); hero=choice; A.wave=1; A.paused=true; A.scene(route?via.music:"cerro");
     const run=++serial;
     mode='loading'; clearClock(); titleOn(false); FX.off(); vid.pause();
     $('studio').hidden=true; stage.classList.add('fighting'); fit();
     panel.hidden=false; A.coin();
-    message(route?'ALAMEDA':'SANTA LUCÍA','Preparando la pelea…');
+    message(route?via.title:'SANTA LUCÍA','Preparando la pelea…');
     const files=assetsFor(hero);
-    if(route)files.push('ruta05','hitos05');
+    if(route)files.push(...via.assets);
     try{
       const loaded=await Promise.all(files.map(load));
       if(run!==serial)return;
@@ -239,7 +245,7 @@ window.Arena = (() => {
     A.scene(change?"elenco":"cenizas");
     ++serial; cancelAnimationFrame(frame); clearInput(); mode='off';
     panel.hidden=true; stage.classList.remove('fighting'); fit(); $('studio').hidden=false;
-    const campaign=!!route;route=null;
+    const campaign=route?(route.via==='metro'?'metro':true):false;route=null;
     if(change){SEL.entrar(campaign);return;}
     Firma.cut(); titleOn(true); FX.on(); $('replayBtn').style.display='';
     document.activeElement?.blur();
@@ -248,16 +254,14 @@ window.Arena = (() => {
     if(!active()) return;
     cancelAnimationFrame(frame); mode='pause';
     const how=touch.matches?'Salto + Patada · Agarre de cerca · Esquiva para levantarte':'WASD · J puño · K patada · L salto · I agarre · Espacio esquiva';
-    message('PAUSA',hero.nom+'  /  '+(route?Alameda.sectors[Alameda.visible(route)].name+' · '+route.safe.lives+' vidas':'Oleada '+wave+' de 3')+'  /  '+score+' pts\n'+how+'\nMantén '+(touch.matches?'puño':'J')+' 1,2 s para '+hero.power+' · '+hero.tip,'SEGUIR');
+    message('PAUSA',hero.nom+'  /  '+(route?via.sectors[via.visible(route)].name+' · '+route.safe.lives+' vidas':'Oleada '+wave+' de 3')+'  /  '+score+' pts\n'+how+'\nMantén '+(touch.matches?'puño':'J')+' 1,2 s para '+hero.power+' · '+hero.tip,'SEGUIR');
   }
   function spawn(){
     wave++; if(wave>1)Firma.sound(wave===3?"last":"wave"); next=0; A.wave=wave;A.level();
     if(active())A.voice(11,820,.86+wave*.07,.39);
     const side=p.x>480?-1:1;
     if(route){
-      const group=Alameda.sectors[route.safe.index].waves[wave-1];
-      reserve=group.map((role,i)=>({role,edge:i%2&&route.safe.index? -side:side,
-        at:steps+[0,36,94,135][i],y:[408,450,390,429][i]}));
+      reserve=via.wave(route,wave,side,steps);
       reinforce();return;
     }
     reserve=[
@@ -269,8 +273,11 @@ window.Arena = (() => {
   }
   function reinforce(){
     while(foes.length<3 && reserve.length && reserve[0].at<=steps){
-      const {role,edge,y}=reserve.shift();
-      foes.push({x:wave===1 && steps===0?656:edge===1?912:48,y,face:-edge,runner:role==='runner',heavy:role==='heavy',guard:role==='heavy',
+      const {role,edge,y,entrada}=reserve.shift();
+      // `entrada` es la puerta por la que sube: sin ella se entra por el
+      // canto de la pantalla, que en un vagón seria atravesar el testero.
+      foes.push({x:entrada??(wave===1 && steps===0?656:edge===1?912:48),y,
+        face:entrada==null?-edge:(Math.sign(p.x-entrada)||1),runner:role==='runner',heavy:role==='heavy',guard:role==='heavy',
         hp:{walk:36,heavy:60,runner:32}[role],cool:.5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0});
     }
   }
@@ -494,7 +501,7 @@ window.Arena = (() => {
     route.notice=str;route.banner=duration;
   }
   function checkpoint(){
-    route.volatile=!Alameda.save(hero.id,route.safe);
+    route.volatile=!via.save(hero.id,route.safe);
   }
   function resolveRoute(){
     const safe=route.safe;
@@ -505,7 +512,7 @@ window.Arena = (() => {
         mode='life';Firma.sound('loss');
         message('¡ARRIBA!','Vidas restantes · '+safe.lives+'   /   '+safe.score+' pts en el control','CONTINUAR');
       }else{
-        Alameda.save(hero.id,null);
+        via.save(hero.id,null);
         mode='result';Firma.cut('loss');
         message('TE ATRAPARON',score+' PTS   /   '+kills+' ZOMBIES   /   '+Math.ceil(now)+' S','OTRA VEZ',true);
       }
@@ -513,7 +520,7 @@ window.Arena = (() => {
     }
     if(!route.locked){
       if(route.banner>0)route.banner--;
-      if(Alameda.travel(route,p)){
+      if(via.travel(route,p)){
         cards=[];wave=0;spawn();Firma.sound('wave');
       }else if(route.stairs){
         clearInput();p.attack=p.cool=p.jump=p.height=p.dodge=0;p.moving=true;cards=[];route.entryY=p.y;
@@ -522,7 +529,7 @@ window.Arena = (() => {
       return;
     }
     if(foes.length||reserve.length)return;
-    const sector=Alameda.sectors[safe.index];
+    const sector=via.sectors[safe.index];
     if(wave<sector.waves.length){
       if(!next){next=now+1.3;p.hp=Math.min(100,p.hp+14);}
       if(now>=next)spawn();
@@ -532,17 +539,19 @@ window.Arena = (() => {
     route.locked=false;route.wait=0;cards=[];
     Object.assign(safe,{index:safe.index+1,score,kills,hp:p.hp,elapsed:now,best:p.best||0,assist:!!p.usedAssist});
     checkpoint();Firma.sound('wave');
-    if(sector.id==='kiosco')notice('VENDEDOR   /   ¡AL PARQUE O’HIGGINS! TOMA EL METRO  ▸',260);
-    else notice(safe.index===5?'BAJA AL METRO  ▸':'PASO LIBRE   /   '+Alameda.sectors[safe.index].name.toUpperCase()+'  ▸',110);
+    notice(...via.aviso(route,sector));
   }
   function descend(){
     const t=++route.stairs/96;
-    p.stride+=dt;p.x+=(480-p.x)*.085;p.y=route.entryY+(345-route.entryY)*Math.min(1,t*2);
+    const meta=via.salida;
+    p.stride+=dt;p.x+=(meta.x-p.x)*.085;p.y=route.entryY+(meta.y-route.entryY)*Math.min(1,t*2);
     if(t<1)return;
-    mode='result';Alameda.save(hero.id,null);
+    mode='result';via.save(hero.id,null);route.cleared=true;
     const bonus=1000+5*p.hp;
     score+=bonus;Firma.cut('win');
-    message('STAGE 1 CLEAR','RUMBO AL METRO   /   FIN DE LA DEMO\n'+kills+' ZOMBIES   ·   '+Math.ceil(now)+' S   ·   '+(p.usedAssist?'ASISTIDO':'NORMAL')+'\n'+(score-bonus)+' + '+bonus+' BONO   =   '+score+' PTS','OTRA VEZ',true);
+    // La Alameda ofrece subir al tren; el vagón, volver a intentarlo. Lo
+    // decide el escenario, porque es el que sabe qué viene después.
+    message(via.final[0],via.final[1]+'\n'+kills+' ZOMBIES   ·   '+Math.ceil(now)+' S   ·   '+(p.usedAssist?'ASISTIDO':'NORMAL')+'\n'+(score-bonus)+' + '+bonus+' BONO   =   '+score+' PTS',via.final[2]||'OTRA VEZ',true);
   }
   function tick(){
     if(route?.stairs){descend();return;}
@@ -724,7 +733,7 @@ window.Arena = (() => {
   function draw(){
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,960,540);
-    if(route)Alameda.back(ctx,route,art);
+    if(route)via.back(ctx,route,art);
     if(route?.stairs>=96){coach.hidden=true;return;}
     if(!REDUCE && p.attack && p.kind==='power' && p.age>=3){
       ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=hero.color;
@@ -794,7 +803,7 @@ window.Arena = (() => {
       }
       ctx.restore();
     }
-    if(route)Alameda.front(ctx,route);
+    if(route)via.front(ctx,route);
     if(mode==='ready')return;
     guidance();
     const dodge=$('dodge');
@@ -821,15 +830,16 @@ window.Arena = (() => {
     ctx.fillStyle=p.hp>25?'#ffe05d':'#ff5945';ctx.fillRect(81,44,p.hp*1.65,13);
     text(String(score).padStart(6,'0')+' PTS',80,72,12);
     if(route){
-      const n=route.locked?route.safe.index:Alameda.visible(route);
-      const sector=Alameda.sectors[n];
+      const n=route.locked?route.safe.index:via.visible(route);
+      const sector=via.sectors[n];
       ctx.fillStyle='#110e21dd';ctx.fillRect(294,12,381,61);
-      text(Alameda.gam(route.cam+480)?'1–4   /   GAM':'1–'+(n+1)+'   /   '+sector.name.toUpperCase(),484,36,18,'#fff6db','center');
+      const hecho=via.avance(route,p);
+      text(via.gam?.(route.cam+480)?'1–4   /   GAM':via.etapa+'–'+(n+1)+'   /   '+sector.name.toUpperCase(),484,36,18,'#fff6db','center');
       ctx.fillStyle='#5a4b69';ctx.fillRect(314,52,340,5);
-      ctx.fillStyle='#bdff41';ctx.fillRect(314,52,340*(route.cam+p.x)/Alameda.length,5);
-      for(const s of Alameda.sectors){
-        ctx.fillStyle=s.gate<=(route.cam+p.x)?'#bdff41':'#fff6db';
-        ctx.fillRect(310+340*s.gate/Alameda.length,49,9,11);
+      ctx.fillStyle='#bdff41';ctx.fillRect(314,52,340*hecho,5);
+      for(const s of via.sectors){
+        ctx.fillStyle=s.gate<=hecho*via.length?'#bdff41':'#fff6db';
+        ctx.fillRect(310+340*s.gate/via.length,49,9,11);
       }
       text('× '+route.safe.lives,758,38,21,'#ffcf61','right');
       if(route.locked)text(wave+' / '+sector.waves.length,758,65,16,'#fff','right');
@@ -905,16 +915,27 @@ window.Arena = (() => {
   $('change').onclick=()=>exit(true);
   $('retry').onclick=()=>{
     wakeAudio();
-    if(mode==='error'){mode='off';open(hero,!!route);return;}
+    if(mode==='error'){mode='off';open(hero,route?route.via:false);return;}
     if(mode==='life'||mode==='result'){
-      if(route)route=Alameda.create(hero.id,mode==='life');
+      if(route?.cleared&&via.sigue){
+        // EL TRASPASO. La partida sigue siendo UNA: vidas, puntos y zombies
+        // se heredan, que es lo que separa una campaña de dos demos sueltas.
+        const semilla={hp:p.hp,lives:route.safe.lives,kills,score,
+          elapsed:now,best:p.best||0,assist:!!p.usedAssist};
+        via=via.sigue==='metro'?Metro:Alameda;
+        route=via.create(hero.id,false,semilla);
+        A.scene(via.music);
+        panel.setAttribute('aria-label',via.aria);
+        $('fight').setAttribute('aria-label',via.goal);
+      }
+      else if(route)route=via.create(hero.id,mode==='life');
       reset();
     }
 
     resume();
   };
   $('share').onclick=()=>{
-    if(mode==='result')Postal.open({stage:route?1:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:p.hp>0});
+    if(mode==='result')Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:p.hp>0});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
   return {open,prepare,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};

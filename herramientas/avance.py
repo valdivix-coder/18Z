@@ -43,7 +43,7 @@ PLAN = [
    ("Una versión entera o ninguna (nada de mezclas)", 1, "test-sw"),
    ("El número de versión se ve y se sella solo", 1, "chk-arnes"),
  ]),
- ("Demo 05.3 · Santa Lucía y la Alameda", [
+ ("Demo 05.4 · Santa Lucía, la Alameda y la Línea 1", [
    ("Portada, intro y banda sonora", 1, "test-inicio"),
    ("Selector de ocho, tres jugables", 1, "test-seleccion"),
    ("Combate: puño, patada y especial por carga", 1, "test-combate"),
@@ -78,9 +78,9 @@ PLAN = [
  ]),
  ("Etapa C · Metro", [
    ("La Mami jugable", 0, ""), ("El Boris jugable", 0, ""),
-   ("Línea 1 hacia San Pablo", 0, ""), ("Combinación en Los Héroes", 0, ""),
+   ("Línea 1 hacia San Pablo", 1, "test-metro"), ("Combinación en Los Héroes", 0, ""),
    ("Línea 2 hasta Parque O'Higgins", 0, ""),
-   ("Puertas solo con el tren detenido", 0, ""),
+   ("Puertas solo con el tren detenido", 1, "test-metro"),
    ("Apagón con esquiva y salida libre", 0, ""),
  ]),
  ("Etapa D · Ramadas", [

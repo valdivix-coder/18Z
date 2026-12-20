@@ -1,10 +1,10 @@
-# 18Z · Demo 05.3 · Santa Lucía y la Alameda
+# 18Z · Demo 05.4 · Santa Lucía, la Alameda y la Línea 1
 
-## Retomar desde B59
+## Retomar desde B61
 
 La cámara de campaña en `game/stages.js` dibuja el recorrido continuo y el primer plano. La esquiva usa Espacio o el botón táctil. El movimiento dura 12 pasos con 66 de recarga a 60 Hz, sin invulnerabilidad. Mantener los controles para zurdos y las pruebas de aviso, pared, pausa y recarga. La portada queda en caché durante la instalación. Las arenas y el audio se guardan al usarlos.
 
-El tablero vigente es `herramientas/avance.py`. Exigir evidencia para marcar una tarea. No mezclar las puntuaciones parciales del informe 05.1. La fase B ya cubre las nueve tareas. Mantener el conteo de tareas binarias por versión, sin confundirlo con un porcentaje del tiempo estimado. Siguiente validación de la fase A en aparatos físicos. La fase C empieza con la prueba de un vagón entre Baquedano y Universidad Católica en dirección San Pablo.
+El tablero vigente es `herramientas/avance.py`. Exigir evidencia para marcar una tarea. No mezclar las puntuaciones parciales del informe 05.1. La fase B ya cubre las nueve tareas. Mantener el conteo de tareas binarias por versión, sin confundirlo con un porcentaje del tiempo estimado. Siguiente validación de la fase A en aparatos físicos. La fase C ya tiene su vagón: `game/metro.js`, cinco estaciones de Baquedano a Los Héroes, con el contrato de las puertas probado. Lo que sigue en C es La Mami y El Boris jugables —hacen falta sus atlas de seis poses—, la combinación en Los Héroes y la Línea 2 hasta Parque O’Higgins.
 
 El salto dura 36 pasos a 60 Hz y alcanza 84 unidades. La altura es independiente del carril y solo evita la carga del corredor a partir de 48 unidades. La patada en el aire hace 34 de daño una vez y respeta la guardia. El agarre captura al rival más cercano a 94 unidades ajustadas por profundidad, sin escudo ni carga, y lo proyecta detrás del jugador en 20 pasos. Aplica 36 de daño al blanco y 18 a vecinos de la caída. Una interrupción suelta al rival. La recuperación tras daño de 12 o más dura 27 pasos y se cancela con Esquiva incluso durante la recarga. Conservar el daño y el plazo de invulnerabilidad originales. Ver `test-combate.py`, `test-fisica.py` y `test-inicio.py` antes de cambiar estos valores.
 
@@ -269,6 +269,75 @@ pasarlo a pasos de simulación—. El botón dedicado no tiene ese problema. **L
 sobrevive de aquel intento es la lección:** cualquier plazo de entrada se mide en
 PASOS DE SIMULACIÓN, nunca en milisegundos de reloj, y `test-fisica` existe para
 cazarlo.
+
+## El vagón de la Línea 1, y el contrato que hace posible la etapa C
+
+La etapa C empieza, como estaba escrito, por la prueba de un vagón entre Baquedano y
+Universidad Católica en dirección San Pablo. Lo construido es la pata completa:
+**Baquedano · U. Católica · Santa Lucía · U. de Chile · Los Héroes**, en
+`game/metro.js`.
+
+**La diferencia de fondo con la Alameda, de la que cuelga todo lo demás:** allí la
+posición en el mundo es cámara + x de pantalla y el mundo se desplaza con el jugador.
+Aquí el vagón está QUIETO en pantalla y lo que viaja es el tren, así que `travel()`
+mueve el túnel y **no toca `player.x`**. No se puede dejar nada atrás: lo que sube,
+sube contigo.
+
+- **La franja pisable sigue siendo 381–467**, la misma de la arena, y no es pereza:
+  `hondo()` vale 1 en 421 y los alcances del plan (121 el puño, 155 la patada) con su
+  retroceso en serie geométrica están medidos contra esa franja. Un pasillo más
+  estrecho habría obligado a recalibrar el combate entero para ganar cuatro píxeles de
+  verosimilitud. La prueba lo fija leyendo el `floor` de las cinco estaciones.
+- **El contrato de las puertas** —lo que el plan pide por escrito— vive en SEIS líneas
+  de `travel()`, una encima de la otra: las hojas solo se mueven con el tren detenido y
+  el tren solo arranca con las hojas cerradas. Juntas no se pueden separar por
+  descuido. `test-metro` recorre la pata entera paso a paso y exige cero pasos con una
+  hoja abierta y el tren en marcha, y cero metros recorridos con las puertas sin
+  cerrar.
+- **El tren no cierra con zombies a bordo.** Es `locked`, el mismo mecanismo con el que
+  la Alameda espera a que se despeje un hito, y es lo que convierte la pata en una
+  sucesión de peleas con un tramo de respiro en medio. Entre estación y estación el
+  conductor no para: ese tramo es el descanso.
+- **Suben por las puertas, no por el canto de la pantalla.** Para eso `reinforce()`
+  acepta ahora una `entrada` opcional —sin ella se entra por el borde, como siempre—:
+  en un vagón, aparecer en el canto es atravesar el testero. Y nacen mirando al
+  jugador, porque la puerta puede quedar a cualquiera de sus dos lados.
+- **El andén se asoma 200 unidades antes de frenar.** Es el aviso de que las puertas
+  van a abrir, y llega antes que cualquier rótulo: primero se ve la luz del andén por
+  las ventanas y después el letrero. Medido: a mitad de túnel 0 %, entrando 64 %.
+- **La inercia es SOLO visual.** Las correas y los pasamanos se van hacia atrás al
+  acelerar, pero no empuja a nadie: el combate está calibrado en `demo.js` y un
+  escenario no puede tocarlo. Si algún día empuja, se recalibra antes.
+
+### Y lo que de verdad desbloquea la etapa C: el motor dejó de saber dónde está
+`demo.js` tenía `Alameda.` escrito en 19 sitios. Ahora tiene `via.`, y las dos patas
+cumplen el mismo contrato (`create · travel · back · front · sectors · wave · pista ·
+aviso · avance · salida · final · …`). Con eso, el Metro no obligó a tocar el motor más
+que para preguntar, y las etapas D y E tampoco lo harán.
+
+**El contrato no se escribe a mano en la prueba: se LEE de `demo.js`.** `test-metro`
+busca cada `via.algo` en el fuente del motor, trata como obligatorio lo que se usa sin
+`?.` y como opcional lo que lleva `?.` —hoy solo `gam`, que es un hito de la Alameda—,
+y exige que las dos patas cumplan la lista. Una lista escrita a mano se habría quedado
+vieja justo cuando hay que enterarse. Es el mismo patrón con el que `chk-arnes` vigila
+el arnés: la prueba lee el código, no una copia del código.
+
+### Cómo se entra, hoy
+Al despejar la Alameda, el botón del parte dice **«LÍNEA 1 ▸»** en vez de «OTRA VEZ» y
+el traspaso hereda vidas, puntos, zombies y tiempo: la partida sigue siendo UNA. No se
+tocó la portada —añadir un quinto botón habría anunciado una etapa a medias a todo el
+que abra el juego— y **la Alameda conserva su cierre**: «STAGE 1 CLEAR». Desde el
+selector se reanuda con «CONTINUAR» si hay partida guardada, porque cambiar de
+personaje dentro del vagón conserva la pata.
+
+### Nueve mutaciones, y la que no cayó enseñó más que las ocho que sí
+Ocho tumbaron su comprobación a la primera. La novena —quitar el `r.locked=true`, o sea
+que el tren parta sin esperar a que el pasillo quede limpio— **no cayó: colgó la suite
+300 s**. Un `while(!r.locked)` dentro de la página no termina nunca si la condición deja
+de cumplirse, y `page.evaluate` no tiene plazo propio. **Una prueba que se cuelga no es
+mejor que una que no puede fallar: no informa.** Todos los bucles de `test-metro` van
+acotados y el tope se comprueba; con eso, esa misma mutación tumba cuatro
+comprobaciones en vez de colgar.
 
 ## El sonido arranca con el primer gesto, sea cual sea
 

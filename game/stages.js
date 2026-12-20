@@ -43,7 +43,11 @@ const Alameda=(()=>{
     const safe=(resume&&load(id))||fresh(id);
     const world=safe.index?sectors[safe.index-1].gate+15:230;
     const cam=Math.max(0,world-390);
-    return {safe,cam,x:world-cam,locked:false,wait:0,stairs:0,banner:0,
+    // `via` dice de qué pata es esta partida. Sin él, el camino de error
+    // (`open(hero, route.via)`) reabria la campaña como pelea suelta: la
+    // Alameda era la única que no se nombraba, y lo que no se nombra se lee
+    // como «no hay campaña».
+    return {via:'alameda',safe,cam,x:world-cam,locked:false,wait:0,stairs:0,banner:0,
       volatile:false,chain:0,killStep:-9999};
   }
   function travel(r,player){
@@ -151,5 +155,28 @@ const Alameda=(()=>{
     }
     ctx.restore();
   }
-  return {sectors,get,length,load,save,create,travel,visible,gam,back,front};
+  // Como suben las oleadas: por el canto de la pantalla, alternando lado.
+  // Vivia en `spawn()`, y ahi no podia ser de otra manera para un vagon.
+  function wave(r,n,side,steps){
+    const group=sectors[r.safe.index].waves[n-1]||[];
+    return group.map((role,i)=>({role,edge:i%2&&r.safe.index? -side:side,
+      at:steps+[0,36,94,135][i],y:[408,450,390,429][i]}));
+  }
+  function pista(r,tactil){
+    if(r.stairs)return 'LÍNEA 1   /   DIRECCIÓN SAN PABLO';
+    if(r.safe.index===5)return 'ENTRA AL METRO   ▸';
+    return tactil?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON D O FLECHA DERECHA  ▸';
+  }
+  function aviso(r,sector){
+    if(sector.id==='kiosco')return ['VENDEDOR   /   ¡AL PARQUE O’HIGGINS! TOMA EL METRO  ▸',260];
+    const next=sectors[r.safe.index];
+    return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'BAJA AL METRO  ▸',110];
+  }
+  const avance=(r,player)=>(r.cam+player.x)/length;
+  return {id:'alameda',etapa:1,sectors,get,length,load,save,create,travel,visible,gam,
+    back,front,wave,pista,aviso,avance,
+    assets:['ruta05','hitos05'],music:'cerro',title:'ALAMEDA',
+    aria:'Campaña de la Alameda',goal:'Avanza hasta el Metro Baquedano',
+    salida:{x:480,y:345},sigue:'metro',
+    final:['STAGE 1 CLEAR','RUMBO AL METRO   /   EL TREN TE ESPERA','LÍNEA 1  ▸']};
 })();
