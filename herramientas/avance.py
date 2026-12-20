@@ -176,11 +176,11 @@ def dibuja(destino):
         texto(1130, y, f"{h} / {n}", 32, HUESO, "r", "rm")
         texto(1351, y, porcentaje(p), 34, color, "b", "rm")
 
-    texto(70, 1403, "COMBATE EN LA ALAMEDA", 34, LIMA, "t")
+    texto(70, 1403, "NUEVO: LÍNEA 1", 34, LIMA, "t")
     texto(737, 1403, "SIGUIENTE PASO", 34, celeste, "t")
     d.line((694, 1388, 694, 1593), fill=pista, width=3)
-    for x, lineas in [(70, ["Salta y patea en el aire. Agarra", "y lanza zombis. Usa la esquiva", "para levantarte tras un golpe."]),
-                      (737, ["Medir arranque y fluidez en", "iPhone y Android. Luego, probar", "el primer vagón del Metro."])]:
+    for x, lineas in [(70, ["El vagón de Baquedano a Los", "Héroes. Las puertas solo abren", "con el tren detenido."]),
+                      (737, ["Medir arranque y fluidez en", "iPhone y Android. Después, La", "Mami y El Boris jugables."])]:
         for j, linea in enumerate(lineas):
             texto(x, 1469+j*50, linea, 34, HUESO, "r")
     d.line((68, 1630, 1372, 1630), fill=pista, width=3)
