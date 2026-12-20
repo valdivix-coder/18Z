@@ -237,5 +237,157 @@ with sync_playwright() as pw:
        'el avance del marcador mide el tunel, no al jugador')
 
     ok(not errores, 'sin errores de pagina', errores[:3])
+
+    # ---------- 7 · R01: VOLVER AL VAGON DESDE LA PORTADA, TRAS RECARGAR ----------
+    # Contexto nuevo (sin compartir almacenamiento), recarga real y botones
+    # reales: ni `SEL.entrar('metro')` ni `Arena.open` desde la prueba, porque
+    # saltarian justo el boton que fallaba. Una prueba de `load()` aislada
+    # acredita lectura, no acceso a la partida (CALIDAD 2.5).
+    GUARDADO = dict(version=1,id='pedrito',index=2,hp=63,lives=2,kills=29,
+                    score=4850,elapsed=80,best=7,assist=True)
+    import json as _json
+    def abrir(guardado, hero='pedrito', extra=None):
+        ctx = b.new_context(viewport=dict(width=844,height=390),has_touch=True,is_mobile=True)
+        pg = ctx.new_page(); pg.set_default_timeout(12000)
+        fallos = []; pg.on('pageerror',lambda e:fallos.append(str(e)))
+        src = (Path(ayuda.RAIZ)/'demo.js').read_text()
+        pg.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',
+            body=src.replace('  return {open,prepare','window.probe=f=>eval(f); return {open,prepare')))
+        pg.goto(ayuda.servidor()); pg.tap('#skip'); pg.wait_for_selector('#title.ready')
+        pg.evaluate("""([h,g,x])=>{localStorage.setItem('18z.hero',h);
+          if(g!==null)localStorage.setItem('18z.metro.v1.pedrito',typeof g==='string'?g:JSON.stringify(g));
+          for(const [k,v] of Object.entries(x||{}))localStorage.setItem(k,v);}""",[hero,guardado,extra])
+        pg.reload(); pg.wait_for_selector('#title.ready')
+        return ctx,pg,fallos
+    def estado(pg):
+        return pg.evaluate("""()=>{const s=Arena.state;
+          return [s.hero,s.sector,s.hp,s.lives,s.kills,s.score,
+                  document.getElementById('fight').getAttribute('aria-label')]}""")
+
+    ctx,pr,fallos = abrir(GUARDADO)
+    ok(pr.evaluate("Metro.load('pedrito')?.score===4850"),
+       'control del Metro valido antes de abrir el selector')
+    pr.tap('#credits')
+    texto = pr.locator('#goBtn').inner_text()
+    ok('CONTINUAR' in texto and 'LÍNEA 1' in texto,
+       'Campaña ofrece continuar el Metro', texto)
+    ok(pr.locator('#alameda').is_visible() and 'ALAMEDA' in pr.locator('#alameda').inner_text(),
+       'y la Alameda queda como alternativa independiente')
+    pr.tap('#goBtn')
+    pr.wait_for_function("Arena.state.mode==='fight'")
+    datos = estado(pr)
+    ok(datos[:6]==['pedrito',2,63,2,29,4850] and 'Los Héroes' in datos[6],
+       'se recupera la pelea en el vagon, no una partida nueva', datos)
+    extra = pr.evaluate("probe('[route.via,Math.round(route.cam),now>=80,p.best,p.usedAssist]')")
+    ok(extra==['metro',1560,True,7,True],
+       'estacion, tiempo, mejor racha y asistencia registrada', extra)
+    ok(not fallos,'sin errores durante la vuelta',fallos)
+    ctx.close()
+
+    # La alternativa: la Alameda se inicia aparte y NO toca el guardado del Metro.
+    ctx,pr,fallos = abrir(GUARDADO)
+    pr.tap('#credits'); pr.tap('#alameda')
+    pr.wait_for_function("Arena.state.mode==='fight'")
+    alt = pr.evaluate("probe('[route.via,route.safe.index,route.safe.lives,kills]')")
+    ok(alt==['alameda',0,3,0],'ALAMEDA abre la Alameda desde cero', alt)
+    ok(pr.evaluate("Metro.load('pedrito')?.score===4850"),
+       'y no borra ni pisa el guardado del Metro')
+    ctx.close()
+
+    # Sin guardado de Metro: la ruta de siempre, y sin boton alternativo.
+    ctx,pr,fallos = abrir(None)
+    pr.tap('#credits')
+    ok(pr.locator('#goBtn').inner_text().startswith('INICIAR RUTA')
+       and not pr.locator('#alameda').is_visible(),
+       'sin Metro guardado se respeta la ruta actual (INICIAR RUTA)')
+    ctx.close()
+
+    # Una clave rota no bloquea la Alameda.
+    for roto in ['{','{"version":1,"id":"pedrito","index":9}']:
+        ctx,pr,fallos = abrir(roto)
+        pr.tap('#credits')
+        ok(pr.locator('#goBtn').inner_text().startswith('INICIAR RUTA'),
+           'una clave rota no bloquea la Alameda', roto)
+        pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+        ok(pr.evaluate("probe('route.via')")=='alameda','y abre la Alameda', roto)
+        ctx.close()
+
+    # Primera estacion con cero combates del Metro: ya es una partida valida.
+    ctx,pr,fallos = abrir(dict(GUARDADO,index=0,kills=23,score=3210,elapsed=60))
+    pr.tap('#credits'); pr.tap('#goBtn')
+    pr.wait_for_function("Arena.state.mode==='fight'")
+    primera = estado(pr)
+    ok(primera[:6]==['pedrito',0,63,2,23,3210],'primera estacion, cero combates del Metro', primera)
+    ctx.close()
+
+    # Doble toque: una sola partida.
+    ctx,pr,fallos = abrir(GUARDADO)
+    pr.tap('#credits')
+    pr.evaluate("document.getElementById('goBtn').click();document.getElementById('goBtn').click()")
+    pr.wait_for_function("Arena.state.mode==='fight'")
+    ok(pr.evaluate("probe('[route.via,serial]')")[0]=='metro' and not fallos,
+       'doble toque no abre dos partidas', fallos)
+    ctx.close()
+
+    # Alternar con La Mon (sin guardado) y volver: el destino se decide por heroe.
+    ctx,pr,fallos = abrir(GUARDADO)
+    pr.tap('#credits')
+    pr.evaluate("document.querySelectorAll('#slots .slot')[GRILLA.findIndex(h=>h.id==='lamon')].click()")
+    t_mon = pr.locator('#goBtn').inner_text()
+    ok(t_mon.startswith('INICIAR RUTA') and not pr.locator('#alameda').is_visible(),
+       'La Mon, sin guardado, mantiene su ruta', t_mon)
+    pr.evaluate("document.querySelectorAll('#slots .slot')[GRILLA.findIndex(h=>h.id==='pedrito')].click()")
+    ok('CONTINUAR' in pr.locator('#goBtn').inner_text(),
+       'y al volver a Pedrito se ofrece continuar otra vez')
+    ctx.close()
+
+    # El destino no se persiste: tras jugar la Alameda, la portada vuelve a decidir por el guardado.
+    ctx,pr,fallos = abrir(GUARDADO)
+    ok(pr.evaluate("Object.keys(localStorage).filter(k=>/destino|campaign/i.test(k))")==[],
+       'no se persiste un destino global')
+    ctx.close()
+
+    # ---------- R01 · el traspaso guarda la semilla YA y no pisa en silencio ----------
+    def despejar_alameda(pg):
+        pg.evaluate("""()=>probe(`(()=>{cancelAnimationFrame(frame);
+          mode='result';route.cleared=true;score=5200;kills=23;p.hp=80;now=95;
+          route.safe.lives=2;message('STAGE 1 CLEAR','x',via.final[2],true);})()`)""")
+    # sin Metro previo: un toque y la semilla queda guardada antes de pelear
+    ctx,pr,fallos = abrir(None)
+    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    despejar_alameda(pr)
+    pr.tap('#retry'); pr.wait_for_function("Arena.state.mode==='ready'||Arena.state.mode==='fight'")
+    sem = pr.evaluate("(()=>{const m=Metro.load('pedrito');return m&&[m.kills,m.lives,m.index]})()")
+    ok(sem==[23,2,0],'al cruzar se guarda la semilla antes de la primera pelea',sem)
+    ctx.close()
+    # con Metro previo: pide confirmar; un doble toque NO reemplaza; PORTADA conserva ambas
+    ctx,pr,fallos = abrir(GUARDADO)
+    pr.tap('#credits'); pr.tap('#alameda'); pr.wait_for_function("Arena.state.mode==='fight'")
+    despejar_alameda(pr)
+    pr.evaluate("document.getElementById('retry').click();document.getElementById('retry').click()")
+    pr.wait_for_timeout(200)
+    ok(pr.evaluate("probe('route.via')")=='alameda' and 'REEMPLAZAR' in pr.locator('#retry').inner_text(),
+       'con Metro guardado el traspaso pide confirmar, y un doble toque no lo confirma')
+    ok(pr.evaluate("Metro.load('pedrito')?.score===4850"),'y el guardado previo sigue intacto')
+    pr.evaluate("probe('exit()')"); pr.wait_for_selector('#title.ready')
+    ok(pr.evaluate("Metro.load('pedrito')?.score===4850"),'cancelar (PORTADA) conserva el Metro anterior')
+    ctx.close()
+    # y confirmando de verdad (pasado el plazo) si reemplaza
+    ctx,pr,fallos = abrir(GUARDADO)
+    pr.tap('#credits'); pr.tap('#alameda'); pr.wait_for_function("Arena.state.mode==='fight'")
+    despejar_alameda(pr)
+    pr.evaluate("document.getElementById('retry').click()"); pr.wait_for_timeout(900)
+    pr.evaluate("document.getElementById('retry').click()")
+    pr.wait_for_function("probe('route.via')==='metro'")
+    ok(pr.evaluate("Metro.load('pedrito')?.kills")==23,'confirmado, el traspaso reemplaza el Metro')
+    ok(not fallos,'sin errores en el traspaso',fallos)
+    ctx.close()
+    # sin almacenamiento: la sesion sigue en memoria y lo dice
+    ctx,pr,fallos = abrir(GUARDADO)
+    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.evaluate("()=>{Storage.prototype.setItem=function(){throw Error('denegado')}}")
+    pr.evaluate("probe('checkpoint()')")
+    ok(pr.evaluate("probe('route.volatile')") is True,'sin almacenamiento se marca SIN GUARDADO LOCAL')
+    ctx.close()
     b.close()
 ayuda.resumen("test-metro")

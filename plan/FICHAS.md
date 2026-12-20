@@ -19,6 +19,8 @@ código | - | test-metro test-ruta test-inicio test-gestos test-seleccion
 
 **Aceptar.** Pedrito, estación Santa Lucía de L1, dos vidas, 63 de salud, 29 bajas, 4850 puntos, mejor racha 7, asistencia registrada y tiempo de al menos 80 s antes de recibir daño. Alternar con La Mon sin guardado y volver. Una clave rota no bloquea la Alameda. Doble toque no crea dos partidas. Probar también la primera estación con cero combates del Metro. La confirmación de una campaña nueva no cambia la práctica.
 
+Evidencia `pruebas/test-metro.py` Campaña ofrece continuar el Metro
+
 ## R02 · Incluir La Moneda en Línea 1 y preservar guardados
 código | R01 | test-metro test-ruta test-medicion
 

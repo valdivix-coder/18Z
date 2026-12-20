@@ -87,12 +87,18 @@ with sync_playwright() as pw:
        run("return [route.via,via.etapa,kills,route.safe.lives]"))
     p.evaluate("probe('exit()')")   # el boton PORTADA vive en el parte, que
     p.wait_for_selector('#title.ready')  # esta escondido mientras se pelea
+    # R01: el cruce dejo un Metro guardado, asi que Campaña ofrece continuarlo
+    # y la Alameda se vuelve a empezar con su accion explicita.
     p.tap('#credits')
-    p.tap('#goBtn')
+    ok(p.locator('#goBtn').inner_text().startswith('CONTINUAR · LÍNEA 1'),
+       'tras cruzar, Campaña ofrece continuar la Línea 1')
+    p.tap('#alameda')
     p.wait_for_function("Arena.state.mode==='fight'")
     vuelta=run("return [route.via,route.safe.index,kills,route.safe.lives]")
     ok(vuelta==['alameda',0,0,3],
        'y la Alameda se puede volver a empezar desde la portada',vuelta)
+    # El resto de esta suite prueba la Alameda sola: se aparta el Metro guardado.
+    p.evaluate("()=>{Metro.save('pedrito',null)}")
     ok(run("""press('right');for(let i=0;i<2000&&active();i++){
         if(route.locked){release('right');if(i%20===0){press('kick');release('kick');}}
         tick();if(route.safe.index===1)break;

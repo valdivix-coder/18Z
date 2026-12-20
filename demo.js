@@ -184,6 +184,7 @@ window.Arena = (() => {
   async function open(choice=SEL.last,campaign=false){
     if(mode!=='off'||!choice.power) return;
     const pedido=performance.now();
+    pideDesde=0;
     via=campaign==='metro'?Metro:Alameda;
     route=campaign?via.create(choice.id,true):null;
     panel.classList.toggle('campaign',!!route);
@@ -502,6 +503,23 @@ window.Arena = (() => {
   }
   function checkpoint(){
     route.volatile=!via.save(hero.id,route.safe);
+  }
+  // R01: si ese heroe ya tiene una partida de la Linea 1, el traspaso no la pisa
+  // en silencio. El primer toque pide confirmar; solo uno posterior (pasados
+  // 700 ms, para que un doble toque no confirme por accidente) reemplaza.
+  // PORTADA o cerrar la app cancela y deja ambas partidas como estaban.
+  let pideDesde=0;
+  function confirmado(){
+    const otro=Metro.load(hero.id);
+    if(!otro)return true;
+    const t=performance.now();
+    if(pideDesde&&t-pideDesde>700){pideDesde=0;return true;}
+    if(!pideDesde){
+      pideDesde=t;
+      $('retry').textContent='REEMPLAZAR TU LÍNEA 1 GUARDADA ▸';
+      $('stats').textContent+='\nYA TIENES UNA PARTIDA DE LÍNEA 1. TOCA DE NUEVO PARA REEMPLAZARLA, O VUELVE A LA PORTADA PARA CONSERVARLAS.';
+    }
+    return false;
   }
   function resolveRoute(){
     const safe=route.safe;
@@ -917,6 +935,7 @@ window.Arena = (() => {
     wakeAudio();
     if(mode==='error'){mode='off';open(hero,route?route.via:false);return;}
     if(mode==='life'||mode==='result'){
+      if(route?.cleared&&via.sigue&&!confirmado()){return;}
       if(route?.cleared&&via.sigue){
         // EL TRASPASO. La partida sigue siendo UNA: vidas, puntos y zombies
         // se heredan, que es lo que separa una campaña de dos demos sueltas.
@@ -924,6 +943,7 @@ window.Arena = (() => {
           elapsed:now,best:p.best||0,assist:!!p.usedAssist};
         via=via.sigue==='metro'?Metro:Alameda;
         route=via.create(hero.id,false,semilla);
+        checkpoint();   // R01: la semilla se guarda YA; cerrar en la primera pelea no la pierde
         A.scene(via.music);
         panel.setAttribute('aria-label',via.aria);
         $('fight').setAttribute('aria-label',via.goal);

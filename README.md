@@ -9,7 +9,7 @@ Demo en JavaScript para celular horizontal. Desde la raíz del proyecto ejecutar
 En Vercel la ruta raíz sirve esa misma página. La demo 05.4 ofrece tres luchadores y cinco fichas.
 Elige Campaña · 01 para ir desde La Moneda hasta los torniquetes de Baquedano.
 Pedrito, La Mon y El Toño tienen partidas independientes. Práctica mantiene las tres oleadas del cerro.
-En el resultado de la Alameda pulsa «LÍNEA 1» para subir al vagón. B61 llega hasta Los Héroes. La combinación y la llegada a Parque O’Higgins siguen pendientes. Tras recargar, Campaña todavía puede abrir la Alameda aunque exista un control del Metro. Ver [R01](plan/CASO-R01.md).
+En el resultado de la Alameda pulsa «LÍNEA 1» para subir al vagón. B61 llega hasta Los Héroes. La combinación y la llegada a Parque O’Higgins siguen pendientes. Tras recargar, Campaña ofrece «CONTINUAR · LÍNEA 1» si ese personaje tiene partida del Metro, con «ALAMEDA» como alternativa (R01, resuelta en B62).
 Juego rápido recuerda al último luchador de la sesión.
 
 - Movimiento con WASD, flechas o palanca táctil.

@@ -32,7 +32,7 @@ El corte es una fotografía. Para el estado posterior manda la salida del comand
 
 ## Decisiones para evitar rehacer trabajo
 
-1. En B61 `#credits` abre la Alameda. Su resultado ofrece «LÍNEA 1». El selector puede recuperar el Metro al cambiar dentro del vagón, pero tras recargar la portada ignora un guardado válido del Metro. Priorizar R01. Conservar el inicio manual de la Alameda, cubierto por `test-ruta`.
+1. `#credits` abre la Campaña y decide el destino por personaje: con partida válida del Metro ofrece «CONTINUAR · LÍNEA 1» y deja «ALAMEDA» como acción explícita (R01, B62). El cruce desde la Alameda guarda la semilla de inmediato y pide confirmar si ya había un Metro guardado. Conservar el inicio manual de la Alameda, cubierto por `test-ruta`.
 2. La Línea 1 implementa Baquedano, U. Católica, Santa Lucía, U. de Chile y Los Héroes. Falta La Moneda en el trayecto de la guía. Se combate con el tren detenido. El usuario pidió también combate en marcha. Corregir ambas brechas respetando los controles de partida y las puertas.
 3. Los Héroes es una combinación. La etapa 2 se completa al **bajar en Parque O’Higgins**. En B61 `descend` liquida el tramo de Línea 1 con bono y posibilidad de postal. Evitar una falsa victoria y un segundo bono al extenderlo. Una canción en el álbum o una ficha en el selector no acreditan una etapa ni un luchador jugable.
 4. Las fichas de arte y dispositivos avanzan en paralelo cuando existen insumos. No esperar a cuatro luchadores nuevos para probar rutas con los tres actuales. La matriz completa de armas sí necesita siete. Falzate queda como octava ficha. Usar los nombres activos en `PERSONAJES`, incluida La Tía Evelyn.

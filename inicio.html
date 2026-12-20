@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=61">
-<link rel="preload" href="demo.js?v=61" as="script">
+<link rel="stylesheet" href="demo.css?v=63">
+<link rel="preload" href="demo.js?v=63" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,7 +260,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B61</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B63</span></div>
   <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -309,6 +309,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <div id="p1Name"><span id="p1NameTxt"></span></div>
       <div id="p1Hint"></div>
       <button id="goBtn" type="button"></button>
+      <button id="alameda" type="button" hidden>ALAMEDA ▸</button>
       <button id="available" hidden>VER JUGABLES</button>
     </section>
     <footer><button id="back">‹ VOLVER</button><span>★ JUGABLE</span> <span>← ↑ ↓ → &nbsp; MOVER &nbsp; · &nbsp; ENTER &nbsp; ELEGIR</span></footer>
@@ -371,7 +372,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=61"></script>
+<script src="identidad.js?v=63"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -1413,7 +1414,15 @@ var SEL = (function(){
     go.disabled=!hero.power;
     go.hidden=!hero.power;
     $("available").hidden=!!hero.power;
-    go.textContent=campaign?((campaign==="metro"?Metro:Alameda).load(hero.id)?"CONTINUAR ▸":"INICIAR RUTA ▸"):"PELEAR  ▸";
+    /* R01: el destino de la Campaña se decide POR HEROE, mirando su guardado
+       de la Linea 1, y no se persiste en ningun sitio: la fuente de verdad es
+       el guardado. Con partida de Metro la accion principal es continuarla y la
+       Alameda queda como alternativa independiente; sin ella, la ruta de siempre. */
+    destino=campaign==="metro"?"metro":campaign?(hero.power&&Metro.load(hero.id)?"metro":true):false;
+    const conMetro=destino==="metro"&&!!Metro.load(hero.id);
+    go.textContent=!campaign?"PELEAR  ▸":conMetro?"CONTINUAR · LÍNEA 1 ▸":
+      ((destino==="metro"?Metro:Alameda).load(hero.id)?"CONTINUAR ▸":"INICIAR RUTA ▸");
+    $("alameda").hidden=!(campaign===true&&conMetro&&hero.power);
   }
   function build(){
     for(const [i,hero] of GRILLA.entries()){
@@ -1435,7 +1444,7 @@ var SEL = (function(){
       name.style.transform=ratio<1?'scaleX('+ratio+')':'';
     }
   }
-  let campaign=false;
+  let campaign=false, destino=false;
   function entrar(route=false){
     if(abierta || !$("arena").hidden) return;
     campaign=route;
@@ -1447,18 +1456,19 @@ var SEL = (function(){
     choose(GRILLA.indexOf(last)); fitLabels();
     slots.children[current].focus({preventScroll:true});
   }
-  function salir(fight=false){
+  function salir(fight=false,ruta){
     if(!abierta) return;
     Firma.stop(); if(!fight)Firma.cut();
     abierta=false; pg.classList.remove('on'); SELFX.off();
     document.activeElement?.blur();
-    if(fight){last=GRILLA[current];prefs.set("hero",last.id);quickLabel();Arena.open(last,campaign);}
+    if(fight){last=GRILLA[current];prefs.set("hero",last.id);quickLabel();Arena.open(last,ruta!==undefined?ruta:destino);}
     else{A.scene("cenizas");titleOn(true); FX.on(); A.goHit(); $("cta").focus({preventScroll:true});}
   }
   alTocar($("available"),()=>{
     choose(GRILLA.indexOf(last));slots.children[current].focus({preventScroll:true});A.pick();
   });
   alTocar(go,()=>{if(!go.disabled){wakeAudio(); salir(true);}});
+  alTocar($("alameda"),()=>{if(!$("alameda").hidden){wakeAudio(); salir(true,true);}});
   alTocar($("back"),()=>salir());
   document.addEventListener("keydown",e=>{
     if(!abierta || e.defaultPrevented) return;
@@ -1541,7 +1551,7 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=61"></script>
-<script src="game/metro.js?v=61"></script>
-<script src="demo.js?v=61"></script>
+<script src="game/stages.js?v=63"></script>
+<script src="game/metro.js?v=63"></script>
+<script src="demo.js?v=63"></script>
 </body></html>
