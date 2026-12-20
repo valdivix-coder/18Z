@@ -23,9 +23,15 @@ with sync_playwright() as pw:
     ok(run('return route && !foes.length && !route.locked'),'campaña sin combate prematuro')
     ok(p.evaluate("!Alameda.get('no-existe') && Alameda.sectors.every(s=>s.exit==='clear'||Alameda.get(s.exit))"),'destinos válidos')
     ok(p.evaluate('Alameda.length===8100'),'longitud del mundo')
+    # Por ID y no por posicion en la grilla: desde que va alfabetica,
+    # «el primer jugable» dejo de ser Pedrito, y mas abajo esta prueba
+    # recarga y espera encontrar la partida guardada del personaje por
+    # defecto —que sigue siendo Pedrito, el de la demo—.
+    HEROES = ['pedrito', 'lamon', 'eltono']
     for index,width in [(0,960),(1,640),(2,1280),(0,1280)]:
         p.set_viewport_size(dict(width=width,height=round(width*9/16)))
-        p.evaluate('async i=>{probe("exit()");await Arena.open(GRILLA[i],true)}',index)
+        p.evaluate('async c=>{probe("exit()");await Arena.open(GRILLA.find(h=>h.id===c),true)}',
+                   HEROES[index])
         state=run("""
           const log=[];
           for(let t=0;t<20000&&active();t++){

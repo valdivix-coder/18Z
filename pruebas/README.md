@@ -25,6 +25,7 @@ suite declarada no está en el disco, **falla** en vez de saltársela.
 | `test-demo.py` | Intro, activación de música, combate, pausa, victoria y derrota | Verifica tanto la entrada directa como la selección de Pedrito |
 | `test-ruta.py` | Campaña y progreso | Tres héroes, cámara, reanudar, derrota y postal |
 | `test-medicion.py` | Medidas locales | Inyecta contadores en memoria para comprobar reloj, pausa, daño y primera pose. |
+| `test-guardia.py` | La pose de combate del selector no es un péndulo | Todo —peso, flexión y finta— salía del mismo seno: se veía fluida y mecánica a la vez. Anota además dos medidas que se probaron y NO separan |
 | `test-estable.py` | El juego no cambia de tamaño solo | El ancho del mundo salía de la proporción visible: esconder la barra del navegador movía 109 px de mundo y un 10 % de zoom a mitad de pelea |
 | `test-sw.py` | Una versión entera o ninguna | El service worker iba archivo por archivo: con señal a medias servía el `inicio.html` nuevo con el `demo.js` viejo |
 | `test-fisica.py` | El mundo no depende de la pantalla | Mismas entradas a 30, 60 y 120 Hz tienen que dar el mismo paso, vida y posición; y un cuadro de ocho segundos no adelanta el mundo de golpe |

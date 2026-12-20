@@ -26,7 +26,9 @@ with sync_playwright() as pw:
     targets('roster','cta','listen','sndBtn')
     shot('inicio')
     page.tap('#cta')
-    page.tap('.slot:nth-child(2)')
+    # por ID y no por posicion: la grilla va alfabetica
+    page.tap('.slot:nth-child(%d)' % (1 + page.evaluate(
+        "GRILLA.findIndex(h=>h.id==='lamon')")))
     targets('goBtn','back')
     shot('selector')
     page.tap('#goBtn')

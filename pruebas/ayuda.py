@@ -145,13 +145,30 @@ async def tocar_casilla(pg, i):
         f"document.querySelectorAll('#slots .slot')[{i}]"
         ".dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
 
+async def indice(pg, ident):
+    """La casilla de un personaje por su ID.
+
+    Indexar por posicion dejo de valer cuando la grilla paso a orden
+    alfabetico, y volvera a romperse con el proximo cambio de orden. Lo
+    que las suites quieren decir es «la ficha de Pedrito», no «la
+    tercera»: escrito asi, el orden puede cambiar y las pruebas siguen
+    diciendo lo mismo."""
+    return await pg.evaluate("i=>GRILLA.findIndex(h=>h.id===i)", ident)
+
+
+async def jugables(pg):
+    """Los ids que hoy se pueden pelear, en el orden de la grilla."""
+    return await pg.evaluate("GRILLA.filter(h=>h.power).map(h=>h.id)")
+
+
 async def reparto(pg):
     """El reparto completo, tal como lo ve el juego."""
     return await pg.evaluate("PERSONAJES.map(p=>({id:p.id,nom:p.nom,w:p.w,h:p.h,sexo:p.sexo}))")
 
 async def grilla(pg):
     """El orden de la GRILLA, que es alfabetico y no el de la lista."""
-    return await pg.evaluate("GRILLA.map(p=>({id:p.id,nom:p.nom,w:p.w,h:p.h,sexo:p.sexo}))")
+    return await pg.evaluate(
+        "GRILLA.map(p=>({id:p.id,nom:p.nom,w:p.w,h:p.h,sexo:p.sexo,power:!!p.power}))")
 
 async def portada(pg):
     """Los cinco que salieron sorteados en la pantalla de inicio."""

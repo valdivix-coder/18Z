@@ -80,12 +80,33 @@ async def main():
            "todos declaran su sexo", [p["id"] for p in rep if p["sexo"] not in ("h", "m")])
         hs = [p for p in rep if p["sexo"] == "h"]; ms = [p for p in rep if p["sexo"] == "m"]
         ayuda.nota(f"reparto: {len(hs)} hombres, {len(ms)} mujeres")
-        # --- la GRILLA prioriza jugables, y se DERIVA ---
+        # --- la GRILLA va ALFABETICA, y se DERIVA ---
         gr = [p["nom"] for p in await ayuda.grilla(pg)]
-        esp = sorted(gr, key=lambda x: __import__("locale").strxfrm(x))
         ok(len(gr) == len(rep), "la grilla trae a todo el reparto", f"{len(gr)} vs {len(rep)}")
         ok(set(gr) == {p["nom"] for p in rep}, "y a los mismos, sin inventar ni perder")
-        ok(await pg.evaluate("GRILLA.map(c=>!!c.power)")==[True]*3+[False]*5,"primero jugables",gr)
+        # El orden se compara contra el del NAVEGADOR y no contra el de
+        # Python: `localeCompare` en español y `strxfrm` no tienen por que
+        # coincidir, y lo que manda es lo que la persona ve.
+        esp = await pg.evaluate(
+            "GRILLA.map(c=>c.nom).slice().sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}))")
+        ok(gr == esp, "y en orden alfabetico", {"ahora": gr, "esperado": esp})
+        # Antes iban primero los jugables. Ese trabajo lo hace ahora la
+        # ESTRELLA de la ficha, asi que lo que se vigila es que la senal
+        # exista, no donde cae en la lista.
+        # la grilla se construye al ENTRAR a la seleccion, no al cargar
+        await pg.evaluate("SEL.entrar()")
+        await pg.wait_for_timeout(500)
+        estrella = await pg.evaluate("""(()=>{
+          const s=[...document.querySelectorAll('#slots .slot')];
+          return s.map(x=>x.classList.contains('playable'));
+        })()""")
+        poder = await pg.evaluate("GRILLA.map(c=>!!c.power)")
+        ok(estrella == poder,
+           "cada ficha jugable lleva su marca y ninguna otra la lleva",
+           {"marca": estrella, "poder": poder})
+        ok(sum(poder) == 3, "y hoy son tres", sum(poder))
+        await pg.evaluate("SEL.salir()")
+        await pg.wait_for_timeout(400)
         ok(len(rep)==8, "ocho fichas")
         ok(set(ids)==set("lamon pedrito eltono tatan lamami elboris tiaevelyn falzate".split()),"elenco de la demo")
 

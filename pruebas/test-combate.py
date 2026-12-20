@@ -20,8 +20,12 @@ with sync_playwright() as pw:
     pg.wait_for_selector('#title.ready')
     def run(body):
         return pg.evaluate('s=>probe(s)', '(()=>{reset();mode="fight";assisted=false;'+body+'})()')
-    for i in range(3):
-        pg.evaluate('i=>Arena.open(GRILLA[i])',i)
+    # Por ID y no por posicion. Las tablas de abajo son por PERSONAJE
+    # —el tarot perfora una fila, la voz empuja a los dos lados, el
+    # choque golpea de frente—, asi que atarlas al lugar que ocupa cada
+    # uno en la grilla las rompia en cuanto el orden paso a alfabetico.
+    for i, cid in enumerate(['pedrito', 'lamon', 'eltono']):
+        pg.evaluate('c=>Arena.open(GRILLA.find(h=>h.id===c))', cid)
         for sign in [1,-1]:
             hp=run(f"p.x=480;p.face={sign};"+"""
               foes=[100,-90,400].map(d=>({x:p.x+p.face*d,y:p.y,hp:100}));

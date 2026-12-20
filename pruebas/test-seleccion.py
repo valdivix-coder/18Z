@@ -26,7 +26,8 @@ async def main():
                    label:goBtn.getBoundingClientRect().bottom<=innerHeight};
                 }""")
                 ok(d['nom']==p['nom'].upper() and d['src']=='assets/p-'+p['id']+'.webp',"nombre y figura",d)
-                ok(d['active']==(i<3),"solo los tres primeros combaten",d)
+                ok(d['active']==p['power'],
+                   "solo combaten los que tienen poder, caigan donde caigan",d)
                 ok(d['count']==1 and d['fits'] and d['label'],"una selección, figura y botón visibles",d)
         ok(not errores,"sin errores",errores)
         ok(not malas,"sin recursos perdidos",malas)

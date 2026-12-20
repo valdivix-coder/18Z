@@ -124,6 +124,70 @@ siempre el service worker empezó a servir `demo.js` desde su caché, de modo qu
 suites que lo sustituyen para instrumentarlo dejaron de poder hacerlo — `test-ruta` se
 cayó entera. Con la bandera, la única que lo enciende es la suite que lo prueba.
 
+## El reparto, al día (dic 2026)
+
+- **Falzate lleva sombrero.** Salfate se reconoce por tres cosas y el dibujo ya traía
+  dos —los lentes y la perilla—; faltaba la tercera. El sombrero está **pintado sobre
+  el dibujo existente** con `PIL`, no dibujado de nuevo: fieltro negro con copa
+  hundida, cinta, ala corta y grano, más la sombra proyectada sobre la frente. Costó
+  dos intentos y el primero enseña qué mirar: estaba demasiado arriba y demasiado
+  plano, y se leía como un vector pegado encima de una pintura. **Se juzga al tamaño
+  real de uso** —la casilla y el panel—, no a tamaño completo.
+  El dibujo creció 52 px por arriba, así que: la estatura NO se recalcula desde la
+  tinta (se conserva la escala del cuerpo, 485 → 492, regla de las aureolas y las
+  boinas), el lienzo se recorta a la tinta otra vez, y el rostro se regenera con
+  `rostros.py` con su ancla nueva en `ajuste.json`.
+- **«La Soa Evelyn» pasó a «La Tía Evelyn».** Era un nombre escrito tal como llegó.
+- **La grilla va en ORDEN ALFABÉTICO** (`localeCompare` en español), y ya no agrupa
+  primero a los jugables. Lo que esa agrupación hacía —decir de un vistazo con quién
+  se puede pelear— lo dice la **estrella** de la ficha, que es el trabajo que la guía
+  gráfica le da (sección 03). Dos señales para lo mismo era una de más.
+  **Ojo con lo que arrastró:** seis suites indexaban por posición —«la segunda
+  casilla», `GRILLA[0]`— y cayeron de golpe sin que la navegación tuviera nada. Ahora
+  se indexa por ID (`ayuda.indice(pg, "lamon")`) o se comprueba LA REGLA en vez del
+  nombre que hoy cae en cada casilla. El próximo cambio de orden ya no las rompe.
+- **El jugable por defecto sale de `PERSONAJES`, no de `GRILLA`.** El orden de
+  `PERSONAJES` no significa nada para la grilla —por eso se ordena sola— pero sí
+  aquí: es el orden de producción del plan, y el personaje de la demo es Pedrito. Con
+  el alfabético, «el primer jugable» habría pasado a ser El Toño.
+
+## La guardia del selector: un cuerpo, no un péndulo
+
+«Se ve muy fluido pero poco humano.» No era falta de movimiento: todo —peso, flexión
+y finta— salía del MISMO seno a la MISMA frecuencia. Se conserva lo que la guía fija
+(ciclo de 1,92 s, dos flexiones, una finta corta) y se le suma lo que un cuerpo hace
+y un seno no:
+
+1. **El peso se asienta.** El traslado tiene mesetas: 42 % de viaje, 8 % de apoyo, y
+   otra vez. Un boxeador no pasa de largo de una pierna a la otra.
+2. **Y al apoyar, rebota**, solo cerca de los extremos (de ahí el `|s|³`).
+3. **Respirar va a su ritmo**, 3,1 s, que NO es múltiplo de 1,92 a propósito: si lo
+   fuera, los dos volverían a coincidir cada ciclo y el bucle se notaría igual.
+4. **Las manos llegan tarde**, 95 ms detrás del torso. Sin eso, pecho y puños se
+   mueven como una sola pieza de cartón.
+5. Y la finta cambia de fase y de duración en cada vuelta, con una función estable
+   del número de ciclo — al azar por cuadro temblaría.
+
+**Dos medidas que se probaron para vigilarlo y NO sirven**, anotadas para que nadie
+las vuelva a escribir creyendo que prueban algo: «que no sea un seno» por mínimos
+cuadrados da 7,3 % con la versión mecánica y 8,1 % con esta, y «que el peso se apoye»
+contando velocidades casi nulas da 19 % contra 22 %. Ninguna separa.
+La que sí: **la diferencia de pose a un ciclo exacto de distancia** — 0,22 px con la
+mecánica y 1,51 px con esta, siete veces. Es la consecuencia observable de que la
+respiración vaya a otro ritmo, y es lo que `test-guardia` fija.
+
+## El informe de avance se calcula, no se escribe
+
+`herramientas/avance.py` guarda las tareas del plan en UNA tabla, calcula el
+porcentaje por etapa y dibuja el tablero con los mismos datos, así que el número y el
+gráfico no pueden contradecirse. El recuento de suites lo LEE de `correr-todo.py`.
+Marcar una tarea como hecha exige poder señalar qué la sostiene: la tabla lleva esa
+columna.
+
+```bash
+python3 herramientas/avance.py avance.png
+```
+
 ## Lo que la etapa A necesita y no se puede hacer desde aquí
 
 `PLAN-18Z.md` § 03 A pide medir en aparatos reales: cinco arranques fríos y

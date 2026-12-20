@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=53">
-<link rel="preload" href="demo.js?v=53" as="script">
+<link rel="stylesheet" href="demo.css?v=56">
+<link rel="preload" href="demo.js?v=56" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,7 +260,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.1 · B53</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.1 · B56</span></div>
   <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
   <button id="skip" type="button">SALTAR INTRO ▸</button>
   <div id="title">
@@ -354,7 +354,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=53"></script>
+<script src="identidad.js?v=56"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -373,10 +373,31 @@ var PERSONAJES = [
   {id:"tatan", nom:"Tatán", w:410,h:477,sexo:"h",color:"#ffc645"},
   {id:"lamami", nom:"La Mami", w:343,h:485,sexo:"m",color:"#59cbc3"},
   {id:"elboris", nom:"El Boris", w:400,h:491,sexo:"h",color:"#fe835c"},
-  {id:"tiaevelyn", nom:"La Soa Evelyn", w:292,h:497,sexo:"m",color:"#9797ff"},
-  {id:"falzate", nom:"Falzate", w:361,h:485,sexo:"h",color:"#a8d746"}
+  {id:"tiaevelyn", nom:"La Tía Evelyn", w:292,h:497,sexo:"m",color:"#9797ff"},
+  /* El sombrero crecio el dibujo 52 px por ARRIBA, y la estatura no se
+     recalcula desde la tinta: se conserva la MISMA escala del cuerpo
+     (0,726) y el sombrero suma encima. Es la regla de las aureolas y
+     las boinas — normalizar por el alto de la tinta encoge el cuerpo de
+     quien lleva algo puesto. 485 -> 492, y sigue bajo el techo del
+     reparto (530 de Pedrito), asi que no mueve la escala de la portada. */
+  {id:"falzate", nom:"Falzate", w:361,h:492,sexo:"h",color:"#a8d746"}
 ];
-var GRILLA = PERSONAJES.slice();
+/* LA GRILLA VA EN ORDEN ALFABETICO, y se DERIVA del nombre en vez de
+   depender del orden en que se escribio la lista de arriba: asi sumar a
+   alguien es pegar una linea donde caiga. `localeCompare` con locale
+   español para que Tatán y La Tía Evelyn caigan donde corresponde y no
+   detras de la Z.
+
+   Antes iban primero los jugables. Se cambio a pedido de Simon, y lo
+   que hacia esa agrupacion —decir de un vistazo con quien se puede
+   pelear— no se pierde: lo dice la ESTRELLA de la ficha, que es
+   justamente el trabajo que la guia grafica le da («La estrella
+   identifica jugables», seccion 03). Dos senales para lo mismo era una
+   de mas, y la que sobraba era la que obligaba a buscar un nombre en
+   una lista desordenada. */
+var GRILLA = PERSONAJES.slice().sort(function(a,b){
+  return a.nom.localeCompare(b.nom, "es", {sensitivity:"base"});
+});
 // Preferencias locales opcionales. El juego también funciona sin almacenamiento.
 const prefs={
   get(key){try{return localStorage.getItem('18z.'+key)}catch{return null}},
@@ -1200,7 +1221,15 @@ document.addEventListener("visibilitychange", function(){
 var SEL = (function(){
   const pg=$("pg-sel"), slots=$("slots"), go=$("goBtn");
   const saved=prefs.get("hero");
-  let abierta=false, current=0, last=GRILLA.find(h=>h.power && h.id===saved)||GRILLA[0];
+  /* El jugable por defecto sale de PERSONAJES y no de GRILLA, y la
+     diferencia importa desde que la grilla va alfabetica: `GRILLA[0]`
+     es El Boris, que todavia no se puede jugar, y el primer jugable
+     alfabetico seria El Toño. El plan dice que el personaje de la demo
+     es Pedrito, y Pedrito es el primero de PERSONAJES. El orden de esa
+     lista no significa nada PARA LA GRILLA —por eso se ordena sola—,
+     pero si significa aqui: es el orden de produccion. */
+  let abierta=false, current=0,
+      last=GRILLA.find(h=>h.power && h.id===saved)||PERSONAJES.find(h=>h.power)||GRILLA[0];
   function quickLabel(){
     $("roster").textContent="JUGAR · "+last.nom.toUpperCase();
   }
@@ -1328,6 +1357,6 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=53"></script>
-<script src="demo.js?v=53"></script>
+<script src="game/stages.js?v=56"></script>
+<script src="demo.js?v=56"></script>
 </body></html>

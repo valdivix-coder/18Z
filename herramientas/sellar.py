@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Sella una version del armazon del juego.
 
-QUE ES EL ARMAZON: el documento y los tres scripts que deciden COMO se
-comporta el juego (`inicio.html`, `demo.css`, `identidad.js`,
-`game/stages.js`, `demo.js`). El arte y la musica no entran: pesan megas
-y no cambian el comportamiento.
+QUE ENTRA EN LA HUELLA: el documento, los tres scripts y el estilo
+—o sea lo que decide COMO se comporta el juego— mas el propio `sw.js`,
+porque cambiar como se cachea es cambiar de version. Y tambien TODO
+`assets/`: el service worker sirve el arte desde la cache por nombre, de
+modo que un dibujo repintado con el mismo nombre se quedaria en el
+telefono para siempre si nadie sube la version.
 
 POR QUE EXISTE: el service worker sirve los archivos con `?v=` desde la
 cache sin preguntar, porque ese numero cambia con el contenido. Eso es lo
@@ -56,6 +58,21 @@ def huella():
     h.update(cuerpo_sw().encode("utf-8"))
     for rel in ARMAZON:
         with open(os.path.join(RAIZ, rel), "rb") as f:
+            h.update(f.read())
+    # EL ARTE TAMBIEN ENTRA, y no es por prolijidad. El service worker
+    # sirve `assets/` desde la cache por NOMBRE, asi que un dibujo
+    # repintado con el mismo nombre se quedaria en el telefono para
+    # siempre si nadie sube la version. Lo destapo ponerle el sombrero a
+    # Falzate: `p-falzate.webp` cambio entero y la huella ni se entero.
+    # Al cambiar la version, la cache anterior se borra al activar y el
+    # arte nuevo se vuelve a pedir solo.
+    arte = os.path.join(RAIZ, "assets")
+    for nom in sorted(os.listdir(arte)):
+        ruta = os.path.join(arte, nom)
+        if not os.path.isfile(ruta):
+            continue
+        h.update(nom.encode("utf-8"))
+        with open(ruta, "rb") as f:
             h.update(f.read())
     return h.hexdigest()[:12]
 

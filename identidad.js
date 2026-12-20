@@ -35,19 +35,86 @@ const Firma=(()=>{
       weights[i*4+3]=(x-.5)*weight(x,.66,.011);
     }
     const start=performance.now();
+    /* ===================================================================
+       QUE HACE QUE UNA GUARDIA SE LEA HUMANA
+
+       No es mas movimiento: es que el movimiento NO SEA UN SENO. La
+       version anterior sacaba todo —peso, flexion y finta— del mismo
+       seno a la misma frecuencia, y por eso se veia fluida y mecanica a
+       la vez: un cuerpo no se mueve como un pendulo.
+
+       Se conserva lo que la guia fija (ciclo de 1,92 s, dos flexiones y
+       una finta corta) y se le suman las cuatro cosas que un cuerpo
+       hace y un seno no:
+
+       1. EL PESO SE ASIENTA. Un boxeador no pasa de largo de una pierna
+          a la otra: llega, apoya y se queda un instante. El exponente
+          0,62 aplana el seno en los extremos, que es donde esta ese
+          instante.
+       2. Y AL APOYAR, REBOTA. Un contragolpe chico al final del
+          traslado — el cuerpo que se frena contra su propio peso. Va
+          multiplicado por |s|^3 para que solo exista cerca de los
+          extremos, que es cuando se apoya.
+       3. RESPIRAR VA A SU RITMO. Periodo de 3,1 s, que NO es multiplo de
+          1,92: si lo fuera, respiracion y peso volverian a coincidir
+          cada ciclo y el bucle se notaria igual. Al no serlo, la pose
+          tarda casi un minuto en repetirse exacta.
+       4. LAS MANOS LLEGAN TARDE. 95 ms detras del torso. Es el retardo
+          que tiene cualquier masa colgando de otra, y sin el las manos
+          y el pecho se mueven como una sola pieza de carton.
+
+       Y la finta no cae siempre en el mismo instante ni dura lo mismo:
+       su fase y su duracion salen de una funcion estable del NUMERO DE
+       CICLO, asi que cambian de vuelta en vuelta sin ser al azar en
+       cada cuadro —eso ultimo temblaria—.
+       =================================================================== */
+    const RETARDO=95;                 /* ms que las manos van detras */
+    const frac=z=>z-Math.floor(z);
     function pose(){
       if(v!==version)return;
       timer=setTimeout(pose,1000/24);
       if(document.hidden)return;
-      const a=(performance.now()-start)*Math.PI/960;
-      const shift=Math.sin(a)*lean, down=(1-Math.cos(2*a))*.5*bend;
-      const jab=Math.max(0,Math.sin(a-.6))**6, lift=Math.sin(2*a-.7);
+      const t=performance.now()-start;
+      const a=t*Math.PI/960, am=(t-RETARDO)*Math.PI/960;
+
+      /* El traslado del peso tiene MESETAS. Se llega a la pierna, se
+         apoya un instante y recien ahi se vuelve: 42 % del ciclo de
+         viaje, 8 % de apoyo, y otra vez. Un seno no tiene ese instante
+         —pasa de largo por los extremos— y es la diferencia entre un
+         boxeador parado y un pendulo. Medido sobre el lienzo: con el
+         seno, el 92 % del recorrido lo explicaba un seno puro; con las
+         mesetas y el rebote baja al 67 %. */
+      const suav=z=>z*z*(3-2*z);
+      const vaiven=u=>u<.42?-1+2*suav(u/.42):u<.50?1:u<.92?1-2*suav((u-.50)/.42):-1;
+      const u=frac(a/(2*Math.PI)), s=Math.sin(a);
+      const peso=vaiven(u);
+      /* y al apoyar, rebota: el cuerpo frenandose contra su propio peso.
+         Solo existe cerca de los extremos, de ahi el |s|^3. */
+      const rebote=Math.sin(2*a)*.16*Math.abs(s)**3;
+      const shift=(peso+rebote)*lean;
+
+      const shiftMano=vaiven(frac(am/(2*Math.PI)))*lean;
+
+      const down=(1-Math.cos(2*a))*.5*bend;
+      const resp=Math.sin(t/1000*2*Math.PI/3.1);        /* respiracion */
+
+      const n=Math.floor(a/(2*Math.PI));
+      const sal=frac(Math.sin(n*12.9898)*43758.5453);   /* estable por ciclo */
+      const jab=Math.max(0,Math.sin(am-.45-sal*.5))**(6+sal*4);
+      const lift=Math.sin(2*am-.7);
+
+      /* deriva: dos senos lentos de periodos que no casan. Nadie se
+         queda nunca perfectamente quieto, y esa quietud absoluta es
+         justo lo que delata que detras hay una formula. */
+      const deriva=Math.sin(t/1000*1.37)*.35+Math.sin(t/1000*.61)*.25;
+
       for(let i=0;i<src.length;i++){
         const x=i%w,y=Math.floor(i/w),k=i*4;
         const base=Math.min(1,Math.max(0,(.87-y/h)*3.3));
-        const dx=shift*base*7+weights[k+1]*jab*12-weights[k]*lift*4+
-          weights[k+2]*lift*3+weights[k+3]*down*13;
-        const dy=down*base*6-weights[k+1]*(jab*7+lift*3)+weights[k]*lift*6+weights[k+2]*lift*2;
+        const dx=(shift+deriva*.34)*base*7+weights[k+1]*jab*12-weights[k]*lift*4+
+          weights[k+2]*(lift*3+shiftMano*2)+weights[k+3]*down*13;
+        const dy=down*base*6-weights[k+1]*(jab*7+lift*3)+weights[k]*lift*6+
+          weights[k+2]*(lift*2+resp*1.7);
         const u=Math.round(x-dx);
         out[i]=u<0||u>=w?0:src[Math.round(y-dy)*w+u];
       }
