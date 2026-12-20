@@ -27,12 +27,13 @@ const Ramadas=(()=>{
       ranuras:[{x:start+330,y:405},{x:start+470,y:445},{x:start+610,y:425}]};
   });
   const length=ANCHO*map.length,last=sectors.length-1,limit=length-960;
-  // Que hay en cada sitio reservado. D03: terremotos; D04: parrillas; D05 sumara la
-  // bazuca en las ranuras que quedan libres (entrada 0, feria 2, arco 1).
+  // Que hay en cada sitio reservado: D03 terremotos, D04 parrillas, D05 bazucas.
+  // Cada sector tiene sus tres ranuras ocupadas.
   const RECOGIDAS=[
     {sector:'entrada',slot:1,tipo:'terremoto'},{sector:'entrada',slot:2,tipo:'parrilla'},
     {sector:'feria',slot:0,tipo:'parrilla'},{sector:'feria',slot:1,tipo:'terremoto'},
-    {sector:'arco',slot:0,tipo:'parrilla'},{sector:'arco',slot:2,tipo:'terremoto'}];
+    {sector:'arco',slot:0,tipo:'parrilla'},{sector:'arco',slot:2,tipo:'terremoto'},
+    {sector:'entrada',slot:0,tipo:'bazuca'},{sector:'feria',slot:2,tipo:'bazuca'},{sector:'arco',slot:1,tipo:'bazuca'}];
   const ARCO=length-300;            // el arco, al final del último sector
   const SALIDA_ARCO=ARCO-10;        // se cruza al llegar a el
   const get=id=>sectors.find(s=>s.id===id)??null;

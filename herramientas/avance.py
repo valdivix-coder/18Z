@@ -85,7 +85,7 @@ PLAN = [
  ("Etapa D · Ramadas", [
    ("Tatán jugable", 0, ""), ("La Tía Evelyn jugable", 0, ""),
    ("Terremoto con espuma de granadina", 1, "test-ramadas"),
-   ("Parrilla roja", 1, "test-ramadas"), ("Bazuca de seis empanadas", 0, ""),
+   ("Parrilla roja", 1, "test-ramadas"), ("Bazuca de seis empanadas", 1, "test-ramadas"),
    ("Las tres armas en los siete cuerpos", 0, ""),
    ("Guardar la carga al cruzar el arco", 0, ""),
  ]),

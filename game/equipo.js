@@ -32,17 +32,33 @@ const Equipo=(()=>{
       nombre:'PARRILLA',pasos:1200,uso:'pulsar',inicial:2,max:3,coccion:48,
       vuelo:30,alcance:325,dano:24,alto:256,carro:72,
       colores:{centro:'#e0422c',borde:'#8f1d12',mochila:'#fff6db'}
+    },
+    // Bazuca de seis empanadas: tubo corto de cobre y empanada con repulgue dorado.
+    // Seis lanzamientos separados por 33 pasos como mínimo; vuela a 540 por segundo
+    // (9 por paso) y estalla ante el primer blanco o a los 440. El daño del estallido
+    // baja con la distancia al centro: round(46 − 22·radio/88) hasta radio 88 inclusive.
+    // No se cocina nada: se gasta lo que hay. (Duración 1200, como los demás equipos.)
+    bazuca:{
+      nombre:'BAZUCA',pasos:1200,uso:'pulsar',inicial:6,max:6,coccion:0,espera:33,
+      vel:540,alcance:440,dano:46,menos:22,radio:88,
+      colores:{centro:'#e6b04a',borde:'#c27a3a',mochila:'#d98f3a'}
     }
   };
   const nuevo=tipo=>{
     const T=TIPOS[tipo],eq={tipo,pasos:T.pasos,pulso:0,activo:false};
-    if(T.uso==='pulsar'){eq.municion=T.inicial;eq.coccion=0;eq.pedido=0;}
+    if(T.uso==='pulsar'){eq.municion=T.inicial;eq.coccion=0;eq.pedido=0;eq.espera=0;}
     return eq;
+  };
+  // Daño del estallido de la bazuca a `radio` unidades del centro (0 fuera de 88).
+  const danoBazuca=radio=>{
+    const T=TIPOS.bazuca;
+    return radio>T.radio?0:Math.round(T.dano-T.menos*radio/T.radio);
   };
   // Un paso de cocción. Con el tope lleno el reloj no corre; al vaciarse arranca de 0.
   // Devuelve true el paso en que se suma un choripán.
   function cocina(eq){
     const T=TIPOS[eq.tipo];
+    if(!T.coccion)return false;               // la bazuca no cocina: gasta lo que trae
     if(eq.municion>=T.max){eq.coccion=0;return false;}
     if(++eq.coccion>=T.coccion){eq.coccion=0;eq.municion++;return true;}
     return false;
@@ -73,5 +89,5 @@ const Equipo=(()=>{
       .slice(0,T.objetivos)
       .map(o=>o.e);
   }
-  return {TIPOS,nuevo,semiancho,objetivos,cocina,altura,carro};
+  return {TIPOS,nuevo,semiancho,objetivos,cocina,altura,carro,danoBazuca};
 })();

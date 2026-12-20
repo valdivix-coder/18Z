@@ -42,7 +42,7 @@ window.Arena = (() => {
     else if(steps<p.breakUntil)hint='¡GUARDIA ROTA!   /   ATACA';
     else if(!assisted && foes.some(e=>e.guard && Math.abs(e.x-p.x)<310))
       hint=touch.matches?'ROMPE LA GUARDIA CON PUÑO O ESPECIAL':'ROMPE LA GUARDIA CON J O ESPECIAL';
-    else if(p.eq)hint=(Equipo.TIPOS[p.eq.tipo].uso==='pulsar'?(p.eq.municion?(touch.matches?'TOCA PUÑO':'J')+'   /   LANZA CHORIPÁN':'COCINANDO   /   ESPERA EL SIGUIENTE'):(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+'   /   '+Equipo.TIPOS[p.eq.tipo].nombre)+(p.ofrece?'   /   E CAMBIA':'');
+    else if(p.eq)hint=(Equipo.TIPOS[p.eq.tipo].uso==='pulsar'?(p.eq.municion?(touch.matches?'TOCA PUÑO':'J')+'   /   '+(p.eq.tipo==='bazuca'?'LANZA EMPANADA':'LANZA CHORIPÁN'):'COCINANDO   /   ESPERA EL SIGUIENTE'):(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+'   /   '+Equipo.TIPOS[p.eq.tipo].nombre)+(p.ofrece?'   /   E CAMBIA':'');
     else if(!p.usedGrab && canGrab())hint=touch.matches?'TOCA AGARRE PARA LANZAR':'I   /   AGARRA Y LANZA';
     else if(!route && steps<105 && !p.attacks)hint='SANTA LUCÍA   /   RESISTE 3 OLEADAS';
     else if(wave===1 && steps<600){
@@ -64,7 +64,7 @@ window.Arena = (() => {
     voz:{damage:36,rx:192,ry:68,push:74},
     choque:{damage:54,reach:300,width:42,push:48}
   };
-  let hero, queued, held=0, fired=false, scale, lastImpact=-1, proy=[];
+  let hero, queued, held=0, fired=false, scale, lastImpact=-1, proy=[], expl=[];
   const moves={
     hit:{wind:2,active:6,recover:7,range:121,damage:18},
     kick:{wind:6,active:9,recover:13,range:155,damage:29},
@@ -236,7 +236,7 @@ window.Arena = (() => {
     cancelAnimationFrame(frame); clearInput();
     lastImpact=-1; steps=0;
     p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0,dodge:0,dodgeCool:0,jump:0,height:0,grip:null,recover:0};
-    foes=[]; cards=[]; bursts=[]; proy=[]; score=kills=wave=now=next=freeze=debt=0;
+    foes=[]; cards=[]; bursts=[]; proy=[]; expl=[]; score=kills=wave=now=next=freeze=debt=0;
     mode='ready';
     if(route){
       const safe=route.safe;
@@ -425,17 +425,45 @@ window.Arena = (() => {
     p.attacks=(p.attacks||0)+1;
     A.fx('swish',p.x);
   }
+  function lanzarEmpanada(){
+    const T=Equipo.TIPOS.bazuca;
+    p.eq.municion--;p.eq.espera=T.espera;
+    proy.push({tipo:'bazuca',x0:p.x,x:p.x,y:p.y,dir:p.face,edad:0,alt:48,vel:T.vel/60,alc:T.alcance});
+    p.attacks=(p.attacks||0)+1;
+    A.fx('power',p.x);
+    if(p.eq.municion<=0)retirarEquipo();     // la sexta: el proyectil sigue, el puño vuelve (sin septimo tiro)
+  }
+  // Estallido: daño a TODO lo que este a <= 88 del centro, una sola vez por victima. El dueño
+  // no esta en `foes`, asi que queda excluido (sin fuego amigo).
+  function estallar(q){
+    expl.push({x:q.x,y:q.y,t:0});
+    A.fx('thunder',q.x);
+    for(const e of foes){
+      if(e.hp<=0)continue;
+      const n=Equipo.danoBazuca(Math.hypot(e.x-q.x,e.y-q.y));
+      if(n>0)damage(e,n,q.dir,'item');
+    }
+  }
   // Un paso de vuelo. Pega 24 UNA vez al primero de su carril que encuentre; si no, cae a los 30.
   function proyTick(){
     for(const q of proy){
       q.edad++;
+      if(q.tipo==='bazuca'){                    // recto, a 9 por paso; estalla ante el primero o al alcance
+        const rec=Math.min(q.alc,q.vel*q.edad);
+        q.x=q.x0+q.dir*rec;
+        const topa=foes.find(e=>e.hp>0&&Math.abs(e.x-q.x)<30&&close(e,q));
+        if(topa||rec>=q.alc){q.listo=true;estallar(q);}
+        continue;
+      }
       q.x=q.x0+q.dir*q.alc*q.edad/q.vuelo;
       q.alt=Equipo.altura('parrilla',q.edad);
       for(const e of foes){
         if(e.hp>0&&Math.abs(e.x-q.x)<30&&close(e,q)){q.listo=true;damage(e,q.dano,q.dir,'item');break;}
       }
     }
-    proy=proy.filter(q=>!q.listo&&q.edad<q.vuelo);
+    proy=proy.filter(q=>!q.listo&&(q.tipo==='bazuca'||q.edad<q.vuelo));
+    for(const x of expl)x.t++;
+    expl=expl.filter(x=>x.t<16);
   }
   function pulsoEquipo(){
     const T=Equipo.TIPOS[p.eq.tipo];
@@ -467,17 +495,27 @@ window.Arena = (() => {
       // pulsar: la cocción corre sola; sin choripanes se espera la siguiente (el equipo no se retira)
       eq.activo=false;
       Equipo.cocina(eq);
+      if(eq.espera>0)eq.espera--;                // separacion minima entre tiros (bazuca)
       if(eq.pedido>0){
         eq.pedido--;
-        if(eq.municion>0&&libre){eq.pedido=0;lanzarChoripan();}
+        if(eq.municion>0&&!(eq.espera>0)&&libre){
+          eq.pedido=0;
+          if(eq.tipo==='bazuca')lanzarEmpanada();else lanzarChoripan();
+        }
       }
+      if(!p.eq)return;
     }
     if(--eq.pasos<=0){
       // Agotado: vuelve el puño. Si J sigue abajo no carga el especial: hay que
       // soltar y volver a pulsar (`fired` se limpia al soltar).
-      p.eq=null;p.ofrece=null;held=0;fired=keys.has('hit');
-      A.fx('click',p.x);
+      retirarEquipo();
     }
+  }
+  // Agotado el equipo (o gastada la ultima empanada): vuelve el puño. Si J sigue abajo no
+  // carga el especial: hay que soltar y volver a pulsar (`fired` se limpia al soltar).
+  function retirarEquipo(){
+    p.eq=null;p.ofrece=null;held=0;fired=keys.has('hit');
+    A.fx('click',p.x);
   }
   function attack(kind){
     p.recover=0;
@@ -908,6 +946,14 @@ window.Arena = (() => {
       text('I ♥ PARRILLERO',0,0,Math.max(4,6*z),'#8f1d12','center');
       ctx.restore();
     }
+    if(player&&p.eq?.tipo==='bazuca'){      // tubo corto de cobre al hombro: apunta hacia adelante, lejos del rostro
+      ctx.save();ctx.translate(adjust,-h*.52);ctx.rotate(-.06);
+      ctx.fillStyle='#c27a3a';ctx.fillRect(-w*.22,-5*z,w*.62,10*z);
+      ctx.fillStyle='#e8a15a';ctx.fillRect(-w*.22,-5*z,w*.62,3*z);
+      ctx.fillStyle='#3a1f12';ctx.fillRect(w*.40,-6*z,4*z,12*z);
+      ctx.fillStyle='#e6b04a';ctx.fillRect(-w*.22,-6*z,3*z,12*z);
+      ctx.restore();
+    }
     if(player&&p.eq?.tipo==='terremoto'){   // manguera: de la mochila a las manos, a la altura de la cintura
       const C=Equipo.TIPOS[p.eq.tipo].colores;
       ctx.strokeStyle=C.borde;ctx.lineWidth=4*z;ctx.lineCap='round';
@@ -928,7 +974,11 @@ window.Arena = (() => {
       ctx.save();ctx.translate(sx,it.y);
       ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-2,26*z,6*z,0,0,Math.PI*2);ctx.fill();
       ctx.translate(0,-18*z+bob);ctx.scale(z,z);
-      if(it.tipo==='parrilla'){
+      if(it.tipo==='bazuca'){
+        ctx.fillStyle=C.borde;ctx.fillRect(-18,-6,36,12);ctx.fillStyle='#e8a15a';ctx.fillRect(-18,-6,36,3);
+        ctx.fillStyle=C.centro;ctx.beginPath();ctx.arc(0,-8,8,Math.PI,0);ctx.fill();
+        ctx.lineWidth=2;ctx.strokeStyle='#ffffffcc';ctx.strokeRect(-18,-6,36,12);
+      }else if(it.tipo==='parrilla'){
         ctx.fillStyle=C.centro;ctx.fillRect(-16,-8,32,16);                // parrilla roja con sus patas
         ctx.fillStyle=C.borde;ctx.fillRect(-16,-8,32,4);ctx.fillRect(-13,8,4,8);ctx.fillRect(9,8,4,8);
         ctx.fillStyle='#2a0f1c';for(let g=-12;g<=12;g+=6)ctx.fillRect(g,-14,2,6);
@@ -954,8 +1004,16 @@ window.Arena = (() => {
         ctx.beginPath();ctx.arc(-6+(REDUCE?0:Math.sin(now*3+i)*4),-46-i*11,5+i*2,0,Math.PI*2);ctx.fill();}
       ctx.restore();
     }
-    for(const q of proy){                    // sombra del choripan: sigue el SUELO
+    for(const x of expl){                    // estallido: el radio de 88 se ve en el piso
+      const f=x.t/16,z=hondo(x.y);
+      ctx.save();ctx.translate(x.x,x.y);
+      ctx.globalAlpha=(1-f)*.55;ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.ellipse(0,0,88*z*(.35+.65*f),30*z*(.35+.65*f),0,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=(1-f);ctx.lineWidth=4;ctx.strokeStyle='#c27a3a';ctx.stroke();
+      ctx.restore();
+    }
+    for(const q of proy){                    // sombra del proyectil: sigue el SUELO
       ctx.fillStyle='#120c1e99';ctx.beginPath();ctx.ellipse(q.x,q.y-2,12*hondo(q.y),4*hondo(q.y),0,0,Math.PI*2);ctx.fill();
+      if(q.tipo==='bazuca')continue;
     }
     if(p.eq&&p.eq.activo){
       const T=Equipo.TIPOS[p.eq.tipo],z=hondo(p.y),L=T.cono.alcance*z;
@@ -1023,7 +1081,17 @@ window.Arena = (() => {
       ctx.translate(p.x,p.y+178*t);ctx.scale(1-.32*t,1-.32*t);ctx.translate(-p.x,-p.y);
       ctx.globalAlpha=Math.min(1,(96-route.stairs)/21);sprite(p);ctx.restore();
     }else for(const actor of [...foes,p].sort((a,b)=>a.y-b.y)) sprite(actor);
+    for(const q of proy){                    // la empanada, recta y a la altura del tubo
+      if(q.tipo!=='bazuca')continue;
+      const z=hondo(q.y);
+      ctx.save();ctx.translate(q.x,q.y-q.alt*z);ctx.scale(q.dir*z,z);
+      ctx.fillStyle='#d98f3a';ctx.beginPath();ctx.arc(0,0,13,Math.PI,0);ctx.lineTo(13,0);ctx.closePath();ctx.fill();   // media luna
+      ctx.fillStyle='#e6b04a';ctx.fillRect(-13,-1,26,3);                                                              // repulgue
+      for(let g=-11;g<=11;g+=4){ctx.fillStyle='#fff0b0';ctx.fillRect(g,-3,2,2);}
+      ctx.restore();
+    }
     for(const q of proy){                    // el choripan, encima de los cuerpos (vuela a <= 64)
+      if(q.tipo==='bazuca')continue;
       const z=hondo(q.y);
       ctx.save();ctx.translate(q.x,q.y-q.alt*z-10*z);ctx.rotate(REDUCE?0:q.edad*.5*q.dir);ctx.scale(z,z);
       ctx.fillStyle='#e9c98a';ctx.beginPath();ctx.ellipse(0,0,13,5.5,0,0,Math.PI*2);ctx.fill();
@@ -1111,9 +1179,9 @@ window.Arena = (() => {
       ctx.fillStyle='#3a2a44';ctx.fillRect(22,113,200,4);
       ctx.fillStyle=T.colores.borde;ctx.fillRect(22,113,200*p.eq.pasos/T.pasos,4);
       if(T.uso==='pulsar'){                                   // choripanes: llenos, y el que se esta cocinando
-        for(let i=0;i<T.max;i++){
-          ctx.fillStyle=i<p.eq.municion?'#e9c98a':'#3a2a44';ctx.fillRect(22+i*20,122,16,7);
-          if(i===p.eq.municion&&p.eq.municion<T.max){ctx.fillStyle='#e0422c';ctx.fillRect(22+i*20,122,16*p.eq.coccion/T.coccion,7);}
+        for(let i=0;i<(T.max||T.inicial);i++){
+          ctx.fillStyle=i<p.eq.municion?(p.eq.tipo==='bazuca'?'#e6b04a':'#e9c98a'):'#3a2a44';ctx.fillRect(22+i*20,122,16,7);
+          if(T.coccion&&i===p.eq.municion&&p.eq.municion<T.max){ctx.fillStyle='#e0422c';ctx.fillRect(22+i*20,122,16*p.eq.coccion/T.coccion,7);}
         }
       }
     }

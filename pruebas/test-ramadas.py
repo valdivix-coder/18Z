@@ -328,8 +328,8 @@ with sync_playwright() as pw:
       tick();
       const auto={eq:p.eq&&p.eq.tipo,tomada:route.tomadas.has(a.id),quedan:via.recogidas(route).length};
       return {auto,total:it.length};})()`)""")
-    # D04 sumo las parrillas: seis recogidas en el parque (tres terremotos y tres parrillas)
-    ok(rec['total']==6 and rec['auto']['eq']=='terremoto' and rec['auto']['tomada'] and rec['auto']['quedan']==5,
+    # D04 sumo las parrillas y D05 las bazucas: nueve recogidas (tres de cada tipo)
+    ok(rec['total']==9 and rec['auto']['eq']=='terremoto' and rec['auto']['tomada'] and rec['auto']['quedan']==8,
        'la primera recogida es automatica al tocarla y no vuelve a aparecer', rec)
     sub = pr.evaluate("""probe(`(()=>{
       const b=via.recogidas(route)[0];
@@ -510,7 +510,7 @@ with sync_playwright() as pw:
       const it=via.recogidas(route).find(i=>i.tipo==='parrilla');
       p.eq=null;p.x=it.x-route.cam;p.y=it.y;p.jump=0;foes=[];tick();
       return {tipos:[...new Set(t)].sort(),eq:p.eq&&p.eq.tipo,mun:p.eq&&p.eq.municion};})()`)""")
-    ok(rcg['tipos']==['parrilla','terremoto'] and rcg['eq']=='parrilla' and rcg['mun']==2,
+    ok(rcg['tipos']==['bazuca','parrilla','terremoto'] and rcg['eq']=='parrilla' and rcg['mun']==2,
        'las Ramadas reparten parrillas junto a los terremotos y se toman al tocarlas con 2 choripanes', rcg)
     vis = pr.evaluate("""probe(`(()=>{
       foes=[];proy=[];p.x=300;p.y=421;p.face=1;
@@ -523,6 +523,137 @@ with sync_playwright() as pw:
       return {cara:cara0===cara1,seVeCarro:carro0!==carro1,seVeChoripan:vuelo0!==vuelo1};})()`)""")
     ok(vis['cara'] and vis['seVeCarro'] and vis['seVeChoripan'],
        'la parrilla y el choripan se ven y no tapan el rostro', vis)
+    ctx.close()
+    # ---------- D05 · BAZUCA DE SEIS EMPANADAS ----------
+    # Tubo corto de cobre y empanada con repulgue dorado. Seis lanzamientos separados
+    # por 33 pasos como minimo, 540 por segundo (9 por paso), alcance 440. Estalla ante
+    # el primer blanco o al alcance. Daño redondeado de 46 − 22·radio/88 hasta radio 88
+    # (inclusive). El dueño queda excluido.
+    ctx, p, fallos = abrir()
+    ok(p.evaluate("(()=>{const T=Equipo.TIPOS.bazuca;return [T.inicial,T.espera,T.vel,T.alcance,T.dano,T.menos,T.radio].join()})()")
+       == '6,33,540,440,46,22,88',
+       'la bazuca trae los numeros de la ficha: 6 empanadas, espera 33, 540 por segundo, alcance 440, daño 46, −22, radio 88')
+    ok(p.evaluate("[0,44,88,89].map(r=>Equipo.danoBazuca(r)).join()") == '46,35,24,0',
+       'a distancia 0, 44, 88 y 89 produce 46, 35, 24 y 0 (el radio 88 entra, el 89 no)')
+    ok(p.evaluate("[0,10,30,60,87.9,88.01,300].map(r=>Equipo.danoBazuca(r)).join()") == '46,44,39,31,24,0,0',
+       'redondeado, y cero fuera del radio')
+    ctx.close()
+
+    ctx, pr, fallos = en_ramadas()
+    # --- el estallido contra blancos a 0, 44, 88 y 89 del centro; el dueño, en el centro, no recibe nada
+    es = pr.evaluate("""probe(`(()=>{
+      foes=%s;proy=[];p.inv=0;p.hp=100;p.x=600;p.y=421;
+      const hp0=foes.map(e=>e.hp);
+      estallar({tipo:'bazuca',x:600,y:421,dir:1});
+      return {dano:foes.map((e,i)=>hp0[i]-e.hp),dueno:p.hp};})()`)""" % blancos([(600,421),(644,421),(688,421),(689,421)]))
+    ok(es['dano']==[46,35,24,0],'a 0, 44, 88 y 89 unidades del estallido: 46, 35, 24 y 0', es)
+    ok(es['dueno']==100,'el dueño queda excluido aunque este en el centro', es)
+
+    # --- el tiro: 9 por paso, un solo impacto, estalla ante el primero
+    ti = pr.evaluate("""probe(`(()=>{
+      foes=%s;proy=[];expl=[];p.x=300;p.y=421;p.face=1;p.eq=Equipo.nuevo('bazuca');p.cool=0;p.attack=0;p.hurt=0;
+      press('hit');release('hit');
+      const xs=[];let n=0;
+      for(let i=1;i<=60;i++){tick();%s if(proy[0])xs.push([proy[0].edad,proy[0].x]);}
+      return {xs:xs.slice(0,5),hp:foes.map(e=>e.hp),vivos:proy.length,expl:expl.length,mun:p.eq.municion};})()`)""" % (
+        blancos([(520,421),(700,421)]), FIJAR))
+    ok([round(x[1]-300,3) for x in ti['xs']]==[9,18,27,36,45],'vuela a 540 por segundo: 9 unidades por paso', ti['xs'])
+    d1 = 100 - ti['hp'][0]
+    ok(37 <= d1 <= 46 and ti['hp'][1]==100,
+       'estalla ante el PRIMER blanco, una sola vez, y el de atras queda fuera del radio', ti)
+    ok(ti['vivos']==0 and ti['mun']==5,'despues del estallido no queda proyectil y se gasto una empanada', ti)
+
+    # --- sin blancos: estalla al alcance (440)
+    al = pr.evaluate("""probe(`(()=>{
+      foes=[];proy=[];expl=[];p.x=300;p.y=421;p.face=1;p.eq=Equipo.nuevo('bazuca');p.cool=0;p.attack=0;p.hurt=0;
+      press('hit');release('hit');let n=0,ult=null,e=null;
+      for(let i=1;i<=80;i++){tick();if(proy[0])ult=[proy[0].edad,proy[0].x];if(!proy.length&&!n)n=i;
+        if(expl.length&&!e)e=expl.map(q=>[Math.round(q.x*100)/100,q.y]);}
+      return {n,ult,e};})()`)""")
+    ok(al['e'] and abs(al['e'][0][0]-740)<.01 and al['n']==49,
+       'sin blanco, estalla al alcance de 440 (a los ~49 pasos)', al)
+
+    # el estallido se ve unos pasos y desaparece (no se acumula ni queda pegado al piso)
+    vida = pr.evaluate("""probe(`(()=>{
+      expl=[];estallar({tipo:'bazuca',x:500,y:421,dir:1});
+      const t0=expl[0].t;tick();tick();tick();const t3=expl.length?expl[0].t:null;
+      for(let i=0;i<20;i++)tick();
+      return {t0,t3,fin:expl.length};})()`)""")
+    ok(vida['t0']==0 and vida['t3']==3 and vida['fin']==0,
+       'el estallido envejece a paso de juego y desaparece (no queda pegado en el piso)', vida)
+
+    # --- separacion minima de 33 pasos; los intentos prematuros no gastan municion
+    sp = pr.evaluate("""probe(`(()=>{
+      foes=[];proy=[];p.x=300;p.y=421;p.face=1;p.eq=Equipo.nuevo('bazuca');p.cool=0;p.attack=0;p.hurt=0;
+      press('hit');release('hit');tick();                       // paso 1: sale el primero
+      const a=p.eq.municion;
+      for(const k of [4,12,20]){while((p.eq.espera||0)>33-k)tick();press('hit');release('hit');tick();}   // prematuros
+      const b=p.eq.municion,esp=p.eq.espera;
+      while(p.eq.espera>0)tick();                              // se cumple la separacion
+      const c=p.eq.municion;
+      press('hit');release('hit');tick();
+      return {a,b,c,d:p.eq.municion,esp};})()`)""")
+    ok(sp['a']==5 and sp['b']==5 and sp['c']==5 and sp['d']==4,
+       'los intentos prematuros no gastan municion; cumplidos los 33 pasos, sale el siguiente', sp)
+
+    # --- tras el sexto: se conserva el proyectil hasta estallar y vuelve el puño, sin un septimo tiro
+    se = pr.evaluate("""probe(`(()=>{
+      foes=[];proy=[];expl=[];p.x=300;p.y=421;p.face=1;p.eq=Equipo.nuevo('bazuca');p.eq.municion=1;p.cool=0;p.attack=0;p.hurt=0;
+      press('hit');release('hit');tick();
+      const tras={eq:!!p.eq,vuelan:proy.length};
+      for(let i=0;i<10;i++)tick();
+      const vuela={n:proy.length};
+      // J ya golpea con el puño (hay que volver a pulsar) y no sale ningun septimo tiro
+      press('hit');tick();tick();
+      const puno={cargaOAtaque:held>0||p.attack>0||!!queued,nuevos:proy.length};
+      release('hit');
+      for(let i=0;i<60;i++)tick();
+      return {tras,vuela,puno,fin:{n:proy.length,expl:expl.length}};})()`)""")
+    ok(se['tras']['vuelan']==1 and not se['tras']['eq'] and se['vuela']['n']==1,
+       'al lanzar la sexta se retira el equipo pero el proyectil sigue en vuelo', se)
+    ok(se['puno']['nuevos']==1 and se['puno']['cargaOAtaque'],'y J vuelve a ser el puño: no sale un septimo tiro', se)
+    ok(se['fin']['n']==0,'el proyectil conservado llega a estallar', se)
+
+    # --- la pausa congela el vuelo y la espera
+    pa = pr.evaluate("""probe(`(()=>{
+      foes=[];proy=[];p.x=300;p.y=421;p.face=1;p.eq=Equipo.nuevo('bazuca');p.cool=0;p.attack=0;p.hurt=0;
+      press('hit');release('hit');for(let i=0;i<8;i++)tick();
+      const a=[proy[0].edad,proy[0].x,p.eq.espera];
+      pause();for(let i=0;i<300;i++)draw();
+      const b=[proy[0].edad,proy[0].x,p.eq.espera];
+      resume();cancelAnimationFrame(frame);for(let i=0;i<4;i++)tick();
+      return {a,b,c:[proy[0].edad,p.eq.espera]};})()`)""")
+    ok(pa['a']==pa['b'] and pa['c'][0]==pa['a'][0]+4 and pa['c'][1]==pa['a'][2]-4,
+       'la pausa congela el vuelo y la espera entre tiros', pa)
+
+    # --- K y la esquiva libres con la bazuca
+    lb = pr.evaluate("""probe(`(()=>{
+      proy=[];foes=[];p.eq=Equipo.nuevo('bazuca');p.cool=0;p.hurt=0;p.attack=0;p.dodgeCool=0;
+      press('kick');for(let i=0;i<3;i++)tick();const patada=p.kind==='kick'&&p.attack>0;release('kick');
+      p.cool=0;p.attack=0;press('dodge');release('dodge');const esq=p.dodge>0;
+      return {patada,esq,eq:!!p.eq};})()`)""")
+    ok(lb['patada'] and lb['esq'] and lb['eq'],'K y la esquiva siguen libres con la bazuca', lb)
+
+    # --- se ve: tubo, empanada, estallido y contador (y no tapan el rostro)
+    vis = pr.evaluate("""probe(`(()=>{
+      foes=[];proy=[];expl=[];p.x=300;p.y=421;p.face=1;
+      const px=(x0,y0,w,h)=>{draw();return ctx.getImageData(x0*scale,y0*scale,w*scale,h*scale).data.join();};
+      p.eq=null;const cara0=px(270,230,60,60),cuerpo0=px(300,270,90,60);
+      p.eq=Equipo.nuevo('bazuca');
+      const cara1=px(270,230,60,60),cuerpo1=px(300,270,90,60),hud6=px(20,118,130,14);
+      p.eq.municion=5;const hud5=px(20,118,130,14);p.eq.municion=6;
+      proy.push({tipo:'bazuca',x0:400,x:400,y:421,dir:1,edad:10,alt:48});const emp1=px(380,352,40,44);
+      proy.length=0;const emp0=px(380,352,40,44);
+      expl.push({x:500,y:421,t:3});const bum1=px(420,380,160,70);expl.length=0;const bum0=px(420,380,160,70);
+      return {cara:cara0===cara1,tubo:cuerpo0!==cuerpo1,contador:hud6!==hud5,empanada:emp0!==emp1,estallido:bum0!==bum1};})()`)""")
+    ok(vis['cara'] and vis['tubo'] and vis['contador'] and vis['empanada'] and vis['estallido'],
+       'se ven el tubo, la empanada, el estallido y el contador de empanadas, sin tapar el rostro', vis)
+
+    # --- las Ramadas reparten bazucas
+    rz = pr.evaluate("""probe(`(()=>{
+      const it=via.recogidas(route).find(i=>i.tipo==='bazuca');p.eq=null;p.x=it.x-route.cam;p.y=it.y;p.jump=0;foes=[];tick();
+      return {eq:p.eq&&p.eq.tipo,mun:p.eq&&p.eq.municion};})()`)""")
+    ok(rz['eq']=='bazuca' and rz['mun']==6,'las bazucas se toman al tocarlas, con seis empanadas', rz)
     ctx.close()
     b.close()
 ayuda.resumen("test-ramadas")
