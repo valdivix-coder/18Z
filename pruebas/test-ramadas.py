@@ -655,5 +655,158 @@ with sync_playwright() as pw:
       return {eq:p.eq&&p.eq.tipo,mun:p.eq&&p.eq.municion};})()`)""")
     ok(rz['eq']=='bazuca' and rz['mun']==6,'las bazucas se toman al tocarlas, con seis empanadas', rz)
     ctx.close()
+    # ---------- D07 · GUARDAR LA CARGA AL CRUZAR EL ARCO ----------
+    # El equipo viaja con la partida: se guarda en el punto de control (version, tipo,
+    # municion, tiempo, coccion y espera, en enteros acotados), se restituye al perder
+    # una vida SIN rellenar, no se transfiere a otro heroe, y al dejar el nivel se
+    # desechan los proyectiles en vuelo. Lo imposible se rechaza sin tirar salud ni puntaje.
+    ctx, p, fallos = abrir()
+    ok(p.evaluate("Equipo.guardable(null)") is None and p.evaluate("Equipo.restaurar(null)") is None
+       and p.evaluate("Equipo.restaurar(undefined)") is None,
+       'sin equipo no hay nada que guardar ni que restituir')
+    ESTADOS = {
+        'terremoto (un segundo de chorro)': "{tipo:'terremoto',pasos:60,pulso:5,activo:true}",
+        'bazuca (cuatro tiros restantes)':  "{tipo:'bazuca',pasos:900,municion:4,espera:12,coccion:0,pedido:3}",
+        'parrilla (vacia, a un paso de cocer)': "{tipo:'parrilla',pasos:700,municion:0,coccion:47,pedido:0}",
+    }
+    for nombre, lit in ESTADOS.items():
+        g = p.evaluate("(()=>{const e=Object.assign(Equipo.nuevo(%s.tipo),%s);return Equipo.guardable(e)})()" % (lit, lit))
+        ok(g is not None and g['v']==1 and set(g)=={'v','tipo','municion','pasos','coccion','espera'},
+           nombre+': se guarda solo version, tipo, municion, tiempo, coccion y espera, sin objetos de la escena', g)
+        ok(all(isinstance(g[c], int) for c in ('v','municion','pasos','coccion','espera')),
+           nombre+': todo en enteros', g)
+        ida = p.evaluate("(()=>{const e=Object.assign(Equipo.nuevo(%s.tipo),%s);const g=Equipo.guardable(e);return Equipo.guardable(Equipo.restaurar(g))})()" % (lit, lit))
+        ok(ida == g, nombre+': guardar, restaurar y volver a guardar da lo mismo (ida y vuelta)', [g, ida])
+    imposibles = p.evaluate("""(()=>{
+      const b={v:1,tipo:'bazuca',municion:4,pasos:900,coccion:0,espera:12};
+      const malos={version:{...b,v:2},tipo:{...b,tipo:'lanzallamas'},municionMucha:{...b,municion:99},municionNeg:{...b,municion:-1},
+        bazucaVacia:{...b,municion:0},decimal:{...b,pasos:12.5},texto:{...b,pasos:'900'},pasosCero:{...b,pasos:0},
+        pasosDeMas:{...b,pasos:5000},esperaDeMas:{...b,espera:34},nan:{...b,municion:NaN},
+        terremotoConMunicion:{v:1,tipo:'terremoto',municion:3,pasos:60,coccion:0,espera:0},
+        parrillaLlenaCociendo:{v:1,tipo:'parrilla',municion:3,pasos:60,coccion:20,espera:0},
+        parrillaCoccionMala:{v:1,tipo:'parrilla',municion:1,pasos:60,coccion:48,espera:0},
+        arreglo:[1,2],cadena:'bazuca',numero:7};
+      return Object.keys(malos).filter(k=>Equipo.restaurar(malos[k])!==null);})()""")
+    ok(imposibles == [], 'los campos imposibles se rechazan (version, tipo, rangos, decimales, texto, NaN, mezclas)', imposibles)
+    # y la partida que los trae NO se tira: ni al leer un guardado ni al recibir una semilla de otro escenario
+    sa = p.evaluate("""(()=>{
+      const mal={v:1,tipo:'bazuca',municion:99,pasos:900,coccion:0,espera:0};
+      const sem=Ramadas.create('pedrito',false,{hp:70,score:5000,kills:3,eq:mal}).safe;
+      localStorage.setItem('18z.ramadas.v1.pedrito',JSON.stringify({version:1,id:'pedrito',sector:'feria',hp:64,lives:2,
+        kills:71,score:12345,elapsed:5,best:2,assist:false,eq:mal}));
+      const l=Ramadas.load('pedrito');localStorage.removeItem('18z.ramadas.v1.pedrito');
+      return {semEq:sem.eq,semHp:sem.hp,semScore:sem.score,eq:l.eq,hp:l.hp,score:l.score,idx:l.index};})()""")
+    ok(sa['semEq'] is None and sa['semHp']==70 and sa['semScore']==5000,
+       'una semilla con carga imposible pierde la carga, no la salud ni el puntaje', sa)
+    ok(sa['eq'] is None and sa['hp']==64 and sa['score']==12345 and sa['idx']==2,
+       'un guardado con carga imposible la deja en null dentro de la propia partida, con salud y puntaje intactos', sa)
+    ctx.close()
+
+    def partida_con(eq_literal, h='pedrito', sector='feria', **kw):
+        d = dict(version=1, id=h, sector=sector, hp=80, lives=3, kills=70, score=11000,
+                 elapsed=300, best=9, assist=False); d.update(kw)
+        if eq_literal is not None:
+            d['eq'] = eq_literal
+        return {'18z.ramadas.v1.' + h: json.dumps(d)}
+
+    # --- se guarda en el punto de control y vuelve tras recargar, tal cual
+    for nombre, lit in ESTADOS.items():
+        ctx, pr, fallos = en_ramadas()
+        pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);foes=[];p.inv=9999;
+          p.eq=Object.assign(Equipo.nuevo(%s.tipo),%s);
+          const antes=Equipo.guardable(p.eq);window.__antes=antes;
+          // cruzar la primera puerta y despejar el grupo: ahi se toma el punto de control
+          press('right');let n=0;
+          while(n++<9000&&!(route.safe.index>=1&&!route.locked)){ if(route.locked){release('right');foes=[];reserve=[];}else press('right');
+            if(p.eq){p.eq.pasos=%s.pasos;if(p.eq.municion!==undefined)p.eq.municion=%s.municion||0;p.eq.coccion=%s.coccion||0;p.eq.espera=%s.espera||0;}
+            tick(); }
+          release('right');})()`)""" % ((lit,)*6))
+        g = pr.evaluate("JSON.parse(localStorage.getItem('18z.ramadas.v1.pedrito')).eq")
+        esperado = pr.evaluate("window.__antes")
+        # el reloj siguio corriendo entre el momento de fijar y el del punto de control: se compara tipo y que sea ENTERO acotado
+        ok(g is not None and g['tipo']==esperado['tipo'] and g['v']==1,
+           nombre+': el punto de control guarda el equipo', g)
+        pr.reload(); pr.wait_for_selector('#title.ready')
+        pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+        # La foto restituida es EXACTA; el equipo vivo ya corre (el juego sigue entre el «continuar» y esta
+        # lectura), asi que solo se exige que el tiempo haya BAJADO desde la foto —nunca subido— y que
+        # no sea un equipo nuevo de fabrica.
+        vuelta = pr.evaluate("probe('[route.safe.eq,p.eq&&Equipo.guardable(p.eq)]')")
+        foto, vivo = vuelta
+        T0 = pr.evaluate("Equipo.TIPOS[%r].pasos" % g['tipo'])
+        ok(foto == g and vivo is not None and vivo['tipo']==g['tipo'] and vivo['pasos']<=g['pasos']
+           and g['pasos']-vivo['pasos']<=600 and (g['pasos']<T0) and vivo['pasos']<T0,
+           nombre+': al recargar y continuar vuelve el MISMO equipo, sin rellenar', [g, vivo])
+        if g['tipo']!='terremoto':
+            tope = pr.evaluate("Equipo.TIPOS[%r].max||Equipo.TIPOS[%r].inicial" % (g['tipo'], g['tipo']))
+            ok(vivo['municion']<=tope and (g['tipo']=='parrilla' or vivo['municion']==g['municion']),
+               nombre+': la municion no se rellena por encima de lo guardado', [g, vivo])
+        ctx.close()
+
+    # --- arco sin equipo: no hay carga y no se inventa una
+    ctx, pr, fallos = abrir('pedrito', partida_con(None, sector='feria'))
+    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    ok(pr.evaluate("probe('p.eq')") is None, 'una partida sin equipo sigue siendo valida y arranca sin equipo')
+    ctx.close()
+
+    # --- partidas anteriores (sin campo eq) siguen validas; un eq imposible se descarta SIN tirar salud ni puntaje
+    for nombre, eq in [('sin el campo eq', None),
+                       ('con un equipo imposible', {'v':1,'tipo':'bazuca','municion':99,'pasos':900,'coccion':0,'espera':0}),
+                       ('con basura en eq', 'hola'),
+                       ('con eq de otra version', {'v':7,'tipo':'terremoto','pasos':10,'municion':0,'coccion':0,'espera':0})]:
+        ctx, pr, fallos = abrir('pedrito', partida_con(eq, hp=64, score=12345, kills=71, lives=2))
+        pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+        r = pr.evaluate("probe('[p.eq,p.hp,Math.round(score),kills,route.safe.lives]')")
+        ok(r == [None, 64, 12345, 71, 2], 'partida '+nombre+': sin equipo, pero salud, puntaje, bajas y vidas intactos', r)
+        ctx.close()
+
+    # --- perder una vida restituye el equipo del punto de control: ni se rellena ni conserva lo gastado
+    EQ4 = {'v':1,'tipo':'bazuca','municion':4,'pasos':900,'coccion':0,'espera':0}
+    ctx, pr, fallos = abrir('pedrito', partida_con(EQ4, sector='feria', score=11000, lives=3))
+    pr.evaluate("()=>{window.__c=[];const o=Firma.cut;Firma.cut=function(...a){window.__c.push(a[0]||'');return o.apply(this,a)}}")
+    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);foes=[];p.inv=0;
+      // gasta dos empanadas y luego muere
+      p.eq.municion=2;p.eq.pasos=300;
+      p.hp=0;tick();})()`)""")
+    ok(pr.evaluate("probe('mode')")=='life','perder la vida abre la pantalla de continuar')
+    sc_antes = pr.evaluate("probe('Math.round(route.safe.score)')")
+    pr.tap('#retry'); pr.wait_for_function("Arena.state.mode==='fight'")
+    rr = pr.evaluate("probe('[Equipo.guardable(p.eq),route.safe.lives,Math.round(score),Equipo.guardable(Equipo.restaurar(route.safe.eq))]')")
+    ok(rr[0] is not None and rr[0]['municion']==4 and rr[0]['pasos']==900 and rr[1]==2,
+       'tras perder la vida vuelve el equipo del punto de control: 4 tiros, ni los 6 de fabrica ni los 2 que quedaban', rr)
+    ok(rr[2]==sc_antes and pr.evaluate("window.__c.filter(x=>x==='win').length")==0,
+       'y reintentar no cobra bono ni victoria adicionales', [rr[2], sc_antes])
+    ctx.close()
+
+    # --- no se transfiere a otro heroe: el guardado es por personaje
+    ctx, pr, fallos = abrir('lamon', {**partida_con(None, 'lamon', sector='feria'), **partida_con(EQ4, 'pedrito', sector='feria')})
+    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    ok(pr.evaluate("probe('[hero.id,p.eq]')") == ['lamon', None],
+       'el equipo de Pedrito no pasa a La Mon: cada heroe lleva su propia carga')
+    ctx.close()
+
+    # --- cruzar el arco: la carga sale con su traspaso, bien formada, y los proyectiles en vuelo se desechan
+    for nombre, lit in ESTADOS.items():
+        ctx, pr, fallos = en_ramadas()
+        r = pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);foes=[];p.inv=9999;
+          p.eq=Object.assign(Equipo.nuevo(%s.tipo),%s);
+          route.safe.index=4;route.cam=4640;p.x=700;p.y=421;
+          proy.push({tipo:'bazuca',x0:500,x:500,y:421,dir:1,edad:3,alt:48,vel:9,alc:440});     // uno en pleno vuelo
+          let n=0;while(n++<400&&mode==='fight'){tick();}
+          return {mode,carga:route.carga,semilla:semillaDeTraspaso(),proy:proy.length,expl:expl.length};})()`)""" % (lit, lit))
+        ok(r['mode']=='result' and r['proy']==0 and r['expl']==0,
+           nombre+': al dejar el nivel se desechan los proyectiles en vuelo', r)
+        ok(r['carga'] is not None and r['carga']==r['semilla']['eq'] and r['semilla']['eq']['v']==1,
+           nombre+': la carga viaja en la semilla del traspaso', r)
+        ctx.close()
+    ctx, pr, fallos = en_ramadas()
+    r = pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);foes=[];p.inv=9999;p.eq=null;
+      route.safe.index=4;route.cam=4640;p.x=700;p.y=421;
+      let n=0;while(n++<400&&mode==='fight'){tick();}
+      return {mode,carga:route.carga,semilla:semillaDeTraspaso()};})()`)""")
+    ok(r['mode']=='result' and r['carga'] is None and r['semilla']['eq'] is None,
+       'arco sin equipo: no hay carga y el traspaso no inventa una', r)
+    ctx.close()
     b.close()
 ayuda.resumen("test-ramadas")

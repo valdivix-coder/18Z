@@ -241,6 +241,9 @@ window.Arena = (() => {
     if(route){
       const safe=route.safe;
       Object.assign(p,{x:route.x,hp:safe.hp,best:safe.best,usedAssist:safe.assist});
+      // D07: el control previo al perder una vida (o al recargar): el equipo del ultimo punto de control
+      const eq=Equipo.restaurar(safe.eq);
+      if(eq)p.eq=eq;
       score=safe.score;kills=safe.kills;now=safe.elapsed;
       if(safe.index)notice('PUNTO DE CONTROL   /   AVANZA  ▸',100);
     }else spawn();
@@ -646,8 +649,18 @@ window.Arena = (() => {
   function notice(str,duration){
     route.notice=str;route.banner=duration;
   }
-  function checkpoint(){
+  // `conEquipo`: solo el punto de control de un sector DESPEJADO fotografia el equipo. Perder una
+  // vida (o fijar la asistencia) escribe el guardado SIN tocar `eq`: si no, morir guardaria lo que
+  // se gasto y el reintento ya no restituiria el control previo.
+  function checkpoint(conEquipo=false){
+    if(conEquipo&&route.tomadas)route.safe.eq=Equipo.guardable(p.eq);
     route.volatile=!via.save(hero.id,route.safe);
+  }
+  // Lo que viaja con la partida al pasar de un escenario a otro. La carga va validada y solo
+  // con enteros; los proyectiles en vuelo NO viajan (se desechan al dejar el nivel).
+  function semillaDeTraspaso(){
+    return {hp:p.hp,lives:route.safe.lives,kills,score,elapsed:now,best:p.best||0,assist:!!p.usedAssist,
+      eq:Equipo.guardable(p.eq)};
   }
   // R01: si ese heroe ya tiene una partida de la Linea 1, el traspaso no la pisa
   // en silencio. El primer toque pide confirmar; solo uno posterior (pasados
@@ -735,7 +748,7 @@ window.Arena = (() => {
     if(++route.wait<36)return;
     route.locked=false;route.wait=0;cards=[];
     Object.assign(safe,{index:safe.index+1,score,kills,hp:p.hp,elapsed:now,best:p.best||0,assist:!!p.usedAssist});
-    checkpoint();Firma.sound('wave');
+    checkpoint(true);Firma.sound('wave');
     notice(...via.aviso(route,sector));
   }
   function descend(){
@@ -744,6 +757,8 @@ window.Arena = (() => {
     p.stride+=dt;p.x+=(meta.x-p.x)*.085;p.y=route.entryY+(meta.y-route.entryY)*Math.min(1,t*2);
     if(t<1)return;
     mode='result';route.cleared=true;
+    route.carga=Equipo.guardable(p.eq);      // D07: la carga que cruza el arco
+    proy=[];expl=[];                         // y los proyectiles en vuelo se desechan al dejar el nivel
     // C04: solo un escenario que CIERRA una etapa (`bono`) concede el bono y la
     // victoria. Bajar en Los Heroes es una combinacion, no un final: la etapa 2
     // se completa al bajar en Parque O'Higgins. Y si hay un destino que continua,
@@ -1270,8 +1285,7 @@ window.Arena = (() => {
     pasando=true;
     try{
       const sig=VIAS[via.sigue],previa=via;
-      const semilla={hp:p.hp,lives:route.safe.lives,kills,score,
-        elapsed:now,best:p.best||0,assist:!!p.usedAssist};
+      const semilla=semillaDeTraspaso();
       let extra;
       try{extra=await Promise.all(sig.assets.map(load));}
       catch{

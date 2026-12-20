@@ -57,7 +57,10 @@ const Ramadas=(()=>{
       if(index<0)return null;
       const {sector,...resto}=n;
       const s={...resto,index};
-      return valido(s,id)?s:null;
+      if(!valido(s,id))return null;
+      // La carga se valida APARTE: un eq imposible se descarta sin invalidar la partida.
+      s.eq=Equipo.sanear(s.eq);
+      return s;
     }catch{return null;}
   }
   // La memoria es RESPALDO: solo manda si el almacenamiento fallo.
@@ -74,6 +77,7 @@ const Ramadas=(()=>{
   }
   function create(id,resume,semilla){
     const safe=(resume&&load(id))||Object.assign(fresh(id),semilla||{});
+    safe.eq=Equipo.sanear(safe.eq);          // sin carga previa: null; con ella, validada
     // Se reanuda al INICIO del sector que toca (con su caminata de entrada por
     // delante), no en la cola del anterior: «reanudar en el tercer sector» es eso.
     const world=sectors[Math.min(safe.index,last)].start+230;

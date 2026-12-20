@@ -109,7 +109,7 @@ código | D03 | test-ruta test-combate test-fisica test-inicio test-ramadas
 **Aceptar.** A distancia 0, 44, 88 y 89 producir 46, 35, 24 y 0. Un solo impacto por víctima y disparo. Intentos prematuros no gastan munición. Tras el sexto, conservar el proyectil hasta estallar y devolver el puño sin un séptimo tiro.
 
 ## D07 · Guardar la carga al cruzar el arco
-código | D03 D04 D05 | test-ruta test-combate test-sw test-inicio
+código | D03 D04 D05 | test-ruta test-combate test-sw test-inicio test-ramadas
 
 **Archivos.** Guardado del parque, traspaso y equipo. **Pasos.** Guardar versión, tipo, munición, tiempo, cocción y espera en enteros acotados, sin objetos de la escena. Restituir el control previo al perder vida. Desechar proyectiles en vuelo al dejar el nivel. Las partidas anteriores sin equipo siguen válidas. Rechazar campos imposibles sin invalidar la salud o el puntaje válidos.
 

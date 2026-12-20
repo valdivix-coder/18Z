@@ -89,5 +89,44 @@ const Equipo=(()=>{
       .slice(0,T.objetivos)
       .map(o=>o.e);
   }
-  return {TIPOS,nuevo,semiancho,objetivos,cocina,altura,carro,danoBazuca};
+  /* ---------- LA CARGA: lo que se guarda del equipo (D07) ----------
+     Solo enteros acotados y un numero de version; ningun objeto de la escena (ni el
+     proyectil en vuelo, ni el pedido pendiente, ni el pulso). `guardable` convierte un
+     equipo vivo en esa foto; `restaurar` la valida CON DUREZA y devuelve el equipo o
+     null: un campo imposible tira la carga, nunca la salud ni el puntaje de la partida. */
+  const ent=(x,a,b)=>Math.min(b,Math.max(a,Math.trunc(Number(x)||0)));
+  function guardable(eq){
+    if(!eq||!TIPOS[eq.tipo])return null;
+    const T=TIPOS[eq.tipo],pulsa=T.uso==='pulsar';
+    return {v:1,tipo:eq.tipo,
+      municion:pulsa?ent(eq.municion,0,T.max||T.inicial):0,
+      pasos:ent(eq.pasos,1,T.pasos),
+      coccion:T.coccion?ent(eq.coccion,0,T.coccion-1):0,
+      espera:T.espera?ent(eq.espera,0,T.espera):0};
+  }
+  function restaurar(o){
+    if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1||!Object.hasOwn(TIPOS,o.tipo))return null;
+    const T=TIPOS[o.tipo];
+    for(const c of ['municion','pasos','coccion','espera'])if(!Number.isInteger(o[c]))return null;
+    if(o.pasos<1||o.pasos>T.pasos)return null;
+    if(T.uso==='mantener'){                          // el terremoto no lleva municion, cocina ni espera
+      if(o.municion!==0||o.coccion!==0||o.espera!==0)return null;
+    }else{
+      const tope=T.max||T.inicial;
+      if(o.municion<(T.coccion?0:1)||o.municion>tope)return null;   // la bazuca sin empanadas ya no existe
+      if(T.coccion){
+        if(o.coccion<0||o.coccion>=T.coccion||o.espera!==0)return null;
+        if(o.municion>=T.max&&o.coccion!==0)return null;             // con el tope lleno no se cocina
+      }else{
+        if(o.coccion!==0||o.espera<0||o.espera>T.espera)return null;
+      }
+    }
+    const eq=nuevo(o.tipo);
+    eq.pasos=o.pasos;
+    if(T.uso==='pulsar'){eq.municion=o.municion;eq.coccion=o.coccion;eq.espera=o.espera;}
+    return eq;
+  }
+  // Foto limpia o nada: lo que se acepta de un guardado ajeno.
+  const sanear=o=>guardable(restaurar(o));
+  return {TIPOS,nuevo,semiancho,objetivos,cocina,altura,carro,danoBazuca,guardable,restaurar,sanear};
 })();

@@ -87,7 +87,7 @@ PLAN = [
    ("Terremoto con espuma de granadina", 1, "test-ramadas"),
    ("Parrilla roja", 1, "test-ramadas"), ("Bazuca de seis empanadas", 1, "test-ramadas"),
    ("Las tres armas en los siete cuerpos", 0, ""),
-   ("Guardar la carga al cruzar el arco", 0, ""),
+   ("Guardar la carga al cruzar el arco", 1, "test-ramadas"),
  ]),
  ("Etapa E · Gran Fonda Gran", [
    ("Banda de cueca completa", 0, ""), ("Mesas rompibles", 0, ""),
