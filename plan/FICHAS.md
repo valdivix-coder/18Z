@@ -4,6 +4,8 @@ La primera línea de cada ficha indica canal, requisitos y suites de partida. Un
 
 En cada ficha, convierte «Aceptar» en comprobaciones observables antes de implementar. Si una ficha tiene varios pasos, hazlos en orden y conserva un punto de retorno tras cada prueba. No marques avances parciales. Todas heredan las reglas de CALIDAD.md.
 
+**Corte B78.** R01–R05 ya tienen evidencia. Empezar con R06. R06–R10 protegen estabilidad, R11–R12 incorporan gestos y R13–R17 amplían la experiencia de Alameda. Son integraciones sin puntos adicionales. Leer solo la sección indicada de [estabilidad](ESTABILIDAD.md), [controles](GESTOS.md) o [historia](HISTORIA.md). Las suites de cabecera son la base que se debe ampliar. No prueban todavía los casos nuevos.
+
 ## R01 · Continuar el Metro desde la portada tras recargar
 código | - | test-metro test-ruta test-inicio test-gestos test-seleccion
 
@@ -145,8 +147,94 @@ código | E01 E02 | test-seleccion test-ruta test-transiciones test-fonda
 
 **Aceptar.** Ver y omitir la secuencia deja cero jefes, cero bono de victoria y un solo desenlace alternativo. El aviso está ausente en práctica. Reintentar con La Mon sigue la ruta normal. No transferir suplantando el ID del guardado anterior.
 
+## R06 · Liberar dirección y ataques al perder un contacto
+código | - | test-inicio test-gestos test-combate test-estable test-ramadas
+
+**Archivos.** `demo.js` en `move`, `press`, `release`, `clearInput`, `pause` y los manejadores finales. Empezar en `pruebas/test-inicio.py` con dos dedos en La Moneda. Leer el protocolo común y R06 de [ESTABILIDAD](ESTABILIDAD.md).
+
+**Pasos.** Primero aislar el error de captura y el final fuera del elemento. Después resolver dueño por fuente, liberación idempotente y limpieza de la cola de equipo. Conservar controles y velocidades actuales. No implementar gestos nuevos en esta ficha.
+
+**Aceptar.** I1–I5 en ambas manos. Eje en cero al siguiente paso, otro dedo intacto, inmediato cambio de dirección al estar libre, sin disparos tras pausa, sin caducar un contacto legítimo sostenido 10 s. Adjuntar fallo de partida y aserción que lo cubre.
+
+## R07 · Evitar salidas involuntarias y reanudación durante la carga
+código | R06 | test-gestos test-inicio test-seleccion test-transiciones test-audio
+
+**Archivos.** `inicio.html` en `alTocar`, `onTap`, `SEL` y teclado. `demo.js` en `message`, `resume`, `#retry` y navegación. Aplicar la tabla R07 de [ESTABILIDAD](ESTABILIDAD.md).
+
+**Aceptar.** N1–N4. Cancelar VOLVER conserva el selector. Enter durante una descarga retardada no abre una pelea prematura. Un contacto produce una transición como máximo. Siguen funcionando audio, lector, teclado, botones reales y dos pulsaciones nuevas deliberadas.
+
+## R08 · Recuperar pantalla y traspaso sin mezclar partidas
+código | R07 | test-transiciones test-inicio test-estable test-ruta test-metro test-ramadas test-fonda
+
+**Archivos.** `demo.js` en `load`, `open`, `loop`, `draw`, `descend` y `traspaso`. `inicio.html` en selector y panel de recuperación, `demo.css`. Guardados en `game/` solo en lo que exija V5. Seguir [ESTABILIDAD](ESTABILIDAD.md) en dos cortes verificables, V1–V4 y luego V5.
+
+**Aceptar.** Un intento vencido o de otro héroe jamás sustituye la escena actual. Error gráfico y red colgada tienen salida visible. Un solo bucle al reanudar. Recuperar resultado al cerrar entre bono y traspaso en los tres cierres. Guardado, bono y reemplazo confirmado conservan su semántica.
+
+## R09 · Mantener una versión coherente en el juego instalado
+código | R08 | test-sw test-inicio test-ruta chk-icono
+
+**Archivos.** `sw.js`, `pruebas/test-sw.py` y solo si afecta el paquete, `herramientas/sellar.py`. Seguir R09 de [ESTABILIDAD](ESTABILIDAD.md).
+
+**Aceptar.** S1–S4 con aplicación anterior en uso. Paquete íntegro con y sin red, documento fallido recuperado, actualización incompleta descartada, sin reclamar la partida viva. No limpiar almacenamiento del usuario.
+
+## R10 · Convertir los incidentes en regresiones permanentes
+código | R09 | test-inicio test-gestos test-medicion test-transiciones test-estable test-fisica test-sw
+
+**Archivos.** Suites de R06–R09 y medición local de `inicio.html`. Seguir protocolo común y R10 de [ESTABILIDAD](ESTABILIDAD.md). Sin servicios externos de registro.
+
+**Aceptar.** Matriz I, N, V y S repetible, con comprobaciones que distingan las causas y verifiquen la recuperación. 100 secuencias de dedos, 30 navegaciones y 20 interrupciones por mano sin incidentes. Una regresión crítica bloquea seguir. Registrar A11 por separado, nunca certificar teléfonos con emulación.
+
+## R11 · Movimiento libre con el pulgar
+código | R10 | test-inicio test-gestos test-fisica test-estable test-combate
+
+**Archivos.** `demo.js`, `inicio.html` y `demo.css`. Aplicar [GESTOS · R11](GESTOS.md). Mantener el modo en el arnés hasta R12 para evitar ofrecer un esquema incompleto. No introducir un acceso de prueba en producción.
+
+**Aceptar.** Ancla en cualquier punto permitido, histéresis 8/5 px, saturación 36 y arrastre de origen a 44. Dos propietarios independientes al cruzarse, sin deriva, botones clásicos y teclado intactos. Verificar dimensiones y secuencias de la guía.
+
+## R12 · Combatir sin buscar botones
+código | R11 | test-gestos test-inicio test-combate test-ramadas test-fisica test-audio
+
+**Archivos.** `demo.js` en entrada, ataque, ayuda y equipo. `inicio.html` y `demo.css` en pausa y preferencia de mano. Seguir [GESTOS · R12](GESTOS.md). Integrar el movimiento de R11.
+
+**Aceptar.** Una intención por gesto, fronteras y desempates de la tabla, patada aérea, asistencia, recuperación, agarre y las tres armas. Botones por defecto y retorno sin perder partida. La evaluación con personas y A11 condicionan promover el esquema, no su disponibilidad opcional.
+
+## R13 · La transmisión del 17 y el Kioskito
+código | R10 | test-portada test-inicio test-ruta test-rotulos test-audio test-transiciones
+
+**Archivos.** `inicio.html`, `demo.css`, `demo.js` y `game/stages.js`. Seguir el guion, fechas, titulares y audio en [HISTORIA · R13](HISTORIA.md).
+
+**Aceptar.** El arranque sigue siendo jugable desde el primer cuadro de campaña. Omitir conserva destino y control, no repite prólogo ni duplica ataque. Siete portadas ficticias legibles, pista de ruta incluso sin audio y continuidad hasta Baquedano. Comprobar material ausente antes de cerrar.
+
+## R14 · Romper cajas, bolsas y televisores de BCD
+código | R13 | test-ruta test-fonda test-combate test-fisica test-estable
+
+**Archivos.** `game/stages.js`, `demo.js` y pruebas de campaña. Conservar el contrato de mesas de `game/fonda.js`. Seguir [HISTORIA · R14](HISTORIA.md). En esta ficha implementar M01–M05 y B01, reservar los ID de armas para R15 y R16.
+
+**Aceptar.** Un contacto por ataque y objeto, una recompensa por ID. Tope $1.600, sin alterar puntaje ni bajas. Prueba con muerte y recarga, fotografía coherente, compatibilidad con control antiguo y objetos opcionales que jamás bloquean el avance.
+
+## R15 · Bate, letrero y semáforo portátiles
+código | R12 R14 | test-ruta test-combate test-gestos test-fisica test-ramadas test-metro
+
+**Archivos.** `game/stages.js`, `game/equipo.js` y `demo.js`. Integrar K01, S01 y P01 con [HISTORIA · R14–R15](HISTORIA.md) y la pista contextual de [GESTOS](GESTOS.md).
+
+**Aceptar.** Dos contactos para desprender la pieza. Usos 5, 3 y 2. Un solo desgaste por ataque que contacta. Se puede rechazar, cambiar o agotar. Restaurar exactamente el último control y no transportar el arma al vagón. Sin cambios en las comidas.
+
+## R16 · Blindado zombi y bastón recuperable
+código | R15 | test-ruta test-combate test-fisica test-audio test-inicio
+
+**Archivos.** `game/stages.js`, `game/equipo.js` y `demo.js` en generación, guardia, baja y botín. Aplicar [HISTORIA · R16](HISTORIA.md).
+
+**Aceptar.** Solo si se soltó el semáforo antes de la puerta, sustituir un pesado de plaza. Mismo total de bajas y límite de tres. Aviso evitable, asistencia, máximo un premio P02 y seis usos. Sin arma de fuego en este corte.
+
+## R17 · Verificar la ruta completa y la postal
+código | R16 | test-ruta test-metro test-ramadas test-fonda test-transiciones test-inicio test-sw
+
+**Archivos.** `identidad.js`, `demo.js` y pruebas de ruta, postal y continuidad. Aplicar [HISTORIA · R17](HISTORIA.md) hasta el límite jugable vigente. Reservar la resolución musical final para E06.
+
+**Aceptar.** Recorrido clásico y exploración con tres héroes, ambos esquemas, postal optativa, descarga y cancelación sin duplicar bono. Una misma señal enlaza las cuatro etapas. Conservar la salida alternativa y la parada anterior a los jefes hasta que estos existan.
+
 ## E04 · Relevo del Emperador al 50 %
-código | E03 | test-combate test-fisica test-ruta test-audio
+código | E03 R10 | test-combate test-fisica test-ruta test-audio
 
 **Archivos.** Máquina de estados del jefe, control previo y prueba de fonda. **Pasos.** Para el resto del reparto, 600 de salud. Ciclo de 480 pasos con 54 de aviso, 36 de carga, 144 de exposición de medallas y 246 de reagrupación. Máximo dos agentes. Fuera de exposición recibe un cuarto del daño redondeado, mínimo uno. Al cruzar 300, fijar 300, limpiar agentes, ataques, reservas y proyectiles, dejar un corazón de 30 e iniciar un único relevo. Usar diálogo satírico como ficción de la guía 13.
 
@@ -241,4 +329,4 @@ dispositivo | A06 A07 | test-inicio test-audio test-estable test-gestos
 
 **Archivos.** Registros y capturas de ambos equipos. **Pasos.** Salir 30 segundos y volver desde portada, carga de puño y frenada del tren. Repetir en ambos teléfonos.
 
-**Aceptar.** Seis vueltas con cero errores, combate en pausa al volver, entrada soltada, sin audio duplicado ni salto de reloj. Se conserva el encuadre y el estado del control. Anotar cualquier pérdida aunque el panel no arroje excepción.
+**Aceptar.** Seis vueltas con cero errores, combate en pausa al volver, entrada soltada, sin audio duplicado ni salto de reloj. Se conserva el encuadre y el estado del control. Anotar cualquier pérdida aunque el panel no arroje excepción. Añadir la matriz física de [ESTABILIDAD · R10](ESTABILIDAD.md). Si se habilita un esquema después de medir, repetir la matriz en ese esquema antes de acreditarlo.

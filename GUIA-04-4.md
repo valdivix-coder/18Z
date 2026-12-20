@@ -1,6 +1,11 @@
 # 18Z · Guía gráfica y de desarrollo · Demo 04.4
 
-Base de entrega en feat/neuralia-santa-lucia. El PDF incluye las láminas. Las cifras del código vigente mandan en práctica. Las etapas son especificaciones de campaña.
+**Actualización para el plan B78.** La base ilustrada 04.4 se conserva como referencia visual. Para desarrollar rigen el [plan maestro](PLAN-18Z.md), los [criterios de estabilidad](plan/ESTABILIDAD.md), la [guía de interacción táctil](plan/GESTOS.md) y el [guion, arte y sonido de Alameda](plan/HISTORIA.md). Las decisiones siguientes sustituyen las indicaciones anteriores en conflicto. Son encargos futuros.
+
+- **Continuidad.** El relato empieza la víspera, el 17 de septiembre de 2027. Reservar la medianoche para la fonda. La transmisión entrecortada conecta a BCD, el kiosco, el tren y la banda. El motivo completo re–la–fa–mi ya existe en E01.
+- **Lectura.** Mantener el logotipo y el isotipo originales. Prioridad visual para la acción que amenaza, luego la salida y después el chiste. Al caminar, marcar objetos interactivos solo a distancia útil. Una pista de contexto como máximo. Al salir del combate, dejar respirar al fondo para leer un titular. Ninguna promoción encima de la pelea.
+- **Interfaz.** Los nuevos gestos se prueban como opción. Conservar el modo clásico, asistencia, teclado y mano invertida. La pantalla de recuperación mantiene un fondo opaco y un control visible, incluso si falla el lienzo.
+- **Prueba de dirección.** Revisar en 640 × 360, en ambas manos, sin sonido y con movimiento reducido. Pedir a quien observa que identifique peligro, salida, acción y recompensa. Si no puede, reducir ruido del fondo antes de añadir etiquetas. Verificar postal y cancelación al final del recorrido.
 
 ## 01 · DIRECCIÓN · Una fiesta que se niega a morir
 

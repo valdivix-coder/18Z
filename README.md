@@ -1,6 +1,6 @@
-# 18Z · Demo 05.4 · La Alameda y la Línea 1
+# 18Z · Demo 05.4 · De La Moneda a la Gran Fonda Gran
 
-[Probar el juego](https://18-z.vercel.app/) · [Avance](avance.png) · [Escuchar el informe B61](informe-05-4.mp3) · [Texto](informe-05-4.txt)
+[Probar el juego](https://18-z.vercel.app/) · [Avance](avance.png) · [Auditoría B78](plan/ESTABILIDAD.md) · [Escuchar el informe histórico B61](informe-05-4.mp3) · [Texto](informe-05-4.txt)
 
 **Para retomar el desarrollo**, leer [AGENTS.md](AGENTS.md) y ejecutar `python3 herramientas/relevo.py` desde la raíz. El [plan vigente](PLAN-18Z.md) y sus [fichas](plan/FICHAS.md) sustituyen los planes numerados. Hay un [mensaje para copiar al siguiente modelo](plan/PROMPT.txt).
 
@@ -9,7 +9,9 @@ Demo en JavaScript para celular horizontal. Desde la raíz del proyecto ejecutar
 En Vercel la ruta raíz sirve esa misma página. La demo 05.4 ofrece tres luchadores y cinco fichas.
 Elige Campaña · 01 para ir desde La Moneda hasta los torniquetes de Baquedano.
 Pedrito, La Mon y El Toño tienen partidas independientes. Práctica mantiene las tres oleadas del cerro.
-En el resultado de la Alameda pulsa «LÍNEA 1» para subir al vagón. La Línea 1 va de Baquedano a Los Héroes pasando por La Moneda (B64). Los Héroes lleva a un pasillo de combinación (B66) que termina en «Fin de la prueba»; tras ella viene la Línea 2 hasta Parque O’Higgins (B67), donde se baja por la derecha para completar la etapa 2. Al bajar en Parque O’Higgins el parte ofrece «RAMADAS»: cuatro sectores (salida del Metro, entrada al parque, feria de volantines y arco de la Gran Fonda Gran) con aspecto provisional hasta que llegue el arte. En ellas hay recogidas de equipo: el terremoto con espuma de granadina (mantén J) la parrilla roja (toca J para lanzar un choripán) y la bazuca de seis empanadas (toca J, con 33 pasos entre tiros) ya funcionan; el equipo se guarda con la partida (perder una vida o recargar lo restituye tal cual, sin rellenarlo) y su carga sale con el traspaso al cruzar el arco; los luchadores de la etapa D y la Gran Fonda Gran siguen pendientes. Tras recargar, Campaña ofrece «CONTINUAR · LÍNEA 1» si ese personaje tiene partida del Metro, con «ALAMEDA» como alternativa (R01, resuelta en B62).
+La campaña continúa en Línea 1 hasta Los Héroes. Tras la combinación, toma Línea 2 y baja en Parque O’Higgins. En las ramadas puedes recoger el terremoto, la parrilla roja y la bazuca de empanadas. Usa J o Puño para el equipo y E para cambiarlo. La carga del último control se conserva al cruzar a la Gran Fonda Gran. El interior ya tiene banda y mesas rompibles. El Toño tiene su final alternativo. Los demás llegan hasta la grieta, con jefes y desenlace normal aún pendientes.
+
+**Planificación B78.** El tablero acredita 42 de 56 tareas. El [plan de estabilidad](plan/ESTABILIDAD.md), los [gestos](plan/GESTOS.md) y la [nueva historia y objetos](plan/HISTORIA.md) son propuestas para desarrollar a partir de R06. La demo sigue con los controles actuales.
 Juego rápido recuerda al último luchador de la sesión.
 
 - Movimiento con WASD, flechas o palanca táctil.
@@ -33,7 +35,7 @@ manifest.json        para instalarlo en el teléfono (nombre e iconos)
 sw.js                service worker: red primero, caché solo sin señal
 assets/              dibujos, rostros, fondos, intro, logotipo, música
 reserva/             dibujos retirados de la selección
-game/                escenarios de la Alameda y del Metro
+game/                escenarios de campaña y equipo
 pruebas/             regresión completa con python3 pruebas/correr-todo.py
 plan/                fichas, criterios de aceptación y archivo histórico
 herramientas/        recorte de fondo, rostros y alta de personajes

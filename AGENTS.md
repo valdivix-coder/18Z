@@ -6,8 +6,9 @@ La petición del usuario define el alcance. Si pide una auditoría, un plan o un
 
 1. Ejecuta `git status -sb`, `git log -1 --oneline` y, con acceso al remoto, `git fetch origin main`. Compara con `git rev-list --left-right --count HEAD...origin/main`. Con árbol limpio en main y solo por detrás, usa `git merge --ff-only origin/main`. Conserva trabajo ajeno. Si no hay red, informa qué revisión local verificaste.
 2. Ejecuta `python3 herramientas/relevo.py`. Imprime la primera ficha disponible y sus pruebas. Lee esa ficha y [el procedimiento de calidad](plan/CALIDAD.md). Consulta [el plan](PLAN-18Z.md) para las reglas compartidas. Evita cargar el archivo histórico completo.
-3. Trabaja en una sola ficha por ciclo. Si el usuario encarga varias, valida cada una antes de empezar la siguiente. Para una ficha concreta usa `python3 herramientas/relevo.py --tarea R01`. Si necesitas dispositivos o material gráfico, avanza la primera ficha de código independiente y deja constancia de lo pendiente.
-4. Reproduce el fallo o escribe el caso de aceptación antes del cambio. Ejecuta la prueba y guarda el resultado de partida. Cambia únicamente lo necesario. Conserva los identificadores, los guardados válidos y las entradas anteriores. Sin altas de cuentas, publicidad ni servicios nuevos para resolver tareas de juego.
+3. Trabaja en una sola ficha por ciclo. Si el usuario encarga varias, valida cada una antes de empezar la siguiente. Para una ficha concreta usa `python3 herramientas/relevo.py --tarea R06`. Si necesitas dispositivos o material gráfico, avanza la primera ficha de código independiente y deja constancia de lo pendiente.
+4. Lee el apartado de la ficha en [estabilidad](plan/ESTABILIDAD.md), [controles](plan/GESTOS.md) o [historia](plan/HISTORIA.md) según corresponda. En B78 la primera prioridad es R06. El relevo determinará la próxima al cerrarla. No declares resuelto un fallo físico por una prueba de emulador.
+5. Reproduce el fallo o escribe el caso de aceptación antes del cambio. Ejecuta la prueba y guarda el resultado de partida. Cambia únicamente lo necesario. Conserva los identificadores, los guardados válidos y las entradas anteriores. Sin altas de cuentas, publicidad ni servicios nuevos para resolver tareas de juego.
 
 ## Antes de cerrar
 
