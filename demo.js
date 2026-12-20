@@ -234,6 +234,7 @@ window.Arena = (() => {
     if(document.hidden || innerHeight>innerWidth*1.02)pause();
   }
   function reset(){
+    cierraSecuencia();
     cancelAnimationFrame(frame); clearInput();
     lastImpact=-1; steps=0;
     p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0,dodge:0,dodgeCool:0,jump:0,height:0,grip:null,recover:0};
@@ -263,6 +264,7 @@ window.Arena = (() => {
     draw();cancelAnimationFrame(frame); frame=requestAnimationFrame(loop);
   }
   function exit(change=false){
+    cierraSecuencia();
     A.scene(change?"elenco":"cenizas");
     ++serial; cancelAnimationFrame(frame); clearInput(); mode='off';
     panel.hidden=true; stage.classList.remove('fighting'); fit(); $('studio').hidden=false;
@@ -788,13 +790,35 @@ window.Arena = (() => {
     // el guardado propio se conserva hasta cruzar: cerrar la app en este parte no
     // debe costar la partida.
     if(!via.conserva)via.save(hero.id,null);   // un escenario que CONSERVA su control (Metro, combinacion, Fonda) no lo borra al terminar
+    const alterno=via.duelo?.(hero.id)==='alterno';
     const bonus=via.bono?1000+5*p.hp:0;
     score+=bonus;
     if(via.bono)Firma.cut('win');else Firma.sound('wave');
     const resumen=kills+' ZOMBIES   ·   '+Math.ceil(now)+' S   ·   '+(p.usedAssist?'ASISTIDO':'NORMAL')+'\n'+
       (bonus?(score-bonus)+' + '+bonus+' BONO   =   '+score+' PTS':score+' PTS');
+    if(alterno){
+      // E03: la secuencia se puede ver o omitir; en los dos casos hay UN desenlace y ningun jefe.
+      route.alterno=true;route.safe.desenlace='alterno';checkpoint();resumenAlterno=resumen;
+      secuencia=0;paginaAlterna();return;
+    }
     message(via.final[0],via.final[1]+'\n'+resumen,via.final[2]||'OTRA VEZ',!!via.bono);
   }
+  let secuencia=null,resumenAlterno='';
+  // `alterno` es opcional en el contrato de un escenario: solo la Fonda lo trae.
+  const datosAlterno=()=>via.alterno?.paginas?{paginas:via.alterno?.paginas,titulo:via.alterno?.titulo,cuerpo:via.alterno?.cuerpo}:null;
+  function paginaAlterna(){
+    const A_=datosAlterno();
+    $('vineta').removeAttribute('hidden');$('omitir').hidden=false;
+    message(A_.titulo,A_.paginas[secuencia],secuencia<A_.paginas.length-1?'SIGUE  ▸':'VER EL FINAL  ▸');
+    $('omitir').hidden=false;$('vineta').removeAttribute('hidden');     // message() no los toca, pero se dejan a la vista
+  }
+  function finAlterno(){
+    const A_=datosAlterno();
+    secuencia=null;$('omitir').hidden=true;$('vineta').setAttribute('hidden','');
+    Firma.sound('wave');
+    message(A_.titulo,A_.cuerpo+'\n'+resumenAlterno,'OTRA VEZ',true);   // postal de intento: no es victoria
+  }
+  function cierraSecuencia(){secuencia=null;$('omitir').hidden=true;$('vineta').setAttribute('hidden','');}
   function tick(){
     if(route?.stairs){descend();return;}
     if(freeze>0){freeze--;return;}
@@ -1297,10 +1321,12 @@ window.Arena = (() => {
   window.addEventListener('blur',pause);
   window.addEventListener("resize",()=>{if(innerHeight>innerWidth*1.02)pause();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-  $('exit').onclick=()=>exit();
-  $('change').onclick=()=>exit(true);
+  $('exit').onclick=()=>{cierraSecuencia();exit();};
+  $('change').onclick=()=>{cierraSecuencia();exit(true);};
+  $('omitir').onclick=()=>{if(secuencia!==null)finAlterno();};
   $('retry').onclick=()=>{
     wakeAudio();
+    if(secuencia!==null){if(++secuencia<datosAlterno().paginas.length)paginaAlterna();else finAlterno();return;}
     if(mode==='error'){mode='off';open(hero,route?route.via:false);return;}
     if(mode==='life'||mode==='result'){
       if(route?.cleared&&via.sigue){
@@ -1344,7 +1370,7 @@ window.Arena = (() => {
     }finally{pasando=false;}
   }
   $('share').onclick=()=>{
-    if(mode==='result'&&via.bono)Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:p.hp>0});
+    if(mode==='result'&&(via.bono||route?.alterno))Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:!route?.alterno&&p.hp>0});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
   return {open,prepare,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};

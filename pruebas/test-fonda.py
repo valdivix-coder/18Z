@@ -528,5 +528,127 @@ with sync_playwright() as pw:
     ok(len({h[0] for h in hs})==3, 'intacta, dañada y rota se dibujan distinto', hs)
     ok(hs[2][1] < hs[0][1] + 400, 'la mesa rota deja de ser un tablero entero (cosmetico: ya no sostiene nada)', hs)
     ctx.close()
+
+    # ---------- 9 · E03: la salida especial del Toño ----------
+    ctx, p, fallos = abrir()
+    d = p.evaluate("""['eltono','ELTONO','eltono ','',null,undefined,'pedrito','lamon','eltono2'].map(i=>Fonda.duelo(i))""")
+    ok(d == ['alterno', 'prueba', 'prueba', 'prueba', 'prueba', 'prueba', 'prueba', 'prueba', 'prueba'],
+       'solo el ID exacto «eltono» abre el final alternativo; ningun otro valor lo suplanta', d)
+    ok(p.evaluate("Fonda.alterno.paginas.length")==3 and p.evaluate("Fonda.alterno.titulo")=='FINAL ALTERNATIVO',
+       'la vineta son tres lineas inventadas y el desenlace se titula «Final alternativo»')
+    ctx.close()
+
+    # el aviso, en campaña y ANTES de confirmar; ausente en practica y con otros luchadores
+    def aviso(hero, via_campana):
+        ctx, pr, f_ = abrir(hero, {})
+        if via_campana:
+            pr.tap('#credits')
+        else:
+            pr.tap('#cta')
+        pr.wait_for_timeout(500)
+        pr.evaluate("""h=>document.querySelectorAll('#slots .slot')[GRILLA.findIndex(x=>x.id===h)].click()""", hero)
+        t = pr.evaluate("document.getElementById('p1Final')?.textContent||null")
+        vis = pr.evaluate("document.getElementById('pg-sel').classList.contains('on')")
+        ctx.close(); return t, vis
+    t1, v1 = aviso('eltono', True)
+    ok(v1 and t1 == 'FINAL ALTERNATIVO', 'en campaña, al elegir a El Toño se avisa «Final alternativo» antes de confirmar', t1)
+    ok(aviso('lamon', True)[0] is None and aviso('pedrito', True)[0] is None, 'con otros luchadores no hay aviso')
+    t3, v3 = aviso('eltono', False)
+    ok(v3 and t3 is None, 'en practica el aviso esta ausente y la seleccion no cambia', t3)
+
+    TON = fonda('eltono', hp=100, consumos=['corazon', 'arma'])
+
+    def a_la_grieta(extra, hero='eltono'):
+        ctx, pr, f_ = a_la_fonda(extra, hero)
+        espiar(pr)
+        sc = pr.evaluate("probe('Math.round(score)')")
+        pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);foes=[];p.inv=9999;route.cam=6040;p.x=700;
+          let n=0;while(n++<600&&mode==='fight')tick();})()`)""")
+        pr.wait_for_function("Arena.state.mode==='result'")
+        return ctx, pr, f_, sc
+
+    def vista(pr):
+        return pr.evaluate("""()=>({h:document.getElementById('result').textContent,t:document.getElementById('stats').textContent,
+          retry:document.getElementById('retry').textContent,omitir:!document.getElementById('omitir').hidden,
+          vineta:!document.getElementById('vineta').hasAttribute('hidden'),share:!document.getElementById('share').hidden,
+          w:window.__c.filter(x=>x==='win').length})""")
+
+    # camino 1: verla entera
+    ctx, pr, f1, sc = a_la_grieta(TON)
+    v = vista(pr)
+    ok(v['h']=='FINAL ALTERNATIVO' and v['t'].startswith('«Hijo mío') and v['omitir'] and v['vineta'] and not v['share'],
+       'al llegar a la grieta con El Toño no hay jefe: sale la vineta con su primera linea y se puede omitir', v)
+    paginas = [v['t']]
+    for _ in range(2):
+        pr.tap('#retry'); paginas.append(vista(pr)['t'])
+    ok(paginas == ['«Hijo mío, has regresado».', '«Sí, maestro».', '«Has perdido. El Toño se ha unido al lado oscuro».'],
+       'la secuencia entera son las tres frases de la guia, en orden', paginas)
+    pr.tap('#retry')
+    fin1 = vista(pr); stats1 = pr.evaluate("document.getElementById('stats').textContent")
+    ok(fin1['h']=='FINAL ALTERNATIVO' and 'SE HA UNIDO AL LADO OSCURO' in fin1['t'] and 'SIN VICTORIA NI BONO' in fin1['t']
+       and not fin1['omitir'] and not fin1['vineta'] and fin1['share'] and fin1['retry']=='OTRA VEZ',
+       'termina en UN desenlace alternativo: derrota narrativa, sin victoria ni bono, con postal de intento', fin1)
+    sc_fin = pr.evaluate("probe('Math.round(score)')")
+    ok(sc_fin==sc and fin1['w']==0, 'ni bono ni victoria: el puntaje no sube y no suena el cierre de victoria', [sc, sc_fin, fin1['w']])
+    jefes = pr.evaluate("probe('[foes.length,reserve.length,foes.filter(e=>e.boss||e.jefe).length,!!route.jefe,!!route.boss]')")
+    ok(jefes==[0,0,0,False,False], 'cero jefes: no se creo ninguno', jefes)
+    gd = pr.evaluate("JSON.parse(localStorage.getItem('18z.fonda.v1.eltono'))")
+    ok(gd['desenlace']=='alterno' and gd['sector']=='grieta' and gd['id']=='eltono',
+       'el desenlace queda registrado una vez y el control sigue en la grieta', gd)
+    pr.tap('#share'); pr.wait_for_selector('#postal[open]')
+    res = pr.evaluate("document.getElementById('resumenLogro').textContent")
+    ok(res.startswith('Nuevo intento'), 'la postal es de intento, no de victoria', res)
+    pr.evaluate("document.getElementById('cerrarPostal').click()")
+    ok(not f1, 'sin errores viendo la secuencia entera', f1)
+    ctx.close()
+
+    # camino 2: omitirla
+    ctx, pr, f2, sc = a_la_grieta(TON)
+    pr.tap('#omitir')
+    fin2 = vista(pr)
+    ok(fin2['h']==fin1['h'] and fin2['t'].split('\n')[0]==fin1['t'].split('\n')[0] and fin2['share'] and not fin2['omitir'] and not fin2['vineta']
+       and fin2['w']==0 and pr.evaluate("probe('Math.round(score)')")==sc,
+       'omitir lleva al MISMO desenlace, sin bono ni victoria', [fin1, fin2])
+    ok(pr.evaluate("JSON.parse(localStorage.getItem('18z.fonda.v1.eltono')).desenlace")=='alterno'
+       and pr.evaluate("probe('[foes.length,reserve.length]')")==[0,0],
+       'y tambien queda UN registro y cero jefes')
+    ok(not f2, 'sin errores al omitir', f2)
+    ctx.close()
+
+    # el resto del reparto sigue su ruta normal (hoy, la parada de prueba)
+    ctx, pr, f3, sc = a_la_grieta(fonda('lamon', hp=100, consumos=['corazon', 'arma']), 'lamon')
+    v = vista(pr)
+    ok('FIN DE LA PRUEBA' in v['h'].upper() and not v['omitir'] and not v['vineta'] and not v['share'] and v['w']==0,
+       'La Mon en la misma grieta sigue la ruta normal: sin secuencia alternativa', v)
+    ok(pr.evaluate("JSON.parse(localStorage.getItem('18z.fonda.v1.lamon')).desenlace")is None, 'y su control no lleva desenlace alternativo')
+    ctx.close()
+
+    # cambiar de luchador conserva el control anterior y no transfiere nada
+    ctx, pr, f4, sc = a_la_grieta({**TON, **fonda('lamon', sector='mesas', hp=70)})
+    pr.tap('#omitir'); pr.tap('#change'); pr.wait_for_selector('#pg-sel.on')
+    pr.evaluate("document.querySelectorAll('#slots .slot')[GRILLA.findIndex(h=>h.id==='lamon')].click()")
+    txt = pr.locator('#goBtn').inner_text()
+    ok(txt.startswith('CONTINUAR'), 'tras el final alternativo se puede elegir a La Mon, que continua SU control', txt)
+    ok(pr.evaluate("document.getElementById('p1Final')")is None, 'y el aviso desaparece con El Toño')
+    pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    rl = pr.evaluate("probe('[route.via,route.safe.id,route.safe.index,route.safe.hp,route.safe.desenlace||null,route.alterno||false]')")
+    ok(rl==['fonda','lamon',2,70,None,False], 'La Mon reanuda en SUS mesas, con su salud y sin rastro del final del Toño', rl)
+    ton = pr.evaluate("(()=>{const t=Fonda.load('eltono');return t&&[t.id,t.index,t.desenlace]})()")
+    ok(ton==['eltono',4,'alterno'], 'el control del Toño sigue intacto en la grieta', ton)
+    ok(not f4, 'sin errores al cambiar de luchador', f4)
+    ctx.close()
+
+    # no se transfiere suplantando el ID: un guardado de otro luchador bajo mi clave se rechaza
+    ctx, p, fallos = abrir()
+    sup = p.evaluate("""()=>{
+      localStorage.setItem('18z.fonda.v1.lamon',JSON.stringify({version:1,id:'eltono',sector:'grieta',hp:100,lives:3,kills:1,score:1,elapsed:1,best:1,assist:false,desenlace:'alterno'}));
+      return [Fonda.load('lamon'),Fonda.create('lamon',true).safe.id,Fonda.create('lamon',true).safe.desenlace||null];}""")
+    ok(sup==[None,'lamon',None], 'un guardado con el ID del Toño bajo la clave de otro luchador no se hereda', sup)
+    des = p.evaluate("""()=>{localStorage.setItem('18z.fonda.v1.pedrito',JSON.stringify({version:1,id:'pedrito',sector:'grieta',hp:60,lives:2,kills:1,score:1,elapsed:1,best:1,assist:false,desenlace:'basura'}));
+      return Fonda.load('pedrito').desenlace===undefined;}""")
+    ok(des, 'un valor de desenlace desconocido se descarta sin tirar la partida')
+    sem = p.evaluate("[Fonda.create('lamon',false,{desenlace:'basura',hp:55}).safe,Fonda.create('lamon',false,{desenlace:'alterno'}).safe.desenlace]")
+    ok(sem[0].get('desenlace') is None and sem[0]['hp']==55 and sem[1]=='alterno', 'tambien la semilla del traspaso valida el desenlace', sem)
+    ctx.close()
     b.close()
 ayuda.resumen("test-fonda")

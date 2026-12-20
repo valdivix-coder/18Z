@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=76">
-<link rel="preload" href="demo.js?v=76" as="script">
+<link rel="stylesheet" href="demo.css?v=78">
+<link rel="preload" href="demo.js?v=78" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,7 +260,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B76</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B78</span></div>
   <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -330,7 +330,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <h1 id="result" role="status"></h1><p id="stats"></p>
       <label id="assistLabel"><input type="checkbox" id="assist"> Asistencia · repetir patada y avisos más largos</label>
       <label id="leftLabel"><input type="checkbox" id="leftHand"> Ataques a la izquierda</label>
-      <button id="retry">REINTENTAR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
+      <svg id="vineta" viewBox="0 0 120 150" role="img" aria-label="Una figura con túnica oscura, forro amarillo y banda de ceniza" hidden>
+        <path d="M60 8c-22 0-34 16-34 36 0 10 3 18 7 24-14 12-22 40-24 78h102c-2-38-10-66-24-78 4-6 7-14 7-24 0-20-12-36-34-36z" fill="#16101f" stroke="#2e2440" stroke-width="2"/>
+        <path d="M60 30c-13 0-22 9-22 22 0 9 5 16 12 20h20c7-4 12-11 12-20 0-13-9-22-22-22z" fill="#050308"/>
+        <path d="M38 72l-8 70h14l12-62zM82 72l8 70H76L64 80z" fill="#e0b52a"/>
+        <path d="M24 112h72v10H24z" fill="#8c8a86"/>
+        <circle cx="60" cy="117" r="9" fill="#16101f" stroke="#e0b52a" stroke-width="2"/>
+        <path d="M54 112h12l-12 10h12" fill="none" stroke="#e0b52a" stroke-width="2.2"/>
+        <circle cx="52" cy="50" r="2.4" fill="#ffcf61"/><circle cx="68" cy="50" r="2.4" fill="#ffcf61"/>
+      </svg>
+      <button id="retry">REINTENTAR</button><button id="omitir" hidden>OMITIR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
       <small>18Z · NEURALIA</small>
     </section>
@@ -373,7 +382,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=76"></script>
+<script src="identidad.js?v=78"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -1413,6 +1422,10 @@ var SEL = (function(){
     Firma.guard(hero.id);
     $("p1NameTxt").textContent=hero.nom.toUpperCase();
     $("p1Hint").textContent=hero.power?hero.power+" · "+hero.tip:"Próximamente";
+    /* E03: el aviso va ANTES de confirmar y solo en campana; la practica no cambia. */
+    if(hero.power&&campaign&&hero.id==="eltono"){
+      const b=document.createElement("b");b.id="p1Final";b.textContent="FINAL ALTERNATIVO";$("p1Hint").appendChild(b);
+    }
     go.disabled=!hero.power;
     go.hidden=!hero.power;
     $("available").hidden=!!hero.power;
@@ -1557,10 +1570,10 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=76"></script>
-<script src="game/metro.js?v=76"></script>
-<script src="game/equipo.js?v=76"></script>
-<script src="game/ramadas.js?v=76"></script>
-<script src="game/fonda.js?v=76"></script>
-<script src="demo.js?v=76"></script>
+<script src="game/stages.js?v=78"></script>
+<script src="game/metro.js?v=78"></script>
+<script src="game/equipo.js?v=78"></script>
+<script src="game/ramadas.js?v=78"></script>
+<script src="game/fonda.js?v=78"></script>
+<script src="demo.js?v=78"></script>
 </body></html>

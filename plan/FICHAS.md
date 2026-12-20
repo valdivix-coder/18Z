@@ -139,7 +139,7 @@ código | R05 | test-ruta test-combate test-fisica test-fonda
 **Aceptar.** Dos puños rompen una mesa, un impacto no se repite por cuadro. Con todas intactas existe paso libre de 70. Con todas rotas no hay barreras invisibles. Ninguna suma bajas ni mantiene el bloqueo de oleada.
 
 ## E03 · Salida especial del Toño
-código | E01 E02 | test-seleccion test-ruta test-transiciones
+código | E01 E02 | test-seleccion test-ruta test-transiciones test-fonda
 
 **Archivos.** Selector, grieta, parte y registros de campaña. **Pasos.** Avisar «Final alternativo» al elegir a El Toño en campaña. Evaluar el ID `eltono` antes de crear un jefe. Usar la viñeta de la sección 14 de la guía, sin emblemas ni personajes de terceros. El desenlace es una derrota narrativa. Permitir cambiar de luchador y conservar el control anterior. No cambiar práctica.
 

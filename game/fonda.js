@@ -79,6 +79,7 @@ const Fonda=(()=>{
       s.eq=Equipo.sanear(s.eq);
       s.consumos=limpiarConsumos(s.consumos);
       s.mesas=limpiarMesas(s.mesas);
+      if(s.desenlace!=='alterno')delete s.desenlace;
       return s;
     }catch{return null;}
   }
@@ -98,6 +99,7 @@ const Fonda=(()=>{
     safe.eq=Equipo.sanear(safe.eq);                 // la carga que llega del arco, validada
     safe.consumos=limpiarConsumos(safe.consumos);
     safe.mesas=limpiarMesas(safe.mesas);
+    if(safe.desenlace!=='alterno')delete safe.desenlace;
     const world=sectors[Math.min(safe.index,last)].start+230;
     const cam=Math.max(0,world-390);
     return {via:'fonda',safe,mesas:{...safe.mesas},cam,x:world-cam,locked:false,wait:0,stairs:0,banner:0,
@@ -119,6 +121,14 @@ const Fonda=(()=>{
     return out;
   }
   const fotografiar=r=>{r.safe.mesas=limpiarMesas(r.mesas);};   // el control se lleva el estado de las mesas
+  /* ---------- E03 · el duelo depende del luchador ---------- */
+  // El ID se evalua ANTES de crear ningun jefe: El Toño no pelea contra nadie, tiene un final
+  // alternativo (una derrota narrativa, sin premio de victoria). Hasta que exista el jefe (E04)
+  // los demas se detienen como prueba.
+  const ALTERNO={id:'eltono',
+    paginas:['«Hijo mío, has regresado».','«Sí, maestro».','«Has perdido. El Toño se ha unido al lado oscuro».'],
+    titulo:'FINAL ALTERNATIVO',cuerpo:'EL TOÑO SE HA UNIDO AL LADO OSCURO   /   SIN VICTORIA NI BONO'};
+  const duelo=id=>id===ALTERNO.id?'alterno':'prueba';
   function travel(r,player){
     const world=r.cam+player.x;
     const diff=world-r.cam-390;
@@ -351,6 +361,7 @@ const Fonda=(()=>{
     assets:[],music:'fonda',title:'GRAN FONDA',aria:'La Gran Fonda Gran',
     goal:'Despeja la pista hasta la grieta',
     golpeMesa,fotografiar,estadoMesa,MESA_VIDA,mesasIds:IDS_MESA,
+    duelo,alterno:ALTERNO,
     pulso,banda:{x:ESCENARIO_X,base:BASE_ESCENARIO,miembros:MIEMBROS,parejas:PAREJAS,compas:COMPAS,corchea:CORCHEA,bucle:BUCLE,motivo:MOTIVO},
     salida:{x:660,y:392},
     // Sin jefe todavia: la prueba termina en la grieta SIN victoria, bono ni postal, y su control se conserva.
