@@ -41,6 +41,8 @@ código | R02 | test-metro test-combate test-fisica test-ruta
 
 **Aceptar.** Con velocidad positiva hay un enemigo atacable y cero entradas por puertas. Pausa antes y después del umbral, derrota, reintento y juego a 30, 60 y 120 Hz conservan una aparición y una recompensa como máximo. Mantener tres rivales activos como máximo. La cámara del túnel no empuja al héroe ni deja la parada sin abrir.
 
+Evidencia `pruebas/test-metro.py` una unica aparicion por viaje, incluso con el pasajero muerto
+
 ## C04 · Combinación en Los Héroes
 código | R03 | test-metro test-ruta test-transiciones test-sw
 

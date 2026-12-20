@@ -99,7 +99,11 @@ const Metro=(()=>{
   // siguen contando, que es lo que hace que sea una campaña y no dos demos.
   function create(id,resume,semilla){
     const safe=(resume&&load(id))||Object.assign(fresh(id),semilla||{});
-    return {via:'metro',safe,cam:sectors[safe.index].start,x:306,
+    // `pasajero`: 0 = el evento del tramo U. Catolica -> Santa Lucia sigue pendiente,
+    // 1 = ya salio. Vive en la RUTA y no en el guardado: reanudar desde un control
+    // crea una ruta nueva, asi que evento y puntaje (que vuelve al del control)
+    // se reinician juntos. Desde el indice 2 en adelante ese tramo ya se corrio.
+    return {via:'metro',safe,cam:sectors[safe.index].start,x:306,pasajero:safe.index>=2?1:0,abordo:false,
       speed:0,doors:0,lean:0,anden:safe.index?1:0,
       locked:false,wait:0,stairs:0,banner:0,volatile:false,chain:0,killStep:-9999};
   }
@@ -114,6 +118,9 @@ const Metro=(()=>{
       // EL CONTRATO DE LAS PUERTAS: solo se mueven con el tren detenido, y
       // el tren solo arranca con las puertas cerradas. Las dos mitades
       // viven aquí, una encima de la otra, para que no se puedan separar.
+      // R03: con un rival vivo dentro, el tren frena y ESPERA con las puertas
+      // cerradas; el grupo del anden solo sube cuando el vagon esta limpio.
+      if(r.abordo&&r.doors<=0)return false;
       if(r.doors<1){
         r.doors=Math.min(1,r.doors+1/PUERTA);
         // Abiertas del todo: suben. `locked` deja al tren esperando hasta
@@ -138,6 +145,19 @@ const Metro=(()=>{
     r.anden+=((falta<=200?1-falta/200:0)-r.anden)*.08;
     return false;
   }
+  // R03 · el pasajero. Un solo evento por viaje, atado a la POSICION del tren y
+  // no al reloj (por eso es igual a 30, 60 y 120 Hz). Devuelve una vez el sitio
+  // del asiento del que se levanta; con el pasillo lleno (3 rivales) espera sin
+  // consumirse. Nunca entra por una puerta: sale de un asiento, dentro del vagon.
+  const TRAMO_PASAJERO=2, UMBRAL_PASAJERO=.35, ASIENTO={x:645,y:392};
+  function pasajero(r,vivos){
+    if(r.pasajero||r.safe.index!==TRAMO_PASAJERO||r.locked||r.speed<=0)return null;
+    const a=sectors[TRAMO_PASAJERO-1].start,b=sectors[TRAMO_PASAJERO].start;
+    if((r.cam-a)/(b-a)<UMBRAL_PASAJERO||r.cam>=b)return null;
+    if(vivos>=3)return null;
+    r.pasajero=1;
+    return {...ASIENTO};
+  }
   const visible=r=>Math.min(last,r.safe.index);
   const avance=r=>r.cam/length;
   function wave(r,n,side,steps){
@@ -150,6 +170,7 @@ const Metro=(()=>{
   }
   function pista(r,tactil){
     if(r.stairs)return 'LOS HÉROES   /   COMBINACIÓN LÍNEA 2';
+    if(r.abordo)return r.speed>.1?'EL TREN SIGUE   /   VENCE AL PASAJERO':'PASAJERO A BORDO   /   NO ABREN HASTA VENCERLO';
     if(r.doors>0)return '¡SUBEN POR LAS PUERTAS!';
     if(r.locked)return '';
     return r.speed>.1?'EL TREN NO PARA   /   AGUANTA EL TRAMO':'';
@@ -350,7 +371,7 @@ const Metro=(()=>{
     ctx.restore();
   }
   return {id:'metro',etapa:2,sectors,get,length,load,save,create,travel,visible,
-    avance,wave,pista,aviso,back,front,sigue:null,
+    avance,wave,pista,aviso,pasajero,back,front,sigue:null,
     assets:[],music:'tunel',title:'LÍNEA 1',aria:'Línea 1 hacia San Pablo',
     goal:'Aguanta el vagón hasta Los Héroes',salida:{x:810,y:392},
     final:['LÍNEA 1 DESPEJADA','COMBINACIÓN EN LOS HÉROES   /   FIN DE LA PRUEBA']};

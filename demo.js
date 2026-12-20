@@ -521,6 +521,16 @@ window.Arena = (() => {
     }
     return false;
   }
+  // R03: el rival nace DENTRO del vagon, en su asiento, y no por una puerta. Se
+  // anuncia con aviso, sonido y un destello en el asiento, y tarda un segundo
+  // en ponerse de pie (cool) antes de poder pegar.
+  function levantarPasajero(q){
+    foes.push({x:q.x,y:q.y,face:Math.sign(p.x-q.x)||1,pasajero:true,runner:false,heavy:false,guard:false,
+      hp:36,cool:1,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0});
+    notice('¡UN PASAJERO SE LEVANTA!',120);
+    Firma.sound('wave');A.voice(11,q.x,.8,.5);
+    bursts.push({x:q.x,y:q.y-70,color:'#ffcf61',life:.16});
+  }
   function resolveRoute(){
     const safe=route.safe;
     if(!p.hp){
@@ -538,6 +548,11 @@ window.Arena = (() => {
     }
     if(!route.locked){
       if(route.banner>0)route.banner--;
+      // R03: el tren y el combate son independientes. Mientras haya un rival
+      // vivo (o por entrar), el escenario no abre; y puede levantar un pasajero.
+      route.abordo=foes.length>0||reserve.length>0;
+      const asiento=via.pasajero?.(route,foes.length);
+      if(asiento)levantarPasajero(asiento);
       if(via.travel(route,p)){
         cards=[];wave=0;spawn();Firma.sound('wave');
       }else if(route.stairs){

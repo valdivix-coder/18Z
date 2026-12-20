@@ -324,6 +324,128 @@ with sync_playwright() as pw:
     ok(run("return Math.abs(via.avance({cam:1710},p)-.5)<.001"),
        'el avance del marcador mide el tunel, no al jugador')
 
+    # ---------- R03 · COMBATE DENTRO DEL TUNEL ----------
+    # El pasajero se levanta del asiento al cruzar el 35 % del tramo
+    # U. Catolica -> Santa Lucia (cam 660 -> 1560, o sea cam 975) y pelea con el
+    # tren en marcha. Todo con bucles acotados (CALIDAD 2.4).
+    def tramo(hz_ms=None):
+        return """
+          cancelAnimationFrame(frame);
+          via=Metro;route=Metro.create('pedrito',false,{hp:100,lives:3,kills:5,score:700});
+          route.safe.index=2;route.cam=Metro.sectors[1].start;route.pasajero=0;
+          reset();mode='fight';p.inv=9999;foes=[];reserve=[];"""
+    base = run(tramo()+"""
+      const umbral=Metro.sectors[1].start+.35*(Metro.sectors[2].start-Metro.sectors[1].start);
+      let n=0, antes=null, apar=0, vistos=new Set();
+      while(route.cam<umbral-6 && n++<4000){tick();}
+      antes=[foes.length, route.pasajero];
+      while(route.cam<umbral+6 && n++<4000){tick();}
+      const pas=foes.filter(e=>e.pasajero);
+      return {n,antes,foes:foes.length,pas:pas.length,speed:route.speed>0,doors:route.doors,
+              reserve:reserve.length,puertas:foes.filter(e=>e.x===150||e.x===810).length,
+              hp:pas[0]?.hp, x:pas[0]&&Math.round(pas[0].x), flag:route.pasajero,
+              notice:route.notice,banner:route.banner>0};""")
+    ok(base['antes']==[0,0] and base['pas']==1 and base['foes']==1 and base['speed'],
+       'con el tren en marcha, al cruzar el 35 % se levanta UN pasajero atacable', base)
+    ok(base['doors']==0 and base['reserve']==0 and base['puertas']==0,
+       'y no entra nadie por las puertas ni a traves del vidrio', base)
+    ok(base['flag']==1 and base['banner'] and 'PASAJERO' in (base['notice'] or ''),
+       'el peligro se anuncia con un aviso en pantalla', base)
+    ok(556<=base['x']<=734,'sale del tramo de asientos junto a la puerta central, no del canto', base)
+
+    # una sola aparicion y una sola recompensa; el tren espera cerrado si sigue vivo
+    espera = run(tramo()+"""
+      let n=0, apar=0, prev=0, kills0=kills, score0=score;
+      const cuenta=()=>{const c=foes.filter(e=>e.pasajero).length; if(c>prev)apar++; prev=c;};
+      while(route.cam<Metro.sectors[2].start-1 && n++<9000){tick();cuenta();}
+      // llego a la parada con el pasajero vivo: debe esperar detenido y cerrado
+      const llegada={speed:route.speed,doors:route.doors,locked:route.locked,vivo:foes.some(e=>e.pasajero)};
+      for(let i=0;i<400;i++){ if(foes[0])foes[0].hp=36; tick();cuenta(); }
+      const quieto={speed:route.speed,doors:route.doors,locked:route.locked,reserve:reserve.length,
+                    vivos:foes.length};
+      // ahora se le vence: recien entonces abren y sube el grupo del anden
+      const e=foes.find(e=>e.pasajero); const s1=score;
+      damage(e,999,1,'hit');
+      for(let i=0;i<200;i++){tick();cuenta();}
+      return {n,apar,llegada,quieto,kills:kills-kills0,delta:Math.round(score-s1),
+              abren:route.doors>0,locked:route.locked,wave};""")
+    ok(espera['apar']==1,'una unica aparicion por viaje, incluso con el pasajero muerto', espera)
+    ok(espera['llegada']['vivo'] and espera['llegada']['doors']==0 and espera['quieto']['speed']==0
+       and espera['quieto']['doors']==0 and espera['quieto']['locked']==False
+       and espera['quieto']['reserve']==0,
+       'si sigue vivo al frenar, el tren espera detenido y con las puertas cerradas', espera)
+    ok(espera['kills']==1 and 0<espera['delta']<=300,
+       'una sola recompensa: una baja y el puntaje de una baja', espera)
+    ok(espera['abren'] and espera['locked'] and espera['wave']>=1,
+       'vencido, abren y recibe al grupo del anden', espera)
+
+    # tres rivales como maximo: el evento espera, y no se pierde
+    tope = run(tramo()+"""
+      const umbral=Metro.sectors[1].start+.35*(Metro.sectors[2].start-Metro.sectors[1].start);
+      const mk=()=>({x:500,y:420,face:-1,hp:36,cool:5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0});
+      foes=[mk(),mk(),mk()];
+      let n=0; while(route.cam<umbral+40 && n++<4000){foes.forEach(e=>e.hp=36);tick();}
+      const lleno=[foes.length,route.pasajero,foes.filter(e=>e.pasajero).length];
+      foes=[]; for(let i=0;i<5;i++)tick();
+      return {lleno,despues:[foes.length,route.pasajero,foes.filter(e=>e.pasajero).length]};""")
+    ok(tope['lleno']==[3,0,0] and tope['despues']==[1,1,1],
+       'con tres rivales activos el evento espera sin consumirse, y sale al haber sitio', tope)
+
+    # la camara del tunel no empuja al heroe ni deja la parada sin abrir
+    camara = run(tramo()+"""
+      const x0=p.x,y0=p.y; let n=0;
+      while(route.cam<Metro.sectors[1].start+100 && n++<2000)tick();
+      const movio=[Math.abs(p.x-x0)<.001,Math.abs(p.y-y0)<.001];
+      return {movio};""")
+    ok(camara['movio']==[True,True],'el tren avanza y el heroe quieto no se mueve', camara)
+
+    # pausa antes y despues del umbral: el estado se conserva, una sola aparicion
+    pausa = run(tramo()+"""
+      const umbral=Metro.sectors[1].start+.35*(Metro.sectors[2].start-Metro.sectors[1].start);
+      let n=0; while(route.cam<umbral-20 && n++<4000)tick();
+      const a=[route.pasajero,foes.length];
+      pause(); for(let i=0;i<120;i++){/* en pausa el reloj no corre */}
+      resume(); cancelAnimationFrame(frame);
+      while(route.cam<umbral+25 && n++<4000)tick();
+      const b=[route.pasajero,foes.filter(e=>e.pasajero).length,foes[0]?.hp];
+      pause(); const hp=foes[0]?.hp, cam=route.cam;
+      resume(); cancelAnimationFrame(frame);
+      for(let i=0;i<30;i++)tick();
+      return {a,b,hp,mismo:foes.filter(e=>e.pasajero).length,flag:route.pasajero,avanzo:route.cam>cam};""")
+    ok(pausa['a']==[0,0] and pausa['b'][:2]==[1,1] and pausa['mismo']==1 and pausa['flag']==1 and pausa['avanzo'],
+       'pausa antes y despues del umbral conservan una sola aparicion', pausa)
+
+    # derrota y reintento: el evento y el puntaje se reinician JUNTOS
+    reint = run(tramo()+"""
+      const safe0={...route.safe};
+      const umbral=Metro.sectors[1].start+.35*(Metro.sectors[2].start-Metro.sectors[1].start);
+      let n=0; while(route.cam<umbral+30 && n++<4000)tick();
+      const e=foes.find(e=>e.pasajero); damage(e,999,1,'hit'); tick();
+      const matado={flag:route.pasajero,score:Math.round(score),kills};
+      // derrota con vidas: vuelve al control anterior (index 1 = U. Catolica)
+      route.safe.index=1;route.safe.score=700;route.safe.kills=5;
+      route=Metro.create('pedrito',false,{hp:100,lives:2,kills:5,score:700});
+      reset();
+      return {matado,tras:{flag:route.pasajero,score:Math.round(score),kills,cam:Math.round(route.cam),idx:route.safe.index}};""")
+    ok(reint['matado']['flag']==1 and reint['matado']['kills']==6,'el pasajero cayo y conto una baja', reint)
+    ok(reint['tras']['flag']==0 and reint['tras']['score']==700 and reint['tras']['kills']==5,
+       'repetir el tramo desde un control anterior reinicia el evento y el puntaje juntos', reint)
+
+    # 30, 60 y 120 Hz: mismo mundo, una aparicion
+    mundos = {}
+    for hz in (30,60,120):
+        mundos[hz] = run(tramo()+"""
+          const ms=1000/%d; resume(); cancelAnimationFrame(frame); p.inv=9999; clearInput(); debt=0; last=0;
+          route.cam=Metro.sectors[1].start+.3*(Metro.sectors[2].start-Metro.sectors[1].start);
+          for(let i=1;i<=%d && route.cam<Metro.sectors[2].start-2;i++){loop(i*ms);cancelAnimationFrame(frame);}
+          return {steps,flag:route.pasajero,cam:Math.round(route.cam*1000)/1000,
+                  foes:foes.map(e=>[Math.round(e.x*1000)/1000,Math.round(e.y*1000)/1000,e.hp,!!e.pasajero])};
+        """ % (hz, hz*9))
+    ok(mundos[30]==mundos[60]==mundos[120] and mundos[60]['flag']==1
+       and sum(1 for f in mundos[60]['foes'] if f[3])==1,
+       'a 30, 60 y 120 Hz el mundo es el mismo y hay una sola aparicion',
+       {k:(v['steps'],v['flag'],v['cam']) for k,v in mundos.items()})
+
     ok(not errores, 'sin errores de pagina', errores[:3])
 
     # ---------- 7 · R01: VOLVER AL VAGON DESDE LA PORTADA, TRAS RECARGAR ----------
