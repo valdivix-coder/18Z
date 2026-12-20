@@ -35,8 +35,8 @@
      demas. Como los scripts llevan `?v=` en la URL, un archivo de otra
      version ni siquiera puede encontrarse.
    =================================================================== */
-var BUILD = "75";
-var SELLO = "18d624f9f1a2";   /* huella del armazon, ver herramientas/sellar.py */
+var BUILD = "76";
+var SELLO = "3113b8316a06";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar

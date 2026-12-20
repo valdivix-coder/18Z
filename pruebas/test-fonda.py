@@ -422,5 +422,111 @@ with sync_playwright() as pw:
     r0 = pr.evaluate("probe('(()=>{const s=A.song;A.song=null;const r=[steps,relojTema()];A.song=s;return r})()')")
     ok(abs(r0[1] - r0[0] / 60) < 1e-9, 'sin tema sonando el reloj es steps/60 (pasos fijos)', r0)
     ctx.close()
+
+    # ---------- 8 · E02: mesas rompibles ----------
+    ctx, p, fallos = abrir()
+    ok(p.evaluate("Fonda.mesasIds.length")==8 and p.evaluate("Fonda.sectors.slice(0,4).every(s=>s.reservas.length===2)"),
+       'dos mesas por sector, ocho en total, con identificador propio')
+    ok(p.evaluate("Fonda.MESA_VIDA")==36, 'una mesa aguanta 36 de daño acumulado')
+    pura = p.evaluate("""(()=>{
+      const r=Fonda.create('pedrito',false),q=Fonda.sectors[0].reservas[0],c=q.x+q.w/2;
+      const g=(struck,dano=18)=>Fonda.golpeMesa(r,{x:c-80,y:386,face:1,alcance:121,dano,struck});
+      const s1=new Set(),a=g(s1),b=g(s1);            // el MISMO ataque dos veces (dos cuadros): solo cuenta una
+      const c2=g(new Set()),d=g(new Set()),lejos=Fonda.golpeMesa(r,{x:c-500,y:386,face:1,alcance:121,dano:18,struck:new Set()});
+      const atras=Fonda.golpeMesa(Object.assign(Fonda.create('pedrito',false)),{x:c+200,y:386,face:1,alcance:121,dano:18,struck:new Set()});
+      const calle=Fonda.golpeMesa(Fonda.create('pedrito',false),{x:c-80,y:450,face:1,alcance:121,dano:18,struck:new Set()});
+      return {a:a.map(x=>[x.antes,x.despues]),b:b.length,c:c2.map(x=>[x.antes,x.despues]),d:d.length,dano:r.mesas[q.id],
+              lejos:lejos.length,atras:atras.length,calle:calle.length,otra:Object.keys(r.mesas)};})()""")
+    ok(pura['a']==[[0,1]] and pura['b']==0 and pura['c']==[[1,2]] and pura['d']==0 and pura['dano']==36,
+       'dos puños (18+18) pasan la mesa de intacta a dañada y de dañada a rota, una sola vez cada paso; la rota ya no recibe', pura)
+    ok(pura['lejos']==0 and pura['atras']==0 and pura['calle']==0 and pura['otra']==['puerta:0'],
+       'un golpe lejos, de espaldas o desde otra calle no toca ninguna mesa, y solo cambia la golpeada', pura)
+    tope = p.evaluate("""(()=>{const r=Fonda.create('pedrito',false),q=Fonda.sectors[1].reservas[1];
+      Fonda.golpeMesa(r,{x:q.x+q.w/2-60,y:386,face:1,alcance:155,dano:34,struck:new Set()});
+      Fonda.golpeMesa(r,{x:q.x+q.w/2-60,y:386,face:1,alcance:155,dano:34,struck:new Set()});return r.mesas[q.id];})()""")
+    ok(tope==36, 'el daño acumulado se topa en 36 aunque el golpe sea mayor', tope)
+    libre = p.evaluate("""(()=>{let a=999,b=999;const r=Fonda.create('pedrito',false);
+      for(const q of Fonda.sectors.flatMap(s=>s.reservas||[]))r.mesas[q.id]=36;
+      for(const s of Fonda.sectors)for(let x=s.start;x<s.start+s.width;x+=10){
+        a=Math.min(a,Fonda.corredorLibre(s,x));b=Math.min(b,Fonda.corredorLibre(s,x,r));}
+      return [a,b];})()""")
+    ok(libre[0]>=70 and libre[1]==86, 'con todas intactas hay paso libre de 70 o mas; con todas rotas no queda nada que ocupe el piso', libre)
+    est = p.evaluate("""(()=>{const out=[];
+      for(const d of [0,17,18,35,36])out.push(Fonda.estadoMesa(d));return out;})()""")
+    ok(est==[0,0,1,1,2], 'umbrales: intacta hasta 17, dañada de 18 a 35, rota desde 36', est)
+    # guardados: solo mesas conocidas con enteros de 1 a 36
+    ctx.close()
+    ctx, pr, fallos = a_la_fonda(fonda('pedrito', sector='mesas', hp=80, mesas={'puerta:0':36,'narnia:9':5,'puerta:1':999,'mesas:0':'x',
+                                                                                  'escenario:1':20,'mesas:1':-3,'pista:0':1.5,'pista:1':True}))
+    ms = pr.evaluate("probe('route.mesas')")
+    ok(ms=={'puerta:0':36,'escenario:1':20}, 'los guardados con mesas desconocidas o imposibles se limpian sin tirar la partida', ms)
+    ok(pr.evaluate("probe('route.safe.hp')")==80, 'y la salud del control sigue intacta')
+    ctx.close()
+    ctx, p, fallos = abrir()
+    mal_m = {'puerta:0':36,'narnia:9':5,'puerta:1':999,'mesas:0':'x','escenario:1':20}
+    directo = p.evaluate("""m=>{
+      const viaCreate=Fonda.create('pedrito',false,{mesas:m}).safe.mesas;
+      localStorage.setItem('18z.fonda.v1.pedrito',JSON.stringify({version:1,id:'pedrito',sector:'mesas',hp:60,lives:2,kills:1,score:1,elapsed:1,best:1,assist:false,mesas:m}));
+      return {viaCreate,viaLoad:Fonda.load('pedrito').mesas};}""", mal_m)
+    ok(directo['viaCreate']=={'puerta:0':36,'escenario:1':20} and directo['viaLoad']=={'puerta:0':36,'escenario:1':20},
+       'tanto la semilla del traspaso como la lectura del guardado limpian las mesas por separado', directo)
+    ctx.close()
+    # partidas anteriores, sin el campo mesas, siguen validas
+    ctx, pr, fallos = a_la_fonda(fonda('pedrito', sector='mesas'))
+    ok(pr.evaluate("probe('route.mesas')")=={} and not fallos, 'una partida anterior (sin mesas) sigue valida y las trae intactas', fallos)
+    ctx.close()
+
+    # en el juego, con los puños de verdad
+    ctx, pr, fallos = a_la_fonda(fonda('pedrito', sector='puerta', hp=100))
+    pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);foes=[];reserve=[];p.inv=9999;route.locked=false;route.cam=0;p.x=230;p.y=386;p.face=1;})()`)")
+    def puno():
+        return pr.evaluate("""probe(`(()=>{press('hit');for(let i=0;i<4;i++)tick();release('hit');for(let i=0;i<26;i++)tick();
+          return [route.mesas['puerta:0']||0,Fonda.estadoMesa(route.mesas['puerta:0']),kills,Math.round(score),foes.length,route.locked];})()`)""")
+    k0 = pr.evaluate("probe('[kills,Math.round(score)]')")
+    u1 = puno(); u2 = puno()
+    ok(u1[1]==1 and u1[0]==18 and u2[1]==2 and u2[0]==36,
+       'dos puños de verdad rompen la mesa: 18 la deja dañada, 36 rota', [u1, u2])
+    ok(u2[2]==k0[0] and u2[3]==k0[1] and u2[4]==0, 'romper una mesa no suma bajas ni puntaje ni crea rivales', [k0, u2])
+    u3 = puno()
+    ok(u3[0]==36, 'un tercer puño sobre la rota no cambia nada', u3)
+    # un impacto no se repite por cuadro: un solo ataque, muchos cuadros, un solo golpe
+    cuadros = pr.evaluate("""probe(`(()=>{route.mesas={};press('hit');let n=0;for(let i=0;i<40;i++){tick();}release('hit');
+      for(let i=0;i<30;i++)tick();return route.mesas['puerta:0']||0;})()`)""")
+    ok(cuadros<=18, 'un solo ataque deja a lo sumo 18 de daño por muchos cuadros que dure su ventana activa', cuadros)
+    # no sostiene el bloqueo de la oleada
+    lock = pr.evaluate("""probe(`(()=>{route.mesas={};route.locked=true;foes=[];reserve=[];wave=Fonda.sectors[route.safe.index].waves.length;
+      const antes=route.locked;for(let i=0;i<40;i++)tick();return [antes,route.locked];})()`)""")
+    ok(lock==[True, False], 'con las mesas intactas el bloqueo se suelta apenas no quedan rivales (la mesa no lo sostiene)', lock)
+    # sin barreras invisibles: con todas rotas se cruza el sector de lado a lado
+    cruce = pr.evaluate("""probe(`(()=>{for(const id of Fonda.mesasIds)route.mesas[id]=36;
+      route.locked=false;foes=[];reserve=[];route.cam=0;p.x=230;p.y=386;const w0=route.cam+p.x;
+      press('right');for(let i=0;i<260&&!route.locked;i++)tick();release('right');
+      return [w0,route.cam+p.x];})()`)""")
+    ok(cruce[1]-cruce[0]>300, 'con todas rotas no hay barreras invisibles: se cruza el sector por donde estaban', cruce)
+    ok(not fallos, 'romper mesas no produce errores', fallos)
+    ctx.close()
+
+    # persistencia: el control se lleva el estado y al continuar siguen rotas
+    ctx, pr, fallos = a_la_fonda(fonda('pedrito', sector='puerta', hp=100))
+    pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);route.mesas['puerta:0']=36;route.mesas['puerta:1']=20;checkpoint();})()`)""")
+    gd = pr.evaluate("JSON.parse(localStorage.getItem('18z.fonda.v1.pedrito')).mesas")
+    ok(gd=={'puerta:0':36,'puerta:1':20}, 'al cerrar el control se guarda el estado de las mesas', gd)
+    pr.reload(); pr.wait_for_selector('#title.ready')
+    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    ok(pr.evaluate("probe('route.mesas')")=={'puerta:0':36,'puerta:1':20}, 'y al continuar las mesas siguen como se dejaron', None)
+    ctx.close()
+
+    # dibujo: tres estados distintos, y la rota no deja el tablero en pie
+    ctx, p, fallos = abrir()
+    hs = p.evaluate("""(()=>{const q=Fonda.sectors[0].reservas[0],out=[];
+      for(const d of [0,20,36]){const r=Object.assign(Fonda.create('pedrito',false),{cam:q.x-300,tema:0});r.mesas[q.id]=d;
+        const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
+        Fonda.back(l,r,[]);const px=l.getImageData(290,335,150,55).data;let h=0;for(let i=0;i<px.length;i++)h=(h*31+px[i])>>>0;
+        let tab=0;for(let i=0;i<px.length;i+=4)if(Math.abs(px[i]-0xa8)+Math.abs(px[i+1]-0x68)+Math.abs(px[i+2]-0x3a)<40)tab++;
+        out.push([h,tab]);}
+      return out;})()""")
+    ok(len({h[0] for h in hs})==3, 'intacta, dañada y rota se dibujan distinto', hs)
+    ok(hs[2][1] < hs[0][1] + 400, 'la mesa rota deja de ser un tablero entero (cosmetico: ya no sostiene nada)', hs)
+    ctx.close()
     b.close()
 ayuda.resumen("test-fonda")

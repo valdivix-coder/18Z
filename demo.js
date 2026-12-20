@@ -586,12 +586,20 @@ window.Arena = (() => {
       A.fx('power',p.x); return;
     }
     const alcance=m.range*hondo(p.y);
+    const dano=p.kind==='hit'&&p.combo===2?32:p.jump?34:m.damage;
     for(const e of foes){
       const d=(e.x-p.x)*p.face;
       if(!p.struck.has(e) && d>=-15 && d<=alcance && close(p,e)){
         p.struck.add(e);
-        damage(e,p.kind==='hit'&&p.combo===2?32:p.jump?34:m.damage,p.face,p.kind);
+        damage(e,dano,p.face,p.kind);
       }
+    }
+    // E02: las mesas de la Fonda reciben el MISMO impacto (opcional: solo ese escenario las tiene).
+    if(route)for(const g of via.golpeMesa?.(route,{x:route.cam+p.x,y:p.y,face:p.face,alcance,dano,struck:p.struck})||[]){
+      const sx=g.x-route.cam;
+      impact(sx,383,g.despues>g.antes&&g.despues===2?'#a8683a':'#ffcc60',g.despues===2&&g.antes<2?4:2);
+      A.fx(g.despues===2&&g.antes<2?'kick':'punch',sx);
+      if(g.despues>g.antes)for(let k=0;k<(g.despues===2?7:3);k++)bursts.push({x:sx+(k-3)*9,y:372-(k%3)*7,color:'#a8683a',life:.16+.02*(k%3)});
     }
   }
   function castPower(){
@@ -668,6 +676,7 @@ window.Arena = (() => {
   // se gasto y el reintento ya no restituiria el control previo.
   function checkpoint(conEquipo=false){
     if(conEquipo&&route.tomadas)route.safe.eq=Equipo.guardable(p.eq);
+    via.fotografiar?.(route);
     route.volatile=!via.save(hero.id,route.safe);
   }
   // Lo que viaja con la partida al pasar de un escenario a otro. La carga va validada y solo

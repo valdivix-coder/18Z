@@ -23,7 +23,7 @@ const Fonda=(()=>{
       exit:map[i+1]?.[0]||'grieta',floor:[381,467],music:'fonda',
       // Mesas rompibles (E02): sitio RESERVADO, pegado a la pared del fondo. Ocupan como
       // mucho 11 de los 86 de piso, y por eso siempre queda un corredor libre de 70.
-      reservas:[{x:start+260,w:130,y0:381,y1:392},{x:start+1000,w:130,y0:381,y1:392}]};
+      reservas:[{id:id+':0',x:start+260,w:130,y0:381,y1:392},{id:id+':1',x:start+1000,w:130,y0:381,y1:392}]};
   });
   const GRIETA=sectors.length*ANCHO;                      // donde empieza el sector de la grieta
   sectors.push({id:'grieta',name:'La grieta',start:GRIETA,width:ANCHO,gate:GRIETA+ANCHO,tile:4,waves:[],
@@ -32,10 +32,26 @@ const Fonda=(()=>{
   const X_GRIETA=length-300,SALIDA=X_GRIETA-10;
   const get=id=>sectors.find(s=>s.id===id)??null;
   // Espacio de piso que queda libre a lo ancho (en profundidad) en la posicion `x`.
-  function corredorLibre(s,x){
-    const ocupa=(s.reservas||[]).filter(q=>x>=q.x&&x<=q.x+q.w).reduce((m,q)=>Math.max(m,q.y1-q.y0),0);
+  // Una mesa ROTA ya no ocupa nada: con `r` (la ruta) se cuenta su estado; sin ella, todas intactas.
+  function corredorLibre(s,x,r){
+    const ocupa=(s.reservas||[]).filter(q=>x>=q.x&&x<=q.x+q.w&&!(r&&estadoMesa(r.mesas?.[q.id])===2))
+      .reduce((m,q)=>Math.max(m,q.y1-q.y0),0);
     return SUELO-ocupa;
   }
+  /* ---------- E02 · mesas rompibles ----------
+     36 de daño acumulado por mesa, con los MISMOS impactos del puño y la patada: a 18 pasa de
+     intacta a dañada y a 36 a rota (dos puños). Es solo decorado: no bloquea, no suma bajas,
+     no entra en la lista de rivales ni mantiene el bloqueo de la oleada, y no daña al publico. */
+  const MESA_VIDA=36,MESA_DANADA=18;
+  const estadoMesa=d=>!(d>0)?0:d>=MESA_VIDA?2:d>=MESA_DANADA?1:0;
+  const IDS_MESA=sectors.flatMap(s=>(s.reservas||[]).map(q=>q.id));
+  // Solo mesas conocidas, con un entero de 1 a 36: lo demas se descarta sin tirar la partida.
+  const limpiarMesas=m=>{
+    const out={};
+    if(m&&typeof m==='object'&&!Array.isArray(m))
+      for(const id of IDS_MESA){const d=m[id];if(Number.isInteger(d)&&d>=1&&d<=MESA_VIDA)out[id]=d;}
+    return out;
+  };
   const key='18z.fonda.v1.';
   const memory=new Map();
   const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
@@ -43,7 +59,7 @@ const Fonda=(()=>{
   // Solo consumos conocidos y sin repetir: lo demas se descarta sin tirar la partida.
   const limpiarConsumos=c=>Array.isArray(c)?[...new Set(c.filter(x=>CONSUMOS.includes(x)))]:[];
   function fresh(id){
-    return {version:1,id,index:0,hp:100,lives:3,kills:0,score:0,elapsed:0,best:0,assist:false,consumos:[]};
+    return {version:1,id,index:0,hp:100,lives:3,kills:0,score:0,elapsed:0,best:0,assist:false,consumos:[],mesas:{}};
   }
   const valido=(s,id)=>s&&s.id===id&&integer(s.index,0,last)&&integer(s.hp,1,100)
     &&integer(s.lives,1,3)&&integer(s.kills,0,999)&&integer(s.score,0,99000)
@@ -62,6 +78,7 @@ const Fonda=(()=>{
       if(!valido(s,id))return null;
       s.eq=Equipo.sanear(s.eq);
       s.consumos=limpiarConsumos(s.consumos);
+      s.mesas=limpiarMesas(s.mesas);
       return s;
     }catch{return null;}
   }
@@ -80,11 +97,28 @@ const Fonda=(()=>{
     const safe=(resume&&load(id))||Object.assign(fresh(id),semilla||{});
     safe.eq=Equipo.sanear(safe.eq);                 // la carga que llega del arco, validada
     safe.consumos=limpiarConsumos(safe.consumos);
+    safe.mesas=limpiarMesas(safe.mesas);
     const world=sectors[Math.min(safe.index,last)].start+230;
     const cam=Math.max(0,world-390);
-    return {via:'fonda',safe,cam,x:world-cam,locked:false,wait:0,stairs:0,banner:0,
+    return {via:'fonda',safe,mesas:{...safe.mesas},cam,x:world-cam,locked:false,wait:0,stairs:0,banner:0,
       volatile:false,chain:0,killStep:-9999,tomadas:new Set()};
   }
+  // Un golpe cuerpo a cuerpo (el mismo del juego) sobre las mesas del sector a la vista. `struck`
+  // es el conjunto del ataque en curso: una mesa se golpea UNA vez por ataque, nunca por cuadro.
+  function golpeMesa(r,g){
+    const out=[];
+    for(const s of sectors)for(const q of s.reservas||[]){
+      if(estadoMesa(r.mesas[q.id])===2||g.struck.has(q.id))continue;
+      const c=q.x+q.w/2,d=(c-g.x)*g.face,borde=d-q.w/2;
+      if(d<-q.w/2-15||borde>g.alcance||Math.abs(g.y-(q.y0+q.y1)/2)>=33)continue;
+      g.struck.add(q.id);
+      const antes=estadoMesa(r.mesas[q.id]);
+      r.mesas[q.id]=Math.min(MESA_VIDA,(r.mesas[q.id]||0)+g.dano);
+      out.push({id:q.id,x:c,antes,despues:estadoMesa(r.mesas[q.id])});
+    }
+    return out;
+  }
+  const fotografiar=r=>{r.safe.mesas=limpiarMesas(r.mesas);};   // el control se lleva el estado de las mesas
   function travel(r,player){
     const world=r.cam+player.x;
     const diff=world-r.cam-390;
@@ -145,12 +179,28 @@ const Fonda=(()=>{
     ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y+10,11,14,0,0,Math.PI*2);ctx.fill();
     ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(x,y+10,38,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   }
-  function mesa(ctx,x,y,w){
+  function mesa(ctx,x,y,w,est=0){
+    if(est===2){mesaRota(ctx,x,y,w);return;}
     ctx.fillStyle='#1d1022';ctx.fillRect(x,y+34,w,8);
     ctx.fillStyle='#7a4a2a';ctx.fillRect(x-6,y+14,w+12,20);
     ctx.fillStyle='#a8683a';ctx.fillRect(x-6,y+14,w+12,5);
     ctx.fillStyle='#fff6db';ctx.fillRect(x+10,y+8,w*.4,8);ctx.fillStyle='#cf2446';ctx.fillRect(x+w*.55,y+6,12,10);
     ctx.fillStyle='#2a1a20';ctx.fillRect(x+6,y+42,6,14);ctx.fillRect(x+w-12,y+42,6,14);
+    if(est===1){                                   // dañada: grieta en el tablero, mantel caido y una pata corrida
+      ctx.strokeStyle='#1a0d08';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+w*.45,y+14);ctx.lineTo(x+w*.5,y+22);
+      ctx.lineTo(x+w*.42,y+28);ctx.lineTo(x+w*.5,y+34);ctx.stroke();
+      ctx.fillStyle='#cf2446';ctx.fillRect(x+w*.55,y+14,12,16);
+      ctx.fillStyle='#d9c9a0';ctx.fillRect(x+w*.12,y+8,12,3);
+    }
+  }
+  // Rota: el tablero partido en dos tablones en el suelo, y las astillas quietas (cosmeticas).
+  function mesaRota(ctx,x,y,w){
+    ctx.fillStyle='#1d1022';ctx.fillRect(x,y+36,w,6);
+    ctx.fillStyle='#7a4a2a';
+    ctx.save();ctx.translate(x+w*.28,y+30);ctx.rotate(-.22);ctx.fillRect(-w*.26,0,w*.5,12);ctx.restore();
+    ctx.save();ctx.translate(x+w*.74,y+32);ctx.rotate(.3);ctx.fillRect(-w*.24,0,w*.46,12);ctx.restore();
+    ctx.fillStyle='#a8683a';for(let k=0;k<7;k++)ctx.fillRect(x+6+k*(w-14)/6,y+38+(k%3)*2,6,3);
+    ctx.fillStyle='#2a1a20';ctx.fillRect(x+w*.4,y+30,5,10);ctx.fillRect(x+w*.58,y+36,10,4);
   }
   /* ---------- E01 · la banda y las parejas, al compas del RELOJ MUSICAL ----------
      El tema `fonda` es un 6/8 de 1,5 s por compas (partitura.py: «fonda»: 1.5) y 16 compases:
@@ -257,7 +307,7 @@ const Fonda=(()=>{
     PAREJAS.forEach((wx,k)=>{const sx=wx-cam;if(sx>-80&&sx<1040)pareja(ctx,sx,k,p,quieto);});
     // las mesas RESERVADAS (E02: aun sin romper), pegadas al fondo y fuera del corredor
     for(const s of sectors)for(const q of s.reservas||[]){
-      const sx=q.x-cam;if(sx>-160&&sx<1040)mesa(ctx,sx,328,q.w);
+      const sx=q.x-cam;if(sx>-160&&sx<1040)mesa(ctx,sx,328,q.w,estadoMesa(r.mesas?.[q.id]));
     }
     // piso de duela
     luz(ctx,0,381,960,159,'#6a3d22','#2e1812');
@@ -300,6 +350,7 @@ const Fonda=(()=>{
     sectors,get,length,load,save,create,travel,visible,avance,wave,pista,aviso,recogidas,consumir,back,front,
     assets:[],music:'fonda',title:'GRAN FONDA',aria:'La Gran Fonda Gran',
     goal:'Despeja la pista hasta la grieta',
+    golpeMesa,fotografiar,estadoMesa,MESA_VIDA,mesasIds:IDS_MESA,
     pulso,banda:{x:ESCENARIO_X,base:BASE_ESCENARIO,miembros:MIEMBROS,parejas:PAREJAS,compas:COMPAS,corchea:CORCHEA,bucle:BUCLE,motivo:MOTIVO},
     salida:{x:660,y:392},
     // Sin jefe todavia: la prueba termina en la grieta SIN victoria, bono ni postal, y su control se conserva.

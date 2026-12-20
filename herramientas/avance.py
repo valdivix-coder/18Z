@@ -90,7 +90,7 @@ PLAN = [
    ("Guardar la carga al cruzar el arco", 1, "test-ramadas"),
  ]),
  ("Etapa E · Gran Fonda Gran", [
-   ("Banda de cueca completa", 1, "test-fonda"), ("Mesas rompibles", 0, ""),
+   ("Banda de cueca completa", 1, "test-fonda"), ("Mesas rompibles", 1, "test-fonda"),
    ("Salida especial del Toño", 0, ""),
    ("Relevo del Emperador al 50 %", 0, ""),
    ("Al omitir el diálogo solo Lucía ataca", 0, ""),
@@ -178,11 +178,12 @@ def dibuja(destino):
         texto(1130, y, f"{h} / {n}", 32, HUESO, "r", "rm")
         texto(1351, y, porcentaje(p), 34, color, "b", "rm")
 
-    texto(70, 1403, "LÍNEA 1  /  B61", 34, LIMA, "t")
-    texto(737, 1403, "PRIORIDAD  /  B61", 34, celeste, "t")
+    tag = version.split("·")[-1].strip()
+    texto(70, 1403, "AHORA  /  " + tag, 34, LIMA, "t")
+    texto(737, 1403, "LO QUE FALTA", 34, celeste, "t")
     d.line((694, 1388, 694, 1593), fill=pista, width=3)
-    for x, lineas in [(70, ["De Baquedano a Los Héroes.", "Faltan la combinación y la salida", "en Parque O’Higgins."]),
-                      (737, ["Retomar la partida de Metro", "desde la portada y medir fluidez", "en iPhone y Android reales."])]:
+    for x, lineas in [(70, ["Se juega de la Alameda a las", "Ramadas y entra a la Fonda, en", "prueba y todavía sin jefe."]),
+                      (737, ["Código: Toño, Emperador, Lucía.", "Arte: cuatro luchadores y armas.", f"Aparato: {por_medir} mediciones en móviles."])]:
         for j, linea in enumerate(lineas):
             texto(x, 1469+j*50, linea, 34, HUESO, "r")
     d.line((68, 1630, 1372, 1630), fill=pista, width=3)

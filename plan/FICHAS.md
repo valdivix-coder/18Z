@@ -132,7 +132,7 @@ código | R05 | test-audio test-fisica test-estable test-fonda
 **Aceptar.** Una toma de 20 s con sonido y otra en silencio. La banda se identifica, no cubre ataques y el cambio a pausa no duplica la música al volver. El modo reducido conserva poses legibles. Probar bucle y reapertura.
 
 ## E02 · Mesas rompibles
-código | R05 | test-ruta test-combate test-fisica
+código | R05 | test-ruta test-combate test-fisica test-fonda
 
 **Archivos.** Interior y prueba de fonda. **Pasos.** Dos mesas fuera del paso central en cada sector. Acumular 36 de daño por mesa usando los mismos impactos, pasar una vez de intacta a dañada y rota. Sin daño al público. Las astillas son cosméticas. Persistir el estado al cerrar el control.
 
