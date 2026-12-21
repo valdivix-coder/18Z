@@ -7,8 +7,8 @@
 // Lo que ya hace: cuatro grupos de 4, 4, 3 y 3 (con reserva: nunca más de tres activos
 // a la vez), un corredor libre de 70 unidades entre las mesas, un CONTROL previo a la
 // grieta, un corazón que suma 30 (hasta 100), una elección de arma y el duelo con el Emperador
-// hasta su relevo al 50 % (E04; reglas y dibujo en game/jefes.js).
-// Lo que NO hace todavía: la segunda jefa (E05). Tras el relevo se detiene EXPLÍCITAMENTE
+// hasta su relevo al 50 % (E04) y el de La Vieja Lucía (E05); reglas y dibujo en game/jefes.js.
+// Lo que NO hace todavía: el cierre con victoria (E06). Vencida Lucía se detiene EXPLÍCITAMENTE
 // como prueba: sin victoria, sin bono y sin postal final.
 const Fonda=(()=>{
   const ANCHO=1400,PUERTA=750,CORREDOR=70,SUELO=86;     // 467 − 381
@@ -140,7 +140,7 @@ const Fonda=(()=>{
     player.x=world-r.cam;
     const s=sectors[r.safe.index];
     if(s&&s.waves.length&&world>=s.gate){r.locked=true;return true;}
-    // Tras el relevo (o con El Toño) la grieta es el FINAL PROVISIONAL: la segunda jefa es E05.
+    // Vencida Lucia (o con El Toño) la grieta es el FINAL PROVISIONAL: el cierre con victoria es E06.
     if(r.safe.index>=last&&world>=SALIDA&&(r.duelo?r.duelo.fase==='hecho':duelo(r.safe.id)==='alterno'))r.stairs=1;
     return false;
   }
@@ -158,7 +158,7 @@ const Fonda=(()=>{
   function pista(r,tactil){
     if(r.stairs)return 'LA GRIETA   /   AQUÍ TERMINA LA PRUEBA';
     const c=r.safe.consumos||[];
-    if(r.duelo?.fase==='hecho')return r.tomadas?.has('corazon-relevo')?'LUCÍA ESPERA AL OTRO LADO DE LA GRIETA  ▸':'RECUPERA EL ALIENTO   /   TOMA EL CORAZÓN';
+    if(r.duelo?.fase==='hecho')return 'LA FONDA QUEDÓ EN SILENCIO   /   A LA GRIETA  ▸';
     if(r.safe.index>=last){
       if(!c.includes('corazon')||!c.includes('arma'))return 'TOMA EL CORAZÓN Y ELIGE UN ARMA   /   LUEGO, A LA GRIETA  ▸';
       return 'AL FONDO, LA GRIETA  ▸';
@@ -178,7 +178,7 @@ const Fonda=(()=>{
     if(!c.includes('arma'))for(const [t,dx,y] of [['terremoto',560,405],['parrilla',720,445],['bazuca',880,425]])
       L.push({id:'arma-'+t,tipo:t,x:g+dx,y,elige:true,consume:'arma'});
     // E04: el corazon del relevo NO escribe el control: si se recarga, se vuelve al control previo entero.
-    if(r.duelo?.fase==='hecho')return r.tomadas?.has('corazon-relevo')?[]:[{id:'corazon-relevo',tipo:'corazon',x:g+870,y:425}];
+    if(r.duelo?.jefe==='lucia')return r.tomadas?.has('corazon-relevo')?[]:[{id:'corazon-relevo',tipo:'corazon',x:g+800,y:425}];
     return L.filter(it=>!r.tomadas?.has(it.id));
   }
   function consumir(r,it){
@@ -370,8 +370,8 @@ const Fonda=(()=>{
     duelo,reta,alterno:ALTERNO,
     pulso,banda:{x:ESCENARIO_X,base:BASE_ESCENARIO,miembros:MIEMBROS,parejas:PAREJAS,compas:COMPAS,corchea:CORCHEA,bucle:BUCLE,motivo:MOTIVO},
     salida:{x:660,y:392},
-    // Falta la segunda jefa (E05): la prueba termina en la grieta SIN victoria, bono ni postal, y su control se conserva.
+    // Falta el cierre (E06): la prueba termina en la grieta SIN victoria, bono ni postal, y su control se conserva.
     sigue:null,bono:false,conserva:true,
     senal:{grieta:{tipo:'corte',texto:'MEDIANOCHE   /   LA BANDA SE CORTA EN LA TERCERA NOTA'}},
-    final:['FIN DE LA PRUEBA','LA VIEJA LUCÍA TOMÓ EL MANDO   /   SU DUELO LLEGA DESPUÉS\nSIN VICTORIA NI POSTAL','OTRA VEZ']};
+    final:['FIN DE LA PRUEBA','LUCÍA CAYÓ   /   EL CIERRE DE LA HISTORIA LLEGA DESPUÉS\nSIN VICTORIA NI POSTAL','OTRA VEZ']};
 })();

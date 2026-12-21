@@ -311,8 +311,9 @@ window.Arena = (() => {
       else hint=via.pista(route,touch.matches);
     }
     else if(route?.duelo?.fase==='pelea'){
-      const f=Jefes.fase(route.duelo.t);
-      hint=steps<route.duelo.grito?'«'+Jefes.EMPERADOR.grito+'»':f==='expuesto'?'¡AHORA!   /   PÉGALE A LAS MEDALLAS':f==='regrupo'?'SU UNIFORME RESISTE   /   ESPERA LAS MEDALLAS':'¡CARGA!   /   CAMBIA DE CARRIL O SALTA';
+      const f=faseJefe();
+      if(esLucia())hint=f==='entra'?'LA VIEJA LUCÍA   /   AHORA MANDA ELLA':f==='sacos'?'¡SACOS!   /   SAL DE LA SOMBRA':f==='aire'||f==='fuego'?'¡FUEGO!   /   AL CARRIL LIBRE':f==='recupera'?'¡AHORA!   /   QUEDÓ SIN AIRE':'LLEGAN SUS SEGUIDORAS';
+      else hint=steps<route.duelo.grito?'«'+Jefes.EMPERADOR.grito+'»':f==='expuesto'?'¡AHORA!   /   PÉGALE A LAS MEDALLAS':f==='regrupo'?'SU UNIFORME RESISTE   /   ESPERA LAS MEDALLAS':'¡CARGA!   /   CAMBIA DE CARRIL O SALTA';
     }
     else if(foes.some(e=>e.esc?.fase==='aviso'))hint=touch.matches?'¡EMPUJÓN!   /   CAMBIA DE CARRIL O SALTA':'¡EMPUJÓN!   /   CAMBIA DE CARRIL O SALTA';
     else if(foes.some(e=>e.warn))hint=p.dodgeCool?(touch.matches?'SALTA SOBRE LA CARGA':'L   /   SALTA SOBRE LA CARGA'):touch.matches?'TOCA ESQUIVA   ↕':'ESPACIO   /   ESQUIVA';
@@ -636,8 +637,8 @@ window.Arena = (() => {
       // `entrada` es la puerta por la que sube: sin ella se entra por el
       // canto de la pantalla, que en un vagón seria atravesar el testero.
       foes.push({x:entrada??(wave===1 && steps===0?656:edge===1?912:48),y,
-        face:entrada==null?-edge:(Math.sign(p.x-entrada)||1),runner:role==='runner',heavy:role==='heavy'||role==='blindado',guard:role==='heavy'||(role==='blindado'&&!assisted),blindado:role==='blindado',agente:role==='agente',
-        hp:{walk:36,heavy:60,runner:32,blindado:90,agente:36}[role],cool:.5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0});
+        face:entrada==null?-edge:(Math.sign(p.x-entrada)||1),runner:role==='runner',heavy:role==='heavy'||role==='blindado',guard:role==='heavy'||(role==='blindado'&&!assisted),blindado:role==='blindado',agente:role==='agente'||role==='seguidora',dama:role==='seguidora',
+        hp:{walk:36,heavy:60,runner:32,blindado:90,agente:36,seguidora:36}[role],cool:.5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0});
     }
   }
   function impact(x,y,color,pause=2){
@@ -727,11 +728,15 @@ window.Arena = (() => {
   }
   /* ---------- E04 · el Emperador (reglas puras y dibujo en game/jefes.js) ----------
      El jefe vive en `foes`, asi lo alcanza TODO lo que ya alcanza a un rival; pero cada daño pasa por aqui. */
-  const enExposicion=()=>route?.duelo?.fase==='pelea'&&Jefes.fase(route.duelo.t)==='expuesto';
+  const esLucia=()=>route?.duelo?.jefe==='lucia';
+  const faseJefe=()=>esLucia()?Jefes.momento(route.duelo):Jefes.fase(route.duelo.t);
+  const enExposicion=()=>route?.duelo?.fase==='pelea'&&['expuesto','recupera'].includes(faseJefe());
+  // Lo que pega en este instante o esta por pegar: mientras dure, ningun otro rival prepara un golpe.
+  const jefeAmenaza=()=>route?.duelo?.fase==='pelea'&&['aviso','carga','sacos','aire','fuego'].includes(faseJefe());
   function golpeJefe(e,n,dir,kind){
     const d=route?.duelo;
     if(d?.fase!=='pelea')return;                             // dos daños en el mismo paso: el segundo ya no encuentra pelea
-    const abierto=enExposicion(),r=Jefes.golpe(e.hp,n,abierto);
+    const reina=esLucia(),abierto=reina||enExposicion(),r=reina?{real:n,hp:Math.max(0,e.hp-n)}:Jefes.golpe(e.hp,n,abierto);
     e.hp=r.hp;d.destello=steps+7;
     impact(e.x-dir*22,e.y-120*hondo(e.y),abierto?'#ffdc54':'#7d86a0',abierto?3:1);
     A.fx(abierto?'kick':'block',e.x);
@@ -739,6 +744,7 @@ window.Arena = (() => {
     if(kind==='hit')p.connected=true;
     d.dicho={txt:abierto?'−'+r.real:'RESISTE  −'+r.real,hasta:steps+34,x:e.x,y:e.y,abierto};
     if(r.relevo)iniciaRelevo();
+    else if(reina&&!e.hp)caeLucia();
   }
   // Limpia TODO lo que pudiera seguir pegando. La escena se abre al final del paso, desde resolveRoute.
   function iniciaRelevo(){
@@ -747,9 +753,65 @@ window.Arena = (() => {
     Object.assign(p,{grip:null,attack:0,cool:0,jump:0,height:0,dodge:0,hurt:0,recover:0});
     cancelCharge();queued=null;
   }
+  // E05 · entra la segunda jefa. El primero ya no existe: ni el, ni sus agentes, ni sus eventos.
+  function entraLucia(){
+    const L=Jefes.LUCIA;
+    route.duelo={fase:'pelea',jefe:L.id,espera:L.entrada,orden:Jefes.ordenDe(L.hp),i:0,t:0,n:0,dir:-1,libre:0,sacos:[],golpeo:false,grito:steps+130};
+    route.locked=true;route.banner=0;wave=0;
+    foes=[{jefe:L.id,x:700,y:424,hp:L.hp,face:-1,runner:false,heavy:true,guard:false,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];
+  }
+  // Cero de salud: se limpia todo. El cierre con victoria es E06; aqui no se adjudica nada.
+  function caeLucia(){
+    route.duelo.fase='hecho';route.duelo.vencida=true;route.locked=false;route.banner=0;
+    foes=[];reserve=[];proy=[];expl=[];cards=[];
+    A.fx('thunder',660);Firma.sound('wave');
+  }
+  function luciaTick(e){
+    const L=Jefes.LUCIA,d=route.duelo;
+    if(d.fase!=='pelea')return;
+    const callar=()=>{for(const o of foes)if(o!==e){o.wind=0;o.attack=0;}};
+    const pasea=()=>{
+      e.face=Math.sign(p.x-e.x)||e.face;
+      const ax=capped(p.x-e.face*240,110,770)-e.x;
+      if(Math.abs(ax)>6)e.x+=Math.sign(ax)*64*dt;
+      e.y=capped(e.y+capped(p.y-e.y,-46*dt,46*dt),381,467);e.stride+=dt;
+    };
+    if(d.espera>0){d.espera--;pasea();return;}
+    const q=d.orden[d.i],t=d.t;
+    if(q==='sacos'){
+      if(t===0){const s=Jefes.sacos(p.x,p.y,d.n++);d.sacos=s.lista;d.libre=s.libre;callar();A.fx('charge',p.x);}
+      for(const s of d.sacos)if(!s.hecho&&t>=s.cae){
+        s.hecho=true;A.fx('kick',s.x);
+        for(let k=0;k<7;k++)bursts.push({x:s.x+(k-3)*17,y:s.y-8-(k%3)*12,color:'#dcb47a',life:.18+.02*(k%3)});
+        if(!p.inv&&Math.abs(p.x-s.x)<L.saco.radio&&Math.abs(p.y-s.y)<L.medio)hurtPlayer({face:Math.sign(p.x-s.x)||1},L.saco.dano);
+      }
+      pasea();
+    }else if(q==='seguidoras'){
+      if(t===0){
+        const faltan=L.seguidoras-foes.filter(o=>o.agente).length;
+        for(let i=0;i<faltan;i++)reserve.push({role:'seguidora',edge:i%2?-1:1,at:steps+20+i*30,y:i%2?450:396});
+        if(faltan>0)A.voice(11,e.x,1.3,.5);
+      }
+      pasea();
+    }else{
+      const F=L.fuego;
+      if(t===0){d.dir=Math.sign(p.x-e.x)||e.face;d.libre=Jefes.libreDe(p.y,d.n++);d.golpeo=false;callar();A.fx('charge',e.x);A.voice(12,e.x,1.25,.5);}
+      e.face=d.dir;
+      if(t===F.aviso)A.fx('power',e.x);
+      if(t>=F.aviso&&t<F.aviso+F.activo){
+        const rel=(p.x-e.x)*d.dir;
+        if(!d.golpeo&&!p.inv&&rel>=0&&rel<=F.largo&&Math.abs(p.y-L.carriles[d.libre])>=L.medio-3){d.golpeo=true;hurtPlayer({face:d.dir},F.dano);}
+      }
+      if(t===F.aviso+F.activo)A.fx('break',e.x);
+    }
+    if(++d.t>=Jefes.DURA[q]){
+      d.t=0;d.sacos=[];
+      if(++d.i>=3){d.i=0;d.orden=Jefes.ordenDe(e.hp);}        // el patron cambia al empezar la ronda, nunca a mitad de un aviso
+    }
+  }
   function iniciaDuelo(){
     const E=Jefes.EMPERADOR;
-    route.duelo={fase:'pelea',t:E.entrada,dir:-1,y:421,golpeo:false,grito:steps+150};
+    route.duelo={fase:'pelea',jefe:E.id,t:E.entrada,dir:-1,y:421,golpeo:false,grito:steps+150};
     route.locked=true;route.banner=0;wave=0;foes=[];reserve=[];cards=[];
     foes.push({jefe:E.id,x:700,y:421,hp:E.hp,face:-1,runner:false,heavy:true,guard:false,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0});
     A.fx('thunder',800);Firma.sound('last');
@@ -789,7 +851,7 @@ window.Arena = (() => {
   function paginaRelevo(){
     const q=Jefes.RELEVO[relevoPag];
     report.classList.add('escena');draw();
-    message(q.quien,q.dice,relevoPag<Jefes.RELEVO.length-1?'SIGUE  ▸':'VOLVER A LA PELEA  ▸');
+    message(q.quien,q.dice,relevoPag<Jefes.RELEVO.length-1?'SIGUE  ▸':'A PELEAR  ▸');
     $('omitir').hidden=false;
     if(relevoPag===1)A.clang?.(.6);
   }
@@ -801,8 +863,8 @@ window.Arena = (() => {
   function cierraRelevo(){
     if(mode!=='escena'||route?.duelo?.fase!=='relevo')return;
     limpiaRelevo();
-    route.duelo.fase='hecho';route.locked=false;route.banner=0;
-    foes=[];reserve=[];proy=[];expl=[];cards=[];
+    reserve=[];proy=[];expl=[];cards=[];
+    entraLucia();
     bursts=[];freeze=0;
     Object.assign(p,{x:250,y:421,face:1,inv:1,moving:false});
     resume();
@@ -1121,7 +1183,7 @@ window.Arena = (() => {
     if(route)route.chain=0;
     p.x+=e.face*18;clamp(p);A.fx('hurt',p.x);impact(p.x,p.y-95,'#ff294f');
   }
-  function occupied(){return foes.some(o=>o.wind>0 || o.warn || o.dash || o.esc?.fase==='aviso'||o.esc?.fase==='activo'||(o.jefe&&['aviso','carga'].includes(Jefes.fase(route.duelo.t))));}
+  function occupied(){return foes.some(o=>o.wind>0 || o.warn || o.dash || o.esc?.fase==='aviso'||o.esc?.fase==='activo')||jefeAmenaza();}
   // R16 · empujon con escudo del blindado: aviso en el suelo 42 pasos (54 con asistencia), carril y direccion FIJOS al
   // empezar; luego 6 pasos activos (alcance 138, |dy|<27, maximo 12 de dano UNA vez) y 54 pasos expuesto sin guardia.
   function escudoTick(e){
@@ -1378,7 +1440,7 @@ window.Arena = (() => {
     foes=foes.filter(e=>e.hp>0);
     for(const e of foes){
       if(e===p.grip?.e)continue;
-      if(e.jefe){jefeTick(e);continue;}
+      if(e.jefe){esLucia()?luciaTick(e):jefeTick(e);continue;}
       e.hurt=Math.max(0,e.hurt-dt);e.cool-=dt;e.attack=Math.max(0,e.attack-dt);
       if(e.hurt){e.x=capped(e.x+e.push*dt,36,924);e.push*=.86;}
       if(e.hurt||e.attack) continue;
@@ -1498,8 +1560,14 @@ window.Arena = (() => {
   };
   // E04 · lo que se lee en el piso: la franja de la carga (chevrones hacia donde va) y el aro dorado de la exposicion.
   function dibujaDueloPiso(){
-    const d=route.duelo,E=Jefes.EMPERADOR,e=foes.find(o=>o.jefe),f=Jefes.fase(d.t);
+    const d=route.duelo,E=Jefes.EMPERADOR,e=foes.find(o=>o.jefe),f=faseJefe();
     if(!e)return;
+    if(esLucia()){
+      const L=Jefes.LUCIA;
+      if(f==='aire'||f==='fuego')Jefes.dibujaCarriles(ctx,e.x,d.dir,d.libre,f==='fuego',f==='aire'?(d.t+1)/L.fuego.aviso:1,steps,REDUCE);
+      if(f==='recupera')aroJefe(e,1-(d.t-L.fuego.aviso-L.fuego.activo)/L.fuego.recupera);
+      return;
+    }
     if(f==='aviso'||f==='carga'){
       const t=d.t%E.ciclo,x0=e.x,x1=f==='aviso'?capped(e.x+d.dir*E.avance*E.carga,70,800):capped(e.x+d.dir*E.avance*(E.aviso+E.carga-t),70,800);
       const z=hondo(d.y),largo=Math.abs(x1-x0)+E.alcance,lleno=f==='aviso'?(t+1)/E.aviso:1;
@@ -1509,31 +1577,40 @@ window.Arena = (() => {
       for(let x=18;x<largo-20;x+=44){ctx.beginPath();ctx.moveTo(x,-14*z);ctx.lineTo(x+16,0);ctx.lineTo(x,14*z);ctx.stroke();}
       ctx.restore();
     }else if(f==='expuesto'){
-      const z=hondo(e.y),k=1-(d.t%E.ciclo-E.aviso-E.carga)/E.expuesto;
+      aroJefe(e,1-(d.t%E.ciclo-E.aviso-E.carga)/E.expuesto);
+    }
+  }
+  function aroJefe(e,k){
+    {
+      const z=hondo(e.y);
       ctx.lineWidth=5;ctx.strokeStyle='#4a3512';ctx.beginPath();ctx.ellipse(e.x,e.y-3,86*z,15*z,0,0,Math.PI*2);ctx.stroke();
       ctx.strokeStyle='#ffdc54';ctx.beginPath();ctx.ellipse(e.x,e.y-3,86*z,15*z,0,-Math.PI/2,-Math.PI/2+Math.PI*2*k);ctx.stroke();          // cuanto queda
     }
   }
   function dibujaDueloEncima(){
-    const d=route.duelo,e=foes.find(o=>o.jefe),f=Jefes.fase(d.t);
+    const d=route.duelo,e=foes.find(o=>o.jefe),f=faseJefe();
+    if(esLucia()&&f==='sacos')for(const s of d.sacos){
+      const k=1-(s.cae-d.t)/Jefes.LUCIA.saco.aviso;
+      if(!s.hecho&&k>=0)Jefes.dibujaSaco(ctx,s,Math.min(1,k),hondo(s.y));
+    }
     if(e&&f==='expuesto'){
       const z=hondo(e.y),mx=e.x-e.face*4,my=e.y-128*z;
       ctx.save();ctx.translate(mx,my);ctx.strokeStyle='#fff0b8';ctx.lineWidth=4;
       for(let i=0;i<8;i++){const a=i*Math.PI/4+(REDUCE?0:now*1.4);ctx.beginPath();ctx.moveTo(Math.cos(a)*30,Math.sin(a)*30);ctx.lineTo(Math.cos(a)*44,Math.sin(a)*44);ctx.stroke();}
       ctx.restore();
     }
-    if(e&&f==='aviso')text('!',e.x,e.y-250*hondo(e.y),40,'#ffda44','center');
+    if(e&&(f==='aviso'||f==='aire'))text('!',e.x,e.y-250*hondo(e.y),40,'#ffda44','center');
     if(d.dicho&&steps<d.dicho.hasta){const k=(d.dicho.hasta-steps)/34;text(d.dicho.txt,d.dicho.x,d.dicho.y-(232+26*(1-k))*hondo(d.dicho.y),d.dicho.abierto?28:16,d.dicho.abierto?'#ffdc54':'#c3cbe0','center');}
   }
   function sprite(a){
-    const player=a===p,poseJefe=a.jefe?Jefes.fase(route.duelo.t):'';
+    const player=a===p,poseJefe=a.jefe?faseJefe():'';
     const walk=Math.floor(a.stride*9)%4;
     const strike=p.attack && p.age>=moves[p.kind].wind;
     const plant=p.kind==='kick' && !p.hurt && !p.moving && !strike &&
       (p.attack || p.cool>moves.kick.recover-5);
     const idx=player?(p.grip?3:p.jump&&!strike?1:strike?({power:5,kick:4,hit:3})[p.kind]:plant?2:p.moving?[1,2,0,2][walk]:0)
-      :(a.heavy&&!a.jefe?3:0)+(a.attack||(a.jefe&&poseJefe==='carga')?2:walk%2);
-    const propio=a.jefe||(a.agente&&'agente'),box=(player?atlas[hero.id]:propio?Jefes.rects:enemyRects)[idx];
+      :(a.heavy&&!a.jefe?3:0)+(a.attack||(a.jefe&&['carga','aire','fuego'].includes(poseJefe))?2:walk%2);
+    const propio=a.jefe||(a.agente&&(a.dama?'seguidora':'agente')),box=(player?atlas[hero.id]:propio?Jefes.rects:enemyRects)[idx];
     const z=hondo(a.y);
     const h=(player?177:a.jefe?236:a.agente?182:a.heavy?169:162)*z;
     const w=box[2]*h/box[3];
@@ -1585,8 +1662,8 @@ window.Arena = (() => {
     if(player && p.inv>0 && Math.floor(now*14)%2) ctx.globalAlpha=.64;
     if(!player&&a.wind)ctx.translate(7,0);
     if(a.jefe){                                  // se echa atras al avisar y se dobla, sin aire, al quedar expuesto
-      if(poseJefe==='aviso')ctx.rotate(.07);
-      if(poseJefe==='expuesto'){ctx.rotate(-.13);if(!REDUCE)ctx.translate(0,Math.round(Math.sin(now*9)*2));}
+      if(poseJefe==='aviso'||poseJefe==='aire')ctx.rotate(.07);
+      if(poseJefe==='expuesto'||poseJefe==='recupera'){ctx.rotate(-.13);if(!REDUCE)ctx.translate(0,Math.round(Math.sin(now*9)*2));}
     }
     const adjust=player?offsets[hero.id][idx]:a.attack?-19:0;
     if(player && strike && !REDUCE && idx!==5){
@@ -1604,6 +1681,10 @@ window.Arena = (() => {
       const C=Equipo.TIPOS[p.eq.tipo].colores;
       ctx.fillStyle=C.mochila;ctx.fillRect(-w*.47+adjust,-h*.68,w*.2,h*.26);
       ctx.fillStyle=C.borde;ctx.fillRect(-w*.47+adjust,-h*.52,w*.2,h*.05);
+    }
+    if(a.jefe==='lucia'){                       // la sarten, en la mano de cada pose
+      const [mx,my]=[[152,250],[622,250],[1030,196]][idx],q=w/box[2];
+      ctx.save();ctx.translate((mx-box[0])*q-w/2+adjust,(my-box[1])*q-h+4);ctx.rotate(idx===2?-.35:-.62);ctx.scale(q*.92,q*.92);Jefes.sarten(ctx);ctx.restore();
     }
     ctx.drawImage(player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
     if(!player&&a.blindado)dibujaEscudo(a,box,w,h,adjust);
@@ -1855,11 +1936,11 @@ window.Arena = (() => {
       ctx.fillStyle='#110e21dd';ctx.fillRect(294,12,381,61);
       const hecho=via.avance(route,p),jefe=route.duelo?.fase==='pelea'?foes.find(e=>e.jefe):null;
       if(jefe){                                    // la barra del jefe ocupa el sitio del recorrido; la muesca es el relevo
-        const E=Jefes.EMPERADOR,ab=enExposicion();
+        const E=esLucia()?Jefes.LUCIA:Jefes.EMPERADOR,ab=enExposicion();
         text(E.nombre,484,35,18,'#fff6db','center');
         ctx.fillStyle='#120c1e';ctx.fillRect(308,44,352,19);ctx.fillStyle='#4a2433';ctx.fillRect(311,47,346,13);
         ctx.fillStyle=ab?'#ffdc54':'#cf2446';ctx.fillRect(311,47,346*jefe.hp/E.hp,13);
-        ctx.fillStyle='#fff6db';ctx.fillRect(311+346*E.relevo/E.hp-2,42,4,23);
+        ctx.fillStyle='#fff6db';ctx.fillRect(311+346*(E.relevo||E.furia)/E.hp-2,42,4,23);
       }else{
       text(via.gam?.(route.cam+480)?'1–4   /   GAM':via.etapa+'–'+(n+1)+'   /   '+sector.name.toUpperCase(),484,36,18,'#fff6db','center');
       ctx.fillStyle='#5a4b69';ctx.fillRect(314,52,340,5);

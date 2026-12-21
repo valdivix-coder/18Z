@@ -265,7 +265,7 @@ código | E03 R10 | test-combate test-fisica test-ruta test-audio test-jefe
 **Aceptar.** Probar 301 menos 1, 301 menos 46 y dos daños simultáneos. Cada caso produce un relevo, un corazón y ninguna victoria. El jugador no recibe daño durante el diálogo. Al recargar usar el control previo de forma consistente.
 
 ## E05 · Al omitir el diálogo solo Lucía ataca
-código | E04 | test-transiciones test-combate test-audio test-fisica
+código | E04 | test-transiciones test-combate test-audio test-fisica test-lucia
 
 **Archivos.** Relevo, segundo jefe, entrada y prueba de fonda. **Pasos.** Usar una única función idempotente de cierre de escena. La Vieja Lucía entra con 850 de salud. Orden inicial de ataques, tres sacos con sombra, hasta dos seguidoras y fuego con 66 pasos de aviso y 132 de recuperación. Bajo 340 invertir orden de sacos y fuego. Liberar un carril en cada aviso. Al entrar, el primer jefe y sus eventos quedan inactivos.
 

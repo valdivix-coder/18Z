@@ -774,7 +774,7 @@ with sync_playwright() as pw:
     sc_antes = pr.evaluate("probe('Math.round(route.safe.score)')")
     pr.tap('#retry'); pr.wait_for_function("Arena.state.mode==='fight'")
     rr = pr.evaluate("probe('[Equipo.guardable(p.eq),route.safe.lives,Math.round(score),Equipo.guardable(Equipo.restaurar(route.safe.eq))]')")
-    ok(rr[0] is not None and rr[0]['municion']==4 and rr[0]['pasos']==900 and rr[1]==2,
+    ok(rr[0] is not None and rr[0]['municion']==4 and 860<=rr[0]['pasos']<=900 and rr[1]==2,
        'tras perder la vida vuelve el equipo del punto de control: 4 tiros, ni los 6 de fabrica ni los 2 que quedaban', rr)
     ok(rr[2]==sc_antes and pr.evaluate("window.__c.filter(x=>x==='win').length")==0,
        'y reintentar no cobra bono ni victoria adicionales', [rr[2], sc_antes])

@@ -22,3 +22,10 @@ La petición del usuario define el alcance. Si pide una auditoría, un plan o un
 Para retomar el trabajo, empieza por [el traspaso](plan/TRASPASO.md): qué se hizo, qué trampas se midieron y qué sigue pendiente.
 
 El código y las pruebas describen lo existente. `herramientas/avance.py` contiene el conteo. `plan/FICHAS.md` define lo pendiente y sus dependencias. `GUIA-04-4.md` fija el estilo donde no contradice la petición actual. Los informes numerados y `plan/historico/` son antecedentes. Si el comportamiento contradice una ficha, registra el caso que falla y respeta su resultado esperado.
+
+## Cierre de cada entrega (instrucción permanente de Simón)
+
+1. Actualizar `plan/entrega.json` y generar el informe de UNA página: `python3 herramientas/informe.py <salida>.pdf`. Mirarlo antes de entregarlo y adjuntarlo al final de la respuesta.
+2. Dejar siempre el enlace para probar: https://18-z.vercel.app
+3. Si la fase cerró bien (regresión en verde, `relevo.py --verificar` coherente y mutaciones que caen), publicarla en `main` y avanzar a la siguiente sin preguntar.
+4. Mirar una captura de todo lo que se dibuje. Las pruebas numéricas no ven un dibujo malo.

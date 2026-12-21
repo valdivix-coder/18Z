@@ -94,16 +94,14 @@ with sync_playwright() as pw:
     pg.tap("#retry")
     ok(pg.inner_text("#stats") == "«Sí, mi amorcito».", "responde el Emperador", pg.inner_text("#stats"))
     pg.tap("#retry"); entera = run(EST)
-    ok(entera == ["fight", "hecho", False, 0, 0, 0, 100, 250, 421, 0, 1000, 14, "corazon-relevo", True, False], "al terminar se vuelve a jugar, sin jefe y con UN corazon", entera)
+    ok(entera == ["fight", "pelea", True, 1, 0, 0, 100, 250, 421, 0, 1000, 14, "corazon-relevo", True, False], "al terminar se vuelve a jugar con UN rival (Lucia, E05) y UN corazon", entera)
     for nom, cierre in (("omitir al inicio", "$('omitir').click()"), ("omitir a mitad", "$('retry').click();$('omitir').click()"), ("doble toque", "$('omitir').click();$('omitir').click();cierraRelevo()"), ("tecla Escape", "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))")):
         abrir(); run(SUCIO + "damage(j,46,1,'hit');freeze=0;tick();")
         run(cierre + ";cancelAnimationFrame(frame);")
         r = run(EST)
         ok(r == entera, nom + ": exactamente el mismo estado que verla entera", r)
-    r = run("p.hp=50;p.inv=0;press('right');let n=0;for(let i=0;i<900&&!route.tomadas.has('corazon-relevo');i++)tick();release('right');const h=p.hp;for(let i=0;i<30;i++)tick();return [h,p.hp,via.recogidas(route).length];")
-    ok(r == [80, 80, 0], "el corazon suma 30 una sola vez", r)
-    r = run("press('right');for(let i=0;i<900&&mode==='fight';i++)tick();return [mode,$('result').textContent,$('share').hidden,score,window.__w.filter(x=>x==='win').length];")
-    ok(r == ["result", "FIN DE LA PRUEBA", True, 1000, 0], "y la grieta detiene la prueba: ninguna victoria, ni bono, ni postal", r)
+    r = run("p.hp=50;p.inv=1e9;press('right');for(let i=0;i<900&&!route.tomadas.has('corazon-relevo');i++)tick();release('right');const h=p.hp;for(let i=0;i<30;i++)tick();return [h,p.hp,via.recogidas(route).length,route.safe.consumos.length];")
+    ok(r == [80, 80, 0, 2], "el corazon suma 30 una sola vez y no escribe el control", r)
 
     # ---------- 7 · recargar o perder una vida: el control previo, entero ----------
     pg.reload(); pg.wait_for_selector("#title.ready")

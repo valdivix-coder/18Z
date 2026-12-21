@@ -21,6 +21,29 @@ const Jefes=(()=>{
     {quien:'LA VIEJA LUCÍA',dice:'«¡Milico penca! ¡Pa’ la casa, al tiro!»'},
     {quien:'EL EMPERADOR',dice:'«Sí, mi amorcito».'}
   ];
+  /* E05 · La Vieja Lucia: 850. Ronda de tres ataques: sacos, seguidoras y fuego. Bajo 340 la ronda SIGUIENTE
+     invierte sacos y fuego. Todo aviso deja libre un carril de los tres. */
+  const LUCIA={id:'lucia',nombre:'LA VIEJA LUCÍA',hp:850,furia:340,entrada:90,seguidoras:2,llamada:90,
+    saco:{n:3,aviso:54,cada:24,pausa:60,radio:58,dano:12},
+    fuego:{aviso:66,activo:36,recupera:132,largo:460,dano:16},
+    carriles:[395,424,453],medio:17};
+  const carrilDe=y=>LUCIA.carriles.reduce((m,c,i)=>Math.abs(y-c)<Math.abs(y-LUCIA.carriles[m])?i:m,0);
+  const ordenDe=hp=>hp<LUCIA.furia?['fuego','seguidoras','sacos']:['sacos','seguidoras','fuego'];
+  const DURA={sacos:LUCIA.saco.aviso+LUCIA.saco.cada*(LUCIA.saco.n-1)+LUCIA.saco.pausa,seguidoras:LUCIA.llamada,
+    fuego:LUCIA.fuego.aviso+LUCIA.fuego.activo+LUCIA.fuego.recupera};
+  function momento(d){
+    if(d.espera>0)return 'entra';
+    const q=d.orden[d.i];
+    if(q!=='fuego')return q;
+    return d.t<LUCIA.fuego.aviso?'aire':d.t<LUCIA.fuego.aviso+LUCIA.fuego.activo?'fuego':'recupera';
+  }
+  // El carril libre nunca es el que ocupa quien juega (hay que moverse) y va alternando: no se memoriza.
+  const libreDe=(y,n)=>(carrilDe(y)+1+n%2)%3;
+  // Tres sacos fijados al empezar: dos carriles amenazados y uno libre de punta a punta.
+  function sacos(x,y,n){
+    const libre=libreDe(y,n),c=carrilDe(y),otro=3-libre-c,S=LUCIA.saco,cap=v=>Math.max(60,Math.min(900,v));
+    return {libre,lista:[[x,c],[x+(n%2?-105:105),otro],[x+(n%2?70:-70),c]].map(([sx,k],i)=>({x:cap(sx),y:LUCIA.carriles[k],cae:S.aviso+S.cada*i,hecho:false}))};
+  }
   /* ---------- dibujo ----------
      El Emperador y los agentes salen del zombi de traje que ya existe: se cambia el material pixel a pixel
      y se les pone lo suyo encima. Una vez por imagen, en la carga. */
@@ -117,31 +140,35 @@ const Jefes=(()=>{
     g.strokeStyle='#a4acc0';g.lineWidth=6;g.beginPath();g.arc(0,-112,48,3.5,4.8);g.stroke();
     g.fillStyle='#3a3e4b';g.beginPath();g.ellipse(14,-98,18,12,.4,0,7);g.fill();
   }
-  // La Vieja Lucia (E04: solo en la escena; E05 la pone a pelear). Burdeo, perlas y pelo alto.
-  function lucia(img){
+  // La Vieja Lucia: burdeo, perlas y pelo alto. Sus seguidoras: el mismo molde, en turquesa, con el pelo corto y claro.
+  const TELA={lucia:{ch:[96,170,14,42,44,74],fa:[62,118,10,24,32,46],bajo:'#54102c',pelo:['#4b2a22','#74463a','#2f1812'],k:1},
+    seguidora:{ch:[18,60,96,150,104,140],fa:[12,40,62,104,74,104],bajo:'#0f4a52',pelo:['#b98a3e','#e2bb6c','#7f5a22'],k:.62}};
+  function dama(img,quien){
+    const Q=TELA[quien],tono=(q,l)=>[q[0]+q[1]*l,q[2]+q[3]*l,q[4]+q[5]*l];
     const [c,g]=material(img,({r,v,b,mx,sat,l,y})=>{
       if(r>120&&v<75&&b<80&&y>140&&y<300)return [150+150*l,140+140*l,128+130*l];            // la corbata se vuelve blusa
       if(sat<.2&&mx>150&&y>90&&y<290)return null;                                        // blusa
       if(sat<.3&&y>372)return [70+92*l,84+100*l,52+66*l];                                // medias
-      if(sat<.3&&y>250)return [62+118*l,10+24*l,32+46*l];                                // falda
-      if(sat<.3&&y>86)return [96+170*l,14+42*l,44+74*l];                                 // chaqueta
+      if(sat<.3&&y>250)return tono(Q.fa,l);                                // falda
+      if(sat<.3&&y>86)return tono(Q.ch,l);                                 // chaqueta
       if(r>v&&v>b&&sat>.45&&y>330)return [26+70*l,18+50*l,28+62*l];                      // tacos
       return null;
     });
     POSE.forEach(([dx,dy],k)=>{
       g.save();g.translate(dx,dy+DY);
       g.globalCompositeOperation='destination-over';
-      pol(g,k===2?[[196,250],[330,236],[372,330],[356,366],[150,356],[160,300]]:[[196,240],[318,236],[352,352],[330,374],[150,368],[166,300]],'#54102c');
+      pol(g,k===2?[[196,250],[330,236],[372,330],[356,366],[150,356],[160,300]]:[[196,240],[318,236],[352,352],[330,374],[150,368],[166,300]],Q.bajo);
       g.globalCompositeOperation='source-atop';                                            // dobladillo
       g.strokeStyle=NEGRO;g.lineWidth=7;g.beginPath();for(let x=130,i=0;x<=500;x+=22,i++)g.lineTo(x,372+(i%2?7:-3));g.stroke();
       g.globalCompositeOperation='source-over';
       // pelo alto, de peluqueria, con su mecha cana
+      g.save();if(Q.k<1){g.translate(188,92);g.scale(1.02,Q.k);g.translate(-188,-92);}
       g.beginPath();g.moveTo(126,74);g.bezierCurveTo(98,20,112,-46,176,-54);g.bezierCurveTo(244,-58,268,-4,250,54);g.bezierCurveTo(248,86,236,104,214,104);g.bezierCurveTo(212,84,204,72,190,70);g.bezierCurveTo(168,60,146,62,126,74);g.closePath();
-      g.lineWidth=12;g.lineJoin='round';g.strokeStyle=NEGRO;g.stroke();g.fillStyle='#4b2a22';g.fill();
+      g.lineWidth=12;g.lineJoin='round';g.strokeStyle=NEGRO;g.stroke();g.fillStyle=Q.pelo[0];g.fill();
       g.lineCap='round';g.lineWidth=7;
-      for(const [col,a] of [['#74463a',[132,54,126,0,166,-36]],['#2f1812',[156,56,150,8,190,-34]],['#74463a',[182,58,186,12,214,-28]],['#2f1812',[208,72,222,26,234,-6]],['#74463a',[222,92,242,56,246,20]]]){g.strokeStyle=col;g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo(a[2],a[3],a[4],a[5]);g.stroke();}
-      g.strokeStyle='#cfc8c2';g.lineWidth=9;g.beginPath();g.moveTo(144,58);g.quadraticCurveTo(136,4,178,-40);g.stroke();
-      g.lineCap='butt';
+      for(const [col,a] of [[Q.pelo[1],[132,54,126,0,166,-36]],[Q.pelo[2],[156,56,150,8,190,-34]],[Q.pelo[1],[182,58,186,12,214,-28]],[Q.pelo[2],[208,72,222,26,234,-6]],[Q.pelo[1],[222,92,242,56,246,20]]]){g.strokeStyle=col;g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo(a[2],a[3],a[4],a[5]);g.stroke();}
+      if(Q.k===1){g.strokeStyle='#cfc8c2';g.lineWidth=9;g.beginPath();g.moveTo(144,58);g.quadraticCurveTo(136,4,178,-40);g.stroke();}
+      g.lineCap='butt';g.restore();
       // ceja de enojo, sombra de ojos, rouge, aro y collar de perlas
       g.fillStyle='#7a3f8e';g.fillRect(148,86,28,6);g.fillStyle=NEGRO;g.save();g.translate(160,80);g.rotate(.22);g.fillRect(-18,-3,36,6);g.restore();
       g.strokeStyle='#d01f45';g.lineWidth=5;g.beginPath();g.moveTo(138,124);g.quadraticCurveTo(154,116,176,124);g.stroke();
@@ -152,7 +179,7 @@ const Jefes=(()=>{
     });
     return c;
   }
-  function preparar(img){if(base!==img){base=img;hechos={emperador:emperador(img),agente:agente(img),lucia:lucia(img)};}return hechos;}
+  function preparar(img){if(base!==img){base=img;hechos={emperador:emperador(img),agente:agente(img),lucia:dama(img,'lucia'),seguidora:dama(img,'seguidora')};}return hechos;}
   const atlas=(id,img)=>preparar(img)[id];
 
   /* La escena del relevo, sobre el salon: Lucia sale de la grieta con la sarten. */
@@ -184,5 +211,45 @@ const Jefes=(()=>{
     }
     ctx.restore();
   }
-  return {EMPERADOR,RELEVO,fase,golpe,preparar,atlas,rects,escena};
+  // El saco de papas: la sombra crece y al final cae. `k` va de 0 a 1 hasta el golpe.
+  function dibujaSaco(ctx,q,k,z){
+    ctx.save();ctx.translate(q.x,q.y);
+    ctx.fillStyle='#ed231e'+(k>.6?'77':'44');ctx.beginPath();ctx.ellipse(0,0,58*z,15*z,0,0,7);ctx.fill();
+    ctx.lineWidth=3;ctx.strokeStyle='#ffda65';ctx.setLineDash([12,8]);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#07040ccc';ctx.beginPath();ctx.ellipse(0,0,(10+38*k)*z,(3+9*k)*z,0,0,7);ctx.fill();
+    if(k>.62){
+      const alto=430*(1-(k-.62)/.38);ctx.translate(0,-alto);ctx.scale(z,z);
+      pol(ctx,[[-34,0],[-42,-30],[-34,-66],[-14,-78],[-18,-90],[18,-90],[14,-78],[36,-64],[42,-28],[32,0]],'#b98d55',4);
+      ctx.fillStyle='#dcb47a';ctx.fillRect(-30,-62,10,48);ctx.fillStyle='#8a6335';ctx.fillRect(22,-58,10,50);
+      ctx.fillStyle='#6b2430';ctx.fillRect(-15,-82,30,6);ctx.font='13px Bungee, sans-serif';ctx.textAlign='center';ctx.fillText('PAPAS',0,-30);
+    }
+    ctx.restore();
+  }
+  // Los carriles del fuego: dos en rojo y UNO libre, marcado en lima con su palabra.
+  function dibujaCarriles(ctx,x,dir,libre,activo,k,paso,quieto){
+    const L=LUCIA.fuego.largo;
+    ctx.save();ctx.translate(x,0);ctx.scale(dir,1);
+    LUCIA.carriles.forEach((y,i)=>{
+      const h=27;
+      if(i===libre){ctx.lineWidth=3;ctx.strokeStyle='#b5f644';ctx.setLineDash([16,10]);ctx.strokeRect(34,y-h/2,L-34,h);ctx.setLineDash([]);return;}
+      ctx.fillStyle='#ed231e44';ctx.fillRect(34,y-h/2,L-34,h);ctx.fillStyle='#ed231e88';ctx.fillRect(34,y-h/2,(L-34)*k,h);
+      ctx.lineWidth=3;ctx.strokeStyle='#ffda65';ctx.strokeRect(34,y-h/2,L-34,h);
+    });
+    ctx.restore();
+    ctx.font='13px Bungee, sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#120e23';ctx.fillStyle='#d9ff7a';
+    ctx.strokeText('LIBRE',x+dir*L*.55,LUCIA.carriles[libre]+5);ctx.fillText('LIBRE',x+dir*L*.55,LUCIA.carriles[libre]+5);
+    if(!activo)return;
+    ctx.save();ctx.translate(x,0);ctx.scale(dir,1);
+    LUCIA.carriles.forEach((y,i)=>{
+      if(i===libre)return;
+      for(let j=0;j<11;j++){
+        const fx=60+j*38,osc=quieto?0:Math.sin(paso*.55+j*1.9+i)*9,r=15+j*1.7;
+        for(const [q,c] of [[1.35,'#7d1410'],[1.05,'#ed4a1e'],[.72,'#ffb02e'],[.36,'#fff3b0']]){
+          ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(fx-r*q,y+6);ctx.quadraticCurveTo(fx-r*q,y-r*q*1.1,fx+8+osc*q,y-r*q*2.1);ctx.quadraticCurveTo(fx+r*q,y-r*q*.9,fx+r*q,y+6);ctx.closePath();ctx.fill();
+        }
+      }
+    });
+    ctx.restore();
+  }
+  return {LUCIA,carrilDe,ordenDe,DURA,momento,libreDe,sacos,sarten,dibujaSaco,dibujaCarriles,EMPERADOR,RELEVO,fase,golpe,preparar,atlas,rects,escena};
 })();

@@ -38,6 +38,7 @@ SUITES = [
     "test-ramadas.py",      # etapa 3: cuatro puertas, solo el arco paga, practica aislada
     "test-fonda.py",        # etapa 4: la Gran Fonda, el receptor de la carga y la parada explicita
     "test-jefe.py",         # E04: el Emperador y su relevo al 50 %
+    "test-lucia.py",        # E05: La Vieja Lucia, el segundo duelo
     "test-medicion.py",     # A02, reloj, respuesta y daño sin telemetría
     "test-fisica.py",       # el mundo es el mismo a 30, 60 y 120 Hz
     "test-estable.py",      # el juego no cambia de tamano solo

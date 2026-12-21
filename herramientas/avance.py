@@ -93,7 +93,7 @@ PLAN = [
    ("Banda de cueca completa", 1, "test-fonda"), ("Mesas rompibles", 1, "test-fonda"),
    ("Salida especial del Toño", 1, "test-fonda"),
    ("Relevo del Emperador al 50 %", 1, "test-jefe"),
-   ("Al omitir el diálogo solo Lucía ataca", 0, ""),
+   ("Al omitir el diálogo solo Lucía ataca", 1, "test-lucia"),
    ("Victoria y final oscuro con registros separados", 0, ""),
  ]),
 ]

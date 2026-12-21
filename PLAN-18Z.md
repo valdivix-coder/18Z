@@ -20,7 +20,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 
 ## Corte auditado · Demo 05.4 · B78 · dfa3a34
 
-**43 de 56 tareas acreditadas, 76,8 %.** Quedan 13 tareas del tablero. Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
+**44 de 56 tareas acreditadas, 78,6 %.** Quedan 12 tareas del tablero. Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
 
 | Bloque | Avance | Lo que hay y lo pendiente |
 |---|---:|---|
@@ -29,7 +29,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 | B · Alameda | 9/9 | Cinco sectores, ocho oleadas, 23 bajas y bajada al Metro. Las ampliaciones R13–R17 aún no están implementadas |
 | C · Metro | 5/7 | Ambas líneas, combinación y apagón. Faltan C01 La Mami y C02 El Boris |
 | D · Ramadas | 4/7 | Tres armas y guardado de la carga. Faltan D01 Tatán, D02 La Tía Evelyn y D06 matriz de siete cuerpos |
-| E · Gran Fonda Gran | 4/6 | Banda, mesas, desenlace alternativo y relevo del Emperador. E05 y E06 cubren la jefa y el cierre normal |
+| E · Gran Fonda Gran | 5/6 | Banda, mesas, desenlace alternativo y los dos duelos. E06 cubre el cierre normal |
 
 **Base comprobada.** En la revisión de partida, las 23 suites locales existentes aprobaron 1.324 comprobaciones con Chromium. No se reprodujo en el teléfono del usuario. Las condiciones de fallo del análisis estático se convierten en pruebas nuevas antes de modificar el producto. Hasta entonces no atribuir una causa única ni comunicar que los incidentes se resolvieron.
 
