@@ -35,8 +35,8 @@
      demas. Como los scripts llevan `?v=` en la URL, un archivo de otra
      version ni siquiera puede encontrarse.
    =================================================================== */
-var BUILD = "81";
-var SELLO = "4f62c326a6e8";   /* huella del armazon, ver herramientas/sellar.py */
+var BUILD = "82";
+var SELLO = "0f620b44355e";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar
@@ -62,6 +62,40 @@ var ARMAZON = [
 
 var ESPERA_RED = 3000;   /* con senal a medias, la red tiene tres segundos */
 
+/* R09: una pieza solo entra al paquete si es lo que dice ser. Un 200 con otro contenido (una pagina
+   de error con buen estado, un documento de otra compilacion) rompe la instalacion entera. */
+function tipoDe(r){ return (r.headers && r.headers.get("content-type") || "").toLowerCase(); }
+function pieza(u, r){
+  var limpio = u.split("?")[0];
+  var tipo = tipoDe(r);
+  if(/\.js$/.test(limpio) && tipo.indexOf("javascript") < 0) return Promise.reject(new Error("tipo incorrecto " + u));
+  if(/\.css$/.test(limpio) && tipo.indexOf("css") < 0) return Promise.reject(new Error("tipo incorrecto " + u));
+  if(limpio === "./" && tipo.indexOf("text/html") < 0) return Promise.reject(new Error("tipo incorrecto " + u));
+  if(limpio === "inicio.html"){
+    if(tipo.indexOf("text/html") < 0) return Promise.reject(new Error("tipo incorrecto " + u));
+    return r.clone().text().then(function(t){
+      if(!esDeEstaCompilacion(t)) throw new Error("el documento no es de la compilacion " + BUILD);
+    });
+  }
+  return Promise.resolve();
+}
+/* El documento lleva el numero de su compilacion en los scripts: `demo.js?v=N`. */
+function esDeEstaCompilacion(texto){
+  var m = /demo\.js\?v=(\d+)/.exec(texto);
+  return !!m && m[1] === BUILD;
+}
+/* Aviso opaco para cuando no hay copia ni red: nunca HTML de otra compilacion. */
+function aviso(){
+  var html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>Zombies en el 18</title><body style="margin:0;background:#12072b;color:#fff;font:700 20px system-ui;' +
+    'display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px">' +
+    '<div><p>No se pudo abrir el juego.<br>Revisa tu conexión.</p>' +
+    '<button onclick="location.reload()" style="font:inherit;padding:14px 28px;background:#b5f644;border:0;border-radius:4px">REINTENTAR</button></div>';
+  return new Response(html, {status: 503, headers: {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"}});
+}
+/* Lectura ACTIVA: solo el paquete de esta compilacion, nunca el de otra. */
+function mio(clave){ return caches.open(CACHE).then(function(c){ return c.match(clave); }); }
+
 self.addEventListener("install", function(e){
   e.waitUntil(
     caches.open(CACHE).then(function(c){
@@ -72,10 +106,14 @@ self.addEventListener("install", function(e){
       return Promise.all(ARMAZON.map(function(u){
         return fetch(new Request(u, {cache: "reload"})).then(function(r){
           if(!r || !r.ok) throw new Error("no se pudo traer " + u);
-          return c.put(u, r);
+          return pieza(u, r).then(function(){ return c.put(u, r); });
         });
       }));
-    }).then(function(){ return self.skipWaiting(); })
+    })
+    /* R09: SIN `skipWaiting`. Una version nueva queda ESPERANDO mientras haya clientes de la
+       anterior —una partida viva incluida— y se activa sola al cerrarse todos. Sin recargas
+       forzadas y sin cambiar el paquete a mitad de una oleada. En la primera instalacion no hay
+       nada que esperar y se activa igual. */
      .catch(function(err){
        /* SI LA DESCARGA SE CORTA, NO QUEDA NADA A MEDIAS. Sin esto, un
           armazon incompleto se quedaba guardado con el nombre de la
@@ -90,14 +128,23 @@ self.addEventListener("install", function(e){
 });
 
 self.addEventListener("activate", function(e){
+  var habiaAnteriores = false;
   e.waitUntil(caches.keys().then(function(ks){
     return Promise.all(ks.map(function(k){
-      return k !== CACHE && k.indexOf("z18-") === 0 ? caches.delete(k) : null;
+      if(k !== CACHE && k.indexOf("z18-") === 0){ habiaAnteriores = true; return caches.delete(k); }   /* solo paquetes PROPIOS en desuso */
+      return null;
     }));
-  }).then(function(){ return self.clients.claim(); }));
+  }).then(function(){
+    /* R09: no se reclama una partida viva. Solo la primera instalacion toma el mando de las paginas
+       abiertas; una actualizacion llega cuando ya no queda ninguna de la version anterior. */
+    return habiaAnteriores ? null : self.clients.claim();
+  }));
 });
 
 function guardar(req, res){
+  /* R09: una URL versionada de OTRA compilacion nunca entra a este paquete. */
+  var v = new URL(req.url).searchParams.get("v");
+  if(v !== null && v !== BUILD) return res;
   if(res && res.ok && res.status !== 206){
     var copia = res.clone();
     caches.open(CACHE).then(function(c){ return c.put(req, copia); }).catch(function(){});
@@ -105,30 +152,31 @@ function guardar(req, res){
   return res;
 }
 
-/* El documento: red primero PERO con plazo. Sin plazo, una senal que
-   conecta y no trae datos —el metro, un ascensor— deja la pantalla en
-   blanco teniendo una copia buena guardada. */
+/* El documento: red primero PERO con plazo, y solo se sirve un documento UTILIZABLE de ESTA compilacion.
+   Con estado de error, contenido incorrecto, el plazo vencido o un HTML de una compilacion mas nueva
+   (que pediria scripts que este paquete no tiene) se entrega la copia validada de este paquete. Sin
+   copia y sin red, un aviso con reintento manual. */
 function documento(req){
   return new Promise(function(listo){
     var resuelto = false;
+    function entregar(r){ if(!resuelto){ resuelto = true; clearTimeout(reloj); listo(r); } }
+    function copia(){ return mio("inicio.html").then(function(hit){ return hit || aviso(); }); }
     var reloj = setTimeout(function(){
       if(resuelto) return;
-      caches.match("inicio.html").then(function(hit){
-        if(hit && !resuelto){ resuelto = true; listo(hit); }
-      });
+      mio("inicio.html").then(function(hit){ if(hit) entregar(hit); });   /* sin copia se sigue esperando */
     }, ESPERA_RED);
     fetch(req).then(function(r){
-      guardar(req, r);
-      clearTimeout(reloj);
-      if(!resuelto){ resuelto = true; listo(r); }
-    }).catch(function(){
-      clearTimeout(reloj);
-      if(resuelto) return;
-      caches.match("inicio.html").then(function(hit){
-        resuelto = true;
-        listo(hit || Response.error());
+      if(!r || !r.ok || r.status === 206 || tipoDe(r).indexOf("text/html") < 0) return copia().then(entregar);
+      return r.clone().text().then(function(t){
+        if(!esDeEstaCompilacion(t)){
+          /* Otra compilacion: que se instale la nueva por su camino, sin mezclarla con esta. */
+          if(self.registration && self.registration.update) self.registration.update().catch(function(){});
+          return copia().then(entregar);
+        }
+        guardar(req, r);
+        entregar(r);
       });
-    });
+    }).catch(function(){ copia().then(entregar); });
   });
 }
 
@@ -144,7 +192,7 @@ self.addEventListener("fetch", function(e){
      con el contenido. Se sirve de la cache sin preguntar —es lo que
      hace imposible mezclar versiones— y solo se va a la red si falta. */
   if(url.searchParams.has("v")){
-    e.respondWith(caches.match(req).then(function(hit){
+    e.respondWith(mio(req).then(function(hit){
       return hit || fetch(req).then(function(r){ return guardar(req, r); });
     }));
     return;
@@ -155,13 +203,13 @@ self.addEventListener("fetch", function(e){
      primero, con la copia como paracaidas. */
   if(url.pathname.indexOf("manifest") >= 0){
     e.respondWith(fetch(req).then(function(r){ return guardar(req, r); })
-      .catch(function(){ return caches.match(req).then(function(h){ return h || Response.error(); }); }));
+      .catch(function(){ return mio(req).then(function(h){ return h || Response.error(); }); }));
     return;
   }
 
   /* Arte, musica y tipografias: el nombre del archivo es su version,
      asi que la cache primero y a la red solo la primera vez. */
-  e.respondWith(caches.match(req).then(function(hit){
+  e.respondWith(mio(req).then(function(hit){
     if(hit) return hit;
     return fetch(req).then(function(r){ return guardar(req, r); })
       .catch(function(){ return Response.error(); });

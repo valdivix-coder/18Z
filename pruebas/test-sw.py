@@ -37,9 +37,43 @@ from ayuda import ok
 SUPLANTA = {}
 
 
+# R09: lo que el servidor contesta EN LUGAR del archivo, con estado, tipo y demora a voluntad.
+# ruta -> dict(status, tipo, cuerpo, demora). Es como se finge un servidor que falla, cuelga o
+# publica otra compilacion sin tocar el repositorio.
+FALLA = {}
+# R09: reemplazos de TEXTO sobre un archivo real: ruta -> (viejo, nuevo). Sirve para decir que el
+# documento publicado ya es de la compilacion siguiente.
+REEMPLAZA = {}
+
+
 class _Suplantador(ayuda._H):
     def do_GET(self):
         ruta = self.path.split("?")[0]
+        if ruta == "/" and "/inicio.html" in FALLA:
+            ruta = "/inicio.html"
+        if ruta in FALLA:
+            f = FALLA[ruta]
+            if f.get("demora"):
+                import time; time.sleep(f["demora"])
+            cuerpo = f.get("cuerpo", "").encode("utf-8")
+            self.send_response(f.get("status", 200))
+            self.send_header("Content-Type", f.get("tipo", "text/html; charset=utf-8"))
+            self.send_header("Content-Length", str(len(cuerpo)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(cuerpo)
+            return
+        if ruta in REEMPLAZA:
+            viejo, nuevo = REEMPLAZA[ruta]
+            archivo = Path(ayuda.RAIZ) / ruta.lstrip("/")
+            cuerpo = archivo.read_text(encoding="utf-8").replace(viejo, nuevo).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(cuerpo)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(cuerpo)
+            return
         if ruta in SUPLANTA:
             cuerpo = SUPLANTA[ruta].encode("utf-8")
             self.send_response(200)
@@ -62,7 +96,8 @@ def servidor_apagable():
     igual con el paracaidas quitado — comprobado."""
     s = socket.socket(); s.bind(("127.0.0.1", 0))
     puerto = s.getsockname()[1]; s.close()
-    srv = socketserver.TCPServer(("127.0.0.1", puerto), _Suplantador)
+    srv = socketserver.ThreadingTCPServer(("127.0.0.1", puerto), _Suplantador)
+    srv.daemon_threads = True
     srv.allow_reuse_address = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f"http://127.0.0.1:{puerto}/"
@@ -174,6 +209,120 @@ async def main():
         await pgj.wait_for_function("typeof Arena !== 'undefined'", timeout=15000)
         ok(True, "con el armazon instalado el juego carga")
         await pgj.close()
+
+        # ---------- R09 · S1 a S4: el paquete instalado manda, con una aplicacion anterior en uso ----------
+        async def abre(sufijo, espera=15000):
+            pgx = await ctx.new_page(); fx = []
+            pgx.on("pageerror", lambda e: fx.append(str(e)))
+            t0 = asyncio.get_event_loop().time()
+            await pgx.goto(juego + sufijo, wait_until="commit")
+            try:
+                await pgx.wait_for_function("typeof Arena !== 'undefined'", timeout=espera)
+                cargo = True
+            except Exception:
+                cargo = False
+            return pgx, fx, cargo, asyncio.get_event_loop().time() - t0
+        async def construccion(pgx):
+            return await pgx.evaluate("""[...document.scripts].map(s=>s.src).filter(u=>u.includes('demo.js')).map(u=>new URL(u).searchParams.get('v'))[0]||null""")
+        # S1 · el documento falla, pero hay copia buena de ESTE paquete
+        REAL = (Path(ayuda.RAIZ) / "inicio.html").read_text(encoding="utf-8")
+        casos = {
+            "500": dict(status=500, tipo="text/html; charset=utf-8", cuerpo="<h1>error del servidor</h1>"),
+            "404": dict(status=404, tipo="text/html; charset=utf-8", cuerpo="<h1>no existe</h1>"),
+            "contenido incorrecto": dict(status=200, tipo="text/plain", cuerpo="hola"),
+            "500 con cuerpo valido": dict(status=500, tipo="text/html; charset=utf-8", cuerpo=REAL + "<script>window.__ERR=1</script>"),
+            "texto plano con cuerpo valido": dict(status=200, tipo="text/plain; charset=utf-8", cuerpo=REAL + "<script>window.__ERR=1</script>"),
+            "html vacio de otra cosa": dict(status=200, tipo="text/html; charset=utf-8", cuerpo="<!doctype html><title>x</title>"),
+        }
+        for nombre, falla in casos.items():
+            FALLA["/inicio.html"] = falla
+            pgx, fx, cargo, _ = await abre("?s1=" + nombre.replace(" ", "-"))
+            FALLA.pop("/inicio.html", None)
+            limpio = cargo and await pgx.evaluate("window.__ERR!==1")
+            ok(cargo and limpio and await construccion(pgx) == BUILD, f"S1 documento {nombre}: se sirve la copia validada de ESTA compilacion", [cargo])
+            ok(not fx, f"S1 documento {nombre}: sin errores", fx[:2])
+            await pgx.close()
+        # S1 · red colgada: a los 3 s manda la copia
+        FALLA["/inicio.html"] = dict(status=200, tipo="text/html; charset=utf-8", cuerpo="x", demora=7)
+        pgx, fx, cargo, seg = await abre("?s1=colgada", espera=9000)
+        FALLA.pop("/inicio.html", None)
+        ok(cargo and seg < 6.5, "S1 red colgada: abre desde la copia en unos 3 s, sin esperar al servidor", round(seg, 1))
+        await pgx.close()
+        # S2 · el servidor ya publica la compilacion SIGUIENTE: la activa NO la mezcla con su paquete
+        REEMPLAZA["/inicio.html"] = ("?v=" + BUILD, "?v=" + SIGUIENTE)
+        pgx, fx, cargo, _ = await abre("?s2=1")
+        REEMPLAZA.pop("/inicio.html", None)
+        ok(cargo and await construccion(pgx) == BUILD, "S2 un HTML de una compilacion mas nueva no se sirve sobre scripts de la activa", await construccion(pgx))
+        intrusos = await pg.evaluate("""async(n)=>{const out=[];for(const k of await caches.keys()){
+          const c=await caches.open(k);for(const r of await c.keys()){const u=new URL(r.url);
+          if(u.searchParams.has('v')&&u.searchParams.get('v')!==n)out.push(k+' '+u.pathname+u.search);}}return out;}""", BUILD)
+        ok(not intrusos, "S2 y ninguna cache se contamina con archivos de otra compilacion", intrusos)
+        await pgx.close()
+
+        # S3 · una instalacion siguiente con una pieza de contenido incorrecto (200 pero no es un script) se descarta
+        sig_sw = SW.replace('var BUILD = "%s";' % BUILD, 'var BUILD = "%s";' % SIGUIENTE)
+        SUPLANTA["/sw.js"] = sig_sw
+        REEMPLAZA["/inicio.html"] = ("?v=" + BUILD, "?v=" + SIGUIENTE)
+        FALLA["/game/fonda.js"] = dict(status=200, tipo="text/html; charset=utf-8", cuerpo="<h1>no es un script</h1>")
+        await pg.evaluate("""(async()=>{const r=await navigator.serviceWorker.getRegistration();try{await r.update();}catch(e){}
+          await new Promise(ok=>setTimeout(ok,1800));})()""")
+        FALLA.pop("/game/fonda.js", None); SUPLANTA.pop("/sw.js", None); REEMPLAZA.pop("/inicio.html", None)
+        tras = await pg.evaluate("caches.keys()")
+        ok(CACHE_SIG not in tras and CACHE in tras, "S3 una pieza con contenido incorrecto descarta la instalacion y queda la anterior entera", tras)
+        # S3 · el documento nuevo debe ser de la compilacion que se instala
+        SUPLANTA["/sw.js"] = sig_sw          # pero el documento sigue siendo el de la compilacion actual
+        await pg.evaluate("""(async()=>{const r=await navigator.serviceWorker.getRegistration();try{await r.update();}catch(e){}
+          await new Promise(ok=>setTimeout(ok,1800));})()""")
+        SUPLANTA.pop("/sw.js", None)
+        tras = await pg.evaluate("caches.keys()")
+        ok(CACHE_SIG not in tras, "S3 un trabajador nuevo cuyo documento no es de su compilacion no se instala", tras)
+
+        # S4 · una actualizacion COMPLETA llega con una partida viva en otra pestaña
+        sig_sw = SW.replace('var BUILD = "%s";' % BUILD, 'var BUILD = "%s";' % SIGUIENTE)
+        await pg.evaluate("localStorage.setItem('18z.hero','lamon')")
+        pa, fa, cargo, _ = await abre("?s4=a")
+        ok(cargo, "S4 pestaña A con la aplicacion anterior en uso")
+        await pa.evaluate("localStorage.setItem('18z.hero','lamon')")
+        SUPLANTA["/sw.js"] = sig_sw
+        REEMPLAZA["/inicio.html"] = ("?v=" + BUILD, "?v=" + SIGUIENTE)
+        await pa.evaluate("""(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();
+          await new Promise(ok=>setTimeout(ok,2200));})()""")
+        est = await pa.evaluate("""(async()=>{const r=await navigator.serviceWorker.getRegistration();
+          return {esperando:!!r.waiting,activo:!!r.active,claves:await caches.keys()}})()""")
+        ok(est["esperando"] and est["activo"], "S4 la version nueva queda ESPERANDO mientras haya clientes de la anterior", est)
+        ok(CACHE_SIG in est["claves"] and CACHE in est["claves"], "S4 se conservan los dos paquetes completos mientras tanto", est["claves"])
+        ok(await pa.evaluate("typeof Arena!=='undefined' && !document.hidden") and await construccion(pa) == BUILD,
+           "S4 la pestaña viva sigue con su paquete, sin recarga forzada ni partida reclamada")
+        # una URL versionada de OTRA compilacion no se sirve del paquete en espera ni se guarda en el activo
+        SUPLANTA["/demo.js"] = "/*DE-LA-RED*/"
+        busco = await pa.evaluate("fetch('demo.js?v=%s',{cache:'no-store'}).then(r=>r.text())" % SIGUIENTE)
+        SUPLANTA.pop("/demo.js", None)
+        ok(busco.startswith("/*DE-LA-RED*/"), "S4 la lectura activa se acota a SU paquete: no toma archivos del paquete en espera", busco[:40])
+        guardado_ajeno = await pa.evaluate("""async(n)=>{const c=await caches.open('z18-'+n);
+          return (await c.keys()).map(r=>r.url).filter(u=>u.includes('demo.js?v=%s'))}""" % SIGUIENTE, BUILD)
+        ok(guardado_ajeno == [], "S4 y lo pedido de otra compilacion no se guarda en el paquete activo", guardado_ajeno)
+        pbb, fb, cargo, _ = await abre("?s4=b")
+        ok(cargo and await construccion(pbb) == BUILD, "S4 una segunda pestaña, con la nueva ya publicada, abre el paquete ACTIVO (sin mezcla)", await construccion(pbb))
+        await pbb.close(); await pa.close()
+        await pg.close()
+        SUPLANTA["/sw.js"] = sig_sw
+        # al cerrarse todos los clientes la nueva toma el mando; se vuelve con y sin red
+        pg = await ctx.new_page(); await pg.goto(raiz + "solo-sw.html?sw=1")
+        await pg.wait_for_timeout(2500)
+        await pg.evaluate("navigator.serviceWorker.register('sw.js')")
+        claves = []
+        for _ in range(20):
+            claves = await pg.evaluate("caches.keys()")
+            if CACHE not in claves: break
+            await pg.wait_for_timeout(400)
+        ok(CACHE_SIG in claves and CACHE not in claves, "S4 cerradas las pestañas, la nueva activa y retira SOLO su paquete anterior", claves)
+        await pg.evaluate("caches.open('ajena-del-usuario').then(c=>c.put('x',new Response('y')))")
+        pc, fc, cargo, _ = await abre("?s4=c")
+        ok(cargo and await construccion(pc) == SIGUIENTE, "S4 al volver abre el paquete nuevo completo", await construccion(pc))
+        ok(await pc.evaluate("localStorage.getItem('18z.hero')") == "lamon" and "ajena-del-usuario" in await pc.evaluate("caches.keys()"),
+           "S4 el heroe y las caches ajenas siguen intactos (no se limpia el almacenamiento del usuario)")
+        await pc.close()
+        SUPLANTA.pop("/sw.js", None); REEMPLAZA.pop("/inicio.html", None)
 
         # SIN RED DE VERDAD: se apaga el servidor.
         srv.shutdown()

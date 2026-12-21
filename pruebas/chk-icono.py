@@ -164,15 +164,22 @@ def main():
         # no se instala—, y lo que se vigila es eso:
         # Ojo: se busca la LLAMADA, no la palabra — el comentario de
         # arriba del archivo la nombra y la comprobacion pasaba sola.
-        ok("self.skipWaiting()" in w and
-           w.index("Promise.all") < w.index("self.skipWaiting()"),
-           "el armazon se descarga ENTERO antes de tomar el mando")
+        # R09 (cambio DELIBERADO): antes se exigia `skipWaiting()` tras la descarga. Tomar el mando a
+        # mitad de una partida viva era justo lo que la ficha prohibe: ahora la version nueva ESPERA a
+        # que se cierren los clientes de la anterior. Lo que se vigila: descarga entera y validada, y
+        # que no haya un `skipWaiting()` llamado ni un `clients.claim()` incondicional.
+        ok("Promise.all" in w and "no se pudo traer" in w and "function pieza" in w,
+           "el armazon se descarga ENTERO y validado antes de instalarse")
+        ok("self.skipWaiting()" not in w,
+           "y la version nueva ESPERA a que se cierre la anterior (sin skipWaiting)")
+        ok("habiaAnteriores ? null : self.clients.claim()" in w,
+           "y solo la primera instalacion reclama las paginas abiertas")
         ok("caches.delete(CACHE)" in w,
            "y una descarga a medias no deja su cache detras")
         # El DOCUMENTO si sigue yendo a la red primero: es lo unico que
         # puede enterarse de que hay una version nueva.
-        ok(w.index("function documento") < w.index("caches.match"),
-           "el documento va a la red primero, con la copia de paracaidas")
+        ok("caches.match(" not in w and w.index("function documento") < w.index("mio(\"inicio.html\")"),
+           "el documento va a la red primero, con la copia de ESTE paquete de paracaidas (sin buscar en otros)")
         ok("searchParams.has(\"v\")" in w,
            "y lo que lleva version en la URL se sirve de la cache sin preguntar")
     ok('navigator.serviceWorker.register("sw.js")' in s, "el HTML lo registra")

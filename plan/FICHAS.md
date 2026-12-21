@@ -183,6 +183,8 @@ código | R08 | test-sw test-inicio test-ruta chk-icono
 
 **Aceptar.** S1–S4 con aplicación anterior en uso. Paquete íntegro con y sin red, documento fallido recuperado, actualización incompleta descartada, sin reclamar la partida viva. No limpiar almacenamiento del usuario.
 
+Evidencia `pruebas/test-sw.py` una pieza con contenido incorrecto descarta la instalacion y queda la anterior entera
+
 ## R10 · Convertir los incidentes en regresiones permanentes
 código | R09 | test-inicio test-gestos test-medicion test-transiciones test-estable test-fisica test-sw
 
