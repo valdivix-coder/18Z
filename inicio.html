@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=80">
-<link rel="preload" href="demo.js?v=80" as="script">
+<link rel="stylesheet" href="demo.css?v=81">
+<link rel="preload" href="demo.js?v=81" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,7 +260,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B80</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B81</span></div>
   <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -382,7 +382,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=80"></script>
+<script src="identidad.js?v=81"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -1479,9 +1479,9 @@ var SEL = (function(){
     const NOM={metro:"LÍNEA 1",combinacion:"COMBINACIÓN",linea2:"LÍNEA 2",ramadas:"RAMADAS",fonda:"GRAN FONDA"};
     /* C04: se elige la pata mas avanzada con partida valida de ESTE heroe. */
     destino=!campaign?false:campaign!==true?campaign:
-      !hero.power?true:Fonda.load(hero.id)?"fonda":Ramadas.load(hero.id)?"ramadas":Linea2.load(hero.id)?"linea2":Combinacion.load(hero.id)?"combinacion":Metro.load(hero.id)?"metro":true;
-    const guardada=destino&&destino!==true&&VIA[destino]?!!VIA[destino].load(hero.id):false;
-    go.textContent=!campaign?"PELEAR  ▸":guardada&&campaign===true?"CONTINUAR · "+NOM[destino]+" ▸":
+      !hero.power?true:(window.Arena&&Arena.recibo&&Arena.recibo(hero.id))?"recibo":Fonda.load(hero.id)?"fonda":Ramadas.load(hero.id)?"ramadas":Linea2.load(hero.id)?"linea2":Combinacion.load(hero.id)?"combinacion":Metro.load(hero.id)?"metro":true;
+    const guardada=destino==="recibo"?true:destino&&destino!==true&&VIA[destino]?!!VIA[destino].load(hero.id):false;
+    go.textContent=!campaign?"PELEAR  ▸":destino==="recibo"?"RETOMAR RESULTADO ▸":guardada&&campaign===true?"CONTINUAR · "+NOM[destino]+" ▸":
       ((destino===true?Alameda:VIA[destino]).load(hero.id)?"CONTINUAR ▸":"INICIAR RUTA ▸");
     $("alameda").hidden=!(campaign===true&&guardada&&hero.power);
   }
@@ -1612,10 +1612,10 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=80"></script>
-<script src="game/metro.js?v=80"></script>
-<script src="game/equipo.js?v=80"></script>
-<script src="game/ramadas.js?v=80"></script>
-<script src="game/fonda.js?v=80"></script>
-<script src="demo.js?v=80"></script>
+<script src="game/stages.js?v=81"></script>
+<script src="game/metro.js?v=81"></script>
+<script src="game/equipo.js?v=81"></script>
+<script src="game/ramadas.js?v=81"></script>
+<script src="game/fonda.js?v=81"></script>
+<script src="demo.js?v=81"></script>
 </body></html>

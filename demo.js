@@ -23,6 +23,52 @@ window.Arena = (() => {
   const VIAS={alameda:Alameda,metro:Metro,combinacion:Combinacion,linea2:Linea2,ramadas:Ramadas,fonda:Fonda};
   const viaDe=c=>c===true?Alameda:Object.hasOwn(VIAS,c)?VIAS[c]:null;
   let pasando=false;
+  /* ---------- R08 · V5 · recibo de traspaso ----------
+     Alameda, Linea 2 y Ramadas liberan su guardado al mostrar el resultado, y el destino solo se escribe
+     al pulsar continuar: cerrar en medio dejaba a la persona sin puente. Antes de liberar se persiste por
+     heroe un RECIBO versionado (origen, destino, semilla posterior al bono, resultado e identificador de
+     cierre). No vuelve jugable la fase terminada: solo permite RETOMAR EL RESULTADO, sin recalcular ni pagar
+     otro bono. El destino guarda el identificador en la MISMA escritura; solo entonces se retira el recibo. */
+  const Recibo=(()=>{
+    const key='18z.recibo.v1.';
+    const ent=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+    const txt=(x,n)=>typeof x==='string'&&x.length>0&&x.length<=n;
+    function valido(r,h){
+      if(!r||r.v!==1||r.hero!==h||!txt(r.id,40))return false;
+      if(!Object.hasOwn(VIAS,r.origen)||!VIAS[r.origen].sigue||VIAS[r.origen].conserva||VIAS[r.origen].sigue!==r.destino||!VIAS[r.destino])return false;
+      const s=r.semilla,z=r.resultado;
+      return !!s&&ent(s.hp,1,100)&&ent(s.lives,1,3)&&ent(s.kills,0,999)&&ent(s.score,0,999999)&&ent(s.best,0,200)
+        &&typeof s.assist==='boolean'&&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<86400
+        &&!!z&&txt(z.titulo,80)&&txt(z.cuerpo,500)&&typeof z.share==='boolean';
+    }
+    function leer(h){
+      let crudo=null;
+      try{crudo=localStorage.getItem(key+h);}catch{return null;}
+      if(crudo==null)return null;
+      try{
+        const r=JSON.parse(crudo);
+        if(valido(r,h)){r.semilla.eq=Equipo.sanear(r.semilla.eq);return r;}
+      }catch{}
+      try{localStorage.removeItem(key+h);}catch{}     // corrupto: no se puede usar y no debe estorbar
+      return null;
+    }
+    function escribir(r){
+      try{localStorage.setItem(key+r.hero,JSON.stringify(r));return leer(r.hero)?.id===r.id;}catch{return false;}
+    }
+    function borrar(h,id){
+      try{const r=leer(h);if(r&&(id===undefined||r.id===id))localStorage.removeItem(key+h);}catch{}
+    }
+    // El recibo vigente de ese heroe. Si el destino ya lo tiene vinculado (se cerro entre las dos
+    // escrituras), se retira sin tocar el progreso del destino.
+    function pendiente(h){
+      const r=leer(h);
+      if(!r)return null;
+      if(VIAS[r.destino].load(h)?.cierre===r.id){borrar(h,r.id);return null;}
+      return r;
+    }
+    const nuevoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    return {escribir,borrar,pendiente,nuevoId};
+  })();
   function guidance(){
     let hint='';
     if(!active() || next)hint='';
@@ -106,11 +152,28 @@ window.Arena = (() => {
      ===================================================================== */
   const PISO_REF=421, HONDURA=0.00186;
   const hondo = y => 1 + (capped(y,381,467)-PISO_REF)*HONDURA;
+  // R08: lo que ya llego (para poder retirar del mapa SOLO las promesas vencidas)
+  const listas=new Set();
+  // Espera los recursos con plazo: a los 3 s VISIBLES avisa, a los 12 s invalida la espera. El tiempo
+  // con la pagina oculta no cuenta. `run` es la generacion del intento dueño: si cambia, deja de contar.
+  function esperar(files,run,alLento){
+    return new Promise((resolve,reject)=>{
+      let visto=0,lento=false;
+      const reloj=setInterval(()=>{
+        if(run!==serial){clearInterval(reloj);return;}
+        if(!document.hidden)visto+=250;
+        if(!lento&&visto>=3000){lento=true;alLento();}
+        if(visto>=12000){clearInterval(reloj);reject(new Error('plazo'));}
+      },250);
+      Promise.all(files.map(load)).then(r=>{clearInterval(reloj);resolve(r);},e=>{clearInterval(reloj);reject(e);});
+    });
+  }
+  const retirarVencidas=files=>{for(const f of files)if(!listas.has(f))images.delete(f);};
   function load(name){
     if(!images.has(name)){
       const img=new Image();
       images.set(name,new Promise((resolve,reject)=>{
-        img.onload=()=>resolve(img);
+        img.onload=()=>{listas.add(name);resolve(img);};
         img.onerror=()=>{images.delete(name);reject();};
         img.src='assets/'+name+'.webp';
       }));
@@ -214,9 +277,12 @@ window.Arena = (() => {
     if(mode!=='off'||!choice.power) return;
     const pedido=performance.now();
     pideDesde=0;
-    if(campaign&&!viaDe(campaign))return;   // destino desconocido: no se toca nada
-    via=campaign?viaDe(campaign):Alameda;
-    route=campaign?via.create(choice.id,true):null;
+    // R08 · V5: «RETOMAR RESULTADO». Sin recibo valido se cae a la campaña de siempre.
+    const recibo=campaign==='recibo'?Recibo.pendiente(choice.id):null;
+    if(campaign==='recibo'&&!recibo)campaign=true;
+    if(campaign&&!recibo&&!viaDe(campaign))return;   // destino desconocido: no se toca nada
+    via=recibo?VIAS[recibo.origen]:campaign?viaDe(campaign):Alameda;
+    route=recibo?via.create(choice.id,false):campaign?via.create(choice.id,true):null;
     panel.classList.toggle('campaign',!!route);
     panel.setAttribute('aria-label',route?via.aria:'Santa Lucía');
     $('fight').setAttribute('aria-label',route?via.goal:'Combate contra tres oleadas');
@@ -229,12 +295,18 @@ window.Arena = (() => {
     const files=assetsFor(hero);
     if(route)files.push(...via.assets);
     try{
-      const loaded=await Promise.all(files.map(load));
+      const loaded=await esperar(files,run,()=>{if(mode==='loading')$('stats').textContent='Seguimos cargando…';});
       if(run!==serial)return;
       art.splice(0,art.length,...loaded);
     }
     catch(e){
-      if(run===serial){mode='error';message('SIN CONEXIÓN','Faltan recursos de la arena.','REINTENTAR');}
+      if(run===serial){
+        mode='error';
+        if(e&&e.message==='plazo'){
+          ++serial; retirarVencidas(files);     // la espera vencida ya no puede comprometer nada
+          message('LA CARGA SE ATASCÓ','No llegaron los recursos de la arena.\nPuedes reintentar o volver a la portada.','REINTENTAR');
+        }else{retirarVencidas(files);message('SIN CONEXIÓN','Faltan recursos de la arena.','REINTENTAR');}
+      }
       return;
     }
     if(run!==serial) return;
@@ -242,9 +314,21 @@ window.Arena = (() => {
     $('fight').width=960*scale; $('fight').height=540*scale;
     panel.style.setProperty('--scene','url('+art[0].src+')');
     $('fight').style.backgroundImage='linear-gradient(#12072b22,#14092633),url('+art[0].src+')';
+    if(recibo){retomarResultado(recibo);return;}
     reset();resume();
     if(window.MEDIDA) MEDIDA.pelea(performance.now()-pedido);
     if(document.hidden || innerHeight>innerWidth*1.02)pause();
+  }
+  // Restaura el resumen de un cierre ya pagado: ni se recalcula ni se concede otro bono.
+  function retomarResultado(r){
+    reset();cancelAnimationFrame(frame);
+    const s=r.semilla;
+    Object.assign(p,{hp:s.hp,best:s.best,usedAssist:s.assist});
+    p.eq=Equipo.restaurar(s.eq)||undefined;if(!p.eq)delete p.eq;
+    score=s.score;kills=s.kills;now=s.elapsed;
+    route.cleared=true;route.cierre=r.id;mode='result';
+    try{draw();}catch{}
+    message(r.resultado.titulo,r.resultado.cuerpo,'CONTINUAR  ▸',r.resultado.share);
   }
   function reset(){
     cierraSecuencia();
@@ -802,13 +886,22 @@ window.Arena = (() => {
     // se completa al bajar en Parque O'Higgins. Y si hay un destino que continua,
     // el guardado propio se conserva hasta cruzar: cerrar la app en este parte no
     // debe costar la partida.
-    if(!via.conserva)via.save(hero.id,null);   // un escenario que CONSERVA su control (Metro, combinacion, Fonda) no lo borra al terminar
     const alterno=via.duelo?.(hero.id)==='alterno';
     const bonus=via.bono?1000+5*p.hp:0;
     score+=bonus;
     if(via.bono)Firma.cut('win');else Firma.sound('wave');
     const resumen=kills+' ZOMBIES   ·   '+Math.ceil(now)+' S   ·   '+(p.usedAssist?'ASISTIDO':'NORMAL')+'\n'+
       (bonus?(score-bonus)+' + '+bonus+' BONO   =   '+score+' PTS':score+' PTS');
+    // R08 · V5: antes de liberar el control se persiste el recibo (solo en campaña con destino y sin final alternativo).
+    // Si la escritura falla se CONSERVA el control previo: es el puente que queda.
+    let liberar=!via.conserva;
+    if(via.sigue&&!via.conserva&&route&&!alterno){
+      const rec={v:1,id:Recibo.nuevoId(),hero:hero.id,origen:route.via,destino:via.sigue,
+        semilla:semillaDeTraspaso(),
+        resultado:{titulo:via.final[0],cuerpo:via.final[1]+'\n'+resumen,share:!!via.bono}};
+      if(Recibo.escribir(rec))route.cierre=rec.id;else liberar=false;
+    }
+    if(liberar)via.save(hero.id,null);   // un escenario que CONSERVA su control (Metro, combinacion, Fonda) no lo borra al terminar
     if(alterno){
       // E03: la secuencia se puede ver o omitir; en los dos casos hay UN desenlace y ningun jefe.
       route.alterno=true;route.safe.desenlace='alterno';checkpoint();resumenAlterno=resumen;
@@ -1284,10 +1377,26 @@ window.Arena = (() => {
     if(window.MEDIDA && last) MEDIDA.cuadro(time-last);
     debt+=Math.min(.1,(time-last)/1000);last=time;
     if(debt<dt){frame=requestAnimationFrame(loop);return;}
-    while(debt>=dt && active()){tick();debt-=dt;}
-    draw();
+    let fase='simulación';
+    try{
+      while(debt>=dt && active()){tick();debt-=dt;}
+      fase='dibujo';
+      draw();
+    }catch(err){falloDeBucle(fase,err);return;}
     if(active())frame=requestAnimationFrame(loop);
   }
+  // R08: un fallo de simulacion o de dibujo detiene el UNICO bucle, neutraliza la entrada y el audio
+  // y presenta la recuperacion en el DOM, fuera del lienzo. REINTENTAR recarga desde el ultimo control.
+  function falloDeBucle(fase,err){
+    if(mode==='error'||mode==='off')return;
+    cancelAnimationFrame(frame);frame=0;
+    clearInput();mode='error';
+    try{A.paused=true;A.level();}catch{}
+    try{console.warn('18Z: fallo de '+fase,err&&err.message);}catch{}
+    message('SE DETUVO EL '+(fase==='dibujo'?'DIBUJO':fase==='simulación'?'JUEGO':fase.toUpperCase()),
+      'Recuperamos desde tu último control guardado.\nNo se pierde tu partida.','REINTENTAR');
+  }
+  $('fight').addEventListener('contextlost',e=>{e.preventDefault();if(active())falloDeBucle('contexto gráfico',e);});
   const bindings={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowdown:'down',
     arrowleft:'left',arrowright:'right',j:'hit',k:'kick',l:'jump',i:'grab',e:'equip',' ':'dodge'};
   document.addEventListener('keydown',e=>{
@@ -1378,32 +1487,43 @@ window.Arena = (() => {
   // carga el arte del destino primero; si falla, la escena actual, su guardado y
   // su boton quedan intactos (sin salto de etapa, sin duplicar, sin pantalla negra).
   async function traspaso(){
-    pasando=true;
+    // R08: el intento es DUEÑO de su generacion, de su heroe y de su vía de origen. Salir, cambiar de
+    // heroe o abrir otra partida con la misma vía lo invalida: ni su exito ni su fallo comprometen nada.
+    const run=serial,dueño=hero,previa=via;
+    pasando=run;
+    const vigente=()=>run===serial&&hero===dueño&&via===previa&&mode==='result';
     try{
-      const sig=VIAS[via.sigue],previa=via;
+      const sig=VIAS[via.sigue];
       const semilla=semillaDeTraspaso();
       let extra;
-      try{extra=await Promise.all(sig.assets.map(load));}
-      catch{
-        if(mode!=='result')return;
+      try{extra=await esperar(sig.assets,run,()=>{if(vigente())$('stats').textContent+='\nSeguimos cargando…';});}
+      catch(e){
+        if(e&&e.message==='plazo')retirarVencidas(sig.assets);
+        if(!vigente())return;
         message('SIN CONEXIÓN','No se pudo cargar el siguiente tramo.\nTu partida sigue guardada. Vuelve a intentarlo.','REINTENTAR');
         return;
       }
-      if(mode!=='result'||via!==previa)return;      // cambio de pantalla mientras cargaba
+      if(!vigente())return;      // cambio de pantalla, de heroe o de partida mientras cargaba
       art.splice(4,art.length,...extra);
       via=sig;
+      const cierre=route?.cierre;            // el cierre que esta transicion SALDA (R08 · V5)
       route=via.create(hero.id,false,semilla);
+      if(cierre)route.safe.cierre=cierre;    // el destino guarda el vinculo en la MISMA escritura
       checkpoint();   // R01: la semilla se guarda YA; cerrar en la primera pelea no la pierde
+      if(cierre){
+        if(route.volatile)notice('SOLO POR ESTA SESIÓN   /   NO SE PUDO GUARDAR',170);   // el recibo se queda: es el puente
+        else Recibo.borrar(hero.id,cierre);
+      }
       if(!route.volatile&&previa.sigue&&previa.conserva)previa.save(hero.id,null);
       A.scene(via.music);
       panel.setAttribute('aria-label',via.aria);
       $('fight').setAttribute('aria-label',via.goal);
       reset();resume();
-    }finally{pasando=false;}
+    }finally{if(pasando===run)pasando=false;}
   }
   $('share').onclick=()=>{
     if(mode==='result'&&(via.bono||route?.alterno))Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:!route?.alterno&&p.hp>0});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
-  return {open,prepare,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
+  return {open,prepare,recibo:h=>Recibo.pendiente(h),get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
 })();

@@ -174,6 +174,8 @@ código | R07 | test-transiciones test-inicio test-estable test-ruta test-metro 
 
 **Aceptar.** Un intento vencido o de otro héroe jamás sustituye la escena actual. Error gráfico y red colgada tienen salida visible. Un solo bucle al reanudar. Recuperar resultado al cerrar entre bono y traspaso en los tres cierres. Guardado, bono y reemplazo confirmado conservan su semántica.
 
+Evidencia `pruebas/test-transiciones.py` sin recibo se CONSERVA el control previo
+
 ## R09 · Mantener una versión coherente en el juego instalado
 código | R08 | test-sw test-inicio test-ruta chk-icono
 
