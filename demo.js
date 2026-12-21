@@ -196,6 +196,96 @@ window.Arena = (() => {
     const nuevoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
     return {escribir,borrar,pendiente,nuevoId};
   })();
+  /* ---------- R13 · «La víspera»: la transmisión del 17 ----------
+     12 s de relato repartidos entre las ventanas de marcha SIN combate de una campaña nueva: se puede caminar
+     desde el primer cuadro y nunca se pone al personaje bajo ataque para escuchar un texto. Al entrar en combate
+     la radio se corta; la frase interrumpida se retoma desde su comienzo tras la oleada; y si se llega al kiosco sin
+     terminar, manda la ULTIMA frase. OMITIR (boton o tecla O) omite solo el relato y consume ese evento. Por
+     personaje: iniciado al entrar, visto al acabar u omitir; practica, reintento, recarga y continuacion no lo
+     repiten. La locucion es PROVISIONAL (sin voz grabada): su aprobacion queda pendiente. */
+  const PARTE=[
+    'Santiago. Diecisiete de septiembre de dos mil veintisiete.',
+    'Un virus desconocido se extiende por la capital.',
+    'Si alguien golpea la puerta… mire si respira.',
+    'Queda una señal. Viene del Parque O’Higgins.'
+  ];
+  const PARTE_FECHA='17 SEP 2027 · SANTIAGO';
+  const memoriaParte=new Map();
+  const estadoParte=h=>{
+    try{const v=localStorage.getItem('18z.parte.v1.'+h);if(v)return v;}catch{}
+    return memoriaParte.get(h)||null;
+  };
+  function marcaParte(h,v){memoriaParte.set(h,v);try{localStorage.setItem('18z.parte.v1.'+h,v);}catch{}}
+  let ultimaFrase=-1;
+  function ocultaParte(){$('parte').hidden=true;ultimaFrase=-1;if(A.radio){A.radio=false;A.level();}}
+  function iniciarParte(){
+    // solo una campaña NUEVA de la Alameda, y solo si este personaje no lo inicio antes
+    if(!route||route.via!=='alameda'||route.safe.index!==0||route.safe.kills!==0||route.safe.score!==0)return;
+    if(estadoParte(hero.id))return;
+    marcaParte(hero.id,'iniciado');
+    route.parte={t:0,hablando:false,hecho:false};
+  }
+  function terminaParte(){
+    if(route?.parte)route.parte.hecho=true;
+    marcaParte(hero.id,'visto');
+    ocultaParte();
+  }
+  function omitirParte(){
+    if(!route?.parte||route.parte.hecho||$('parte').hidden)return false;
+    terminaParte();
+    return true;
+  }
+  function parteTick(){
+    const r=route?.parte;
+    if(!r||r.hecho)return;
+    const libre=mode==='fight'&&!route.locked&&!route.stairs&&!foes.length&&!reserve.length;
+    if(!libre){
+      if(r.hablando){                              // se corta; la frase interrumpida se retoma desde su comienzo
+        r.hablando=false;r.t=Math.min(9,Math.floor(r.t/3)*3);ocultaParte();
+      }
+      return;
+    }
+    if(!r.hablando){r.hablando=true;A.radio=true;A.level();}
+    r.t+=dt;
+    if(route.safe.index>=1&&r.t<9)r.t=9;           // en el kiosco sin terminar: prioridad a la ultima frase
+    if(r.t>=12){terminaParte();return;}
+    const f=Math.min(3,Math.floor(r.t/3));
+    if(f!==ultimaFrase){
+      ultimaFrase=f;
+      $('parteTxt').textContent='«'+PARTE[f]+'»';
+      $('parteFecha').textContent=PARTE_FECHA;
+      $('parte').hidden=false;
+      if(f===3)A.motivo3();                         // re–la–fa sobreviven a la estatica
+    }
+  }
+  $('parteOmitir').onclick=e=>{e.preventDefault();e.stopPropagation();omitirParte();};
+  // Portadas: un solo titular ampliado al pasar el muro sin combatir; el indice de las ya vistas, en pausa.
+  const vistas=()=>{try{const v=JSON.parse(localStorage.getItem('18z.portadas.v1'));return Array.isArray(v)?v.filter(x=>typeof x==='string'):[];}catch{return [];}};
+  let titularHasta=0,enMuro=false;
+  function portadaTick(){
+    if(!route||route.via!=='alameda'){if(!$('titular').hidden)$('titular').hidden=true;return;}
+    const m=Alameda.muro,mundo=route.cam+p.x;
+    const dentro=mundo>=m.x-160&&mundo<=m.x+m.w+60&&!route.locked&&!foes.length;
+    if(dentro&&!enMuro&&steps>titularHasta){
+      const ya=vistas(),pend=Alameda.portadas.filter(x=>!ya.includes(x.id));
+      const quien=(pend.length?pend:Alameda.portadas)[0];     // la primera sin ver; completo, vuelve a empezar
+      $('titularCab').textContent=quien.cab;$('titularTxt').textContent=quien.tit;
+      $('titular').hidden=false;titularHasta=steps+180;
+      try{localStorage.setItem('18z.portadas.v1',JSON.stringify([...new Set([...ya,quien.id])]));}catch{}
+    }
+    enMuro=dentro;
+    if(!$('titular').hidden&&(steps>titularHasta||route.locked||foes.length))$('titular').hidden=true;
+  }
+  function textoParte(){
+    const ya=vistas();
+    const indice=Alameda.portadas.map(x=>ya.includes(x.id)?'· '+x.cab+': «'+x.tit+'»':'· (portada sin ver)').join('\n');
+    return PARTE_FECHA+'\n'+PARTE.map(f=>'«'+f+'»').join('\n')+'\n\nLocución PROVISIONAL (sin voz grabada): aprobación pendiente.\n\nPortadas vistas ('+ya.length+'/7) · Edición ficticia de 18Z\n'+indice;
+  }
+  $('leerParte').onclick=()=>{
+    const el=$('parteLectura'),abierto=el.hidden;
+    el.hidden=!abierto;$('leerParte').setAttribute('aria-expanded',String(abierto));
+    if(abierto)el.textContent=textoParte();
+  };
   function guidance(){
     let hint='';
     if(!active() || next)hint='';
@@ -206,7 +296,7 @@ window.Arena = (() => {
     else if(route&&!route.locked){
       // En la Alameda la pista es «avanza»; en el vagón no hay a dónde
       // avanzar, así que cada pata dice la suya y aquí solo se pregunta.
-      if(route.banner>0)hint=route.notice;
+      if(route.banner>0)hint=route.noticeSegunda&&route.banner<=route.noticeMitad?route.noticeSegunda:route.notice;
       else hint=via.pista(route,touch.matches);
     }
     else if(foes.some(e=>e.warn))hint=p.dodgeCool?(touch.matches?'SALTA SOBRE LA CARGA':'L   /   SALTA SOBRE LA CARGA'):touch.matches?'TOCA ESQUIVA   ↕':'ESPACIO   /   ESQUIVA';
@@ -445,7 +535,7 @@ window.Arena = (() => {
     panel.style.setProperty('--scene','url('+art[0].src+')');
     $('fight').style.backgroundImage='linear-gradient(#12072b22,#14092633),url('+art[0].src+')';
     if(recibo){retomarResultado(recibo);return;}
-    reset();resume();
+    reset();iniciarParte();resume();
     if(window.MEDIDA) MEDIDA.pelea(performance.now()-pedido);
     if(document.hidden || innerHeight>innerWidth*1.02)pause();
   }
@@ -461,7 +551,7 @@ window.Arena = (() => {
     message(r.resultado.titulo,r.resultado.cuerpo,'CONTINUAR  ▸',r.resultado.share);
   }
   function reset(){
-    cierraSecuencia();
+    cierraSecuencia();ocultaParte();$('titular').hidden=true;
     cancelAnimationFrame(frame); clearInput();
     lastImpact=-1; steps=0;
     p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0,dodge:0,dodgeCool:0,jump:0,height:0,grip:null,recover:0};
@@ -900,8 +990,9 @@ window.Arena = (() => {
     A.voice(12,e.x,1.16,.48);
     return true;
   }
-  function notice(str,duration){
+  function notice(str,duration,segunda){
     route.notice=str;route.banner=duration;
+    route.noticeSegunda=segunda||null;route.noticeMitad=segunda?Math.floor(duration/2):0;
   }
   // `conEquipo`: solo el punto de control de un sector DESPEJADO fotografia el equipo. Perder una
   // vida (o fijar la asistencia) escribe el guardado SIN tocar `eq`: si no, morir guardaria lo que
@@ -1005,6 +1096,7 @@ window.Arena = (() => {
     Object.assign(safe,{index:safe.index+1,score,kills,hp:p.hp,elapsed:now,best:p.best||0,assist:!!p.usedAssist});
     checkpoint(true);Firma.sound('wave');
     notice(...via.aviso(route,sector));
+    if(via.id==='alameda'){const sigue=via.sectors[safe.index]?.id;if(sigue==='cerro')A.pulso();else if(sigue==='plaza')A.motivo3();}   // R13: la estatica se vuelve pulso; reaparecen las tres notas
   }
   function descend(){
     const t=++route.stairs/96;
@@ -1062,7 +1154,7 @@ window.Arena = (() => {
     if(route?.stairs){descend();return;}
     if(freeze>0){freeze--;return;}
     now+=dt;steps++;reinforce();
-    gestoTick();
+    gestoTick();parteTick();portadaTick();
     if(p.magic)p.magic--;
     for(const key of ['hurt','inv']) p[key]=Math.max(0,p[key]-dt);
     if(p.dodgeCool)p.dodgeCool--;
@@ -1700,6 +1792,7 @@ window.Arena = (() => {
     arrowleft:'left',arrowright:'right',j:'hit',k:'kick',l:'jump',i:'grab',e:'equip',' ':'dodge'};
   document.addEventListener('keydown',e=>{
     if($('postal').open||mode==='off'||e.defaultPrevented)return;
+    if((e.key==='o'||e.key==='O')&&!e.repeat&&route?.parte&&!$('parte').hidden){e.preventDefault();omitirParte();return;}   // consume el evento
     if(e.key==='Escape'&&!e.repeat){
       if(active())pause();else if(mode==='pause')resume();else exit();
     }else if(e.key==='Enter' && !e.repeat && !report.hidden && !e.target.closest('button,input')){

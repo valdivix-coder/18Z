@@ -213,11 +213,13 @@ código | R11 | test-gestos test-inicio test-combate test-ramadas test-fisica te
 Evidencia `pruebas/test-clasificador.py` las mismas intenciones al mismo paso en 568x320, 640x360 y 844x390, ambas manos
 
 ## R13 · La transmisión del 17 y el Kioskito
-código | R10 | test-portada test-inicio test-ruta test-rotulos test-audio test-transiciones
+código | R10 | test-portada test-inicio test-ruta test-rotulos test-audio test-transiciones test-transmision
 
 **Archivos.** `inicio.html`, `demo.css`, `demo.js` y `game/stages.js`. Seguir el guion, fechas, titulares y audio en [HISTORIA · R13](HISTORIA.md).
 
 **Aceptar.** El arranque sigue siendo jugable desde el primer cuadro de campaña. Omitir conserva destino y control, no repite prólogo ni duplica ataque. Siete portadas ficticias legibles, pista de ruta incluso sin audio y continuidad hasta Baquedano. Comprobar material ausente antes de cerrar.
+
+Evidencia `pruebas/test-transmision.py` la locucion se rotula PROVISIONAL con su aprobacion pendiente
 
 ## R14 · Romper cajas, bolsas y televisores de BCD
 código | R13 | test-ruta test-fonda test-combate test-fisica test-estable

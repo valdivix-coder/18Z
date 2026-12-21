@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=84">
-<link rel="preload" href="demo.js?v=84" as="script">
+<link rel="stylesheet" href="demo.css?v=85">
+<link rel="preload" href="demo.js?v=85" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,8 +260,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B84</span></div>
-  <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B85</span></div>
+  <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
@@ -319,6 +319,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <canvas width="1280" height="720" id="fight" aria-label="Combate contra tres oleadas"></canvas>
     <div id="coach" role="status" aria-live="polite" hidden></div>
     <div id="gestoEtiqueta" aria-hidden="true" hidden></div>
+    <div id="parte" role="status" aria-live="polite" hidden>
+      <small id="parteFecha">17 SEP 2027 · SANTIAGO</small><b id="parteTxt"></b>
+      <button id="parteOmitir" type="button" aria-label="Omitir el relato (tecla O)">OMITIR <i>O</i></button>
+    </div>
+    <div id="titular" role="status" aria-live="polite" hidden><small>Edición ficticia de 18Z</small><em id="titularCab"></em><b id="titularTxt"></b></div>
     <div id="pad"><div></div></div>
     <button id="hit" aria-label="Puño, mantener para especial"><b>J</b>PUÑO</button>
     <button id="dodge" aria-label="Esquivar, barra espaciadora"><b>↕</b>ESQUIVA</button>
@@ -332,6 +337,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <label id="assistLabel"><input type="checkbox" id="assist"> Asistencia · repetir patada y avisos más largos</label>
       <label id="leftLabel"><input type="checkbox" id="leftHand"> Ataques a la izquierda</label>
       <div id="esquemaFila" role="group" aria-label="Controles"><button id="esqBotones" type="button" aria-pressed="true">BOTONES</button><button id="esqGestos" type="button" aria-pressed="false">GESTOS</button></div>
+      <button id="leerParte" type="button" aria-expanded="false">LEER EL PARTE</button>
+      <div id="parteLectura" hidden></div>
       <p id="gestoAyuda" hidden>GESTOS · izquierda: desliza para moverte (más lejos, más rápido) · derecha: toca para pegar, ↔ patada, ↑ salto, ↓ esquiva, toma o agarra (la etiqueta lo dice), mantén para cargar el poder. «Botones» vuelve sin perder la partida.</p>
       <svg id="vineta" viewBox="0 0 120 150" role="img" aria-label="Una figura con túnica oscura, forro amarillo y banda de ceniza" hidden>
         <path d="M60 8c-22 0-34 16-34 36 0 10 3 18 7 24-14 12-22 40-24 78h102c-2-38-10-66-24-78 4-6 7-14 7-24 0-20-12-36-34-36z" fill="#16101f" stroke="#2e2440" stroke-width="2"/>
@@ -385,7 +392,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=84"></script>
+<script src="identidad.js?v=85"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -756,7 +763,9 @@ var A = {
     const v=!$("album").hidden?.72:this.fighting?(this.paused?.085:.215+this.wave*.048):this.cue==="elenco"?.51:.67;
     // Dejar sitio al nombre del juego incluso si la música acabó de cargar.
     const speaking=this.narrator && this.cue==="cenizas" && this.titleUntil>this.ctx.currentTime;
-    this.track.gain.setTargetAtTime(speaking?.29:v,this.ctx.currentTime,speaking?.055:.12);
+    // R13: bajo la radio la musica baja 5 dB (×0,56): entrada de 80 ms y salida de 350 ms
+    const duck=this.radio?.562:1;
+    this.track.gain.setTargetAtTime(speaking?.29:v*duck,this.ctx.currentTime,speaking?.055:(this.radio?.027:.117));
     if(speaking)this.track.gain.setTargetAtTime(v,this.titleUntil,.27);
   },
   scene:function(name,restart=false){
@@ -1002,6 +1011,31 @@ var A = {
   },
   /* elegir personaje: dos notas que suben, cortas y sin cola */
   pick:function(){ this.fx("click"); },
+  radio:false,
+  /* R13 · locucion PROVISIONAL: no hay voz grabada, asi que la transmision se oye como las tres primeras
+     notas del motivo existente (re, la, fa) en un timbre de acordeon lejano sobre estatica corta.
+     Silencio y movimiento reducido conservan la pista porque el subtitulo lleva todo el texto. */
+  motivo3:function(){
+    if(!this.live()||!this.on||!this.started)return;
+    const ac=this.ctx,t0=ac.currentTime+.02;
+    [293.66,440,349.23].forEach(function(hz,i){
+      const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
+      o.type="sawtooth";o2.type="square";o.frequency.value=hz;o2.frequency.value=hz*1.005;
+      f.type="lowpass";f.frequency.value=1300;
+      const t=t0+i*.42;
+      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.07,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.38);
+      o.connect(f);o2.connect(f);f.connect(g);g.connect(ac.destination);
+      o.start(t);o2.start(t);o.stop(t+.4);o2.stop(t+.4);
+    });
+  },
+  /* el pulso de Santa Lucia: la estatica se vuelve un latido grave */
+  pulso:function(){
+    if(!this.live()||!this.on||!this.started)return;
+    const ac=this.ctx,t=ac.currentTime+.02,o=ac.createOscillator(),g=ac.createGain();
+    o.type="sine";o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(42,t+.3);
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.12,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.34);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.36);
+  },
   deny:function(){ this.fx("hurt"); },
   goHit:function(){ this.fx("sweep"); },
   coin:function(){ this.fx("click"); if(this.live())this.clang(.25); }
@@ -1615,10 +1649,10 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=84"></script>
-<script src="game/metro.js?v=84"></script>
-<script src="game/equipo.js?v=84"></script>
-<script src="game/ramadas.js?v=84"></script>
-<script src="game/fonda.js?v=84"></script>
-<script src="demo.js?v=84"></script>
+<script src="game/stages.js?v=85"></script>
+<script src="game/metro.js?v=85"></script>
+<script src="game/equipo.js?v=85"></script>
+<script src="game/ramadas.js?v=85"></script>
+<script src="game/fonda.js?v=85"></script>
+<script src="demo.js?v=85"></script>
 </body></html>

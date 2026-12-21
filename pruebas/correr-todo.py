@@ -44,6 +44,7 @@ SUITES = [
     "test-sw.py",           # una version entera o ninguna
     "test-inicio.py",       # primera partida y reingreso táctil
     "test-clasificador.py", # R12: el esquema de gestos, un contacto una intencion
+    "test-transmision.py",  # R13: la transmision del 17, el Kioskito y las portadas
     "test-estabilidad.py",  # R10: 100 secuencias, 30 navegaciones y 20 interrupciones por mano
 ]
 

@@ -96,6 +96,62 @@ const Alameda=(()=>{
     ctx.fillStyle='#bdff41';ctx.fillText('>',w/2-19,256);
     ctx.restore();
   }
+  /* ---------- R13 · el muro del Kioskito y el letrero de BCD ----------
+     Siete portadas FICTICIAS (edicion de 18Z, cabeceras con diseno propio, sin marcas reales): dos grandes
+     arriba y cinco abajo, con el texto dibujado en el lienzo (capa editable). El detalle y cualquier imagen
+     exportada las rotulan «Edicion ficticia de 18Z». Nada obliga a leerlas. */
+  const PORTADAS=[
+    {id:'mercurio',cab:'El Mercurio',tit:'Apocalipsis zombi en la capital. ¿Qué hará el Gobierno?',papel:'#e8e0cb',banda:'#243a5e'},
+    {id:'tercera',cab:'La Tercera',tit:'Chile resiste. Una radio sigue al aire en el Parque O’Higgins',papel:'#ece6d6',banda:'#1b1b1b'},
+    {id:'cuarta',cab:'La Cuarta',tit:'¡Se levantó el finao y pidió otra empaná!',papel:'#f4e47a',banda:'#c1272d'},
+    {id:'segunda',cab:'La Segunda',tit:'Última hora. La Alameda avanza a paso de muerto',papel:'#dfe6d8',banda:'#3c6b4a'},
+    {id:'siglo',cab:'El Siglo',tit:'¡Los zombis unidos jamás serán vencidos!',papel:'#f0d8d2',banda:'#9b1c1c'},
+    {id:'planb',cab:'Revista Plan B',tit:'Qué hacer en un apocalipsis zombi si te pilló en la micro',papel:'#cfe3ea',banda:'#1f6f8b'},
+    {id:'yahora',cab:'Revista ¿Y ahora?',tit:'Cómo saber si tu pololo es zombi o solo te dejó en visto',papel:'#f2d3e4',banda:'#a23b78'}
+  ];
+  const MURO={x:1800,w:360,y:172,h:150};              // mundo, y de pantalla
+  const BCD={x:1280,w:150,texto:'VIRUS EN SANTIAGO · ÚLTIMA SEÑAL EN EL PARQUE'};
+  function palabras(ctx,txt,ancho,maxLineas){
+    const out=[];let linea='';
+    for(const w of txt.split(' ')){
+      const t=linea?linea+' '+w:w;
+      if(ctx.measureText(t).width>ancho&&linea){out.push(linea);linea=w;}else linea=t;
+    }
+    out.push(linea);
+    return out.slice(0,maxLineas);
+  }
+  function muro(ctx,x){
+    const w=Math.round(MURO.w*1.12),y=MURO.y;
+    ctx.save();
+    ctx.fillStyle='#2a1a12';ctx.fillRect(x-6,y-8,w+12,MURO.h+16);
+    ctx.fillStyle='#3a261a';ctx.fillRect(x-3,y-5,w+6,MURO.h+10);
+    // dos grandes arriba, cinco abajo
+    const g=Math.floor((w-24)/2),gh=70;
+    PORTADAS.forEach((p,i)=>{
+      let px,py,pw,ph;
+      if(i<2){pw=g;ph=gh;px=x+6+i*(g+12);py=y+3;}
+      else{pw=Math.floor((w-12-4*5)/5);ph=MURO.h-gh-14;px=x+6+(i-2)*(pw+5);py=y+gh+8;}
+      ctx.fillStyle=p.papel;ctx.fillRect(px,py,pw,ph);
+      ctx.fillStyle=p.banda;ctx.fillRect(px,py,pw,i<2?15:11);
+      ctx.fillStyle='#fff6db';ctx.textAlign='center';ctx.font=(i<2?'11':'7')+'px Bungee, sans-serif';
+      ctx.fillText(p.cab.replace('Revista ','').toUpperCase().slice(0,i<2?14:9),px+pw/2,py+(i<2?12:8.5),pw-4);
+      ctx.fillStyle='#1a1a1a';ctx.textAlign='left';ctx.font=(i<2?'bold 8':'bold 5.5')+'px Georgia, serif';
+      palabras(ctx,p.tit,pw-6,i<2?4:5).forEach((l,k)=>ctx.fillText(l,px+3,py+(i<2?27:20)+k*(i<2?9:6.4),pw-6));
+      ctx.fillStyle='#00000030';ctx.fillRect(px,py+ph-5,pw,5);
+    });
+    ctx.restore();
+  }
+  function bcd(ctx,x){
+    const w=Math.round(BCD.w*1.12),y=236;
+    ctx.save();
+    ctx.fillStyle='#14101f';ctx.fillRect(x,y,w,86);
+    ctx.fillStyle='#d4a82a';ctx.fillRect(x,y,w,5);
+    ctx.fillStyle='#fff6db';ctx.font='bold 20px Bungee, sans-serif';ctx.textAlign='center';ctx.fillText('BCD',x+w/2,y+28);
+    ctx.fillStyle='#ff5a3c';ctx.font='bold 8.5px system-ui';
+    palabras(ctx,BCD.texto,w-12,3).forEach((l,k)=>ctx.fillText(l,x+w/2,y+45+k*11,w-8));
+    ctx.fillStyle='#ffffff18';ctx.fillRect(x+6,y+64,w-12,18);
+    ctx.restore();
+  }
   function back(ctx,r,art){
     const center=r.cam+480;
     ctx.save();
@@ -131,6 +187,11 @@ const Alameda=(()=>{
       const x=Math.round(480+(start-center)*1.12);
       if(start && x>-120 && x<1080)divider(ctx,x,title);
     }
+    // R13: objetos del paisaje (parallax de los fondos): el letrero de BCD y el muro de portadas
+    for(const [wx,fn] of [[BCD.x,bcd],[MURO.x,muro]]){
+      const sx=Math.round(480+(wx-center)*1.12);
+      if(sx>-460&&sx<1000)fn(ctx,sx);
+    }
     const shade=ctx.createLinearGradient(0,0,0,540);
     shade.addColorStop(0,'#0f082c80');shade.addColorStop(.38,'#13072710');shade.addColorStop(1,'#1508267a');
     ctx.fillStyle=shade;ctx.fillRect(0,0,960,540);
@@ -165,15 +226,19 @@ const Alameda=(()=>{
   function pista(r,tactil){
     if(r.stairs)return 'LÍNEA 1   /   DIRECCIÓN SAN PABLO';
     if(r.safe.index===5)return 'ENTRA AL METRO   ▸';
+    // R13: la pista de la ruta tambien existe SIN audio
+    if(r.safe.index===2)return 'LA ESTÁTICA SE VUELVE UN PULSO   /   SIGUE AL ORIENTE  ▸';
+    if(r.safe.index===3)return 'RE · LA · FA   /   LA SEÑAL SIGUE EN EL PARQUE  ▸';
     return tactil?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON D O FLECHA DERECHA  ▸';
   }
   function aviso(r,sector){
-    if(sector.id==='kiosco')return ['VENDEDOR   /   ¡AL PARQUE O’HIGGINS! TOMA EL METRO  ▸',260];
+    // El Kioskito: 260 pasos, dos mitades, descartable sin inmovilizar. La flecha sigue hacia el oriente.
+    if(sector.id==='kiosco')return ['VENDEDOR   /   ¡OIGA! LA SEÑAL SALE DE LA GRAN FONDA GRAN  ▸',260,'VENDEDOR   /   METRO BAQUEDANO → LOS HÉROES → LÍNEA 2  ▸'];
     const next=sectors[r.safe.index];
     return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'BAJA AL METRO  ▸',110];
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
-  return {id:'alameda',etapa:1,sectors,get,length,load,save,create,travel,visible,gam,
+  return {id:'alameda',etapa:1,sectors,get,length,load,save,create,travel,visible,gam,portadas:PORTADAS,muro:MURO,bcd:BCD,
     back,front,wave,pista,aviso,avance,
     assets:['ruta05','hitos05'],music:'cerro',title:'ALAMEDA',
     aria:'Campaña de la Alameda',goal:'Avanza hasta el Metro Baquedano',
