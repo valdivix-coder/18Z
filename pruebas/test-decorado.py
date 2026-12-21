@@ -56,8 +56,9 @@ with sync_playwright() as pw:
     tabla = pg.evaluate("probe('via.decorado.map(o=>[o.id,o.x,o.y,o.c,o.k,o.v])')")
     ok(tabla == [["M01", 405, 390, 2, "peso", 100], ["M02", 1090, 451, 1, "pan", 10],
                  ["M03", 1280, 390, 2, "peso", 500], ["M04", 1350, 390, 2, "peso", 500],
-                 ["M05", 1420, 390, 2, "peso", 500], ["B01", 7130, 389, 2, "corazon", 15]],
-       "los seis objetos con su ID, sitio, contactos y premio exactos", tabla)
+                 ["M05", 1420, 390, 2, "peso", 500], ["K01", 1870, 456, 2, "arma", "bate"],
+                 ["S01", 3360, 390, 2, "arma", "letrero"], ["P01", 5520, 455, 2, "arma", "semaforo"], ["B01", 7130, 389, 2, "corazon", 15]],
+       "los nueve objetos con su ID, sitio, contactos y premio exactos", tabla)
     ok(pg.evaluate("probe('via.VUELTO_MAX')") == 1600, "el tope del vuelto es $1.600 (100 + 3 x 500)")
     ok(pg.evaluate("probe('Fonda.golpeObjeto===undefined&&Fonda.recoger===undefined')"), "el decorado es de la Alameda: la Fonda no lo tiene")
 
@@ -163,7 +164,7 @@ with sync_playwright() as pw:
     # ---------- 7 · bloques invalidos: se descarta el decorado, la partida base sigue ----------
     ctx, pg, fallos = nueva()
     malos = {
-        "id ajeno": {"v": 1, "e": {"K01": 2}, "c": [], "b": []},
+        "id ajeno": {"v": 1, "e": {"P02": 2}, "c": [], "b": []},
         "duplicado en c": {"v": 1, "e": {"M01": 2}, "c": ["M01", "M01"], "b": []},
         "cobrado y pendiente": {"v": 1, "e": {"M01": 2}, "c": ["M01"], "b": [{"id": "M01", "x": 381, "y": 390}]},
         "cobrado sin romper": {"v": 1, "e": {}, "c": ["M01"], "b": []},

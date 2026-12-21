@@ -231,11 +231,13 @@ código | R13 | test-ruta test-fonda test-combate test-fisica test-estable test-
 Evidencia `pruebas/test-decorado.py` UN contacto por ataque y objeto
 
 ## R15 · Bate, letrero y semáforo portátiles
-código | R12 R14 | test-ruta test-combate test-gestos test-fisica test-ramadas test-metro
+código | R12 R14 | test-ruta test-combate test-gestos test-fisica test-ramadas test-metro test-armas
 
 **Archivos.** `game/stages.js`, `game/equipo.js` y `demo.js`. Integrar K01, S01 y P01 con [HISTORIA · R14–R15](HISTORIA.md) y la pista contextual de [GESTOS](GESTOS.md).
 
 **Aceptar.** Dos contactos para desprender la pieza. Usos 5, 3 y 2. Un solo desgaste por ataque que contacta. Se puede rechazar, cambiar o agotar. Restaurar exactamente el último control y no transportar el arma al vagón. Sin cambios en las comidas.
+
+Evidencia `pruebas/test-armas.py` un solo desgaste por ataque que contacta
 
 ## R16 · Blindado zombi y bastón recuperable
 código | R15 | test-ruta test-combate test-fisica test-audio test-inicio

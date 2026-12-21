@@ -307,6 +307,7 @@ window.Arena = (() => {
       // En la Alameda la pista es «avanza»; en el vagón no hay a dónde
       // avanzar, así que cada pata dice la suya y aquí solo se pregunta.
       if(route.banner>0)hint=route.noticeSegunda&&route.banner<=route.noticeMitad?route.noticeSegunda:route.notice;
+      else if(p.ofrece?.urbano)hint=(touch.matches?'TOCA CAMBIAR':'E')+'   /   '+(p.arma?'CAMBIA POR ':'TOMA ')+nombreOferta(p.ofrece);   // R15: se ofrece al acercarse
       else hint=via.pista(route,touch.matches);
     }
     else if(foes.some(e=>e.warn))hint=p.dodgeCool?(touch.matches?'SALTA SOBRE LA CARGA':'L   /   SALTA SOBRE LA CARGA'):touch.matches?'TOCA ESQUIVA   ↕':'ESPACIO   /   ESQUIVA';
@@ -315,7 +316,8 @@ window.Arena = (() => {
     else if(steps<p.breakUntil)hint='¡GUARDIA ROTA!   /   ATACA';
     else if(!assisted && foes.some(e=>e.guard && Math.abs(e.x-p.x)<310))
       hint=touch.matches?'ROMPE LA GUARDIA CON PUÑO O ESPECIAL':'ROMPE LA GUARDIA CON J O ESPECIAL';
-    else if(p.ofrece&&!p.eq)hint=(touch.matches?'TOCA CAMBIAR':'E')+'   /   ELIGE '+Equipo.TIPOS[p.ofrece.tipo].nombre;
+    else if(p.ofrece&&!p.eq&&!p.arma)hint=(touch.matches?'TOCA CAMBIAR':'E')+'   /   ELIGE '+nombreOferta(p.ofrece);
+    else if(p.arma&&!p.eq)hint=(touch.matches?'TOCA PUÑO':'J')+'   /   '+armaDe(p.arma.id).nombre+' · '+p.arma.usos+(p.arma.usos===1?' USO':' USOS')+(p.ofrece?'   /   '+(touch.matches?'TOCA CAMBIAR':'E')+' CAMBIA':'');
     else if(p.eq)hint=(Equipo.TIPOS[p.eq.tipo].uso==='pulsar'?(p.eq.municion?(touch.matches?'TOCA PUÑO':'J')+'   /   '+(p.eq.tipo==='bazuca'?'LANZA EMPANADA':'LANZA CHORIPÁN'):'COCINANDO   /   ESPERA EL SIGUIENTE'):(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+'   /   '+Equipo.TIPOS[p.eq.tipo].nombre)+(p.ofrece?'   /   E CAMBIA':'');
     else if(!p.usedGrab && canGrab())hint=touch.matches?'TOCA AGARRE PARA LANZAR':'I   /   AGARRA Y LANZA';
     else if(!route && steps<105 && !p.attacks)hint='SANTA LUCÍA   /   RESISTE 3 OLEADAS';
@@ -573,6 +575,7 @@ window.Arena = (() => {
       // D07: el control previo al perder una vida (o al recargar): el equipo del ultimo punto de control
       const eq=Equipo.restaurar(safe.eq);
       if(eq)p.eq=eq;
+      if(safe.arma&&armaDe(safe.arma.id))p.arma={id:safe.arma.id,usos:safe.arma.usos};
       score=safe.score;kills=safe.kills;now=safe.elapsed;
       if(safe.index)notice('PUNTO DE CONTROL   /   AVANZA  ▸',100);
     }else spawn();
@@ -732,7 +735,18 @@ window.Arena = (() => {
     A.fx('power',p.x);
     notice('¡'+Equipo.TIPOS[tipo].nombre+'!   /   MANTÉN '+(touch.matches?'PUÑO':'J'),120);
   }
+  function tomarArma(it){
+    const tipo=via.tomarArma?.(route,it.id);
+    if(!tipo)return;
+    const T=armaDe(tipo);
+    p.arma={id:tipo,usos:T.usos};                      // reemplaza la anterior sin duplicarla
+    cancelCharge();queued=null;fired=keys.has('hit');
+    A.fx('power',p.x);notice('¡'+T.nombre+'!   /   '+T.usos+' USOS   /   '+(touch.matches?'TOCA PUÑO':'J'),120);
+  }
+  const armaDe=id=>via.armas?.[id];
+  const nombreOferta=it=>it.urbano?armaDe(it.tipo).nombre:Equipo.TIPOS[it.tipo].nombre;
   function tomar(it){
+    if(it.urbano){tomarArma(it);return;}
     route.tomadas.add(it.id);
     if(it.tipo==='corazon'){                 // el corazon: +30, sin pasar de 100
       p.hp=Math.min(100,p.hp+30);
@@ -749,7 +763,11 @@ window.Arena = (() => {
   function recogerTick(){
     p.ofrece=null;
     const lista=route&&!p.jump?via.recogidas?.(route):null;
-    if(!lista)return;
+    if(!lista){
+      // R15: las armas de ocasion SIEMPRE se ofrecen (se puede pasar de largo con las manos libres)
+      if(route&&!p.jump){const of=via.ofertas?.(route,route.cam+p.x,p.y)||[];if(of.length)p.ofrece=of[0];}
+      return;
+    }
     const mundoX=route.cam+p.x;
     for(const it of lista){
       if(Math.abs(it.x-mundoX)<34&&Math.abs(it.y-p.y)<30){
@@ -880,22 +898,33 @@ window.Arena = (() => {
     }
     const voice={pedrito:5,lamon:7,eltono:9}[hero.id];
     A.voice(voice+(kind!=='hit'?1:0),p.x,(kind==='power'?.86:1)+Math.random()*.08,.34);
-    const m=moves[kind];
+    const arma=kind==='hit'&&p.arma?armaDe(p.arma.id):null;      // R15: el puño usa el implemento
+    const m=arma||moves[kind];
+    p.mv=arma||null;p.armaHits=0;p.usoGastado=false;
     if(kind==='hit')p.usedHit=true;
     if(kind==='kick')p.usedKick=true;
     p.attacks=(p.attacks||0)+1;
     p.struck=new Set();
     p.kind=kind;p.age=0;p.attack=m.wind+m.active;p.cool=p.attack+m.recover;
     if(kind==='hit'){
-      p.combo=p.connected && steps-p.previous<42?(p.combo+1)%3:0;
+      p.combo=arma?0:p.connected && steps-p.previous<42?(p.combo+1)%3:0;
       p.previous=steps; A.fx('swish',p.x);
     }else if(kind==='kick') A.fx('sweep',p.x);
     else{fired=true; held=0;}
     p.connected=false;
   }
+  // R15: restar un uso; al agotarlo vuelve el puño, pero solo tras levantar el dedo (no carga el especial sin querer)
+  function gastarUso(){
+    if(!p.arma)return;
+    p.arma.usos--;
+    if(p.arma.usos<=0){
+      p.arma=null;held=0;fired=keys.has('hit');
+      A.clang?.(.3);notice('SE ROMPIÓ   /   VUELVE EL PUÑO',80);
+    }else if(p.arma.usos===1)A.clang?.(.12);
+  }
   function combat(){
     if(p.cool) p.cool--;
-    if(!p.jump&&keys.has('hit')&&!fired&&!p.magic&&!p.eq){
+    if(!p.jump&&keys.has('hit')&&!fired&&!p.magic&&!p.eq&&!p.arma){
       held=Math.min(chargeTime,held+1);
       if(held===30)A.fx('charge',p.x);
     }
@@ -908,7 +937,7 @@ window.Arena = (() => {
     if(queued && --queued.ttl<=0)queued=null;
     if(!p.attack)return;
     p.attack--;p.age++;
-    const m=moves[p.kind];
+    const m=p.mv||moves[p.kind];
     if(p.age<m.wind || p.age>=m.wind+m.active)return;
     if(p.kind==='power'){
       if(p.age!==m.wind)return;
@@ -917,8 +946,17 @@ window.Arena = (() => {
       A.fx('power',p.x); return;
     }
     const alcance=m.range*hondo(p.y);
-    const dano=p.kind==='hit'&&p.combo===2?32:p.jump?34:m.damage;
-    for(const e of foes){
+    const dano=p.mv?m.damage:p.kind==='hit'&&p.combo===2?32:p.jump?34:m.damage;
+    if(p.mv){
+      // R15: un solo dano por blanco por ataque; prioriza cercania y luego orden de aparicion; tope de blancos
+      const cand=foes.map((e,i)=>({e,i,d:(e.x-p.x)*p.face})).filter(c=>!p.struck.has(c.e)&&c.d>=-15&&c.d<=alcance&&close(p,c.e))
+        .sort((a,b)=>Math.abs(a.d)-Math.abs(b.d)||a.i-b.i).slice(0,Math.max(0,m.blancos-p.armaHits));
+      for(const c of cand){
+        p.struck.add(c.e);p.armaHits++;
+        damage(c.e,dano,p.face,p.kind);
+        if(!p.usoGastado){p.usoGastado=true;gastarUso();}      // un solo desgaste por ataque que contacta (aunque bloqueen)
+      }
+    }else for(const e of foes){
       const d=(e.x-p.x)*p.face;
       if(!p.struck.has(e) && d>=-15 && d<=alcance && close(p,e)){
         p.struck.add(e);
@@ -1017,6 +1055,7 @@ window.Arena = (() => {
   // se gasto y el reintento ya no restituiria el control previo.
   function checkpoint(conEquipo=false){
     if(conEquipo&&route.tomadas)route.safe.eq=Equipo.guardable(p.eq);
+    if(conEquipo&&armaDe('bate')){if(p.arma)route.safe.arma={id:p.arma.id,usos:p.arma.usos};else delete route.safe.arma;}   // R15: ID y durabilidad, solo en un sector despejado
     via.fotografiar?.(route,conEquipo);
     route.volatile=!via.save(hero.id,route.safe);
   }
@@ -1367,6 +1406,13 @@ window.Arena = (() => {
       ctx.fillStyle='#e6b04a';ctx.fillRect(-w*.22,-6*z,3*z,12*z);
       ctx.restore();
     }
+    if(player&&p.arma&&armaDe(p.arma.id)){   // R15: el implemento en la mano (lo que lleva se ve; el punto de apoyo no cambia)
+      const T=armaDe(p.arma.id),sw=p.attack&&p.mv?Math.min(1,(p.age||0)/(T.wind+T.active)):0;
+      ctx.save();ctx.translate(w*.2+adjust,-h*.46);ctx.rotate(-1.2+sw*1.9);
+      ctx.fillStyle=T.color;ctx.fillRect(0,-3*z,T.range*.19*z,6*z);
+      ctx.fillStyle='#17111c';ctx.fillRect(T.range*.19*z-4*z,-4*z,5*z,8*z);
+      ctx.restore();
+    }
     if(player&&p.eq?.tipo==='terremoto'){   // manguera: de la mochila a las manos, a la altura de la cintura
       const C=Equipo.TIPOS[p.eq.tipo].colores;
       ctx.strokeStyle=C.borde;ctx.lineWidth=4*z;ctx.lineCap='round';
@@ -1601,6 +1647,12 @@ window.Arena = (() => {
     ctx.fillStyle='#443351';ctx.fillRect(22,94,224,6);
     ctx.fillStyle=p.magic?'#988ea1':hero.color;
     ctx.fillRect(22,94,224*(p.magic?1-p.magic/recharge:held/chargeTime),6);
+    if(p.arma&&!p.eq){
+      const T=armaDe(p.arma.id);
+      text(T.nombre+'   '+p.arma.usos+(p.arma.usos===1?' USO':' USOS'),22,108,11,p.arma.usos===1?'#ff9a7a':T.color);
+      for(let i=0;i<T.usos;i++){ctx.fillStyle=i<p.arma.usos?T.color:'#3a2a44';ctx.fillRect(22+i*20,113,16,5);}
+      if(p.arma.usos===1)text('¡ÚLTIMO USO!',140,108,11,'#ff9a7a');
+    }
     if(p.eq){
       const T=Equipo.TIPOS[p.eq.tipo];
       text(T.nombre+'   '+Math.ceil(p.eq.pasos/60)+' S',22,108,11,T.colores.borde);
@@ -1638,7 +1690,7 @@ window.Arena = (() => {
   function contextoAbajo(){
     if(p.recover>0)return {k:'levanta'};
     if(Math.abs(dy)>=.5)return {k:'esquiva'};                 // esquiva EXPLICITA: eje vertical >= 0,5
-    if(p.ofrece)return {k:p.eq?'cambia':'toma',ofrece:p.ofrece};
+    if(p.ofrece)return {k:(p.eq||p.arma)?'cambia':'toma',ofrece:p.ofrece};
     const t=p.grip?null:canGrab();
     if(t)return {k:'agarra',blanco:t};
     return {k:'esquiva'};
@@ -1668,7 +1720,8 @@ window.Arena = (() => {
     etiquetar('');
     if(ev.tipo==='toque'){toqueAccion();return;}
     if(ev.tipo==='mantener'){
-      if(!p.eq)sostenerCarga(ev.desde);
+      if(p.arma){press('hit','gesto');release('hit','gesto');}              // con arma de ocasion no hay carga: un golpe
+      else if(!p.eq)sostenerCarga(ev.desde);
       else if(Equipo.TIPOS[p.eq.tipo].uso==='mantener')press('hit','gesto');   // chorro continuo hasta soltar
       else{press('hit','gesto');release('hit','gesto');}                       // un solo lanzamiento
       return;

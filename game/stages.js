@@ -48,6 +48,7 @@ const Alameda=(()=>{
     // Alameda era la única que no se nombraba, y lo que no se nombra se lee
     // como «no hay campaña».
     // R14: el bloque del decorado es opcional y versionado; si no cuadra se descarta y la partida sigue
+    if(safe.arma!==undefined){const a=limpiarArma(safe.arma);if(a)safe.arma=a;else delete safe.arma;}
     const deco=limpiarDeco(safe.deco);
     if(!deco.c.length&&!deco.b.length&&!Object.keys(deco.e).length)delete safe.deco;
     return {via:'alameda',safe,cam,x:world-cam,locked:false,wait:0,stairs:0,banner:0,
@@ -165,8 +166,26 @@ const Alameda=(()=>{
     {id:'M03',x:1280,y:390,t:'tele',c:2,k:'peso',v:500},
     {id:'M04',x:1350,y:390,t:'tele',c:2,k:'peso',v:500},
     {id:'M05',x:1420,y:390,t:'tele',c:2,k:'peso',v:500},
+    {id:'K01',x:1870,y:456,t:'cajon',c:2,k:'arma',v:'bate'},
+    {id:'S01',x:3360,y:390,t:'poste',c:2,k:'arma',v:'letrero'},
+    {id:'P01',x:5520,y:455,t:'semaforo',c:2,k:'arma',v:'semaforo'},
     {id:'B01',x:7130,y:389,t:'botiquin',c:2,k:'corazon',v:15}
   ];
+  // R15 · armas de ocasion: UN espacio de arma temporal. Pasos de preparar/activo/recuperar, alcance a y 421,
+  // dano, usos y blancos por golpe. El baston retractil (P02) es de R16 y no existe aqui.
+  const ARMAS={
+    bate:{nombre:'BATE',wind:5,active:5,recover:12,range:172,damage:27,usos:5,blancos:2,color:'#c9a066'},
+    letrero:{nombre:'LETRERO',wind:7,active:6,recover:14,range:190,damage:31,usos:3,blancos:2,color:'#d9534f'},
+    semaforo:{nombre:'SEMÁFORO',wind:11,active:7,recover:20,range:210,damage:44,usos:2,blancos:3,color:'#f2c230'}
+  };
+  // Del control solo viaja el ID y la durabilidad, validados; nunca una referencia al dibujo.
+  function limpiarArma(raw){
+    try{
+      const a=ARMAS[raw?.id];
+      if(!a||!Number.isInteger(raw.usos)||raw.usos<1||raw.usos>a.usos)return null;
+      return {id:raw.id,usos:raw.usos};
+    }catch{return null;}
+  }
   const DECO_ID=Object.fromEntries(DECO.map(o=>[o.id,o]));
   const VUELTO_MAX=DECO.filter(o=>o.k==='peso').reduce((a,o)=>a+o.v,0);   // 1600
   const SEMIANCHO=20;
@@ -225,6 +244,7 @@ const Alameda=(()=>{
     if(!r.deco)return out;
     for(const q of [...r.deco.b]){
       const o=DECO_ID[q.id];
+      if(o.k==='arma')continue;               // las armas solo se OFRECEN: se toman con E, el boton o el barrido hacia abajo
       if(Math.abs(q.x-mundoX)>38||Math.abs(q.y-y)>24)continue;
       if(o.k!=='peso'&&hp>=100)continue;
       r.deco.b=r.deco.b.filter(z=>z.id!==q.id);
@@ -232,6 +252,16 @@ const Alameda=(()=>{
       out.push({id:q.id,k:o.k,v:o.v,x:q.x,y:q.y});
     }
     return out;
+  }
+  function ofertas(r,mundoX,y){
+    return (r.deco?.b||[]).filter(q=>DECO_ID[q.id].k==='arma'&&Math.abs(q.x-mundoX)<=38&&Math.abs(q.y-y)<=24)
+      .map(q=>({urbano:true,id:q.id,tipo:DECO_ID[q.id].v,x:q.x,y:q.y}));
+  }
+  function tomarArma(r,id){
+    const q=r.deco.b.find(z=>z.id===id);
+    if(!q||DECO_ID[id].k!=='arma')return null;
+    r.deco.b=r.deco.b.filter(z=>z.id!==id);r.deco.c.push(id);
+    return DECO_ID[id].v;
   }
   const vueltoCompleto=r=>vuelto(r)===VUELTO_MAX;
   const vuelto=r=>(r.deco?.c||[]).reduce((a,id)=>a+(DECO_ID[id].k==='peso'?DECO_ID[id].v:0),0);
@@ -255,6 +285,18 @@ const Alameda=(()=>{
       ctx.fillStyle='#00000040';ctx.fillRect(-20,-3,40,6);
       if(n<2){ctx.fillStyle='#e9e2d0';ctx.fillRect(-18,-26,17,26);ctx.fillRect(1,-22,17,22);ctx.fillStyle='#c93a3a';ctx.fillRect(-18,-26,17,5);ctx.fillRect(1,-22,17,5);marca();}
       else{ctx.fillStyle='#e9e2d0';ctx.fillRect(-18,-6,14,6);ctx.fillRect(6,-4,12,4);ctx.fillStyle='#fff6db';ctx.fillRect(-9,-20,22,14);ctx.fillStyle='#17111c';ctx.font='bold 4px system-ui';ctx.textAlign='center';ctx.fillText('TOTAL A PAGAR',2,-14,20);ctx.fillText('UN OJO DE LA CARA',2,-8,20);}
+    }else if(o.t==='cajon'||o.t==='poste'||o.t==='semaforo'){
+      ctx.fillStyle='#00000040';ctx.fillRect(-22,-3,44,6);
+      if(o.t==='cajon'){
+        if(n<2){ctx.fillStyle='#8a6a3a';ctx.fillRect(-20,-30,40,30);ctx.fillStyle='#5e4524';ctx.fillRect(-20,-30,40,4);ctx.fillRect(-20,-16,40,3);ctx.fillStyle='#e8c07a';ctx.fillRect(-14,-24,12,4);if(n===1){ctx.strokeStyle='#17111c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(8,-30);ctx.lineTo(3,-18);ctx.lineTo(10,-6);ctx.stroke();}marca();}
+        else{ctx.fillStyle='#5e4524';ctx.fillRect(-20,-8,16,8);ctx.fillRect(6,-5,14,5);}
+      }else if(o.t==='poste'){
+        ctx.fillStyle='#3a3a44';ctx.fillRect(-3,-56,6,56);
+        if(n<2){ctx.fillStyle='#1d5a8a';ctx.fillRect(-22,-58,44,18);ctx.fillStyle='#fff6db';ctx.font='bold 6px system-ui';ctx.textAlign='center';ctx.fillText('SANTA LUCÍA',0,-46,40);if(n===1){ctx.strokeStyle='#17111c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(6,-58);ctx.lineTo(2,-48);ctx.lineTo(8,-40);ctx.stroke();}marca();}
+      }else{
+        ctx.fillStyle='#2d2d36';ctx.fillRect(-3,-60,6,60);
+        if(n<2){ctx.fillStyle='#17111c';ctx.fillRect(-8,-60,16,34);ctx.fillStyle=n?'#4a3a3a':'#d94a3a';ctx.fillRect(-4,-56,8,8);ctx.fillStyle='#7a6a2a';ctx.fillRect(-4,-46,8,8);ctx.fillStyle='#2a5a3a';ctx.fillRect(-4,-36,8,8);if(n===1){ctx.strokeStyle='#e8e0cb';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(8,-58);ctx.lineTo(1,-44);ctx.lineTo(8,-30);ctx.stroke();}marca();}
+      }
     }else if(o.t==='tele'){
       ctx.fillStyle='#00000040';ctx.fillRect(-22,-3,44,6);
       ctx.fillStyle='#221a2a';ctx.fillRect(-20,-34,40,30);ctx.fillRect(-12,-4,24,4);
@@ -278,7 +320,8 @@ const Alameda=(()=>{
     const o=DECO_ID[q.id];
     ctx.save();ctx.translate(sx,q.y+14);
     ctx.fillStyle='#00000050';ctx.fillRect(-10,-2,20,5);
-    if(o.k==='peso'){ctx.fillStyle='#e8c14a';ctx.fillRect(-8,-14,16,12);ctx.fillStyle='#17111c';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText('$',0,-5);}
+    if(o.k==='arma'){const A_=ARMAS[o.v];ctx.fillStyle=A_.color;ctx.save();ctx.rotate(-.5);ctx.fillRect(-14,-10,28,6);ctx.fillStyle='#17111c';ctx.fillRect(10,-10,4,6);ctx.restore();}
+    else if(o.k==='peso'){ctx.fillStyle='#e8c14a';ctx.fillRect(-8,-14,16,12);ctx.fillStyle='#17111c';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText('$',0,-5);}
     else if(o.k==='pan'){ctx.fillStyle='#c98a3c';ctx.beginPath();ctx.ellipse(0,-8,12,6,-.2,0,6.3);ctx.fill();ctx.fillStyle='#8a5a22';ctx.fillRect(-6,-10,3,2);ctx.fillRect(1,-8,3,2);}
     else{ctx.fillStyle='#e0364a';ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(-10,-11);ctx.lineTo(-5,-16);ctx.lineTo(0,-11);ctx.lineTo(5,-16);ctx.lineTo(10,-11);ctx.fill();}
     ctx.fillStyle='#ffcf61';ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(6,-28);ctx.lineTo(0,-22);ctx.lineTo(-6,-28);ctx.fill();      // rombo oro: se recoge
@@ -377,7 +420,7 @@ const Alameda=(()=>{
     return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'BAJA AL METRO  ▸',110];
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
-  return {id:'alameda',etapa:1,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,portadas:PORTADAS,muro:MURO,bcd:BCD,
+  return {id:'alameda',etapa:1,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,ofertas,tomarArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,portadas:PORTADAS,muro:MURO,bcd:BCD,
     back,front,wave,pista,aviso,avance,
     assets:['ruta05','hitos05'],music:'cerro',title:'ALAMEDA',
     aria:'Campaña de la Alameda',goal:'Avanza hasta el Metro Baquedano',

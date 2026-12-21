@@ -46,6 +46,7 @@ SUITES = [
     "test-clasificador.py", # R12: el esquema de gestos, un contacto una intencion
     "test-transmision.py",  # R13: la transmision del 17, el Kioskito y las portadas
     "test-decorado.py",     # R14: cajas, bolsas y televisores de BCD
+    "test-armas.py",        # R15: bate, letrero y semaforo portatiles
     "test-estabilidad.py",  # R10: 100 secuencias, 30 navegaciones y 20 interrupciones por mano
 ]
 
