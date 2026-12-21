@@ -310,6 +310,7 @@ window.Arena = (() => {
       else if(p.ofrece?.urbano)hint=(touch.matches?'TOCA CAMBIAR':'E')+'   /   '+(p.arma?'CAMBIA POR ':'TOMA ')+nombreOferta(p.ofrece);   // R15: se ofrece al acercarse
       else hint=via.pista(route,touch.matches);
     }
+    else if(foes.some(e=>e.esc?.fase==='aviso'))hint=touch.matches?'¡EMPUJÓN!   /   CAMBIA DE CARRIL O SALTA':'¡EMPUJÓN!   /   CAMBIA DE CARRIL O SALTA';
     else if(foes.some(e=>e.warn))hint=p.dodgeCool?(touch.matches?'SALTA SOBRE LA CARGA':'L   /   SALTA SOBRE LA CARGA'):touch.matches?'TOCA ESQUIVA   ↕':'ESPACIO   /   ESQUIVA';
     else if(foes.some(e=>e.runner && e.rest))hint='¡AHORA!   /   CONTRAATACA';
     else if(steps<p.evadeUntil)hint=touch.matches?'FRENA AL CORREDOR CON PATADA':'K   /   FRENA AL CORREDOR';
@@ -630,8 +631,8 @@ window.Arena = (() => {
       // `entrada` es la puerta por la que sube: sin ella se entra por el
       // canto de la pantalla, que en un vagón seria atravesar el testero.
       foes.push({x:entrada??(wave===1 && steps===0?656:edge===1?912:48),y,
-        face:entrada==null?-edge:(Math.sign(p.x-entrada)||1),runner:role==='runner',heavy:role==='heavy',guard:role==='heavy',
-        hp:{walk:36,heavy:60,runner:32}[role],cool:.5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0});
+        face:entrada==null?-edge:(Math.sign(p.x-entrada)||1),runner:role==='runner',heavy:role==='heavy'||role==='blindado',guard:role==='heavy'||(role==='blindado'&&!assisted),blindado:role==='blindado',
+        hp:{walk:36,heavy:60,runner:32,blindado:90}[role],cool:.5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0});
     }
   }
   function impact(x,y,color,pause=2){
@@ -693,10 +694,11 @@ window.Arena = (() => {
       return;
     }
     if(e.guard){
-      e.guard=false;e.blockUntil=0;
+      e.guard=false;e.guard0=false;e.blockUntil=0;
       if(!assisted){p.breakUntil=steps+40;A.fx('break',e.x);}
     }
     e.hp-=n; e.hurt=kind==='kick'?.39:.25; e.wind=e.attack=e.warn=e.dash=0; e.cool=.55;
+    if(e.esc){e.esc=null;e.guard0=false;}      // R16: golpearlo interrumpe el empujon; romper la guardia ya no se recupera
     const finisher=kind==='hit' && p.combo===2;
     // Serie geométrica de retroceso. Los dos primeros puños mantienen el objetivo en alcance.
     const room=Math.max(0,moves.hit.range*hondo(p.y)-Math.abs(e.x-p.x));
@@ -719,6 +721,7 @@ window.Arena = (() => {
   }
   function bajaDe(e){
     kills++;
+    if(e.blindado&&route)via.soltarBaston?.(route,route.cam+e.x,e.y,route.cam+p.x);      // R16: P02, una sola caida
     if(route){
       route.chain=steps-route.killStep<=180?Math.min(10,route.chain+1):0;
       route.killStep=steps;
@@ -969,6 +972,7 @@ window.Arena = (() => {
       impact(sx,383,roto?'#a8683a':'#b5f644',0);   // sin pausa de impacto extra por el objeto
       A.fx(roto?'kick':'punch',sx);
       if(g.ultimaTele)A.acordeon();
+      if(g.id==='P01'&&roto)A.sirena();      // R16: la sirena distorsionada contesta al semaforo
       for(let k=0;k<(roto?7:3);k++)bursts.push({x:sx+(k-3)*9,y:372-(k%3)*7,color:roto?'#a8683a':'#b5f644',life:.16+.02*(k%3)});
     }
     // E02: las mesas de la Fonda reciben el MISMO impacto (opcional: solo ese escenario las tiene).
@@ -1026,7 +1030,34 @@ window.Arena = (() => {
     if(route)route.chain=0;
     p.x+=e.face*18;clamp(p);A.fx('hurt',p.x);impact(p.x,p.y-95,'#ff294f');
   }
-  function occupied(){return foes.some(o=>o.wind>0 || o.warn || o.dash);}
+  function occupied(){return foes.some(o=>o.wind>0 || o.warn || o.dash || o.esc?.fase==='aviso'||o.esc?.fase==='activo');}
+  // R16 · empujon con escudo del blindado: aviso en el suelo 42 pasos (54 con asistencia), carril y direccion FIJOS al
+  // empezar; luego 6 pasos activos (alcance 138, |dy|<27, maximo 12 de dano UNA vez) y 54 pasos expuesto sin guardia.
+  function escudoTick(e){
+    const q=e.esc;
+    if(!q)return false;
+    if(q.fase==='aviso'){
+      if(--q.t<=0){q.fase='activo';q.t=6;A.fx('sweep',e.x);}
+      return true;
+    }
+    if(q.fase==='activo'){
+      const rel=(p.x-e.x)*q.dir;
+      if(!q.golpeo&&!p.inv&&!p.jump&&rel>=-10&&rel<=138&&Math.abs(p.y-q.y)<27){q.golpeo=true;hurtPlayer({face:q.dir},12);}
+      if(--q.t<=0){q.fase='expuesto';q.t=54;e.guard=false;e.cool=1.3;}
+      return true;
+    }
+    if(--q.t<=0){e.esc=null;e.guard=e.guard0!==false&&!assisted;}   // sin recuperar guardia mientras esta expuesto
+    return true;
+  }
+  function empujonDe(e,gap){
+    if(e.hurt||e.attack||e.cool>0||occupied())return false;
+    if(Math.abs(gap)>=130||!close(p,e))return false;
+    e.guard0=e.guard!==false&&e.guard0!==false;
+    e.esc={fase:'aviso',t:assisted?54:42,dir:Math.sign(gap)||e.face,y:e.y};
+    e.face=e.esc.dir;
+    A.voice(12,e.x,.74,.4);
+    return true;
+  }
   function runCharge(e,gap){
     if(e.rest){e.rest--;return true;}
     if(e.warn){
@@ -1256,6 +1287,7 @@ window.Arena = (() => {
       if(e.hurt||e.attack) continue;
       const gap=p.x-e.x;
       if(e.runner && runCharge(e,gap))continue;
+      if(e.blindado&&(escudoTick(e)||(e.wind<=0&&empujonDe(e,gap))))continue;
       if(e.wind>0){
         e.wind=Math.max(0,e.wind-dt);
         if(!e.wind){
@@ -1270,7 +1302,7 @@ window.Arena = (() => {
           if(Math.abs(gap)>78) e.x+=e.face*(e.heavy?44:e.runner?86:60)*dt;
           e.y+=capped(p.y-e.y,-39*dt,39*dt);e.stride+=dt;
           if(Math.floor(e.stride*1.85)!==Math.floor((e.stride-dt)*1.85))A.fx("drag",e.x);
-        }else if(e.cool<=0 && !occupied()){
+        }else if(e.cool<=0 && !occupied() && !e.blindado){
           e.wind=(e.heavy?42:30)*(assisted?1.3:1)*dt;
           A.voice(e.heavy?12:14,e.x,e.heavy?.82:1.06,.38);
         }
@@ -1391,6 +1423,17 @@ window.Arena = (() => {
       ctx.fillStyle=C.borde;ctx.fillRect(-w*.47+adjust,-h*.52,w*.2,h*.05);
     }
     ctx.drawImage(player?art[1]:art[2],...box,-w/2+adjust,-h+4,w,h);
+    if(!player&&a.blindado){          // R16: uniforme verde oscuro roto, casco ladeado, visor opaco con grieta y ojos fuera de color
+      ctx.fillStyle='#1d3a2a';ctx.fillRect(-w*.26+adjust,-h*.62,w*.52,h*.3);
+      ctx.fillStyle='#10241a';ctx.fillRect(-w*.26+adjust,-h*.5,w*.52,h*.05);
+      ctx.fillStyle='#2b4a38';ctx.fillRect(-w*.3+adjust,-h*.66,w*.1,h*.06);ctx.fillRect(w*.2+adjust,-h*.66,w*.1,h*.06);
+      ctx.save();ctx.translate(adjust,-h*.93);ctx.rotate(.17);
+      ctx.fillStyle='#223d2d';ctx.beginPath();ctx.ellipse(0,0,w*.2,h*.08,0,Math.PI,0);ctx.fill();ctx.fillRect(-w*.2,-1,w*.4,h*.04);
+      ctx.fillStyle='#0a0a10';ctx.fillRect(-w*.17,h*.03,w*.34,h*.05);
+      ctx.strokeStyle='#8bd0ff';ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(-w*.12,h*.03);ctx.lineTo(w*.12,h*.08);ctx.stroke();
+      ctx.fillStyle='#c93fff';ctx.fillRect(-w*.1,h*.045,w*.05,h*.015);ctx.fillRect(w*.05,h*.045,w*.05,h*.015);
+      ctx.restore();
+    }
     if(player&&p.eq?.tipo==='parrilla'){    // delantal blanco: el texto se dibuja SIN el espejo del cuerpo
       ctx.fillStyle='#fffdf2';ctx.fillRect(adjust-w*.15,-h*.56,w*.3,h*.27);
       ctx.fillStyle='#8f1d12';ctx.fillRect(adjust-w*.15,-h*.56,w*.3,h*.03);
@@ -1529,6 +1572,13 @@ window.Arena = (() => {
       for(let x=16;x<reach-16;x+=36){
         ctx.beginPath();ctx.moveTo(x,-12);ctx.lineTo(x+14,0);ctx.lineTo(x,12);ctx.stroke();
       }
+      ctx.restore();
+    }
+    for(const e of foes){      // R16: franja roja QUEBRADA del empujon (forma distinta a la del corredor; sin parpadeo)
+      const q=e.esc;if(!q||q.fase==='expuesto')continue;
+      const z=hondo(q.y);ctx.save();ctx.translate(e.x,q.y);ctx.scale(q.dir,1);
+      ctx.fillStyle=q.fase==='activo'?'#ed231eaa':'#ed231e66';
+      for(let x=0;x<138*z;x+=46*z){ctx.beginPath();ctx.moveTo(x,-22*z);ctx.lineTo(x+34*z,-22*z);ctx.lineTo(x+40*z,0);ctx.lineTo(x+34*z,22*z);ctx.lineTo(x,22*z);ctx.lineTo(x+6*z,0);ctx.closePath();ctx.fill();}
       ctx.restore();
     }
     for(const c of cards){

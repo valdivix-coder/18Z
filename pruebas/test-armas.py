@@ -56,10 +56,10 @@ with sync_playwright() as pw:
 
     ctx, pg, fallos = nueva()
     # ---------- 1 · la tabla ----------
-    tabla = pg.evaluate("probe('Object.entries(via.armas).map(([k,a])=>[k,a.wind,a.active,a.recover,a.range,a.damage,a.usos,a.blancos])')")
+    tabla = pg.evaluate("probe('Object.entries(via.armas).filter(([k])=>k!==`baston`).map(([k,a])=>[k,a.wind,a.active,a.recover,a.range,a.damage,a.usos,a.blancos])')")
     ok(tabla == [["bate", 5, 5, 12, 172, 27, 5, 2], ["letrero", 7, 6, 14, 190, 31, 3, 2], ["semaforo", 11, 7, 20, 210, 44, 2, 3]],
        "pasos, alcance, daño, usos y blancos de las tres piezas coinciden con la tabla", tabla)
-    ok(pg.evaluate("probe('via.decorado.every(o=>o.id!==`P02`)')"), "el baston retractil (P02) no existe todavia: queda para R16")
+    ok(pg.evaluate("probe('via.decorado.every(o=>o.id!==`P02`)')"), "P02 (el baston del blindado, R16) no es un objeto fijo del decorado: cae donde cae el rival")
 
     # ---------- 2 · K01: dos contactos y solo se OFRECE ----------
     ir(pg, 1870, 456, index=1)
@@ -146,7 +146,7 @@ with sync_playwright() as pw:
     pg.evaluate("probe('p.arma={id:`bate`,usos:1};0')")
     rec = pg.evaluate("probe('(()=>{const r=via.create(hero.id,true);return r.safe.arma;})()')")
     ok(rec == {"id": "letrero", "usos": 2}, "restaurar devuelve exactamente el ultimo control, no lo gastado despues", rec)
-    for nombre, mal in {"id ajeno": {"id": "baston", "usos": 3}, "usos cero": {"id": "bate", "usos": 0},
+    for nombre, mal in {"id ajeno": {"id": "mazo", "usos": 3}, "usos cero": {"id": "bate", "usos": 0},
                         "usos de mas": {"id": "semaforo", "usos": 9}, "usos texto": {"id": "bate", "usos": "5"},
                         "no es objeto": 7}.items():
         r = pg.evaluate("""m=>probe(`(()=>{const s={...route.safe,arma:${JSON.stringify(m)}};via.save(hero.id,s);const r=via.create(hero.id,true);return [r.safe.arma===undefined,r.safe.hp];})()`)""", mal)

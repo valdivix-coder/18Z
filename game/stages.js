@@ -176,6 +176,7 @@ const Alameda=(()=>{
   const ARMAS={
     bate:{nombre:'BATE',wind:5,active:5,recover:12,range:172,damage:27,usos:5,blancos:2,color:'#c9a066'},
     letrero:{nombre:'LETRERO',wind:7,active:6,recover:14,range:190,damage:31,usos:3,blancos:2,color:'#d9534f'},
+    baston:{nombre:'BASTÓN',wind:4,active:4,recover:10,range:153,damage:23,usos:6,blancos:1,color:'#6b7a8f'},
     semaforo:{nombre:'SEMÁFORO',wind:11,active:7,recover:20,range:210,damage:44,usos:2,blancos:3,color:'#f2c230'}
   };
   // Del control solo viaja el ID y la durabilidad, validados; nunca una referencia al dibujo.
@@ -186,7 +187,9 @@ const Alameda=(()=>{
       return {id:raw.id,usos:raw.usos};
     }catch{return null;}
   }
-  const DECO_ID=Object.fromEntries(DECO.map(o=>[o.id,o]));
+  // P02: el baston del blindado. No tiene sitio fijo: cae donde cae el rival (una sola vez por partida).
+  const DECO_DIN=[{id:'P02',t:'baston',c:0,k:'arma',v:'baston',dinamico:true}];
+  const DECO_ID=Object.fromEntries([...DECO,...DECO_DIN].map(o=>[o.id,o]));
   const VUELTO_MAX=DECO.filter(o=>o.k==='peso').reduce((a,o)=>a+o.v,0);   // 1600
   const SEMIANCHO=20;
   const tramoDe=x=>sectors.find(q=>x>=q.start&&x<q.start+q.width)||sectors[last];
@@ -207,7 +210,8 @@ const Alameda=(()=>{
         c.push(id);
       }
       for(const q of raw.b){
-        const o=DECO_ID[q?.id],t=o&&tramoDe(o.x);
+        const o=DECO_ID[q?.id],t=o&&tramoDe(o.dinamico&&Number.isInteger(q.x)?q.x:o.x);
+        if(o?.dinamico&&t.id!=='plaza')return decoVacio();
         if(!o||c.includes(q.id)||b.some(z=>z.id===q.id)||e[q.id]!==2)return decoVacio();
         if(!Number.isInteger(q.x)||!Number.isInteger(q.y)||q.x<t.start||q.x>=t.start+t.width||q.y<381||q.y>467)return decoVacio();
         b.push({id:q.id,x:q.x,y:q.y});
@@ -264,6 +268,14 @@ const Alameda=(()=>{
     return DECO_ID[id].v;
   }
   const vueltoCompleto=r=>vuelto(r)===VUELTO_MAX;
+  // R16: UNA sola caida de P02 (aunque el rival muera por lanzamiento o especial). Cae hacia el jugador, en el corredor.
+  function soltarBaston(r,x,y,haciaX){
+    if(!r.deco||r.deco.e.P02===2)return null;
+    const t=tramoDe(x),dir=Math.sign(haciaX-x)||1;
+    const q={id:'P02',x:Math.round(Math.min(t.start+t.width-20,Math.max(t.start+20,x+dir*24))),y:Math.round(Math.min(467,Math.max(381,y)))};
+    r.deco.e.P02=2;r.deco.b.push(q);
+    return q;
+  }
   const vuelto=r=>(r.deco?.c||[]).reduce((a,id)=>a+(DECO_ID[id].k==='peso'?DECO_ID[id].v:0),0);
   // Solo el punto de control de un sector DESPEJADO fotografia el decorado: perder una vida, pausar o cambiar
   // la asistencia no guardan cambios parciales. Lo pendiente fuera del tramo alcanzable se abandona.
@@ -401,7 +413,13 @@ const Alameda=(()=>{
   // Como suben las oleadas: por el canto de la pantalla, alternando lado.
   // Vivia en `spawn()`, y ahi no podia ser de otra manera para un vagon.
   function wave(r,n,side,steps){
-    const group=sectors[r.safe.index].waves[n-1]||[];
+    const group=(sectors[r.safe.index].waves[n-1]||[]).slice();
+    // R16: la decision se CONGELA al cerrarse la puerta (primera oleada de la plaza): si el semaforo ya cayo,
+    // el pesado de la segunda oleada es el blindado. Mismo total de rivales; nunca se suma otro.
+    if(sectors[r.safe.index].id==='plaza'){
+      if(n===1||r.blindado===undefined)r.blindado=(r.deco?.e?.P01===2);
+      if(n===2&&r.blindado){const i=group.indexOf('heavy');if(i>=0)group[i]='blindado';}
+    }
     return group.map((role,i)=>({role,edge:i%2&&r.safe.index? -side:side,
       at:steps+[0,36,94,135][i],y:[408,450,390,429][i]}));
   }
@@ -420,7 +438,7 @@ const Alameda=(()=>{
     return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'BAJA AL METRO  ▸',110];
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
-  return {id:'alameda',etapa:1,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,ofertas,tomarArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,portadas:PORTADAS,muro:MURO,bcd:BCD,
+  return {id:'alameda',etapa:1,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,ofertas,tomarArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,portadas:PORTADAS,muro:MURO,bcd:BCD,
     back,front,wave,pista,aviso,avance,
     assets:['ruta05','hitos05'],music:'cerro',title:'ALAMEDA',
     aria:'Campaña de la Alameda',goal:'Avanza hasta el Metro Baquedano',

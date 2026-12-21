@@ -164,7 +164,7 @@ with sync_playwright() as pw:
     # ---------- 7 · bloques invalidos: se descarta el decorado, la partida base sigue ----------
     ctx, pg, fallos = nueva()
     malos = {
-        "id ajeno": {"v": 1, "e": {"P02": 2}, "c": [], "b": []},
+        "id ajeno": {"v": 1, "e": {"Z99": 2}, "c": [], "b": []},
         "duplicado en c": {"v": 1, "e": {"M01": 2}, "c": ["M01", "M01"], "b": []},
         "cobrado y pendiente": {"v": 1, "e": {"M01": 2}, "c": ["M01"], "b": [{"id": "M01", "x": 381, "y": 390}]},
         "cobrado sin romper": {"v": 1, "e": {}, "c": ["M01"], "b": []},

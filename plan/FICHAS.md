@@ -240,11 +240,13 @@ código | R12 R14 | test-ruta test-combate test-gestos test-fisica test-ramadas 
 Evidencia `pruebas/test-armas.py` un solo desgaste por ataque que contacta
 
 ## R16 · Blindado zombi y bastón recuperable
-código | R15 | test-ruta test-combate test-fisica test-audio test-inicio
+código | R15 | test-ruta test-combate test-fisica test-audio test-inicio test-blindado
 
 **Archivos.** `game/stages.js`, `game/equipo.js` y `demo.js` en generación, guardia, baja y botín. Aplicar [HISTORIA · R16](HISTORIA.md).
 
 **Aceptar.** Solo si se soltó el semáforo antes de la puerta, sustituir un pesado de plaza. Mismo total de bajas y límite de tres. Aviso evitable, asistencia, máximo un premio P02 y seis usos. Sin arma de fuego en este corte.
+
+Evidencia `pruebas/test-blindado.py` solo la plaza lo recibe
 
 ## R17 · Verificar la ruta completa y la postal
 código | R16 | test-ruta test-metro test-ramadas test-fonda test-transiciones test-inicio test-sw
