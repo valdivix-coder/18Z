@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=83">
-<link rel="preload" href="demo.js?v=83" as="script">
+<link rel="stylesheet" href="demo.css?v=84">
+<link rel="preload" href="demo.js?v=84" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,7 +260,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B83</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B84</span></div>
   <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -318,6 +318,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <section id="arena" hidden aria-label="Santa Lucía">
     <canvas width="1280" height="720" id="fight" aria-label="Combate contra tres oleadas"></canvas>
     <div id="coach" role="status" aria-live="polite" hidden></div>
+    <div id="gestoEtiqueta" aria-hidden="true" hidden></div>
     <div id="pad"><div></div></div>
     <button id="hit" aria-label="Puño, mantener para especial"><b>J</b>PUÑO</button>
     <button id="dodge" aria-label="Esquivar, barra espaciadora"><b>↕</b>ESQUIVA</button>
@@ -330,6 +331,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <h1 id="result" role="status"></h1><p id="stats"></p>
       <label id="assistLabel"><input type="checkbox" id="assist"> Asistencia · repetir patada y avisos más largos</label>
       <label id="leftLabel"><input type="checkbox" id="leftHand"> Ataques a la izquierda</label>
+      <div id="esquemaFila" role="group" aria-label="Controles"><button id="esqBotones" type="button" aria-pressed="true">BOTONES</button><button id="esqGestos" type="button" aria-pressed="false">GESTOS</button></div>
+      <p id="gestoAyuda" hidden>GESTOS · izquierda: desliza para moverte (más lejos, más rápido) · derecha: toca para pegar, ↔ patada, ↑ salto, ↓ esquiva, toma o agarra (la etiqueta lo dice), mantén para cargar el poder. «Botones» vuelve sin perder la partida.</p>
       <svg id="vineta" viewBox="0 0 120 150" role="img" aria-label="Una figura con túnica oscura, forro amarillo y banda de ceniza" hidden>
         <path d="M60 8c-22 0-34 16-34 36 0 10 3 18 7 24-14 12-22 40-24 78h102c-2-38-10-66-24-78 4-6 7-14 7-24 0-20-12-36-34-36z" fill="#16101f" stroke="#2e2440" stroke-width="2"/>
         <path d="M60 30c-13 0-22 9-22 22 0 9 5 16 12 20h20c7-4 12-11 12-20 0-13-9-22-22-22z" fill="#050308"/>
@@ -382,7 +385,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=83"></script>
+<script src="identidad.js?v=84"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -1612,10 +1615,10 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=83"></script>
-<script src="game/metro.js?v=83"></script>
-<script src="game/equipo.js?v=83"></script>
-<script src="game/ramadas.js?v=83"></script>
-<script src="game/fonda.js?v=83"></script>
-<script src="demo.js?v=83"></script>
+<script src="game/stages.js?v=84"></script>
+<script src="game/metro.js?v=84"></script>
+<script src="game/equipo.js?v=84"></script>
+<script src="game/ramadas.js?v=84"></script>
+<script src="game/fonda.js?v=84"></script>
+<script src="demo.js?v=84"></script>
 </body></html>

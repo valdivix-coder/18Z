@@ -294,3 +294,16 @@
 #report #vineta{flex:0 0 100%;width:100%;height:84px;margin:0;display:block}
 #report #vineta[hidden]{display:none}
 #report #omitir{background:transparent;color:#d6d0e8;border-color:#8a82a8}
+
+/* R12 · esquema de gestos: se esconden los controles clasicos y la superficie recibe los toques */
+#arena.gestos #pad,#arena.gestos #hit,#arena.gestos #kick,#arena.gestos #dodge,#arena.gestos #jump,#arena.gestos #grab,#arena.gestos #equip{display:none!important}
+#arena.gestos #fight{touch-action:none}
+#gestoEtiqueta{position:absolute;left:50%;top:66%;transform:translateX(-50%);pointer-events:none;z-index:5;
+  font:700 22px 'Bungee',system-ui,sans-serif;color:#ffe597;text-shadow:0 2px 0 #12072b;letter-spacing:.06em;white-space:nowrap}
+#gestoEtiqueta[hidden]{display:none}
+#esquemaFila{display:none}
+#report.settings #esquemaFila{display:flex;flex-basis:100%;justify-content:center;gap:10px}
+#esquemaFila button{min-width:140px;min-height:48px;font:700 18px system-ui;color:#fff;background:#12072b;border:2px solid #8a82a8;border-radius:4px}
+#esquemaFila button[aria-pressed="true"]{border-color:#c5ff48;color:#c5ff48}
+#gestoAyuda{flex-basis:100%;margin:0;font:600 15px/1.35 system-ui;color:#d6d0e8;display:none}
+#report.settings #gestoAyuda:not([hidden]){display:block}

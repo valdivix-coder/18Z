@@ -204,11 +204,13 @@ código | R10 | test-pulgar test-inicio test-gestos test-fisica test-estable tes
 Evidencia `pruebas/test-pulgar.py` R11 mismo desplazamiento a 30 60 y 120 Hz
 
 ## R12 · Combatir sin buscar botones
-código | R11 | test-gestos test-inicio test-combate test-ramadas test-fisica test-audio
+código | R11 | test-gestos test-inicio test-combate test-ramadas test-fisica test-audio test-clasificador
 
 **Archivos.** `demo.js` en entrada, ataque, ayuda y equipo. `inicio.html` y `demo.css` en pausa y preferencia de mano. Seguir [GESTOS · R12](GESTOS.md). Integrar el movimiento de R11.
 
 **Aceptar.** Una intención por gesto, fronteras y desempates de la tabla, patada aérea, asistencia, recuperación, agarre y las tres armas. Botones por defecto y retorno sin perder partida. La evaluación con personas y A11 condicionan promover el esquema, no su disponibilidad opcional.
+
+Evidencia `pruebas/test-clasificador.py` las mismas intenciones al mismo paso en 568x320, 640x360 y 844x390, ambas manos
 
 ## R13 · La transmisión del 17 y el Kioskito
 código | R10 | test-portada test-inicio test-ruta test-rotulos test-audio test-transiciones

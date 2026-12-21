@@ -3,9 +3,10 @@ window.Arena = (() => {
   const panel = $('arena'), ctx = $('fight').getContext('2d');
   const pad = $('pad'), report = $('report');
   const keys = new Set();
-  // R11. Coordenadas CSS y dueños estables. R12 conectará esta fábrica a
-  // la superficie cuando el clasificador de ataques esté completo.
-  // No se exporta ni se activa un esquema parcial en el juego publicado.
+  let gesto = null;       // R12: se crea mas abajo; clearInput lo consulta antes si hace falta
+  // R11. Coordenadas CSS y dueños estables. R12 la conecta a la superficie del
+  // juego junto con el clasificador de ataques; el esquema «Gestos» es OPCIONAL
+  // (se elige en la pausa) y «Botones» sigue siendo el predeterminado.
   function crearPulgar(){
     let movimiento=null,accion=null;
     const vector={x:0,y:0};
@@ -40,6 +41,94 @@ window.Arena = (() => {
     const copia=c=>c?{id:c.id,x:c.x,y:c.y}:null;
     return {begin,move,end,reset(){movimiento=accion=null;vector.x=vector.y=0;},
       get vector(){return {...vector};},get snapshot(){return {move:copia(movimiento),action:copia(accion)};}};
+  }
+  /* ---------- R12 · clasificador de la zona de accion ----------
+     Un contacto produce COMO MAXIMO UNA intencion. Reloj: los pasos fijos de la simulacion, nunca los
+     cuadros dibujados. Umbrales de partida para la prueba (GESTOS · R12), no mediciones del publico:
+       barrido  ≤15 pasos, ≥28 px, eje dominante ≥1,35 veces el otro   (se ejecuta EN CUANTO se cumple)
+       toque    soltar en 1–15 pasos (menos de un paso cuenta 1), excursion maxima ≤12 px
+       mantener desde el paso 16 con excursion ≤12 px (se cuenta desde el apoyo original)
+       indeterminado: diagonal sin predominio, excursion >12 sin barrido valido al paso 15, o soltar
+                      antes de completar una carga → se cancela sin ataque (pista tras 2 fallos seguidos)
+     La posicion final se procesa ANTES de decidir un toque y la excursion maxima se conserva aunque se
+     vuelva al origen. En el paso 15 un barrido valido se acepta antes de evaluar la suelta. Mantenido
+     despues del 15, nunca se reconvierte en un barrido tardio. */
+  const UMBRAL_GESTO={toque:15,barrido:28,razon:1.35,excursion:12,mantener:16};
+  function crearClasificador(){
+    let c=null,fallos=0,pistaDada=false;
+    function barrido(k,paso){
+      const t=paso-k.paso0;
+      if(t>UMBRAL_GESTO.toque)return null;
+      if(Math.hypot(k.dx,k.dy)<UMBRAL_GESTO.barrido)return null;
+      const ax=Math.abs(k.dx),ay=Math.abs(k.dy);
+      if(ax>=UMBRAL_GESTO.razon*ay)return k.dx<0?'izquierda':'derecha';
+      if(ay>=UMBRAL_GESTO.razon*ax)return k.dy<0?'arriba':'abajo';
+      return null;                                       // diagonal sin predominio
+    }
+    function mide(k,x,y){
+      k.dx=x-k.x0;k.dy=y-k.y0;
+      k.exc=Math.max(k.exc,Math.hypot(k.dx,k.dy));
+    }
+    function malogro(k){
+      k.estado='indeterminado';fallos++;
+      const pista=fallos>=2&&!pistaDada;if(pista)pistaDada=true;
+      return {tipo:'indeterminado',id:k.id,pista};
+    }
+    function apoyar(id,x,y,paso){
+      if(c)return false;                                  // un contacto de accion a la vez
+      c={id,x0:x,y0:y,paso0:paso,dx:0,dy:0,exc:0,estado:'abierto'};
+      return true;
+    }
+    function mover(id,x,y,paso){
+      if(!c||c.id!==id||c.estado!=='abierto')return [];
+      mide(c,x,y);
+      const d=barrido(c,paso);
+      if(d){c.estado='resuelto';fallos=0;return [{tipo:'barrido',id,dir:d}];}
+      return [];
+    }
+    function tick(paso){
+      if(!c||c.estado!=='abierto')return [];
+      const t=paso-c.paso0;
+      if(t>=UMBRAL_GESTO.mantener){
+        if(c.exc<=UMBRAL_GESTO.excursion){c.estado='mantenido';fallos=0;return [{tipo:'mantener',id:c.id,desde:t}];}
+        return [malogro(c)];                              // paso 15 sin barrido valido y con excursion
+      }
+      return [];
+    }
+    function soltar(id,x,y,paso){
+      if(!c||c.id!==id)return [];
+      const k=c;
+      if(k.estado==='abierto')mide(k,x,y);                // la posicion final, antes de decidir
+      const out=[];
+      if(k.estado==='abierto'){
+        const d=barrido(k,paso);                           // en el 15 el barrido valido va antes que la suelta
+        const t=Math.max(1,paso-k.paso0);
+        if(d){fallos=0;out.push({tipo:'barrido',id,dir:d});}
+        else if(k.exc<=UMBRAL_GESTO.excursion&&t<=UMBRAL_GESTO.toque){fallos=0;out.push({tipo:'toque',id});}
+        else if(k.exc<=UMBRAL_GESTO.excursion){out.push({tipo:'mantener',id,desde:t},{tipo:'fin-mantener',id});fallos=0;}
+        else out.push(malogro(k));
+      }else if(k.estado==='mantenido')out.push({tipo:'fin-mantener',id});
+      else if(k.estado==='resuelto')out.push({tipo:'fin',id});
+      c=null;
+      return out;
+    }
+    // Pausa, panel, cambio de escena, salida del marco o cancelacion del sistema: se borra el gesto
+    // SIN convertir el final en golpe. `silencioso` = no cuenta como intento fallido.
+    function cancelar(id){
+      if(!c||(id!==undefined&&c.id!==id))return [];
+      const k=c;c=null;
+      return k.estado==='mantenido'?[{tipo:'fin-mantener',id:k.id,cancelado:true}]:[];
+    }
+    // El danio que interrumpe una carga la cancela, pero el contacto sigue hasta soltar sin producir ataque.
+    function interrumpir(){
+      if(!c||c.estado!=='mantenido')return [];
+      c.estado='cancelado';return [{tipo:'fin-mantener',id:c.id,cancelado:true}];
+    }
+    // Un especial ya lanzado consume el contacto: soltar despues no produce nada.
+    function consumir(){if(c&&c.estado==='mantenido')c.estado='resuelto';}
+    return {apoyar,mover,tick,soltar,cancelar,interrumpir,consumir,
+      get contacto(){return c?{id:c.id,estado:c.estado,paso0:c.paso0,exc:c.exc}:null;},
+      get fallos(){return fallos;}};
   }
   const coach=$('coach'), touch=matchMedia('(pointer:coarse)');
   for(const id of ['assist','leftHand']){
@@ -137,6 +226,8 @@ window.Arena = (() => {
       else if(!p.usedKick)hint=touch.matches?'TOCA PATADA PARA ALEJARLOS':'K   /   PATADA';
       else if(!p.usedPower)hint=(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+' 1,2 S   /   '+hero.power.toUpperCase();
     }
+    if(G()&&!hint&&steps<gesto.pistaHasta)hint='TOCA PARA PEGAR   ·   ↔ PATADA   ·   ↑ SALTO   ·   MANTÉN PARA CARGAR';   // un peligro siempre manda sobre la pista
+    if(G()&&hint)hint=hint.replace('PALANCA','DESLIZA').replace('MUEVE LA DESLIZA','DESLIZA PARA MOVERTE').replace('TOCA ESQUIVA','↓ ESQUIVA').replace('TOCA PUÑO PARA GOLPEAR','TOCA PARA PEGAR').replace('TOCA PATADA PARA ALEJARLOS','↔ PATADA   ·   ↑ SALTO').replace('MANTÉN PUÑO','MANTÉN PARA CARGAR').replace('TOCA AGARRE PARA LANZAR','↓ AGARRA').replace('TOCA CAMBIAR','↓ TOMA').replace('PATADA EN EL AIRE','BARRE ↔ PATADA AÉREA');
     if(coach.textContent!==hint)coach.textContent=hint;
     if(coach.hidden===Boolean(hint))coach.hidden=!hint;
   }
@@ -291,6 +382,7 @@ window.Arena = (() => {
   }
   function clearInput(){
     controls.clear();
+    if(gesto)gestoReset();
     release("hit"); release("kick"); queued=null; keys.clear(); origen.clear(); dx=dy=0; stick=null; pad.firstElementChild.style.transform='';
     // el pedido de equipo pendiente (hasta 8 pasos) tampoco puede sobrevivir a una pausa o a un cambio de modo
     if(p?.eq)p.eq.pedido=0;
@@ -411,7 +503,7 @@ window.Arena = (() => {
   function pause(){
     if(!active()) return;
     cancelAnimationFrame(frame); mode='pause';
-    const how=touch.matches?'Salto + Patada · Agarre de cerca · Esquiva para levantarte':'WASD · J puño · K patada · L salto · I agarre · Espacio esquiva';
+    const how=G()?'Desliza a un lado para moverte · Toca para pegar · ↔ patada · ↑ salto · ↓ esquiva, toma o agarra · Mantén para cargar':touch.matches?'Salto + Patada · Agarre de cerca · Esquiva para levantarte':'WASD · J puño · K patada · L salto · I agarre · Espacio esquiva';
     message('PAUSA',hero.nom+'  /  '+(route?via.sectors[via.visible(route)].name+' · '+route.safe.lives+' vidas':'Oleada '+wave+' de 3')+'  /  '+score+' pts\n'+how+'\nMantén '+(touch.matches?'puño':'J')+' 1,2 s para '+hero.power+' · '+hero.tip,'SEGUIR');
   }
   function spawn(){
@@ -671,11 +763,13 @@ window.Arena = (() => {
     p.eq=null;p.ofrece=null;held=0;fired=keys.has('hit');
     A.fx('click',p.x);
   }
+  let caraGesto=0,caraGestoHasta=-1;     // R12: la direccion del barrido prevalece SOLO durante ese ataque
   function attack(kind){
     p.recover=0;
     let nearest=moves[kind].range*hondo(p.y)||960;
     const axis=dx+Number(keys.has('right'))-Number(keys.has('left'));
-    if(Math.abs(axis)>=.15)p.face=Math.sign(axis);
+    if(caraGesto&&steps<=caraGestoHasta){p.face=caraGesto;caraGesto=0;}
+    else if(Math.abs(axis)>=.15)p.face=Math.sign(axis);
     else{
       for(const e of foes){
         const gap=e.x-p.x;
@@ -782,6 +876,7 @@ window.Arena = (() => {
     // El aturdimiento conserva los 0,23 s originales. Hasta el paso 27
     // se puede cambiar de carril incluso si la esquiva estaba recargando.
     cancelCharge();p.connected=false;queued=null;p.chain=0;
+    if(gesto)for(const ev of gesto.clas.interrumpir())ejecutarGesto(ev);     // R12: el daño cancela la carga, sin ataque al soltar
     if(route)route.chain=0;
     p.x+=e.face*18;clamp(p);A.fx('hurt',p.x);impact(p.x,p.y-95,'#ff294f');
   }
@@ -967,6 +1062,7 @@ window.Arena = (() => {
     if(route?.stairs){descend();return;}
     if(freeze>0){freeze--;return;}
     now+=dt;steps++;reinforce();
+    gestoTick();
     if(p.magic)p.magic--;
     for(const key of ['hurt','inv']) p[key]=Math.max(0,p[key]-dt);
     if(p.dodgeCool)p.dodgeCool--;
@@ -1260,6 +1356,7 @@ window.Arena = (() => {
       ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=hero.color;
       ctx.fillRect(0,0,960,540);ctx.globalAlpha=1;
     }
+    dibujarGestos();
     if(held>10){
       ctx.beginPath();ctx.strokeStyle=hero.color;ctx.lineWidth=5;
       const zc=hondo(p.y);
@@ -1408,6 +1505,170 @@ window.Arena = (() => {
     $('equip').hidden=!(p.ofrece&&mode==='fight');
     text(p.magic?'RECARGA '+(p.magic/60).toFixed(1)+' S':fired?'SUELTA EL PUÑO':held>6?'CARGANDO '+hero.power.toUpperCase():'MANTÉN PUÑO · 1,2 S',22,91,11,hero.color);
   }
+  /* ---------- R12 · el esquema de GESTOS (opcional; «Botones» es el predeterminado) ----------
+     Dos pulgares sin buscar botones. A la izquierda el movimiento libre de R11; a la derecha el
+     clasificador de arriba. Cada intencion se traduce a las MISMAS acciones que los botones y el teclado
+     (press/release con una fuente propia), asi que comparten enfriamientos, sonido, danio y animacion.
+     Teclado, mano invertida, asistencia y botones siguen intactos; volver a Botones no toca la partida. */
+  let esquema='botones';
+  gesto={pulgar:crearPulgar(),clas:crearClasificador(),dedos:new Map(),ctx:null,sueltas:[],
+    ultimoPulso:-99,cargando:false,etiqueta:'',pistaHasta:0};
+  if(prefs.get('esquema')==='gestos')esquema='gestos';      // solo existe si hubo una eleccion explicita
+  panel.classList.toggle('gestos',esquema==='gestos');
+  const G=()=>esquema==='gestos';
+  const ETIQUETAS={levanta:'↓ LEVÁNTATE',esquiva:'↓ ESQUIVA',toma:'↓ TOMA',cambia:'↓ CAMBIA',agarra:'↓ AGARRA'};
+  const lienzo=$('fight');
+  function etiquetar(t){
+    const e=$('gestoEtiqueta');
+    if(gesto.etiqueta===t)return;
+    gesto.etiqueta=t;e.textContent=t;e.hidden=!t;
+  }
+  // Orden exclusivo al confirmar el barrido hacia abajo: levantarse, cambiar/tomar equipo, agarrar, esquivar.
+  function contextoAbajo(){
+    if(p.recover>0)return {k:'levanta'};
+    if(Math.abs(dy)>=.5)return {k:'esquiva'};                 // esquiva EXPLICITA: eje vertical >= 0,5
+    if(p.ofrece)return {k:p.eq?'cambia':'toma',ofrece:p.ofrece};
+    const t=p.grip?null:canGrab();
+    if(t)return {k:'agarra',blanco:t};
+    return {k:'esquiva'};
+  }
+  function sostenerCarga(desde){
+    let f=origen.get('hit');if(!f)origen.set('hit',f=new Set());
+    f.add('gesto');keys.add('hit');
+    held=Math.max(0,Math.min(chargeTime,desde));            // se cuenta desde el apoyo original
+    if(p.magic)fired=true;                                   // un contacto iniciado en recarga no lanza poder al vencer esta
+    gesto.cargando=!p.magic;
+  }
+  function toqueAccion(){
+    if(!p.eq){press('hit','gesto');release('hit','gesto');return;}
+    if(Equipo.TIPOS[p.eq.tipo].uso==='mantener'){
+      if(steps-gesto.ultimoPulso<12)return;                  // separacion minima de 12 pasos, sin acumular
+      gesto.ultimoPulso=steps;press('hit','gesto');gesto.sueltas.push({n:'hit',en:steps+2});
+    }else{press('hit','gesto');release('hit','gesto');}      // parrilla o bazuca: UN lanzamiento
+  }
+  function ejecutarGesto(ev){
+    const k=gesto.ctx;
+    if(ev.tipo==='fin-mantener'){release('hit','gesto');gesto.cargando=false;return;}
+    if(ev.tipo==='fin'){if(k?.kickSostenida)release('kick','gesto');return;}
+    if(ev.tipo==='indeterminado'){if(ev.pista)gesto.pistaHasta=steps+120;return;}      // pista discreta, una vez, hasta 120 pasos
+    if(!k||!active())return;
+    // el equipo se determina AL APOYAR: si cambio, se agoto o se perdio, hace falta una intencion nueva
+    if(p.eq!==k.eq0)return;
+    etiquetar('');
+    if(ev.tipo==='toque'){toqueAccion();return;}
+    if(ev.tipo==='mantener'){
+      if(!p.eq)sostenerCarga(ev.desde);
+      else if(Equipo.TIPOS[p.eq.tipo].uso==='mantener')press('hit','gesto');   // chorro continuo hasta soltar
+      else{press('hit','gesto');release('hit','gesto');}                       // un solo lanzamiento
+      return;
+    }
+    if(ev.tipo!=='barrido')return;
+    if(ev.dir==='izquierda'||ev.dir==='derecha'){
+      caraGesto=ev.dir==='izquierda'?-1:1;caraGestoHasta=steps+10;   // la patada va hacia el barrido, aunque se camine al otro lado
+      press('kick','gesto');
+      if(!assisted)release('kick','gesto');else k.kickSostenida=true;      // con asistencia, mantener repite la patada
+      return;
+    }
+    if(ev.dir==='arriba'){press('jump','gesto');release('jump','gesto');return;}
+    const c=k.abajo;                                          // contexto fijado al apoyar, revalidado ahora
+    let valido=true;
+    if(c.k==='levanta')valido=p.recover>0;
+    else if(c.k==='toma'||c.k==='cambia')valido=!!p.ofrece&&p.ofrece===c.ofrece;
+    else if(c.k==='agarra')valido=!p.grip&&canGrab()===c.blanco;
+    if(!valido)return;                                        // nunca agarra a otro ni recoge otro objeto
+    if(c.k==='levanta'||c.k==='esquiva'){press('dodge','gesto');release('dodge','gesto');}
+    else if(c.k==='agarra'){press('grab','gesto');release('grab','gesto');}
+    else press('equip','gesto');
+  }
+  function gestoTick(){
+    if(!G()||!active())return;
+    for(const ev of gesto.clas.tick(steps))ejecutarGesto(ev);
+    if(gesto.sueltas.length){
+      for(const s of gesto.sueltas)if(s.en<=steps)release(s.n,'gesto');
+      gesto.sueltas=gesto.sueltas.filter(s=>s.en>steps);
+    }
+    if(gesto.cargando&&p.magic>0){          // el especial ya salio: se consume el contacto
+      release('hit','gesto');gesto.cargando=false;gesto.clas.consumir();
+    }
+  }
+  function gestoReset(){
+    for(const ev of gesto.clas.cancelar())ejecutarGesto(ev);
+    gesto.pulgar.reset();gesto.dedos.clear();gesto.ctx=null;gesto.sueltas=[];gesto.cargando=false;
+    etiquetar('');
+  }
+  lienzo.addEventListener('pointerdown',e=>{
+    if(!G()||!active()||route?.stairs)return;
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    const b=lienzo.getBoundingClientRect(),r={left:b.left,top:b.top,right:b.right,bottom:b.bottom};
+    const id=e.pointerId;
+    if(!gesto.pulgar.begin(id,e.clientX,e.clientY,r,panel.classList.contains('lefty')))return;
+    try{lienzo.setPointerCapture(id);}catch{gesto.pulgar.end(id);return;}
+    const mov=gesto.pulgar.snapshot.move?.id===id;
+    gesto.dedos.set(id,{x:e.clientX,y:e.clientY,mov});
+    if(!mov){
+      if(!gesto.clas.apoyar(id,e.clientX,e.clientY,steps)){gesto.pulgar.end(id);gesto.dedos.delete(id);return;}
+      gesto.ctx={id,eq0:p.eq,abajo:contextoAbajo(),kickSostenida:false};
+      etiquetar(ETIQUETAS[gesto.ctx.abajo.k]);
+    }
+    e.preventDefault();
+  });
+  document.addEventListener('pointermove',e=>{
+    const d=gesto.dedos.get(e.pointerId);
+    if(!d)return;
+    if(e.pointerType!=='touch'&&!e.buttons){soltarGesto(e,true);return;}      // un final perdido de raton o lapiz
+    d.x=e.clientX;d.y=e.clientY;
+    if(!gesto.pulgar.move(e.pointerId,e.clientX,e.clientY)){soltarGesto(e,true);return;}   // salio del marco: se cancela esa funcion
+    if(d.mov){const v=gesto.pulgar.vector;dx=v.x;dy=v.y;}
+    else for(const ev of gesto.clas.mover(e.pointerId,e.clientX,e.clientY,steps))ejecutarGesto(ev);
+  },true);
+  function soltarGesto(e,cancelar){
+    const id=e.pointerId,d=gesto.dedos.get(id);
+    if(!d)return;
+    gesto.dedos.delete(id);
+    if(d.mov){gesto.pulgar.end(id);dx=dy=0;return;}
+    const evs=cancelar?gesto.clas.cancelar(id):gesto.clas.soltar(id,e.clientX,e.clientY,steps);
+    gesto.pulgar.end(id);
+    etiquetar('');
+    for(const ev of evs)ejecutarGesto(ev);
+  }
+  for(const tipo of ['pointerup','pointercancel'])document.addEventListener(tipo,e=>soltarGesto(e,tipo==='pointercancel'),true);
+  document.addEventListener('lostpointercapture',e=>soltarGesto(e,true),true);
+  for(const tipo of ['touchend','touchcancel'])document.addEventListener(tipo,e=>{
+    if(e.touches.length===0)for(const id of [...gesto.dedos.keys()])soltarGesto({pointerId:id,clientX:0,clientY:0},true);
+  },true);
+  function dibujarGestos(){
+    if(!G()||!gesto.dedos.size)return;
+    const b=lienzo.getBoundingClientRect(),k=960/b.width;
+    ctx.save();ctx.strokeStyle=ctx.fillStyle=hero.color;
+    for(const [,d] of gesto.dedos){
+      const x=(d.x-b.left)*k,y=(d.y-b.top)*k;
+      ctx.globalAlpha=.22;ctx.lineWidth=4;
+      if(d.mov){
+        const o=gesto.pulgar.snapshot.move;
+        if(o){const ox=(o.x-b.left)*k,oy=(o.y-b.top)*k;
+          ctx.beginPath();ctx.arc(ox,oy,16,0,Math.PI*2);ctx.fill();
+          ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(x,y);ctx.stroke();}
+      }else{ctx.beginPath();ctx.arc(x,y,30,0,Math.PI*2);ctx.stroke();}
+    }
+    ctx.restore();
+  }
+  // Pausa: «Botones» o «Gestos». La preferencia se guarda SOLO tras una eleccion explicita; si falla la
+  // escritura vale durante la sesion. Cambiar de esquema no toca la partida.
+  function elegirEsquema(v){
+    if(v!=='botones'&&v!=='gestos')return;
+    esquema=v;gestoReset();clearInput();
+    panel.classList.toggle('gestos',G());
+    $('esqBotones').setAttribute('aria-pressed',String(!G()));
+    $('esqGestos').setAttribute('aria-pressed',String(G()));
+    $('gestoAyuda').hidden=!G();
+    prefs.set('esquema',v);
+    A.pick();
+  }
+  $('esqBotones').onclick=()=>elegirEsquema('botones');
+  $('esqGestos').onclick=()=>elegirEsquema('gestos');
+  $('esqBotones').setAttribute('aria-pressed',String(!G()));
+  $('esqGestos').setAttribute('aria-pressed',String(G()));
+  $('gestoAyuda').hidden=!G();
   function loop(time){
     if(!active())return;
     /* el medidor de la etapa A se alimenta aqui: es el unico sitio donde

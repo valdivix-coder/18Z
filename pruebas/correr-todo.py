@@ -43,6 +43,7 @@ SUITES = [
     "test-guardia.py",      # la pose de combate parece un cuerpo, no un pendulo
     "test-sw.py",           # una version entera o ninguna
     "test-inicio.py",       # primera partida y reingreso táctil
+    "test-clasificador.py", # R12: el esquema de gestos, un contacto una intencion
     "test-estabilidad.py",  # R10: 100 secuencias, 30 navegaciones y 20 interrupciones por mano
 ]
 
