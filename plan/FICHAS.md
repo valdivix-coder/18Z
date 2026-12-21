@@ -165,6 +165,8 @@ código | R06 | test-gestos test-inicio test-seleccion test-transiciones test-au
 
 **Aceptar.** N1–N4. Cancelar VOLVER conserva el selector. Enter durante una descarga retardada no abre una pelea prematura. Un contacto produce una transición como máximo. Siguen funcionando audio, lector, teclado, botones reales y dos pulsaciones nuevas deliberadas.
 
+Evidencia `pruebas/test-gestos.py` un arrastre de mas de 12 px, aunque acabe dentro del boton, no confirma
+
 ## R08 · Recuperar pantalla y traspaso sin mezclar partidas
 código | R07 | test-transiciones test-inicio test-estable test-ruta test-metro test-ramadas test-fonda
 

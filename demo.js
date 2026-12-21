@@ -1295,7 +1295,8 @@ window.Arena = (() => {
     if(e.key==='Escape'&&!e.repeat){
       if(active())pause();else if(mode==='pause')resume();else exit();
     }else if(e.key==='Enter' && !e.repeat && !report.hidden && !e.target.closest('button,input')){
-      $('retry').click();
+      // R07: solo con una accion visible Y habilitada, y nunca durante la carga (ahi retry esta oculto)
+      if(!$('retry').hidden&&!$('retry').disabled&&mode!=='loading'&&mode!=='off')$('retry').click();
     }else if(active()){
       const key=bindings[e.key.toLowerCase()];
       if(key){if(!e.repeat)press(key);e.preventDefault();}
@@ -1355,6 +1356,7 @@ window.Arena = (() => {
   $('change').onclick=()=>{cierraSecuencia();exit(true);};
   $('omitir').onclick=()=>{if(secuencia!==null)finAlterno();};
   $('retry').onclick=()=>{
+    if(mode==='loading'||mode==='off'||mode==='fight')return;   // R07: sin accion visible no hay que hacer
     wakeAudio();
     if(secuencia!==null){if(++secuencia<datosAlterno().paginas.length)paginaAlterna();else finAlterno();return;}
     if(mode==='error'){mode='off';open(hero,route?route.via:false);return;}

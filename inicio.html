@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=79">
-<link rel="preload" href="demo.js?v=79" as="script">
+<link rel="stylesheet" href="demo.css?v=80">
+<link rel="preload" href="demo.js?v=80" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,7 +260,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B79</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B80</span></div>
   <div id="prologo" aria-hidden="true"><span>18 DE SEPTIEMBRE</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -382,7 +382,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=79"></script>
+<script src="identidad.js?v=80"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -1313,7 +1313,49 @@ function alTocar(el, fn){
        Enter sobre la portada dejo de abrir el selector. El doble disparo
        del toque se resolvio donde de verdad dolia, excluyendo el boton
        de sonido del destrabe global; esta linea se queda como estaba. */
-    if(e.detail && Date.now() - ultimo < 800) return;
+    /* R07: el clic compatible de un toque o de un raton lleva `pointerType`; el de
+       un teclado o un lector de pantalla lo trae vacio. Con eso se consume el clic de
+       la MISMA secuencia aunque llegue con detail 0, sin tocar al teclado. */
+    if((e.detail || e.pointerType) && Date.now() - ultimo < 800) return;
+    fn(e);
+  });
+}
+
+/* R07: una accion IRREVERSIBLE (volver, lanzar la pelea) se confirma al SOLTAR dentro del mismo
+   boton y a no mas de 12 px del apoyo. Un arrastre, una cancelacion del sistema o perder el boton
+   la anulan; el teclado y los lectores (click sin puntero) siguen activando al instante. `alApoyar`
+   corre en el apoyo: ahi se concede el permiso de sonido, que no puede esperar al soltar. */
+/* El clic compatible de un toque que acaba de CAMBIAR de pantalla caeria sobre lo que hay debajo
+   (el boton de la portada) y volveria a abrirla: se traga el primero que llegue en medio segundo. */
+function tragarClic(){
+  var t = Date.now();
+  function h(ev){ if(Date.now() - t < 500){ ev.stopPropagation(); ev.preventDefault(); } document.removeEventListener("click", h, true); }
+  document.addEventListener("click", h, true);
+  setTimeout(function(){ document.removeEventListener("click", h, true); }, 520);
+}
+function alConfirmar(el, fn, alApoyar){
+  var dueno = null, x0 = 0, y0 = 0, ultimo = 0;
+  el.addEventListener("pointerdown", function(e){
+    e.stopPropagation();
+    if(dueno !== null) return;
+    dueno = e.pointerId; x0 = e.clientX; y0 = e.clientY; ultimo = Date.now();
+    try{ el.setPointerCapture(e.pointerId); }catch(_){}
+    if(alApoyar) alApoyar(e);
+  });
+  function fin(e){
+    if(e.pointerId !== dueno) return;
+    dueno = null;
+    if(e.type !== "pointerup") return;
+    var r = el.getBoundingClientRect();
+    var dentro = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if(dentro && Math.hypot(e.clientX - x0, e.clientY - y0) <= 12){ tragarClic(); fn(e); }
+  }
+  el.addEventListener("pointerup", fin);
+  el.addEventListener("pointercancel", fin);
+  el.addEventListener("lostpointercapture", function(e){ if(e.pointerId === dueno) dueno = null; });
+  el.addEventListener("click", function(e){
+    e.stopPropagation();
+    if((e.detail || e.pointerType) && Date.now() - ultimo < 800) return;   // el clic de ese mismo contacto
     fn(e);
   });
 }
@@ -1486,9 +1528,9 @@ var SEL = (function(){
   alTocar($("available"),()=>{
     choose(GRILLA.indexOf(last));slots.children[current].focus({preventScroll:true});A.pick();
   });
-  alTocar(go,()=>{if(!go.disabled){wakeAudio(); salir(true);}});
-  alTocar($("alameda"),()=>{if(!$("alameda").hidden){wakeAudio(); salir(true,true);}});
-  alTocar($("back"),()=>salir());
+  alConfirmar(go,()=>{if(!go.disabled){wakeAudio(); salir(true);}},()=>wakeAudio());
+  alConfirmar($("alameda"),()=>{if(!$("alameda").hidden){wakeAudio(); salir(true,true);}},()=>wakeAudio());
+  alConfirmar($("back"),()=>salir());
   document.addEventListener("keydown",e=>{
     if(!abierta || e.defaultPrevented) return;
     const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];
@@ -1570,10 +1612,10 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=79"></script>
-<script src="game/metro.js?v=79"></script>
-<script src="game/equipo.js?v=79"></script>
-<script src="game/ramadas.js?v=79"></script>
-<script src="game/fonda.js?v=79"></script>
-<script src="demo.js?v=79"></script>
+<script src="game/stages.js?v=80"></script>
+<script src="game/metro.js?v=80"></script>
+<script src="game/equipo.js?v=80"></script>
+<script src="game/ramadas.js?v=80"></script>
+<script src="game/fonda.js?v=80"></script>
+<script src="demo.js?v=80"></script>
 </body></html>
