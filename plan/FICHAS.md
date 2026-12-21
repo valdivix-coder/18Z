@@ -186,11 +186,13 @@ código | R08 | test-sw test-inicio test-ruta chk-icono
 Evidencia `pruebas/test-sw.py` una pieza con contenido incorrecto descarta la instalacion y queda la anterior entera
 
 ## R10 · Convertir los incidentes en regresiones permanentes
-código | R09 | test-inicio test-gestos test-medicion test-transiciones test-estable test-fisica test-sw
+código | R09 | test-inicio test-gestos test-medicion test-transiciones test-estable test-fisica test-sw test-estabilidad chk-matriz
 
 **Archivos.** Suites de R06–R09 y medición local de `inicio.html`. Seguir protocolo común y R10 de [ESTABILIDAD](ESTABILIDAD.md). Sin servicios externos de registro.
 
 **Aceptar.** Matriz I, N, V y S repetible, con comprobaciones que distingan las causas y verifiquen la recuperación. 100 secuencias de dedos, 30 navegaciones y 20 interrupciones por mano sin incidentes. Una regresión crítica bloquea seguir. Registrar A11 por separado, nunca certificar teléfonos con emulación.
+
+Evidencia `pruebas/test-estabilidad.py` secuencias de dedos por mano sin incidentes
 
 ## R11 · Movimiento libre con el pulgar
 código | R10 | test-inicio test-gestos test-fisica test-estable test-combate

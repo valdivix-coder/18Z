@@ -33,6 +33,8 @@ suite declarada no está en el disco, **falla** en vez de saltársela.
 | `test-medicion.py` | Medidas locales | Inyecta contadores en memoria para comprobar reloj, pausa, daño y primera pose. |
 | `test-guardia.py` | La pose de combate del selector no es un péndulo | Todo —peso, flexión y finta— salía del mismo seno: se veía fluida y mecánica a la vez. Anota además dos medidas que se probaron y NO separan |
 | `test-estable.py` | El juego no cambia de tamaño solo | El ancho del mundo salía de la proporción visible: esconder la barra del navegador movía 109 px de mundo y un 10 % de zoom a mitad de pelea |
+| `test-estabilidad.py` | R10: la matriz de estabilidad repetida por mano | 100 secuencias de dedos (pad, ataque, final normal, perdido en el elemento, cancelado o solo por la cuenta de dedos, y siempre la dirección opuesta al estar libre), 30 navegaciones con UNA sola pantalla activa y 20 interrupciones (oculta, foco, giro, pagehide) con la entrada soltada, pausa, reloj quieto y un solo bucle; la barra del navegador NO pausa. Semilla fija. No certifica teléfonos |
+| `chk-matriz.py` | Que la matriz I, N, V y S no se pierda | Lee las suites y exige cada caso (I1–I5, N1–N4, V1–V5, S1–S4), las repeticiones de R10, el barrido de 30/60/120 Hz y que A11 (`plan/A11-HARDWARE.md`) siga separada y sin emulación |
 | `test-sw.py` | Una versión entera o ninguna | El service worker iba archivo por archivo: con señal a medias servía el `inicio.html` nuevo con el `demo.js` viejo |
 | `test-fisica.py` | El mundo no depende de la pantalla | Mismas entradas a 30, 60 y 120 Hz tienen que dar el mismo paso, vida y posición; y un cuadro de ocho segundos no adelanta el mundo de golpe |
 

@@ -11,6 +11,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 | Necesidad | Comando |
 |---|---|
 | Estado, siguiente tarea y pruebas | `python3 herramientas/relevo.py` |
+| Qué se hizo, trampas medidas y pendientes | [plan/TRASPASO.md](plan/TRASPASO.md) |
 | Dependencias y bloqueos | `python3 herramientas/relevo.py --lista` |
 | Encargo concreto | `python3 herramientas/relevo.py --tarea R06` |
 | Dispositivo o arte disponible | `python3 herramientas/relevo.py --canal dispositivo` o `--canal arte` |

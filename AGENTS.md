@@ -19,4 +19,6 @@ La petición del usuario define el alcance. Si pide una auditoría, un plan o un
 
 ## Qué fuente manda
 
+Para retomar el trabajo, empieza por [el traspaso](plan/TRASPASO.md): qué se hizo, qué trampas se midieron y qué sigue pendiente.
+
 El código y las pruebas describen lo existente. `herramientas/avance.py` contiene el conteo. `plan/FICHAS.md` define lo pendiente y sus dependencias. `GUIA-04-4.md` fija el estilo donde no contradice la petición actual. Los informes numerados y `plan/historico/` son antecedentes. Si el comportamiento contradice una ficha, registra el caso que falla y respeta su resultado esperado.

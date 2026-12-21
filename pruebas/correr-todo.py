@@ -22,6 +22,7 @@ SUITES = [
     "chk-relevo.py",        # las tareas pendientes tienen ficha y una ruta de ejecución
     "chk-arte.py",          # integridad de los dibujos, sin navegador
     "chk-icono.py",         # el icono, el manifiesto y la instalacion
+    "chk-matriz.py",        # la matriz de estabilidad I, N, V y S sigue escrita y la validacion fisica no se simula
     "test-reparto.py",      # la lista unica calza con los archivos
     "test-portada.py",      # composicion de la pantalla de inicio
     "test-seleccion.py",    # grilla, panel y escala compartida
@@ -41,6 +42,7 @@ SUITES = [
     "test-guardia.py",      # la pose de combate parece un cuerpo, no un pendulo
     "test-sw.py",           # una version entera o ninguna
     "test-inicio.py",       # primera partida y reingreso táctil
+    "test-estabilidad.py",  # R10: 100 secuencias, 30 navegaciones y 20 interrupciones por mano
 ]
 
 def main():
