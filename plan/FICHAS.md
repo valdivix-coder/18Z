@@ -258,7 +258,7 @@ código | R16 | test-ruta test-metro test-ramadas test-fonda test-transiciones t
 Evidencia `pruebas/test-continuidad.py` la postal se descarga como PNG
 
 ## E04 · Relevo del Emperador al 50 %
-código | E03 R10 | test-combate test-fisica test-ruta test-audio
+código | E03 R10 | test-combate test-fisica test-ruta test-audio test-jefe
 
 **Archivos.** Máquina de estados del jefe, control previo y prueba de fonda. **Pasos.** Para el resto del reparto, 600 de salud. Ciclo de 480 pasos con 54 de aviso, 36 de carga, 144 de exposición de medallas y 246 de reagrupación. Máximo dos agentes. Fuera de exposición recibe un cuarto del daño redondeado, mínimo uno. Al cruzar 300, fijar 300, limpiar agentes, ataques, reservas y proyectiles, dejar un corazón de 30 e iniciar un único relevo. Usar diálogo satírico como ficción de la guía 13.
 

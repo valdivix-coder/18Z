@@ -201,13 +201,15 @@ with sync_playwright() as pw:
     ctx, pr, fallos = a_la_fonda(fonda('pedrito', hp=100, consumos=['corazon','arma']))
     espiar(pr)
     sc = pr.evaluate("probe('Math.round(score)')")
+    # E04: antes de la parada esta el Emperador; su relevo no es una victoria (lo cubre test-jefe)
     pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);foes=[];p.inv=9999;route.cam=6040;p.x=700;   // junto a la grieta
-      let n=0;while(n++<600&&mode==='fight')tick();})()`)""")
+      let n=0;while(n++<30&&!foes.some(e=>e.jefe))tick();foes[0].hp=301;golpeJefe(foes[0],99,1,'hit');freeze=0;tick();cierraRelevo();cancelAnimationFrame(frame);
+      p.inv=9999;p.x=700;n=0;while(n++<600&&mode==='fight')tick();})()`)""")
     pr.wait_for_function("Arena.state.mode==='result'")
     fin = pr.evaluate("""()=>({t:document.getElementById('result').textContent,share:!document.getElementById('share').hidden,
       w:window.__c.filter(x=>x==='win').length,score:Math.round(Number(probe('score'))),btn:document.getElementById('retry').textContent})""")
     ok('FIN DE LA PRUEBA' in fin['t'].upper() and fin['score']==sc and not fin['share'] and fin['w']==0,
-       'hasta que haya jefe se detiene como prueba: sin victoria, sin bono y sin postal final', fin)
+       'hasta que exista la segunda jefa se detiene como prueba: sin victoria, sin bono y sin postal final', fin)
     ok(pr.evaluate("Fonda.load('pedrito')?.index")==4,'y el control sigue guardado en la grieta')
     pr.tap('#retry'); pr.wait_for_function("Arena.state.mode==='fight'")
     vuelta = pr.evaluate("probe('[route.via,route.safe.index,route.safe.consumos]')")
@@ -532,7 +534,7 @@ with sync_playwright() as pw:
     # ---------- 9 · E03: la salida especial del Toño ----------
     ctx, p, fallos = abrir()
     d = p.evaluate("""['eltono','ELTONO','eltono ','',null,undefined,'pedrito','lamon','eltono2'].map(i=>Fonda.duelo(i))""")
-    ok(d == ['alterno', 'prueba', 'prueba', 'prueba', 'prueba', 'prueba', 'prueba', 'prueba', 'prueba'],
+    ok(d == ['alterno'] + ['emperador'] * 8,
        'solo el ID exacto «eltono» abre el final alternativo; ningun otro valor lo suplanta', d)
     ok(p.evaluate("Fonda.alterno.paginas.length")==3 and p.evaluate("Fonda.alterno.titulo")=='FINAL ALTERNATIVO',
        'la vineta son tres lineas inventadas y el desenlace se titula «Final alternativo»')
@@ -563,7 +565,7 @@ with sync_playwright() as pw:
         espiar(pr)
         sc = pr.evaluate("probe('Math.round(score)')")
         pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);foes=[];p.inv=9999;route.cam=6040;p.x=700;
-          let n=0;while(n++<600&&mode==='fight')tick();})()`)""")
+          let n=0;while(n++<600&&mode==='fight'){tick();const j=foes.find(e=>e.jefe);if(j){j.hp=301;golpeJefe(j,99,1,'hit');freeze=0;tick();cierraRelevo();cancelAnimationFrame(frame);p.inv=9999;p.x=700;}}})()`)""")
         pr.wait_for_function("Arena.state.mode==='result'")
         return ctx, pr, f_, sc
 
@@ -615,7 +617,7 @@ with sync_playwright() as pw:
     ok(not f2, 'sin errores al omitir', f2)
     ctx.close()
 
-    # el resto del reparto sigue su ruta normal (hoy, la parada de prueba)
+    # el resto del reparto sigue su ruta normal (el Emperador, su relevo y la parada de prueba)
     ctx, pr, f3, sc = a_la_grieta(fonda('lamon', hp=100, consumos=['corazon', 'arma']), 'lamon')
     v = vista(pr)
     ok('FIN DE LA PRUEBA' in v['h'].upper() and not v['omitir'] and not v['vineta'] and not v['share'] and v['w']==0,

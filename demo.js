@@ -310,6 +310,10 @@ window.Arena = (() => {
       else if(p.ofrece?.urbano)hint=(touch.matches?'TOCA CAMBIAR':'E')+'   /   '+(p.arma?'CAMBIA POR ':'TOMA ')+nombreOferta(p.ofrece);   // R15: se ofrece al acercarse
       else hint=via.pista(route,touch.matches);
     }
+    else if(route?.duelo?.fase==='pelea'){
+      const f=Jefes.fase(route.duelo.t);
+      hint=steps<route.duelo.grito?'«'+Jefes.EMPERADOR.grito+'»':f==='expuesto'?'¡AHORA!   /   PÉGALE A LAS MEDALLAS':f==='regrupo'?'SU UNIFORME RESISTE   /   ESPERA LAS MEDALLAS':'¡CARGA!   /   CAMBIA DE CARRIL O SALTA';
+    }
     else if(foes.some(e=>e.esc?.fase==='aviso'))hint=touch.matches?'¡EMPUJÓN!   /   CAMBIA DE CARRIL O SALTA':'¡EMPUJÓN!   /   CAMBIA DE CARRIL O SALTA';
     else if(foes.some(e=>e.warn))hint=p.dodgeCool?(touch.matches?'SALTA SOBRE LA CARGA':'L   /   SALTA SOBRE LA CARGA'):touch.matches?'TOCA ESQUIVA   ↕':'ESPACIO   /   ESQUIVA';
     else if(foes.some(e=>e.runner && e.rest))hint='¡AHORA!   /   CONTRAATACA';
@@ -548,7 +552,7 @@ window.Arena = (() => {
     panel.style.setProperty('--scene','url('+art[0].src+')');
     $('fight').style.backgroundImage='linear-gradient(#12072b22,#14092633),url('+art[0].src+')';
     if(recibo){retomarResultado(recibo);return;}
-    if(route?.via==='alameda')atlasBlindado();      // R16: se prepara en la CARGA (una vez): en plena pelea seria un tiron
+    preparaAtlas();      // R16: se prepara en la CARGA (una vez): en plena pelea seria un tiron
     reset();iniciarParte();resume();
     if(window.MEDIDA) MEDIDA.pelea(performance.now()-pedido);
     if(document.hidden || innerHeight>innerWidth*1.02)pause();
@@ -632,8 +636,8 @@ window.Arena = (() => {
       // `entrada` es la puerta por la que sube: sin ella se entra por el
       // canto de la pantalla, que en un vagón seria atravesar el testero.
       foes.push({x:entrada??(wave===1 && steps===0?656:edge===1?912:48),y,
-        face:entrada==null?-edge:(Math.sign(p.x-entrada)||1),runner:role==='runner',heavy:role==='heavy'||role==='blindado',guard:role==='heavy'||(role==='blindado'&&!assisted),blindado:role==='blindado',
-        hp:{walk:36,heavy:60,runner:32,blindado:90}[role],cool:.5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0});
+        face:entrada==null?-edge:(Math.sign(p.x-entrada)||1),runner:role==='runner',heavy:role==='heavy'||role==='blindado',guard:role==='heavy'||(role==='blindado'&&!assisted),blindado:role==='blindado',agente:role==='agente',
+        hp:{walk:36,heavy:60,runner:32,blindado:90,agente:36}[role],cool:.5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0});
     }
   }
   function impact(x,y,color,pause=2){
@@ -647,7 +651,7 @@ window.Arena = (() => {
     let distance=94*hondo(p.y),target=null;
     for(const e of foes){
       const gap=Math.abs(e.x-p.x);
-      if(e.hp>0&&close(e,p)&&gap<=distance&&!e.dash&&!e.warn&&(!e.guard||assisted)){
+      if(e.hp>0&&!e.jefe&&close(e,p)&&gap<=distance&&!e.dash&&!e.warn&&(!e.guard||assisted)){
         target=e;distance=gap;
       }
     }
@@ -680,6 +684,7 @@ window.Arena = (() => {
   }
   function damage(e,n,dir,kind){
     if(e.hp<=0 || e===p.grip?.e) return;
+    if(e.jefe){golpeJefe(e,n,dir,kind);return;}
     // El corredor esquiva puños altos hasta perder impulso por patada, especial o carga fallida.
     if(e.runner && !assisted && kind==='hit' && !e.exposed && !e.rest){
       e.slipUntil=steps+12;p.evadeUntil=steps+48;
@@ -720,7 +725,91 @@ window.Arena = (() => {
       lastImpact=now;
     }
   }
+  /* ---------- E04 · el Emperador (reglas puras y dibujo en game/jefes.js) ----------
+     El jefe vive en `foes`, asi lo alcanza TODO lo que ya alcanza a un rival; pero cada daño pasa por aqui. */
+  const enExposicion=()=>route?.duelo?.fase==='pelea'&&Jefes.fase(route.duelo.t)==='expuesto';
+  function golpeJefe(e,n,dir,kind){
+    const d=route?.duelo;
+    if(d?.fase!=='pelea')return;                             // dos daños en el mismo paso: el segundo ya no encuentra pelea
+    const abierto=enExposicion(),r=Jefes.golpe(e.hp,n,abierto);
+    e.hp=r.hp;d.destello=steps+7;
+    impact(e.x-dir*22,e.y-120*hondo(e.y),abierto?'#ffdc54':'#7d86a0',abierto?3:1);
+    A.fx(abierto?'kick':'block',e.x);
+    p.chain=steps-p.lastContact<=72?p.chain+1:1;p.lastContact=steps;p.best=Math.max(p.best||0,p.chain);
+    if(kind==='hit')p.connected=true;
+    d.dicho={txt:abierto?'−'+r.real:'RESISTE  −'+r.real,hasta:steps+34,x:e.x,y:e.y,abierto};
+    if(r.relevo)iniciaRelevo();
+  }
+  // Limpia TODO lo que pudiera seguir pegando. La escena se abre al final del paso, desde resolveRoute.
+  function iniciaRelevo(){
+    route.duelo.fase='relevo';
+    foes=[];reserve=[];proy=[];expl=[];cards=[];
+    Object.assign(p,{grip:null,attack:0,cool:0,jump:0,height:0,dodge:0,hurt:0,recover:0});
+    cancelCharge();queued=null;
+  }
+  function iniciaDuelo(){
+    const E=Jefes.EMPERADOR;
+    route.duelo={fase:'pelea',t:E.entrada,dir:-1,y:421,golpeo:false,grito:steps+150};
+    route.locked=true;route.banner=0;wave=0;foes=[];reserve=[];cards=[];
+    foes.push({jefe:E.id,x:700,y:421,hp:E.hp,face:-1,runner:false,heavy:true,guard:false,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0});
+    A.fx('thunder',800);Firma.sound('last');
+  }
+  // Un paso del jefe. El reloj es de JUEGO: la pausa no lo gasta.
+  function jefeTick(e){
+    const E=Jefes.EMPERADOR,d=route.duelo,t=d.t%E.ciclo,f=Jefes.fase(t);
+    if(d.fase!=='pelea')return;
+    if(f==='aviso'){
+      if(t===0){                                            // carril y direccion FIJOS; nadie mas prepara un golpe a la vez
+        d.dir=Math.sign(p.x-e.x)||e.face;d.y=e.y;d.golpeo=false;
+        for(const o of foes)if(o!==e){o.wind=0;o.attack=0;}
+        A.fx('charge',e.x);A.voice(12,e.x,.7,.5);
+      }
+      e.face=d.dir;
+    }else if(f==='carga'){
+      if(t===E.aviso)A.fx('sweep',e.x);
+      e.x=capped(e.x+d.dir*E.avance,70,800);e.stride+=dt*1.6;
+      if(!d.golpeo&&!p.inv&&!p.jump&&Math.abs(p.y-d.y)<E.carril&&Math.abs(p.x-e.x)<E.alcance){d.golpeo=true;hurtPlayer({face:d.dir},E.dano);}
+    }else if(f==='expuesto'){
+      if(t===E.aviso+E.carga)A.fx('break',e.x);
+    }else{
+      if(t===E.ciclo-E.regrupo){                             // llama agentes hasta completar dos
+        const faltan=E.agentes-foes.filter(o=>o.agente).length;
+        for(let i=0;i<faltan;i++)reserve.push({role:'agente',edge:i%2?-1:1,at:steps+30+i*40,y:i%2?450:396});
+        if(faltan>0)A.voice(11,e.x,.72,.5);
+      }
+      e.face=Math.sign(p.x-e.x)||e.face;                     // se rearma: toma distancia y busca tu carril, sin pegar
+      const meta=capped(p.x-e.face*250,100,770),ax=meta-e.x;
+      if(Math.abs(ax)>6)e.x+=Math.sign(ax)*78*dt;
+      e.y=capped(e.y+capped(p.y-e.y,-60*dt,60*dt),381,467);
+      e.stride+=dt;
+    }
+    d.t=(d.t+1)%E.ciclo;
+  }
+  let relevoPag=null;
+  function paginaRelevo(){
+    const q=Jefes.RELEVO[relevoPag];
+    report.classList.add('escena');draw();
+    message(q.quien,q.dice,relevoPag<Jefes.RELEVO.length-1?'SIGUE  ▸':'VOLVER A LA PELEA  ▸');
+    $('omitir').hidden=false;
+    if(relevoPag===1)A.clang?.(.6);
+  }
+  function abreRelevo(){
+    cancelAnimationFrame(frame);mode='escena';relevoPag=0;
+    A.fx('thunder',660);paginaRelevo();
+  }
+  // UNICO cierre: verla entera, omitirla o tocar dos veces llegan al mismo estado, una sola vez.
+  function cierraRelevo(){
+    if(mode!=='escena'||route?.duelo?.fase!=='relevo')return;
+    limpiaRelevo();
+    route.duelo.fase='hecho';route.locked=false;route.banner=0;
+    foes=[];reserve=[];proy=[];expl=[];cards=[];
+    bursts=[];freeze=0;
+    Object.assign(p,{x:250,y:421,face:1,inv:1,moving:false});
+    resume();
+  }
+  function limpiaRelevo(){relevoPag=null;report.classList.remove('escena');$('omitir').hidden=true;}
   function bajaDe(e){
+    if(e.agente)return;                                       // refuerzos que el jefe vuelve a llamar: no suman puntos ni bajas
     kills++;
     if(e.blindado&&route)via.soltarBaston?.(route,route.cam+e.x,e.y,route.cam+p.x);      // R16: P02, una sola caida
     if(route){
@@ -837,6 +926,7 @@ window.Arena = (() => {
     const T=Equipo.TIPOS[p.eq.tipo];
     const lista=Equipo.objetivos(p.eq,p,foes,hondo(p.y));
     for(const e of lista){
+      if(e.jefe){golpeJefe(e,T.dano,p.face,'item');continue;}
       e.hp-=T.dano;
       e.x=capped(e.x+p.face*T.empuje,36,924);
       p.chain=steps-p.lastContact<=72?p.chain+1:1;p.lastContact=steps;p.best=Math.max(p.best||0,p.chain);
@@ -1031,7 +1121,7 @@ window.Arena = (() => {
     if(route)route.chain=0;
     p.x+=e.face*18;clamp(p);A.fx('hurt',p.x);impact(p.x,p.y-95,'#ff294f');
   }
-  function occupied(){return foes.some(o=>o.wind>0 || o.warn || o.dash || o.esc?.fase==='aviso'||o.esc?.fase==='activo');}
+  function occupied(){return foes.some(o=>o.wind>0 || o.warn || o.dash || o.esc?.fase==='aviso'||o.esc?.fase==='activo'||(o.jefe&&['aviso','carga'].includes(Jefes.fase(route.duelo.t))));}
   // R16 · empujon con escudo del blindado: aviso en el suelo 42 pasos (54 con asistencia), carril y direccion FIJOS al
   // empezar; luego 6 pasos activos (alcance 138, |dy|<27, maximo 12 de dano UNA vez) y 54 pasos expuesto sin guardia.
   function escudoTick(e){
@@ -1149,6 +1239,8 @@ window.Arena = (() => {
       }
       return;
     }
+    if(route.duelo?.fase==='relevo'){if(mode==='fight')abreRelevo();return;}
+    if(route.duelo?.fase==='pelea')return;                     // el jefe manda: ni oleadas ni puertas
     if(!route.locked){
       if(route.banner>0)route.banner--;
       // R03: el tren y el combate son independientes. Mientras haya un rival
@@ -1156,6 +1248,7 @@ window.Arena = (() => {
       route.abordo=foes.length>0||reserve.length>0;
       const asiento=via.pasajero?.(route,foes.length);
       if(asiento)levantarPasajero(asiento);
+      if(via.reta?.(route,hero.id,p)){iniciaDuelo();return;}
       const llego=via.travel(route,p);
       // C05: el aviso de freno y el timbre de apertura los dispara el tren, una vez cada uno.
       if(route.sonido){if(route.sonido==='freno')A.fx('sweep',480);else A.coin();route.sonido=null;}
@@ -1241,7 +1334,7 @@ window.Arena = (() => {
     Firma.sound('wave');
     message(A_.titulo,A_.cuerpo+'\n'+resumenAlterno,'OTRA VEZ',true);   // postal de intento: no es victoria
   }
-  function cierraSecuencia(){secuencia=null;$('omitir').hidden=true;$('vineta').setAttribute('hidden','');}
+  function cierraSecuencia(){limpiaRelevo();secuencia=null;$('omitir').hidden=true;$('vineta').setAttribute('hidden','');}
   function tick(){
     if(route?.stairs){descend();return;}
     if(freeze>0){freeze--;return;}
@@ -1285,6 +1378,7 @@ window.Arena = (() => {
     foes=foes.filter(e=>e.hp>0);
     for(const e of foes){
       if(e===p.grip?.e)continue;
+      if(e.jefe){jefeTick(e);continue;}
       e.hurt=Math.max(0,e.hurt-dt);e.cool-=dt;e.attack=Math.max(0,e.attack-dt);
       if(e.hurt){e.x=capped(e.x+e.push*dt,36,924);e.push*=.86;}
       if(e.hurt||e.attack) continue;
@@ -1386,6 +1480,8 @@ window.Arena = (() => {
     if(!alto){ctx.moveTo(40,-20);ctx.lineTo(4,10);ctx.lineTo(18,40);ctx.lineTo(-14,90);}
     ctx.stroke();ctx.restore();
   }
+  // Los rivales que nacen de otro dibujo se arman en la CARGA: dentro de la pelea serian un tiron.
+  function preparaAtlas(){if(route?.via==='alameda')atlasBlindado();if(route?.via==='fonda')Jefes.preparar(art[2]);}
   const enemyRects=[[45,17,403,454],[556,22,328,450],[971,14,560,457],
     [38,526,414,475],[549,528,322,472],[970,525,563,476]];
   function text(str,x,y,size,color='#fff',align='left'){
@@ -1400,17 +1496,46 @@ window.Arena = (() => {
     lamon:[0,0,0,7,42,10],
     eltono:[0,0,-15,11,45,17]
   };
+  // E04 · lo que se lee en el piso: la franja de la carga (chevrones hacia donde va) y el aro dorado de la exposicion.
+  function dibujaDueloPiso(){
+    const d=route.duelo,E=Jefes.EMPERADOR,e=foes.find(o=>o.jefe),f=Jefes.fase(d.t);
+    if(!e)return;
+    if(f==='aviso'||f==='carga'){
+      const t=d.t%E.ciclo,x0=e.x,x1=f==='aviso'?capped(e.x+d.dir*E.avance*E.carga,70,800):capped(e.x+d.dir*E.avance*(E.aviso+E.carga-t),70,800);
+      const z=hondo(d.y),largo=Math.abs(x1-x0)+E.alcance,lleno=f==='aviso'?(t+1)/E.aviso:1;
+      ctx.save();ctx.translate(x0,d.y);ctx.scale(d.dir,1);
+      ctx.fillStyle='#ed231e4d';ctx.fillRect(0,-27*z,largo,54*z);ctx.fillStyle='#ed231e88';ctx.fillRect(0,-27*z,largo*lleno,54*z);      // se llena: cuando llega al final, carga
+      ctx.lineWidth=3;ctx.strokeStyle='#ffda65';ctx.strokeRect(0,-27*z,largo,54*z);
+      for(let x=18;x<largo-20;x+=44){ctx.beginPath();ctx.moveTo(x,-14*z);ctx.lineTo(x+16,0);ctx.lineTo(x,14*z);ctx.stroke();}
+      ctx.restore();
+    }else if(f==='expuesto'){
+      const z=hondo(e.y),k=1-(d.t%E.ciclo-E.aviso-E.carga)/E.expuesto;
+      ctx.lineWidth=5;ctx.strokeStyle='#4a3512';ctx.beginPath();ctx.ellipse(e.x,e.y-3,86*z,15*z,0,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='#ffdc54';ctx.beginPath();ctx.ellipse(e.x,e.y-3,86*z,15*z,0,-Math.PI/2,-Math.PI/2+Math.PI*2*k);ctx.stroke();          // cuanto queda
+    }
+  }
+  function dibujaDueloEncima(){
+    const d=route.duelo,e=foes.find(o=>o.jefe),f=Jefes.fase(d.t);
+    if(e&&f==='expuesto'){
+      const z=hondo(e.y),mx=e.x-e.face*4,my=e.y-128*z;
+      ctx.save();ctx.translate(mx,my);ctx.strokeStyle='#fff0b8';ctx.lineWidth=4;
+      for(let i=0;i<8;i++){const a=i*Math.PI/4+(REDUCE?0:now*1.4);ctx.beginPath();ctx.moveTo(Math.cos(a)*30,Math.sin(a)*30);ctx.lineTo(Math.cos(a)*44,Math.sin(a)*44);ctx.stroke();}
+      ctx.restore();
+    }
+    if(e&&f==='aviso')text('!',e.x,e.y-250*hondo(e.y),40,'#ffda44','center');
+    if(d.dicho&&steps<d.dicho.hasta){const k=(d.dicho.hasta-steps)/34;text(d.dicho.txt,d.dicho.x,d.dicho.y-(232+26*(1-k))*hondo(d.dicho.y),d.dicho.abierto?28:16,d.dicho.abierto?'#ffdc54':'#c3cbe0','center');}
+  }
   function sprite(a){
-    const player=a===p;
+    const player=a===p,poseJefe=a.jefe?Jefes.fase(route.duelo.t):'';
     const walk=Math.floor(a.stride*9)%4;
     const strike=p.attack && p.age>=moves[p.kind].wind;
     const plant=p.kind==='kick' && !p.hurt && !p.moving && !strike &&
       (p.attack || p.cool>moves.kick.recover-5);
     const idx=player?(p.grip?3:p.jump&&!strike?1:strike?({power:5,kick:4,hit:3})[p.kind]:plant?2:p.moving?[1,2,0,2][walk]:0)
-      :(a.heavy?3:0)+(a.attack?2:walk%2);
-    const box=(player?atlas[hero.id]:enemyRects)[idx];
+      :(a.heavy&&!a.jefe?3:0)+(a.attack||(a.jefe&&poseJefe==='carga')?2:walk%2);
+    const propio=a.jefe||(a.agente&&'agente'),box=(player?atlas[hero.id]:propio?Jefes.rects:enemyRects)[idx];
     const z=hondo(a.y);
-    const h=(player?177:a.heavy?169:162)*z;
+    const h=(player?177:a.jefe?236:a.agente?182:a.heavy?169:162)*z;
     const w=box[2]*h/box[3];
     ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));
     /* la sombra encoge con el cuerpo: es la misma mancha vista de mas lejos */
@@ -1459,6 +1584,10 @@ window.Arena = (() => {
     if(a.hurt&&!REDUCE)ctx.rotate((player?-1:1)*.16*Math.min(1,a.hurt*7));
     if(player && p.inv>0 && Math.floor(now*14)%2) ctx.globalAlpha=.64;
     if(!player&&a.wind)ctx.translate(7,0);
+    if(a.jefe){                                  // se echa atras al avisar y se dobla, sin aire, al quedar expuesto
+      if(poseJefe==='aviso')ctx.rotate(.07);
+      if(poseJefe==='expuesto'){ctx.rotate(-.13);if(!REDUCE)ctx.translate(0,Math.round(Math.sin(now*9)*2));}
+    }
     const adjust=player?offsets[hero.id][idx]:a.attack?-19:0;
     if(player && strike && !REDUCE && idx!==5){
       // El arco muestra el límite efectivo aun si la pose es más corta.
@@ -1476,7 +1605,7 @@ window.Arena = (() => {
       ctx.fillStyle=C.mochila;ctx.fillRect(-w*.47+adjust,-h*.68,w*.2,h*.26);
       ctx.fillStyle=C.borde;ctx.fillRect(-w*.47+adjust,-h*.52,w*.2,h*.05);
     }
-    ctx.drawImage(player?art[1]:a.blindado?atlasBlindado():art[2],...box,-w/2+adjust,-h+4,w,h);
+    ctx.drawImage(player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
     if(!player&&a.blindado)dibujaEscudo(a,box,w,h,adjust);
     if(player&&p.eq?.tipo==='parrilla'){    // delantal blanco: el texto se dibuja SIN el espejo del cuerpo
       ctx.fillStyle='#fffdf2';ctx.fillRect(adjust-w*.15,-h*.56,w*.3,h*.27);
@@ -1596,6 +1725,7 @@ window.Arena = (() => {
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,960,540);
     if(route){route.reducido=REDUCE;route.paso=steps;route.tema=relojTema();via.back(ctx,route,art);}
+    if(route?.duelo?.fase==='relevo'){if(relevoPag!==null)Jefes.escena(ctx,relevoPag,art[2]);coach.hidden=true;return;}
     if(route?.stairs>=96){coach.hidden=true;return;}
     if(!REDUCE && p.attack && p.kind==='power' && p.age>=3){
       ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=hero.color;
@@ -1619,6 +1749,7 @@ window.Arena = (() => {
       }
       ctx.restore();
     }
+    if(route?.duelo?.fase==='pelea')dibujaDueloPiso();
     for(const e of foes){      // R16: franja roja QUEBRADA del empujon (forma distinta a la del corredor; sin parpadeo)
       const q=e.esc;if(!q||q.fase==='expuesto')continue;
       const z=hondo(q.y);ctx.save();ctx.translate(e.x,q.y);ctx.scale(q.dir,1);
@@ -1650,6 +1781,7 @@ window.Arena = (() => {
       ctx.translate(p.x,p.y+178*t);ctx.scale(1-.32*t,1-.32*t);ctx.translate(-p.x,-p.y);
       ctx.globalAlpha=Math.min(1,(96-route.stairs)/21);sprite(p);ctx.restore();
     }else for(const actor of [...foes,p].sort((a,b)=>a.y-b.y)) sprite(actor);
+    if(route?.duelo?.fase==='pelea')dibujaDueloEncima();
     for(const q of proy){                    // la empanada, recta y a la altura del tubo
       if(q.tipo!=='bazuca')continue;
       const z=hondo(q.y);
@@ -1721,7 +1853,14 @@ window.Arena = (() => {
       const n=route.locked?route.safe.index:via.visible(route);
       const sector=via.sectors[n];
       ctx.fillStyle='#110e21dd';ctx.fillRect(294,12,381,61);
-      const hecho=via.avance(route,p);
+      const hecho=via.avance(route,p),jefe=route.duelo?.fase==='pelea'?foes.find(e=>e.jefe):null;
+      if(jefe){                                    // la barra del jefe ocupa el sitio del recorrido; la muesca es el relevo
+        const E=Jefes.EMPERADOR,ab=enExposicion();
+        text(E.nombre,484,35,18,'#fff6db','center');
+        ctx.fillStyle='#120c1e';ctx.fillRect(308,44,352,19);ctx.fillStyle='#4a2433';ctx.fillRect(311,47,346,13);
+        ctx.fillStyle=ab?'#ffdc54':'#cf2446';ctx.fillRect(311,47,346*jefe.hp/E.hp,13);
+        ctx.fillStyle='#fff6db';ctx.fillRect(311+346*E.relevo/E.hp-2,42,4,23);
+      }else{
       text(via.gam?.(route.cam+480)?'1–4   /   GAM':via.etapa+'–'+(n+1)+'   /   '+sector.name.toUpperCase(),484,36,18,'#fff6db','center');
       ctx.fillStyle='#5a4b69';ctx.fillRect(314,52,340,5);
       ctx.fillStyle='#bdff41';ctx.fillRect(314,52,340*hecho,5);
@@ -1729,8 +1868,9 @@ window.Arena = (() => {
         ctx.fillStyle=s.gate<=hecho*via.length?'#bdff41':'#fff6db';
         ctx.fillRect(310+340*s.gate/via.length,49,9,11);
       }
+      }
       text('× '+route.safe.lives,758,38,21,'#ffcf61','right');
-      if(route.locked)text(wave+' / '+sector.waves.length,758,65,16,'#fff','right');
+      if(route.locked&&!route.duelo)text(wave+' / '+sector.waves.length,758,65,16,'#fff','right');
       if(route.volatile)text('SIN GUARDADO LOCAL',480,96,15,'#ffcf61','center');
     }else text('OLEADA '+wave+'/3',768,40,19,'#ffe679','right');
     if((!route||route.locked)&&p.chain>=2 && steps-p.lastContact<=72){
@@ -1964,7 +2104,7 @@ window.Arena = (() => {
     if($('postal').open||mode==='off'||e.defaultPrevented)return;
     if((e.key==='o'||e.key==='O')&&!e.repeat&&route?.parte&&!$('parte').hidden){e.preventDefault();omitirParte();return;}   // consume el evento
     if(e.key==='Escape'&&!e.repeat){
-      if(active())pause();else if(mode==='pause')resume();else exit();
+      if(active())pause();else if(mode==='pause')resume();else if(mode==='escena')cierraRelevo();else exit();
     }else if(e.key==='Enter' && !e.repeat && !report.hidden && !e.target.closest('button,input')){
       // R07: solo con una accion visible Y habilitada, y nunca durante la carga (ahi retry esta oculto)
       if(!$('retry').hidden&&!$('retry').disabled&&mode!=='loading'&&mode!=='off')$('retry').click();
@@ -2025,10 +2165,11 @@ window.Arena = (() => {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
   $('exit').onclick=()=>{cierraSecuencia();exit();};
   $('change').onclick=()=>{cierraSecuencia();exit(true);};
-  $('omitir').onclick=()=>{if(secuencia!==null)finAlterno();};
+  $('omitir').onclick=()=>{if(mode==='escena')cierraRelevo();else if(secuencia!==null)finAlterno();};
   $('retry').onclick=()=>{
     if(mode==='loading'||mode==='off'||mode==='fight')return;   // R07: sin accion visible no hay que hacer
     wakeAudio();
+    if(mode==='escena'){if(++relevoPag<Jefes.RELEVO.length)paginaRelevo();else cierraRelevo();return;}
     if(secuencia!==null){if(++secuencia<datosAlterno().paginas.length)paginaAlterna();else finAlterno();return;}
     if(mode==='error'){mode='off';open(hero,route?route.via:false);return;}
     if(mode==='life'||mode==='result'){
@@ -2080,6 +2221,7 @@ window.Arena = (() => {
       A.scene(via.music);
       panel.setAttribute('aria-label',via.aria);
       $('fight').setAttribute('aria-label',via.goal);
+      preparaAtlas();
       reset();resume();
     }finally{if(pasando===run)pasando=false;}
   }

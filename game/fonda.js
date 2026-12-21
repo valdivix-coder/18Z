@@ -6,9 +6,10 @@
 //
 // Lo que ya hace: cuatro grupos de 4, 4, 3 y 3 (con reserva: nunca más de tres activos
 // a la vez), un corredor libre de 70 unidades entre las mesas, un CONTROL previo a la
-// grieta, un corazón que suma 30 (hasta 100) y una elección de arma antes del duelo.
-// Lo que NO hace todavía: no hay jefe. Hasta que lo haya, al llegar a la grieta se
-// detiene EXPLÍCITAMENTE como prueba: sin victoria, sin bono y sin postal final.
+// grieta, un corazón que suma 30 (hasta 100), una elección de arma y el duelo con el Emperador
+// hasta su relevo al 50 % (E04; reglas y dibujo en game/jefes.js).
+// Lo que NO hace todavía: la segunda jefa (E05). Tras el relevo se detiene EXPLÍCITAMENTE
+// como prueba: sin victoria, sin bono y sin postal final.
 const Fonda=(()=>{
   const ANCHO=1400,PUERTA=750,CORREDOR=70,SUELO=86;     // 467 − 381
   const map=[
@@ -123,12 +124,14 @@ const Fonda=(()=>{
   const fotografiar=r=>{r.safe.mesas=limpiarMesas(r.mesas);};   // el control se lleva el estado de las mesas
   /* ---------- E03 · el duelo depende del luchador ---------- */
   // El ID se evalua ANTES de crear ningun jefe: El Toño no pelea contra nadie, tiene un final
-  // alternativo (una derrota narrativa, sin premio de victoria). Hasta que exista el jefe (E04)
-  // los demas se detienen como prueba.
+  // alternativo (una derrota narrativa, sin premio de victoria). Desde E04
+  // los demas pelean con el Emperador.
   const ALTERNO={id:'eltono',
     paginas:['«Hijo mío, has regresado».','«Sí, maestro».','«Has perdido. El Toño se ha unido al lado oscuro».'],
     titulo:'FINAL ALTERNATIVO',cuerpo:'EL TOÑO SE HA UNIDO AL LADO OSCURO   /   SIN VICTORIA NI BONO'};
-  const duelo=id=>id===ALTERNO.id?'alterno':'prueba';
+  const duelo=id=>id===ALTERNO.id?'alterno':'emperador';
+  // E04: el duelo empieza cuando la camara ya llego al fondo (la arena queda quieta) y el jugador se acerca a la grieta.
+  const reta=(r,id,player)=>r.safe.index>=last&&!r.duelo&&duelo(id)==='emperador'&&r.cam>=limit-1&&r.cam+player.x>=GRIETA+1000;
   function travel(r,player){
     const world=r.cam+player.x;
     const diff=world-r.cam-390;
@@ -137,8 +140,8 @@ const Fonda=(()=>{
     player.x=world-r.cam;
     const s=sectors[r.safe.index];
     if(s&&s.waves.length&&world>=s.gate){r.locked=true;return true;}
-    // Despejada la pista, la grieta es el FINAL PROVISIONAL de la prueba: no hay jefe todavia.
-    if(r.safe.index>=last&&world>=SALIDA)r.stairs=1;
+    // Tras el relevo (o con El Toño) la grieta es el FINAL PROVISIONAL: la segunda jefa es E05.
+    if(r.safe.index>=last&&world>=SALIDA&&(r.duelo?r.duelo.fase==='hecho':duelo(r.safe.id)==='alterno'))r.stairs=1;
     return false;
   }
   const visible=r=>{
@@ -155,6 +158,7 @@ const Fonda=(()=>{
   function pista(r,tactil){
     if(r.stairs)return 'LA GRIETA   /   AQUÍ TERMINA LA PRUEBA';
     const c=r.safe.consumos||[];
+    if(r.duelo?.fase==='hecho')return r.tomadas?.has('corazon-relevo')?'LUCÍA ESPERA AL OTRO LADO DE LA GRIETA  ▸':'RECUPERA EL ALIENTO   /   TOMA EL CORAZÓN';
     if(r.safe.index>=last){
       if(!c.includes('corazon')||!c.includes('arma'))return 'TOMA EL CORAZÓN Y ELIGE UN ARMA   /   LUEGO, A LA GRIETA  ▸';
       return 'AL FONDO, LA GRIETA  ▸';
@@ -173,6 +177,8 @@ const Fonda=(()=>{
     if(!c.includes('corazon'))L.push({id:'corazon',tipo:'corazon',x:g+380,y:425,consume:'corazon'});
     if(!c.includes('arma'))for(const [t,dx,y] of [['terremoto',560,405],['parrilla',720,445],['bazuca',880,425]])
       L.push({id:'arma-'+t,tipo:t,x:g+dx,y,elige:true,consume:'arma'});
+    // E04: el corazon del relevo NO escribe el control: si se recarga, se vuelve al control previo entero.
+    if(r.duelo?.fase==='hecho')return r.tomadas?.has('corazon-relevo')?[]:[{id:'corazon-relevo',tipo:'corazon',x:g+870,y:425}];
     return L.filter(it=>!r.tomadas?.has(it.id));
   }
   function consumir(r,it){
@@ -361,11 +367,11 @@ const Fonda=(()=>{
     assets:[],music:'fonda',title:'GRAN FONDA',aria:'La Gran Fonda Gran',
     goal:'Despeja la pista hasta la grieta',
     golpeMesa,fotografiar,estadoMesa,MESA_VIDA,mesasIds:IDS_MESA,
-    duelo,alterno:ALTERNO,
+    duelo,reta,alterno:ALTERNO,
     pulso,banda:{x:ESCENARIO_X,base:BASE_ESCENARIO,miembros:MIEMBROS,parejas:PAREJAS,compas:COMPAS,corchea:CORCHEA,bucle:BUCLE,motivo:MOTIVO},
     salida:{x:660,y:392},
-    // Sin jefe todavia: la prueba termina en la grieta SIN victoria, bono ni postal, y su control se conserva.
+    // Falta la segunda jefa (E05): la prueba termina en la grieta SIN victoria, bono ni postal, y su control se conserva.
     sigue:null,bono:false,conserva:true,
     senal:{grieta:{tipo:'corte',texto:'MEDIANOCHE   /   LA BANDA SE CORTA EN LA TERCERA NOTA'}},
-    final:['FIN DE LA PRUEBA','LA GRAN FONDA GRAN AÚN NO TIENE JEFE   /   SIN VICTORIA NI POSTAL','OTRA VEZ']};
+    final:['FIN DE LA PRUEBA','LA VIEJA LUCÍA TOMÓ EL MANDO   /   SU DUELO LLEGA DESPUÉS\nSIN VICTORIA NI POSTAL','OTRA VEZ']};
 })();
