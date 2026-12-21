@@ -56,7 +56,7 @@ def ruta(d):
         if h == len(t): s.append(f'<text x="{x-19}" y="{Y+86}" font-size="12.6" fill="#5a5168">Tramo cerrado</text>')
         if aqui:
             m = x + paso * h / len(t)
-            s.append(f'<path d="M{m} {Y-13}l-9 -14h18z" fill="{F}"/><rect x="{m-96}" y="{Y-56}" width="124" height="29" rx="4" fill="{F}"/><text x="{m-34}" y="{Y-37}" text-anchor="middle" class="bg" font-size="13" fill="#fff">ESTAMOS AQUÍ</text>')
+            s.append(f'<path d="M{m} {Y-13}l-9 -14h18z" fill="{F}"/><rect x="{m-112}" y="{Y-56}" width="124" height="29" rx="4" fill="{F}"/><text x="{m-50}" y="{Y-37}" text-anchor="middle" class="bg" font-size="13" fill="#fff">ESTAMOS AQUÍ</text>')
     s.append(f'<path d="M{fin} {Y+22}V{Y-44}" stroke="{T}" stroke-width="5"/><path d="M{fin+2} {Y-44}h52l-12 13 12 13h-52z" fill="{O}" stroke="{T}" stroke-width="3"/><text x="{fin-19}" y="{Y+46}" class="bg" font-size="14.5">Final</text><text x="{fin-19}" y="{Y+64}" font-size="12" fill="#5a5168">Lanzamiento</text>')
     return f'<svg viewBox="40 24 1040 322" width="100%">{"".join(s)}</svg>'
 
@@ -80,7 +80,7 @@ h2{{font:400 15px Bungee;margin-bottom:6px}}
 .top{{display:flex;justify-content:space-between;align-items:baseline}}
 .cols{{display:grid;grid-template-columns:1.12fr 1fr 1fr;gap:26px;margin-top:auto;padding:13px 0 14px;border-top:2px solid {T}}}
 ul{{padding-left:15px}}li{{margin-bottom:4px}}li::marker{{color:{F}}}
-.kpi{{display:flex;align-items:flex-end;gap:10px;margin-bottom:6px}}.kpi b{{font:400 40px/.95 Bungee}}.kpi span{{font-size:12.4px;color:#5a5168;line-height:1.4}}
+.kpi{{display:flex;align-items:flex-end;gap:10px;margin-bottom:6px}}.kpi b{{font:400 40px/.95 Bungee;white-space:nowrap}}.kpi span{{font-size:12.4px;color:#5a5168;line-height:1.4}}
 .falta{{width:100%;border-collapse:collapse}}.falta td{{padding:4px 0;border-bottom:1px solid #d9cfb8;vertical-align:top}}.falta td:first-child{{font:400 17px Bungee;width:34px}}
 footer{{background:{T};color:{H};padding:11px 34px;display:flex;justify-content:space-between;align-items:center;font-size:12px}}footer a{{color:{T};background:{L};font:400 14px Bungee;text-decoration:none;padding:7px 14px;border-radius:4px}}
 </style><header><img src="data:image/webp;base64,{b64("assets/logo.webp")}"><h1>{e(d["titulo"])}</h1><p>Informe de avance<br>{e(d["fecha"])}<br>Versión B{ver}</p></header>
