@@ -110,9 +110,11 @@ async def main():
         ctx = await b.new_context(viewport={"width": 844, "height": 390}, has_touch=True, is_mobile=True)
         pt = await ctx.new_page(); pt.set_default_timeout(9000)
         fallos = []; pt.on("pageerror", lambda e: fallos.append(str(e)))
-        await pt.route("**/assets/arena-pedrito.webp*", lambda r: asyncio.ensure_future(_tarde(r)))
+        liberar_carga = asyncio.Event()
         async def _tarde(r):
-            await asyncio.sleep(2.6); await r.continue_()
+            await liberar_carga.wait()
+            await r.continue_()
+        await pt.route("**/assets/arena-pedrito.webp*", _tarde)
         await pt.goto(ayuda.servidor()); await pt.tap("#skip"); await pt.wait_for_selector("#title.ready")
         ses = await ctx.new_cdp_session(pt)
         async def centro(sel):
@@ -185,6 +187,7 @@ async def main():
         ok(mode == "loading", "N3 ni siquiera una activacion programatica del boton oculto reanuda durante la carga", mode)
         ok(mode == "loading", "N3 Enter (y su repeticion) durante la carga no abre una pelea prematura", mode)
         ok(not fallos, "N3 y no deja errores sin tratar", fallos)
+        liberar_carga.set()
         await pt.wait_for_function("Arena.state.mode==='fight'", timeout=12000)
         ok(await pt.evaluate("Arena.state.hero==='pedrito' && Arena.state.hp>0"), "N3 al terminar la carga la pelea empieza una sola vez, con el jugador listo")
         # N4 · salir y reabrir 30 veces por las vias de siempre: exactamente una pantalla interactiva

@@ -64,3 +64,5 @@ las dos direcciones.
 
 **Una prueba que no puede fallar no es una prueba.** Antes de darla por
 buena, rómpela a propósito y comprueba que cae.
+
+R11 se verifica en `test-pulgar.py`. La fábrica solo se obtiene por inyección en el arnés hasta integrar R12. Comprueba coordenadas CSS, fronteras, ambas manos, independencia de dueños, salida y reinicio.

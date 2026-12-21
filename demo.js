@@ -3,6 +3,44 @@ window.Arena = (() => {
   const panel = $('arena'), ctx = $('fight').getContext('2d');
   const pad = $('pad'), report = $('report');
   const keys = new Set();
+  // R11. Coordenadas CSS y dueños estables. R12 conectará esta fábrica a
+  // la superficie cuando el clasificador de ataques esté completo.
+  // No se exporta ni se activa un esquema parcial en el juego publicado.
+  function crearPulgar(){
+    let movimiento=null,accion=null;
+    const vector={x:0,y:0};
+    const dentro=(r,x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&
+      x>=r.left+12&&x<=r.right-12&&y>=r.top+12&&y<=r.bottom-12;
+    function end(id){
+      if(movimiento?.id===id){movimiento=null;vector.x=vector.y=0;}
+      if(accion?.id===id)accion=null;
+    }
+    function begin(id,x,y,rect,lefty=false,excluido=false){
+      if(excluido||movimiento?.id===id||accion?.id===id)return false;
+      const r={left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom};
+      if(!Object.values(r).every(Number.isFinite)||r.right-r.left<=24||r.bottom-r.top<=24||!dentro(r,x,y))return false;
+      const esMovimiento=(x<(r.left+r.right)/2)!==lefty;
+      if(esMovimiento?movimiento:accion)return false;
+      const contacto={id,x,y,r,activo:false};
+      if(esMovimiento)movimiento=contacto;else accion=contacto;
+      return true;
+    }
+    function move(id,x,y){
+      const c=movimiento?.id===id?movimiento:accion?.id===id?accion:null;
+      if(!c)return false;
+      if(!dentro(c.r,x,y)){end(id);return false;}
+      if(c!==movimiento)return true;
+      let vx=x-c.x,vy=y-c.y,d=Math.hypot(vx,vy);
+      if(d>44){c.x=x-vx/d*44;c.y=y-vy/d*44;vx=x-c.x;vy=y-c.y;d=44;}
+      if(d<=5)c.activo=false;else if(d>=8)c.activo=true;
+      const intensidad=c.activo?Math.min(1,(d-5)/31):0;
+      vector.x=d?vx/d*intensidad:0;vector.y=d?vy/d*intensidad:0;
+      return true;
+    }
+    const copia=c=>c?{id:c.id,x:c.x,y:c.y}:null;
+    return {begin,move,end,reset(){movimiento=accion=null;vector.x=vector.y=0;},
+      get vector(){return {...vector};},get snapshot(){return {move:copia(movimiento),action:copia(accion)};}};
+  }
   const coach=$('coach'), touch=matchMedia('(pointer:coarse)');
   for(const id of ['assist','leftHand']){
     $(id).checked=prefs.get(id)==='1';

@@ -1,6 +1,11 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**Corte:** compilación B82 en `main` (`8d6dc31`) más el cierre de **R10** (compilación B82, sin cambios de producto), que se publica con este archivo. Tablero: **42 de 56** tareas. Las fichas R no suman al porcentaje. Siguiente ficha disponible: **R11** (`python3 herramientas/relevo.py`).
+**Actualización R11 · B83.** R11 cerrada. Siguiente ficha R12. Base sincronizada 96e0d77, R06–R10 cerradas. La fábrica interna crearPulgar usa coordenadas CSS, zonas por mano, ancla libre e histéresis 8/5. Satura en 36 px y desplaza el origen al superar 44. Sus dueños son independientes y se cancelan al salir o reiniciar. El arnés la obtiene por inyección y conecta sus vectores al motor para comprobar 30/60/120 Hz. No hay un interruptor incompleto en producción. R12 debe conectar los eventos de la superficie y la limpieza global al controlador, añadir el clasificador de acción y los indicadores visuales según GESTOS.md. Conservar botones, teclado, velocidades y el comportamiento de las comidas.
+
+La suite test-pulgar.py añade 117 comprobaciones. Cuatro mutaciones de umbrales, saturación, mano y liberación fallaron como se esperaba usando sustitución en memoria, sin modificar el producto. El corredor completo aprobó las 26 suites. La evidencia de cierre está en FICHAS.md. También se sincronizó la prueba N3 con una barrera explícita de descarga en lugar de un retraso fijo, que podía vencer antes de comprobar Enter. No interpretar los párrafos históricos siguientes como estado actual de publicación.
+
+
+**Corte histórico de R10:** compilación B82 en `main` (`8d6dc31`) más el cierre de **R10** (compilación B82, sin cambios de producto), que se publica con este archivo. Tablero: **42 de 56** tareas. Las fichas R no suman al porcentaje. Siguiente ficha disponible: **R11** (`python3 herramientas/relevo.py`).
 
 Este archivo no manda sobre nada: el código, las pruebas y `plan/FICHAS.md` mandan. Dice **qué se hizo, por qué y dónde están las trampas**. Para empezar: `AGENTS.md`, luego `python3 herramientas/relevo.py`.
 

@@ -195,11 +195,13 @@ código | R09 | test-inicio test-gestos test-medicion test-transiciones test-est
 Evidencia `pruebas/test-estabilidad.py` secuencias de dedos por mano sin incidentes
 
 ## R11 · Movimiento libre con el pulgar
-código | R10 | test-inicio test-gestos test-fisica test-estable test-combate
+código | R10 | test-pulgar test-inicio test-gestos test-fisica test-estable test-combate
 
 **Archivos.** `demo.js`, `inicio.html` y `demo.css`. Aplicar [GESTOS · R11](GESTOS.md). Mantener el modo en el arnés hasta R12 para evitar ofrecer un esquema incompleto. No introducir un acceso de prueba en producción.
 
 **Aceptar.** Ancla en cualquier punto permitido, histéresis 8/5 px, saturación 36 y arrastre de origen a 44. Dos propietarios independientes al cruzarse, sin deriva, botones clásicos y teclado intactos. Verificar dimensiones y secuencias de la guía.
+
+Evidencia `pruebas/test-pulgar.py` R11 mismo desplazamiento a 30 60 y 120 Hz
 
 ## R12 · Combatir sin buscar botones
 código | R11 | test-gestos test-inicio test-combate test-ramadas test-fisica test-audio

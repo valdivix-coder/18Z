@@ -28,6 +28,7 @@ SUITES = [
     "test-seleccion.py",    # grilla, panel y escala compartida
     "test-rotulos.py",      # ningun nombre rompe su placa
     "test-transiciones.py", # el corte, la cortina y la vuelta
+    "test-pulgar.py",       # R11: ancla libre, umbrales y dueños por zona
     "test-gestos.py",       # ningun toque se traga en silencio
     "test-audio.py",        # el ambiente no se corta, el boton no se pega
     "test-demo.py",         # intro y combate de Pedrito

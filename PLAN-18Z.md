@@ -1,6 +1,6 @@
 # 18Z · Plan maestro de desarrollo
 
-**Próximo trabajo · R06.** Reproducir y corregir la dirección que queda pegada en La Moneda. Después proteger la navegación, la recuperación de pantalla y la partida instalada. Una pelea que el jugador puede interrumpir y retomar con seguridad tiene prioridad sobre añadir contenido.
+**Próximo trabajo · R12.** R11 se cerró en B83 con el movimiento libre probado en el arnés. Conectar el clasificador de ataques, los eventos de la superficie, la ayuda visual y la elección Gestos/Botones según GESTOS.md. La fábrica permanece interna hasta esa integración. R06–R10 ya estaban cerradas en el remoto B82.
 
 [Auditoría y casos de fallo](plan/ESTABILIDAD.md) · [Esquema gestual](plan/GESTOS.md) · [Historia y Alameda interactiva](plan/HISTORIA.md) · [Fichas](plan/FICHAS.md) · [Instrucción para el modelo ejecutor](plan/PROMPT.txt)
 

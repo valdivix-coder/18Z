@@ -4,6 +4,8 @@
 
 **Para retomar el desarrollo**, leer [AGENTS.md](AGENTS.md) y ejecutar `python3 herramientas/relevo.py` desde la raíz. El [plan vigente](PLAN-18Z.md) y sus [fichas](plan/FICHAS.md) sustituyen los planes numerados. Hay un [mensaje para copiar al siguiente modelo](plan/PROMPT.txt).
 
+**B83 · R11.** Base del movimiento libre del pulgar preparada y probada mediante el arnés. El esquema Gestos se habilitará al completar R12. Para jugar siguen disponibles los controles actuales. Las correcciones R06–R10 llegaron en B79–B82. El tablero mantiene 42/56 tareas, 75 %, y requiere validación física A06–A11.
+
 Demo en JavaScript para celular horizontal. Desde la raíz del proyecto ejecutar
 `python3 -m http.server 3000` y abrir http://localhost:3000/inicio.html.
 En Vercel la ruta raíz sirve esa misma página. La demo 05.4 ofrece tres luchadores y cinco fichas.
