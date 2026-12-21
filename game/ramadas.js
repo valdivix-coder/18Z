@@ -241,5 +241,6 @@ const Ramadas=(()=>{
     assets:[],music:'ramadas',title:'RAMADAS',aria:'Ramadas del Parque O’Higgins',
     goal:'Cruza las cuatro puertas hasta el arco de la Gran Fonda Gran',
     salida:{x:660,y:392},sigue:'fonda',bono:true,conserva:false,
+    senal:{feria:{tipo:'motivo',claridad:1,texto:'LA TRANSMISIÓN SE OYE NÍTIDA   /   VIENE DE LA FONDA  ▸'}},
     final:['STAGE 3 CLEAR','GRAN FONDA GRAN   /   LA FIESTA ES AHORA','GRAN FONDA  ▸']};
 })();

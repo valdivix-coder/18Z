@@ -38,7 +38,7 @@ after('function loop(time){','if(active())stats.callbacks++;')
 after('function tick(){','stats.ticks++;')
 after('function draw(){','stats.draws++;')
 after('queued={name,ttl:10};','startPress={name,time:performance.now()};')
-after('ctx.drawImage(player?art[1]:art[2],...box,-w/2+adjust,-h+4,w,h);',"""
+after('ctx.drawImage(player?art[1]:a.blindado?atlasBlindado():art[2],...box,-w/2+adjust,-h+4,w,h);',"""
     if(player && idx>=3 && startPress?.name===p.kind){
       event('pose',{attack:p.kind,ms:performance.now()-startPress.time});
       startPress=null;

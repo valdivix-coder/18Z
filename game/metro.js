@@ -422,7 +422,7 @@ const trenDe=cfg=>{
   return {id:cfg.id,etapa:cfg.etapa,sectors,get,length,load,save,create,travel,visible,
     avance,wave,pista,aviso,pasajero,penumbra,back,front,
     assets:[],music:'tunel',title:cfg.title,aria:cfg.aria,goal:cfg.goal,salida:cfg.salida,
-    sigue:cfg.sigue,bono:cfg.bono,conserva:cfg.conserva,final:cfg.final};
+    senal:cfg.senal,sigue:cfg.sigue,bono:cfg.bono,conserva:cfg.conserva,final:cfg.final};
 };
 
 // ---- Linea 1 (la de siempre, ahora como datos) ----
@@ -447,6 +447,7 @@ const Metro=trenDe({
   // etapa 2 se completa al bajar en Parque O'Higgins), y su guardado se
   // conserva hasta cruzar al pasillo.
   sigue:'combinacion',bono:false,conserva:true,
+  senal:{moneda:{tipo:'motivo',claridad:.25,texto:'EN EL ALTAVOZ   /   RE · LA · FA   /   LA SEÑAL SIGUE'}},
   final:['LOS HÉROES','COMBINACIÓN   /   L2 · HOSPITAL EL PINO','COMBINACIÓN  ▸']
 });
 
@@ -472,6 +473,7 @@ const Linea2=trenDe({
   apagon:{tramo:2,umbral:.4,senal:60,emerg:90,retorno:30},
   // R04: la etapa 2 paga su victoria al bajar y desde ahi se continua a las Ramadas (etapa 3).
   sigue:'ramadas',bono:true,conserva:false,
+  senal:{parque:{tipo:'motivo',claridad:.6,texto:'RE · LA · FA   /   LA SEÑAL CRECE EN PARQUE O’HIGGINS'}},
   final:['STAGE 2 CLEAR','PARQUE O’HIGGINS   /   LAS RAMADAS TE ESPERAN','RAMADAS  ▸']
 });
 

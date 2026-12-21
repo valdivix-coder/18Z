@@ -548,6 +548,7 @@ window.Arena = (() => {
     panel.style.setProperty('--scene','url('+art[0].src+')');
     $('fight').style.backgroundImage='linear-gradient(#12072b22,#14092633),url('+art[0].src+')';
     if(recibo){retomarResultado(recibo);return;}
+    if(route?.via==='alameda')atlasBlindado();      // R16: se prepara en la CARGA (una vez): en plena pelea seria un tiron
     reset();iniciarParte();resume();
     if(window.MEDIDA) MEDIDA.pelea(performance.now()-pedido);
     if(document.hidden || innerHeight>innerWidth*1.02)pause();
@@ -559,7 +560,7 @@ window.Arena = (() => {
     Object.assign(p,{hp:s.hp,best:s.best,usedAssist:s.assist});
     p.eq=Equipo.restaurar(s.eq)||undefined;if(!p.eq)delete p.eq;
     score=s.score;kills=s.kills;now=s.elapsed;
-    route.cleared=true;route.cierre=r.id;mode='result';
+    route.cleared=true;route.cierre=r.id;route.vueltoOk=r.resultado.cuerpo.includes('VUELTO RESCATADO');mode='result';
     try{draw();}catch{}
     message(r.resultado.titulo,r.resultado.cuerpo,'CONTINUAR  ▸',r.resultado.share);
   }
@@ -764,11 +765,11 @@ window.Arena = (() => {
   // La primera recogida se toma SOLA al tocarla; con equipo puesto solo se OFRECE
   // (E o el boton contextual): nunca se pisa un equipo sin que la persona lo pida.
   function recogerTick(){
-    p.ofrece=null;
+    const previa=p.ofrece;p.ofrece=null;
     const lista=route&&!p.jump?via.recogidas?.(route):null;
     if(!lista){
       // R15: las armas de ocasion SIEMPRE se ofrecen (se puede pasar de largo con las manos libres)
-      if(route&&!p.jump){const of=via.ofertas?.(route,route.cam+p.x,p.y)||[];if(of.length)p.ofrece=of[0];}
+      if(route&&!p.jump){const of=via.ofertas?.(route,route.cam+p.x,p.y)||[];if(of.length)p.ofrece=previa?.urbano&&previa.id===of[0].id?previa:of[0];}   // la MISMA oferta entre pasos: el gesto la revalida por identidad
       return;
     }
     const mundoX=route.cam+p.x;
@@ -1183,8 +1184,10 @@ window.Arena = (() => {
     route.locked=false;route.wait=0;cards=[];
     Object.assign(safe,{index:safe.index+1,score,kills,hp:p.hp,elapsed:now,best:p.best||0,assist:!!p.usedAssist});
     checkpoint(true);Firma.sound('wave');
-    notice(...via.aviso(route,sector));
-    if(via.id==='alameda'){const sigue=via.sectors[safe.index]?.id;if(sigue==='cerro')A.pulso();else if(sigue==='plaza')A.motivo3();}   // R13: la estatica se vuelve pulso; reaparecen las tres notas
+    // R17: una misma señal (re-la-fa) enlaza las cuatro etapas, siempre tambien por escrito
+    const senal=via.senal?.[via.sectors[safe.index]?.id],[txt,dur,segunda]=via.aviso(route,sector);
+    if(senal?.texto)notice(txt,Math.max(dur,240),senal.texto);else notice(txt,dur,segunda);
+    if(senal)({pulso:()=>A.pulso(),motivo:()=>A.motivo3(senal.claridad),corte:()=>A.corte()})[senal.tipo]();
   }
   function descend(){
     const t=++route.stairs/96;
@@ -1205,7 +1208,7 @@ window.Arena = (() => {
     if(via.bono)Firma.cut('win');else Firma.sound('wave');
     const resumen=kills+' ZOMBIES   ·   '+Math.ceil(now)+' S   ·   '+(p.usedAssist?'ASISTIDO':'NORMAL')+'\n'+
       (bonus?(score-bonus)+' + '+bonus+' BONO   =   '+score+' PTS':score+' PTS')+
-      (route&&via.vueltoCompleto?.(route)?'\nVUELTO RESCATADO   ·   $1.600':'');
+      ((route.vueltoOk=!!via.vueltoCompleto?.(route))?'\nVUELTO RESCATADO   ·   $1.600':'');
     // R08 · V5: antes de liberar el control se persiste el recibo (solo en campaña con destino y sin final alternativo).
     // Si la escritura falla se CONSERVA el control previo: es el puente que queda.
     let liberar=!via.conserva;
@@ -1332,6 +1335,57 @@ window.Arena = (() => {
     lamon:[[55,10,271,352],[421,13,310,347],[862,10,184,352],[56,398,296,350],[402,390,345,358],[804,397,305,351]],
     eltono:[[52,20,274,341],[431,18,281,336],[866,16,165,341],[21,405,317,338],[409,395,325,351],[794,402,324,342]]
   };
+  /* R16 · el blindado sale del MISMO dibujo del pesado: se cambia el material pixel a pixel (casco, chaleco,
+     pantalon, botas y ojos) conservando su luz y su contorno, y se le pone un visor. Se hace una vez. */
+  let blindadoDe=null,blindadoAtlas=null;
+  function atlasBlindado(){
+    if(blindadoDe===art[2]&&blindadoAtlas)return blindadoAtlas;
+    const img=art[2],c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+    const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);
+    const y0=510,H=img.height-y0,D=g.getImageData(0,y0,img.width,H),d=D.data;
+    for(let i=0;i<d.length;i+=4){
+      if(d[i+3]<8)continue;
+      const r=d[i],v=d[i+1],b=d[i+2],mx=Math.max(r,v,b),mn=Math.min(r,v,b),sat=mx?(mx-mn)/mx:0,l=(r*.3+v*.59+b*.11)/255;
+      if(mx<46)continue;                                    // contorno
+      const x=(i/4)%img.width,y=Math.floor(i/4/img.width),tono=sat?(mx===r?((v-b)/(mx-mn)+6)%6:mx===v?(b-r)/(mx-mn)+2:(r-v)/(mx-mn)+4)*60:0;
+      let q=null;
+      if(sat>.6&&(tono<14||tono>345)&&r>150&&v<90&&y<130)q=[200,70,255];                         // ojos fuera de color
+      else if(sat>.55&&tono>=38&&tono<=56&&y<112)q=[20+58*l,44+92*l,30+62*l];                       // casco
+      else if(sat>.6&&tono>=8&&tono<=38&&r>120&&y<305)q=[14+62*l,34+100*l,24+66*l];                 // chaleco
+      else if(tono>=195&&tono<=235&&sat>.35)q=[10+60*l,28+118*l,20+82*l];                           // pantalon
+      else if(sat<.22&&mx>70&&y<290)q=[14+66*l,18+70*l,24+78*l];                                    // reflectante y polera: placas negras
+      else if(tono>=8&&tono<=34&&sat>.25&&y>330)q=[16+100*l,16+98*l,22+108*l];                      // botas
+      if(q){d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];}
+    }
+    g.putImageData(D,0,y0);
+    for(const [dx,dy] of [[0,0],[483,0],[1024,13]]){       // visor opaco, sujeto al casco, con su grieta en diagonal
+      g.save();g.translate(dx,dy+y0);g.lineJoin='round';
+      g.beginPath();g.moveTo(106,96);g.lineTo(196,84);g.lineTo(198,128);g.lineTo(170,150);g.lineTo(116,146);g.closePath();
+      g.lineWidth=7;g.strokeStyle='#0b0f12';g.stroke();
+      const s=g.createLinearGradient(106,90,190,150);s.addColorStop(0,'#5a7f86f0');s.addColorStop(.35,'#1c2f36f5');s.addColorStop(1,'#0c1519f5');
+      g.fillStyle=s;g.fill();
+      g.fillStyle='#c846ff';g.fillRect(138,102,18,8);g.fillStyle='#f3c9ff';g.fillRect(142,104,7,4);
+      g.strokeStyle='#d7f4ff';g.lineWidth=3;g.beginPath();g.moveTo(112,142);g.lineTo(134,122);g.lineTo(144,128);g.lineTo(172,100);g.lineTo(194,90);g.moveTo(144,128);g.lineTo(152,146);g.stroke();
+      g.restore();
+    }
+    blindadoDe=img;return blindadoAtlas=c;
+  }
+  // El escudo va en la mano de adelante. Con guardia, arriba; roto o expuesto, caido. Embiste con el en la fase activa.
+  function dibujaEscudo(a,box,w,h,adjust){
+    const px=w/box[2],q=a.esc?.fase,alto=a.guard||q==='aviso'||q==='activo';
+    const mx=a.attack?1010:box===enemyRects[4]?606:118,my=a.attack?760:812;
+    ctx.save();ctx.translate((mx-box[0])*px-w/2+adjust-(q==='activo'?46*px:0)+(q==='aviso'?24*px:0),(my-box[1])*px-h+4+(alto?0:70*px));
+    ctx.scale(px,px);ctx.rotate(alto?(q==='aviso'?.1:-.04):-.62);
+    ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(-46,-150);ctx.lineTo(34,-160);ctx.lineTo(46,-140);ctx.lineTo(46,120);ctx.lineTo(30,146);ctx.lineTo(-40,136);ctx.lineTo(-52,112);ctx.lineTo(-54,-130);ctx.closePath();
+    ctx.lineWidth=12;ctx.strokeStyle='#0b0f12';ctx.stroke();
+    const s=ctx.createLinearGradient(-54,0,46,0);s.addColorStop(0,'#5f8a72');s.addColorStop(.25,'#2f5140');s.addColorStop(1,'#16291f');ctx.fillStyle=s;ctx.fill();
+    ctx.fillStyle='#0b0f12';ctx.fillRect(-40,-118,72,44);ctx.fillStyle='#6fa3ac';ctx.fillRect(-35,-113,62,34);ctx.fillStyle='#b9e2e8';ctx.fillRect(-35,-113,20,8);
+    ctx.fillStyle='#0f1c16';ctx.fillRect(-44,-50,80,10);ctx.fillRect(-44,86,80,10);
+    ctx.fillStyle='#7d1f2a';ctx.fillRect(-18,-14,10,60);ctx.fillRect(-6,4,8,56);        // manos de otros
+    ctx.strokeStyle='#d7f4ff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(24,-110);ctx.lineTo(2,-88);ctx.lineTo(10,-70);
+    if(!alto){ctx.moveTo(40,-20);ctx.lineTo(4,10);ctx.lineTo(18,40);ctx.lineTo(-14,90);}
+    ctx.stroke();ctx.restore();
+  }
   const enemyRects=[[45,17,403,454],[556,22,328,450],[971,14,560,457],
     [38,526,414,475],[549,528,322,472],[970,525,563,476]];
   function text(str,x,y,size,color='#fff',align='left'){
@@ -1422,18 +1476,8 @@ window.Arena = (() => {
       ctx.fillStyle=C.mochila;ctx.fillRect(-w*.47+adjust,-h*.68,w*.2,h*.26);
       ctx.fillStyle=C.borde;ctx.fillRect(-w*.47+adjust,-h*.52,w*.2,h*.05);
     }
-    ctx.drawImage(player?art[1]:art[2],...box,-w/2+adjust,-h+4,w,h);
-    if(!player&&a.blindado){          // R16: uniforme verde oscuro roto, casco ladeado, visor opaco con grieta y ojos fuera de color
-      ctx.fillStyle='#1d3a2a';ctx.fillRect(-w*.26+adjust,-h*.62,w*.52,h*.3);
-      ctx.fillStyle='#10241a';ctx.fillRect(-w*.26+adjust,-h*.5,w*.52,h*.05);
-      ctx.fillStyle='#2b4a38';ctx.fillRect(-w*.3+adjust,-h*.66,w*.1,h*.06);ctx.fillRect(w*.2+adjust,-h*.66,w*.1,h*.06);
-      ctx.save();ctx.translate(adjust,-h*.93);ctx.rotate(.17);
-      ctx.fillStyle='#223d2d';ctx.beginPath();ctx.ellipse(0,0,w*.2,h*.08,0,Math.PI,0);ctx.fill();ctx.fillRect(-w*.2,-1,w*.4,h*.04);
-      ctx.fillStyle='#0a0a10';ctx.fillRect(-w*.17,h*.03,w*.34,h*.05);
-      ctx.strokeStyle='#8bd0ff';ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(-w*.12,h*.03);ctx.lineTo(w*.12,h*.08);ctx.stroke();
-      ctx.fillStyle='#c93fff';ctx.fillRect(-w*.1,h*.045,w*.05,h*.015);ctx.fillRect(w*.05,h*.045,w*.05,h*.015);
-      ctx.restore();
-    }
+    ctx.drawImage(player?art[1]:a.blindado?atlasBlindado():art[2],...box,-w/2+adjust,-h+4,w,h);
+    if(!player&&a.blindado)dibujaEscudo(a,box,w,h,adjust);
     if(player&&p.eq?.tipo==='parrilla'){    // delantal blanco: el texto se dibuja SIN el espejo del cuerpo
       ctx.fillStyle='#fffdf2';ctx.fillRect(adjust-w*.15,-h*.56,w*.3,h*.27);
       ctx.fillStyle='#8f1d12';ctx.fillRect(adjust-w*.15,-h*.56,w*.3,h*.03);
@@ -1450,10 +1494,11 @@ window.Arena = (() => {
       ctx.restore();
     }
     if(player&&p.arma&&armaDe(p.arma.id)){   // R15: el implemento en la mano (lo que lleva se ve; el punto de apoyo no cambia)
-      const T=armaDe(p.arma.id),sw=p.attack&&p.mv?Math.min(1,(p.age||0)/(T.wind+T.active)):0;
-      ctx.save();ctx.translate(w*.2+adjust,-h*.46);ctx.rotate(-1.2+sw*1.9);
-      ctx.fillStyle=T.color;ctx.fillRect(0,-3*z,T.range*.19*z,6*z);
-      ctx.fillStyle='#17111c';ctx.fillRect(T.range*.19*z-4*z,-4*z,5*z,8*z);
+      const T=armaDe(p.arma.id),golpe=!!(p.attack&&p.mv),m=p.mv||T;
+      // reposo: al hombro. Preparar: atras. Activo: barrido al frente, con la mano donde la pone la pose del puño.
+      const giro=!golpe?-1.05:p.age<m.wind?-1.05-.9*p.age/m.wind:-1.95+2.2*Math.min(1,(p.age-m.wind+1)/3);
+      ctx.save();ctx.translate(golpe?w*.3+adjust:w*.2+adjust,golpe?-h*.66:-h*.6);ctx.rotate(giro);ctx.scale(z,z);
+      via.dibujaArma?.(ctx,p.arma.id,p.arma.usos);
       ctx.restore();
     }
     if(player&&p.eq?.tipo==='terremoto'){   // manguera: de la mochila a las manos, a la altura de la cintura
@@ -1550,7 +1595,7 @@ window.Arena = (() => {
   function draw(){
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,960,540);
-    if(route){route.reducido=REDUCE;route.tema=relojTema();via.back(ctx,route,art);}
+    if(route){route.reducido=REDUCE;route.paso=steps;route.tema=relojTema();via.back(ctx,route,art);}
     if(route?.stairs>=96){coach.hidden=true;return;}
     if(!REDUCE && p.attack && p.kind==='power' && p.age>=3){
       ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=hero.color;
@@ -1694,14 +1739,17 @@ window.Arena = (() => {
     }
     if(next)text(route?'¡REFUERZOS!':wave===1?'¡ESQUIVA LA FRANJA ROJA!':'¡SIGUE!',480,168,27,'#d4ff56','center');
     ctx.fillStyle='#161029de';ctx.fillRect(14,77,244,29);
-    ctx.fillStyle='#443351';ctx.fillRect(22,94,224,6);
-    ctx.fillStyle=p.magic?'#988ea1':hero.color;
-    ctx.fillRect(22,94,224*(p.magic?1-p.magic/recharge:held/chargeTime),6);
+    if(!p.arma||p.eq){                       // con arma de ocasion no hay carga: su sitio lo ocupan los usos
+      ctx.fillStyle='#443351';ctx.fillRect(22,94,224,6);
+      ctx.fillStyle=p.magic?'#988ea1':hero.color;
+      ctx.fillRect(22,94,224*(p.magic?1-p.magic/recharge:held/chargeTime),6);
+    }
     if(p.arma&&!p.eq){
       const T=armaDe(p.arma.id);
-      text(T.nombre+'   '+p.arma.usos+(p.arma.usos===1?' USO':' USOS'),22,108,11,p.arma.usos===1?'#ff9a7a':T.color);
-      for(let i=0;i<T.usos;i++){ctx.fillStyle=i<p.arma.usos?T.color:'#3a2a44';ctx.fillRect(22+i*20,113,16,5);}
-      if(p.arma.usos===1)text('¡ÚLTIMO USO!',140,108,11,'#ff9a7a');
+      const ult=p.arma.usos===1,col=ult?'#ff9a7a':'#fff6db';
+      text(T.nombre+'   '+(ult?'¡ÚLTIMO USO!':p.arma.usos+' USOS'),22,91,12,col);
+      const an=(224-(T.usos-1)*4)/T.usos;
+      for(let i=0;i<T.usos;i++){ctx.fillStyle=i<p.arma.usos?col:'#443351';ctx.fillRect(22+i*(an+4),95,an,6);}
     }
     if(p.eq){
       const T=Equipo.TIPOS[p.eq.tipo];
@@ -1716,7 +1764,7 @@ window.Arena = (() => {
       }
     }
     $('equip').hidden=!(p.ofrece&&mode==='fight');
-    text(p.magic?'RECARGA '+(p.magic/60).toFixed(1)+' S':fired?'SUELTA EL PUÑO':held>6?'CARGANDO '+hero.power.toUpperCase():'MANTÉN PUÑO · 1,2 S',22,91,11,hero.color);
+    if(!p.arma||p.eq)text(p.magic?'RECARGA '+(p.magic/60).toFixed(1)+' S':fired?'SUELTA EL PUÑO':held>6?'CARGANDO '+hero.power.toUpperCase():'MANTÉN PUÑO · 1,2 S',22,91,11,hero.color);
   }
   /* ---------- R12 · el esquema de GESTOS (opcional; «Botones» es el predeterminado) ----------
      Dos pulgares sin buscar botones. A la izquierda el movimiento libre de R11; a la derecha el
@@ -2036,7 +2084,7 @@ window.Arena = (() => {
     }finally{if(pasando===run)pasando=false;}
   }
   $('share').onclick=()=>{
-    if(mode==='result'&&(via.bono||route?.alterno))Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:!route?.alterno&&p.hp>0});
+    if(mode==='result'&&(via.bono||route?.alterno))Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:!route?.alterno&&p.hp>0,vuelto:!!route?.vueltoOk});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
   return {open,prepare,recibo:h=>Recibo.pendiente(h),get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};

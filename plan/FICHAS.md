@@ -249,11 +249,13 @@ código | R15 | test-ruta test-combate test-fisica test-audio test-inicio test-b
 Evidencia `pruebas/test-blindado.py` solo la plaza lo recibe
 
 ## R17 · Verificar la ruta completa y la postal
-código | R16 | test-ruta test-metro test-ramadas test-fonda test-transiciones test-inicio test-sw
+código | R16 | test-ruta test-metro test-ramadas test-fonda test-transiciones test-inicio test-sw test-continuidad
 
 **Archivos.** `identidad.js`, `demo.js` y pruebas de ruta, postal y continuidad. Aplicar [HISTORIA · R17](HISTORIA.md) hasta el límite jugable vigente. Reservar la resolución musical final para E06.
 
 **Aceptar.** Recorrido clásico y exploración con tres héroes, ambos esquemas, postal optativa, descarga y cancelación sin duplicar bono. Una misma señal enlaza las cuatro etapas. Conservar la salida alternativa y la parada anterior a los jefes hasta que estos existan.
+
+Evidencia `pruebas/test-continuidad.py` la postal se descarga como PNG
 
 ## E04 · Relevo del Emperador al 50 %
 código | E03 R10 | test-combate test-fisica test-ruta test-audio

@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=89">
-<link rel="preload" href="demo.js?v=89" as="script">
+<link rel="stylesheet" href="demo.css?v=91">
+<link rel="preload" href="demo.js?v=91" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,7 +260,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B89</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B91</span></div>
   <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -392,7 +392,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=89"></script>
+<script src="identidad.js?v=91"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -764,7 +764,7 @@ var A = {
     // Dejar sitio al nombre del juego incluso si la música acabó de cargar.
     const speaking=this.narrator && this.cue==="cenizas" && this.titleUntil>this.ctx.currentTime;
     // R13: bajo la radio la musica baja 5 dB (×0,56): entrada de 80 ms y salida de 350 ms
-    const duck=this.radio?.562:1;
+    const duck=this.mudo?.02:this.radio?.562:1;
     this.track.gain.setTargetAtTime(speaking?.29:v*duck,this.ctx.currentTime,speaking?.055:(this.radio?.027:.117));
     if(speaking)this.track.gain.setTargetAtTime(v,this.titleUntil,.27);
   },
@@ -1015,15 +1015,17 @@ var A = {
   /* R13 · locucion PROVISIONAL: no hay voz grabada, asi que la transmision se oye como las tres primeras
      notas del motivo existente (re, la, fa) en un timbre de acordeon lejano sobre estatica corta.
      Silencio y movimiento reducido conservan la pista porque el subtitulo lleva todo el texto. */
-  motivo3:function(){
+  /* La MISMA señal en las cuatro etapas: `claridad` 0 es la radio de la calle, 1 la transmision nitida. */
+  motivo3:function(claridad=0){
     if(!this.live()||!this.on||!this.started)return;
+    const corte=1300+2300*claridad,vol=.07+.03*claridad;
     const ac=this.ctx,t0=ac.currentTime+.02;
     [293.66,440,349.23].forEach(function(hz,i){
       const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
       o.type="sawtooth";o2.type="square";o.frequency.value=hz;o2.frequency.value=hz*1.005;
-      f.type="lowpass";f.frequency.value=1300;
+      f.type="lowpass";f.frequency.value=corte;
       const t=t0+i*.42;
-      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.07,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.38);
+      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.38);
       o.connect(f);o2.connect(f);f.connect(g);g.connect(ac.destination);
       o.start(t);o2.start(t);o.stop(t+.4);o2.stop(t+.4);
     });
@@ -1036,6 +1038,12 @@ var A = {
     d.curve=c;o.type="sawtooth";o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(780,t+.45);o.frequency.linearRampToValueAtTime(520,t+.9);
     g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+.95);
     o.connect(d);d.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+1);
+  },
+  /* R17: medianoche en la fonda. La banda se corta en la TERCERA nota; la cuarta queda reservada para E06. */
+  corte:function(){
+    if(!this.live()||!this.on||!this.started)return;
+    this.motivo3(1);clearTimeout(this.mudoT);
+    this.mudoT=setTimeout(()=>{this.mudo=true;this.level();this.mudoT=setTimeout(()=>{this.mudo=false;this.level();},1700);},1180);
   },
   /* R14: una sola nota de acordeon al apagarse el ultimo televisor */
   acordeon:function(){
@@ -1666,10 +1674,10 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=89"></script>
-<script src="game/metro.js?v=89"></script>
-<script src="game/equipo.js?v=89"></script>
-<script src="game/ramadas.js?v=89"></script>
-<script src="game/fonda.js?v=89"></script>
-<script src="demo.js?v=89"></script>
+<script src="game/stages.js?v=91"></script>
+<script src="game/metro.js?v=91"></script>
+<script src="game/equipo.js?v=91"></script>
+<script src="game/ramadas.js?v=91"></script>
+<script src="game/fonda.js?v=91"></script>
+<script src="demo.js?v=91"></script>
 </body></html>

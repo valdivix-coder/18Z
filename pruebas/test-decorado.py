@@ -198,9 +198,9 @@ with sync_playwright() as pw:
     huella = pg.evaluate("""()=>{const mk=()=>{const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;return l;};
       const art=[...Array(6)].map(()=>{const c=document.createElement('canvas');c.width=1536;c.height=1024;return c;});
       const foto=n=>{const l=mk();Alameda.back(l,{cam:200,stairs:0,reducido:true,deco:{e:n?{M01:n}:{},c:[],b:[]}},art);
-        const d=l.getImageData(180,350,50,60).data;let h=0;for(let i=0;i<d.length;i++)h=(h*31+d[i])|0;return h;};
+        const d=l.getImageData(160,325,90,85).data;let h=0;for(let i=0;i<d.length;i++)h=(h*31+d[i])|0;return h;};
       const l=mk();Alameda.back(l,{cam:200,stairs:0,reducido:true,deco:{e:{},c:[],b:[]}},art);
-      const d=l.getImageData(180,350,50,60).data;let lima=0;for(let i=0;i<d.length;i+=4)if(d[i]>150&&d[i+1]>230&&d[i+2]<110)lima++;
+      const d=l.getImageData(160,325,90,85).data;let lima=0;for(let i=0;i<d.length;i+=4)if(d[i]>150&&d[i+1]>230&&d[i+2]<110)lima++;
       return {i:foto(0),a:foto(1),r:foto(2),lima};}""")
     ok(len({huella["i"], huella["a"], huella["r"]}) == 3, "intacto, agrietado y roto se dibujan distinto", huella)
     ok(huella["lima"] >= 3, "el objeto intacto lleva la muesca lima de 'se puede soltar'", huella)

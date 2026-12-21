@@ -75,6 +75,8 @@ with sync_playwright() as pw:
     st = pg.evaluate("probe('[p.arma||null,p.ofrece&&p.ofrece.tipo,route.deco.b.length]')")
     ok(st == [None, "bate", 1], "con las manos libres NO se toma sola: se ofrece", st)
     ok(pg.evaluate("probe('contextoAbajo().k')") == "toma", "el barrido hacia abajo ofrece «↓ TOMA»")
+    igual = pg.evaluate("probe('(()=>{const a=p.ofrece;for(let i=0;i<8;i++)tick();return !!a&&a===p.ofrece;})()')")
+    ok(igual, "la oferta es la MISMA entre pasos: el gesto «↓ TOMA» la revalida por identidad (con otra, nunca recogia)")
     pg.evaluate("probe('p.hp=60;0')")
     pg.evaluate("probe('cancelAnimationFrame(frame);route.cam=route.cam-300;for(let i=0;i<10;i++)tick();0')")
     ok(pg.evaluate("probe('[p.arma||null,p.ofrece,route.deco.b.length]')") == [None, None, 1], "se puede pasar de largo: la pieza sigue en el suelo")

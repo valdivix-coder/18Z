@@ -366,5 +366,6 @@ const Fonda=(()=>{
     salida:{x:660,y:392},
     // Sin jefe todavia: la prueba termina en la grieta SIN victoria, bono ni postal, y su control se conserva.
     sigue:null,bono:false,conserva:true,
+    senal:{grieta:{tipo:'corte',texto:'MEDIANOCHE   /   LA BANDA SE CORTA EN LA TERCERA NOTA'}},
     final:['FIN DE LA PRUEBA','LA GRAN FONDA GRAN AÚN NO TIENE JEFE   /   SIN VICTORIA NI POSTAL','OTRA VEZ']};
 })();

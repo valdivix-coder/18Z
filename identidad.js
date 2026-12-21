@@ -150,6 +150,8 @@ const Firma=(()=>{
 const Postal=(()=>{
   const stages=['Santa Lucía','Alameda','Metro','Parque O’Higgins','Gran Fonda Gran'];
   const badges=['El cerro resiste','Rumbo al Metro','Última parada','La ramada resiste','Santiago resiste'];
+  // El reconocimiento de la Alameda va en primera persona: es lo que se comparte.
+  const logro=d=>!d.win?'Volveré por más':d.stage===1?'Sobreviví a la Alameda':badges[d.stage];
   let data,version=0,url,file,busy=false;
   function clear(){
     ++version;
@@ -163,7 +165,7 @@ const Postal=(()=>{
   }
   async function paint(story){
     clear();
-    const v=version,{stage,hero,score,kills,combo,seconds,assist,win}=data;
+    const v=version,{stage,hero,score,kills,combo,seconds,assist,win,vuelto}=data;
     const cv=$('tarjeta'),h=cv.height=story?1920:1350,g=cv.getContext('2d');
     for(const id of ['historia','post'])$(id).setAttribute('aria-pressed',String((id==='historia')===story));
     $('estadoLogro').textContent='Preparando imagen…';
@@ -192,11 +194,13 @@ const Postal=(()=>{
       g.fillStyle=hero.color;g.fillRect(-600,-47,1200,94);
       g.fillStyle=ink;g.fillRect(-600,-39,1200,78);g.restore();
       label(hero.nom+'   /   '+stages[stage],base+14,43);
-      label(win?badges[stage]:'Volveré por más',base+133,74,win?lime:gold);
+      label(logro(data),base+133,74,win?lime:gold);
       label(String(score).padStart(7,'0'),base+285,149);
       label('PUNTOS   /   '+(assist?'ASISTIDO':'NORMAL'),base+346,41,gold);
       label(kills+' Z   •   RACHA '+combo+'   •   '+seconds+' S',base+420,46);
-      label('¿ME SUPERAS?    /    18Z    ×    NEURALIA',base+516,34,lime);
+      if(win&&vuelto)label('Hasta el vuelto sobrevivió',base+468,38,gold);
+      label('¿ME SUPERAS?    /    18Z    ×    NEURALIA',base+518,34,lime);
+      label('18-z.vercel.app',base+560,28);
       const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/png'));
       if(v!==version)return;
       if(!blob)throw Error();
@@ -215,7 +219,7 @@ const Postal=(()=>{
     const box=$('postal');
     if(box.open)return;      // C07: un segundo toque no vuelve a abrir (showModal lanzaria)
     data=result;
-    $('resumenLogro').textContent=(data.win?badges[data.stage]:'Nuevo intento')+' · '+data.hero.nom+' · '+data.score+' pts';
+    $('resumenLogro').textContent=(data.win?(data.stage===1?logro(data)+' · ':'')+badges[data.stage]+(data.vuelto?' · Hasta el vuelto sobrevivió':''):'Nuevo intento')+' · '+data.hero.nom+' · '+data.score+' pts';
     box.onclose=clear;
     $('cerrarPostal').onclick=()=>box.close();
     $('historia').onclick=()=>paint(true);
