@@ -222,11 +222,13 @@ código | R10 | test-portada test-inicio test-ruta test-rotulos test-audio test-
 Evidencia `pruebas/test-transmision.py` la locucion se rotula PROVISIONAL con su aprobacion pendiente
 
 ## R14 · Romper cajas, bolsas y televisores de BCD
-código | R13 | test-ruta test-fonda test-combate test-fisica test-estable
+código | R13 | test-ruta test-fonda test-combate test-fisica test-estable test-decorado
 
 **Archivos.** `game/stages.js`, `demo.js` y pruebas de campaña. Conservar el contrato de mesas de `game/fonda.js`. Seguir [HISTORIA · R14](HISTORIA.md). En esta ficha implementar M01–M05 y B01, reservar los ID de armas para R15 y R16.
 
 **Aceptar.** Un contacto por ataque y objeto, una recompensa por ID. Tope $1.600, sin alterar puntaje ni bajas. Prueba con muerte y recarga, fotografía coherente, compatibilidad con control antiguo y objetos opcionales que jamás bloquean el avance.
+
+Evidencia `pruebas/test-decorado.py` UN contacto por ataque y objeto
 
 ## R15 · Bate, letrero y semáforo portátiles
 código | R12 R14 | test-ruta test-combate test-gestos test-fisica test-ramadas test-metro

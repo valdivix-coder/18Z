@@ -286,6 +286,16 @@ window.Arena = (() => {
     el.hidden=!abierto;$('leerParte').setAttribute('aria-expanded',String(abierto));
     if(abierto)el.textContent=textoParte();
   };
+  // R14: el botin del decorado se recoge al pasar (38 en x, 24 en y). La comida con salud llena se queda.
+  function recogeBotin(){
+    if(!route||mode!=='fight'||route.stairs)return;
+    for(const g of via.recoger?.(route,route.cam+p.x,p.y,p.hp)||[]){
+      if(g.k!=='peso')p.hp=Math.min(100,p.hp+g.v);
+      A.fx('click');
+      bursts.push({x:g.x-route.cam,y:g.y-40,color:'#ffcf61',life:.2});
+      if(!(route.banner>0))notice(g.k==='peso'?'VUELTO RESCATADO   /   +$'+g.v:g.k==='pan'?'UNA MARRAQUETA   /   +'+g.v+' DE VIDA':'BOTIQUÍN   /   +'+g.v+' DE VIDA',70);
+    }
+  }
   function guidance(){
     let hint='';
     if(!active() || next)hint='';
@@ -915,6 +925,14 @@ window.Arena = (() => {
         damage(e,dano,p.face,p.kind);
       }
     }
+    // R14: cajas, bolsas y televisores de BCD: el MISMO ataque, un contacto por objeto (opcionales).
+    if(route)for(const g of via.golpeObjeto?.(route,{x:route.cam+p.x,y:p.y,face:p.face,alcance,dano,struck:p.struck})||[]){
+      const sx=g.x-route.cam,roto=g.despues===2;
+      impact(sx,383,roto?'#a8683a':'#b5f644',0);   // sin pausa de impacto extra por el objeto
+      A.fx(roto?'kick':'punch',sx);
+      if(g.ultimaTele)A.acordeon();
+      for(let k=0;k<(roto?7:3);k++)bursts.push({x:sx+(k-3)*9,y:372-(k%3)*7,color:roto?'#a8683a':'#b5f644',life:.16+.02*(k%3)});
+    }
     // E02: las mesas de la Fonda reciben el MISMO impacto (opcional: solo ese escenario las tiene).
     if(route)for(const g of via.golpeMesa?.(route,{x:route.cam+p.x,y:p.y,face:p.face,alcance,dano,struck:p.struck})||[]){
       const sx=g.x-route.cam;
@@ -999,7 +1017,7 @@ window.Arena = (() => {
   // se gasto y el reintento ya no restituiria el control previo.
   function checkpoint(conEquipo=false){
     if(conEquipo&&route.tomadas)route.safe.eq=Equipo.guardable(p.eq);
-    via.fotografiar?.(route);
+    via.fotografiar?.(route,conEquipo);
     route.volatile=!via.save(hero.id,route.safe);
   }
   // Lo que viaja con la partida al pasar de un escenario a otro. La carga va validada y solo
@@ -1116,7 +1134,8 @@ window.Arena = (() => {
     score+=bonus;
     if(via.bono)Firma.cut('win');else Firma.sound('wave');
     const resumen=kills+' ZOMBIES   ·   '+Math.ceil(now)+' S   ·   '+(p.usedAssist?'ASISTIDO':'NORMAL')+'\n'+
-      (bonus?(score-bonus)+' + '+bonus+' BONO   =   '+score+' PTS':score+' PTS');
+      (bonus?(score-bonus)+' + '+bonus+' BONO   =   '+score+' PTS':score+' PTS')+
+      (route&&via.vueltoCompleto?.(route)?'\nVUELTO RESCATADO   ·   $1.600':'');
     // R08 · V5: antes de liberar el control se persiste el recibo (solo en campaña con destino y sin final alternativo).
     // Si la escritura falla se CONSERVA el control previo: es el puente que queda.
     let liberar=!via.conserva;
@@ -1154,7 +1173,7 @@ window.Arena = (() => {
     if(route?.stairs){descend();return;}
     if(freeze>0){freeze--;return;}
     now+=dt;steps++;reinforce();
-    gestoTick();parteTick();portadaTick();
+    gestoTick();parteTick();portadaTick();recogeBotin();
     if(p.magic)p.magic--;
     for(const key of ['hurt','inv']) p[key]=Math.max(0,p[key]-dt);
     if(p.dodgeCool)p.dodgeCool--;

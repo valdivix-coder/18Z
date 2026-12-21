@@ -47,8 +47,11 @@ const Alameda=(()=>{
     // (`open(hero, route.via)`) reabria la campaña como pelea suelta: la
     // Alameda era la única que no se nombraba, y lo que no se nombra se lee
     // como «no hay campaña».
+    // R14: el bloque del decorado es opcional y versionado; si no cuadra se descarta y la partida sigue
+    const deco=limpiarDeco(safe.deco);
+    if(!deco.c.length&&!deco.b.length&&!Object.keys(deco.e).length)delete safe.deco;
     return {via:'alameda',safe,cam,x:world-cam,locked:false,wait:0,stairs:0,banner:0,
-      volatile:false,chain:0,killStep:-9999};
+      volatile:false,chain:0,killStep:-9999,deco};
   }
   function travel(r,player){
     const world=r.cam+player.x;
@@ -152,6 +155,141 @@ const Alameda=(()=>{
     ctx.fillStyle='#ffffff18';ctx.fillRect(x+6,y+64,w-12,18);
     ctx.restore();
   }
+  /* ---------- R14 · objetos que se rompen (M01–M05, B01) ----------
+     Decorado OPCIONAL: ninguno bloquea una puerta ni es obligatorio para avanzar. Los ID son fijos (y los de
+     armas K01, S01, P01 y P02 quedan RESERVADOS para R15 y R16). Estado: 0 intacto, 1 agrietado, 2 roto.
+     El dinero es de utileria y se DERIVA de los ID cobrados: no hay otro contador. */
+  const DECO=[
+    {id:'M01',x:405,y:390,t:'caja',c:2,k:'peso',v:100},
+    {id:'M02',x:1090,y:451,t:'bolsas',c:1,k:'pan',v:10},
+    {id:'M03',x:1280,y:390,t:'tele',c:2,k:'peso',v:500},
+    {id:'M04',x:1350,y:390,t:'tele',c:2,k:'peso',v:500},
+    {id:'M05',x:1420,y:390,t:'tele',c:2,k:'peso',v:500},
+    {id:'B01',x:7130,y:389,t:'botiquin',c:2,k:'corazon',v:15}
+  ];
+  const DECO_ID=Object.fromEntries(DECO.map(o=>[o.id,o]));
+  const VUELTO_MAX=DECO.filter(o=>o.k==='peso').reduce((a,o)=>a+o.v,0);   // 1600
+  const SEMIANCHO=20;
+  const tramoDe=x=>sectors.find(q=>x>=q.start&&x<q.start+q.width)||sectors[last];
+  const decoVacio=()=>({e:{},c:[],b:[]});
+  // Validacion estricta: si algo no cuadra se descarta TODO el bloque y la partida base sigue (nunca al reves).
+  function limpiarDeco(raw){
+    try{
+      if(raw==null)return decoVacio();
+      if(raw.v!==1||typeof raw.e!=='object'||!Array.isArray(raw.c)||!Array.isArray(raw.b))return decoVacio();
+      const e={},c=[],b=[];
+      for(const [id,n] of Object.entries(raw.e)){
+        const o=DECO_ID[id];
+        if(!o||!Number.isInteger(n)||n<0||n>2||(o.c===1&&n===1))return decoVacio();
+        if(n)e[id]=n;
+      }
+      for(const id of raw.c){
+        if(!DECO_ID[id]||c.includes(id)||e[id]!==2)return decoVacio();
+        c.push(id);
+      }
+      for(const q of raw.b){
+        const o=DECO_ID[q?.id],t=o&&tramoDe(o.x);
+        if(!o||c.includes(q.id)||b.some(z=>z.id===q.id)||e[q.id]!==2)return decoVacio();
+        if(!Number.isInteger(q.x)||!Number.isInteger(q.y)||q.x<t.start||q.x>=t.start+t.width||q.y<381||q.y>467)return decoVacio();
+        b.push({id:q.id,x:q.x,y:q.y});
+      }
+      return {e,c,b};
+    }catch{return decoVacio();}
+  }
+  const estadoDeco=(r,id)=>r.deco?.e[id]||0;
+  // Un ataque a pie: UN contacto por ataque y objeto, y solo sobre el primero intacto o agrietado en la
+  // direccion del golpe (desempata el ID). El zombi en el mismo alcance sigue recibiendo su golpe (lo ve demo.js).
+  function golpeObjeto(r,g){
+    if(!r.deco||g.struck.has('deco'))return [];
+    let mejor=null;
+    for(const o of DECO){
+      if(estadoDeco(r,o.id)===2||g.struck.has(o.id))continue;
+      const d=(o.x-g.x)*g.face;
+      if(d<-15||d-SEMIANCHO>g.alcance||Math.abs(g.y-o.y)>=33)continue;
+      if(!mejor||d<mejor.d)mejor={o,d};
+    }
+    if(!mejor)return [];
+    const o=mejor.o,antes=estadoDeco(r,o.id);
+    g.struck.add('deco');g.struck.add(o.id);
+    const despues=o.c===1?2:Math.min(2,antes+1);
+    r.deco.e[o.id]=despues;
+    if(despues===2){
+      const t=tramoDe(o.x),x=Math.round(Math.min(t.start+t.width-20,Math.max(t.start+20,o.x-g.face*24)));
+      r.deco.b.push({id:o.id,x,y:Math.min(467,Math.max(381,o.y))});
+    }
+    return [{id:o.id,x:o.x,antes,despues,ultimaTele:despues===2&&o.t==='tele'&&DECO.filter(q=>q.t==='tele').every(q=>estadoDeco(r,q.id)===2)}];
+  }
+  // Recogida: 38 en x, 24 en y. Alimentos con salud llena se quedan en el suelo hasta consumirlos.
+  function recoger(r,mundoX,y,hp){
+    const out=[];
+    if(!r.deco)return out;
+    for(const q of [...r.deco.b]){
+      const o=DECO_ID[q.id];
+      if(Math.abs(q.x-mundoX)>38||Math.abs(q.y-y)>24)continue;
+      if(o.k!=='peso'&&hp>=100)continue;
+      r.deco.b=r.deco.b.filter(z=>z.id!==q.id);
+      r.deco.c.push(q.id);
+      out.push({id:q.id,k:o.k,v:o.v,x:q.x,y:q.y});
+    }
+    return out;
+  }
+  const vueltoCompleto=r=>vuelto(r)===VUELTO_MAX;
+  const vuelto=r=>(r.deco?.c||[]).reduce((a,id)=>a+(DECO_ID[id].k==='peso'?DECO_ID[id].v:0),0);
+  // Solo el punto de control de un sector DESPEJADO fotografia el decorado: perder una vida, pausar o cambiar
+  // la asistencia no guardan cambios parciales. Lo pendiente fuera del tramo alcanzable se abandona.
+  function fotografiar(r,completo){
+    if(!completo||!r.deco)return;
+    const piso=r.cam+r.x-480;
+    const d=limpiarDeco({v:1,e:r.deco.e,c:r.deco.c,b:r.deco.b.filter(q=>q.x>=piso)});
+    if(Object.keys(d.e).length)r.safe.deco={v:1,...d};else delete r.safe.deco;
+  }
+  function dibujaObjeto(ctx,o,n,sx,reducido,ahora){
+    const y=o.y+14;                       // los pies del objeto
+    ctx.save();ctx.translate(sx,y);
+    const marca=()=>{ctx.fillStyle='#b5f644';ctx.fillRect(SEMIANCHO-12,-40,10,3);ctx.fillStyle='#17111c';ctx.fillRect(SEMIANCHO-8,-40,2,3);};   // borde lima + muesca para soltar
+    if(o.t==='caja'){
+      ctx.fillStyle='#00000040';ctx.fillRect(-22,-3,44,6);
+      if(n<2){ctx.fillStyle='#a8683a';ctx.fillRect(-20,-32,40,32);ctx.fillStyle='#7a4a26';ctx.fillRect(-20,-32,40,4);ctx.fillRect(-2,-32,4,32);ctx.fillStyle='#e8c07a';ctx.fillRect(-16,-24,10,3);if(n===1){ctx.strokeStyle='#17111c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(6,-32);ctx.lineTo(1,-20);ctx.lineTo(8,-8);ctx.stroke();}marca();}
+      else{ctx.fillStyle='#7a4a26';ctx.fillRect(-20,-10,16,10);ctx.fillRect(4,-6,16,6);ctx.fillStyle='#a8683a';ctx.fillRect(-12,-16,10,6);}
+    }else if(o.t==='bolsas'){
+      ctx.fillStyle='#00000040';ctx.fillRect(-20,-3,40,6);
+      if(n<2){ctx.fillStyle='#e9e2d0';ctx.fillRect(-18,-26,17,26);ctx.fillRect(1,-22,17,22);ctx.fillStyle='#c93a3a';ctx.fillRect(-18,-26,17,5);ctx.fillRect(1,-22,17,5);marca();}
+      else{ctx.fillStyle='#e9e2d0';ctx.fillRect(-18,-6,14,6);ctx.fillRect(6,-4,12,4);ctx.fillStyle='#fff6db';ctx.fillRect(-9,-20,22,14);ctx.fillStyle='#17111c';ctx.font='bold 4px system-ui';ctx.textAlign='center';ctx.fillText('TOTAL A PAGAR',2,-14,20);ctx.fillText('UN OJO DE LA CARA',2,-8,20);}
+    }else if(o.t==='tele'){
+      ctx.fillStyle='#00000040';ctx.fillRect(-22,-3,44,6);
+      ctx.fillStyle='#221a2a';ctx.fillRect(-20,-34,40,30);ctx.fillRect(-12,-4,24,4);
+      if(n<2){
+        ctx.fillStyle='#5fa9a3';ctx.fillRect(-16,-30,32,22);
+        if(!reducido){for(let k=0;k<14;k++){const a=(k*37+ahora*13)%32,b=(k*17+ahora*7)%22;ctx.fillStyle=k%2?'#b8e0da':'#2f6762';ctx.fillRect(-16+a,-30+b,2,2);}}
+        else{for(let k=0;k<10;k++){ctx.fillStyle=k%2?'#b8e0da':'#2f6762';ctx.fillRect(-16+(k*11)%30,-30+(k*7)%20,2,2);}}
+        if(o.id==='M03'&&n===0){ctx.fillStyle='#17111c';ctx.font='bold 6px system-ui';ctx.textAlign='center';ctx.fillText('SEÑAL 18',0,-17,30);}
+        ctx.fillStyle=n?'#c5762d':'#d7873a';ctx.beginPath();ctx.moveTo(14,-34);ctx.lineTo(20,-34);ctx.lineTo(20,n?-24:-28);ctx.fill();   // cuña de cobre que se desprende
+        if(n===1){ctx.strokeStyle='#17111c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-6,-30);ctx.lineTo(0,-19);ctx.lineTo(-4,-10);ctx.stroke();}
+        marca();
+      }else{ctx.fillStyle='#0a0710';ctx.fillRect(-16,-30,32,22);ctx.strokeStyle='#7d7a86';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-14,-28);ctx.lineTo(0,-16);ctx.lineTo(10,-26);ctx.moveTo(0,-16);ctx.lineTo(8,-9);ctx.stroke();}
+    }else{
+      ctx.fillStyle='#00000040';ctx.fillRect(-22,-3,44,6);
+      if(n<2){ctx.fillStyle='#f2efe6';ctx.fillRect(-20,-30,40,30);ctx.fillStyle='#c0272d';ctx.fillRect(-4,-26,8,22);ctx.fillRect(-11,-19,22,8);marca();if(n===1){ctx.strokeStyle='#17111c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(8,-30);ctx.lineTo(4,-18);ctx.lineTo(10,-8);ctx.stroke();}}
+      else{ctx.fillStyle='#f2efe6';ctx.fillRect(-20,-8,18,8);ctx.fillRect(6,-5,14,5);}
+    }
+    ctx.restore();
+  }
+  function dibujaBotin(ctx,q,sx){
+    const o=DECO_ID[q.id];
+    ctx.save();ctx.translate(sx,q.y+14);
+    ctx.fillStyle='#00000050';ctx.fillRect(-10,-2,20,5);
+    if(o.k==='peso'){ctx.fillStyle='#e8c14a';ctx.fillRect(-8,-14,16,12);ctx.fillStyle='#17111c';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText('$',0,-5);}
+    else if(o.k==='pan'){ctx.fillStyle='#c98a3c';ctx.beginPath();ctx.ellipse(0,-8,12,6,-.2,0,6.3);ctx.fill();ctx.fillStyle='#8a5a22';ctx.fillRect(-6,-10,3,2);ctx.fillRect(1,-8,3,2);}
+    else{ctx.fillStyle='#e0364a';ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(-10,-11);ctx.lineTo(-5,-16);ctx.lineTo(0,-11);ctx.lineTo(5,-16);ctx.lineTo(10,-11);ctx.fill();}
+    ctx.fillStyle='#ffcf61';ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(6,-28);ctx.lineTo(0,-22);ctx.lineTo(-6,-28);ctx.fill();      // rombo oro: se recoge
+    ctx.restore();
+  }
+  function dibujaDecorado(ctx,r){
+    if(!r.deco)return;
+    const ahora=Math.floor((typeof performance!=='undefined'?performance.now():0)/110);
+    for(const o of DECO){const sx=Math.round(o.x-r.cam);if(sx>-60&&sx<1020)dibujaObjeto(ctx,o,estadoDeco(r,o.id),sx,!!r.reducido,ahora);}
+    for(const q of r.deco.b){const sx=Math.round(q.x-r.cam);if(sx>-30&&sx<990)dibujaBotin(ctx,q,sx);}
+  }
   function back(ctx,r,art){
     const center=r.cam+480;
     ctx.save();
@@ -200,6 +338,7 @@ const Alameda=(()=>{
       ctx.fillStyle='#d8916977';ctx.fillRect(x,489,151,3);
       ctx.fillStyle='#e7bb96aa';ctx.fillRect(x+21,506,52,5);
     }
+    dibujaDecorado(ctx,r);
     if(r.stairs>75){
       ctx.globalAlpha=Math.min(1,(r.stairs-75)/21);
       ctx.drawImage(art[5],0,art[5].height/2+1,art[5].width,art[5].height/2-2,0,0,960,540);
@@ -238,7 +377,7 @@ const Alameda=(()=>{
     return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'BAJA AL METRO  ▸',110];
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
-  return {id:'alameda',etapa:1,sectors,get,length,load,save,create,travel,visible,gam,portadas:PORTADAS,muro:MURO,bcd:BCD,
+  return {id:'alameda',etapa:1,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,portadas:PORTADAS,muro:MURO,bcd:BCD,
     back,front,wave,pista,aviso,avance,
     assets:['ruta05','hitos05'],music:'cerro',title:'ALAMEDA',
     aria:'Campaña de la Alameda',goal:'Avanza hasta el Metro Baquedano',
