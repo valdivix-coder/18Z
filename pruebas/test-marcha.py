@@ -52,6 +52,14 @@ with sync_playwright() as pw:
         ok(all(len(p) == len(q) and all(abs(x - y) <= 5 for x, y in zip(p, q)) for p, q in (r["pies"][:2], r["pies"][2:])), f"{h}: el zapato no se angosta", r["pies"])
         ok(not r["borde"], f"{h}: ningun cuadro se corta contra el vecino")
 
+    # suela mas baja y frente de la cara, cuadro a cuadro, en quien pelea y en los dos zombis
+    r = run("""const mide=(M,n,dir)=>{const c=document.createElement('canvas');c.width=M.W*n;c.height=M.H;const g=c.getContext('2d');g.drawImage(M.hoja,0,0);const D=g.getImageData(0,0,c.width,M.H).data;
+        return [...Array(n).keys()].map(k=>{const L=(x,y)=>D[(y*c.width+k*M.W+x)*4+3]>120;let b=M.H-1,t=0;const hay=y=>{for(let x=0;x<M.W;x++)if(L(x,y))return true;};while(!hay(b))b--;while(!hay(t))t++;
+          let v=dir>0?0:M.W;for(let y=t;y<t+M.H*.14;y++)for(let x=0;x<M.W;x++)if(L(x,y))v=dir>0?Math.max(v,x):Math.min(v,x);return [b,v];});};
+      return [mide(marchaDe(art[1],atlas[hero.id][1]),8,1),...[0,3].map(k=>mide(marchaDe(art[2],enemyRects[k]),4,-1))];""")
+    for q, v in zip(("quien pelea", "zombi", "zombi pesado"), r):
+        ok(max(x[0] for x in v) - min(x[0] for x in v) <= 8, f"{q}: los dos pies pisan a la misma altura en todos los cuadros", v)
+        ok(max(x[1] for x in v) - min(x[1] for x in v) <= 8, f"{q}: la cara queda en su lugar en todos los cuadros", v)
     pies = run("return [marchaDe(art[1],atlas[hero.id][1]),...[0,3].map(k=>marchaDe(art[2],enemyRects[k]))].map(m=>m.pie*177/m.H)")
     ok(all(abs(v) < 22 for v in pies) and pies[0] < -2, "la sombra sigue al pie y no al centro de la caja", pies)
     r = run("p.x=200;p.attack=p.cool=0;const s=p.stride,x=p.x;press('right');tick();const a=[p.stride-s,p.x-x];release('right');dx=.5;const s2=p.stride,x2=p.x;tick();const b=[p.stride-s2,p.x-x2];dx=0;return [a,b];")

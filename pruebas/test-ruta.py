@@ -91,7 +91,7 @@ with sync_playwright() as pw:
         if index==0:ok(state==baseline,'mismo mundo en dos resoluciones')
         ok(run("return !Alameda.load(hero.id)"),'se libera partida completada')
     p.tap('#share')
-    p.wait_for_selector('#bajar')
+    p.wait_for_selector('#bajar',timeout=25000)     # la postal se pinta en vivo: con el equipo cargado pasa de 7 s y termina bien
     ok(p.evaluate("resumenLogro.textContent.includes('Rumbo al Metro')"),'postal de etapa 1')
     p.tap('#cerrarPostal')
     # EL TRASPASO A LA LÍNEA 1. Desde la B61 despejar la Alameda no ofrece
