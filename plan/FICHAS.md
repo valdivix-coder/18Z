@@ -279,11 +279,13 @@ código | E05 D06 | test-ruta test-inicio test-transiciones test-audio test-sw
 **Aceptar.** Siete recorridos, seis victorias posibles y un final alternativo. Derrota ordinaria sin victoria. Repetir, recargar y pulsar dos veces sin duplicar premio. Verificar ambas dimensiones de PNG y que el nombre, lugar, modo y puntaje concuerdan. Probar con y sin soporte de compartir.
 
 ## C01 · La Mami jugable
-arte | - | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro
+arte | - | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes
 
 **Archivos.** Reparto, atlas, capacidad, voz y pruebas de personaje según CALIDAD. **Pasos.** Confirmar recursos de combate suministrados y permitidos para `lamami`. Mantener acento turquesa. Rol de control de espacio. Especial propuesto «Respiro» que interrumpe preparaciones a ambos lados con 18 de daño dentro de 155 de radio, sin curación y sin alterar la recarga común.
 
 **Aceptar.** Matriz de alta completa. Una interrupción por objetivo en radio. Un blanco fuera no recibe efecto. Conservar los poderes de los tres iniciales. Mientras falte material dejar la ficha visible en reserva.
+
+**Cierre (B103).** `test-poderes`: 18 a ambos lados dentro de 155 (elipse de 155 × 55, con la profundidad), sin empuje ni cura, misma recarga. Decisión propia, no de la ficha: quien respira no empieza otro ataque en 1,5 s; sin eso, con 18 de daño el poder no valía la pena. Campaña completa con botones y gestos en `test-continuidad`, Metro en `test-metro`. Voz: la de La Mon, más grave, hasta tener una propia.
 
 ## C02 · El Boris jugable
 arte | C01 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro

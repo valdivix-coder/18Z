@@ -754,7 +754,7 @@ with sync_playwright() as pw:
        'para en las tres estaciones; en destino queda con las puertas abiertas y NO baja solo', ciclos)
 
     # --- desde la portada, con los tres luchadores, hasta el anden
-    for h in ('pedrito','lamon','eltono'):
+    for h in ('pedrito','lamon','eltono','lamami'):
         L2 = dict(version=2,id=h,estacion='toesca',hp=80,lives=3,kills=60,score=9000,elapsed=200,best=9,assist=False)
         ctx,pr,fallos = abrir(None,h,{'18z.l2.v1.'+h:_json.dumps(L2)})
         pr.evaluate("()=>{window.__cortes=[];const o=Firma.cut;Firma.cut=function(...a){window.__cortes.push(a[0]||'');return o.apply(this,a)}}")

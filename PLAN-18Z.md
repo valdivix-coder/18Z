@@ -24,10 +24,10 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 
 | Bloque | Avance | Lo que hay y lo pendiente |
 |---|---:|---|
-| Base y demo | 6/6 y 10/10 | Ocho fichas. Pedrito, La Mon y El Toño jugables |
+| Base y demo | 6/6 y 10/10 | Ocho fichas. Pedrito, La Mon, El Toño y La Mami jugables |
 | A · Dispositivos | 5/11 | A06–A11 requieren iPhone y Android reales, incluida la vuelta de segundo plano |
 | B · Alameda | 9/9 | Cinco sectores, ocho oleadas, 23 bajas y bajada al Metro. Las ampliaciones R13–R17 aún no están implementadas |
-| C · Metro | 5/7 | Ambas líneas, combinación y apagón. Faltan C01 La Mami y C02 El Boris |
+| C · Metro | 6/7 | Ambas líneas, combinación, apagón y La Mami. Falta C02 El Boris |
 | D · Ramadas | 4/7 | Tres armas y guardado de la carga. Faltan D01 Tatán, D02 La Tía Evelyn y D06 matriz de siete cuerpos |
 | E · Gran Fonda Gran | 5/6 | Banda, mesas, desenlace alternativo y los dos duelos. E06 cubre el cierre normal |
 

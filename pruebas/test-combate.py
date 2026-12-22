@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     # —el tarot perfora una fila, la voz empuja a los dos lados, el
     # choque golpea de frente—, asi que atarlas al lugar que ocupa cada
     # uno en la grilla las rompia en cuanto el orden paso a alfabetico.
-    for i, cid in enumerate(['pedrito', 'lamon', 'eltono']):
+    for i, cid in enumerate(['pedrito', 'lamon', 'eltono', 'lamami']):
         pg.evaluate('c=>Arena.open(GRILLA.find(h=>h.id===c))', cid)
         for sign in [1,-1]:
             hp=run(f"p.x=480;p.face={sign};"+"""
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
               castPower();for(let j=0;j<90;j++)advanceEffects();
               return foes.map(e=>100-e.hp)
             """)
-            ok(hp==[[48,0,48],[36,36,0],[54,0,0]][i],"alcance y daño por orientación",(i,sign,hp))
+            ok(hp==[[48,0,48],[36,36,0],[54,0,0],[18,18,0]][i],"alcance y daño por orientación",(i,sign,hp))
         ok(run("""
           press('jump');release('jump');press('right');
           const y=p.y,z=[];
@@ -197,7 +197,7 @@ with sync_playwright() as pw:
         elif i==1:
             ok(run("""foes=[[0,0],[192,0],[0,68],[0,69]].map(([x,y])=>({x:p.x+x,y:p.y+y,hp:60}));
                       castPower();return foes.map(e=>e.hp).join()==='24,24,24,60'"""),"centro y borde del pulso")
-        else:
+        elif i==2:
             ok(run("""foes=[300,301,-1].map(x=>({x:p.x+x,y:p.y,hp:60,guard:true}));
                       castPower();return !foes[0].guard && foes[0].hp===6 && foes[1].hp===60 && foes[2].hp===60"""),"frente y ruptura de guardia")
         pg.evaluate("probe('exit()')")
