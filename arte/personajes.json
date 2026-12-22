@@ -1,12 +1,15 @@
 {
- "nota": "id es el nombre de archivo y NO cambia. nombre es lo que se lee en el juego.",
+ "nota": "id es la carpeta y NO cambia. nombre es lo que se lee en el juego. persona es a quien caricaturiza: sirve para buscar fotos y no se escribe en ningun dibujo.",
+ "rama": "arte/hojas",
  "orden": [
+  "eltono",
+  "falzate",
   "elboris",
   "tatan",
   "lamami",
   "tiaevelyn",
-  "falzate",
-  "eltono"
+  "lamon",
+  "pedrito"
  ],
  "poses": [
   "guardia",
@@ -16,83 +19,190 @@
   "patada",
   "poder"
  ],
+ "caminar": [
+  "contacto 1",
+  "apoyo 1",
+  "cruce 1",
+  "contacto 2",
+  "apoyo 2",
+  "cruce 2"
+ ],
  "personajes": [
   {
-   "id": "elboris",
-   "nombre": "El Boris",
-   "entrega": "hoja nueva",
-   "fisico": "Hombre joven de contextura maciza. Pelo castaño oscuro ondulado y desordenado, barba cerrada, lentes de marco negro rectangular, ceño serio.",
-   "vestuario": "Terno azul casi negro abierto, camisa blanca con el primer botón suelto, SIN corbata, cinturón negro, zapatos negros con cordones.",
+   "id": "eltono",
+   "nombre": "El Toño",
+   "persona": "José Antonio Kast",
+   "estado": "rehacer cara y pelo",
+   "entrega": [
+    "arte/entregas/eltono/retrato.png",
+    "arte/entregas/eltono/hoja.png",
+    "arte/entregas/eltono/caminar.png"
+   ],
+   "fisico": "Es la prioridad. El dibujo actual es rubio y de mandíbula genérica. La prensa lo describe canoso y de ojos muy azules. Corrige color y corte de pelo, frente, forma de la cara, nariz, ojos, arrugas y sonrisa según fotos de 2026.",
+   "vestuario": "Terno azul algo más claro que el marino, camisa blanca, corbata. Conserva la corbata dorada: es su color en el juego. Zapatos negros.",
+   "fotos": [
+    "https://emol.com/noticias/Nacional/2026/02/24/1192525/retrato-oficial-presidente-joseantonio-kast.html",
+    "https://forbes.cl/nuestra-revista/2026-04-01/como-sergio-arias-llego-a-disenar-a-la-medida-del-poder/",
+    "https://www.df.cl/df-mas/personaje/como-se-deciden-los-trajes-del-presidente-electo-habla-sergio-arias-el"
+   ],
    "referencias": [
-    "arte/referencias/retrato-elboris.png",
-    "arte/referencias/maqueta-elboris.png",
+    "arte/referencias/retrato-eltono.png",
+    "arte/referencias/actual-hoja-eltono.png",
     "arte/referencias/guia-poses.png",
-    "arte/referencias/medidas.png"
-   ]
-  },
-  {
-   "id": "tatan",
-   "nombre": "Tatán",
-   "entrega": "hoja nueva",
-   "fisico": "Hombre mayor, pelo canoso liso peinado al lado, cejas marcadas, nariz recta, sonrisa amplia de dientes a la vista, ojos entrecerrados.",
-   "vestuario": "Terno negro, camisa celeste, corbata roja lisa, zapatos negros. SIN aureola: la agrega el juego.",
-   "referencias": [
-    "arte/referencias/retrato-tatan.png",
-    "arte/referencias/maqueta-tatan.png",
-    "arte/referencias/guia-poses.png",
-    "arte/referencias/medidas.png"
-   ]
-  },
-  {
-   "id": "lamami",
-   "nombre": "La Mami",
-   "entrega": "hoja nueva",
-   "fisico": "Mujer adulta de contextura robusta. Pelo rubio cobrizo corto con chasquilla peinada, lentes ópticos finos, sonrisa cálida.",
-   "vestuario": "Chaqueta azul marino de dos botones, blusa blanca, collar de perlas, falda azul marino a la rodilla, zapatos azules de taco bajo.",
-   "referencias": [
-    "arte/referencias/retrato-lamami.png",
-    "arte/referencias/ejemplo-hoja-lamon.png",
-    "arte/referencias/guia-poses.png",
-    "arte/referencias/medidas.png"
-   ]
-  },
-  {
-   "id": "tiaevelyn",
-   "nombre": "La Tía Evelyn",
-   "entrega": "hoja nueva",
-   "fisico": "Mujer adulta delgada. Pelo rubio corto con volumen peinado al lado, ceño decidido, boca cerrada, pómulos marcados.",
-   "vestuario": "Chaqueta y vestido verde lima, cadena con medalla rectangular, piocha pequeña con la bandera de Chile en la solapa, zapatos azul marino de taco bajo.",
-   "referencias": [
-    "arte/referencias/retrato-tiaevelyn.png",
-    "arte/referencias/ejemplo-hoja-lamon.png",
-    "arte/referencias/guia-poses.png",
-    "arte/referencias/medidas.png"
+    "arte/referencias/medidas.png",
+    "arte/referencias/guia-caminar.png"
    ]
   },
   {
    "id": "falzate",
    "nombre": "Falsate",
-   "entrega": "retrato nuevo + hoja nueva",
-   "fisico": "SE REHACE. Ver la sección 5 del encargo: primero se miran fotos de 2026.",
-   "vestuario": "SE REHACE. Polera negra con estampado propio, jeans oscuros y zapatillas como base; el gorro real en vez del sombrero de copa. Se confirma con fotos.",
+   "persona": "Juan Andrés Salfate",
+   "estado": "rehacer entero",
+   "entrega": [
+    "arte/entregas/falzate/retrato.png",
+    "arte/entregas/falzate/hoja.png",
+    "arte/entregas/falzate/caminar.png"
+   ],
+   "fisico": "Rasgos, contextura y vestuario según fotos de 2026. Ver la sección 4.",
+   "vestuario": "Base por confirmar: polera negra con estampado propio, jeans oscuros, zapatillas y el gorro que de verdad usa, en vez del sombrero de copa.",
+   "fotos": [
+    "https://www.biobiochile.cl/noticias/espectaculos-y-tv/tv/2026/12/02/juan-andres-salfate-deja-mega-tras-3-anos-no-renovaron-contrato.shtml",
+    "https://elfiltrador.com/juan-andres-salfate-sale-mega/",
+    "https://www.corazon.cl/2026/07/tarotista-lanzo-alarmante-anuncio-en-pleno-programa-y-dias-despues-ocurrio-un-inesperado-giro-salfate-en-shock/"
+   ],
    "referencias": [
     "arte/referencias/retrato-falzate.png",
     "arte/referencias/ejemplo-hoja-pedrito.png",
     "arte/referencias/guia-poses.png",
-    "arte/referencias/medidas.png"
+    "arte/referencias/medidas.png",
+    "arte/referencias/guia-caminar.png"
    ]
   },
   {
-   "id": "eltono",
-   "nombre": "El Toño",
-   "entrega": "hoja de reemplazo",
-   "fisico": "Hombre adulto, pelo rubio claro peinado al lado, ojos azules, mandíbula ancha, media sonrisa. La hoja actual perdió los ojos azules y le endureció la cara: hay que volver al retrato.",
-   "vestuario": "Terno azul marino, camisa blanca, corbata dorada, cinturón y zapatos negros.",
+   "id": "elboris",
+   "nombre": "El Boris",
+   "persona": "Gabriel Boric",
+   "estado": "la cara está bien; cambia la ropa",
+   "entrega": [
+    "arte/entregas/elboris/retrato.png",
+    "arte/entregas/elboris/hoja.png",
+    "arte/entregas/elboris/caminar.png"
+   ],
+   "fisico": "Conserva la cara del retrato: pelo castaño oscuro ondulado, barba cerrada, lentes negros, ceño serio. Contextura maciza.",
+   "vestuario": "Sin chaqueta. Camisa blanca arremangada hasta el codo, primer botón suelto, sin corbata, pantalón azul casi negro, cinturón y zapatos negros. En el antebrazo, tatuaje oscuro inspirado en los suyos (motivos de la Patagonia): mira fotos para ubicarlo y simplifícalo para que se lea chico.",
+   "fotos": [
+    "https://www.cbsnews.com/news/chile-president-elect-gabriel-boric-large-tattoos",
+    "https://www.cnnchile.com/elecciones2021/perfil-boric-bloomberg-linea_20211112/",
+    "https://www.latercera.com/la-tercera-domingo/noticia/patrycia-centeno-politicaymoda-el-presidente-boric-no-se-siente-comodo-con-los-atuendos-que-lleva-y-eso-se-percibe/UQRO7T7HBFBDFAMX4QJWKZEA74/"
+   ],
    "referencias": [
-    "arte/referencias/retrato-eltono.png",
-    "arte/referencias/actual-hoja-eltono.png",
+    "arte/referencias/retrato-elboris.png",
+    "arte/referencias/maqueta-elboris.png",
     "arte/referencias/guia-poses.png",
-    "arte/referencias/medidas.png"
+    "arte/referencias/medidas.png",
+    "arte/referencias/guia-caminar.png"
+   ]
+  },
+  {
+   "id": "tatan",
+   "nombre": "Tatán",
+   "persona": "Sebastián Piñera (1949-2024)",
+   "estado": "el retrato está bien",
+   "entrega": [
+    "arte/entregas/tatan/hoja.png",
+    "arte/entregas/tatan/caminar.png"
+   ],
+   "fisico": "Pelo canoso liso peinado al lado, cejas marcadas, nariz recta, sonrisa amplia, ojos entrecerrados. Para comparar usa fotos de su segundo gobierno, 2018 a 2022. Murió en 2024: trato respetuoso.",
+   "vestuario": "Terno negro, camisa celeste, corbata roja lisa, zapatos negros. SIN aureola: la agrega el juego.",
+   "fotos": [
+    "https://www.bcn.cl/historiapolitica/"
+   ],
+   "referencias": [
+    "arte/referencias/retrato-tatan.png",
+    "arte/referencias/maqueta-tatan.png",
+    "arte/referencias/guia-poses.png",
+    "arte/referencias/medidas.png",
+    "arte/referencias/guia-caminar.png"
+   ]
+  },
+  {
+   "id": "lamami",
+   "nombre": "La Mami",
+   "persona": "Michelle Bachelet",
+   "estado": "el retrato está bien",
+   "entrega": [
+    "arte/entregas/lamami/hoja.png",
+    "arte/entregas/lamami/caminar.png"
+   ],
+   "fisico": "Contextura robusta. Pelo rubio cobrizo corto con chasquilla peinada, lentes ópticos finos, sonrisa cálida.",
+   "vestuario": "Chaqueta azul marino de dos botones, blusa blanca, collar de perlas, falda azul marino a la rodilla, zapatos azules de taco bajo.",
+   "fotos": [
+    "https://www.bcn.cl/historiapolitica/"
+   ],
+   "referencias": [
+    "arte/referencias/retrato-lamami.png",
+    "arte/referencias/ejemplo-hoja-lamon.png",
+    "arte/referencias/guia-poses.png",
+    "arte/referencias/medidas.png",
+    "arte/referencias/guia-caminar.png"
+   ]
+  },
+  {
+   "id": "tiaevelyn",
+   "nombre": "La Tía Evelyn",
+   "persona": "Evelyn Matthei",
+   "estado": "el retrato está bien",
+   "entrega": [
+    "arte/entregas/tiaevelyn/hoja.png",
+    "arte/entregas/tiaevelyn/caminar.png"
+   ],
+   "fisico": "Delgada. Pelo rubio corto con volumen peinado al lado, ceño decidido, boca cerrada, pómulos marcados.",
+   "vestuario": "Chaqueta y vestido verde lima, cadena con medalla rectangular, piocha pequeña con la bandera de Chile, zapatos azul marino de taco bajo.",
+   "fotos": [
+    "https://www.bcn.cl/historiapolitica/"
+   ],
+   "referencias": [
+    "arte/referencias/retrato-tiaevelyn.png",
+    "arte/referencias/ejemplo-hoja-lamon.png",
+    "arte/referencias/guia-poses.png",
+    "arte/referencias/medidas.png",
+    "arte/referencias/guia-caminar.png"
+   ]
+  },
+  {
+   "id": "lamon",
+   "nombre": "La Mon",
+   "persona": "Mon Laferte",
+   "estado": "listo; solo falta caminar",
+   "entrega": [
+    "arte/entregas/lamon/caminar.png"
+   ],
+   "fisico": "No se rediseña. Copia su hoja actual.",
+   "vestuario": "No cambia: vestido negro con flores rojas, cinturón, botas altas, flor en el pelo y los mismos tatuajes.",
+   "fotos": [],
+   "referencias": [
+    "arte/referencias/ejemplo-hoja-lamon.png",
+    "arte/referencias/guia-poses.png",
+    "arte/referencias/medidas.png",
+    "arte/referencias/guia-caminar.png"
+   ]
+  },
+  {
+   "id": "pedrito",
+   "nombre": "Pedrito",
+   "persona": "Pedro Engel",
+   "estado": "listo; solo falta caminar",
+   "entrega": [
+    "arte/entregas/pedrito/caminar.png"
+   ],
+   "fisico": "No se rediseña. Copia su hoja actual.",
+   "vestuario": "No cambia: chaqueta y pantalón negros, bufanda roja, medallón.",
+   "fotos": [],
+   "referencias": [
+    "arte/referencias/ejemplo-hoja-pedrito.png",
+    "arte/referencias/guia-poses.png",
+    "arte/referencias/medidas.png",
+    "arte/referencias/guia-caminar.png"
    ]
   }
  ]

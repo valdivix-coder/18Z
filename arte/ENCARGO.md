@@ -1,166 +1,197 @@
-# 18Z · Encargo de dibujos de pelea
+# 18Z · Encargo de dibujos
 
-Este documento es para el modelo que va a **dibujar**. Otro modelo programa el juego y va a recibir, medir e integrar lo que entregues. No necesitas leer nada más del repositorio.
+Para el modelo que va a **dibujar**. Otro modelo programa el juego y va a medir, mirar e integrar lo que entregues. Con este documento y [personajes.json](personajes.json) te basta.
 
-**18Z** es un juego de peleas arcade chileno para celular en horizontal, de Simón. Los personajes son caricaturas de sátira. El juego se prueba en https://18-z.vercel.app
+**18Z** es un juego de peleas arcade chileno para celular en horizontal, de Simón. Los luchadores son caricaturas de sátira, dibujadas con cariño, de personas públicas chilenas. Se juega en https://18-z.vercel.app
 
-## 1. Qué hace falta
+## 1. Qué hay que lograr
 
-Hay ocho luchadores en el juego. Pedrito y La Mon ya tienen su arte terminado y son la vara de calidad. Faltan estos seis, en este orden:
+1. **Que cada personaje se parezca a la persona real.** Lo más urgente es la cara y el pelo de El Toño, y los rasgos y la ropa de Falsate.
+2. **Que los que faltan puedan pelear.** Seis poses por personaje.
+3. **Que todos caminen con naturalidad.** Seis cuadros de marcha por personaje.
+4. **Que todo quede subido al repositorio**, en su carpeta, sin que Simón tenga que mover archivos.
 
-| # | Carpeta (`id`) | Personaje | Qué entregas |
-|---|---|---|---|
-| 1 | `elboris` | El Boris | `hoja.png` |
-| 2 | `tatan` | Tatán | `hoja.png` |
-| 3 | `lamami` | La Mami | `hoja.png` |
-| 4 | `tiaevelyn` | La Tía Evelyn | `hoja.png` |
-| 5 | `falzate` | **Falsate** (con S; la carpeta conserva la z) | `retrato.png`, `hoja.png` y `fuentes.md` |
-| 6 | `eltono` | El Toño | `hoja.png`, para reemplazar la actual |
+| Orden | Carpeta (`id`) | Personaje | Persona | `retrato.png` | `hoja.png` | `caminar.png` |
+|---|---|---|---|---|---|---|
+| 1 | `eltono` | El Toño | José Antonio Kast | **Rehacer cara y pelo** | Sí | Sí |
+| 2 | `falzate` | **Falsate**, con S | Juan Andrés Salfate | **Rehacer entero** | Sí | Sí |
+| 3 | `elboris` | El Boris | Gabriel Boric | Misma cara, ropa nueva | Sí | Sí |
+| 4 | `tatan` | Tatán | Sebastián Piñera | Ya está | Sí | Sí |
+| 5 | `lamami` | La Mami | Michelle Bachelet | Ya está | Sí | Sí |
+| 6 | `tiaevelyn` | La Tía Evelyn | Evelyn Matthei | Ya está | Sí | Sí |
+| 7 | `lamon` | La Mon | Mon Laferte | No se toca | No | Sí |
+| 8 | `pedrito` | Pedrito | Pedro Engel | No se toca | No | Sí |
 
-El Toño ya se puede jugar. Su hoja se rehace porque la cara de pelea no se parece a su retrato. Las otras cuatro primeras son las que hoy frenan el juego.
+El físico, la ropa y los enlaces de cada uno están en [personajes.json](personajes.json). El nombre real sirve solo para buscar fotos: no se escribe en ningún dibujo.
 
-El físico y el vestuario de cada uno están en [personajes.json](personajes.json).
+## 2. Dónde se sube
 
-## 2. Qué es una hoja
+Todo va a la rama **`arte/hojas`**, que ya existe, con estos nombres exactos:
 
-Un solo PNG con el **mismo personaje en seis poses**, todas mirando a la derecha.
+```text
+arte/entregas/<id>/retrato.png    El Toño, Falsate y El Boris
+arte/entregas/<id>/hoja.png       los seis primeros
+arte/entregas/<id>/caminar.png    los ocho
+arte/entregas/<id>/fuentes.md     quien lleve retrato nuevo
+arte/entregas/<id>/referencias/   fotos de licencia libre, si las usas
+arte/entregas/<id>/notas.md       opcional: dudas o qué no quedó bien
+```
+
+**Súbelo tú apenas termines cada archivo.** No esperes a tener todos ni le pidas a Simón que lo cargue. Usa el primer camino que tengas:
+
+1. **Git:**
+
+   ```bash
+   git clone -b arte/hojas https://github.com/valdivix-coder/18Z.git && cd 18Z
+   # guarda el dibujo en su carpeta
+   git add arte/entregas/eltono && git commit -m "Arte: El Toño, retrato" && git push origin arte/hojas
+   ```
+
+2. **Conexión con GitHub** (conector o API de contenidos): crea o actualiza el archivo en la rama `arte/hojas`, en la misma ruta. El PNG va completo, sin recomprimir.
+3. **Si no tienes permiso para escribir:** dilo de inmediato y entrega los PNG originales en el chat. Simón los arrastra a `https://github.com/valdivix-coder/18Z/upload/arte/hojas/arte/entregas/<id>`.
+
+Al subir, GitHub revisa las medidas solo: el resultado queda en la [pestaña Actions](https://github.com/valdivix-coder/18Z/actions/workflows/arte.yml). Si sale en rojo, abre el detalle, corrige y vuelve a subir el mismo archivo.
+
+No fusiones la rama ni toques nada fuera de `arte/entregas/`. Un cambio en `assets/`, `game/`, `demo.js`, `inicio.html`, `sw.js`, `pruebas/` o `plan/` puede romper partidas guardadas.
+
+## 3. El parecido: primero se mira, después se dibuja
+
+Antes de cada personaje busca **al menos tres fotos actuales** en medios chilenos, sitios oficiales o Wikimedia Commons: una de frente, una en tres cuartos y una de cuerpo entero. Comprueba la fecha de la foto, porque la prensa suele usar imágenes viejas.
+
+1. Describe lo que ves: forma de la cara, frente y línea del pelo, color y corte, cejas, ojos, nariz, boca, arrugas, contextura.
+2. Elige los tres o cuatro rasgos que hacen reconocible a esa persona y exagéralos un poco, como un buen caricaturista. No la embellezcas ni la ridiculices.
+3. Compara tu dibujo con las fotos y con el retrato actual. Pregunta de control: *sin leer el nombre, ¿un chileno diría quién es?*
+
+En los retratos que ya están aprobados (Tatán, La Mami y La Tía Evelyn) las fotos sirven para que la cara no se pierda en las poses. Si ves una mejora clara de parecido, propónla en `notas.md`.
+
+**Fotos y derechos.** El repositorio es público. En `referencias/` van solo fotos de licencia libre, por ejemplo de Wikimedia Commons, con autor, licencia y enlace en `fuentes.md`. Las de prensa se citan con su enlace y no se suben. El dibujo se hace desde cero: no calques ni pegues una foto.
+
+**Si no puedes ver fotos,** pídeselas a Simón para El Toño y Falsate. No los dibujes de memoria. Mientras tanto avanza con Tatán, La Mami y La Tía Evelyn, que ya tienen retrato.
+
+## 4. Los tres que cambian
+
+### El Toño
+
+El dibujo actual (`referencias/retrato-eltono.png`) es un hombre rubio con cara de galán genérico. [Forbes Chile](https://forbes.cl/nuestra-revista/2026-04-01/como-sergio-arias-llego-a-disenar-a-la-medida-del-poder/) lo describe canoso y de ojos muy azules. Parte del [retrato oficial de 2026](https://emol.com/noticias/Nacional/2026/02/24/1192525/retrato-oficial-presidente-joseantonio-kast.html) y corrige **pelo, forma de la cara, nariz, ojos y sonrisa**. Terno azul un poco más claro que el marino. Conserva la corbata dorada. Sin banda presidencial ni escudos.
+
+### Falsate
+
+| Lo que dice la prensa | Fuente |
+|---|---|
+| «Su clásico gorrito» y la polera negra que suele usar | [La Cuarta](https://www.lacuarta.com/espectaculos/noticia/salfate-chaman-lleva-los-hilos-del-nuevo-asi-somos/491953/) |
+| Jeans, gorro y polera estampada. Calvo y de baja estatura | [Revista Nos, 2011](https://revistanos.cl/juan-andres-salfate-la-ciencia-y-las-conspiraciones-son-dos-caras-de-un-mismo-juego/) |
+| Poleras y casi nunca camisas, casi siempre negras, con motivos de cine y cultura japonesa | [La Polera, 2008](http://lapolera.blogspot.com/2008/01/poleras-de-viernes-salfate.html) |
+
+Son textos, varios antiguos, y **nadie ha mirado todavía una foto suya de 2026 para este encargo**. Confirma barba y canas, lentes, tipo de gorro, contextura y ropa.
+
+El sombrero de copa verde se va, salvo que las fotos lo muestren. El **verde lima #A8D746** sigue siendo su color, en el estampado y algún detalle. El estampado es propio: conserva el alienígena o crea otro, sin personajes ni marcas ajenas.
+
+### El Boris
+
+La cara está bien. Cambia la ropa para que no se confunda con Tatán: **sin chaqueta, camisa blanca arremangada hasta el codo**, sin corbata, pantalón oscuro. Las mangas arremangadas son [parte de su estilo](https://www.cnnchile.com/elecciones2021/perfil-boric-bloomberg-linea_20211112/) y dejan ver sus [tatuajes de la Patagonia](https://www.cbsnews.com/news/chile-president-elect-gabriel-boric-large-tattoos). Dibuja uno, simplificado, en el antebrazo, siempre en el mismo brazo.
+
+## 5. `retrato.png`
+
+1024 × 1536 px. Cuerpo entero en guardia, mirando a la derecha, de 1100 a 1290 px de alto, sobre magenta #FF00FF. Mismo acabado limpio que `referencias/retrato-lamami.png`. **Muéstraselo a Simón antes de hacer las hojas:** todo lo demás sale de aquí.
+
+## 6. `hoja.png`: las seis poses de pelea
 
 | | Columna 1 | Columna 2 | Columna 3 |
 |---|---|---|---|
-| **Fila 1** | 1 · Guardia: piernas abiertas, puños arriba | 2 · Paso largo a la derecha | 3 · Rodilla arriba, a mitad de paso |
+| **Fila 1** | 1 · Guardia: piernas abiertas, puños arriba | 2 · Paso largo | 3 · Rodilla arriba, a mitad de paso |
 | **Fila 2** | 4 · Puñetazo recto, brazo estirado | 5 · Patada alta, pierna estirada | 6 · Poder: brazo estirado, palma abierta |
 
 ![Medidas](referencias/medidas.png)
 
-**Medidas, todas obligatorias:**
+**Medidas, también para `caminar.png`:**
 
 - 1536 × 1024 px exactos, o 3072 × 2048. Seis celdas de 512 × 512.
 - Fondo liso magenta puro **#FF00FF**. Sin degradado, sombra en el piso, líneas, textos ni números.
 - Cada figura mide de 440 a 480 px de alto, y las seis casi lo mismo.
 - Los pies pisan la misma línea en cada fila: cerca de y = 487 arriba y de y = 999 abajo.
-- Al menos 14 px libres hasta los bordes de su celda. Nada cortado y nada que cruce a la celda vecina. La patada es la que más se acerca al borde.
-- Una sola pieza por celda: sin efectos, armas, humo ni objetos sueltos.
+- Al menos 14 px libres hasta los bordes de su celda. Nada cortado y nada que cruce a la vecina.
+- Una sola pieza por celda: sin efectos, armas ni objetos sueltos.
 - Nada magenta ni fucsia en el personaje, porque ese color se borra.
 
-## 3. Ejemplos
-
-**Así se ve una hoja terminada.** Es la de Pedrito, tal como está en el juego:
+**Así se ve una terminada**, la de Pedrito, tal como está en el juego:
 
 ![Hoja de Pedrito](referencias/ejemplo-hoja-pedrito.png)
 
-**Así se ve con falda.** La de La Mon sirve para La Mami y La Tía Evelyn. Copia la postura, no los tatuajes, el pelo ni las botas:
+Para La Mami y La Tía Evelyn mira la postura con falda en [la hoja de La Mon](referencias/ejemplo-hoja-lamon.png), no sus botas ni tatuajes. Para El Boris y Tatán hay **maquetas**, su cabeza pegada sobre otro cuerpo: [El Boris](referencias/maqueta-elboris.png), todavía con la chaqueta que ahora se quita, y [Tatán](referencias/maqueta-tatan.png). Sirven para la composición. No las calques.
 
-![Hoja de La Mon](referencias/ejemplo-hoja-lamon.png)
+## 7. `caminar.png`: seis cuadros de marcha
 
-**Más o menos esto es lo que espero de El Boris:**
+![Guía para caminar](referencias/guia-caminar.png)
 
-![Maqueta de El Boris](referencias/maqueta-elboris.png)
+El juego ya camina mejor con cuadros intermedios que calcula solo, pero en ellos avanza siempre la misma pierna. Con esta hoja **alternan las dos y los brazos se mueven al revés**, que es lo que hace natural un paso.
 
-Es una **maqueta**: su cabeza pegada sobre otro cuerpo. Sirve para entender composición, escala y ropa. No la calques: la cabeza está repetida, el cuello no calza y el cuerpo no es el suyo. Hay otra de Tatán en `referencias/maqueta-tatan.png`.
+- Verde es la pierna cercana y azul la lejana. Los colores son para leer: en la entrega van los pantalones o piernas de verdad.
+- 1, 2 y 3 son un paso; 4, 5 y 6, el siguiente con la otra pierna. Después del 6 vuelve el 1.
+- Caminata de pelea, decidida y con las manos listas. Sin correr ni mirar a la cámara.
+- **La cabeza queda en el mismo lugar de cada celda.** Si se corre, en el juego tiembla.
+- La zancada está más abierta en 1 y 4, y el cuerpo más alto en 3 y 6, apenas unos píxeles.
+- Tela, pelo y bufanda acompañan con suavidad, sin cambiar de forma de golpe.
+- Mismas medidas de la sección 6.
 
-## 4. Cómo se dibuja
+La mejor forma: parte de las poses 2 y 3 de la hoja ya terminada y dibuja las que faltan. No inventes al personaje de nuevo.
 
-**El parecido es lo primero.** La cara, el pelo, la contextura y la ropa salen de `referencias/retrato-<id>.png` y no cambian de una pose a otra. Si una pose sale linda y la cara no es la misma, no sirve.
+## 8. Cómo se dibuja
 
-- **Acabado:** ilustración arcade de los 90 en alta resolución, como la hoja de Pedrito. Contorno oscuro grueso, sombras marcadas, colores planos con dos o tres tonos por zona. Sin acabado de foto, 3D ni acuarela.
-- **Luz:** desde arriba a la izquierda en las seis.
-- **Cuerpo:** cinco dedos por mano, codos y rodillas creíbles, peso apoyado en el piso. La cabeza conserva el tamaño del retrato en proporción al cuerpo.
-- **Expresión:** de pelea y con la personalidad del retrato. Puede apretar los dientes al golpear, pero no puede parecer otra persona.
-- **Falda:** hasta la rodilla y con caída natural en la patada. Debajo, short oscuro. Nada de ropa interior a la vista.
-- **Se lee chico:** en el celular cada figura mide cerca de 3 cm. Tiene que reconocerse por la silueta y la cara a ese tamaño.
+- **La misma persona en todo.** Cara, pelo, contextura y ropa no cambian entre retrato, hoja y caminar. Una pose linda con otra cara no sirve.
+- **Acabado:** ilustración arcade de los 90 en alta resolución. Contorno oscuro grueso, sombras marcadas, colores planos con dos o tres tonos por zona. Sin acabado de foto, 3D ni acuarela.
+- **Luz:** desde arriba a la izquierda, siempre.
+- **Cuerpo:** cinco dedos por mano, codos y rodillas creíbles, peso apoyado en el piso.
+- **Falda:** hasta la rodilla y con caída natural en la patada. Debajo, short oscuro.
+- **Se lee chico:** en el celular cada figura mide cerca de 3 cm. Tiene que reconocerse por la silueta y la cara.
 
 ### Texto base para el generador
 
-Adjunta como imagen A el retrato, como imagen B `guia-poses.png` y como imagen C la hoja de Pedrito. Reemplaza lo que va entre corchetes con los datos de `personajes.json`.
+Imagen A: el retrato. Imagen B: `guia-poses.png` o `guia-caminar.png`. Imagen C: la hoja de Pedrito. Lo que va entre corchetes sale de `personajes.json`.
 
 ```text
 Dibuja una hoja de poses de videojuego de peleas, 1536 x 1024 px, con el personaje de la imagen A.
 Personaje: [físico]. Ropa: [vestuario].
 Copia de A la cara, el pelo, la contextura y la ropa, idénticos en las 6 figuras.
 Copia de B solo las posturas y su lugar. Copia de C solo el acabado del dibujo.
-3 columnas x 2 filas, una figura de cuerpo entero por celda, todas mirando a la DERECHA:
-1 guardia con puños arriba | 2 paso largo | 3 rodilla arriba a mitad de paso
-4 puñetazo recto con el brazo estirado | 5 patada alta con la pierna estirada | 6 brazo estirado con la palma abierta
+3 columnas x 2 filas, una figura de cuerpo entero por celda, todas mirando a la DERECHA.
+[las seis poses de la sección 6, o los seis cuadros de la sección 7]
 Las 6 figuras miden lo mismo, los pies de cada fila pisan la misma línea y ninguna se corta ni toca a otra.
 Ilustración arcade de los 90 en alta resolución: contorno oscuro grueso, sombras marcadas, luz de arriba a la izquierda.
 Fondo liso magenta puro #FF00FF. Sin sombra en el piso, textos, líneas, marcos, efectos ni armas. Sin magenta en el personaje.
 ```
 
-Si el generador no mantiene la cara al hacer las seis juntas, dibuja las poses de a una sobre el mismo retrato y arma la hoja tú. Está permitido y suele salir mejor. También puedes corregir con código la escala, la línea del piso y el fondo.
+Si al hacer las seis juntas la cara cambia, dibújalas de a una sobre el mismo retrato y arma la hoja tú. También puedes corregir con código la escala, la línea del piso, el lugar de la cabeza y el fondo.
 
-## 5. Falsate se rehace
+## 9. Cómo se revisa
 
-Es la caricatura de **Juan Andrés Salfate**, comunicador chileno. El dibujo actual (`referencias/retrato-falzate.png`) no se parece lo suficiente: Simón pidió corregir el físico y el vestuario según cómo se ve **en 2026**.
-
-**Lo que ya se averiguó, leyendo prensa:**
-
-| Dato | Fuente |
-|---|---|
-| Usa poleras y casi nunca camisas, casi siempre negras, con motivos de cine, series y cultura japonesa | [La Polera, 2008](http://lapolera.blogspot.com/2008/01/poleras-de-viernes-salfate.html) |
-| Jeans, gorro y polera estampada. Lo describen calvo y de baja estatura | [Revista Nos, 2011](https://revistanos.cl/juan-andres-salfate-la-ciencia-y-las-conspiraciones-son-dos-caras-de-un-mismo-juego/) |
-| Prefiere la polera porque es la prenda más simple y liviana | [Emol, 2014](https://www.emol.com/noticias/Tendencias/2014/02/26/740011/Juan-Andres-Salfate-Se-que-estoy-un-poco-loco.html) |
-| «Su clásico gorrito» y polera negra | [La Cuarta, sobre «Así Somos»](https://www.lacuarta.com/espectaculos/noticia/salfate-chaman-lleva-los-hilos-del-nuevo-asi-somos/491953/) |
-| Contó que bajó 30 kilos | [La Cuarta](https://www.lacuarta.com/espectacular/noticia/andres-salfate-revela-como-bajo-30-kilos-comiendo-mas/154180/) |
-
-Son textos leídos a través del buscador, y varios son antiguos. **Nadie ha mirado todavía una foto suya de 2026 para este encargo.** Esa parte es tuya.
-
-**Antes de dibujar:**
-
-1. Busca al menos tres fotos o cuadros de video de 2026. Buenos puntos de partida: [BioBioChile, 2 dic 2026](https://www.biobiochile.cl/noticias/espectaculos-y-tv/tv/2026/12/02/juan-andres-salfate-deja-mega-tras-3-anos-no-renovaron-contrato.shtml), [El Filtrador, dic 2026](https://elfiltrador.com/juan-andres-salfate-sale-mega/) y [Radio Corazón, jul 2026](https://www.corazon.cl/2026/07/tarotista-lanzo-alarmante-anuncio-en-pleno-programa-y-dias-despues-ocurrio-un-inesperado-giro-salfate-en-shock/). Comprueba la fecha de la foto: la prensa suele usar imágenes viejas.
-2. Anota en `entregas/falzate/fuentes.md` cada enlace, su fecha y lo que se ve: forma de la cara, pelo, barba y cuánta cana, lentes, tipo de gorro, contextura y ropa. Separa lo que viste de lo que supusiste.
-3. Si no puedes ver fotos, **detente en este personaje** y pídeselas a Simón. Sigue con El Toño. No lo dibujes de memoria.
-
-**Decisiones de diseño:**
-
-- El sombrero de copa verde se va, salvo que las fotos muestren que lo usa. En su lugar, el gorro que de verdad lleva.
-- Base: polera negra, jeans oscuros y zapatillas. El **verde lima #A8D746** sigue siendo su color, en el estampado y algún detalle.
-- El estampado es propio: conserva el alienígena actual o crea otro. Sin personajes, logos ni marcas ajenas.
-- Es una caricatura con cariño, dibujada desde cero. No calques, recortes ni pegues una foto, y no subas fotos al repositorio: solo los enlaces.
-
-**Entrega dos imágenes:** primero `retrato.png`, de 1024 × 1536 px, en guardia, de cuerpo entero, fondo magenta y la figura de 1100 a 1290 px de alto. Tiene el acabado limpio de los otros retratos. Después haz `hoja.png` a partir de ese retrato.
-
-## 6. Dónde se deja y cómo se revisa
-
-```text
-arte/entregas/<id>/hoja.png        todos
-arte/entregas/falzate/retrato.png  solo Falsate
-arte/entregas/falzate/fuentes.md   solo Falsate
-arte/entregas/<id>/notas.md        opcional: dudas o algo que no quedó bien
-```
-
-Con Python 3, Pillow, NumPy y SciPy, desde la raíz del repositorio:
+Con Python 3, Pillow, NumPy y SciPy, desde la raíz:
 
 ```bash
-python3 herramientas/hoja.py revisar arte/entregas/elboris/hoja.png
-python3 herramientas/hoja.py convertir elboris
-python3 herramientas/hoja.py retrato arte/entregas/falzate/retrato.png
+python3 herramientas/hoja.py retrato arte/entregas/eltono/retrato.png
+python3 herramientas/hoja.py revisar arte/entregas/eltono/hoja.png
+python3 herramientas/hoja.py caminar arte/entregas/eltono/caminar.png
+python3 herramientas/hoja.py convertir eltono
 ```
 
-`revisar` dice CUMPLE o enumera lo que falla. `convertir` quita el fondo y crea `vista.png`, con las seis poses al tamaño del juego junto a Pedrito. **Abre esa imagen y mírala:** las medidas no saben si el dibujo se parece.
+`convertir` crea `vista.png`, con las poses al tamaño del juego junto a Pedrito, y `caminar.gif`, que lo muestra andando. **Míralos:** las medidas no saben si el dibujo se parece ni si camina bien.
 
-Si no puedes ejecutar código, revisa a mano la lista de la sección 2 y entrega igual, avisando que no lo mediste.
+**Terminado significa:**
 
-### Terminado significa
-
-- [ ] `revisar` dice CUMPLE.
-- [ ] Junto al retrato, la cara es la misma persona en las seis poses.
-- [ ] La ropa no cambia: mismos colores, botones, collar, lentes o corbata.
+- [ ] Las medidas dicen CUMPLE.
+- [ ] Un chileno lo reconoce sin leer el nombre.
+- [ ] Es la misma cara y la misma ropa en todos los cuadros.
 - [ ] Manos, pies y articulaciones correctos al 200 %.
-- [ ] En `vista.png` se reconoce al personaje en la fila de tamaño real y no se ve borde rosado.
-- [ ] Al lado de Pedrito parece del mismo juego.
+- [ ] En `vista.png` parece del mismo juego que Pedrito y no tiene borde rosado.
+- [ ] En `caminar.gif` alternan las piernas, la cabeza no tiembla y el ciclo no pega un salto.
+- [ ] Está subido en su carpeta de la rama `arte/hojas`.
 
-## 7. Cómo avanzar
+## 10. Cómo avanzar
 
-1. Haz **El Boris completo** y muéstraselo a Simón. Es el piloto: tiene la ropa más simple.
-2. Corrige lo que él te diga y anota en `entregas/elboris/notas.md` qué ajuste del texto funcionó. Úsalo en los demás.
-3. Sigue con uno a la vez, en el orden de la tabla. Termina uno antes de empezar el siguiente.
-4. En Falsate, muestra el retrato antes de hacer la hoja.
+1. Parte por **El Toño**: retrato, visto bueno de Simón, hoja y caminar. Es el piloto.
+2. Anota en `entregas/eltono/notas.md` qué funcionó con tu generador y úsalo en los demás.
+3. Sigue de a un personaje, en el orden de la tabla. Termina y sube uno antes de empezar otro.
+4. Al terminar cada uno, dile a Simón qué subiste y qué no te convence.
 
-**Si tienes acceso a git:** trabaja en la rama `arte/hojas`, con un commit por personaje, y no la fusiones. Sube los PNG y lo que genera `convertir`.
-**Si no lo tienes:** entrega los PNG originales en el chat, con nombre `elboris-hoja.png`, `falzate-retrato.png` y así. Nada de capturas de pantalla ni JPG.
+## 11. Lo que no va en este encargo
 
-**No toques** `assets/`, `game/`, `demo.js`, `inicio.html`, `sw.js`, `pruebas/` ni `plan/`. Un cambio ahí puede romper partidas guardadas. La integración, los poderes, las armas y el final del juego los hace el otro modelo.
-
-## 8. Lo que no va en este encargo
-
-Los dos jefes del final, El Emperador y La Vieja Lucía, hoy usan un zombi recoloreado. Funcionan y no frenan nada. Si Simón quiere arte propio para ellos, va en otro encargo.
+Las armas (bazuca de empanadas, parrilla, terremoto), la pose de presentación y los dos jefes del final quedan para otra ronda. No los dibujes todavía.

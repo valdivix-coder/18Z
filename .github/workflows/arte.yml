@@ -1,0 +1,29 @@
+name: Revisar arte
+# Mide cada dibujo que se sube a arte/entregas/. Solo lee: no publica ni cambia nada.
+on:
+  push:
+    paths: ["arte/entregas/**", "herramientas/hoja.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  medidas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pillow numpy scipy
+      - name: Medir los dibujos
+        run: |
+          set -o pipefail
+          python3 herramientas/hoja.py todo | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vistas
+          path: |
+            arte/entregas/*/vista.png
+            arte/entregas/*/caminar.gif
+          if-no-files-found: ignore

@@ -53,6 +53,24 @@ def main():
     x = buena.copy(); c = buena.crop((512, 512, 1024, 1024)); x.paste(M, (512, 512, 1024, 1024)); x.paste(c.crop((0, 0, 470, 512)), (554, 512))
     cae(x, "borde", "una patada que llega al borde no pasa")
 
+    # la hoja de caminar: seis cuadros, la cabeza quieta y la zancada que abre y cierra
+    def celda(i): return buena.crop((512 * (i % 3), 512 * (i // 3), 512 * (i % 3) + 512, 512 * (i // 3) + 512))
+    def cara(c):
+        m = hoja.figura(np.array(c)); ys = np.where(m.any(1))[0]; y = ys.min(); h = ys.max() + 1 - y
+        return int(np.where(m[y:y + int(h * .14)].any(0))[0].max()), int(ys.max())
+    def marcha(orden, corre=0):
+        im = Image.new("RGB", (1536, 1024), M)
+        for i, k in enumerate(orden):
+            c = celda(k); x, pie = cara(c); m = hoja.figura(np.array(c))
+            ex = np.where(m.any(0))[0]
+            dx = 300 - x + (corre if i == 4 else 0)
+            im.paste(c.crop((int(ex.min()), 0, int(ex.max()) + 1, 512)), (512 * (i % 3) + int(ex.min()) + dx, 512 * (i // 3) + 487 - pie))
+        with tempfile.TemporaryDirectory() as d:
+            r = os.path.join(d, "x.png"); im.save(r); return hoja.revisar(r, hoja.MARCHA)[0]
+    f = marcha([1, 1, 2, 1, 1, 2]); ok(not f, "una hoja de caminar bien hecha cumple", f)
+    f = marcha([1, 1, 2, 1, 1, 2], -60); ok(any("cabeza" in x for x in f), "si la cabeza se corre, no pasa", f)
+    f = marcha([2, 1, 2, 2, 1, 2]); ok(any("zancada" in x for x in f), "si la zancada no se abre, no pasa", f)
+
     t = np.array(hoja.transparente(buena))
     v = t[..., 3] > 200
     mag = np.minimum(t[..., 0], t[..., 2]).astype(int) - t[..., 1]

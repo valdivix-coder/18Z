@@ -1430,8 +1430,8 @@ window.Arena = (() => {
     if(p.moving&&!dodging){
       p.x+=x/norm*218*dt; p.y+=y/norm*133*dt;
       if(Math.abs(x)>.15&&!p.attack) p.face=Math.sign(x);
-      p.stride+=dt; clamp(p);
-      if(!p.jump&&Math.floor(p.stride*4)!==Math.floor((p.stride-dt)*4))A.fx("boot",p.x);
+      p.stride+=dt*Math.max(.5,Math.min(1,Math.hypot(x,y))); clamp(p);          // palanca a medias, paso mas lento
+      if(!p.jump&&Math.floor(p.stride*2)!==Math.floor((p.stride-dt)*2))A.fx("boot",p.x);
     }
 
     equipoTick();
@@ -1542,8 +1542,50 @@ window.Arena = (() => {
     if(!alto){ctx.moveTo(40,-20);ctx.lineTo(4,10);ctx.lineTo(18,40);ctx.lineTo(-14,90);}
     ctx.stroke();ctx.restore();
   }
+  /* LA MARCHA. Antes se alternaban paso, rodilla y GUARDIA: a mitad de cada zancada el cuerpo giraba al frente y
+     subia los puños. Aqui se arma una zancada de seis cuadros con el MISMO dibujo: las piernas del paso se acercan al
+     eje por cizalla (el zapato no cambia de ancho) hasta la rodilla, y se vuelven a abrir. Todos los cuadros comparten
+     caja y la cara no se mueve de lugar. Se hace una vez por dibujo, en la carga. */
+  const ZANCADA=[0,1,2,3,2,1],SUBE=[0,0,1,3,1,0],marchas=new WeakMap();
+  const marchaDe=(img,caja)=>marchas.get(img)?.[caja.join()]||null;
+  function armaMarcha(img,paso,rodilla,dir,cadera,fija){
+    const [,,W0,H]=paso,W=W0+60,hoja=document.createElement('canvas');hoja.width=W*4;hoja.height=H;
+    const g=hoja.getContext('2d'),lee=c=>{
+      const t=document.createElement('canvas');t.width=c[2];t.height=H;const q=t.getContext('2d',{willReadFrequently:true});
+      q.drawImage(img,...c,0,0,c[2],H);return {t,w:c[2],d:q.getImageData(0,0,c[2],H).data};
+    };
+    const op=(m,x,y)=>m.d[(y*m.w+x)*4+3]>120;
+    const cara=m=>{let v=dir>0?0:m.w;for(let y=0;y<H*.14;y++)for(let x=0;x<m.w;x++)if(op(m,x,y))v=dir>0?Math.max(v,x):Math.min(v,x);return v;};
+    const a=lee(paso),b=lee(rodilla),huecos=[];
+    for(let y=Math.floor(H*.78);y<H*.9;y++){                       // el eje es el medio del hueco entre las piernas
+      let ant=-1,mejor=15,eje=0;
+      for(let x=0;x<a.w;x++)if(op(a,x,y)){if(ant>=0&&x-ant>mejor){mejor=x-ant;eje=(x+ant)/2;}ant=x;}
+      if(eje)huecos.push(eje);
+    }
+    if(!huecos.length)return;
+    const eje=Math.round(huecos.sort((x,y)=>x-y)[huecos.length>>1]),lim=[a.w,0,a.w,0];
+    for(let y=Math.floor(H*.93);y<H;y++)for(let x=0;x<a.w;x++)if(op(a,x,y)){const k=x<eje?0:2;lim[k]=Math.min(lim[k],x);lim[k+1]=Math.max(lim[k+1],x);}
+    const izq=eje-(lim[0]+lim[1])/2,der=(lim[2]+lim[3])/2-eje,corte=Math.floor(H*cadera),frente=cara(a);
+    [0,.3,.6].forEach((k,i)=>{
+      const x0=W*i+30;g.drawImage(a.t,0,0,a.w,k?corte:H,x0,0,a.w,k?corte:H);
+      if(k)for(const lado of [0,1])for(let y=corte;y<H;y++){
+        const s=Math.round((lado?-der:izq)*k*Math.min(1,(y-corte)/(H*.93-corte)));
+        if(lado)g.drawImage(a.t,eje,y,a.w-eje,1,x0+eje+s,y,a.w-eje,1);else g.drawImage(a.t,0,y,eje+1,1,x0+s,y,eje+1,1);
+      }
+    });
+    const xb=30+frente-cara(b);g.drawImage(b.t,W*3+xb,0);
+    let b0=b.w,b1=0;for(let y=Math.floor(H*.95);y<H;y++)for(let x=0;x<b.w;x++)if(op(b,x,y)){b0=Math.min(b0,x);b1=Math.max(b1,x);}
+    const todas=marchas.get(img)||{};marchas.set(img,todas);
+    // la cara queda donde la tiene la pose quieta: al echar a andar el cuerpo no salta
+    const dx=fija?0:(q=>cara(q)-q.w/2)(lee(atlas[hero.id][0]))-(frente+30-W/2);
+    todas[paso.join()]={hoja,W,H,dx,pie:((eje+30)*2+(xb+(b0+b1)/2))/3-W/2+dx};      // pie: donde pisa en promedio, para la sombra
+  }
   // Los rivales que nacen de otro dibujo se arman en la CARGA: dentro de la pelea serian un tiron.
-  function preparaAtlas(){if(route?.via==='alameda')atlasBlindado();if(route?.via==='fonda')Jefes.preparar(art[2]);}
+  function preparaAtlas(){
+    const c=atlas[hero.id];
+    if(!marchaDe(art[1],c[1]))armaMarcha(art[1],c[1],c[2],1,.5);
+    for(const i of [0,3])if(!marchaDe(art[2],enemyRects[i]))armaMarcha(art[2],enemyRects[i],enemyRects[i+1],-1,.64,true);
+    if(route?.via==='alameda')atlasBlindado();if(route?.via==='fonda')Jefes.preparar(art[2]);}
   const enemyRects=[[45,17,403,454],[556,22,328,450],[971,14,560,457],
     [38,526,414,475],[549,528,322,472],[970,525,563,476]];
   function text(str,x,y,size,color='#fff',align='left'){
@@ -1604,19 +1646,23 @@ window.Arena = (() => {
   }
   function sprite(a){
     const player=a===p,poseJefe=a.jefe?faseJefe():'';
-    const walk=Math.floor(a.stride*9)%4;
+    // doce cuadros por segundo a pie: un paso cada medio segundo, que es lo que avanza la zancada. El zombi arrastra.
+    const walk=Math.floor(a.stride*(player?12:a.runner?8:5)+1e-6);
     const strike=p.attack && p.age>=moves[p.kind].wind;
     const plant=p.kind==='kick' && !p.hurt && !p.moving && !strike &&
       (p.attack || p.cool>moves.kick.recover-5);
-    const idx=player?(p.grip?3:p.jump&&!strike?1:strike?({power:5,kick:4,hit:3})[p.kind]:plant?2:p.moving?[1,2,0,2][walk]:0)
+    const idx=player?(p.grip?3:p.jump&&!strike?1:strike?({power:5,kick:4,hit:3})[p.kind]:plant?2:p.moving?[1,2][walk%2]:0)
       :(a.heavy&&!a.jefe?3:0)+(a.attack||(a.jefe&&['carga','aire','fuego'].includes(poseJefe))?2:walk%2);
-    const propio=a.jefe||(a.agente&&(a.dama?'seguidora':'agente')),box=(player?atlas[hero.id]:propio?Jefes.rects:enemyRects)[idx];
+    const propio=a.jefe||(a.agente&&(a.dama?'seguidora':'agente'));
+    const andando=player?p.moving&&!p.grip&&!p.jump&&!strike&&!plant:!propio&&!a.blindado&&!a.attack;
+    const marcha=andando?marchaDe(player?art[1]:art[2],player?atlas[hero.id][1]:enemyRects[a.heavy?3:0]):null,cuadro=ZANCADA[walk%6];
+    const box=marcha?[marcha.W*cuadro,0,marcha.W,marcha.H]:(player?atlas[hero.id]:propio?Jefes.rects:enemyRects)[idx];
     const z=hondo(a.y);
     const h=(player?177:a.jefe?236:a.agente?182:a.heavy?169:162)*z;
     const w=box[2]*h/box[3];
     ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));
     /* la sombra encoge con el cuerpo: es la misma mancha vista de mas lejos */
-    ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-3,(60-(player?p.height*.25:0))*z,8*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(marcha?marcha.pie*(player?a.face:-a.face)*w/box[2]:0,-3,(60-(player?p.height*.25:0))*z,8*z,0,0,Math.PI*2);ctx.fill();
     if(player&&p.jump)ctx.translate(0,-Math.round(p.height*z));
     if(player&&p.recover&&p.hurt&&!REDUCE)ctx.rotate(-p.face*.65*p.hurt/.23);
     if(a===p.grip?.e){
@@ -1665,7 +1711,8 @@ window.Arena = (() => {
       if(poseJefe==='aviso'||poseJefe==='aire')ctx.rotate(.07);
       if(poseJefe==='expuesto'||poseJefe==='recupera'){ctx.rotate(-.13);if(!REDUCE)ctx.translate(0,Math.round(Math.sin(now*9)*2));}
     }
-    const adjust=player?offsets[hero.id][idx]:a.attack?-19:0;
+    const adjust=marcha?marcha.dx*w/box[2]:player?offsets[hero.id][idx]:a.attack?-19:0;
+    if(marcha&&!REDUCE)ctx.translate(0,-SUBE[walk%6]);
     if(player && strike && !REDUCE && idx!==5){
       // El arco muestra el límite efectivo aun si la pose es más corta.
       const kick=idx===4, end=moves[p.kind].range;
@@ -1686,7 +1733,7 @@ window.Arena = (() => {
       const [mx,my]=[[152,250],[622,250],[1030,196]][idx],q=w/box[2];
       ctx.save();ctx.translate((mx-box[0])*q-w/2+adjust,(my-box[1])*q-h+4);ctx.rotate(idx===2?-.35:-.62);ctx.scale(q*.92,q*.92);Jefes.sarten(ctx);ctx.restore();
     }
-    ctx.drawImage(player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
+    ctx.drawImage(marcha?marcha.hoja:player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
     if(!player&&a.blindado)dibujaEscudo(a,box,w,h,adjust);
     if(player&&p.eq?.tipo==='parrilla'){    // delantal blanco: el texto se dibuja SIN el espejo del cuerpo
       ctx.fillStyle='#fffdf2';ctx.fillRect(adjust-w*.15,-h*.56,w*.3,h*.27);

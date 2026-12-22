@@ -1,18 +1,18 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "El encargo de dibujos está instalado en GitHub: seis personajes, listo para el modelo ilustrador",
+ "titulo": "Los personajes ya caminan con fluidez y el ilustrador sube sus dibujos directo a GitHub",
  "hecho": [
-  "Encargo completo en el repositorio, con medidas, ejemplos y orden de trabajo.",
-  "Maquetas de El Boris y Tatán que muestran el resultado esperado.",
-  "Un revisor automático que acepta o rechaza cada hoja y dice por qué.",
-  "Falsate ya se escribe con S en el juego."
+  "Caminar pasa de tres a seis cuadros por paso y ya no salta a la pose de pelea.",
+  "Los zombis arrastran los pies en vez de vibrar.",
+  "El encargo pide parecido real, con fotos actuales, y caminata para los ocho.",
+  "Cada dibujo que se suba a GitHub se mide solo."
  ],
- "ahora": "El modelo ilustrador parte por El Boris. Cada hoja que vuelva se mide, se mira y se convierte en un luchador jugable.",
+ "ahora": "El modelo ilustrador parte por la cara y el pelo de El Toño. Después vienen Falsate y El Boris arremangado.",
  "falta": {
   "cod": "Victoria y final del juego, y las armas adaptadas a cada luchador.",
-  "arte": "Dibujos de El Boris, Tatán, La Mami, La Tía Evelyn y Falsate. El Toño se rehace.",
+  "arte": "Dibujos de pelea de cuatro luchadores. Se rehacen El Toño y Falsate.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "Pruébalo: con Pedrito o La Mon, llega al fondo de la Gran Fonda."
+ "probar": "Pruébalo: camina con cualquier luchador, despacio y rápido."
 }
