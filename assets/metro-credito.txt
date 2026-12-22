@@ -1,0 +1,7 @@
+18Z · Sonido de vía y puertas
+«Ns16-lluvia.webm» — SoccerFemCHI, CC BY 4.0
+https://commons.wikimedia.org/wiki/File:Ns16-lluvia.webm
+https://creativecommons.org/licenses/by/4.0/
+Adaptación para assets/riel.mp3: extractos de la pista sonora (12, 24, 30,
+41.8 y 46.5 s), mezcla mono, filtros, normalización, fundidos y compresión MP3.
+En el juego se añaden síntesis, cambios de velocidad y repetición.

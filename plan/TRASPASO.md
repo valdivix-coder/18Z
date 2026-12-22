@@ -1,5 +1,13 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B114 · Integración.** Se conserva la cadencia de pasos de main y el sonido del pasillo de Los Héroes. La aplicación incluye el reparto, los objetos, las noticias y los zombis por escenario de B111 junto con el Metro de arte/alameda.
+
+**B113 · Arte y controles.** [Revisión visual y capturas](metro/visual.md). Aro de agarre, margen del lienzo, señalética y profundidad del Metro. Rama local arte/alameda. La integración con main queda separada.
+
+**B112 · Móvil en arte/alameda.** [Medidas de dibujo y controles](metro/movil.md). La rama parte de B102 del Metro, sin los cambios paralelos de main. A06–A11 siguen abiertas.
+
+**B102 · Metro.** [Recorrido, audio, referencias y prueba](metro/README.md). El control de Los Héroes recuerda si se ganó el combate. La subida es reversible y no altera las coordenadas de golpe. El sonido adaptado del NS-16 requiere [atribución](../assets/metro-credito.txt). No sumar una ficha nueva por este ajuste.
+
 **Zombis por lugar · B111 (22 dic).** `game/zombis.js` decide la TRAZA (cómo se ve) de cada rival al nacer; el papel (`walk`, `runner`, `heavy`) sigue mandando en vida, daño y velocidad. Hoy `DATOS` está vacío: no hay dibujos y sale el zombi de siempre. `herramientas/zombi.py integrar <id>` mete uno desde `arte/entregas/zombis/`. Los trajes típicos (`solo:true`) no salen de la Gran Fonda. Trampa medida: con UN contador de partidas para todos los lugares, las visitas se quedaban pegadas en los mismos dos; cada lugar lleva el suyo. Titulares cortos con límite en `test-historia`, y el cintillo se corta antes de los botones (`.h-cinta::after`). Ficha nueva **C08**, el jefe del Metro: el tablero pasa de 56 a 57 tareas y el porcentaje baja por eso, no por un retroceso.
 
 **Encargo maestro (22 dic).** El arte, el movimiento fino, los objetos, los escenarios provisionales, las noticias y los zombis pasan a otro modelo que sí ve fotos: `arte/ENCARGO-MAESTRO.md`. Manda sobre el orden de los encargos nº 1, 2 y 3, que quedan como especificación de cada hoja. `herramientas/mirar.py` retrata objetos, escenarios y noticias para mirarlos.

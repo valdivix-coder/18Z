@@ -2,6 +2,8 @@
 
 [Probar el juego](https://18-z.vercel.app/) · [Avance](avance.png) · [Auditoría B78](plan/ESTABILIDAD.md) · [Escuchar el informe histórico B61](informe-05-4.mp3) · [Texto](informe-05-4.txt)
 
+[Informe B114](plan/metro/integracion.pdf) · [Metro y combinación](plan/metro/README.md) · [Sonido del NS-16 de SoccerFemCHI, CC BY 4.0](assets/metro-credito.txt)
+
 **Para retomar el desarrollo**, leer [AGENTS.md](AGENTS.md) y ejecutar `python3 herramientas/relevo.py` desde la raíz. El [plan vigente](PLAN-18Z.md) y sus [fichas](plan/FICHAS.md) sustituyen los planes numerados. Hay un [mensaje para copiar al siguiente modelo](plan/PROMPT.txt).
 
 **B83 · R11.** Base del movimiento libre del pulgar preparada y probada mediante el arnés. El esquema Gestos se habilitará al completar R12. Para jugar siguen disponibles los controles actuales. Las correcciones R06–R10 llegaron en B79–B82. El tablero mantiene 42/56 tareas, 75 %, y requiere validación física A06–A11.

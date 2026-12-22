@@ -38,6 +38,23 @@ with sync_playwright() as pw:
     def run(code):
         return p.evaluate('s=>probe(s)','(()=>{cancelAnimationFrame(frame);'+code+'})()')
 
+    # La señal de agarre no debe convertirse en un disco opaco sobre el rival.
+    agarre=run("""
+      const btn=$('grab'),antes=btn.className,mano=panel.classList.contains('lefty');
+      const resultados=[];
+      for(const izquierda of [false,true]){
+        panel.classList.toggle('lefty',izquierda);
+        btn.classList.add('available');btn.classList.remove('overlap');
+        const a=btn.getBoundingClientRect(),normal=getComputedStyle(btn).backgroundColor;
+        btn.classList.add('overlap');
+        const b=btn.getBoundingClientRect(),color=getComputedStyle(btn).backgroundColor;
+        resultados.push([normal!==color&&color.startsWith('rgba(')&&parseFloat(color.split(',')[3])<=.4,
+          a.x===b.x&&a.y===b.y&&a.width===b.width&&a.height===b.height&&b.width>=48]);
+      }
+      btn.className=antes;panel.classList.toggle('lefty',mano);return resultados;
+    """)
+    ok(agarre==[[True,True],[True,True]],'agarre disponible translúcido sobre el rival y área táctil estable en ambas manos',agarre)
+
     # ---------- 1 · las dos patas cumplen el mismo contrato ----------
     # El contrato no se escribe a mano: se LEE del motor. Todo `via.algo`
     # que `demo.js` use sin `?.` es obligatorio para las dos patas, y lo que
@@ -165,6 +182,33 @@ with sync_playwright() as pw:
       return malos;
     """)
     ok(pintado==[], 'el vagon se dibuja entero, sin agujeros', pintado)
+
+    # El fondo detenido no debe reconstruirse bajo cada golpe. Comparamos
+    # píxeles, no milisegundos: la carga de la máquina de pruebas varía.
+    reposo=run("""
+      const c=document.createElement('canvas');c.width=960;c.height=540;
+      const g=c.getContext('2d',{willReadFrequently:true}),grad=g.createLinearGradient;
+      let n=0;g.createLinearGradient=function(...a){n++;return grad.apply(this,a)};
+      return [Metro,Linea2,Combinacion].map(v=>{
+        const r=Object.assign(v.create('pedrito',false),{locked:true,doors:1,anden:1});
+        function muestra(){
+          g.clearRect(0,0,960,540);v.back(g,r);
+          const data=g.getImageData(0,0,960,540).data;
+          let h=0;for(let i=0;i<data.length;i+=17)h=(h*31+data[i])|0;
+          return h;
+        }
+        r.locked=false;const original=muestra();r.locked=true;
+        const a=muestra();n=0;const b=muestra(),costo=n;
+        r.locked=false;r.doors=0;r.cam=405;r.anden=0;r.speed=1;
+        const viaje=muestra();
+        r.locked=true;r.cam=v===Combinacion?0:v.sectors[1].start;r.doors=r.anden=1;r.speed=0;
+        const otra=muestra();
+        r.stairs=92;const salida=muestra();
+        return [v.id,original===a&&a===b,costo,viaje!==a,v===Combinacion||otra!==a,salida!==otra];
+      });
+    """)
+    ok(all(row[1:]==[True,0,True,True,True] for row in reposo),
+       'fondo quieto reutilizado, sin congelar marcha, estación ni salida',reposo)
 
     # La luz del túnel tiene que MOVERSE con el tren: es lo único que dice
     # que el vagón avanza, y es justo lo que un fondo fijo no diría.
@@ -684,11 +728,21 @@ with sync_playwright() as pw:
     ok(rec[0]=='combinacion' and rec[1]==1 and rec[2] is False and rec[3]==0 and rec[4]==antes[1]+3,
        'se recupera el pasillo libre, sin repetir la pelea', rec)
 
+    recorrido=pr.evaluate("""probe(`(()=>{
+      cancelAnimationFrame(frame);press('right');for(let i=0;i<285;i++)tick();release('right');
+      const a=route.cam+p.x, altura=route.nivel;draw();
+      for(let i=0;i<60;i++)tick();const quieto=route.cam+p.x;
+      press('left');for(let i=0;i<55;i++)tick();release('left');
+      return [a,altura,quieto,route.cam+p.x,route.nivel,route.stairs];
+    })()`)""")
+    a,h,q,v,h2,sal=recorrido
+    ok(960<a<1536 and 0<h<216 and abs(q-a)<.01 and v<a and h2<h and not sal,
+       'escalera jugable en ambos sentidos y sin desplazamiento al soltar',recorrido)
     # cruzar UNA vez: sin bono, sin postal, sin victoria; fin de la prueba
-    pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);window.__cortes=[];p.inv=9999;p.x=900;})()`)""")
+    pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);window.__cortes=[];p.inv=9999;})()`)""")
     pr.evaluate("""()=>{window.__cortes=[];const o=Firma.cut;Firma.cut=function(...a){window.__cortes.push(a[0]||'');return o.apply(this,a)}}""")
     sc = pr.evaluate("probe('Math.round(score)')")
-    pr.evaluate("probe(`(()=>{let n=0;while(n++<400&&mode==='fight')tick();})()`)")
+    pr.evaluate("probe(`(()=>{press('right');let n=0;while(n++<1500&&mode==='fight')tick();release('right');})()`)")
     pr.wait_for_function("Arena.state.mode==='result'")
     fin2 = pr.evaluate("""()=>({t:document.getElementById('result').textContent,
         c:!document.getElementById('share').hidden,w:window.__cortes,
@@ -822,7 +876,7 @@ with sync_playwright() as pw:
     pr.tap('#credits')
     ok('COMBINACI' in pr.locator('#goBtn').inner_text().upper(),'con combinacion guardada Campaña la ofrece')
     pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
-    pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;p.x=900;let n=0;while(n++<400&&mode==='fight')tick();})()`)")
+    pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;press('right');let n=0;while(n++<1500&&mode==='fight')tick();release('right');})()`)")
     pr.wait_for_function("Arena.state.mode==='result'")
     ok(pr.locator('#retry').inner_text().startswith('LÍNEA 2'),'el parte de la combinacion ofrece la Linea 2')
     pr.evaluate("()=>{window.__s=[];const f=A.fx;A.fx=function(k,...r){window.__s.push(k);return f.call(this,k,...r)};const c=A.coin;A.coin=function(...r){window.__s.push('coin');return c.apply(this,r)}}")
@@ -834,7 +888,21 @@ with sync_playwright() as pw:
        'y la semilla de la L2 queda guardada antes de pelear, liberando la combinacion')
     pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;let n=0;while(n++<4000&&route.safe.index<1){foes=[];reserve=[];tick();}for(let i=0;i<1400;i++){foes=[];reserve=[];tick();}})()`)")
     sn = pr.evaluate("window.__s")
-    ok('sweep' in sn and 'coin' in sn,'el tren avisa el freno y suena el timbre de apertura', sn)
+    ok({'arranque','freno','abre','cierra','timbre'}<=set(sn),'el tren avisa el freno y suena el timbre de apertura', sn)
+    prueba_audio=pr.evaluate("""async()=>{
+      await A.cargaRiel;
+      const ok=[];
+      for(let i=0;i<3;i++){
+        A.paused=false;A.rodar(.5);const m=A.motor;
+        A.rodar(.8);ok.push(m===A.motor&&m?.real&&m.speed===.8);
+        A.paused=true;A.level();ok.push(!A.motor);
+      }
+      A.paused=false;A.on=false;A.rodar(1);ok.push(!A.motor);
+      A.on=true;const muestra=A.riel;A.riel=null;A.rodar(.8);ok.push(A.motor?.real===false);
+      A.riel=muestra;A.rodar(.8);ok.push(A.motor?.real===true);
+      A.scene('elenco');ok.push(!A.motor);return ok;
+    }""")
+    ok(all(prueba_audio),'una marcha por tren, tres pausas, silencio, respaldo y salida limpia',prueba_audio)
     ok(not fallos,'sin errores en la Linea 2',fallos)
     ctx.close()
     # ---------- C07 · APAGON CON ESQUIVA Y SALIDA LIBRE ----------

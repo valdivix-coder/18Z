@@ -522,6 +522,7 @@ window.Arena = (() => {
     panel.classList.toggle('campaign',!!route);
     panel.setAttribute('aria-label',route?via.aria:'Santa Lucía');
     $('fight').setAttribute('aria-label',route?via.goal:'Combate contra tres oleadas');
+    if(via===Metro||via===Linea2)A.rodar(0,true);
     Firma.cut(); hero=choice; A.wave=1; A.paused=true; A.scene(route?via.music:"cerro");
     const run=++serial;
     mode='loading'; clearClock(); titleOn(false); FX.off(); vid.pause();
@@ -1401,7 +1402,8 @@ window.Arena = (() => {
       if(via.reta?.(route,hero.id,p)){iniciaDuelo();return;}
       const llego=via.travel(route,p);
       // C05: el aviso de freno y el timbre de apertura los dispara el tren, una vez cada uno.
-      if(route.sonido){if(route.sonido==='freno')A.fx('sweep',480);else A.coin();route.sonido=null;}
+      if(via===Metro||via===Linea2)A.rodar(route.speed);
+      if(route.sonido){A.fx(route.sonido);route.sonido=null;}
       const ap=route.apagon;
       if(ap){
         // C07: el aviso se ve (texto) ademas de oirse; sin sonido igual se anticipa.
@@ -1412,6 +1414,11 @@ window.Arena = (() => {
         cards=[];wave=0;spawn();Firma.sound('wave');
       }else if(route.stairs){
         clearInput();p.attack=p.cool=p.jump=p.height=p.dodge=0;p.moving=true;cards=[];route.entryY=p.y;
+        if(via===Metro||via===Combinacion||via===Linea2){
+          route.entryX=p.x;
+          route.doorX=via===Metro?150+330*Math.round((p.x-150)/330):via.salida.x;
+          p.face=route.doorX>=p.x?1:-1;
+        }
         A.fx('sweep');
       }
       return;
@@ -1435,7 +1442,11 @@ window.Arena = (() => {
   function descend(){
     const t=++route.stairs/96;
     const meta=via.salida;
-    p.stride+=dt;p.x+=(meta.x-p.x)*.085;p.y=route.entryY+(meta.y-route.entryY)*Math.min(1,t*2);
+    p.stride+=dt;
+    if(route.doorX!=null){
+      p.x=route.entryX+(route.doorX-route.entryX)*Math.min(1,t*2);
+      p.y=route.entryY+(356-route.entryY)*Math.max(0,(t-.4)/.6);
+    }else{p.x+=(meta.x-p.x)*.085;p.y=route.entryY+(meta.y-route.entryY)*Math.min(1,t*2);}
     if(t<1)return;
     mode='result';route.cleared=true;
     route.carga=Equipo.guardable(p.eq);      // D07: la carga que cruza el arco
@@ -1519,7 +1530,7 @@ window.Arena = (() => {
       p.x+=x/norm*218*dt; p.y+=y/norm*133*dt;
       if(Math.abs(x)>.15&&!p.attack) p.face=Math.sign(x);
       p.stride+=dt*Math.max(.5,Math.min(1,Math.hypot(x,y))); clamp(p);          // palanca a medias, paso mas lento
-      if(!p.jump&&Math.floor(p.stride*2.4)!==Math.floor((p.stride-dt)*2.4))A.fx("boot",p.x);
+      if(!p.jump&&Math.floor(p.stride*2.4)!==Math.floor((p.stride-dt)*2.4))A.fx(route?.via==="combinacion"?"pasoMetro":"boot",p.x);
     }
 
     equipoTick();
@@ -2255,8 +2266,9 @@ window.Arena = (() => {
     }
     if(route?.stairs){
       const t=Math.max(0,route.stairs/96-.5)*2;
-      ctx.save();ctx.beginPath();ctx.rect(0,0,960,358);ctx.clip();
-      ctx.translate(p.x,p.y+178*t);ctx.scale(1-.32*t,1-.32*t);ctx.translate(-p.x,-p.y);
+      ctx.save();
+      if(route.doorX==null){ctx.beginPath();ctx.rect(0,0,960,358);ctx.clip();}
+      ctx.translate(p.x,p.y+(route.doorX==null?178*t:0));ctx.scale(1-.32*t,1-.32*t);ctx.translate(-p.x,-p.y);
       ctx.globalAlpha=Math.min(1,(96-route.stairs)/21);sprite(p);ctx.restore();
     }else for(const actor of [...caido(),...foes,p].sort((a,b)=>a.y-b.y)) sprite(actor);
     if(route?.duelo?.fase==='pelea')dibujaDueloEncima();
@@ -2305,7 +2317,10 @@ window.Arena = (() => {
     // Deja ver las piernas detrás de la segunda fila sin mover su área táctil.
     const left=panel.classList.contains('lefty');
     for(const [id,x] of [['jump',131],['grab',243]]){
-      const center=left?x:960-x;
+      // Los botones se anclan al borde del escenario. El lienzo de
+      // combate mantiene sus 960 unidades centradas en pantallas anchas.
+      const margen=(STAGE_W-960)/2;
+      const center=left?x-margen:960-x+margen;
       const near=a=>Math.abs(a.x-center)<102;
       $(id).classList.toggle('overlap',near(p)||foes.some(near));
     }
