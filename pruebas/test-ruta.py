@@ -27,6 +27,26 @@ with sync_playwright() as pw:
     # «el primer jugable» dejo de ser Pedrito, y mas abajo esta prueba
     # recarga y espera encontrar la partida guardada del personaje por
     # defecto —que sigue siendo Pedrito, el de la demo—.
+    ok(run("""const teles=Alameda.decorado.filter(o=>o.t==='tele');
+        return teles.length===3 && teles.every(o=>Alameda.lugar(o.x)==='Galería BCD') &&
+          Alameda.lugar(570)==='La Moneda' && Alameda.lugar(959)==='La Moneda' &&
+          Alameda.lugar(Alameda.muro.x)==='El Kioskito' &&
+          Alameda.lugar(2750)==='Biblioteca Nacional' && Alameda.gam(4900) &&
+          Alameda.lugar(5970)==='Plaza Baquedano' && Alameda.lugar(7620)==='Metro Baquedano';
+        """),'palacio despejado y tres televisores delante de BCD, antes del kiosco')
+    ok(run("""const c=document.createElement('canvas').getContext('2d'),capas=[];
+        const dibuja=c.drawImage.bind(c);
+        c.drawImage=(img,...a)=>{if(a.length===8 && a[7]===394)capas.push([art.indexOf(img),a[4],a[6]]);
+          dibuja(img,...a);};
+        Alameda.back(c,{cam:0,stairs:0},art);
+        if(capas.length!==1||capas[0][0]!==6)return false;
+        for(const cam of [620,870,1070]){
+          capas.length=0;Alameda.back(c,{cam,stairs:0},art);
+          const tienda=capas.find(([id,x,w])=>id===5 && x+w/2===1350-cam);
+          if(!tienda||capas.some(([id,x,w])=>id===6&&x+w>tienda[1]))return false;
+        }
+        return true;
+        """),'la vitrina se mueve con M04 sin superponerse al palacio')
     HEROES = ['pedrito', 'lamon', 'eltono']
     ok(run("""const samples=[];
         const pencil=document.createElement('canvas').getContext('2d');
@@ -39,10 +59,10 @@ with sync_playwright() as pw:
           if(!row.every((v,i)=>i%4!==3||v===255))throw Error('vacío en el fondo');
           return pencil.canvas.toDataURL('image/jpeg',.5);
         }
-        const path=[0,1120,2520,4070,5000,6520,7140];
+        const path=[0,600,1140,1860,2820,4070,5000,6520,7140];
         for(const cam of path)samples.push(visit(cam));
-        return new Set(samples).size===7 && path.reverse().every(cam=>visit(cam)===samples.pop());
-        """),'fondos continuos y reversibles en las cinco transiciones')
+        return new Set(samples).size===path.length && path.reverse().every(cam=>visit(cam)===samples.pop());
+        """),'fondos continuos y reversibles en las siete transiciones')
     ok(run("""notice('VENDEDOR',260);press('hit');release('hit');return route.banner===0"""),'saltar aviso del vendedor con puño')
     for index,width in [(0,960),(1,640),(2,1280),(0,1280)]:
         p.set_viewport_size(dict(width=width,height=round(width*9/16)))
