@@ -1,17 +1,17 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "Los personajes ya caminan con fluidez y el ilustrador sube sus dibujos directo a GitHub",
+ "titulo": "Llegaron todos los dibujos: se destraban seis de las doce tareas que faltan",
  "hecho": [
-  "Caminar pasa de tres a seis cuadros por paso y ya no salta a la pose de pelea.",
-  "Los zombis arrastran los pies en vez de vibrar.",
-  "El encargo pide parecido real, con fotos actuales, y caminata para los ocho.",
-  "Cada dibujo que se suba a GitHub se mide solo."
+  "Los ocho personajes están dibujados, con pelea y caminata, y pasan la revisión.",
+  "El Toño y Falsate tienen cara y ropa nuevas. El Boris va arremangado.",
+  "La Alameda tiene ocho escenarios nuevos, listos en una rama aparte.",
+  "Caminar ya es fluido en la versión publicada."
  ],
- "ahora": "El modelo ilustrador parte por la cara y el pelo de El Toño. Después vienen Falsate y El Boris arremangado.",
+ "ahora": "Hay dos entregas terminadas que todavía no están en el juego: los personajes y la nueva Alameda. Toca integrarlas.",
  "falta": {
-  "cod": "Victoria y final del juego, y las armas adaptadas a cada luchador.",
-  "arte": "Dibujos de pelea de cuatro luchadores. Se rehacen El Toño y Falsate.",
+  "cod": "Armas adaptadas a cada luchador, y la victoria con el final.",
+  "arte": "Hacer jugables a La Mami, El Boris, Tatán y La Tía Evelyn. Dibujos listos.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
  "probar": "Pruébalo: camina con cualquier luchador, despacio y rápido."
