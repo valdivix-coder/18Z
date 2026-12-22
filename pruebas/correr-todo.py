@@ -42,6 +42,7 @@ SUITES = [
     "test-lucia.py",        # E05: La Vieja Lucia, el segundo duelo
     "test-marcha.py",       # caminar: seis cuadros por zancada, sin pasar por la guardia
     "test-poderes.py",      # C01 en adelante: el poder de cada luchador nuevo
+    "test-cortes.py",       # el gesto «atras», la pagina que muere y la memoria que se devuelve
     "test-medicion.py",     # A02, reloj, respuesta y daño sin telemetría
     "test-fisica.py",       # el mundo es el mismo a 30, 60 y 120 Hz
     "test-estable.py",      # el juego no cambia de tamano solo

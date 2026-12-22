@@ -2,6 +2,20 @@
 
 **Demo 05.4 · B78 · dfa3a34 · revisión de diseño, sin parches.** Leer solo la sección de la [ficha activa](FICHAS.md) y el protocolo común. El primer tramo es La Moneda. Mantener el mismo personaje y punto de control siempre que sigan siendo válidos.
 
+## Auditoría del 22 de diciembre (B104): «se va a blanco y vuelve la portada»
+
+| Causa revisada | Qué se midió | Resultado |
+|---|---|---|
+| **Gesto «atrás» del teléfono** | `history.back()` en plena pelea, en B103 | **Reproducido.** La página queda en `about:blank`; al volver, portada. La palanca está a 28 px del borde, donde el sistema lee ese gesto. Corregido: pausa. Desde la pausa va a la portada |
+| **El sistema mata la página** | `chrome://crash` en plena pelea | No se puede impedir ni oír. Corregido el efecto: la siguiente carga ofrece SEGUIR desde el último control y anota el corte |
+| Fuga de memoria | Diez vueltas por 4 luchadores y 4 tramos, navegador sin herramientas, memoria privada del proceso | **No hay fuga.** Estable en ~320 MB en B103 y ~285 en B104 |
+| Intro de respaldo (iPhone en ahorro de batería) | 60 cuadros de 960 × 540 | Hasta 124 MB que nunca se soltaban. Corregido |
+| Música | Portada, selector y pelea con sitio para dos temas | Se bajaba y descomprimía en cada ida y vuelta. Ahora caben tres |
+
+**Dos trampas de medición.** (1) Playwright guarda copia de todo lo que se descarga: hace ver una fuga de red que no existe. Medir con un Chromium suelto. (2) Soltar los dibujos al cambiar de luchador PARECE ahorro y duplica el gasto (650 MB): el navegador vuelve a descomprimirlos. No reintentar.
+
+**Qué sigue abierto.** Nada de esto se vio en un teléfono. Con tres toques en el rótulo Neuralia, la medición local dice cuántos cortes hubo, con quién y dónde: es la evidencia que faltaba para A11.
+
 ## Qué sabemos y qué falta demostrar
 
 | Aviso del jugador | Evidencia de la revisión | Qué lo distinguiría en un teléfono | Prioridad |

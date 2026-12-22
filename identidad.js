@@ -156,6 +156,7 @@ const Postal=(()=>{
   let data,version=0,url,file,busy=false;
   function clear(){
     ++version;
+    $('tarjeta').height=1;              // 1080 x 1920 son 8 MB: solo mientras se mira
     if(url)URL.revokeObjectURL(url);
     url=file=null;
     $('bajar').removeAttribute('href');

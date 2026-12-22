@@ -31,7 +31,7 @@ async def main():
         for name in ['elenco','tunel','ramadas','fonda','cerro','cenizas']:
             await pg.click('[data-cue='+name+']')
             await pg.wait_for_function("async()=> A.song?.buffer===await A.cache.get(A.cue)",timeout=4500)
-            ok(await pg.evaluate("A.cache.size<=3"),"límite de temas en memoria",name)
+            ok(await pg.evaluate("A.cache.size<=4"),"límite de temas en memoria: voces y tres",name)
             ok(await pg.evaluate("A.cue")==name and await pg.evaluate("A.song.buffer.duration>20 && !A.fighting"),"pista disponible",name)
         await pg.keyboard.press('Escape')
         ok(await pg.evaluate("album.hidden && !cta.disabled"),"regreso al título")

@@ -464,6 +464,7 @@ with sync_playwright() as pw:
     def abrir(guardado, hero='pedrito', extra=None):
         ctx = b.new_context(viewport=dict(width=844,height=390),has_touch=True,is_mobile=True)
         pg = ctx.new_page(); pg.set_default_timeout(12000)
+        pg.add_init_script(ayuda.SIN_AVISO)
         fallos = []; pg.on('pageerror',lambda e:fallos.append(str(e)))
         src = (Path(ayuda.RAIZ)/'demo.js').read_text()
         pg.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',

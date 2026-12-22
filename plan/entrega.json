@@ -1,18 +1,18 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "La nueva Alameda y los dibujos nuevos ya están en el juego",
+ "titulo": "La Mami ya pelea, y un corte del teléfono ya no se lleva tu partida",
  "hecho": [
-  "Ocho escenarios nuevos en la Alameda, con BCD y el kiosco rehechos.",
-  "El Toño, La Mon y Pedrito pelean con dibujos nuevos y caminan con las dos piernas.",
-  "El Toño, Falsate y El Boris estrenan retrato en el selector.",
-  "El equipo ya no se despega de la espalda al caminar."
+  "La Mami es jugable en toda la campaña, con su poder «Respiro».",
+  "El gesto «atrás» dejaba la pantalla en blanco. Ahora pausa.",
+  "Si el teléfono mata el juego, al volver ofrece seguir donde ibas.",
+  "La intro devuelve su memoria al terminar."
  ],
- "ahora": "Toca hacer jugable a La Mami, con su poder «Respiro». Después El Boris, Tatán y La Tía Evelyn.",
+ "ahora": "Toca El Boris jugable, con «Portazo»: un golpe muy fuerte al primero de frente. Después Tatán y La Tía Evelyn.",
  "falta": {
   "cod": "Armas adaptadas a cada luchador, y la victoria con el final.",
-  "arte": "Hacer jugables a La Mami, El Boris, Tatán y La Tía Evelyn. Dibujos listos.",
+  "arte": "Hacer jugables a El Boris, Tatán y La Tía Evelyn. Dibujos listos.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "Pruébalo: recorre la Alameda con El Toño, desde La Moneda."
+ "probar": "Pruébalo: elige a La Mami y mantén Puño rodeado de zombis."
 }

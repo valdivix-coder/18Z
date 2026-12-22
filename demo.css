@@ -360,3 +360,13 @@
 #arena #report.escena button{min-height:56px}
 #arena #report.escena #change,#report.escena #exit{display:none}
 #arena #report.escena small::before{content:"SÁTIRA DE FICCIÓN · "}
+
+/* Volver a la partida que se corto. Tapa la portada entera: mientras esta abierta no hay otra cosa que tocar. */
+#retomo{position:absolute;inset:0;z-index:70;display:grid;place-items:center;background:#0b0716e6;padding:16px}
+#retomo[hidden]{display:none}
+#retomo>div{width:min(460px,92%);background:#1b1430;border:3px solid #caff41;border-radius:14px;padding:18px 20px 20px;text-align:center;box-shadow:0 14px 50px #000c}
+#retomo h2{font:22px/1.15 Bungee,Impact,sans-serif;color:#caff41;margin:0 0 8px;text-wrap:balance}
+#retomo p{font:16px/1.4 system-ui,sans-serif;color:#fff6db;margin:0 0 14px;text-wrap:balance}
+#retomo button{font:17px Bungee,Impact,sans-serif;min-height:68px;width:100%;border-radius:10px;border:2px solid #ffe1ad;color:#fff6db;background:#110e21;display:block}
+#retomo #retomoSi{background:#caff41;color:#14210a;border-color:#eaffb0;margin-bottom:10px}
+#retomo button:focus-visible{outline:3px solid #fff;outline-offset:2px}

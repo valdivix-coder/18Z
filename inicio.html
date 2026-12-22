@@ -20,13 +20,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#120a10">
+<!-- mientras la pagina se vuelve a cargar, el navegador pinta su fondo por omision: que sea oscuro y no un fogonazo blanco -->
+<meta name="color-scheme" content="dark">
 <meta name="description" content="Sobrevive al apocalipsis en Santiago con tres luchadores. Un arcade chileno de Neuralia.">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=103">
-<link rel="preload" href="demo.js?v=103" as="script">
+<link rel="stylesheet" href="demo.css?v=104">
+<link rel="preload" href="demo.js?v=104" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,7 +262,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B103</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B104</span></div>
   <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -275,6 +277,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <pre id="medidaTxt"></pre>
     <div><button id="medidaCopiar" type="button">COPIAR</button>
          <button id="medidaCerrar" type="button">CERRAR</button></div>
+  </div>
+  <div id="retomo" hidden role="dialog" aria-modal="true" aria-labelledby="retomoTit">
+    <div>
+      <h2 id="retomoTit"></h2>
+      <p id="retomoTxt"></p>
+      <button id="retomoSi" type="button">SEGUIR ▸</button>
+      <button id="retomoNo" type="button">IR A LA PORTADA</button>
+    </div>
   </div>
   <button id="skip" type="button">SALTAR INTRO ▸</button>
   <div id="title">
@@ -392,7 +402,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=103"></script>
+<script src="identidad.js?v=104"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -499,6 +509,40 @@ let baseVw=0, baseVh=0, baseHoriz=null;
 /* `window.` a proposito: un `const` de guion clasico NO queda en
    `window`, asi que `demo.js` —que es otro archivo— no lo veria y las
    medidas del lazo del juego se perderian en silencio. Paso. */
+/* EL RASTRO · que un corte no se lleve la partida.
+
+   Cuando un telefono se queda sin memoria mata la pagina y la vuelve a cargar: se ve blanco y aparece la portada. La
+   pagina no puede impedirlo ni enterarse —no hay evento—, pero SI puede notar al arrancar que la anterior nunca se
+   despidio. Mientras se pelea se deja una marca cada tres segundos; salir la borra, irse de la app o cerrar la anotan.
+     · sin despedida  -> fue un corte: se cuenta y se ofrece seguir;
+     · «oculta»       -> se fue en plena pelea o el sistema la cerro mientras estabas en otra app: se ofrece seguir;
+     · «cierre»       -> te fuiste desde la pausa o el resultado: arranque de siempre.
+   Vence a la media hora. Nada de esto sale del telefono. */
+window.Rastro=(()=>{
+  const K='18z.viva.v1',C='18z.cortes.v1',VENCE=30*60e3;
+  const lee=(k)=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}};
+  const pon=(k,v)=>{try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k);}catch{}};
+  let viva=null,pend=null;
+  const r=lee(K);pon(K,null);
+  if(r&&r.v===1&&typeof r.hero==='string'&&Number.isFinite(r.t)&&(r.via===null||typeof r.via==='string')){
+    const hace=Date.now()-r.t;
+    if(!r.fin){
+      const c=lee(C),n=Number.isInteger(c?.n)?c.n:0;
+      pon(C,{n:n+1,hero:r.hero,lugar:String(r.lugar||'').slice(0,40),t:r.t,mb:Number(r.mb)||0});
+    }
+    if(r.fin!=='cierre'&&hace>=0&&hace<VENCE)pend={hero:r.hero,via:r.via,lugar:String(r.lugar||'').slice(0,40),corte:!r.fin};
+  }
+  return {
+    late(d){viva={v:1,...d,t:Date.now(),fin:null};pon(K,viva);},
+    fin(como){if(viva&&viva.fin!=='cierre'){viva.fin=como;viva.t=Date.now();pon(K,viva);}},
+    borra(){viva=null;pon(K,null);},
+    get pendiente(){return pend;},
+    olvida(){pend=null;},
+    cortes(){return lee(C);}
+  };
+})();
+addEventListener('pagehide',()=>Rastro.fin(window.Arena&&Arena.state.mode==='fight'?'oculta':'cierre'));      // irse EN PLENA pelea casi nunca es a proposito
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Rastro.fin('oculta');});
 window.MEDIDA=(()=>{
   const d={fcp:null, toque:null, pelea:null, cuadros:[], errores:[],
            reanudaciones:0, arranque:null};
@@ -563,6 +607,9 @@ window.MEDIDA=(()=>{
     L.push('cuadro p95: '+(p95!=null?p95.toFixed(1)+' ms':'—'));
     L.push('peor cuadro: '+(peor!=null?peor.toFixed(1)+' ms':'—'));
     L.push('vueltas de segundo plano: '+d.reanudaciones);
+    const q=Rastro.cortes();
+    L.push('cortes del teléfono: '+(q?q.n+' · último: '+q.hero+', '+q.lugar+', '+new Date(q.t).toLocaleString('es-CL')+', '+q.mb+' MB en dibujos':'ninguno'));
+    if(window.Arena&&Arena.peso)L.push('dibujos en memoria: '+Arena.peso()+' MB');
     L.push('errores: '+(d.errores.length?d.errores.join(' | '):'ninguno'));
     return L.join('\n');
   }
@@ -743,9 +790,10 @@ var A = {
         .then(bytes=>this.ctx.decodeAudioData(bytes))
         .catch(err=>{this.cache.delete(name);throw err;});
       this.cache.set(name,task);
-      // Conservar voces y dos temas. Una fuente activa retiene su búfer hasta terminar.
+      // Conservar voces y TRES temas: portada, selector y la pelea. Con dos, cada ida y vuelta botaba uno y lo volvia a
+      // bajar y descomprimir: un tiron al empezar y 3 MB que el navegador no devolvia nunca, vuelta tras vuelta.
       for(const key of this.cache.keys()){
-        if(this.cache.size<=2+Number(this.cache.has("voces")))break;
+        if(this.cache.size<=3+Number(this.cache.has("voces")))break;
         if(!["voces",name,this.cue].includes(key))this.cache.delete(key);
       }
     }
@@ -1241,12 +1289,24 @@ function toTitle(returning=false){
     still.classList.add("on");
     vid.classList.add("gone"); anim.classList.add("gone");
     clock.push(setTimeout(function(){ try{ vid.pause(); }catch(e){} }, 380));
+    clock.push(setTimeout(sueltaIntro, 700));
     titleOn(true);
     if(window.Arena)Arena.prepare(SEL.last);
     FX.on();
     if(A.started)A.buffer("elenco").catch(()=>{});
   }, returning?0:90));
 }
+
+/* La intro ya se fundio: se DEVUELVE su memoria. El video retiene su decodificador, y la animacion de respaldo —la que
+   usa un iPhone en ahorro de bateria, que no deja reproducir solo— son 60 cuadros de 960 x 540: hasta 124 MB. */
+var fuentesVid=[...vid0().querySelectorAll("source")];
+function vid0(){return document.getElementById("vid");}
+function sueltaIntro(){
+  if(!ended) return;
+  var im=document.getElementById("anim"); im.onload=im.onerror=null; im.removeAttribute("src");
+  if(vid0().querySelector("source")){ fuentesVid.forEach(function(s){s.remove();}); try{vid0().load();}catch(e){} }
+}
+function rearmaIntro(){ if(!vid0().querySelector("source")){ fuentesVid.forEach(function(s){vid0().appendChild(s);}); try{vid0().load();}catch(e){} } }
 
 function armClock(ms){
   clearClock();
@@ -1283,6 +1343,7 @@ function startVideo(){
   anim.classList.remove("gone","on");
   anim.onload=anim.onerror=null; anim.removeAttribute("src");
   if(REDUCE){ vid.pause(); toTitle(true); return; }
+  rearmaIntro();
   $("prologo").classList.remove("roll");
   vid.muted=true; vid.playsInline=true;
   try{
@@ -1607,12 +1668,34 @@ var SEL = (function(){
   return {entrar,salir,get abierta(){return abierta;},get last(){return last;}};
 })();
 
+/* Volver a la partida que se corto (ver Rastro). */
+addEventListener("DOMContentLoaded",function(){
+  const r=Rastro.pendiente, h=r&&PERSONAJES.find(x=>x.id===r.hero&&x.power), caja=$("retomo");
+  if(!h||!window.Arena){Rastro.olvida();return;}
+  $("retomoTit").textContent=r.corte?"EL TELÉFONO CORTÓ EL JUEGO":"TU PARTIDA TE ESPERA";
+  $("retomoTxt").textContent=h.nom+" · "+(r.via?(r.lugar||"Campaña")+". Sigues desde tu último punto de control.":"Práctica. La pelea parte de nuevo.");
+  const cierra=()=>{caja.hidden=true;Rastro.olvida();};
+  for(const t of ["pointerdown","pointerup","click"])caja.addEventListener(t,e=>e.stopPropagation());
+  alConfirmar($("retomoSi"),()=>{
+    if(caja.hidden)return;
+    cierra();wakeAudio();prefs.set("hero",h.id);
+    Arena.open(h,!r.via?false:Arena.recibo(h.id)?"recibo":r.via==="alameda"?true:r.via);
+  },()=>wakeAudio());
+  alConfirmar($("retomoNo"),()=>{if(caja.hidden)return;cierra();$("cta").focus({preventScroll:true});});
+  caja.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){e.preventDefault();cierra();$("cta").focus({preventScroll:true});}
+    else if(e.key==="Tab"){e.preventDefault();$(document.activeElement===$("retomoSi")?"retomoNo":"retomoSi").focus();}
+    e.stopPropagation();
+  });
+  caja.hidden=false;$("retomoSi").focus({preventScroll:true});
+});
+
 document.addEventListener("click",e=>{
   if(e.target.closest("#arena button:not(#hit):not(#kick):not(#dodge):not(#jump):not(#grab)")) A.fx("click");
 },true);
 /* ---------- arranque ---------- */
 paintSnd();
-if(prefs.get('intro')==='seen' || navigator.connection?.saveData)toTitle(true);
+if(Rastro.pendiente || prefs.get('intro')==='seen' || navigator.connection?.saveData)toTitle(true);
 else startVideo();
 if(A.on && A.init()){
   if(A.live()) wakeAudio();
@@ -1668,11 +1751,11 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=103"></script>
-<script src="game/metro.js?v=103"></script>
-<script src="game/equipo.js?v=103"></script>
-<script src="game/ramadas.js?v=103"></script>
-<script src="game/jefes.js?v=103"></script>
-<script src="game/fonda.js?v=103"></script>
-<script src="demo.js?v=103"></script>
+<script src="game/stages.js?v=104"></script>
+<script src="game/metro.js?v=104"></script>
+<script src="game/equipo.js?v=104"></script>
+<script src="game/ramadas.js?v=104"></script>
+<script src="game/jefes.js?v=104"></script>
+<script src="game/fonda.js?v=104"></script>
+<script src="demo.js?v=104"></script>
 </body></html>

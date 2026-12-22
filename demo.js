@@ -341,7 +341,7 @@ window.Arena = (() => {
     if(coach.textContent!==hint)coach.textContent=hint;
     if(coach.hidden===Boolean(hint))coach.hidden=!hint;
   }
-  const art = [], images=new Map();
+  const art = [], images=new Map(), nacidas=new Map();
   const chargeTime=72, recharge=144;
   const controls=new Map();
   let assisted=false, reserve=[], steps=0;
@@ -415,7 +415,7 @@ window.Arena = (() => {
     if(!images.has(name)){
       const img=new Image();
       images.set(name,new Promise((resolve,reject)=>{
-        img.onload=()=>{listas.add(name);resolve(img);};
+        img.onload=()=>{listas.add(name);nacidas.set(name,new WeakRef(img));resolve(img);};
         img.onerror=()=>{images.delete(name);reject();};
         img.src='assets/'+name+'.webp';
       }));
@@ -517,7 +517,13 @@ window.Arena = (() => {
   // los cuatro primeros tienen puesto fijo en `art`; la marcha viaja al final y se guarda aparte (via.assets empieza en 4)
   const assetsFor=h=>['cerro-01','combate-'+h.id,'zombi-01','f-'+h.id];
   let pasos=null;
-  function prepare(h){Promise.all([...assetsFor(h),'camina-'+h.id].map(load)).catch(()=>{});}
+  /* Los dibujos descargados se QUEDAN, a proposito. Se probo soltarlos al cambiar de luchador y el navegador los volvia a
+     descomprimir guardando las dos copias: 650 MB tras diez vueltas contra 285 estables. Medido con un navegador suelto. */
+  const suyos=h=>[...assetsFor(h),'camina-'+h.id];
+  function peso(){let t=0;for(const n of listas){const i=nacidas.get(n)?.deref();if(i)t+=i.naturalWidth*i.naturalHeight*4;}return Math.round(t/1048576);}
+  let latido=0;
+  function deja(){latido=performance.now();Rastro.late({hero:hero.id,via:route?route.via:null,lugar:route?via.sectors[Math.min(via.visible(route),via.sectors.length-1)].name:'Santa Lucía',mb:peso()});}
+  function prepare(h){Promise.all(suyos(h).map(load)).catch(()=>{});}
   async function open(choice=SEL.last,campaign=false){
     if(mode!=='off'||!choice.power) return;
     const pedido=performance.now();
@@ -606,12 +612,15 @@ window.Arena = (() => {
     panel.classList.toggle('lefty',$('leftHand').checked);
     if(!route&&mode==='ready')A.voice(11,860,.95,.44);
     $('pause').disabled=false; report.hidden=true; clearInput(); mode='fight'; last=performance.now();
+    deja();guardaAtras();
     draw();cancelAnimationFrame(frame); frame=requestAnimationFrame(loop);
   }
   function exit(change=false){
     cierraSecuencia();
     A.scene(change?"elenco":"cenizas");
     ++serial; cancelAnimationFrame(frame); clearInput(); mode='off';
+    Rastro.borra();
+
     panel.hidden=true; stage.classList.remove('fighting'); fit(); $('studio').hidden=false;
     const campaign=route?(route.via==='alameda'?true:route.via):false;route=null;
     if(change){SEL.entrar(campaign);return;}
@@ -1596,6 +1605,7 @@ window.Arena = (() => {
     if(!ejeDe(a))return;
     [0,.3,.6].forEach((k,i)=>cierra(g,a,W*i+30,k,cadera));
     g.drawImage(b.t,W*3+xb,0);
+    for(const m of [a,b])m.t.width=0;
     guardaMarcha(img,paso,{hoja,W,H,dx:0,ref:paso,orden:ARRASTRE,sube:SUBE,pie:((ejeDe(a)+30)*2+xb+suelas(b))/3-W/2});
   }
   // Quien pelea: contacto, contacto que se cierra, apoyo y cruce de una pierna, y lo mismo con la otra.
@@ -1605,6 +1615,7 @@ window.Arena = (() => {
     const g=hoja.getContext('2d'),celda=i=>lee(img,[LADO*(i%3),SUELO[i/3|0]-H,LADO,H]),c=[0,1,2,3,4,5].map(celda);
     [[0,0],[0,.3],[1,0],[2,0],[3,0],[3,.3],[4,0],[5,0]].forEach(([i,k],n)=>cierra(g,c[i],W*n,k,.55));
     const q=lee(art[1],quieta),dx=(caraDe(q,1)-q.w/2)*H/q.H-(caraDe(c[0],1)-W/2);     // la cara, donde la tiene al estar quieto
+    for(const m of [...c,q])m.t.width=0;                             // los lienzos de trabajo se devuelven ya: Safari tarda en hacerlo solo
     guardaMarcha(art[1],caja,{hoja,W,H,dx,ref:quieta,orden:ZANCADA,sube:null,pie:c.reduce((s,m)=>s+suelas(m),0)/6-W/2+dx});
   }
   // Los rivales que nacen de otro dibujo se arman en la CARGA: dentro de la pelea serian un tiron.
@@ -2258,10 +2269,27 @@ window.Arena = (() => {
       fase='dibujo';
       draw();
     }catch(err){falloDeBucle(fase,err);return;}
+    if(time-latido>3000)deja();
     if(active())frame=requestAnimationFrame(loop);
   }
   // R08: un fallo de simulacion o de dibujo detiene el UNICO bucle, neutraliza la entrada y el audio
   // y presenta la recuperacion en el DOM, fuera del lienzo. REINTENTAR recarga desde el ultimo control.
+  /* EL GESTO «ATRAS» NO SACA DE LA PELEA. La palanca vive junto al borde, y ahi mismo el iPhone y Android leen «volver»:
+     un pulgar que entraba desde el canto se llevaba la pagina a la anterior —una pantalla en blanco— y al regresar
+     aparecia la portada. Al pelear se deja una entrada propia en el historial: volver la gasta, y eso PAUSA. Desde la
+     pausa, volver lleva a la portada; desde la portada, el gesto hace lo de siempre. */
+  function guardaAtras(){try{if(!history.state?.pelea)history.pushState({pelea:1},'');}catch{}}
+  addEventListener('popstate',()=>{
+    if(mode==='off')return;
+    if(active()){pause();guardaAtras();}
+    else if(mode==='pause'){cierraSecuencia();exit();}
+    else guardaAtras();                                          // resultado, escena o carga: se queda donde esta
+  });
+  // Y en el canto mismo se le quita el gesto al navegador. Solo sobre los controles: el resto de los botones usa su clic.
+  panel.addEventListener('touchstart',e=>{
+    const x=e.changedTouches[0]?.clientX;
+    if(active()&&(x<32||x>innerWidth-32)&&e.cancelable&&!e.target.closest('#pause,#report button,label,input,a'))e.preventDefault();
+  },{passive:false});
   function falloDeBucle(fase,err){
     if(mode==='error'||mode==='off')return;
     cancelAnimationFrame(frame);frame=0;
@@ -2403,5 +2431,5 @@ window.Arena = (() => {
     if(mode==='result'&&(via.bono||route?.alterno))Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:!route?.alterno&&p.hp>0,vuelto:!!route?.vueltoOk});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
-  return {open,prepare,recibo:h=>Recibo.pendiente(h),get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
+  return {open,prepare,peso,recibo:h=>Recibo.pendiente(h),get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
 })();

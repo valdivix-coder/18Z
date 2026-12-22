@@ -8,6 +8,7 @@ with sync_playwright() as pw:
     # misma razon que en test-combate: la ruta la sabe `ayuda`
     browser=pw.chromium.launch(executable_path=ayuda.chromium_path(),args=['--no-sandbox','--autoplay-policy=document-user-activation-required'])
     page=browser.new_page(viewport={'width':640,'height':360},is_mobile=True,has_touch=True)
+    page.add_init_script(ayuda.SIN_AVISO)
     page.set_default_timeout(8000)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
@@ -115,6 +116,7 @@ with sync_playwright() as pw:
     def combate(lefty):
         ctx=browser.new_context(viewport={'width':844,'height':390},is_mobile=True,has_touch=True)
         pg=ctx.new_page();pg.set_default_timeout(9000)
+        pg.add_init_script(ayuda.SIN_AVISO)
         fallos=[];pg.on('pageerror',lambda e:fallos.append(str(e)))
         pg.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',
             body=SRC.replace('  return {open,prepare','window.probe=f=>eval(f); return {open,prepare')))

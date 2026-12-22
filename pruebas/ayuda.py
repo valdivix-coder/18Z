@@ -28,6 +28,10 @@ def ok(cond, etiqueta, detalle=""):
 def casi(a, b, tol, etiqueta):
     return ok(abs(a - b) <= tol, etiqueta, f"{a} vs {b} (tolerancia {tol})")
 
+# Recargar en plena pelea ofrece seguir (B104, `#retomo`) y eso tapa la portada. Las suites que recargan para medir
+# OTRA cosa —guardados, migraciones— piden arrancar sin esa marca; el aviso en si lo mide `test-cortes`.
+SIN_AVISO = "try{localStorage.removeItem('18z.viva.v1')}catch{}"
+
 def nota(txt):
     _notas.append(txt)
 

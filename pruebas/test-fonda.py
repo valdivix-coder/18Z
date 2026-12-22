@@ -24,6 +24,7 @@ with sync_playwright() as pw:
     def abrir(hero='pedrito', extra=None):
         ctx = b.new_context(viewport=dict(width=844, height=390), has_touch=True, is_mobile=True)
         pg = ctx.new_page(); pg.set_default_timeout(12000)
+        pg.add_init_script(ayuda.SIN_AVISO)
         fallos = []; pg.on('pageerror', lambda e: fallos.append(str(e)))
         pg.route('**/demo.js*', lambda r: r.fulfill(content_type='application/javascript',
             body=SRC.replace('  return {open,prepare', 'window.probe=f=>eval(f); return {open,prepare')))
@@ -385,6 +386,7 @@ with sync_playwright() as pw:
     ba = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     ca = ba.new_context(viewport=dict(width=844, height=390), has_touch=True, is_mobile=True)
     pa = ca.new_page(); pa.set_default_timeout(12000)
+    pa.add_init_script(ayuda.SIN_AVISO)
     fa = []; pa.on('pageerror', lambda e: fa.append(str(e)))
     pa.route('**/demo.js*', lambda r: r.fulfill(content_type='application/javascript',
         body=SRC.replace('  return {open,prepare', 'window.probe=f=>eval(f); return {open,prepare')))
