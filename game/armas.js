@@ -37,19 +37,24 @@ const Armas=(()=>{
     const f=()=>{g.moveTo(x0,y0);g.bezierCurveTo(x0+16,y0+cuelga,x1-26,y1+cuelga,x1-9,y1+5);};
     tubito(g,f);
   }
-  // Tomada con la otra mano: pasa por (mx,my) sin quiebre —la tangente es la misma a los dos lados— y de ahi sube a la pistola.
-  function mangueraDos(g,x0,y0,mx,my,x1,y1){
-    tubito(g,()=>{g.moveTo(x0,y0);g.bezierCurveTo(x0-4,y0+26,mx-24,my+20,mx,my);g.bezierCurveTo(mx+16,my-14,x1-24,y1+24,x1-9,y1+5);});
-  }
   function tubito(g,f){
     traza(g,9,T,f);traza(g,5.4,'#ff8fb8',f);traza(g,1.6,'#ffd3e4',f);
   }
-  const PICO=30;
-  function pistola(g){                                              // la mano la toma en (0,0); el pico queda en x = 30
-    g.save();g.scale(1.25,1.25);
-    pinta(g,'#3a3f4d',()=>{g.moveTo(-6,-2);g.lineTo(5,-2);g.lineTo(3,13);g.lineTo(-6,13);g.closePath();},2.4);
-    pinta(g,grad(g,0,-9,0,2,'#ffe7a0','#d9992f','#8f5a14'),()=>{g.moveTo(-9,-8);g.lineTo(14,-8);g.lineTo(17,-11);g.lineTo(24,-11);g.lineTo(24,4);g.lineTo(17,4);g.lineTo(14,1);g.lineTo(-9,1);g.closePath();},2.4);
-    g.restore();
+  /* La lanza del terremoto, como la de una hidrolavadora: gatillo atras, apoyo adelante y la manguera entrando por abajo del mango.
+     Origen: el centro del mango, que es donde cierra la mano de atras. La de adelante cierra en (APOYO,0). El pico queda en PICO. */
+  const APOYO=34,PICO=69,MANGO=1.9,ALTO=-15;
+  function lanza(g){
+    for(const x of [0,APOYO])pinta(g,'#3a3f4d',()=>{g.moveTo(x-1,ALTO+4);g.lineTo(x+10,ALTO+4);g.lineTo(x+1,14);g.quadraticCurveTo(x-4,17,x-9,13);g.closePath();},2.4);      // las dos empuñaduras, echadas atras como las de verdad (MANGO)
+    g.fillStyle='#646b7e';for(const x of [0,APOYO])for(const y of [-6,-1,4,9])g.fillRect(x-3.4-y*.34,y,6.6,1.4);
+    traza(g,4.6,T,()=>{g.arc(11,-6,6,-1.2,1.9);});traza(g,2.2,'#d9992f',()=>{g.arc(11,-6,6,-1.2,1.9);});                                                                    // guardamonte
+    pinta(g,grad(g,0,ALTO-6,0,ALTO+6,'#ffe7a0','#d9992f','#8f5a14'),()=>{g.moveTo(-12,ALTO-5);g.lineTo(46,ALTO-4);g.lineTo(50,ALTO-7);g.lineTo(PICO,ALTO-8);g.lineTo(PICO,ALTO+7);g.lineTo(50,ALTO+6);g.lineTo(46,ALTO+4);g.lineTo(-12,ALTO+5);g.closePath();},2.6);
+    g.fillStyle='#fff3c4';g.fillRect(-8,ALTO-3,52,1.8);g.fillStyle='#8f5a14';for(const x of [-6,17,43])g.fillRect(x,ALTO-4,3,8);
+    pinta(g,'#c9ced8',()=>{g.arc(17,ALTO-9,5,0,7);},2);traza(g,1.6,'#c22a1c',()=>{g.moveTo(17,ALTO-9);g.lineTo(20,ALTO-11.5);});                                                // manometro
+    pinta(g,'#d9992f',()=>{g.moveTo(-9.6,13);g.lineTo(-.4,15.6);g.lineTo(-1.8,20.4);g.lineTo(-11,17.8);g.closePath();},2);                                                                                                                       // el racor de la manguera
+  }
+  // De la garrafa al racor: sale hacia abajo, cuelga por su peso y sube a entrar DERECHA en el mango. (dx,dy): hacia donde mira el racor.
+  function mangueraLanza(g,x0,y0,x1,y1,dx,dy,cuelga){
+    tubito(g,()=>{g.moveTo(x0,y0);g.bezierCurveTo(x0+2,y0+cuelga,x1+dx*(cuelga+8),y1+dy*(cuelga+8),x1,y1);});
   }
 
   // El chorro: espuma marfil con vetas de granadina. Sale de (x0,y0) casi recto, pierde velocidad y cae: y = y0 + g·t². Si hay
@@ -77,7 +82,7 @@ const Armas=(()=>{
   // `lado` deshace el espejo del texto. `vuelo`: cuanto se va el ruedo hacia atras (negativo) o adelante; cerca de la cintura casi nada.
   function delantal(g,lado,ancho=26,corto=false,vuelo=0){
     const L=ancho,b=corto?22:46,v=vuelo,X=(x,y)=>x+v*Math.max(0,y/b)**1.6;
-    for(const s of [-1,1])for(const [w,c] of [[5.4,T],[2.8,'#c22a1c']])traza(g,w,c,()=>{g.moveTo(s*L*.5,-32);g.quadraticCurveTo(s*L*.46,-44,s*L*.3,-55);});      // tirantes al cuello
+    for(const s of [-1,1])for(const [w,c] of [[5.4,T],[2.8,'#c22a1c']])traza(g,w,c,()=>{g.moveTo(s*L*.5,-32);g.quadraticCurveTo(s*L*.5,-40,s*L*.36,-47);});      // tirantes al cuello
     const forma=()=>{g.moveTo(-L*.58,-33);g.quadraticCurveTo(0,-28,L*.58,-33);g.quadraticCurveTo(L*.62,-12,L*1.02,-4);g.quadraticCurveTo(L*1.12,b*.45,X(L*1.14,b),b-7);
       for(let i=3;i>=-3;i--){const x=i*L*.33,y=b-(i%2?0:2.4);g.quadraticCurveTo(X(x+L*.17,b),b+.6,X(x,b),y);}
       g.lineTo(X(-L*1.14,b),b-7);g.quadraticCurveTo(-L*1.12,b*.45,-L*1.02,-4);g.quadraticCurveTo(-L*.62,-12,-L*.58,-33);g.closePath();};
@@ -122,9 +127,9 @@ const Armas=(()=>{
     g.globalAlpha=1;
   }
   // El fierro con que se empuja: sale del costado del tambor y termina en el puño (x,y), con su goma.
-  function manilla(g,x,y){
-    const f=()=>{g.moveTo(31,-54);g.bezierCurveTo(42,-54,x-9,y+22,x-3,y+4);};traza(g,7.6,T,f);traza(g,3.8,'#8d93a3',f);
-    for(const [w,c] of [[9,T],[5.4,'#a9632b']])traza(g,w,c,()=>{g.moveTo(x-6,y+8);g.lineTo(x+3,y-5);});
+  function manilla(g,x,y,a=-.6){
+    const c=Math.cos(a),n=Math.sin(a),f=()=>{g.moveTo(31,-54);g.bezierCurveTo(31,(y-n*9-54)/2-14,x-c*24,y-n*24,x-c*9,y-n*9);};traza(g,7.6,T,f);traza(g,3.8,'#8d93a3',f);
+    for(const [w,k] of [[10.5,T],[6.6,'#a9632b']])traza(g,w,k,()=>{g.moveTo(x-c*11,y-n*11);g.lineTo(x+c*13,y+n*13);});traza(g,1.4,'#d99a5e',()=>{g.moveTo(x-c*10,y-n*10-1.6);g.lineTo(x+c*12,y+n*12-1.6);});
   }
 
   /* ---------- BAZUCA ---------- */
@@ -198,5 +203,5 @@ const Armas=(()=>{
     else if(tipo==='parrilla'){for(const [x,y,a] of [[-11,-10,-.18],[12,-9,.16],[0,-24,-.05]]){g.save();g.translate(x,y);g.rotate(a);g.scale(1.12,1.12);choripan(g);g.restore();}}
     else{g.save();g.translate(0,-15);g.rotate(-.12);empanada(g,1.4);g.restore();}
   }
-  return {garrafa,correa,manguera,mangueraDos,pistola,delantal,tambor,manilla,tubo,fogonazo,chorro,charco,rastro,estallido,empanada,choripan,longaniza,vaso,recogida,BOCA,PUNOS,PICO,REJA};
+  return {garrafa,correa,manguera,mangueraLanza,lanza,APOYO,MANGO,ALTO,delantal,tambor,manilla,tubo,fogonazo,chorro,charco,rastro,estallido,empanada,choripan,longaniza,vaso,recogida,BOCA,PUNOS,PICO,REJA};
 })();

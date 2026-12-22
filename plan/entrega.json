@@ -1,13 +1,13 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "Las armas ahora se toman con las manos, y letrero y semáforo son como los de la calle",
+ "titulo": "Las manos toman las cosas de verdad: quietos, caminando y golpeando",
  "hecho": [
-  "Letrero y semáforo a dos manos, con su poste entero.",
-  "Brazos con codo: cada mano va a su empuñadura.",
+  "Terremoto a dos manos: una en el gatillo y otra en el apoyo.",
+  "Brazos con codo y muñeca que cierran sobre cada cosa.",
+  "Letrero y semáforo como los de la calle, a dos manos.",
   "El choripán sale de la parrilla en la mano.",
-  "Iconos solo de comida: terremoto, empanada y choripanes.",
-  "Efectos nuevos: chorro, disparo, estallido y estelas."
+  "Iconos de comida y efectos nuevos."
  ],
  "ahora": "En código queda una sola tarea: la victoria y el final. El ilustrador avanza con el encargo nº 2.",
  "falta": {
@@ -15,5 +15,5 @@
   "arte": "Dibujos definitivos de la nueva historia. No frenan el juego.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "Pruébalo: arranca el letrero de Santa Lucía o el semáforo del GAM y golpea."
+ "probar": "Pruébalo: toma el terremoto con Tatán, o arranca el semáforo del GAM."
 }

@@ -327,7 +327,7 @@ código | C01 C02 D01 D02 D03 D04 D05 | test-reparto test-combate test-inicio te
 
 **Cierre (B108).** `test-equipo`: las 42 combinaciones a las tres profundidades, el rostro libre en todas, y también las cuatro armas de la calle. Los puntos de apoyo no se escriben: `mide` (demo.js) los saca de cada dibujo en la carga, así que un luchador nuevo se viste solo. El dibujo de las tres armas se rehízo en `game/armas.js`. Las reglas (daño, alcance, tiempos) no cambiaron.
 
-**Ajuste (B109).** Pedido de Simón: letrero y semáforo como los de la calle y a dos manos, iconos de comida y armas ajustadas al cuerpo. Los brazos se arman en `game/cuerpos.js`; `test-equipo` exige que las dos manos caigan sobre el mango en todos los pasos del golpe y al caminar, que los brazos no se estiren más de un 10 %, que la punta esté adelante cuando cae el daño y que el choripán viaje en la mano desde la reja. Alcance, daño y tiempos, iguales.
+**Ajuste (B109).** Pedido de Simón: letrero y semáforo como los de la calle y a dos manos, iconos de comida y manos que tomen de verdad. `test-equipo` acredita, en los siete, quieto, usando, caminando un ciclo entero y saltando: cada mano a menos de 1,6 de su empuñadura; el puño atravesado sobre lo que toma; la muñeca dentro de su rango; los puños a la vista, sin nada encima; la pieza asomando por los dos lados del puño; los codos sin saltos; los brazos sin estirarse más de 10 %; el rostro libre; y la punta adelante cuando cae el daño. Alcance, daño y tiempos, iguales.
 
 ## A06 · Cinco arranques fríos y cinco calientes en iPhone
 dispositivo | - | test-medicion test-inicio test-estable

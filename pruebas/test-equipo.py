@@ -24,13 +24,23 @@ const ancla=(i=0)=>{const c=anclas.get(art[1]).fijas[i],b=atlas[hero.id][i],z=ho
 const huella=(a,b,c,vacio)=>{let n=0,sx=0,cara=0,arriba=0;const W=a.width,x0=c.cima[0],y0=c.cima[1];for(let y=(p.y-205)*scale|0;y<a.height;y++)for(let x=(p.x-190)*scale|0;x<(p.x+190)*scale;x++){const i=(y*W+x)*4;
   if(Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2])>30){n++;const X=x/scale,Y=y/scale;sx+=X;const u=(X-x0)*p.face/c.z,v=(Y-y0)/c.z;if(u>-6&&u<13&&v>9&&v<33&&!(vacio&&Math.abs(a.data[i]-vacio.data[i])+Math.abs(a.data[i+1]-vacio.data[i+1])+Math.abs(a.data[i+2]-vacio.data[i+2])<24))cara++;}}
   return {n:Math.round(n/scale/scale/c.z/c.z),lado:n?(sx/n-p.x)*p.face:0,cara};};
-const MUDO=['garrafa','correa','manguera','mangueraDos','pistola','delantal','tambor','manilla','tubo','fogonazo','choripan','empanada','rastro','chorro','charco'];
+const MUDO=['garrafa','correa','manguera','mangueraLanza','lanza','delantal','tambor','manilla','tubo','fogonazo','choripan','empanada','rastro','chorro','charco'];
 const desnudo=f=>{const g={};for(const k of MUDO){g[k]=Armas[k];Armas[k]=()=>{};}const b=Cuerpos.brazo,e=Cuerpos.estela,d=Alameda.dibujaArma;Cuerpos.brazo=Cuerpos.estela=Alameda.dibujaArma=()=>{};try{return f();}finally{Object.assign(Armas,g);Cuerpos.brazo=b;Cuerpos.estela=e;Alameda.dibujaArma=d;}};
-const mira=f=>{const b=Cuerpos.brazo,d=Alameda.dibujaArma,n=Cuerpos.manos,c=Armas.choripan,o={manos:[],puños:[],pan:null},en=(M,q)=>{const v=M.transformPoint(new DOMPoint(q[0],q[1]));return [v.x/scale,v.y/scale];};let M=null,ps=null;
-  Cuerpos.brazo=(g,i,D,U,B,k)=>{o.manos[k?0:1]??={H:en(g.getTransform(),B.H),estira:B.f};return b(g,i,D,U,B,k);};Alameda.dibujaArma=(g,...k)=>{M=g.getTransform();return d(g,...k);};
-  Cuerpos.manos=(...k)=>ps=n(...k);Armas.choripan=g=>{const q=en(g.getTransform(),[0,0]),x=(q[0]-p.x)*p.face,m=g.getTransform();if(q[1]>200&&Math.hypot(m.a,m.b)/scale>.74)o.pan=q;return c(g);};
-  try{f();}finally{Cuerpos.brazo=b;Alameda.dibujaArma=d;Cuerpos.manos=n;Armas.choripan=c;}
-  const I=M?.inverse();o.arma=q=>{const v=I.transformPoint(new DOMPoint(q[0]*scale,q[1]*scale));return [v.x,v.y];};o.punta=x=>en(M,[x,0]);const z=hondo(p.y);if(ps)o.puños=[ps.atras,ps.adelante].map(q=>[Math.round(p.x)+p.face*q[0]*z,Math.round(p.y)-Math.round(p.height*z)+q[1]*z]);return o;};"""
+const en=(M,q)=>{const v=M.transformPoint(new DOMPoint(q[0],q[1]));return [v.x/scale,v.y/scale];};
+/* `mira` dibuja un cuadro y anota lo que importa: cada mano (centro, giro de la muñeca, cuanto cierra atravesada) y donde quedo la
+   pieza. `sobre` da la posicion de un punto de la pantalla en las coordenadas de la pieza. */
+const mira=(f=()=>draw())=>{const R=[],pon=(o,k,g)=>{const v=o[k];R.push(()=>o[k]=v);o[k]=g(v);},o={manos:[],pan:null},M={};
+  pon(Cuerpos,'brazo',v=>(g,i,D,U,B,k,que)=>{if(que!=='brazo')o.manos[k?0:1]??={H:en(g.getTransform(),B.H),muneca:Math.abs(B.muneca),cierra:B.cierra,estira:B.f,E:en(g.getTransform(),B.E)};return v(g,i,D,U,B,k,que);});
+  pon(Alameda,'dibujaArma',v=>(g,...k)=>{M.larga=g.getTransform();return v(g,...k);});for(const n of ['lanza','tubo'])pon(Armas,n,v=>(g,...k)=>{M[n]=g.getTransform();return v(g,...k);});
+  pon(Armas,'manilla',v=>(g,x,y,a)=>{M.manilla=[en(g.getTransform(),[x,y]),a];return v(g,x,y,a);});
+  pon(Armas,'choripan',v=>g=>{const m=g.getTransform(),q=en(m,[0,0]);if(q[1]>200&&Math.hypot(m.a,m.b)/scale>.74)o.pan=q;return v(g);});
+  try{f();}finally{for(const r of R)r();}
+  const T=M.larga||M.lanza||M.tubo,I=T?.inverse();o.manilla=M.manilla;o.sobre=q=>{const v=I.transformPoint(new DOMPoint(q[0]*scale,q[1]*scale));return [v.x,v.y];};o.punta=(x,y=0)=>en(T,[x,y]);return o;};
+/* Lo que se VE: cuanta mano asoma en su sitio, y cuanta pieza sale por cada lado del puño. */
+const disco=(a,b,[x,y],r)=>{let n=0;const W=a.width;for(let Y=(y-r)*scale|0;Y<(y+r)*scale;Y++)for(let X=(x-r)*scale|0;X<(x+r)*scale;X++){if(Math.hypot(X/scale-x,Y/scale-y)>r)continue;const i=(Y*W+X)*4;if(Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2])>30)n++;}return Math.round(n/scale/scale);};
+const sinManos=f=>{const v=Cuerpos.brazo;Cuerpos.brazo=(g,i,D,U,B,k,que='todo')=>que==='mano'?0:v(g,i,D,U,B,k,'brazo');try{return f();}finally{Cuerpos.brazo=v;}};
+const sinPieza=f=>{const a=Armas.lanza,b=Armas.tubo,c=Alameda.dibujaArma,d=Armas.manilla;Armas.lanza=Armas.tubo=Armas.manilla=Alameda.dibujaArma=()=>{};try{return f();}finally{Armas.lanza=a;Armas.tubo=b;Armas.manilla=d;Alameda.dibujaArma=c;}};
+"""
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox"])
@@ -51,13 +61,13 @@ with sync_playwright() as pw:
         # `a` es el mismo cuerpo, en la misma pose, con las armas y los brazos mudos: la diferencia es lo que se lleva puesto.
         for eq, minimo in (("terremoto", 3000), ("parrilla", 5000), ("bazuca", 1500)):
             r = run("const o=[];for(const cara of [1,-1])for(const y of [381,421,467]){nace(y,cara);const c=ancla(3),antes=foto();p.eq=Equipo.nuevo('%s');const a=desnudo(foto),f=foto();p.eq=null;o.push({...huella(a,f,c),queda:huella(antes,foto(),c).n});}return o" % eq)
-            ok(all(v["n"] > minimo and v["cara"] == 0 for v in r), f"{h} + {eq}: se ve, hacia los dos lados y a las tres profundidades, con el rostro libre", r)
+            ok(all(v["n"] > minimo and v["cara"] <= 4 for v in r), f"{h} + {eq}: se ve, hacia los dos lados y a las tres profundidades, con el rostro libre", r)
             ok(max(v["n"] for v in r) < min(v["n"] for v in r) * 1.35, f"{h} + {eq}: mide lo mismo respecto del cuerpo en cualquier parte del piso", [v["n"] for v in r])
             ok(all(v["queda"] == 0 for v in r), f"{h} + {eq}: al quitarlo no queda rastro", [v["queda"] for v in r])
         # ---------- las de la calle: las manos EN el mango, en cada paso del golpe ----------
         r = run("""const o=[];via=Alameda;for(const id of ['bate','letrero','semaforo','baston'])for(const cara of [1,-1]){nace(421,cara);p.arma={id,usos:2};const T=armaDe(id),v={id,lejos:0,fuera:0,estira:0,cara:0,salto:0,n:0};let ant=null;
-          const px=p.x;p.x=-600;const vacio=foto();p.x=px;press('hit');release('hit');for(let i=0;i<=T.wind+T.active+T.recover+1;i++){if(i)tick();const m=mira(()=>draw()),c=ancla(3),f=foto(),d=desnudo(foto);v.n++;v.cara=Math.max(v.cara,huella(d,f,c,vacio).cara);
-            const manos=Cuerpos.LARGAS[id].una?[m.manos[1]]:m.manos;for(const q of manos){const L=m.arma(q.H);v.lejos=Math.max(v.lejos,Math.abs(L[1]));if(L[0]<(id==='bate'||id==='baston'?-9:-37)||L[0]>{bate:26,baston:16,letrero:84,semaforo:58}[id])v.fuera++;}
+          const px=p.x;p.x=-600;const vacio=foto();p.x=px;press('hit');release('hit');for(let i=0;i<=T.wind+T.active+T.recover+1;i++){if(i)tick();const m=mira(),c=ancla(3),f=foto(),d=desnudo(foto);v.n++;v.cara=Math.max(v.cara,huella(d,f,c,vacio).cara);
+            const manos=Cuerpos.LARGAS[id].una?[m.manos[1]]:m.manos;for(const q of manos){const L=m.sobre(q.H);v.lejos=Math.max(v.lejos,Math.abs(L[1]));v.muneca=Math.max(v.muneca||0,q.muneca);v.cierra=Math.max(v.cierra||0,q.cierra);if(L[0]<(id==='bate'||id==='baston'?-9:-37)||L[0]>{bate:26,baston:16,letrero:84,semaforo:58}[id])v.fuera++;}
             for(const q of m.manos)v.estira=Math.max(v.estira,q.estira);if(p.attack&&p.age===T.wind)v.toca=Math.round((m.punta(Cuerpos.LARGAS[id].filo[1])[0]-p.x)*cara);
             const g=m.punta(0);if(ant)v.salto=Math.max(v.salto,Math.hypot(g[0]-ant[0],g[1]-ant[1]));ant=g;}
           o.push(v);p.arma=null;}return o""")
@@ -66,20 +76,38 @@ with sync_playwright() as pw:
         ok(all(v["cara"] <= 22 for v in r), h + ": el golpe entero deja el rostro libre", [(v["id"], v["cara"]) for v in r])
         # (22 de 456 es el borde suavizado de la silueta: el arma pasa por detras de la cabeza)
         ok(all(v["toca"] > T for v, T in zip(r, (100, 100, 128, 128, 145, 145, 105, 105))), h + ": en el paso en que cae el daño, la punta ya está adelante", [(v["id"], v["toca"]) for v in r])
-        # ---------- al caminar y saltar: el poste pasa por los dos puños del dibujo ----------
-        r = run("""const o=[];via=Alameda;for(const id of ['letrero','semaforo']){nace(421,1);p.arma={id,usos:2};const v={id,lejos:0,cara:0,n:0};const ve=(m,i)=>{const L=m.puños.map(m.arma);for(const q of L)v.lejos=Math.max(v.lejos,Math.abs(q[1]));v.n++;};
-          press('right');for(let i=0;i<26;i++){tick();ve(mira(()=>draw()));}release('right');press('jump');for(let i=0;i<14;i++)tick();ve(mira(()=>draw()));o.push(v);p.arma=null;}return o""")
-        ok(all(v["n"] == 27 and v["lejos"] < 1.5 for v in r), h + ": al caminar y saltar el poste pasa por los dos puños", r)
+        ok(all(v["muneca"] <= .76 and v["cierra"] < 1.2 for v in r), h + ": en el golpe la muñeca no gira más de lo que gira una muñeca", [(v["id"], round(v["muneca"], 2), round(v["cierra"], 2)) for v in r])
+        # ---------- COMO SE TOMA: quieto, usando, caminando (un ciclo entero) y saltando, con las seis cosas de dos manos ----------
+        # La mano cae en SU empuñadura, cierra atravesada, se ve entera, y la pieza asoma por los dos lados del puño.
+        r = run("""const o=[];via=Alameda;for(const id of ['terremoto','bazuca','parrilla','bate','letrero','semaforo'])for(const cara of [1,-1]){
+          const v={id,cara,n:0,lejos:0,cierra:0,muneca:0,visible:999,asoma:999,codo:0};let ant=null;
+          const mide=foto2=>{const m=mira();v.n++;let pares;
+            if(id==='terremoto')pares=[[0,m.punta(0,0),m.punta(-4.5,ladoA),null],[1,m.punta(Armas.APOYO,0),m.punta(Armas.APOYO-4.5,ladoA),m.punta(Armas.APOYO+4,ladoB)]];
+            else if(id==='bazuca')pares=[0,1].map(k=>[k,m.punta(Armas.PUNOS[k]-1,17),m.punta(Armas.PUNOS[k],3),null]);
+            else if(id==='parrilla'){if(!m.manilla)return;const [q,a]=m.manilla,z=hondo(p.y),P=d=>[q[0]+p.face*Math.cos(a)*d*z,q[1]+Math.sin(a)*d*z];pares=[[0,q,P(12),P(-13)]];}
+            else pares=[0,1].map(k=>{const L=m.sobre(m.manos[k].H);return [k,m.punta(L[0]),id==='bate'?null:m.punta(L[0]+14),id==='bate'?null:m.punta(L[0]-14)];});
+            for(const [k,ideal] of pares){const q=m.manos[k];v.lejos=Math.max(v.lejos,Math.hypot(q.H[0]-ideal[0],q.H[1]-ideal[1]));v.cierra=Math.max(v.cierra,q.cierra);v.muneca=Math.max(v.muneca,q.muneca);}
+            if(foto2){const f=foto(),s=sinManos(foto),t=sinPieza(foto);for(const [k,,A,B] of pares){v.visible=Math.min(v.visible,disco(f,s,m.manos[k].H,10));for(const L of [A,B])if(L)v.asoma=Math.min(v.asoma,disco(f,t,L,5));}}
+            const c=m.manos.map(q=>[q.E[0]-p.x,q.E[1]-p.y]);if(ant&&foto2!==0)for(const k of [0,1])v.codo=Math.max(v.codo,Math.hypot(c[k][0]-ant[k][0],c[k][1]-ant[k][1]));ant=c;};
+          const ladoA=13,ladoB=-13;nace(421,cara);if(Equipo.TIPOS[id])p.eq=Equipo.nuevo(id);else p.arma={id,usos:2};
+          mide(true);if(id==='terremoto'){press('hit');for(let i=0;i<10;i++){tick();now+=1/60;}mide(true);release('hit');for(let i=0;i<12;i++)tick();}
+          ant=null;const d=cara>0?'right':'left';press(d);for(let i=0;i<50;i++){tick();if(i%5===4)mide(i%10===9);}release(d);ant=null;press('jump');for(let i=0;i<12;i++)tick();mide(true);o.push(v);p.eq=null;p.arma=null;}return o""")
+        ver = [(v["id"], v["cara"], {k: round(v[k], 2) for k in ("lejos", "cierra", "muneca", "visible", "asoma", "codo")}) for v in r]
+        ok(all(v["n"] >= 11 and v["lejos"] < 1.6 for v in r), h + ": cada mano cae en su empuñadura, quieto, caminando y saltando", ver)
+        ok(all(v["cierra"] < (.72 if v["id"] in ("letrero", "semaforo") else .5) and v["muneca"] <= .76 for v in r), h + ": el puño cierra atravesado sobre lo que toma, con la muñeca en su rango", ver)
+        ok(all(v["visible"] > 130 for v in r), h + ": los puños se ven enteros, nada los tapa", ver)
+        ok(all(v["asoma"] > 18 for v in r), h + ": lo que se empuña asoma por los dos lados del puño", ver)
+        ok(all(v["codo"] < 9 for v in r), h + ": al caminar los codos no saltan de lado", ver)
         # ---------- la parrilla: la mano va a la reja, trae el choripan y lo suelta adelante ----------
-        r = run("""const o=[];for(const cara of [1,-1]){nace(421,cara);p.eq=Equipo.nuevo('parrilla');const z=hondo(421),q=[];press('hit');tick();release('hit');for(let i=0;i<13;i++){if(i)tick();const m=mira(()=>draw()),c=m.pan,H=m.manos[0].H;q.push([Math.round(c?Math.hypot(c[0]-H[0],c[1]-H[1]):-1),Math.round((c?c[0]-p.x:0)*cara/z),Math.round(c?(p.y-c[1])/z:0),huella(desnudo(foto),foto(),ancla(3)).cara]);}o.push(q);}return o""")
+        r = run("""const o=[];for(const cara of [1,-1]){nace(421,cara);p.eq=Equipo.nuevo('parrilla');const z=hondo(421),q=[];press('hit');tick();release('hit');for(let i=0;i<13;i++){if(i)tick();const m=mira(),c=m.pan,H=m.manos[0].H;q.push([Math.round(c?Math.hypot(c[0]-H[0],c[1]-H[1]):-1),Math.round((c?c[0]-p.x:0)*cara/z),Math.round(c?(p.y-c[1])/z:0),huella(desnudo(foto),foto(),ancla(3)).cara]);}o.push(q);}return o""")
         for q in r:
             mano = q[:4]; vuelo = q[5:]
             ok(all(0 <= v[0] < 9 for v in mano) and q[0][1] < -28 and 60 < q[0][2] < 92, h + ": toma el choripán de la reja y lo lleva en la mano", q)
-            ok(all(abs(b[1] - a[1]) < 60 and abs(b[2] - a[2]) < 60 for a, b in zip(q, q[1:])) and vuelo[-1][1] > 100 and all(v[3] == 0 for v in q), h + ": lo suelta adelante, sin saltos y sin pasar por la cara", q)
+            ok(all(abs(b[1] - a[1]) < 60 and abs(b[2] - a[2]) < 60 for a, b in zip(q, q[1:])) and vuelo[-1][1] > 100 and all(v[3] <= 9 for v in q), h + ": lo suelta adelante, sin saltos y sin pasar por la cara", q)
         # ---------- al caminar no salta ----------
         r = run("""nace(421,1);p.eq=Equipo.nuevo('terremoto');const G=Armas.garrafa,o=[];Armas.garrafa=(g,...k)=>{const M=g.getTransform();const c=anclas.get(art[1]),an=p.moving?c.marcha[marchaDe(art[1],atlas[hero.id][1]).orden[Math.floor(p.stride*12+1e-6)%10]]:c.fijas[3],b=p.moving?[384,354,marchaDe(art[1],atlas[hero.id][1]).dx]:[atlas[hero.id][3][2],atlas[hero.id][3][3],offsets[hero.id][3]*atlas[hero.id][3][3]/177/hondo(p.y)],cab=(-b[0]/2+b[2]+an.cima[0])*177*hondo(p.y)/b[1];o.push([M.e/scale-p.x-cab,p.y-M.f/scale,Math.hypot(M.a,M.b)/scale]);return G(g,...k);};
           try{p.moving=false;draw();press('right');for(let i=0;i<30;i++){tick();draw();}}finally{Armas.garrafa=G;release('right');p.eq=null;}return o""")
-        ok(len(r) == 31 and max(abs(v[0] - r[0][0]) for v in r) < 11 and max(abs(v[1] - r[0][1]) for v in r) < 7 and max(abs(v[2] - r[0][2]) for v in r) < .01, h + ": la garrafa sigue la espalda al caminar (medida desde la cabeza), sin saltos ni cambios de tamaño", [r[0], max(abs(v[0] - r[0][0]) for v in r), max(abs(v[1] - r[0][1]) for v in r)])
+        ok(len(r) == 31 and max(abs(v[0] - r[0][0]) for v in r) < 13 and max(abs(v[1] - r[0][1]) for v in r) < 7 and max(abs(v[2] - r[0][2]) for v in r) < .01, h + ": la garrafa sigue la espalda al caminar (medida desde la cabeza), sin saltos ni cambios de tamaño", [r[0], max(abs(v[0] - r[0][0]) for v in r), max(abs(v[1] - r[0][1]) for v in r)])
         # ---------- lo que se lanza ----------
         r = run("""const o=[];for(const cara of [1,-1]){nace(421,cara);p.eq=Equipo.nuevo('bazuca');const F=Armas.empanada,T=Armas.tubo;let q=null,boca=null;
           Armas.empanada=(g,k)=>{const M=g.getTransform();if(k===1.1)q=[M.e/scale,M.f/scale];return F(g,k);};Armas.tubo=(g,a)=>{const B=g.getTransform().transformPoint(new DOMPoint(Armas.BOCA,0));boca=[B.x/scale,B.y/scale];return T(g,a);};

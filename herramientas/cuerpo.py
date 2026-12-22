@@ -66,18 +66,22 @@ def separa(h, caja):
     t[fuera] = 0
     linea = np.abs(xx-curva) < 1.6; t[linea & (yy >= arriba) & (yy <= m["sisa"]) & (a[..., 3] > 120)] = TINTA
     # --- torso sin el brazo de atras
-    P = mascara((w, H), m["atras"]); base = t.copy(); t[..., 3] *= 1-P
+    P = mascara((w, H), m["atras"]); base = t.copy(); t[..., 3] *= 1-P; ders = {}
+    for j in range(40, H):                       # el costado sano, fila por fila; suavizado, para que lo espejado no quede con dientes
+        q = np.where(base[j, m["eje"]:, 3] > 120)[0]
+        if len(q): k = np.where(np.diff(q) > 3)[0]; ders[j] = m["eje"]+(q[k[0]] if len(k) else q[-1])
+    js = np.array(sorted(ders)); liso = dict(zip(js, ndimage.gaussian_filter1d(np.array([ders[j] for j in js], float), 4)))
     for j in range(int(min(p[1] for p in m["atras"])), int(max(p[1] for p in m["atras"]))+1):
         izq = borde_en(m["borde"], j); llenos = np.where(base[j, m["eje"]:, 3] > 120)[0]
         if j < m["borde"][0][1] or not len(llenos): continue
-        cortes = np.where(np.diff(llenos) > 3)[0]; der = m["eje"]+llenos[cortes[0]] if len(cortes) else m["eje"]+llenos[-1]
+        der = min(liso[j], ders[j])
         if j <= m["borde"][-1][1]+2:
             for i in range(int(izq)-14, m["eje"]):
                 k = P[j, i]
                 if k <= 0: continue
                 if i < izq-2:
                     continue
-                s = m["eje"]+(m["eje"]-i)*(der-m["eje"])/(m["eje"]-izq); s0 = int(min(der-1, s)); c = base[j, s0].copy()
+                s = m["eje"]+(m["eje"]-i)*(der-m["eje"])/(m["eje"]-izq); s0 = int(min(der-1, s)); u = min(der-1, s)-s0; c = base[j, s0]*(1-u)+base[j, min(w-1, s0+1)]*u
                 if m.get("tapa") and m["tapa"][0] <= s0 <= m["tapa"][2] and m["tapa"][1] <= j <= m["tapa"][3]: c = base[m["tapa"][3]+6, s0].copy()
                 if i < izq+.6: c = TINTA.astype(float)
                 c[3] = 255; t[j, i] = c*k + np.concatenate([t[j, i, :3], [255]])*(1-k)
@@ -97,7 +101,18 @@ def separa(h, caja):
         lab, n = ndimage.label(q[..., 3] > 40); g = np.bincount(lab.ravel()); g[0] = 0
         q[(lab != g.argmax()) & (lab > 0)] = 0
         q[(lab == 0) & (ndimage.binary_dilation(lab == g.argmax(), iterations=2) == 0)] = 0
-    return a, np.clip(t, 0, 255).astype(np.uint8), np.clip(brazo, 0, 255).astype(np.uint8)
+    t = alisa(t, a, P, m); return a, np.clip(t, 0, 255).astype(np.uint8), np.clip(brazo, 0, 255).astype(np.uint8)
+
+
+def alisa(t, a, P, m):
+    """Los cortes de los hombros, como los habria dibujado una mano: contorno liso y parejo, no la huella de la tijera."""
+    H, w = t.shape[:2]; llena = t[..., 3] > 120; lisa = ndimage.gaussian_filter(llena.astype(float), 3.4) > .5
+    corte = ndimage.binary_dilation((P > .1) | ((a[..., 3] > 120) & ~llena), iterations=9); corte[:58] = False; corte[185:] = False
+    if m.get("pelo"): corte[:, :96] = False
+    nueva = np.where(corte, lisa, llena); idx = ndimage.distance_transform_edt(~(llena & ~corte | ndimage.binary_erosion(llena, iterations=4)), return_distances=False, return_indices=True)
+    pon = nueva & (~llena | (corte & ~ndimage.binary_erosion(llena, iterations=4))); t[pon] = t[idx[0][pon], idx[1][pon]]; t[pon, 3] = 255; t[corte & ~nueva] = 0
+    d = ndimage.distance_transform_edt(nueva); borde = nueva & corte & (d < 2.6); t[borde] = TINTA; suave = ndimage.gaussian_filter(nueva.astype(float), .7)
+    fila = corte & (np.abs(suave-.5) < .5) & (d < 2); t[fila, 3] = np.minimum(t[fila, 3], 255*np.clip(suave[fila]*1.5, 0, 1)); return t
 
 
 def recta(b, m):
@@ -112,12 +127,14 @@ def recta(b, m):
         yy, xx = np.mgrid[0:alto, 0:W]; u, v = xx+x0, yy-alto/2
         X, Y = p0[0]+u*np.cos(a)-v*np.sin(a), p0[1]+u*np.sin(a)+v*np.cos(a)
         q = np.dstack([ndimage.map_coordinates(prem[..., k], [Y, X], order=1, cval=0) for k in range(4)]); return q, u, v
-    L1, L2 = float(np.hypot(cx-fx, cy-fy)), float(np.hypot(px-cx, py-cy))
+    pal = 23.; L1, L2 = float(np.hypot(cx-fx, cy-fy)), float(np.hypot(px-cx, py-cy)); k = (L2-pal)/L2; mx, my = cx+(px-cx)*k, cy+(py-cy)*k      # la muñeca
+    q = np.where(b[:, int(mx), 3] > 120)[0]; rm = min(ro, (q[-1]-q[0]+1)/2)
     A, u, v = pieza((fx, fy), (cx, cy), -r-2, L1+ro+2); A *= np.clip(np.where(u > L1, ro+.5-np.hypot(u-L1, v), 1), 0, 1)[..., None]
-    B, u, v = pieza((cx, cy), (px, py), -ro-2, w-cx); B *= np.clip(np.where(u < 0, ro+.5-np.hypot(u, v), 1), 0, 1)[..., None]
+    B, u, v = pieza((cx, cy), (px, py), -ro-2, L2-pal+rm+2); B *= np.clip(np.where(u < 0, ro+.5-np.hypot(u, v), np.where(u > L2-pal, L2-pal+2.5-u, 1)), 0, 1)[..., None]
+    C, u, v = pieza((mx, my), (px, py), -rm-2, w-mx); C *= np.clip(np.where(u < 0, rm+.5-np.hypot(u, v), 1), 0, 1)[..., None]
     def listo(q):
         q = q.copy(); a = np.maximum(q[..., 3:], 1e-3); q[..., :3] = q[..., :3]*255/a; q[q[..., 3] < 3] = 0; return np.clip(q, 0, 255).astype(np.uint8)
-    return listo(A), listo(B), r+2, ro+2, L1, L2, ro
+    return listo(A), listo(B), listo(C), [r+2, ro+2, rm+2], [L1, L2-pal, pal], [ro, rm]
 
 
 def sin_tatuaje(q):
@@ -137,24 +154,48 @@ def sin_tatuaje(q):
     return q
 
 
+# Caminando, el tronco va sobre las piernas de la marcha. `y`: a que altura se unen, en el dibujo del puño y en el de la marcha.
+# Opcional: cuanto correr el tronco y su ancho, si el calce medido no basta. `usa`: que cuadro de piernas reemplaza a otro cuando en ese la mano tapa la cadera.
+CINTURA = {"elboris": (166, 169, {3: 7}), "eltono": (166, 168, {3: 7}), "lamami": (168, 171, {3: 7}), "lamon": (160, 164, {7: 3}), "tiaevelyn": (164, 167, {}), "pedrito": (166, 168, {}, -7, .8), "tatan": (166, 168, {3: 7})}
+
+
+def marchas(h, manos, y, usa):
+    """El centro y el medio ancho del cuerpo a la altura de la union, en los ocho cuadros. Las hojas salen de `camina-<id>`."""
+    im = np.array(Image.open(R / f"assets/camina-{h}.webp").convert("RGBA"))[..., 3]; SUELO = (366, 750); src = [0, 0, 1, 2, 3, 3, 4, 5]; o = []
+    for n in range(8):
+        i = src[usa.get(n, n)]; c = im[SUELO[i//3]-354:SUELO[i//3], 384*(i % 3):384*(i % 3)+384] > 120; x, fy = manos[usa.get(n, n)][:2]; f = c[y].copy()
+        yy, xx = np.mgrid[0:354, 0:384]; f &= ~(np.hypot(xx-x, yy-fy) < 20)[y]; q = np.where(f)[0]; g = np.split(q, np.where(np.diff(q) > 2)[0]+1); q = max(g, key=len); o.append((float(q[0]+q[-1])/2, float(q[-1]-q[0])/2))
+    return o
+
+
+def talle(t, yT, eje, k):
+    """El tronco de quien camina: desde los hombros hacia la cintura se angosta hasta calzar con las piernas de perfil."""
+    H, w = t.shape[:2]; yy, xx = np.mgrid[0:H, 0:w]; u = np.clip((yy-84)/(yT-84), 0, 1); q = 1+(k-1)*(u*u*(3-2*u)); X = eje+(xx-eje)/q
+    f = t.astype(float); f[..., :3] *= f[..., 3:]/255; o = np.dstack([ndimage.map_coordinates(f[..., i], [yy, X], order=1, cval=0) for i in range(4)]); al = np.maximum(o[..., 3:], 1e-3); o[..., :3] = o[..., :3]*255/al; o[o[..., 3] < 3] = 0
+    return np.clip(o, 0, 255).astype(np.uint8)
+
+
 def main(ver=None):
-    A = atlas(); datos = {}; L = []
+    A = atlas(); datos = {}; L = []; js = R / "game/cuerpos.js"; fuente = js.read_text(encoding="utf-8")
     for h, m in MARCAS.items():
         caja = A[h][3]; a, t, b = separa(h, caja); w = caja[2]; H = min(caja[3], 214); t = t[:H]
-        (nx, ny), (fx, fy) = m["hombro"]; up, fo, ux, vx, L1, L2, ro = recta(b, m); fo2 = sin_tatuaje(fo) if h == "elboris" else None
-        P = [up, fo]+([fo2] if fo2 is not None else []); hoja = Image.new("RGBA", (w+4+max(q.shape[1] for q in P), H)); hoja.paste(Image.fromarray(t), (0, 0)); R_ = []
+        (nx, ny), (fx, fy) = m["hombro"]; up, fo, ma, ox, la, gr = recta(b, m); fo2 = sin_tatuaje(fo) if h == "elboris" else None
+        yT, yM, usa, *aj = CINTURA[h]; manos = json.loads(re.search(h+r":\{m:(\[\[.*?\]\]),", fuente)[1]); ce = marchas(h, manos, yM, usa)
+        esc = (354/caja[3]); fila = np.where(t[yT, :, 3] > 120)[0]; mitad = (fila[-1]-fila[0])/2*esc; k = max(.66, min(1, float(np.median([q[1] for q in ce]))/mitad+.02)); dx, k = (aj[0], aj[1]) if aj else (0, k); tm = talle(t, yT, (fila[0]+fila[-1])/2, k)
+        P = [up, fo, ma]+([fo2] if fo2 is not None else []); an = max(q.shape[1] for q in P); hoja = Image.new("RGBA", (w*2+8+an, max(H, 64*len(P)))); hoja.paste(Image.fromarray(t), (0, 0)); hoja.paste(Image.fromarray(tm), (w+4+an+4, 0)); R_ = []
         for i, q in enumerate(P): hoja.paste(Image.fromarray(q), (w+4, i*64)); R_.append([w+4, i*64, q.shape[1], q.shape[0]])
-        d = R / f"assets/cuerpo-{h}.webp"; hoja.save(d, quality=93, method=6)
-        datos[h] = dict(torso=[w, H], alto=R_[0], bajo=R_[1], cerca=R_[2] if fo2 is not None else R_[1], ox=[ux, round(vx, 1)], largo=[round(L1, 1), round(L2, 1)], codo=round(ro, 1), hombros=[[nx, ny], [fx, fy]], eje=m["eje"], caja=caja[2:])
-        L.append((h, hoja, d.stat().st_size//1024))
-    print({h: k for h, _, k in L}); js = R / "game/cuerpos.js"
-    if js.exists():
-        s = js.read_text(encoding="utf-8"); i, j = s.index("/*<datos>*/")+11, s.index("/*</datos>*/")
+        d = R / f"assets/cuerpo-{h}.webp"; hoja.save(d, quality=93, method=6); r1 = lambda v: [round(x, 1) for x in v]
+        datos[h] = dict(torso=[w, H], talle=w+8+an, alto=R_[0], bajo=R_[1], cerca=R_[3] if fo2 is not None else R_[1], mano=R_[2], ox=r1(ox), largo=r1(la), grueso=r1(gr), hombros=[[nx, ny], [fx, fy]], eje=m["eje"],
+                        une=[yT, yM, round(float(fila[0]+fila[-1])/2, 1)], pie=r1([q[0]+dx for q in ce]), usa=[usa.get(n, n) for n in range(8)], caja=caja[2:])
+        L.append((h, hoja, d.stat().st_size//1024)); print(h, "talle %.2f" % k, r1([q[1] for q in ce]), round(mitad))
+    print({h: k for h, _, k in L})
+    if fuente:
+        s = fuente; i, j = s.index("/*<datos>*/")+11, s.index("/*</datos>*/")
         js.write_text(s[:i]+"{\n"+",\n".join(f"    {h}:{json.dumps(v, separators=(',', ':'))}" for h, v in datos.items())+"}"+s[j:], encoding="utf-8")
     if ver:
-        W = Image.new("RGB", (4*640, 2*360), "#9a9aac")
+        W = Image.new("RGB", (3*1100, 3*330), "#9a9aac")
         for i, (h, o, _) in enumerate(L):
-            o = o.resize((int(o.width*1.45), int(o.height*1.45)), 3); W.paste(o, ((i % 4)*640, (i//4)*360+8), o)
+            o = o.resize((int(o.width*1.45), int(o.height*1.45)), 3); W.paste(o, ((i % 3)*1100, (i//3)*330+8), o)
         W.save(ver)
 
 
