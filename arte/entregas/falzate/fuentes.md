@@ -14,4 +14,8 @@ Las fechas indican la publicación de cada programa. Se contrastaron con las rut
 
 El retrato combina el gorro y los lentes de septiembre con la polera de manga corta. Mantener la cara ancha, las comisuras levantadas, el recorte de la barba y apenas unas canas en el mentón. Los pliegues de la polera siguen el abdomen en la postura de guardia. El alien es un diseño propio para 18Z y conserva el verde lima de la ficha (#A8D746 como referencia).
 
-No se pudo confirmar el calzado en una foto reciente de cuerpo entero. Los jeans índigo y las zapatillas oscuras de suela clara con filete lima son una propuesta de vestuario para el juego. Revisar la contextura y esos detalles con Simón antes de dibujar las hojas.
+No se pudo confirmar el calzado en una foto reciente de cuerpo entero. Los jeans índigo y las zapatillas oscuras de suela clara con filete lima son una propuesta de vestuario para el juego. Simón aprobó esta base y pidió suavizar el gesto de combate.
+
+## Ajuste de expresión
+
+La [foto promocional en El Filtrador del 13 de enero de 2025](https://elfiltrador.com/salfate-y-laura-prieto-dupla-mega/) sirve para observar la sonrisa. Se elevan las mejillas y el bigote, asoman los dientes superiores y los ojos se estrechan con pequeñas arrugas laterales. La imagen ya circulaba en 2025 aunque aparezca en artículos posteriores. El gorro y los lentes siguen la referencia de septiembre de 2026.
