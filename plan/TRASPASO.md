@@ -1,5 +1,7 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B113 · Arte y controles.** [Revisión visual y capturas](metro/visual.md). Aro de agarre, margen del lienzo, señalética y profundidad del Metro. Rama local arte/alameda. La integración con main queda separada.
+
 **B112 · Móvil en arte/alameda.** [Medidas de dibujo y controles](metro/movil.md). La rama parte de B102 del Metro, sin los cambios paralelos de main. A06–A11 siguen abiertas.
 
 **B102 · Metro.** [Recorrido, audio, referencias y prueba](metro/README.md). El control de Los Héroes recuerda si se ganó el combate. La subida es reversible y no altera las coordenadas de golpe. El sonido adaptado del NS-16 requiere [atribución](../assets/metro-credito.txt). No sumar una ficha nueva por este ajuste.

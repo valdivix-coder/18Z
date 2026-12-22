@@ -38,6 +38,23 @@ with sync_playwright() as pw:
     def run(code):
         return p.evaluate('s=>probe(s)','(()=>{cancelAnimationFrame(frame);'+code+'})()')
 
+    # La señal de agarre no debe convertirse en un disco opaco sobre el rival.
+    agarre=run("""
+      const btn=$('grab'),antes=btn.className,mano=panel.classList.contains('lefty');
+      const resultados=[];
+      for(const izquierda of [false,true]){
+        panel.classList.toggle('lefty',izquierda);
+        btn.classList.add('available');btn.classList.remove('overlap');
+        const a=btn.getBoundingClientRect(),normal=getComputedStyle(btn).backgroundColor;
+        btn.classList.add('overlap');
+        const b=btn.getBoundingClientRect(),color=getComputedStyle(btn).backgroundColor;
+        resultados.push([normal!==color&&color.startsWith('rgba(')&&parseFloat(color.split(',')[3])<=.4,
+          a.x===b.x&&a.y===b.y&&a.width===b.width&&a.height===b.height&&b.width>=48]);
+      }
+      btn.className=antes;panel.classList.toggle('lefty',mano);return resultados;
+    """)
+    ok(agarre==[[True,True],[True,True]],'agarre disponible translúcido sobre el rival y área táctil estable en ambas manos',agarre)
+
     # ---------- 1 · las dos patas cumplen el mismo contrato ----------
     # El contrato no se escribe a mano: se LEE del motor. Todo `via.algo`
     # que `demo.js` use sin `?.` es obligatorio para las dos patas, y lo que

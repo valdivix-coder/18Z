@@ -1,6 +1,6 @@
 # 18Z · Viaje por el Metro · B102
 
-[Informe de avance](informe.pdf) · [Créditos y licencia del sonido](../../assets/metro-credito.txt)
+[Revisión visual B113](visual.md) · [Pruebas móviles B112](movil.md) · [Informe B102](informe.pdf) · [Créditos y licencia del sonido](../../assets/metro-credito.txt)
 
 ![Baquedano, el túnel, la subida en Los Héroes, el tren de L2 y Toesca](recorrido.jpg)
 

@@ -1,18 +1,18 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "El Metro reutiliza el fondo durante el combate en las estaciones",
+ "titulo": "El Metro distingue las paradas y el agarre deja ver al rival",
  "hecho": [
-  "Se evita redibujar el andén quieto a cada golpe.",
-  "Se verificaron tres tamaños en ambas manos.",
-  "La rotación pausó el juego y liberó la palanca.",
-  "Se comparó el fondo antes y después del cambio."
+  "Los letreros separan la estación actual de la siguiente.",
+  "Los andenes muestran la alerta y las fondas.",
+  "La L2 suma montañas y humo en la distancia.",
+  "Se revisó el agarre con ambas manos en tres tamaños."
  ],
- "ahora": "Candidata local en arte/alameda. Las pruebas se hicieron en Chromium. Faltan mediciones en teléfonos reales.",
+ "ahora": "B113 local en arte/alameda. Falta integrar los cambios paralelos de main y validar en teléfonos físicos.",
  "falta": {
   "cod": "Victoria y final del juego, y las armas adaptadas a cada luchador.",
   "arte": "Integrar las hojas de los personajes y adaptar las armas.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "B112 local. En Baquedano, combina palanca y patada, gira la pantalla y reanuda."
+ "probar": "En Baquedano, acerca un rival al botón de agarre. Sigue la señal amarilla en Los Héroes."
 }

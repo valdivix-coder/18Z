@@ -1972,7 +1972,10 @@ window.Arena = (() => {
     // Deja ver las piernas detrás de la segunda fila sin mover su área táctil.
     const left=panel.classList.contains('lefty');
     for(const [id,x] of [['jump',131],['grab',243]]){
-      const center=left?x:960-x;
+      // Los botones se anclan al borde del escenario. El lienzo de
+      // combate mantiene sus 960 unidades centradas en pantallas anchas.
+      const margen=(STAGE_W-960)/2;
+      const center=left?x-margen:960-x+margen;
       const near=a=>Math.abs(a.x-center)<102;
       $(id).classList.toggle('overlap',near(p)||foes.some(near));
     }
