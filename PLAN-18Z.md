@@ -44,7 +44,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 | 5 · R15, R16, R17 | Armas improvisadas, blindado opcional, continuidad y postal. Exigir recorrido completo con y sin exploración |
 | 6 · E04, E05, E06 | Continuar los jefes y desenlaces. Si falta arte para una integración, tomar la primera ficha independiente con requisitos satisfechos. E06 exige además D06 |
 
-En paralelo pueden verificarse A06–A11 y prepararse C01, C02, D01, D02 y D06 según recursos y dependencias. Falzate sigue como octava ficha. Si reaparece un incidente crítico, reabrir el caso correspondiente antes de ampliar la campaña. No confundir una prueba automatizada aprobada con la validación de la versión instalada.
+En paralelo pueden verificarse A06–A11 y prepararse C01, C02, D01, D02 y D06 según recursos y dependencias. Falsate sigue como octava ficha. Si reaparece un incidente crítico, reabrir el caso correspondiente antes de ampliar la campaña. No confundir una prueba automatizada aprobada con la validación de la versión instalada.
 
 ## Contratos vigentes que debe conservar el ejecutor
 

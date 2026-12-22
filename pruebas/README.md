@@ -17,6 +17,7 @@ suite declarada no está en el disco, **falla** en vez de saltársela.
 | `test-combate.py` | Contactos, salto, esquiva, agarre y recuperación | Evita cambios de ritmo y repeticiones automáticas involuntarias |
 | `test-inicio.py` | Entrada, segunda visita y encuadre táctil | Comprueba ambas manos, rotación y zoom |
 | `chk-arte.py` | Los dibujos: recorte aplicado, sin fondo colado entre el pelo, rostros en proporción | Quedaban medialunas blancas entre los mechones de La Primera y La Mon |
+| `chk-hoja.py` | El revisor `herramientas/hoja.py` del encargo de arte | Acepta los ejemplos que se le dan al ilustrador y rechaza, por su motivo, ocho hojas rotas a propósito: medida, fondo, pose que falta, texto, pies, alto, sentido y borde |
 | `chk-icono.py` | El icono de la app: sin alfa, sacado del logotipo, zona segura del maskable, manifiesto y service worker | Todo esto falla en SILENCIO: un icono con alfa se ve como un cuadrado blanco en el lanzador y solo se descubre con el juego ya instalado |
 | `test-reparto.py` | `PERSONAJES` es la única lista; lo declarado calza con el archivo | Había dos listas paralelas con los nombres escritos dos veces |
 | `test-portada.py` | El presupuesto vertical de 540 px: suelo, botón, logotipo | El botón «TOCA PARA INICIAR» se sentó encima de las botas de La Mon |

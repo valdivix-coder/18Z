@@ -21,6 +21,7 @@ SUITES = [
     "chk-arnes.py",         # el arnes se mira a si mismo, y va primero
     "chk-relevo.py",        # las tareas pendientes tienen ficha y una ruta de ejecución
     "chk-arte.py",          # integridad de los dibujos, sin navegador
+    "chk-hoja.py",          # el revisor de las hojas de pelea que entrega el canal de arte
     "chk-icono.py",         # el icono, el manifiesto y la instalacion
     "chk-matriz.py",        # la matriz de estabilidad I, N, V y S sigue escrita y la validacion fisica no se simula
     "test-reparto.py",      # la lista unica calza con los archivos

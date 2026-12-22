@@ -304,7 +304,7 @@ arte | D01 | chk-arte test-reparto test-seleccion test-guardia test-combate test
 
 **Archivos.** Mismo proceso de alta con `tiaevelyn`. **Pasos.** Acento violeta. Especial propuesto «Barrido» de arco bajo frontal con 30 de daño, alcance 205 y profundidad de 45. Rompe la guardia una vez. No renombrar la ficha ni cambiar la posición de las demás manualmente.
 
-**Aceptar.** Matriz de alta completa. Probar escudo, corredor y rival a la espalda. La grilla termina en ocho fichas, siete luchadores habilitados y Falzate en reserva.
+**Aceptar.** Matriz de alta completa. Probar escudo, corredor y rival a la espalda. La grilla termina en ocho fichas, siete luchadores habilitados y Falsate en reserva.
 
 ## D06 · Las tres armas en los siete cuerpos
 código | C01 C02 D01 D02 D03 D04 D05 | test-reparto test-combate test-inicio test-fisica

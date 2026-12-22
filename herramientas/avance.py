@@ -48,7 +48,7 @@ PLAN = [
    ("Combate: puño, patada y especial por carga", 1, "test-combate"),
    ("Campaña de La Moneda a Baquedano", 1, "test-ruta"),
    ("Modo asistido y controles para zurdos", 1, "test-inicio"),
-   ("Reparto al día: Falzate con sombrero, La Tía Evelyn", 1, "chk-arte"),
+   ("Reparto al día: Falsate con sombrero, La Tía Evelyn", 1, "chk-arte"),
    ("Grilla en orden alfabético", 1, "test-reparto"),
    ("Guardia del selector con peso, respiración y retardo", 1, "test-guardia"),
    ("Perspectiva por profundidad en la arena", 1, "test-combate"),

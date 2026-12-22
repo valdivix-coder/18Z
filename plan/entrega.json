@@ -1,17 +1,17 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "El pedido de dibujos está listo: con esas cuatro hojas se abren cuatro luchadores",
+ "titulo": "El encargo de dibujos está instalado en GitHub: seis personajes, listo para el modelo ilustrador",
  "hecho": [
-  "Pedido de dibujo listo para copiar, uno por luchador, con seis poses de pelea.",
-  "Guía de poses y retrato de cada personaje para adjuntar al generador.",
-  "Los dos jefes de la Gran Fonda ya se pueden pelear.",
-  "La campaña se recorre de La Moneda al segundo jefe."
+  "Encargo completo en el repositorio, con medidas, ejemplos y orden de trabajo.",
+  "Maquetas de El Boris y Tatán que muestran el resultado esperado.",
+  "Un revisor automático que acepta o rechaza cada hoja y dice por qué.",
+  "Falsate ya se escribe con S en el juego."
  ],
- "ahora": "Esperamos cuatro hojas de dibujos. Al llegar, cada una se recorta, se prueba y se convierte en un luchador jugable.",
+ "ahora": "El modelo ilustrador parte por El Boris. Cada hoja que vuelva se mide, se mira y se convierte en un luchador jugable.",
  "falta": {
   "cod": "Victoria y final del juego, y las armas adaptadas a cada luchador.",
-  "arte": "Dibujos de pelea de La Mami, El Boris, Tatán y La Tía Evelyn.",
+  "arte": "Dibujos de El Boris, Tatán, La Mami, La Tía Evelyn y Falsate. El Toño se rehace.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
  "probar": "Pruébalo: con Pedrito o La Mon, llega al fondo de la Gran Fonda."

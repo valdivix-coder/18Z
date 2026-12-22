@@ -1,0 +1,99 @@
+{
+ "nota": "id es el nombre de archivo y NO cambia. nombre es lo que se lee en el juego.",
+ "orden": [
+  "elboris",
+  "tatan",
+  "lamami",
+  "tiaevelyn",
+  "falzate",
+  "eltono"
+ ],
+ "poses": [
+  "guardia",
+  "paso",
+  "rodilla",
+  "puño",
+  "patada",
+  "poder"
+ ],
+ "personajes": [
+  {
+   "id": "elboris",
+   "nombre": "El Boris",
+   "entrega": "hoja nueva",
+   "fisico": "Hombre joven de contextura maciza. Pelo castaño oscuro ondulado y desordenado, barba cerrada, lentes de marco negro rectangular, ceño serio.",
+   "vestuario": "Terno azul casi negro abierto, camisa blanca con el primer botón suelto, SIN corbata, cinturón negro, zapatos negros con cordones.",
+   "referencias": [
+    "arte/referencias/retrato-elboris.png",
+    "arte/referencias/maqueta-elboris.png",
+    "arte/referencias/guia-poses.png",
+    "arte/referencias/medidas.png"
+   ]
+  },
+  {
+   "id": "tatan",
+   "nombre": "Tatán",
+   "entrega": "hoja nueva",
+   "fisico": "Hombre mayor, pelo canoso liso peinado al lado, cejas marcadas, nariz recta, sonrisa amplia de dientes a la vista, ojos entrecerrados.",
+   "vestuario": "Terno negro, camisa celeste, corbata roja lisa, zapatos negros. SIN aureola: la agrega el juego.",
+   "referencias": [
+    "arte/referencias/retrato-tatan.png",
+    "arte/referencias/maqueta-tatan.png",
+    "arte/referencias/guia-poses.png",
+    "arte/referencias/medidas.png"
+   ]
+  },
+  {
+   "id": "lamami",
+   "nombre": "La Mami",
+   "entrega": "hoja nueva",
+   "fisico": "Mujer adulta de contextura robusta. Pelo rubio cobrizo corto con chasquilla peinada, lentes ópticos finos, sonrisa cálida.",
+   "vestuario": "Chaqueta azul marino de dos botones, blusa blanca, collar de perlas, falda azul marino a la rodilla, zapatos azules de taco bajo.",
+   "referencias": [
+    "arte/referencias/retrato-lamami.png",
+    "arte/referencias/ejemplo-hoja-lamon.png",
+    "arte/referencias/guia-poses.png",
+    "arte/referencias/medidas.png"
+   ]
+  },
+  {
+   "id": "tiaevelyn",
+   "nombre": "La Tía Evelyn",
+   "entrega": "hoja nueva",
+   "fisico": "Mujer adulta delgada. Pelo rubio corto con volumen peinado al lado, ceño decidido, boca cerrada, pómulos marcados.",
+   "vestuario": "Chaqueta y vestido verde lima, cadena con medalla rectangular, piocha pequeña con la bandera de Chile en la solapa, zapatos azul marino de taco bajo.",
+   "referencias": [
+    "arte/referencias/retrato-tiaevelyn.png",
+    "arte/referencias/ejemplo-hoja-lamon.png",
+    "arte/referencias/guia-poses.png",
+    "arte/referencias/medidas.png"
+   ]
+  },
+  {
+   "id": "falzate",
+   "nombre": "Falsate",
+   "entrega": "retrato nuevo + hoja nueva",
+   "fisico": "SE REHACE. Ver la sección 5 del encargo: primero se miran fotos de 2026.",
+   "vestuario": "SE REHACE. Polera negra con estampado propio, jeans oscuros y zapatillas como base; el gorro real en vez del sombrero de copa. Se confirma con fotos.",
+   "referencias": [
+    "arte/referencias/retrato-falzate.png",
+    "arte/referencias/ejemplo-hoja-pedrito.png",
+    "arte/referencias/guia-poses.png",
+    "arte/referencias/medidas.png"
+   ]
+  },
+  {
+   "id": "eltono",
+   "nombre": "El Toño",
+   "entrega": "hoja de reemplazo",
+   "fisico": "Hombre adulto, pelo rubio claro peinado al lado, ojos azules, mandíbula ancha, media sonrisa. La hoja actual perdió los ojos azules y le endureció la cara: hay que volver al retrato.",
+   "vestuario": "Terno azul marino, camisa blanca, corbata dorada, cinturón y zapatos negros.",
+   "referencias": [
+    "arte/referencias/retrato-eltono.png",
+    "arte/referencias/actual-hoja-eltono.png",
+    "arte/referencias/guia-poses.png",
+    "arte/referencias/medidas.png"
+   ]
+  }
+ ]
+}

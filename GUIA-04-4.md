@@ -81,7 +81,7 @@ Pedrito, bufanda y medallón, perfora una fila. La Mon, flor y falda, despeja am
 
 ### Cinco fichas en reserva
 
-Tatán con aureola, La Mami con chaqueta, El Boris con barba, La Soa Evelyn con pelo corto y Falzate con lentes. Mantenerlos visibles con «Próximamente». Evitar falsos botones de pelea.
+Tatán con aureola, La Mami con chaqueta, El Boris con barba, La Soa Evelyn con pelo corto y Falsate con lentes. Mantenerlos visibles con «Próximamente». Evitar falsos botones de pelea.
 
 ### Criterio de ampliación
 
