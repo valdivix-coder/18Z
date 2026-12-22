@@ -59,6 +59,9 @@ with sync_playwright() as pw:
       return [mide(marchaDe(art[1],atlas[hero.id][1]),8,1),...[0,3].map(k=>mide(marchaDe(art[2],enemyRects[k]),4,-1))];""")
     for q, v in zip(("quien pelea", "zombi", "zombi pesado"), r):
         ok(max(x[0] for x in v) - min(x[0] for x in v) <= 8, f"{q}: los dos pies pisan a la misma altura en todos los cuadros", v)
+        if q == "quien pelea":
+            alto = run("const M=marchaDe(art[1],atlas[hero.id][1]),c=document.createElement('canvas');c.width=M.W*8;c.height=M.H;const g=c.getContext('2d');g.drawImage(M.hoja,0,0);const D=g.getImageData(0,M.H-1,c.width,1).data;return [...Array(8).keys()].map(k=>{let n=0;for(let x=0;x<M.W;x++)n+=D[(k*M.W+x)*4+3]>120;return n;})")
+            ok(max(alto) < 45, "ningun zapato queda cortado por el borde de abajo", alto)
         ok(max(x[1] for x in v) - min(x[1] for x in v) <= 8, f"{q}: la cara queda en su lugar en todos los cuadros", v)
     pies = run("return [marchaDe(art[1],atlas[hero.id][1]),...[0,3].map(k=>marchaDe(art[2],enemyRects[k]))].map(m=>m.pie*177/m.H)")
     ok(all(abs(v) < 22 for v in pies) and pies[0] < -2, "la sombra sigue al pie y no al centro de la caja", pies)
