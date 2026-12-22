@@ -249,8 +249,8 @@ window.Arena = (() => {
   $('verPortadas').onclick=()=>{if(mode==='pause')leer(Historia.kiosco(Alameda.portadas));};
   // STAGE 1 CLEAR: la misma cuenta de siempre, con presentacion propia. `#stats` sigue ahi para lectores de pantalla.
   function pintaCierre(){
-    if(!via.cierre)return;
-    const f=(a,b,c='')=>'<p class="'+c+'"><span>'+a+'</span><span>'+b+'</span></p>',plata=route.vueltoOk?via.VUELTO_MAX:via.vuelto(route);
+    if(via!==Alameda)return;
+    const f=(a,b,c='')=>'<p class="'+c+'"><span>'+a+'</span><span>'+b+'</span></p>',plata=route.vueltoOk?Alameda.VUELTO_MAX:Alameda.vuelto(route);
     report.classList.add('cierre');
     $('cierreFoto').src='assets/p-'+hero.id+'.webp';
     $('cierreNota').textContent='Próxima parada: Parque O’Higgins';

@@ -565,7 +565,7 @@ const Alameda=(()=>{
     return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'CAYÓ PACO ZOMBIE   /   ALGO SE LE SALIÓ DEL BOLSILLO',110];
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
-  return {id:'alameda',etapa:1,cierre:true,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
+  return {id:'alameda',etapa:1,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
     back,front,wave,pista,aviso,avance,
     senal:{cerro:{tipo:'pulso'},plaza:{tipo:'motivo',claridad:0}},
     assets:['alameda-oriente','alameda-comercio','alameda-centro'],music:'cerro',title:'ALAMEDA',

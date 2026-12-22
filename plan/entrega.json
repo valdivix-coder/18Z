@@ -1,18 +1,19 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "El Boris ya pelea, y la nueva historia de la Alameda está lista para que la apruebes",
+ "titulo": "La nueva historia de la Alameda ya se juega, de los noticieros al papel con sangre",
  "hecho": [
-  "El Boris es jugable en toda la campaña, con «Portazo».",
-  "Con él, el tramo del Metro queda completo.",
-  "Maqueta de 14 pantallas: noticieros, diarios, jefe y papel.",
-  "Plan de la nueva historia en siete tareas."
+  "Ocho pantallas del día 17, con los canales y Turno AM.",
+  "Siete portadas con diseño propio, y televisor en la vitrina.",
+  "Paco Zombie es el jefe. Al caer deja el papel.",
+  "Decisión, escaleras y «Stage 1 Clear» nuevos.",
+  "Encargo nº 2 listo para el modelo ilustrador."
  ],
- "ahora": "Espera tu aprobación la nueva historia. Después siguen Tatán y La Tía Evelyn.",
+ "ahora": "Sigue Tatán jugable, con «Destello». En paralelo, el ilustrador puede partir con Paco Zombie.",
  "falta": {
-  "cod": "Armas adaptadas a cada luchador, y la victoria con el final. Aparte, la nueva historia.",
-  "arte": "Hacer jugables a Tatán y La Tía Evelyn. Dibujos listos.",
+  "cod": "Armas adaptadas a cada luchador, y la victoria con el final.",
+  "arte": "Hacer jugables a Tatán y La Tía Evelyn. Dibujos definitivos de la nueva historia.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "Pruébalo: elige a El Boris y mantén Puño frente a un zombi."
+ "probar": "Pruébalo: parte una campaña nueva con cualquier personaje, con sonido."
 }
