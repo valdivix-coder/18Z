@@ -1,6 +1,18 @@
-{"fecha":"21 de diciembre de 2026","aqui":"Gran Fonda",
-"titulo":"Los dos jefes de la Gran Fonda ya se pueden pelear: al juego solo le falta su final",
-"hecho":["El Emperador: avisa, carga y deja sus medallas expuestas. A mitad de vida, Lucía le quita el mando.","La Vieja Lucía: sacos que caen, seguidoras y fuego. Siempre queda un carril libre.","Ver la escena u omitirla deja la pelea exactamente igual.","Este informe pasa a salir en cada entrega, con los datos del tablero."],
-"ahora":"La campaña se juega de La Moneda al segundo jefe. Al vencer a Lucía aún no hay victoria: es la última pieza de la historia.",
-"falta":{"cod":"Victoria y final del juego, y las armas adaptadas a cada luchador.","arte":"Dibujos de pelea de La Mami, El Boris, Tatán y La Tía Evelyn.","tel":"Mediciones en un iPhone y un Android reales. Dependen de ti."},
-"probar":"Pruébalo: con Pedrito o La Mon, llega al fondo de la Gran Fonda."}
+{
+ "fecha": "22 de diciembre de 2026",
+ "aqui": "Gran Fonda",
+ "titulo": "El pedido de dibujos está listo: con esas cuatro hojas se abren cuatro luchadores",
+ "hecho": [
+  "Pedido de dibujo listo para copiar, uno por luchador, con seis poses de pelea.",
+  "Guía de poses y retrato de cada personaje para adjuntar al generador.",
+  "Los dos jefes de la Gran Fonda ya se pueden pelear.",
+  "La campaña se recorre de La Moneda al segundo jefe."
+ ],
+ "ahora": "Esperamos cuatro hojas de dibujos. Al llegar, cada una se recorta, se prueba y se convierte en un luchador jugable.",
+ "falta": {
+  "cod": "Victoria y final del juego, y las armas adaptadas a cada luchador.",
+  "arte": "Dibujos de pelea de La Mami, El Boris, Tatán y La Tía Evelyn.",
+  "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
+ },
+ "probar": "Pruébalo: con Pedrito o La Mon, llega al fondo de la Gran Fonda."
+}
