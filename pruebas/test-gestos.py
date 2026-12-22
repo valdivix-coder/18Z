@@ -25,6 +25,8 @@ async def main():
         esp = await nombre_en(4)
         await pg.keyboard.press("ArrowDown")
         ok(await pg.evaluate("p1NameTxt.textContent")==esp, "abajo", esp)
+        # una ficha que hoy no pelea, sea cual sea: el reparto crece y la casilla fija dejaba de servir
+        await ayuda.tocar_casilla(pg, await pg.evaluate("GRILLA.findIndex(h=>!h.power)"))
         ok(await pg.evaluate("GRILLA[(GRILLA.findIndex("
                              "h=>h.nom.toUpperCase()===p1NameTxt.textContent))].power")
            in (None, False),
