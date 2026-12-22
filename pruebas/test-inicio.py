@@ -104,7 +104,7 @@ with sync_playwright() as pw:
     page.wait_for_function("Arena.state.mode==='pause'")
     page.set_viewport_size(dict(width=640,height=360))
     ok(page.evaluate("Arena.state.mode==='pause' && Arena.state.charge===0"),'girar pausa y limpia')
-    page.evaluate("localStorage.setItem('18z.hero','tatan')")
+    page.evaluate("localStorage.setItem('18z.hero','falzate')")
     page.reload()
     page.wait_for_selector('#title.ready')
     ok(page.evaluate("SEL.last.id==='pedrito'"),'preferencia no jugable se descarta')
