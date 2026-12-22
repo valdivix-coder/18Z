@@ -1,5 +1,7 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**Propuesta en espera (22 dic).** `plan/vispera/PLAN.md` y su maqueta: noticieros de introducción, lecturas a pantalla completa, Paco Zombie como jefe y el papel. **No programar sin el sí de Simón.** C02 El Boris cerrada en B105 (`powers.portazo`, `dibujaPortazo`).
+
 **Cortes · B104.** Leer la tabla del 22 dic en `plan/ESTABILIDAD.md`. `guardaAtras` (demo.js) deja una entrada en el historial al pelear y `popstate` pausa; `Rastro` (inicio.html) marca cada 3 s la pelea en `18z.viva.v1` y al arrancar decide si ofrece seguir (`#retomo`); `sueltaIntro` devuelve el video y la animación. Suite `test-cortes.py`.
 
 **C01 · B103.** La Mami jugable. `powers.respiro`, `dibujaRespiro`, suite `test-poderes.py`, que crece con cada luchador. Falta C02 El Boris, D01 Tatán, D02 La Tía Evelyn (receta más abajo). Varias pruebas asumen que El Toño es el ÚLTIMO de la lista que recorren: sumar los nuevos al principio.

@@ -1,18 +1,18 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "La Mami ya pelea, y un corte del teléfono ya no se lleva tu partida",
+ "titulo": "El Boris ya pelea, y la nueva historia de la Alameda está lista para que la apruebes",
  "hecho": [
-  "La Mami es jugable en toda la campaña, con su poder «Respiro».",
-  "El gesto «atrás» dejaba la pantalla en blanco. Ahora pausa.",
-  "Si el teléfono mata el juego, al volver ofrece seguir donde ibas.",
-  "La intro devuelve su memoria al terminar."
+  "El Boris es jugable en toda la campaña, con «Portazo».",
+  "Con él, el tramo del Metro queda completo.",
+  "Maqueta de 14 pantallas: noticieros, diarios, jefe y papel.",
+  "Plan de la nueva historia en siete tareas."
  ],
- "ahora": "Toca El Boris jugable, con «Portazo»: un golpe muy fuerte al primero de frente. Después Tatán y La Tía Evelyn.",
+ "ahora": "Espera tu aprobación la nueva historia. Después siguen Tatán y La Tía Evelyn.",
  "falta": {
-  "cod": "Armas adaptadas a cada luchador, y la victoria con el final.",
-  "arte": "Hacer jugables a El Boris, Tatán y La Tía Evelyn. Dibujos listos.",
+  "cod": "Armas adaptadas a cada luchador, y la victoria con el final. Aparte, la nueva historia.",
+  "arte": "Hacer jugables a Tatán y La Tía Evelyn. Dibujos listos.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "Pruébalo: elige a La Mami y mantén Puño rodeado de zombis."
+ "probar": "Pruébalo: elige a El Boris y mantén Puño frente a un zombi."
 }

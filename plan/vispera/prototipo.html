@@ -1,0 +1,162 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="robots" content="noindex">
+<title>18Z · Maqueta de La Víspera</title>
+<style>
+@font-face{font-family:Bungee;src:url(../../assets/bungee.ttf)}
+@font-face{font-family:Barlow;font-weight:700;src:url(medios/barlow-condensed-latin-700-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:800;src:url(medios/barlow-condensed-latin-800-normal.woff2)}
+@font-face{font-family:Sangre;src:url(medios/covered-by-your-grace-latin-400-normal.woff2)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Barlow,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#marco{position:absolute;left:50%;top:50%;width:960px;height:540px;transform-origin:0 0;overflow:hidden;background:#07060c}
+.p{position:absolute;inset:0;display:none;overflow:hidden}.p.on{display:block}
+.abs{position:absolute}.bg{position:absolute;inset:0;background-repeat:no-repeat}
+#pie{position:absolute;right:14px;bottom:10px;z-index:60;display:flex;gap:8px;align-items:center;font:15px Bungee}
+#pie b{background:#110e21e6;border:2px solid #ffe1ad;border-radius:9px;padding:9px 14px;font-weight:400;color:#fff6db}#pie b.si{background:#caff41;color:#14210a;border-color:#eaffb0;animation:late 1.2s infinite}
+@keyframes late{50%{filter:brightness(1.18)}}
+#num{position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:70;font:700 12px Barlow;letter-spacing:.08em;background:#000a;padding:2px 10px;border-radius:9px;color:#ffe1ad}
+/* zombis */
+.z{position:absolute;width:var(--w);height:var(--h);animation:anda var(--t,14s) linear infinite}
+.z i{position:absolute;inset:0;background:url(../../assets/zombi-01.webp) no-repeat;animation:paso .84s steps(1) infinite}.z i+i{animation-delay:-.42s}
+@keyframes paso{0%{opacity:1}50%{opacity:0}}
+@keyframes anda{from{transform:translateX(0)}to{transform:translateX(var(--d,-260px))}}
+/* noticieros */
+.vivo{position:absolute;display:flex;align-items:center;gap:7px;font:800 21px Barlow;background:#d3122a;padding:3px 12px;letter-spacing:.04em}.vivo:before{content:"";width:11px;height:11px;border-radius:50%;background:#fff;animation:pul 1s infinite}@keyframes pul{50%{opacity:.15}}
+.gc{position:absolute;left:0;right:0;bottom:58px;animation:sube .5s .15s both cubic-bezier(.2,.9,.3,1)}@keyframes sube{from{transform:translateX(-102%)}}
+.cinta{position:absolute;left:0;right:0;bottom:0;height:58px;overflow:hidden;font:700 22px/58px Barlow;white-space:nowrap;clip-path:inset(0)}.cinta:after{content:"";position:absolute;right:0;top:0;width:350px;height:100%;background:inherit}.cinta span{display:inline-block;padding-left:960px;animation:corre 26s -7s linear infinite}@keyframes corre{to{transform:translateX(-100%)}}
+.lineas{position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 4px);pointer-events:none;mix-blend-mode:multiply}
+.tiembla{animation:mano 2.6s infinite ease-in-out}@keyframes mano{0%,100%{transform:scale(1.05) translate(0,0)}22%{transform:scale(1.05) translate(-6px,4px) rotate(-.4deg)}47%{transform:scale(1.06) translate(5px,-5px) rotate(.35deg)}71%{transform:scale(1.05) translate(-3px,-4px)}}
+.lento{animation:zoom 14s ease-out both}@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.13)}}
+.fuego{position:absolute;border-radius:50%;background:radial-gradient(#ffb347cc,#ff5a1f66 45%,#0000 70%);mix-blend-mode:screen;animation:flama .37s infinite alternate}@keyframes flama{to{opacity:.55;transform:scale(1.12)}}
+/* 24 horras */
+.h24 .gc .a{display:inline-block;background:#d3122a;font:800 25px/1 Barlow;padding:7px 16px 6px 30px;letter-spacing:.03em}.h24 .gc .b{background:linear-gradient(90deg,#0b2a6b,#1746a8 70%,#0b2a6b);font:800 43px/1 Barlow;padding:10px 30px 8px;border-top:4px solid #fff;text-transform:uppercase}.h24 .gc .c{background:#fff;color:#0b1d45;font:700 24px/1 Barlow;padding:7px 30px}.h24 .cinta{background:#0a1838}
+/* mega */
+.mg .gc{left:26px;right:26px;bottom:70px}.mg .gc .a{display:inline-block;background:#ffd400;color:#1b1200;font:800 23px/1 Barlow;padding:7px 14px;clip-path:polygon(0 0,100% 0,96% 100%,0 100%);padding-right:26px}.mg .gc .b{background:#f36a00;background:linear-gradient(90deg,#f04a00,#ff8a00);font:800 41px/1 Barlow;padding:12px 20px 10px;border-radius:0 12px 0 0}.mg .gc .c{background:#1a0f08;font:700 23px/1 Barlow;padding:8px 20px;border-radius:0 0 0 12px;color:#ffe9c7}.mg .cinta{background:#1a0f08;color:#ffcf6b}
+/* chilevivos */
+.cv .gc{left:0;right:200px}.cv .gc .b{background:#5b12a8;font:800 40px/1 Barlow;padding:12px 24px 10px;border-left:14px solid #ff2e88}.cv .gc .c{background:#ff2e88;font:700 23px/1 Barlow;padding:7px 24px 7px 38px}.cv .cinta{background:#2a0650}
+/* t18 */
+.t18 .gc .a{display:inline-block;background:#fff;color:#b00f24;font:800 25px/1 Barlow;padding:7px 18px 5px 30px}.t18 .gc .b{background:#b00f24;font:800 44px/1 Barlow;padding:10px 30px 8px}.t18 .gc .c{background:#1a1a22;font:700 24px/1 Barlow;padding:7px 30px}.t18 .cinta{background:#000}
+.fallo{animation:falla 3.1s steps(1) infinite}@keyframes falla{0%,100%{transform:none;filter:none}84%{transform:translateX(9px) skewX(-4deg);filter:hue-rotate(80deg)}87%{transform:translateX(-14px);filter:contrast(1.7)}90%{transform:translateY(5px) skewX(3deg);filter:hue-rotate(-60deg) saturate(2)}93%{transform:none}}
+canvas.nieve{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;opacity:.09}
+/* ventana de contexto */
+.ctx{position:absolute;left:20px;right:20px;bottom:16px;min-height:112px;background:#120e24f2;border:3px solid #caff41;border-radius:14px;padding:13px 250px 13px 128px;box-shadow:0 8px 30px #000b}
+.ctx img{position:absolute;left:12px;top:12px;width:102px;height:86px;object-fit:cover;object-position:46% 0;border-radius:9px;background:var(--c,#6ecaff)}
+.ctx h4{margin:0 0 4px;font:16px Bungee;color:#caff41}.ctx p{margin:0;font:700 23px/1.16 Barlow;color:#fff6db}
+/* diario */
+.mesa{position:absolute;inset:0;background:radial-gradient(#3a2540,#0c0814)}
+.diario{position:absolute;left:112px;top:16px;width:736px;height:600px;background:#e9e1cc;color:#17141a;transform:rotate(-1deg);box-shadow:0 18px 50px #000c,0 0 0 1px #8b7f62;padding:14px 24px;animation:cae .45s both cubic-bezier(.2,1.2,.4,1)}@keyframes cae{from{transform:rotate(-9deg) scale(1.5);opacity:0}}
+.diario:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 49.6%,#0002 50%,#fff3 50.5%,#0000 52%),repeating-linear-gradient(0deg,#0000 0 3px,#6b5b3a0a 3px 4px);pointer-events:none}
+.cols{columns:3;column-gap:16px;font:15px/1.25 Georgia,serif;text-align:justify}
+/* papel */
+.chev{position:absolute;font:52px Bungee;color:#caff41;-webkit-text-stroke:5px #14210a;paint-order:stroke fill;animation:baja .8s infinite}@keyframes baja{50%{transform:translateY(12px)}}
+.coach{position:absolute;left:50%;transform:translateX(-50%);background:#0d0a1cee;border-left:6px solid #caff41;padding:11px 20px;font:19px Bungee;color:#fff6db;white-space:nowrap}
+</style></head><body><div id="marco">
+
+<!-- 1 · 24 HORRAS -->
+<section class="p h24"><div class="bg lento" style="background-image:url(../../assets/ruta05.webp);background-size:1920px 1280px;background-position:0 -92px;transform-origin:45% 60%">
+ <div class="fuego" style="left:-30px;top:60px;width:230px;height:170px"></div>
+ <div class="z" style="--w:142px;--h:160px;left:640px;top:196px;--t:17s;--d:-330px"><i style="background-size:541px 361px;background-position:-16px -6px"></i><i style="background-size:541px 361px;background-position:-190px -8px"></i></div>
+ <div class="z" style="--w:142px;--h:160px;left:830px;top:206px;--t:19s;--d:-360px"><i style="background-size:541px 361px;background-position:-13px -185px"></i><i style="background-size:541px 361px;background-position:-190px -186px"></i></div>
+ <div class="z" style="--w:110px;--h:124px;left:430px;top:214px;--t:21s;--d:-200px;filter:brightness(.72)"><i style="background-size:420px 280px;background-position:-12px -5px"></i><i style="background-size:420px 280px;background-position:-148px -6px"></i></div></div>
+ <div class="abs" style="left:26px;top:22px;font:800 34px/1 Barlow;background:#0b2a6b;padding:8px 14px;border-bottom:5px solid #d3122a">24 HORRAS</div><div class="vivo" style="right:26px;top:22px">EN VIVO</div><div class="abs" style="right:26px;top:58px;font:800 27px/1 Barlow;background:#000b;padding:5px 10px">19:42</div>
+ <div class="gc"><span class="a">ÚLTIMO MINUTO</span><div class="b">Extraño virus se propaga por Santiago</div><div class="c">Frente a La Moneda, vecinos caminan sin responder a su nombre</div></div>
+ <div class="cinta"><span>METRO OPERA CON NORMALIDAD, SEGÚN METRO &nbsp;•&nbsp; SUSPENDEN LAS CLASES, NO LAS PRUEBAS &nbsp;•&nbsp; AUTORIDADES PIDEN NO SALUDAR DE BESO &nbsp;•&nbsp; 17 DE SEPTIEMBRE DE 2027 &nbsp;•&nbsp;</span></div><div class="lineas"></div></section>
+
+<!-- 2 · MEGAMUERTOS -->
+<section class="p mg"><div class="bg tiembla" style="background-image:url(../../assets/intro-frame0.webp);background-size:1430px auto;background-position:-300px -20px"><div class="fuego" style="left:380px;top:270px;width:330px;height:150px"></div></div>
+ <div class="abs" style="inset:14px;border:0;background:linear-gradient(#fff,#fff) 0 0/34px 3px,linear-gradient(#fff,#fff) 0 0/3px 34px,linear-gradient(#fff,#fff) 100% 0/34px 3px,linear-gradient(#fff,#fff) 100% 0/3px 34px;background-repeat:no-repeat;opacity:.8"></div>
+ <div class="abs" style="left:30px;top:28px;font:800 31px/1 Barlow"><span style="background:#ff7a00;padding:7px 10px;display:inline-block;border-radius:10px 0 0 10px">MEGA</span><span style="background:#1a0f08;padding:7px 10px;display:inline-block;border-radius:0 10px 10px 0">MUERTOS</span></div><div class="vivo" style="right:32px;top:28px">HELICÓPTERO</div><div class="abs" style="right:32px;top:66px;font:800 27px/1 Barlow;background:#000b;padding:5px 10px">20:15</div>
+ <div class="abs" style="left:30px;top:116px;width:236px;background:#1a0f08e8;border:3px solid #ff8a00;border-radius:12px;padding:12px 14px"><div style="font:800 19px/1 Barlow;color:#ffd400">AL TELÉFONO</div><div style="font:800 26px/1.05 Barlow;margin:5px 0 9px">Vecina de Ñuñoa</div><svg width="200" height="42" viewBox="0 0 200 42" fill="#ff8a00" id="onda"></svg></div>
+ <div class="gc"><span class="a">SANTIAGO DE NOCHE</span><div class="b">«Mi marido se levantó, pero no era él»</div><div class="c">Cortes de luz en seis comunas. Se pierde contacto con el centro</div></div>
+ <div class="cinta"><span>COLAS DE TRES HORAS POR BENCINA Y MARRAQUETAS &nbsp;•&nbsp; FONDAS SIGUEN AUTORIZADAS HASTA NUEVO AVISO &nbsp;•&nbsp; SI ALGUIEN GOLPEA LA PUERTA, MIRE SI RESPIRA &nbsp;•&nbsp;</span></div><div class="lineas"></div></section>
+
+<!-- 3 · CHILEVIVOS -->
+<section class="p cv"><div class="bg tiembla" style="background-image:url(../../assets/ruta05.webp);background-size:1920px 1280px;background-position:0 -640px"><div class="fuego" style="left:-20px;top:150px;width:300px;height:190px"></div><div class="fuego" style="left:610px;top:190px;width:210px;height:130px"></div>
+ <div class="z" style="--w:110px;--h:124px;left:40px;top:222px;--t:20s;--d:60px;filter:brightness(.7)"><i style="background-size:420px 280px;background-position:-12px -5px;transform:scaleX(-1)"></i><i style="background-size:420px 280px;background-position:-148px -6px;transform:scaleX(-1)"></i></div></div>
+ <div class="abs" id="ataque" style="left:300px;top:20px;width:640px;height:522px;background:url(../../assets/zombi-01.webp) no-repeat;background-size:1755px 1170px;background-position:-1110px -16px;filter:drop-shadow(0 0 22px #000)"></div>
+ <svg class="abs" style="left:96px;top:132px" width="330" height="310" viewBox="0 0 330 310"><g stroke="#120c14" stroke-width="7" stroke-linejoin="round"><path d="M0 310 L40 226 L118 268 L92 310Z" fill="#273a63"/><path d="M36 232 q-6-34 22-50 l64-18 q26-4 30 14 q12 6 6 22 q10 10 0 24 q4 16-12 22 l-54 18z" fill="#d98b57"/><path d="M96 176 l46 72" fill="none" stroke-width="5"/><path d="M116 238 L206 92 L238 112 L150 262Z" fill="#23222c"/><circle cx="238" cy="74" r="42" fill="#3b3a48"/><path d="M168 118 l66-32 34 58 -66 34z" fill="#ff2e88"/><path d="M110 190 q22-8 36 4 M116 212 q22-8 36 2 M112 234 q20-6 32 2" fill="none" stroke-width="5"/></g><text x="0" y="0" transform="translate(188 142) rotate(-27)" font-family="Barlow" font-weight="800" font-size="27" fill="#fff">VIVOS</text></svg>
+ <div class="abs" style="left:26px;top:22px;font:800 33px/1 Barlow;background:#5b12a8;padding:8px 14px;border-radius:22px;border:3px solid #ff2e88">CHILE<span style="color:#ffb3d4">VIVOS</span></div><div class="vivo" style="right:26px;top:22px">EN VIVO · PLAZA</div><div class="abs" style="right:26px;top:60px;font:800 27px/1 Barlow;background:#000b;padding:5px 10px">21:03</div>
+ <div class="gc"><div class="b">«¿Me escuchan en el estudio?»</div><div class="c">Periodista pide ayuda en plena transmisión</div></div>
+ <div class="cinta"><span>PIDEN NO CORRER: LOS ZOMBIS TAMPOCO CORREN… LA MAYORÍA &nbsp;•&nbsp; CANAL BUSCA PERIODISTA, INICIO INMEDIATO &nbsp;•&nbsp;</span></div><div class="lineas"></div></section>
+
+<!-- 4 · T-18 · el conductor -->
+<section class="p t18"><div class="fallo" style="position:absolute;inset:0"><div class="bg" style="background:radial-gradient(circle at 50% 20%,#7c1626,#26060e 70%)"></div>
+ <div class="abs" style="left:40px;top:70px;width:250px;height:170px;border:6px solid #14040a;background:url(../../assets/alameda-centro.webp) 0 -10px/500px auto;filter:saturate(.7)"></div><div class="abs" style="right:40px;top:70px;width:250px;height:170px;border:6px solid #14040a;background:url(../../assets/alameda-oriente.webp) -120px -165px/500px auto;filter:saturate(.7)"></div>
+ <div class="abs" style="left:270px;top:40px;width:430px;height:330px;overflow:hidden;filter:drop-shadow(0 0 26px #000)"><div style="position:absolute;inset:0;background:url(../../assets/zombi-01.webp) no-repeat;background-size:1920px 1280px;background-position:-704px -26px;animation:cabecea 2.3s infinite ease-in-out"></div></div>
+ <div class="abs" style="left:150px;right:150px;top:296px;height:150px;background:linear-gradient(#f4f1ee,#bfb8b4 12%,#8d1424 13%,#5b0c18);clip-path:polygon(4% 0,96% 0,100% 100%,0 100%)"></div><div class="abs" style="left:424px;top:322px;font:800 40px/1 Barlow;color:#fff;letter-spacing:.02em">T‑18</div>
+ <div class="abs" style="left:720px;top:278px;width:34px;height:24px;background:#eee;border-radius:3px 3px 9px 9px;box-shadow:inset 0 5px #5a2f16"></div>
+ <div class="abs" style="left:236px;top:282px;width:96px;height:16px;background:#fff;transform:skewX(-30deg)"></div>
+ <div class="abs" style="left:26px;top:20px;font:800 34px/1 Barlow;background:#b00f24;padding:8px 14px">T‑18 <span style="color:#ffc9cf">NOTICIAS</span></div><div class="vivo" style="right:26px;top:20px">EN VIVO</div><div class="abs" style="right:26px;top:56px;font:800 27px/1 Barlow;background:#000b;padding:5px 10px">22:30</div>
+ <div class="gc"><span class="a">DESDE EL ESTUDIO</span><div class="b">NADIE SABE QUÉ VA A PASAR</div><div class="c">Conductor sigue al aire. No pestañea hace veinte minutos</div></div>
+ <div class="cinta"><span>SEÑAL INESTABLE &nbsp;•&nbsp; SEÑAL INEST &nbsp;•&nbsp; SEÑAL &nbsp;•&nbsp; SI NOS ESTÁ VIENDO, CIERRE CON LLAVE &nbsp;•&nbsp;</span></div></div><canvas class="nieve"></canvas><div class="lineas"></div></section>
+
+<!-- 5 · corte y fecha -->
+<section class="p" style="background:#000"><div class="abs" style="inset:0 0 170px;background:linear-gradient(90deg,#c9c9c9 0 14.3%,#c9c400 0 28.6%,#00c4c4 0 42.9%,#00c400 0 57.2%,#c400c4 0 71.5%,#c40000 0 85.8%,#0000c4 0)"></div><canvas class="nieve" style="opacity:.2"></canvas><div class="abs" style="left:0;right:0;top:150px;text-align:center"><span style="background:#000;padding:12px 34px;font:46px Bungee">SEÑAL PERDIDA</span></div><div class="abs" style="left:0;right:0;bottom:108px;text-align:center;font:36px Bungee;color:#fff6db">17 SEP 2027 · SANTIAGO</div><div class="abs" style="left:0;right:0;bottom:74px;text-align:center;font:700 25px Barlow;color:#ffcf61">La ciudad ya no contesta. Tú sigues en pie.</div><div class="lineas"></div></section>
+
+<!-- 6 · tele de BCD -->
+<section class="p"><div class="mesa"></div><div class="abs" style="left:176px;top:14px;width:608px;height:386px;background:linear-gradient(#3b3640,#1c1922);border-radius:26px;box-shadow:0 20px 60px #000,inset 0 3px #6a6472;padding:22px 22px 44px"><div style="position:relative;width:100%;height:100%;border-radius:22px;overflow:hidden;background:#123;box-shadow:inset 0 0 60px #000">
+ <div class="fallo" style="position:absolute;inset:0"><div class="bg" style="background:url(../../assets/alameda-centro.webp) -190px -40px/960px auto;filter:sepia(.35) saturate(.8) brightness(.8)"></div>
+ <svg class="abs" style="left:182px;top:96px" width="200" height="230" viewBox="0 0 200 230"><g stroke="#100c14" stroke-width="5" stroke-linejoin="round"><path d="M42 70h116l-12 160H54z" fill="#7b4a24"/><path d="M30 56h140v20H30z" fill="#a8693a"/><path d="M84 56l-12-34M116 56l12-34M100 56V18" fill="none"/><circle cx="71" cy="18" r="9" fill="#333"/><circle cx="129" cy="18" r="9" fill="#333"/><circle cx="100" cy="12" r="9" fill="#333"/><path d="M100 116l9 19 21 2-16 14 5 21-19-11-19 11 5-21-16-14 21-2z" fill="#f4f1e6"/></g></svg>
+ <div class="abs" style="left:360px;top:88px;width:250px;height:250px;background:url(../../assets/zombi-01.webp) no-repeat;background-size:690px 460px;background-position:-436px -4px"></div>
+ <div class="abs" style="left:0;right:0;bottom:0"><span style="display:inline-block;background:#0a3a7a;font:800 20px/1 Barlow;padding:6px 14px">CADENA NACIONAL</span><div style="background:#fff;color:#0d1c38;font:800 29px/1 Barlow;padding:9px 14px">«La situación está bajo control»</div></div></div><canvas class="nieve" style="opacity:.12"></canvas><div class="lineas"></div></div>
+ <div class="abs" style="left:34px;bottom:12px;font:15px Bungee;color:#c9b98f">BCD · 48 CUOTAS</div><div class="abs" style="right:34px;bottom:13px;width:96px;height:16px;background:repeating-linear-gradient(90deg,#0b0910 0 5px,#4a4551 5px 9px)"></div></div>
+ <div class="ctx" style="--c:#6ecaff"><img src="../../assets/f-eltono.webp" alt=""><h4>TELEVISOR DE BCD · 1 DE 3</h4><p>El podio está vacío hace rato. Alguien dejó el mensaje repitiéndose.</p></div></section>
+
+<!-- 7 · diario serio -->
+<section class="p"><div class="mesa"></div><div class="diario"><div style="display:flex;justify-content:space-between;font:12px Georgia,serif;border-bottom:1px solid #17141a;padding-bottom:4px"><span>SANTIAGO DE CHILE, VIERNES 17 DE SEPTIEMBRE DE 2027</span><b>EDICIÓN FICTICIA DE 18Z</b></div>
+ <div style="text-align:center;font:bold 56px/1.1 Georgia,'Times New Roman',serif;letter-spacing:-.01em">El Mortuorio</div><div style="border-top:3px double #17141a;margin:3px 0 9px"></div>
+ <div style="font:bold 36px/1.06 Georgia,serif;text-align:center">Apocalipsis zombi en la capital. ¿Qué hará el Gobierno?</div>
+ <div style="font:italic 18px/1.25 Georgia,serif;text-align:center;margin:7px 40px 11px;color:#3a343c">Ministros llevan nueve horas discutiendo si decretar catástrofe o feriado irrenunciable</div>
+ <div style="display:grid;grid-template-columns:330px 1fr;gap:16px"><div><div style="height:178px;background:url(../../assets/alameda-centro.webp) -120px -2px/570px auto;filter:grayscale(1) contrast(1.25) sepia(.18)"></div><div style="font:12px Georgia,serif;margin-top:4px">La Moneda, ayer. Las piletas siguen funcionando.</div></div>
+ <div style="font:20px/1.27 Georgia,serif">El comité se reunió de madrugada y nadie quiso firmar primero. Al cierre, tres asesores mordieron a un cuarto. La oposición pidió una comisión investigadora. <b>La comisión fue mordida.</b> En seis comunas cortaron la luz y los vecinos hacen turnos con ollas.</div></div></div>
+ <div class="abs" style="left:18px;bottom:14px;font:16px Bungee;background:#120e24f2;border:3px solid #caff41;border-radius:11px;padding:10px 16px;z-index:5">PORTADA 1 DE 7</div></section>
+
+<!-- 8 · diario popular -->
+<section class="p"><div class="mesa"></div><div class="diario" style="background:#f6ef9c;padding:0;transform:rotate(1deg)"><div style="background:#c1121f;color:#fff;padding:8px 24px 4px;display:flex;align-items:end;justify-content:space-between"><span style="font:italic 50px/1 Bungee,sans-serif;text-shadow:3px 3px #000">La Cuarta Dosis</span><span style="font:800 17px/1.1 Barlow;text-align:right">EDICIÓN FICTICIA DE 18Z<br>VIERNES 17 · SEP 2027</span></div>
+ <div style="padding:12px 24px"><div style="font:58px/.95 Bungee;color:#111;-webkit-text-stroke:1px #111">¡SE LEVANTÓ EL FINAO Y PIDIÓ OTRA <span style="color:#c1121f">EMPANÁ!</span></div>
+ <div style="display:grid;grid-template-columns:270px 1fr;gap:18px;margin-top:12px"><div style="height:236px;background:#7b2d8b;border:5px solid #111;overflow:hidden;position:relative"><div style="position:absolute;left:24px;top:18px;width:235px;height:235px;background:url(../../assets/zombi-01.webp) no-repeat;background-size:768px 512px;background-position:-16px -262px"></div></div>
+ <div style="color:#17120a"><div style="font:800 27px/1.05 Barlow;background:#111;color:#ffe94a;padding:7px 11px;margin-bottom:9px">Velorio en Maipú terminó con el muerto bailando pie de cueca</div><div style="font:700 21px/1.22 Barlow">«Lo echábamos de menos, pero no tanto», contó la viuda. Los deudos arrancaron por el patio. El finao se comió la de pino y siguió con el primo.</div><div style="font:800 20px/1.1 Barlow;color:#c1121f;margin-top:10px">ADEMÁS · Sube el precio de la olla para pegarles</div></div></div></div></div>
+ <div class="abs" style="left:18px;bottom:14px;font:16px Bungee;background:#120e24f2;border:3px solid #caff41;border-radius:11px;padding:10px 16px;z-index:5">PORTADA 3 DE 7</div></section>
+
+<!-- 9 · Paco Zombie -->
+<section class="p"><div class="bg" style="background:url(medios/jefe.webp) 0 0/960px 540px"></div><div class="abs" style="left:290px;top:76px;width:380px;background:#0d0a1ce8;padding:9px 14px 12px;border:3px solid #ed231e"><div style="display:flex;justify-content:space-between;font:18px Bungee"><span>PACO ZOMBIE</span><span style="color:#ffcf61">JEFE</span></div><div style="height:15px;background:#3b0f16;margin-top:6px"><div style="height:100%;width:64%;background:linear-gradient(#ff6a5a,#cf2446)"></div></div></div><div class="coach" style="bottom:22px;border-color:#ed231e">¡EMPUJÓN! CAMBIA DE CARRIL O SALTA</div></section>
+
+<!-- 10 · cae el papel -->
+<section class="p"><div class="bg" style="background:url(medios/metro.webp) 0 0/960px 540px"></div><img class="abs" src="medios/paco.webp" alt="" style="left:560px;top:262px;width:166px;transform:rotate(84deg);filter:brightness(.8) drop-shadow(4px 0 5px #000)">
+ <div class="abs" style="left:440px;top:386px;width:110px;height:60px;border-radius:50%;background:radial-gradient(#ffe9a8aa,#ffcf6100 70%);animation:late 1s infinite"></div><svg class="abs" style="left:466px;top:384px" width="60" height="46" viewBox="0 0 60 46"><path d="M6 20 L34 4 L56 22 L26 42Z" fill="#f3e8cc" stroke="#1a1016" stroke-width="4" stroke-linejoin="round"/><path d="M18 22l16-9M23 27l17-10M27 32l12-7" stroke="#a3121c" stroke-width="3"/><circle cx="43" cy="25" r="4" fill="#a3121c"/></svg><div class="chev" style="left:470px;top:322px">▾</div>
+ <div class="coach" style="bottom:22px">ALGO SE LE CAYÓ DEL BOLSILLO &nbsp;<span style="color:#caff41">RECÓGELO</span></div></section>
+
+<!-- 11 · el papel en primera persona -->
+<section class="p papel"><div class="bg" style="background:url(medios/metro.webp) -330px -230px/1900px auto;filter:blur(7px) brightness(.42)"></div>
+ <svg class="abs" style="inset:0" width="960" height="540" viewBox="0 0 960 540"><defs><filter id="ru" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter><filter id="ti"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter><filter id="fi"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .26  0 0 0 0 .13  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="pa" x1="0" x2="1" y2="1"><stop stop-color="#f4e9cd"/><stop offset=".55" stop-color="#e5d4ad"/><stop offset="1" stop-color="#cdb684"/></linearGradient></defs>
+ <g stroke="#140c12" stroke-width="7" stroke-linejoin="round"><path d="M60 560 L150 396 Q176 356 222 350 L300 380 L300 560Z" fill="#dc9866"/><path d="M900 560 L810 396 Q784 356 738 350 L660 380 L660 560Z" fill="#dc9866"/></g>
+ <g transform="rotate(-2 480 210)"><path d="M232 22 L470 14 L734 26 L742 214 L730 388 L480 398 L226 386 L220 200Z" fill="url(#pa)" stroke="#3a2a1a" stroke-width="3" filter="url(#ru)"/><path d="M232 22 L470 14 L734 26 L742 214 L730 388 L480 398 L226 386 L220 200Z" fill="#000" filter="url(#fi)"/><path d="M478 18V394M224 204L740 210" stroke="#9c845380" stroke-width="3"/><path d="M481 18V394M224 207L740 213" stroke="#fff6" stroke-width="2"/>
+ <g fill="#8f0d17" filter="url(#ti)"><g font-family="Sangre" font-size="58"><text x="262" y="96">Si alguien puede leer</text><text x="272" y="162">esto, vayan al</text></g><text x="256" y="262" font-family="Sangre" font-size="78" letter-spacing="1">Parque O’Higgins…</text><path d="M394 264q3 34 0 56q-4 9-8 0q-1-26 2-56zM566 262q2 20 0 34q-3 7-6 0z"/><circle cx="664" cy="142" r="21"/><circle cx="694" cy="172" r="8"/><circle cx="634" cy="160" r="5"/><circle cx="290" cy="336" r="9"/><circle cx="312" cy="350" r="4"/></g>
+ <g fill="none" stroke="#8f0d17" stroke-width="3.5" opacity=".62"><path d="M640 336q10-26 30-22t22 30M648 346q8-22 22-20t16 26M656 352q6-15 14-14t10 18M634 324q12-30 40-26t28 38"/></g></g>
+ <g stroke="#140c12" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M150 396 Q172 330 238 312 Q296 292 326 302 Q346 312 334 330 Q310 344 280 350 Q268 384 238 402 L172 430Z" fill="#e7a672"/><path d="M810 396 Q788 330 722 312 Q664 292 634 302 Q614 312 626 330 Q650 344 680 350 Q692 384 722 402 L788 430Z" fill="#e7a672"/><path d="M302 303q24-3 27 9t-20 16q-14 0-14-10t7-15zM658 303q-24-3-27 9t20 16q14 0 14-10t-7-15z" fill="#f6cba4" stroke-width="4"/><path d="M212 340q16-14 34-16M748 340q-16-14-34-16" fill="none" stroke-width="4"/>
+ <path d="M20 560 L116 404 L226 462 L170 560Z" fill="#fff"/><path d="M940 560 L844 404 L734 462 L790 560Z" fill="#fff"/><path d="M-20 560 L90 424 L198 480 L150 560Z" fill="#2350a8"/><path d="M980 560 L870 424 L762 480 L810 560Z" fill="#2350a8"/></g></svg>
+ <div class="ctx" style="--c:#6ecaff"><img src="../../assets/f-eltono.webp" alt=""><h4>UN PAPEL EN EL BOLSILLO</h4><p>Al parecer el carabinero lo escribió con sus últimas fuerzas, antes de convertirse en zombi.</p></div></section>
+
+<!-- 12 · la decision -->
+<section class="p"><div class="bg" style="background:url(medios/metro.webp) -240px -110px/1500px auto;filter:brightness(.5) blur(2px)"></div><div class="abs" style="left:0;top:0;bottom:0;width:470px;background:linear-gradient(90deg,#6ecaff66,#0000)"></div><img class="abs" src="../../assets/p-eltono.webp" alt="" style="left:44px;top:26px;width:520px;filter:drop-shadow(0 0 24px #000)">
+ <div class="abs" style="left:500px;top:84px;width:420px"><div style="font:34px/1.1 Bungee;color:#fff6db;text-shadow:0 3px #000">«Si queda alguien, está en el Parque O’Higgins.»</div><div style="font:700 27px/1.2 Barlow;color:#ffe1ad;margin-top:16px;text-shadow:0 2px 6px #000">Por la calle no se llega. Pero el Metro todavía tiene luz.</div></div>
+ <div class="abs" style="left:500px;top:300px;font:22px Bungee;background:#caff41;color:#14210a;padding:12px 18px;border-radius:9px">NUEVO OBJETIVO<br><span style="font-size:27px">BAJA AL METRO</span></div></section>
+
+<!-- 13 · de vuelta al juego -->
+<section class="p"><div class="bg" style="background:url(medios/metro.webp) 0 0/960px 540px"></div><div class="abs" style="left:208px;top:246px;width:352px;height:142px;background:linear-gradient(#caff4100,#caff4155);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);animation:late .9s infinite"></div><div class="chev" style="left:404px;top:244px">▾</div><div class="chev" style="left:404px;top:292px;animation-delay:.12s">▾</div><div class="coach" style="bottom:22px">ACÉRCATE A LAS ESCALERAS DEL METRO &nbsp;<span style="color:#caff41">▾</span></div></section>
+
+<!-- 14 · cierre de etapa -->
+<section class="p"><div class="bg lento" style="background:url(../../assets/alameda-comercio.webp) 0 -952px/960px auto"></div><div class="bg" style="background:linear-gradient(#0b0716d9,#0b071688 45%,#0b0716e6)"></div><img class="abs" src="../../assets/p-eltono.webp" alt="" style="left:36px;bottom:-60px;width:330px;filter:drop-shadow(0 0 22px #000)">
+ <div class="abs" style="left:390px;top:46px;font:62px/1 Bungee;color:#caff41;text-shadow:0 5px #14210a">STAGE 1<br>CLEAR</div><div class="abs" style="left:390px;top:190px;width:520px;font:21px/1.85 Bungee;color:#fff6db"><div style="display:flex;justify-content:space-between"><span>ZOMBIS</span><span>24</span></div><div style="display:flex;justify-content:space-between"><span>VUELTO RESCATADO</span><span>$1.600</span></div><div style="display:flex;justify-content:space-between"><span>PISTAS LEÍDAS</span><span>9 / 11</span></div><div style="display:flex;justify-content:space-between;color:#ffcf61;font-size:29px"><span>PUNTAJE</span><span>0005710</span></div></div>
+ <div class="abs" style="left:390px;top:392px;width:520px;background:#e8dcbd;color:#5b0c14;font:30px/1.1 Sangre;padding:9px 16px;transform:rotate(-1.2deg);box-shadow:0 5px 14px #000">Próxima parada: Parque O’Higgins</div></section>
+
+<div id="num"></div><div id="pie"><b id="salta">SALTAR</b><b class="si" id="sigue">TOCA PARA SEGUIR ▸</b></div></div>
+<style>@keyframes cabecea{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(2deg) translateY(5px)}}#ataque{animation:viene 5s both cubic-bezier(.5,0,.9,.6)}@keyframes viene{from{transform:translate(180px,90px) scale(.42)}55%{transform:translate(90px,40px) scale(.62)}to{transform:none}}.quieto *,.quieto *:before{animation-play-state:paused!important}</style>
+<script>
+const P=[...document.querySelectorAll('.p')],N=['Intro 1 · noticiero','Intro 2 · noticiero','Intro 3 · noticiero','Intro 4 · noticiero','Intro 5 · corte','Televisor de BCD','Kiosko · portada','Kiosko · otra portada','Jefe de la etapa','Cae el papel','El papel en tus manos','La decisión','De vuelta al juego','Cierre de etapa'],m=document.getElementById('marco');
+let k=0;const ver=n=>{k=(n+P.length)%P.length;P.forEach((e,i)=>{e.classList.toggle('on',i===k);});document.getElementById('num').textContent='MAQUETA '+(k+1)+' / '+P.length+' · '+N[k];document.getElementById('salta').style.display=k<5||k===6||k===7?'':'none';document.getElementById('sigue').style.display=[8,9,12].includes(k)?'none':'';history.replaceState(null,'','#'+(k+1));};
+const cabe=()=>{const s=Math.min(innerWidth/960,innerHeight/540);m.style.transform=`scale(${s}) translate(-50%,-50%)`;};addEventListener('resize',cabe);cabe();
+m.addEventListener('click',e=>{if(e.target.id==='salta'){ver(k<5?5:8);return;}ver(k+1);});addEventListener('keydown',e=>{if(e.key==='ArrowLeft')ver(k-1);else if([' ','Enter','ArrowRight'].includes(e.key))ver(k+1);});
+document.getElementById('onda').innerHTML=Array.from({length:25},(_,i)=>{const h=8+30*Math.abs(Math.sin(i*1.7)*Math.cos(i*.6));return `<rect x="${i*8}" y="${21-h/2}" width="5" height="${h}" rx="2"><animate attributeName="height" values="${h};${h*.35};${h}" dur="${.5+i%5*.13}s" repeatCount="indefinite"/></rect>`}).join('');
+for(const c of document.querySelectorAll('canvas.nieve')){c.width=240;c.height=135;}
+setInterval(()=>{const c=P[k].querySelector('canvas.nieve');if(!c)return;const g=c.getContext('2d'),d=g.createImageData(240,135);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}g.putImageData(d,0,0);},70);
+ver(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+</script></body></html>

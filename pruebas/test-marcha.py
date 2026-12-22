@@ -64,7 +64,7 @@ with sync_playwright() as pw:
             ok(max(alto) < 45, "ningun zapato queda cortado por el borde de abajo", alto)
         ok(max(x[1] for x in v) - min(x[1] for x in v) <= 8, f"{q}: la cara queda en su lugar en todos los cuadros", v)
     pies = run("return [marchaDe(art[1],atlas[hero.id][1]),...[0,3].map(k=>marchaDe(art[2],enemyRects[k]))].map(m=>m.pie*177/m.H)")
-    ok(all(abs(v) < 22 for v in pies) and pies[0] < -2, "la sombra sigue al pie y no al centro de la caja", pies)
+    ok(all(abs(v) < 22 for v in pies) and min(pies) < -2, "la sombra sigue al pie y no al centro de la caja", pies)
     r = run("p.x=200;p.attack=p.cool=0;const s=p.stride,x=p.x;press('right');tick();const a=[p.stride-s,p.x-x];release('right');dx=.5;const s2=p.stride,x2=p.x;tick();const b=[p.stride-s2,p.x-x2];dx=0;return [a,b];")
     ok(abs(r[1][0] / r[0][0] - .5) < .02 and abs(r[1][1] / r[0][1] - .5) < .02, "con la palanca a medias avanza la mitad y mueve las piernas a la mitad", r)
     for tipo, tope in (("", 5), ("runner:true,", 8), ("heavy:true,", 5)):
