@@ -104,7 +104,7 @@ async def main():
         ok(estrella == poder,
            "cada ficha jugable lleva su marca y ninguna otra la lleva",
            {"marca": estrella, "poder": poder})
-        ok(sum(poder) == 4, "y hoy son cuatro", sum(poder))
+        ok(sum(poder) == 5, "y hoy son cinco", sum(poder))
         await pg.evaluate("SEL.salir()")
         await pg.wait_for_timeout(400)
         ok(len(rep)==8, "ocho fichas")

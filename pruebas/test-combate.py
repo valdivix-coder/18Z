@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     # —el tarot perfora una fila, la voz empuja a los dos lados, el
     # choque golpea de frente—, asi que atarlas al lugar que ocupa cada
     # uno en la grilla las rompia en cuanto el orden paso a alfabetico.
-    for i, cid in enumerate(['pedrito', 'lamon', 'eltono', 'lamami']):
+    for i, cid in enumerate(['pedrito', 'lamon', 'eltono', 'lamami', 'elboris']):
         pg.evaluate('c=>Arena.open(GRILLA.find(h=>h.id===c))', cid)
         for sign in [1,-1]:
             hp=run(f"p.x=480;p.face={sign};"+"""
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
               castPower();for(let j=0;j<90;j++)advanceEffects();
               return foes.map(e=>100-e.hp)
             """)
-            ok(hp==[[48,0,48],[36,36,0],[54,0,0],[18,18,0]][i],"alcance y daño por orientación",(i,sign,hp))
+            ok(hp==[[48,0,48],[36,36,0],[54,0,0],[18,18,0],[60,0,0]][i],"alcance y daño por orientación",(i,sign,hp))
         ok(run("""
           press('jump');release('jump');press('right');
           const y=p.y,z=[];

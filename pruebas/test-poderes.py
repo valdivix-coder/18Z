@@ -47,6 +47,27 @@ with sync_playwright() as pw:
     ok(r == [36, .55, 164], "la habilidad de una no contamina a la siguiente: La Mon sigue igual", r)
     r = run("p.inv=1e9;foes=[Z(70,{cool:99})];press('hit');let n=0;while(n<200&&!p.usedPower&&!p.magic){n++;tick();}release('hit');return p.magic")
     ok(r == lam, "la recarga es la comun", [r, lam])
+    # ---------- C02 · El Boris, «Portazo»: 60 al primero a 180 de frente, fondo 33, 12 pasos mas de recuperacion ----------
+    abre("elboris")
+    for f in (1, -1):
+        r = run("p.face=%d;const f=p.face;foes=[Z(f*150),Z(f*90),Z(f*-40),Z(f*60,{y:p.y+34})];castPower();return foes.map(e=>[100-e.hp,Math.round((e.x-p.x)*f)])" % f)
+        ok(r == [[0, 150], [60, 150], [0, -40], [0, 60]], "solo el PRIMERO de frente: ni el de atras, ni el de la espalda, ni el de otro carril", r)
+        r = run("p.face=%d;const f=p.face;foes=[Z(f*179)];castPower();const a=100-foes[0].hp;foes=[Z(f*182)];castPower();return [a,100-foes[0].hp]" % f)
+        ok(r == [60, 0], "alcanza hasta 180", r)
+    r = run("foes=[Z(80,{y:p.y+33}),Z(70,{y:p.y+34})];castPower();return foes.map(e=>100-e.hp)")
+    ok(r == [60, 0], "el fondo es 33", r)
+    r = run("foes=[Z(60,{hp:0}),Z(90)];castPower();return [100-foes[1].hp,kills]")
+    ok(r == [60, 0], "un caido no hace de puerta", r)
+    r = run("foes=[Z(90,{heavy:true,guard:true,hp:60})];castPower();return [foes[0].guard,foes[0].hp]")
+    ok(r == [False, 0], "rompe la guardia y tumba a un pesado", r)
+    cb = run("attack('power');const a=p.cool-p.attack;p.attack=p.cool=0;attack('hit');const b=p.cool-p.attack;p.attack=p.cool=0;attack('kick');return [a,b,p.cool-p.attack]")
+    ok(cb == [20, 7, 13], "12 pasos mas de recuperacion SOLO en el especial; puño y patada no cambian", cb)
+    r = run("for(const toco of [0,1]){foes=toco?[Z(90)]:[];cards=[];castPower();for(let i=0;i<16;i++){draw();advanceEffects();}}return cards.length")
+    ok(r == 0, "la puerta se dibuja, con y sin blanco, y desaparece", r)
+    abre("eltono")
+    r = run("foes=[Z(90),Z(150)];castPower();attack('power');return [foes.map(e=>100-e.hp),p.cool-p.attack]")
+    ok(r == [[54, 54], 8], "El Toño sigue alcanzando a toda la fila, con su recuperacion", r)
+
     # contra las jefas tambien pega, sin tocar su reloj
     pg.evaluate("""async()=>{if(probe('mode')!=='off')probe('exit()');Fonda.save('lamami',{version:1,id:'lamami',hp:100,lives:3,kills:14,score:1000,elapsed:1,best:0,assist:false,index:4,consumos:['corazon','arma'],mesas:{}});
       await Arena.open(GRILLA.find(x=>x.id==='lamami'),'fonda');}""")

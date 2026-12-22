@@ -89,7 +89,7 @@ with sync_playwright() as pw:
 
     # ---------- 1 · clasica y explorada, tres luchadores, dos esquemas ----------
     BAJAS = [3, 7, 13, 20, 23]
-    for h in ("lamami", "pedrito", "lamon", "eltono"):
+    for h in ("elboris", "lamami", "pedrito", "lamon", "eltono"):
         for gestos in (False, True):
             r = jugar(h, False, gestos)
             n = h + (" con gestos" if gestos else " con botones")

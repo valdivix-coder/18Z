@@ -351,7 +351,10 @@ window.Arena = (() => {
     choque:{damage:54,reach:300,width:42,push:48},
     // C01 · La Mami: pega poco y manda a todos a tomar aire. A quien alcanza le corta el ataque que preparaba y no
     // vuelve a empezar otro hasta `calma` segundos despues. No cura ni cambia la recarga.
-    respiro:{damage:18,rx:155,ry:55,push:0,calma:1.5}
+    respiro:{damage:18,rx:155,ry:55,push:0,calma:1.5},
+    // C02 · El Boris: le cierra la puerta en la cara al PRIMERO que tenga delante. El mas fuerte de todos, a uno solo, y
+    // deja 12 pasos mas de recuperacion: si no hay nadie, se nota.
+    portazo:{damage:60,reach:180,width:33,push:60,primero:true,recupera:12}
   };
   let hero, queued, held=0, fired=false, scale, lastImpact=-1, proy=[], expl=[];
   const moves={
@@ -1069,7 +1072,7 @@ window.Arena = (() => {
         }
       }
     }
-    const [voz,tono]={pedrito:[5,1],lamon:[7,1],eltono:[9,1],lamami:[7,.8]}[hero.id];      // el banco trae tres voces: el tono hace la cuarta
+    const [voz,tono]={pedrito:[5,1],lamon:[7,1],eltono:[9,1],lamami:[7,.8],elboris:[9,1.14]}[hero.id];      // el banco trae tres voces: el tono hace las demas
     A.voice(voz+(kind!=='hit'?1:0),p.x,((kind==='power'?.86:1)+Math.random()*.08)*tono,.34);
     const arma=kind==='hit'&&p.arma?armaDe(p.arma.id):null;      // R15: el puño usa el implemento
     const m=arma||moves[kind];
@@ -1078,7 +1081,7 @@ window.Arena = (() => {
     if(kind==='kick')p.usedKick=true;
     p.attacks=(p.attacks||0)+1;
     p.struck=new Set();
-    p.kind=kind;p.age=0;p.attack=m.wind+m.active;p.cool=p.attack+m.recover;
+    p.kind=kind;p.age=0;p.attack=m.wind+m.active;p.cool=p.attack+m.recover+(kind==='power'?powers[hero.ability].recupera||0:0);
     if(kind==='hit'){
       p.combo=arma?0:p.connected && steps-p.previous<42?(p.combo+1)%3:0;
       p.previous=steps; A.fx('swish',p.x);
@@ -1157,9 +1160,12 @@ window.Arena = (() => {
     const type=hero.ability, spec=powers[type];
     cards.push({type,base:p.x,x:p.x,y:p.y,dir:p.face,seen:new Set(),age:0});
     if(type==='tarot')return;
-    for(const e of foes){
+    const zz=hondo(p.y);
+    let blancos=foes;
+    if(spec.primero)blancos=foes.filter(e=>e.hp>0&&(e.x-p.x)*p.face>=0&&(e.x-p.x)*p.face<=spec.reach*zz&&Math.abs(e.y-p.y)<=spec.width).sort((a,b)=>(a.x-b.x)*p.face).slice(0,1);
+    cards.at(-1).toco=spec.primero&&blancos[0]?(blancos[0].x-p.x)*p.face:null;
+    for(const e of blancos){
       const x=e.x-p.x,y=e.y-p.y;
-      const zz=hondo(p.y);
       const inside=spec.rx ? (x/(spec.rx*zz))**2+(y/(spec.ry*zz))**2<=1
         : x*p.face>=0 && x*p.face<=spec.reach*zz && Math.abs(y)<=spec.width;
       if(!inside)continue;
@@ -1508,7 +1514,8 @@ window.Arena = (() => {
     pedrito:[[51,11,278,350],[419,12,297,348],[861,11,161,351],[25,396,331,350],[416,393,327,355],[777,396,338,352]],
     lamon:[[58,16,268,350],[432,16,288,350],[880,16,160,350],[45,400,294,349],[408,401,336,349],[809,400,303,350]],
     eltono:[[56,19,272,347],[425,17,291,349],[864,19,164,346],[38,397,307,352],[424,397,304,353],[793,398,334,352]],
-    lamami:[[57,16,270,350],[437,16,279,349],[868,16,184,350],[48,400,290,349],[423,400,306,349],[809,400,304,350]]
+    lamami:[[57,16,270,350],[437,16,279,349],[868,16,184,350],[48,400,290,349],[423,400,306,349],[809,400,304,350]],
+    elboris:[[54,16,275,349],[431,17,291,348],[887,15,145,350],[35,402,314,348],[417,400,318,350],[798,400,324,350]]
   };
   /* R16 · el blindado sale del MISMO dibujo del pesado: se cambia el material pixel a pixel (casco, chaleco,
      pantalon, botas y ojos) conservando su luz y su contorno, y se le pone un visor. Se hace una vez. */
@@ -1637,7 +1644,8 @@ window.Arena = (() => {
     pedrito:[0,0,1,17,49,15],
     lamon:[0,0,-4,7,43,10],
     eltono:[0,0,-15,8,53,15],
-    lamami:[0,0,-9,5,52,9]
+    lamami:[0,0,-9,5,52,9],
+    elboris:[0,0,-7,11,52,13]
   };
   // E04 · lo que se lee en el piso: la franja de la carga (chevrones hacia donde va) y el aro dorado de la exposicion.
   function dibujaDueloPiso(){
@@ -1674,6 +1682,26 @@ window.Arena = (() => {
         if(capa){ctx.strokeStyle=j%2?'#eafffb':hero.color;ctx.lineWidth=4;}
         ctx.beginPath();ctx.moveTo(x-s*30*z,y+4*z);ctx.quadraticCurveTo(x-s*6*z,y+6*z,x,y);ctx.arc(x-s*r*.2,y-r*.7,r*.7,s>0?.9:Math.PI-.9,s>0?-2.6:Math.PI+2.6,s>0);ctx.stroke();
       }
+    }
+    ctx.restore();
+  }
+  // El portazo: una puerta de casa vieja que gira sobre su bisagra y se cierra justo delante del primero.
+  function dibujaPortazo(c,spec){
+    const z=hondo(c.y),t=REDUCE?1:Math.min(1,c.age/5),a=c.age<11?1:Math.max(0,1-(c.age-11)/5);
+    const x=(c.toco===null?spec.reach*.62:Math.max(58,c.toco-34)),alto=172,ancho=Math.max(9,96*Math.cos(t*Math.PI*.42));
+    ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir*z,z);ctx.globalAlpha=a;
+    ctx.fillStyle='#120c1e80';ctx.beginPath();ctx.ellipse(x+20,-2,64,9,0,0,Math.PI*2);ctx.fill();
+    ctx.translate(x,0);ctx.lineJoin='round';
+    const d=24*Math.sin(t*Math.PI*.42),hoja=(u0,v0,u1,v1,f)=>{                    // trapecio en perspectiva
+      const P=(u,v)=>[u*ancho,-(v*(alto+d*u)-d*u*.5)];ctx.beginPath();for(const [i,q] of [P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)].entries())i?ctx.lineTo(...q):ctx.moveTo(...q);ctx.closePath();ctx.fillStyle=f;ctx.fill();};
+    ctx.lineWidth=8;ctx.strokeStyle='#160d10';hoja(0,0,1,1,'#8a4a22');ctx.stroke();
+    hoja(0,0,1,1,'#a65a2a');hoja(.08,.02,.94,.98,'#b9692f');
+    for(const v of [.08,.4,.7]){hoja(.16,v,.86,v+.22,'#6f3917');hoja(.2,v+.015,.84,v+.2,'#c97c3d');}
+    ctx.fillStyle='#ffd35c';ctx.beginPath();ctx.arc(ancho*.88,-alto*.47,5.5,0,7);ctx.fill();ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#160d10';ctx.fillRect(-7,-alto-4,8,alto+6);ctx.fillStyle='#d8b07a';ctx.fillRect(-5,-alto-1,3,alto);
+    if(c.toco!==null&&c.age>=3){                                                    // el golpe: rayas cortas del otro lado
+      ctx.strokeStyle='#fff3c8';ctx.lineWidth=5;ctx.lineCap='round';
+      for(let j=0;j<5;j++){const y=-28-j*30,l=20+c.age*2;ctx.beginPath();ctx.moveTo(ancho+12,y);ctx.lineTo(ancho+12+l,y-(j-2)*5);ctx.stroke();}
     }
     ctx.restore();
   }
@@ -1945,6 +1973,7 @@ window.Arena = (() => {
       if(c.type==='tarot')continue;
       const spec=powers[c.type];
       if(c.type==='respiro'){dibujaRespiro(c,spec);continue;}
+      if(c.type==='portazo'){dibujaPortazo(c,spec);continue;}
       ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir,1);
       ctx.globalAlpha=1-c.age/16;ctx.fillStyle=hero.color+'77';ctx.strokeStyle='#fff';ctx.lineWidth=3;
       ctx.beginPath();

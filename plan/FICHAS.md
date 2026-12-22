@@ -288,11 +288,13 @@ arte | - | chk-arte test-reparto test-seleccion test-guardia test-combate test-r
 **Cierre (B103).** `test-poderes`: 18 a ambos lados dentro de 155 (elipse de 155 × 55, con la profundidad), sin empuje ni cura, misma recarga. Decisión propia, no de la ficha: quien respira no empieza otro ataque en 1,5 s; sin eso, con 18 de daño el poder no valía la pena. Campaña completa con botones y gestos en `test-continuidad`, Metro en `test-metro`. Voz: la de La Mon, más grave, hasta tener una propia.
 
 ## C02 · El Boris jugable
-arte | C01 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro
+arte | C01 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes
 
 **Archivos.** Mismo proceso de alta con `elboris`. **Pasos.** Acento naranja. Rol de potencia frontal. Especial propuesto «Portazo» de 60 de daño al primer objetivo a 180 de frente, profundidad de 33 y 12 pasos adicionales de recuperación del especial. No modificar el puño común.
 
 **Aceptar.** Probar ambos sentidos, fila de dos rivales y rival detrás. Solo recibe daño el primero de frente. Matriz de alta completa. La habilidad de un héroe no contamina al siguiente.
+
+**Cierre (B105).** `test-poderes`: 60 solo al primero de frente hasta 180, fondo 33, ambos sentidos, sin tocar al segundo ni a la espalda; 12 pasos más de recuperación únicamente en el especial. Decisión propia: empuja 60 al alcanzado, y se dibuja como una puerta que se cierra. Voz provisional.
 
 ## D01 · Tatán jugable
 arte | C02 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro
