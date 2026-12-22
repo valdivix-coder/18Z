@@ -1,13 +1,13 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "Las armas ya calzan en los siete personajes, y se rehicieron por completo",
+ "titulo": "Las armas ahora se toman con las manos, y letrero y semáforo son como los de la calle",
  "hecho": [
-  "Terremoto: garrafa con helado y manguera a la mano.",
-  "Parrilla: delantal a la medida y tambor con choripanes.",
-  "Bazuca de cobre al hombro, con su empanada.",
-  "Bate, letrero, semáforo y bastón, bien agarrados.",
-  "Las ramadas quedan completas."
+  "Letrero y semáforo a dos manos, con su poste entero.",
+  "Brazos con codo: cada mano va a su empuñadura.",
+  "El choripán sale de la parrilla en la mano.",
+  "Iconos solo de comida: terremoto, empanada y choripanes.",
+  "Efectos nuevos: chorro, disparo, estallido y estelas."
  ],
  "ahora": "En código queda una sola tarea: la victoria y el final. El ilustrador avanza con el encargo nº 2.",
  "falta": {
@@ -15,5 +15,5 @@
   "arte": "Dibujos definitivos de la nueva historia. No frenan el juego.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "Pruébalo: llega a las ramadas y toma el terremoto, la parrilla o la bazuca."
+ "probar": "Pruébalo: arranca el letrero de Santa Lucía o el semáforo del GAM y golpea."
 }

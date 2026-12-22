@@ -340,7 +340,24 @@ const Alameda=(()=>{
   function rotulo(ctx,str,x,y,size,color,max){
     ctx.font=size+'px Bungee, sans-serif';ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(str,x,y,max);
   }
-  /* El arma, con la empuñadura en (0,0) y la punta hacia +x. La misma pieza en la mano y en el suelo.
+  // La placa de calle de Santiago: azul, filete blanco, letra blanca, y abajo la flecha con la numeracion. Origen: su centro.
+  function placa(ctx,w,h,k=1){
+    pieza(ctx,-w/2,-h/2,w,h,'#1b57a0','#5d9be0','#123a70');ctx.strokeStyle='#eef4ff';ctx.lineWidth=2;ctx.strokeRect(-w/2+3.5,-h/2+3.5,w-7,h-7);
+    rotulo(ctx,'SANTA LUCÍA',0,2*k,11*k,'#fff',w-14);
+    ctx.fillStyle='#fff';ctx.fillRect(-w*.3,h*.27,w*.3,2);ctx.beginPath();ctx.moveTo(-w*.38,h*.27+1);ctx.lineTo(-w*.28,h*.27-3);ctx.lineTo(-w*.28,h*.27+5);ctx.fill();rotulo(ctx,'100',w*.2,h*.27+4,8*k,'#fff',w*.3);
+  }
+  // El cabezal de tres luces, de pie: rojo arriba, viseras y placa de contraste. Origen: el centro. `on(i)`: si esa luz vive.
+  function cabezal(ctx,on){
+    poligono(ctx,[[-17,-45],[17,-45],[20,-41],[20,41],[17,45],[-17,45],[-20,41],[-20,-41]],'#f2c230');
+    pieza(ctx,-15,-41,30,82,'#23262f','#565c6b','#14161c');
+    [['#ff4a3a','#4a1e1e'],['#ffc93a','#4a3c1a'],['#4be07a','#1c4029']].forEach(([viva,off],i)=>{
+      const y=-26+i*26,v=on(i);ctx.fillStyle=TINTA;ctx.beginPath();ctx.arc(0,y,11.5,0,7);ctx.fill();
+      ctx.fillStyle=v?viva:off;ctx.beginPath();ctx.arc(0,y+1,8.5,0,7);ctx.fill();if(v){ctx.fillStyle='#ffffffb0';ctx.beginPath();ctx.ellipse(-3,y-1,3,2,-.6,0,7);ctx.fill();}
+      ctx.fillStyle='#3a3e4a';ctx.beginPath();ctx.arc(0,y,12,Math.PI*1.02,Math.PI*1.98);ctx.quadraticCurveTo(0,y-8,-12,y-1);ctx.fill();     // visera
+    });
+  }
+  /* El arma, con la empuñadura en (0,0) y la punta hacia +x. Letrero y semaforo son el poste ENTERO, arrancado del suelo: se toman
+     con las dos manos (`Cuerpos.LARGAS`) y arriba llevan la placa cruzada o el cabezal, como en la calle.
      `usos` apaga las luces del semaforo: la primera al primer impacto y la segunda al ultimo. */
   function dibujaArma(ctx,id,usos=9,lado=1){
     if(id==='bate'){
@@ -350,20 +367,14 @@ const Alameda=(()=>{
       ctx.fillStyle='#b8323c';for(let x=-4;x<20;x+=6)ctx.fillRect(x,-3,4,6);
       ctx.fillStyle='#7d1f2a';ctx.fillRect(62,-6,4,6);ctx.fillRect(68,-1,5,4);
     }else if(id==='letrero'){
-      pieza(ctx,-10,-3,56,6,'#8d93a3','#c9d0dc','#565b6b');
-      pieza(ctx,42,-15,66,30,'#1b57a0','#5d9be0','#123a70');
-      ctx.strokeStyle='#eef4ff';ctx.lineWidth=2;ctx.strokeRect(45,-12,60,24);
-      ctx.save();ctx.translate(75,0);ctx.scale(lado,1);rotulo(ctx,'SANTA',0,-1,10,'#fff',54);rotulo(ctx,'LUCÍA',0,9,10,'#fff',54);ctx.restore();      // el letrero se lee mirando a los dos lados
+      poligono(ctx,[[-34,-6],[-44,-9],[-52,-3],[-49,5],[-41,9],[-34,6]],'#a79f94');ctx.fillStyle='#cfc8bb';ctx.fillRect(-46,-5,7,3);      // el pedazo de vereda que salio con el poste
+      pieza(ctx,-38,-3.5,160,7,'#8d93a3','#d3d9e4','#565b6b');
+      ctx.save();ctx.translate(101,0);ctx.rotate(Math.PI/2);ctx.scale(lado,1);placa(ctx,82,34);ctx.restore();                          // el letrero se lee mirando a los dos lados
+      for(const x of [90,112])pieza(ctx,x-2,-5,4,10,'#b9bfcc','#eef2f8','#6d7280');                                                      // abrazaderas
     }else if(id==='semaforo'){
-      pieza(ctx,-12,-4,50,8,'#6d7280','#aab0bf','#3f4350');
-      pieza(ctx,34,-14,76,28,'#2b2e38','#5a5f70','#1a1c23');
-      [['#ff4a3a','#4a1e1e'],['#ffc93a','#4a3c1a'],['#4be07a','#1c4029']].forEach(([on,off],i)=>{
-        const viva=i===0?usos>=2:i===1?usos>=1:true;
-        ctx.fillStyle=TINTA;ctx.beginPath();ctx.arc(48+i*24,0,11,0,7);ctx.fill();
-        ctx.fillStyle=viva?on:off;ctx.beginPath();ctx.arc(48+i*24,0,8,0,7);ctx.fill();
-        if(viva){ctx.fillStyle='#ffffffb0';ctx.fillRect(44+i*24,-5,4,3);}
-      });
-      grieta(ctx,[[-12,-2],[-20,-8]],'#d08a3a',2);grieta(ctx,[[-12,2],[-19,7]],'#4bb0e0',2);
+      grieta(ctx,[[-38,-2],[-47,-9],[-55,-6]],'#d08a3a',2.4);grieta(ctx,[[-38,1],[-49,3],[-54,9]],'#4bb0e0',2.4);grieta(ctx,[[-38,3],[-45,10]],'#e0364a',2.4);      // cables cortados
+      pieza(ctx,-38,-4.5,108,9,'#6d7280','#b6bccb','#3f4350');pieza(ctx,58,-7,8,14,'#4a4e5b','#7d8394','#2c2f39');
+      ctx.save();ctx.translate(110,0);ctx.rotate(Math.PI/2);ctx.scale(lado,1);cabezal(ctx,i=>i===0?usos>=2:i===1?usos>=1:true);ctx.restore();
     }else if(id==='baston'){
       pieza(ctx,-10,-4,26,8,'#23262f','#4f5666','#12141a');
       pieza(ctx,16,-3,26,6,'#8a93a5','#d5dcea','#545c6d');
@@ -411,26 +422,21 @@ const Alameda=(()=>{
         ctx.restore();
       }
     }else if(o.t==='poste'){
-      pieza(ctx,-4,roto?-118:-168,8,roto?118:168,'#6d7280','#aab0bf','#3f4350');pieza(ctx,-11,-8,22,8,'#4a4e5b','#7d8394','#2c2f39');
+      pieza(ctx,-4,roto?-22:-168,8,roto?22:168,'#6d7280','#aab0bf','#3f4350');pieza(ctx,-11,-8,22,8,'#4a4e5b','#7d8394','#2c2f39');
       if(!roto){
         ctx.save();ctx.translate(0,-150);if(g)ctx.rotate(.16);
-        pieza(ctx,-48,-20,96,34,'#1b57a0','#5d9be0','#123a70');ctx.strokeStyle='#eef4ff';ctx.lineWidth=2;ctx.strokeRect(-44,-16,88,26);
-        rotulo(ctx,'SANTA LUCÍA',0,3,12,'#fff',82);
+        placa(ctx,96,38,1.1);
         if(g)grieta(ctx,[[22,-20],[14,-8],[24,2],[16,14]],'#dbe9ff',2);
         ctx.restore();marca(-182,56);
-      }else{poligono(ctx,[[-4,-118],[-1,-128],[2,-120],[5,-126],[4,-118]],'#aab0bf');}
+      }else{poligono(ctx,[[-4,-22],[-2,-31],[1,-24],[4,-29],[4,-22]],'#aab0bf');poligono(ctx,[[-24,0],[-17,-7],[-10,-3],[-13,1]],'#a79f94');poligono(ctx,[[11,0],[15,-5],[24,-3],[26,1]],'#8d867c');}
     }else if(o.t==='semaforo'){
       ctx.save();if(!roto)ctx.rotate(.05);
-      pieza(ctx,-5,roto?-54:-96,10,roto?54:96,'#6d7280','#aab0bf','#3f4350');pieza(ctx,-13,-8,26,8,'#4a4e5b','#7d8394','#2c2f39');
+      pieza(ctx,-5,roto?-20:-96,10,roto?20:96,'#6d7280','#aab0bf','#3f4350');pieza(ctx,-13,-8,26,8,'#4a4e5b','#7d8394','#2c2f39');
       if(!roto){
-        pieza(ctx,-15,-172,30,78,'#2b2e38','#5a5f70','#1a1c23');
-        [['#ff4a3a','#4a1e1e'],['#ffc93a','#4a3c1a'],['#4be07a','#1c4029']].forEach(([on,off],i)=>{
-          ctx.fillStyle=TINTA;ctx.beginPath();ctx.arc(0,-158+i*25,11,0,7);ctx.fill();
-          ctx.fillStyle=i===0||!g?on:off;ctx.beginPath();ctx.arc(0,-158+i*25,8,0,7);ctx.fill();
-        });
+        ctx.save();ctx.translate(0,-134);cabezal(ctx,i=>i===0||!g);ctx.restore();
         if(g)grieta(ctx,[[-6,-96],[3,-84],[-4,-72],[5,-60]]);
         ctx.restore();ctx.save();marca(-186,26);
-      }else{grieta(ctx,[[0,-54],[-8,-68],[-2,-74]],'#d08a3a',2);grieta(ctx,[[2,-54],[9,-66],[5,-76]],'#4bb0e0',2);}
+      }else{grieta(ctx,[[0,-20],[-8,-32],[-2,-39]],'#d08a3a',2);grieta(ctx,[[2,-20],[9,-31],[5,-40]],'#4bb0e0',2);}
       ctx.restore();
     }else if(o.t==='tele'){
       pieza(ctx,-30,-52,60,48,'#3a3143','#63576f','#211a29');ctx.fillStyle=TINTA;ctx.fillRect(-20,-4,8,6);ctx.fillRect(12,-4,8,6);
@@ -463,7 +469,7 @@ const Alameda=(()=>{
     const o=DECO_ID[q.id];
     ctx.save();ctx.translate(sx,q.y+14);
     ctx.fillStyle='#120c1e90';ctx.beginPath();ctx.ellipse(0,0,o.k==='arma'?40:18,5,0,0,7);ctx.fill();
-    if(o.k==='arma'){ctx.save();ctx.translate(-32,-10);ctx.rotate(-.1);ctx.scale(.8,.8);dibujaArma(ctx,o.v);ctx.restore();}
+    if(o.k==='arma'){ctx.save();const largo=o.v==='letrero'||o.v==='semaforo';ctx.translate(largo?-30:-32,-10);ctx.rotate(-.1);if(largo)ctx.scale(.66,.42);else ctx.scale(.8,.8);dibujaArma(ctx,o.v);ctx.restore();}
     else if(o.k==='peso'){
       ctx.save();ctx.rotate(-.08);pieza(ctx,-20,-22,40,18,'#3f9a63','#8fdba5','#27683f');ctx.restore();
       ctx.save();ctx.translate(2,-3);pieza(ctx,-20,-18,40,18,'#4bab6f','#a6ebba','#2e774a');rotulo(ctx,'$'+o.v,0,-4,12,'#0f2417',36);ctx.restore();

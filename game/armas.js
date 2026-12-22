@@ -35,47 +35,101 @@ const Armas=(()=>{
   // La manguera, de la garrafa a la mano. `largo` cuelga; la pistola queda en (x1,y1).
   function manguera(g,x0,y0,x1,y1,cuelga){
     const f=()=>{g.moveTo(x0,y0);g.bezierCurveTo(x0+16,y0+cuelga,x1-26,y1+cuelga,x1-9,y1+5);};
+    tubito(g,f);
+  }
+  // Tomada con la otra mano: pasa por (mx,my) sin quiebre —la tangente es la misma a los dos lados— y de ahi sube a la pistola.
+  function mangueraDos(g,x0,y0,mx,my,x1,y1){
+    tubito(g,()=>{g.moveTo(x0,y0);g.bezierCurveTo(x0-4,y0+26,mx-24,my+20,mx,my);g.bezierCurveTo(mx+16,my-14,x1-24,y1+24,x1-9,y1+5);});
+  }
+  function tubito(g,f){
     traza(g,9,T,f);traza(g,5.4,'#ff8fb8',f);traza(g,1.6,'#ffd3e4',f);
   }
-  function pistola(g){                                              // la mano la toma en (0,0)
+  const PICO=30;
+  function pistola(g){                                              // la mano la toma en (0,0); el pico queda en x = 30
+    g.save();g.scale(1.25,1.25);
     pinta(g,'#3a3f4d',()=>{g.moveTo(-6,-2);g.lineTo(5,-2);g.lineTo(3,13);g.lineTo(-6,13);g.closePath();},2.4);
     pinta(g,grad(g,0,-9,0,2,'#ffe7a0','#d9992f','#8f5a14'),()=>{g.moveTo(-9,-8);g.lineTo(14,-8);g.lineTo(17,-11);g.lineTo(24,-11);g.lineTo(24,4);g.lineTo(17,4);g.lineTo(14,1);g.lineTo(-9,1);g.closePath();},2.4);
+    g.restore();
+  }
+
+  // El chorro: espuma marfil con vetas de granadina. Sale de (x0,y0) casi recto, pierde velocidad y cae: y = y0 + g·t². Si hay
+  // alguien en `tope`, revienta contra el cuerpo; si no, muere en el piso.
+  function chorro(g,x0,y0,largo,tope,t,quieto=false){
+    const X=k=>x0+(largo-x0)*k*(1.18-.18*k),Y=k=>y0+6*k+(-y0-14)*k**2.6,R=k=>4.5+k*15,N=22,q=[];
+    for(let i=0;i<N;i++){const k=(i/N+(quieto?0:t*2.1))%1,o=Math.sin(i*2.4+(quieto?0:t*9))*R(k)*.42;if(tope&&X(k)>tope)continue;q.push([X(k),Y(k)+o,R(k),k,i]);}
+    q.sort((a,b)=>b[3]-a[3]);
+    g.save();
+    for(const [x,y,r,k] of q){g.globalAlpha=1-k*.35;g.fillStyle='#b03a63';g.beginPath();g.arc(x,y,r+2.4,0,7);g.fill();}
+    for(const [x,y,r,k,i] of q){g.globalAlpha=1-k*.35;g.fillStyle=i%4===1?'#ff8fb8':'#ffe3ea';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='#fffaf0';g.beginPath();g.arc(x-r*.2,y-r*.28,r*.62,0,7);g.fill();}
+    g.globalAlpha=1;
+    const k0=tope?[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1].find(k=>X(k)>=tope)||1:1,px=tope||largo-8,py=tope?Y(k0):-10;      // donde revienta
+    for(let i=0;i<9;i++){const f=quieto?.5:(t*3.2+i/9)%1,a=tope?Math.PI*(.62+i*.095):Math.PI*(1.08+i*.1),v=22+i%3*9;g.globalAlpha=1-f;pinta(g,i%3?'#fff6db':'#ff8fb8',()=>{g.arc(px+Math.cos(a)*v*f,py+Math.sin(a)*v*f+26*f*f,(1-f*.6)*(4+i%3),0,7);},1.6);}
+    g.restore();
+  }
+  // Lo que queda en el piso mientras se rocia: charcos rosados con espuma, dentro del cono.
+  function charco(g,largo,ancho,z,t){
+    for(let i=0;i<6;i++){const k=.42+i*.105,x=largo*k,y=(i%2?-1:1)*ancho*k*.42,r=(9+i*2.4)*z*(1+.08*Math.sin(t*6+i));g.globalAlpha=.75;g.fillStyle='#e8648f';g.beginPath();g.ellipse(x,y,r*1.5,r*.5,0,0,7);g.fill();g.fillStyle='#fff6db';g.beginPath();g.ellipse(x-r*.2,y-r*.08,r,r*.28,0,0,7);g.fill();}
+    g.globalAlpha=1;
   }
 
   /* ---------- PARRILLA ---------- */
-  // El delantal: pechera, faldon, bolsillo y letrero. Origen: el centro de la cintura. `lado` deshace el espejo del texto.
-  function delantal(g,lado,ancho=26,corto=false){
-    const L=ancho,b=corto?22:46;
-    for(const s of [-1,1])traza(g,3.4,'#8f1d12',()=>{g.moveTo(s*L*.52,-31);g.lineTo(s*L*.36,-54);});                                          // tiras al cuello
-    pinta(g,'#fffaf0',()=>{g.moveTo(-L*.6,-32);g.quadraticCurveTo(0,-27,L*.6,-32);g.quadraticCurveTo(L*.66,-10,L,-3);g.lineTo(L*1.12,b-8);g.quadraticCurveTo(L*.9,b,0,b);g.quadraticCurveTo(-L*.9,b,-L*1.12,b-8);g.lineTo(-L,-3);g.quadraticCurveTo(-L*.66,-10,-L*.6,-32);g.closePath();},2.4);
-    g.fillStyle='#e3dbe9';g.beginPath();g.moveTo(L*.5,0);g.lineTo(L*1.1,0);g.lineTo(L*1.1,b);g.lineTo(L*.62,b);g.fill();
-    g.fillStyle='#c22a1c';g.fillRect(-L*1.05,-5,L*2.1,5);
+  // El delantal: pechera, tirantes, cintura amarrada, faldon con pliegues, bolsillo y letrero. Origen: el centro de la cintura.
+  // `lado` deshace el espejo del texto. `vuelo`: cuanto se va el ruedo hacia atras (negativo) o adelante; cerca de la cintura casi nada.
+  function delantal(g,lado,ancho=26,corto=false,vuelo=0){
+    const L=ancho,b=corto?22:46,v=vuelo,X=(x,y)=>x+v*Math.max(0,y/b)**1.6;
+    for(const s of [-1,1])for(const [w,c] of [[5.4,T],[2.8,'#c22a1c']])traza(g,w,c,()=>{g.moveTo(s*L*.5,-32);g.quadraticCurveTo(s*L*.46,-44,s*L*.3,-55);});      // tirantes al cuello
+    const forma=()=>{g.moveTo(-L*.58,-33);g.quadraticCurveTo(0,-28,L*.58,-33);g.quadraticCurveTo(L*.62,-12,L*1.02,-4);g.quadraticCurveTo(L*1.12,b*.45,X(L*1.14,b),b-7);
+      for(let i=3;i>=-3;i--){const x=i*L*.33,y=b-(i%2?0:2.4);g.quadraticCurveTo(X(x+L*.17,b),b+.6,X(x,b),y);}
+      g.lineTo(X(-L*1.14,b),b-7);g.quadraticCurveTo(-L*1.12,b*.45,-L*1.02,-4);g.quadraticCurveTo(-L*.62,-12,-L*.58,-33);g.closePath();};
+    pinta(g,'#fffaf0',forma,2.6);
+    g.save();g.beginPath();forma();g.clip();
+    g.fillStyle='#ddd2e2';for(const [x,w] of [[-L*.8,L*.16],[-L*.16,L*.12],[L*.46,L*.2]]){g.beginPath();g.moveTo(x,2);g.quadraticCurveTo(X(x-1,b*.5),b*.5,X(x-w*.6,b),b+2);g.lineTo(X(x+w,b),b+2);g.quadraticCurveTo(X(x+w*.5,b*.5),b*.5,x+2.5,2);g.fill();}      // pliegues: nacen en la cintura
+    g.fillStyle='#e9e0ec';g.beginPath();g.moveTo(L*.36,-34);g.lineTo(L*1.2,-34);g.lineTo(L*1.2,-4);g.lineTo(L*.5,-4);g.fill();                                        // sombra de la pechera
+    g.fillStyle='#c22a1c';g.beginPath();g.moveTo(-L*1.1,-7);g.quadraticCurveTo(0,-2,L*1.1,-7);g.lineTo(L*1.1,-1);g.quadraticCurveTo(0,4,-L*1.1,-1);g.fill();
+    g.lineWidth=2.4;g.strokeStyle='#c22a1c';g.beginPath();g.moveTo(X(-L*1.14,b),b-11);g.quadraticCurveTo(X(0,b),b-5,X(L*1.14,b),b-11);g.stroke();
+    if(!corto){g.fillStyle='#ffb04a66';g.beginPath();g.ellipse(L*.55,30,4,2.4,.4,0,7);g.fill();g.beginPath();g.ellipse(-L*.62,23,2.6,1.7,0,0,7);g.fill();}        // manchas de grasa: trabaja
+    g.restore();
     g.save();g.scale(lado,1);g.textAlign='center';g.fillStyle='#8f1d12';
-    g.font='12px Bungee, sans-serif';g.fillText('I',-9,-13,8);
+    g.font='13px Bungee, sans-serif';g.fillText('I',-8,-13,8);
     g.fillStyle='#e0304a';g.beginPath();g.moveTo(5,-10);g.bezierCurveTo(-7,-17,0,-27,5,-20);g.bezierCurveTo(10,-27,17,-17,5,-10);g.fill();
-    if(!corto){g.fillStyle='#8f1d12';g.font='8px Bungee, sans-serif';g.fillText('PARRILLERO',0,14,L*1.85);
-      g.lineWidth=1.8;g.strokeStyle='#b9aebf';g.strokeRect(-L*.45,20,L*.9,15);}
+    if(!corto){g.translate(v*lado*.25,0);g.fillStyle='#8f1d12';g.font='9px Bungee, sans-serif';g.fillText('PARRILLERO',0,16,L*1.8);
+      g.lineWidth=1.8;g.strokeStyle='#a99db1';g.beginPath();g.moveTo(-L*.42,21);g.lineTo(-L*.38,34);g.lineTo(L*.38,34);g.lineTo(L*.42,21);g.closePath();g.stroke();}
     g.restore();
   }
-  // El tambor parrillero, con ruedas y manilla. Origen: el piso, bajo su centro. `n` choripanes a la vista. Mide 76 × 64.
-  function tambor(g,n=3,t=0,quieto=false){
-    for(const x of [-19,19])traza(g,7,T,()=>{g.moveTo(x*.8,-24);g.lineTo(x,-10);});for(const x of [-19,19])traza(g,3.4,'#6b7083',()=>{g.moveTo(x*.8,-24);g.lineTo(x,-10);});
-    traza(g,7,T,()=>{g.moveTo(30,-40);g.quadraticCurveTo(44,-44,47,-56);});traza(g,3.6,'#a9632b',()=>{g.moveTo(30,-40);g.quadraticCurveTo(44,-44,47,-56);});      // manilla
-    pinta(g,grad(g,0,-46,0,-18,'#ff6a4a','#d93622','#8c1a12'),()=>{g.moveTo(-34,-46);g.lineTo(34,-46);g.quadraticCurveTo(33,-18,0,-17);g.quadraticCurveTo(-33,-18,-34,-46);});
-    g.fillStyle='#ffb39c';g.fillRect(-25,-41,20,3);g.fillStyle='#5c0f0a';for(const x of [-14,0,14]){g.beginPath();g.arc(x,-27,2.4,0,7);g.fill();}
-    pinta(g,'#26161c',()=>{g.rect(-36,-51,72,6);},2.4);
-    g.fillStyle=quieto?'#ff8a2a':['#ff7a1c','#ffa53a','#ff8a2a'][Math.floor(t*6)%3];g.fillRect(-31,-49,62,2.6);                              // brasas
-    g.fillStyle='#8d93a3';for(let x=-30;x<=30;x+=6)g.fillRect(x-1,-53,2,3);
-    for(let i=0;i<n;i++){const x=-20+i*20;pinta(g,'#b5402a',()=>{g.ellipse(x,-55,9,4.2,0,0,7);},2);g.fillStyle='#e8775a';g.fillRect(x-5,-57.4,7,1.8);}
-    for(const x of [-19,19]){pinta(g,'#2a2434',()=>{g.arc(x,-9,9,0,7);},2);g.fillStyle='#a9a2b8';g.beginPath();g.arc(x,-9,3.4,0,7);g.fill();}
+  // Una longaniza sola, como esta en la parrilla. Origen: el centro.
+  function longaniza(g){
+    pinta(g,'#b5402a',()=>{g.moveTo(-10,-1);g.quadraticCurveTo(-10,-5,-5,-4.6);g.quadraticCurveTo(0,-3.4,5,-4.6);g.quadraticCurveTo(11,-5,10,0);g.quadraticCurveTo(9,4,4,3.6);g.quadraticCurveTo(0,2.8,-4,3.6);g.quadraticCurveTo(-9,4,-10,-1);},2);
+    g.fillStyle='#ef8a68';g.fillRect(-6,-3,8,1.7);g.fillStyle='#6b1f14';for(const x of [-5,0,5])g.fillRect(x,0,1.4,3);
+  }
+  // Los choripanes de la parrilla: pan abajo y longaniza encima, listos para tomarlos. Origen de cada uno: la reja.
+  const REJA=74;
+  // El tambor parrillero: medio tambor sobre patas, con ruedas. Origen: el piso, bajo su centro. `n`: choripanes a la vista;
+  // `cuece`: 0–1, el que se esta haciendo. `mano`: donde lo toma quien lo lleva (sin mano, la manilla queda en su sitio).
+  function tambor(g,n=3,t=0,quieto=false,mano=null,cuece=0){
+    for(const [w,c] of [[7,T],[3.6,'#6b7083']])for(const x of [-20,20])traza(g,w,c,()=>{g.moveTo(x*.8,-42);g.lineTo(x*1.05,-9);});
+    for(const [w,c] of [[6,T],[2.8,'#565b6b']])traza(g,w,c,()=>{g.moveTo(-19,-22);g.lineTo(19,-22);});
+    if(mano)manilla(g,...mano);
+    pinta(g,grad(g,0,-66,0,-36,'#ff6a4a','#d93622','#8c1a12'),()=>{g.moveTo(-35,-65);g.lineTo(35,-65);g.quadraticCurveTo(34,-35,0,-34);g.quadraticCurveTo(-34,-35,-35,-65);});
+    g.fillStyle='#ffb39c';g.fillRect(-26,-60,21,3);g.fillStyle='#5c0f0a';for(const x of [-14,0,14]){g.beginPath();g.arc(x,-46,2.4,0,7);g.fill();}
+    pinta(g,'#26161c',()=>{g.rect(-37,-70,74,6);},2.4);
+    g.fillStyle=quieto?'#ff8a2a':['#ff7a1c','#ffa53a','#ff8a2a'][Math.floor(t*6)%3];g.fillRect(-32,-68,64,2.8);                              // brasas
+    g.fillStyle='#8d93a3';for(let x=-31;x<=31;x+=6.2)g.fillRect(x-1,-72,2,3.4);
+    for(let i=0;i<n;i++){g.save();g.translate(-20+i*20,-REJA);g.scale(.62,.72);choripan(g);g.restore();}
+    if(cuece>0&&n<3){g.save();g.translate(-20+n*20,-REJA);g.scale(.8,.8);g.globalAlpha=.35+.65*cuece;longaniza(g);g.restore();}      // se dora: ahi se ve cuanto falta
+    for(const x of [-21,21]){pinta(g,'#2a2434',()=>{g.arc(x,-9,9,0,7);},2);g.fillStyle='#a9a2b8';g.beginPath();g.arc(x,-9,3.6,0,7);g.fill();}
     if(quieto)return;
-    for(let i=0;i<4;i++){const f=(t*.45+i/4)%1;g.globalAlpha=.42*(1-f);g.fillStyle='#d9d0e2';g.beginPath();g.arc(-8+i*6+Math.sin(t*2+i*2)*5,-60-f*46,4+f*9,0,7);g.fill();}
+    for(let i=0;i<4;i++){const f=(t*.45+i/4)%1;g.globalAlpha=.42*(1-f);g.fillStyle='#d9d0e2';g.beginPath();g.arc(-14+i*6+Math.sin(t*2+i*2)*5-f*8,-80-f*44,4+f*9,0,7);g.fill();}
     g.globalAlpha=1;
+  }
+  // El fierro con que se empuja: sale del costado del tambor y termina en el puño (x,y), con su goma.
+  function manilla(g,x,y){
+    const f=()=>{g.moveTo(31,-54);g.bezierCurveTo(42,-54,x-9,y+22,x-3,y+4);};traza(g,7.6,T,f);traza(g,3.8,'#8d93a3',f);
+    for(const [w,c] of [[9,T],[5.4,'#a9632b']])traza(g,w,c,()=>{g.moveTo(x-6,y+8);g.lineTo(x+3,y-5);});
   }
 
   /* ---------- BAZUCA ---------- */
   // Tubo de cobre al hombro. Origen: el punto que descansa en el hombro; la boca queda en x = 58. `asoma`: si hay empanada lista.
-  const BOCA=58;
+  const BOCA=58,PUNOS=[14,46];
   function tubo(g,asoma=true){
     if(asoma){g.save();g.translate(BOCA+3,0);g.rotate(Math.PI/2);empanada(g,.82);g.restore();}
     const c=grad(g,0,-9,0,9,'#ffd09a','#d98a45','#a85a26','#6e3414');
@@ -84,13 +138,22 @@ const Armas=(()=>{
     g.fillStyle='#ffe3bf';g.fillRect(-36,-4.6,78,2);
     for(const x of [-34,-6,34]){g.fillStyle='#6e3414';g.fillRect(x,-7,6,14);g.fillStyle='#f3c07e';g.fillRect(x,-7,2,14);}
     g.fillStyle='#e9e4d4';g.fillRect(4,-3,24,7);g.fillStyle='#cf2230';g.fillRect(4,.5,24,3.5);g.fillStyle='#1d3f94';g.fillRect(4,-3,8,3.5);     // calcomania
-    pinta(g,'#3a3f4d',()=>{g.rect(15,-15,4,8);g.rect(12,-19,10,5);},2);                                                                       // mira
-    pinta(g,'#7a4420',()=>{g.moveTo(24,7);g.lineTo(33,7);g.lineTo(30,20);g.lineTo(23,20);g.closePath();},2.4);                                 // empuñadura
+    pinta(g,'#3a3f4d',()=>{g.rect(40,-12,3,5);},2);                                                                                          // mira: adelante de la cara, nunca encima
+    for(const x of [PUNOS[0],PUNOS[1]])pinta(g,'#7a4420',()=>{g.moveTo(x-5,7);g.lineTo(x+5,7);g.lineTo(x+3,24);g.lineTo(x-6,24);g.closePath();},2.4);   // las dos empuñaduras: gatillo y apoyo
+  }
+  // El disparo: destello en la boca, anillo de humo que avanza y soplo por la culata. `n`: pasos desde el tiro. Origen: el del tubo.
+  function fogonazo(g,n,quieto=false){
+    const k=n/9;
+    if(n<4){const r=quieto?20:[17,27,22,12][n];pinta(g,'#ff8a2a',()=>{for(let i=0;i<14;i++){const a=i*Math.PI/7,q=i%2?r*.5:r*(1+.35*Math.cos(a));g.lineTo(BOCA+9+Math.cos(a)*q,Math.sin(a)*q);}g.closePath();},2.2);g.fillStyle='#fff3b8';g.beginPath();g.ellipse(BOCA+7,0,r*.5,r*.34,0,0,7);g.fill();}
+    if(quieto)return;
+    g.globalAlpha=.8*(1-k);g.lineWidth=5*(1-k)+1;g.strokeStyle='#efe6f0';g.beginPath();g.ellipse(BOCA+12+n*4,0,4+n*.8,9+n*1.7,0,0,7);g.stroke();
+    g.fillStyle='#d9d0e2';for(let i=0;i<4;i++){g.beginPath();g.arc(-58-n*(2.6+i*.9),(i-1.5)*(3+n*.7),4+n*.7,0,7);g.fill();}
+    g.globalAlpha=1;
   }
   // La empanada de pino, con su repulgue. Origen: el centro. Mide 34 × 20.
   function empanada(g,k=1){
     g.save();g.scale(k,k);
-    pinta(g,grad(g,0,-13,0,8,'#ffd98a','#e8a13e','#b86a1e'),()=>{g.moveTo(-17,5);g.quadraticCurveTo(-16,-14,0,-14);g.quadraticCurveTo(16,-14,17,5);g.quadraticCurveTo(0,10,-17,5);},2.4);
+    pinta(g,grad(g,0,-13,0,8,'#ffd98a','#e8a13e','#b86a1e'),()=>{g.moveTo(-17,5);g.quadraticCurveTo(-16,-14,0,-14);g.quadraticCurveTo(16,-14,17,5);g.quadraticCurveTo(0,10,-17,5);g.closePath();},2.4);
     g.lineWidth=2;g.strokeStyle='#8a4a14';for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*4.4,6.5-Math.abs(i)*.5);g.lineTo(i*4.4+2.6,1.6);g.stroke();}
     g.fillStyle='#8a4a14';for(const [x,y] of [[-5,-7],[3,-9],[7,-3]]){g.beginPath();g.arc(x,y,1.3,0,7);g.fill();}
     g.restore();
@@ -102,11 +165,38 @@ const Armas=(()=>{
     g.fillStyle='#5fae3c';for(const x of [-9,-2,6,11])g.fillRect(x,-1+(x%3?1:-1),3,2.4);
     g.fillStyle='#f7dca6';g.beginPath();g.ellipse(0,6,14,2.6,0,0,7);g.fill();
   }
-  // Lo mismo, en el piso, para recogerlo. Origen: el piso.
-  function recogida(g,tipo){
-    if(tipo==='terremoto'){g.translate(0,-28);g.scale(.72,.72);garrafa(g);}
-    else if(tipo==='parrilla'){g.scale(.78,.78);tambor(g,3,0,true);}
-    else{g.translate(-3,-20);g.rotate(-.2);g.scale(.78,.78);tubo(g);}
+  // El vaso de terremoto: plastico, pipeño, granadina y la bola de helado de piña. Origen: la base. Mide 34 × 60.
+  function vaso(g){
+    traza(g,6.4,T,()=>{g.moveTo(4,-34);g.lineTo(13,-60);g.lineTo(20,-62);});traza(g,3.4,'#ff5a7a',()=>{g.moveTo(4,-34);g.lineTo(13,-60);g.lineTo(20,-62);});
+    pinta(g,'#fff1c4',()=>{g.arc(-3,-43,11.5,Math.PI*.9,Math.PI*2.1);g.quadraticCurveTo(9,-34,2,-36);g.quadraticCurveTo(-6,-33,-14,-39);},2.6);
+    g.fillStyle='#fffdf0';g.beginPath();g.ellipse(-7,-49,4,2.4,-.5,0,7);g.fill();pinta(g,'#e2203f',()=>{g.arc(-1,-55,3.8,0,7);},2);
+    const f=()=>{g.moveTo(-16,-38);g.lineTo(16,-38);g.lineTo(11,-1);g.quadraticCurveTo(0,1,-11,-1);g.closePath();};
+    pinta(g,grad(g,0,-38,0,0,'#ffe9a0','#f6b73c','#e8743a'),f,2.6);
+    g.save();g.beginPath();f();g.clip();
+    g.fillStyle='#d8294f';g.beginPath();g.moveTo(-17,-36);for(const [a,b] of [[-10,13],[-4,4],[2,20],[8,6],[16,12]])g.quadraticCurveTo(a-3,-36+b,a,-35);g.lineTo(17,-39);g.lineTo(-17,-39);g.fill();
+    g.fillStyle='#fff6db';g.beginPath();g.ellipse(0,-37,17,3,0,0,7);g.fill();g.fillStyle='#ffffff99';g.beginPath();g.moveTo(-12,-32);g.lineTo(-8,-32);g.lineTo(-6,-5);g.lineTo(-9,-5);g.fill();
+    g.restore();
+    traza(g,1.6,'#ffffffcc',()=>{g.moveTo(-16,-38);g.quadraticCurveTo(0,-34,16,-38);});
   }
-  return {garrafa,correa,manguera,pistola,delantal,tambor,tubo,empanada,choripan,recogida,BOCA};
+  // Lo que deja atras lo que vuela: vapor y chispas del choripan, humo de la empanada. `n`: pasos en el aire; `v`: su velocidad.
+  function rastro(g,tipo,n,v){
+    for(let i=1;i<=5;i++){if(n<i)break;g.globalAlpha=.5*(1-i/6);g.fillStyle=tipo==='pan'?(i%2?'#ffd79a':'#e8dfee'):'#efe6f0';g.beginPath();g.arc(-i*v*.95-8,Math.sin(n+i*1.7)*3+(tipo==='pan'?0:i*.6),(tipo==='pan'?3.6:5.4)+i*.9*(tipo==='pan'?-.35:1),0,7);g.fill();}
+    g.globalAlpha=1;
+  }
+  // Revienta la empanada: destello, humo, y el pino por el aire —masa, carne, huevo, aceituna— cayendo por su peso. `f`: 0 a 1.
+  function estallido(g,f,quieto=false){
+    if(!quieto)for(let i=0;i<8;i++){const a=i*Math.PI/4+.3,r=34+f*50;g.globalAlpha=.62*(1-f);g.fillStyle=i%2?'#e6dbe8':'#c9bccb';g.beginPath();g.arc(Math.cos(a)*r,Math.sin(a)*r*.7-f*16,12+f*12,0,7);g.fill();}
+    if(f<.4){const r=(quieto?52:40+f*95);g.globalAlpha=Math.min(1,1.5-f*3);pinta(g,'#ff8a2a',()=>{for(let i=0;i<22;i++){const a=i*Math.PI/11+.1,q=i%2?r*.58:r*(1+.16*Math.sin(i*5));g.lineTo(Math.cos(a)*q,Math.sin(a)*q);}g.closePath();},3);g.fillStyle='#ffe27a';g.beginPath();g.arc(0,0,r*.56,0,7);g.fill();g.fillStyle='#fffbe6';g.beginPath();g.arc(0,0,r*.3,0,7);g.fill();}
+    if(quieto){g.globalAlpha=1;return;}
+    const P=[['#e8a13e',7,4],['#8a4a22',4,3.4],['#fff8e2',5,3.6],['#2c2433',3.4,3.4],['#ffc93a',3,3],['#d98f33',6,4]];
+    for(let i=0;i<18;i++){const a=-Math.PI*(.04+.92*((i*.618)%1)),v=60+(i*37)%58,[c,rx,ry]=P[i%6],x=Math.cos(a)*v*f*1.25,y=Math.sin(a)*v*f*1.5+96*f*f;g.globalAlpha=Math.min(1,(1-f)*2.4);g.save();g.translate(x,y);g.rotate(i+f*9);pinta(g,c,()=>{g.ellipse(0,0,rx,ry,0,0,7);},1.7);g.restore();}
+    g.globalAlpha=1;
+  }
+  // Los iconos de los equipos son la COMIDA y nada mas: en el piso, y en el tablero. Origen: la base. Miden unas 60 de alto.
+  function recogida(g,tipo){
+    if(tipo==='terremoto')vaso(g);
+    else if(tipo==='parrilla'){for(const [x,y,a] of [[-11,-10,-.18],[12,-9,.16],[0,-24,-.05]]){g.save();g.translate(x,y);g.rotate(a);g.scale(1.12,1.12);choripan(g);g.restore();}}
+    else{g.save();g.translate(0,-15);g.rotate(-.12);empanada(g,1.4);g.restore();}
+  }
+  return {garrafa,correa,manguera,mangueraDos,pistola,delantal,tambor,manilla,tubo,fogonazo,chorro,charco,rastro,estallido,empanada,choripan,longaniza,vaso,recogida,BOCA,PUNOS,PICO,REJA};
 })();

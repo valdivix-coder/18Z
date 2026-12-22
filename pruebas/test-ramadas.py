@@ -354,14 +354,15 @@ with sync_playwright() as pw:
     ok(nb is True,'y se esconde cuando no hay nada que sustituir', nb)
     ctx.close()
 
-    # --- visual: la espuma va DEBAJO de los cuerpos, asi no tapa rostro ni aviso de ataque
+    # --- visual: el chorro sale del pico y nunca tapa rostro ni aviso de ataque
     ctx, pr, fallos = en_ramadas()
     vis = pr.evaluate("""probe(`(()=>{
       p.x=300;p.y=421;p.face=1;
       foes=[{x:520,y:421,face:-1,hp:100,cool:999,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:40,rest:0,push:0,runner:true}];
       const px=(x0,y0,w,h)=>{draw();return ctx.getImageData(x0*scale,y0*scale,w*scale,h*scale).data.join();};
-      p.eq=null;p.tiro=steps+9;                 // el mismo brazo estirado de quien rocia, sin equipo
-      const cara0=px(294,254,19,26), aviso0=px(490,250,60,60), franja0=px(520,396,200,50);
+      p.eq=Equipo.nuevo('terremoto');p.eq.activo=true;const mu={b:Cuerpos.brazo,c:Armas.chorro,m:Armas.mangueraDos,g:Armas.garrafa,p:Armas.pistola};Cuerpos.brazo=Armas.chorro=Armas.mangueraDos=Armas.garrafa=Armas.pistola=()=>{};
+      const cara0=px(294,254,19,26);Cuerpos.brazo=mu.b;Object.assign(Armas,{chorro:mu.c,mangueraDos:mu.m,garrafa:mu.g,pistola:mu.p});      // el mismo cuerpo, sin el equipo
+      p.eq=null;const aviso0=px(490,250,60,60), franja0=px(520,396,200,50);
       p.eq=Equipo.nuevo('terremoto');p.eq.activo=true;
       const cara1=px(294,254,19,26), aviso1=px(490,250,60,60);
       // CONTRAPARTE: sin esto la prueba pasa tambien si la espuma no existe. Se exige que
@@ -517,8 +518,9 @@ with sync_playwright() as pw:
     vis = pr.evaluate("""probe(`(()=>{
       foes=[];proy=[];p.x=300;p.y=421;p.face=1;
       const px=(x0,y0,w,h)=>{draw();return ctx.getImageData(x0*scale,y0*scale,w*scale,h*scale).data.join();};
-      p.eq=null;const cara0=px(294,254,19,26),carro0=px(200,380,80,50);
+      p.eq=null;const carro0=px(200,380,80,50);
       p.eq=Equipo.nuevo('parrilla');
+      const mu={d:Armas.delantal,b:Cuerpos.brazo};Armas.delantal=Cuerpos.brazo=()=>{};const cara0=px(294,254,19,26);Armas.delantal=mu.d;Cuerpos.brazo=mu.b;      // el mismo cuerpo, sin delantal ni brazos
       const cara1=px(294,254,19,26),carro1=px(200,380,80,50);
       proy.push({x0:400,x:400,y:421,dir:1,edad:15,alt:64});const vuelo1=px(380,330,40,90);
       proy.length=0;const vuelo0=px(380,330,40,90);
@@ -640,10 +642,11 @@ with sync_playwright() as pw:
     vis = pr.evaluate("""probe(`(()=>{
       foes=[];proy=[];expl=[];p.x=300;p.y=421;p.face=1;
       const px=(x0,y0,w,h)=>{draw();return ctx.getImageData(x0*scale,y0*scale,w*scale,h*scale).data.join();};
-      p.eq=null;const cara0=px(294,254,19,26),cuerpo0=px(300,270,90,60);
+      p.eq=null;const cuerpo0=px(300,270,90,60);
       p.eq=Equipo.nuevo('bazuca');
-      const cara1=px(294,254,19,26),cuerpo1=px(300,270,90,60),hud6=px(20,118,130,14);
-      p.eq.municion=5;const hud5=px(20,118,130,14);p.eq.municion=6;
+      const tb=Armas.tubo,br=Cuerpos.brazo;Armas.tubo=Cuerpos.brazo=()=>{};const cara0=px(294,254,19,26);Armas.tubo=tb;Cuerpos.brazo=br;      // el mismo cuerpo, sin el tubo
+      const cara1=px(294,254,19,26),cuerpo1=px(300,270,90,60),hud6=px(20,112,215,26);
+      p.eq.municion=5;const hud5=px(20,112,215,26);p.eq.municion=6;
       proy.push({tipo:'bazuca',x0:400,x:400,y:421,dir:1,edad:10,alt:48});const emp1=px(380,352,40,44);
       proy.length=0;const emp0=px(380,352,40,44);
       expl.push({x:500,y:421,t:3});const bum1=px(420,380,160,70);expl.length=0;const bum0=px(420,380,160,70);
