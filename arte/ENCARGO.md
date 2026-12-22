@@ -1,5 +1,7 @@
 # 18Z · Encargo de dibujos
 
+> El orden general de trabajo y el permiso para cambiar código están en [ENCARGO-MAESTRO.md](ENCARGO-MAESTRO.md). Aquí queda la especificación de retratos, hojas y marcha.
+
 Para el modelo que va a **dibujar**. Otro modelo programa el juego y va a medir, mirar e integrar lo que entregues. Con este documento y [personajes.json](personajes.json) te basta.
 
 **18Z** es un juego de peleas arcade chileno para celular en horizontal, de Simón. Los luchadores son caricaturas de sátira, dibujadas con cariño, de personas públicas chilenas. Se juega en https://18-z.vercel.app

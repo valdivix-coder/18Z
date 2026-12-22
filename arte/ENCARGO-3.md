@@ -1,6 +1,6 @@
 # 18Z · Encargo de dibujos nº 3: manos que toman cosas
 
-Para el modelo que va a **dibujar**. Lee antes [ENCARGO.md](ENCARGO.md): valen las mismas reglas de estilo, parecido, subida y revisión. Va después de los nº 1 y nº 2.
+Para el modelo que va a **dibujar**. Lee antes [ENCARGO.md](ENCARGO.md): valen las mismas reglas de estilo, parecido, subida y revisión. El orden general y las reglas para trabajar en el código están en [ENCARGO-MAESTRO.md](ENCARGO-MAESTRO.md).
 
 **El movimiento ya está hecho y no se toca.** Cada luchador se arma en el juego con piezas: torso, brazo, antebrazo y puño. La matemática decide dónde va cada una. Hoy esas piezas salen **recortadas** de un solo dibujo, el del golpe de puño, así que todos los agarres usan el mismo puño. Tu trabajo es dibujar esas piezas de verdad.
 
@@ -53,7 +53,7 @@ Fondo #FF00FF en todo. Mismo trazo y misma luz que `assets/combate-<id>.webp`: c
 - Pon la mano 1 sobre un palo vertical: los dedos lo rodean y se ve por arriba y por abajo.
 - Pon la 2 encima de la 1, pegada: parecen las dos manos de un bateador diestro.
 - Tapa la cara: por la manga y la mano se sabe quién es.
-- Las ocho manos tienen el mismo tamaño entre sí y calzan con la hoja de combate: el puño mide un cuarto del alto de la cabeza más el mentón.
+- Las ocho manos tienen el mismo tamaño entre sí, y puestas a la escala de la hoja de combate miden lo mismo que el puño de la pose 4.
 
 ## Para quien integre
 
