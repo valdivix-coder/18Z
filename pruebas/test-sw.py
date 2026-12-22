@@ -208,6 +208,11 @@ async def main():
         await pgj.goto(juego)
         await pgj.wait_for_function("typeof Arena !== 'undefined'", timeout=15000)
         ok(True, "con el armazon instalado el juego carga")
+
+        # Un dibujo repintado con el MISMO nombre: el navegador guarda el arte siete dias por su cuenta, asi que lo que
+        # falta en una version nueva se pide revalidando. Se mira el codigo, no el efecto (exigiria esperar esos dias).
+        trabajador = Path(ayuda.RAIZ, "sw.js").read_text(encoding="utf-8")
+        ok(trabajador.count('fetch(req, {cache:"no-cache"})') == 1, "el arte que falta en esta version se revalida con el servidor")
         await pgj.close()
 
         # ---------- R09 · S1 a S4: el paquete instalado manda, con una aplicacion anterior en uso ----------

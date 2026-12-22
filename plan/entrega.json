@@ -1,18 +1,18 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "Llegaron todos los dibujos: se destraban seis de las doce tareas que faltan",
+ "titulo": "La nueva Alameda y los dibujos nuevos ya están en el juego",
  "hecho": [
-  "Los ocho personajes están dibujados, con pelea y caminata, y pasan la revisión.",
-  "El Toño y Falsate tienen cara y ropa nuevas. El Boris va arremangado.",
-  "La Alameda tiene ocho escenarios nuevos, listos en una rama aparte.",
-  "Caminar ya es fluido en la versión publicada."
+  "Ocho escenarios nuevos en la Alameda, con BCD y el kiosco rehechos.",
+  "El Toño, La Mon y Pedrito pelean con dibujos nuevos y caminan con las dos piernas.",
+  "El Toño, Falsate y El Boris estrenan retrato en el selector.",
+  "El equipo ya no se despega de la espalda al caminar."
  ],
- "ahora": "Hay dos entregas terminadas que todavía no están en el juego: los personajes y la nueva Alameda. Toca integrarlas.",
+ "ahora": "Toca hacer jugable a La Mami, con su poder «Respiro». Después El Boris, Tatán y La Tía Evelyn.",
  "falta": {
   "cod": "Armas adaptadas a cada luchador, y la victoria con el final.",
   "arte": "Hacer jugables a La Mami, El Boris, Tatán y La Tía Evelyn. Dibujos listos.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "Pruébalo: camina con cualquier luchador, despacio y rápido."
+ "probar": "Pruébalo: recorre la Alameda con El Toño, desde La Moneda."
 }

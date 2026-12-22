@@ -35,8 +35,8 @@
      demas. Como los scripts llevan `?v=` en la URL, un archivo de otra
      version ni siquiera puede encontrarse.
    =================================================================== */
-var BUILD = "101";
-var SELLO = "4f3e979c2229";   /* huella del armazon, ver herramientas/sellar.py */
+var BUILD = "102";
+var SELLO = "493f76867ba2";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar
@@ -212,7 +212,9 @@ self.addEventListener("fetch", function(e){
      asi que la cache primero y a la red solo la primera vez. */
   e.respondWith(mio(req).then(function(hit){
     if(hit) return hit;
-    return fetch(req).then(function(r){ return guardar(req, r); })
+    /* Falta en ESTA version: se le pregunta al servidor aunque el navegador tenga una copia de la semana pasada con
+       el mismo nombre. Si no, un retrato repintado seguiria viendose viejo hasta siete dias. */
+    return fetch(req, {cache:"no-cache"}).then(function(r){ return guardar(req, r); })
       .catch(function(){ return Response.error(); });
   }));
 });

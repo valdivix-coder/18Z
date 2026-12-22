@@ -30,23 +30,26 @@ with sync_playwright() as pw:
         ok(len(r["m"]) == 60 and all(v[0] == "marcha" for v in r["m"]), f"{h}: caminando nunca pasa por la guardia", {v[0] for v in r["m"]})
         cu = [round(v[1] / r["W"]) for v in r["m"]]
         orden = [c for i, c in enumerate(cu) if not i or c != cu[i - 1]]
-        ciclo = [0, 1, 2, 3, 2, 1]; k = [i for i in range(6) if all(orden[j] == ciclo[(i + j) % 6] for j in range(len(orden)))]
-        ok(set(cu) == {0, 1, 2, 3} and k, f"{h}: abre, cierra, rodilla y vuelve a abrir, en orden", orden)
+        ciclo = [0, 1, 2, 3, 5, 4, 5, 6, 7, 1]; k = [i for i in range(10) if all(orden[j] == ciclo[(i + j) % 10] for j in range(len(orden)))]
+        ok(set(cu) == set(range(8)) and k, f"{h}: un paso con cada pierna, en orden: contacto, apoyo, cruce", orden)
         ok(11 <= len(orden) <= 13, f"{h}: doce cuadros en un segundo", len(orden))
         ok(len({(v[3], v[4], v[5], v[7], v[8]) for v in r["m"]}) == 1, f"{h}: todos los cuadros comparten caja: el equipo que lleva no tiembla", {(v[5], v[7]) for v in r["m"]})
         ok(any(v[0] == "atlas" and v[1:5] != r["g0"] for v in r["g"]), f"{h}: el golpe usa su dibujo de siempre")
+        e = run("route=null;p.x=300;p.attack=p.cool=0;p.eq={tipo:'terremoto',t:600};const R=ctx.fillRect,q=[];ctx.fillRect=function(x,y,a,b){if(this.fillStyle===Equipo.TIPOS.terremoto.colores.mochila.toLowerCase())q.push([Math.round(x),Math.round(a*10)/10]);return R.call(this,x,y,a,b)};try{p.moving=false;draw();press('right');for(let i=0;i<30;i++){tick();draw();}}finally{ctx.fillRect=R;release('right');p.eq=null}return q;")
+        ok(len(e) > 20 and max(abs(v[1] - e[0][1]) for v in e) < .6 and max(abs(v[0] - e[0][0]) for v in e) < 9, f"{h}: la mochila no crece ni se despega al caminar", [e[:2], e[-1:]])
         # la cara no se mueve de lugar, ni entre cuadros ni al arrancar; el zapato conserva su ancho
-        r = run("""const M=marchaDe(art[1],atlas[hero.id][1]),c=document.createElement('canvas');c.width=M.W*4;c.height=M.H;const g=c.getContext('2d');g.drawImage(M.hoja,0,0);const A=atlas[hero.id][0];
+        r = run("""const M=marchaDe(art[1],atlas[hero.id][1]),c=document.createElement('canvas');c.width=M.W*8;c.height=M.H;const g=c.getContext('2d');g.drawImage(M.hoja,0,0);const A=atlas[hero.id][0];
           const CW=c.width,D=g.getImageData(0,0,CW,c.height).data,op=(x,y)=>D[(y*CW+x)*4+3]>120;
-          const cara=k=>{let v=0;for(let y=0;y<M.H*.14;y++)for(let x=0;x<M.W;x++)if(op(k*M.W+x,y))v=Math.max(v,x);return (v-M.W/2+M.dx)*177/M.H;};
+          const cara=k=>{let v=0,y0=0;while(![...Array(M.W).keys()].some(x=>op(k*M.W+x,y0)))y0++;for(let y=y0;y<y0+M.H*.14;y++)for(let x=0;x<M.W;x++)if(op(k*M.W+x,y))v=Math.max(v,x);return (v-M.W/2+M.dx)*177/M.H;};
           const pies=k=>{const y0=Math.floor(M.H*.95),q=[];for(let x=0;x<M.W;x++){let s=0;for(let y=y0;y<M.H-2;y++)s+=op(k*M.W+x,y);q.push(s>0);}const t=[];let n=0;for(const s of q.concat(false)){if(s)n++;else{if(n>12)t.push(n);n=0;}}return t;};
           const ancho=k=>{let a=1e9,b=0;for(let y=Math.floor(M.H*.8);y<M.H;y++)for(let x=0;x<M.W;x++)if(op(k*M.W+x,y)){a=Math.min(a,x);b=Math.max(b,x);}return b-a;};
-          const borde=[0,1,2,3].some(k=>{for(let y=0;y<M.H;y++)if(op(k*M.W,y)||op(k*M.W+M.W-1,y))return true;});
+          const borde=[0,1,2,3,4,5,6,7].some(k=>{for(let y=0;y<M.H;y++)if(op(k*M.W,y)||op(k*M.W+M.W-1,y))return true;});
           c.width=A[2];c.height=A[3];g.drawImage(art[1],...A,0,0,A[2],A[3]);const E=g.getImageData(0,0,A[2],A[3]).data;let v=0;for(let y=0;y<A[3]*.14;y++)for(let x=0;x<A[2];x++)if(E[(y*A[2]+x)*4+3]>120)v=Math.max(v,x);
-          return {caras:[0,1,2,3].map(cara),quieto:(v-A[2]/2)*177/A[3],pies:[0,1].map(pies),ancho:[0,1,2,3].map(ancho),borde};""")
+          return {caras:[0,1,2,3,4,5,6,7].map(cara),quieto:(v-A[2]/2)*177/A[3],pies:[0,1,4,5].map(pies),ancho:[0,1,3,4,5,7].map(ancho),borde};""")
         ok(max(r["caras"] + [r["quieto"]]) - min(r["caras"] + [r["quieto"]]) < 2.5, f"{h}: la cara no salta al andar ni al arrancar", r)
-        ok(r["ancho"][0] > r["ancho"][1] * 1.12 > r["ancho"][2] * 1.12 * 1.12, f"{h}: la zancada se va cerrando", r["ancho"])
-        ok(len(r["pies"][0]) == len(r["pies"][1]) and all(abs(x - y) <= 4 for x, y in zip(*r["pies"])), f"{h}: el zapato no se angosta", r["pies"])
+        a = r["ancho"]
+        ok(a[0] > a[1] * 1.1 and a[1] > a[2] * 1.1 and a[3] > a[4] * 1.1 and a[4] > a[5] * 1.1, f"{h}: con las dos piernas, la zancada se va cerrando", a)
+        ok(all(len(p) == len(q) and all(abs(x - y) <= 5 for x, y in zip(p, q)) for p, q in (r["pies"][:2], r["pies"][2:])), f"{h}: el zapato no se angosta", r["pies"])
         ok(not r["borde"], f"{h}: ningun cuadro se corta contra el vecino")
 
     pies = run("return [marchaDe(art[1],atlas[hero.id][1]),...[0,3].map(k=>marchaDe(art[2],enemyRects[k]))].map(m=>m.pie*177/m.H)")

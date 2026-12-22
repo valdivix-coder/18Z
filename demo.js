@@ -511,8 +511,10 @@ window.Arena = (() => {
     $('share').textContent='MI POSTAL';
     if(action)$('retry').focus({preventScroll:true});
   }
-  const assetsFor=h=>['cerro-01','arena-'+h.id,'zombi-01','f-'+h.id];
-  function prepare(h){Promise.all(assetsFor(h).map(load)).catch(()=>{});}
+  // los cuatro primeros tienen puesto fijo en `art`; la marcha viaja al final y se guarda aparte (via.assets empieza en 4)
+  const assetsFor=h=>['cerro-01','combate-'+h.id,'zombi-01','f-'+h.id];
+  let pasos=null;
+  function prepare(h){Promise.all([...assetsFor(h),'camina-'+h.id].map(load)).catch(()=>{});}
   async function open(choice=SEL.last,campaign=false){
     if(mode!=='off'||!choice.power) return;
     const pedido=performance.now();
@@ -534,10 +536,11 @@ window.Arena = (() => {
     message(route?via.title:'SANTA LUCÍA','Preparando la pelea…');
     const files=assetsFor(hero);
     if(route)files.push(...via.assets);
+    files.push('camina-'+hero.id);
     try{
       const loaded=await esperar(files,run,()=>{if(mode==='loading')$('stats').textContent='Seguimos cargando…';});
       if(run!==serial)return;
-      art.splice(0,art.length,...loaded);
+      pasos=loaded.pop();art.splice(0,art.length,...loaded);
     }
     catch(e){
       if(run===serial){
@@ -1433,7 +1436,7 @@ window.Arena = (() => {
       p.x+=x/norm*218*dt; p.y+=y/norm*133*dt;
       if(Math.abs(x)>.15&&!p.attack) p.face=Math.sign(x);
       p.stride+=dt*Math.max(.5,Math.min(1,Math.hypot(x,y))); clamp(p);          // palanca a medias, paso mas lento
-      if(!p.jump&&Math.floor(p.stride*2)!==Math.floor((p.stride-dt)*2))A.fx("boot",p.x);
+      if(!p.jump&&Math.floor(p.stride*2.4)!==Math.floor((p.stride-dt)*2.4))A.fx("boot",p.x);
     }
 
     equipoTick();
@@ -1490,8 +1493,8 @@ window.Arena = (() => {
   // Regiones de los dos atlas. Anclar los pies y respetar la altura de cada pose.
   const atlas={
     pedrito:[[51,11,278,350],[419,12,297,348],[861,11,161,351],[25,396,331,350],[416,393,327,355],[777,396,338,352]],
-    lamon:[[55,10,271,352],[421,13,310,347],[862,10,184,352],[56,398,296,350],[402,390,345,358],[804,397,305,351]],
-    eltono:[[52,20,274,341],[431,18,281,336],[866,16,165,341],[21,405,317,338],[409,395,325,351],[794,402,324,342]]
+    lamon:[[58,16,268,350],[432,16,288,350],[880,16,160,350],[45,400,294,349],[408,401,336,349],[809,400,303,350]],
+    eltono:[[56,19,272,347],[425,17,291,349],[864,19,164,346],[38,397,307,352],[424,397,304,353],[793,398,334,352]]
   };
   /* R16 · el blindado sale del MISMO dibujo del pesado: se cambia el material pixel a pixel (casco, chaleco,
      pantalon, botas y ojos) conservando su luz y su contorno, y se le pone un visor. Se hace una vez. */
@@ -1544,49 +1547,66 @@ window.Arena = (() => {
     if(!alto){ctx.moveTo(40,-20);ctx.lineTo(4,10);ctx.lineTo(18,40);ctx.lineTo(-14,90);}
     ctx.stroke();ctx.restore();
   }
-  /* LA MARCHA. Antes se alternaban paso, rodilla y GUARDIA: a mitad de cada zancada el cuerpo giraba al frente y
-     subia los puños. Aqui se arma una zancada de seis cuadros con el MISMO dibujo: las piernas del paso se acercan al
-     eje por cizalla (el zapato no cambia de ancho) hasta la rodilla, y se vuelven a abrir. Todos los cuadros comparten
-     caja y la cara no se mueve de lugar. Se hace una vez por dibujo, en la carga. */
-  const ZANCADA=[0,1,2,3,2,1],SUBE=[0,0,1,3,1,0],marchas=new WeakMap();
+  /* LA MARCHA. Una zancada cierra y abre las piernas y nunca pasa por la guardia. Quien pelea trae sus seis dibujos
+     (`camina-<id>`: contacto, apoyo y cruce de cada pierna); al zombi se le arma con su paso y su rodilla. En ambos
+     casos el cuadro intermedio sale del contacto, acercando cada pierna al eje por cizalla: el zapato no cambia de
+     ancho. Todos los cuadros comparten caja y la cara no se mueve de lugar. Se hace una vez por dibujo, en la carga. */
+  const marchas=new WeakMap(),ARRASTRE=[0,1,2,3,2,1],SUBE=[0,0,1,3,1,0];
   const marchaDe=(img,caja)=>marchas.get(img)?.[caja.join()]||null;
-  function armaMarcha(img,paso,rodilla,dir,cadera,fija){
-    const [,,W0,H]=paso,W=W0+60,hoja=document.createElement('canvas');hoja.width=W*4;hoja.height=H;
-    const g=hoja.getContext('2d'),lee=c=>{
-      const t=document.createElement('canvas');t.width=c[2];t.height=H;const q=t.getContext('2d',{willReadFrequently:true});
-      q.drawImage(img,...c,0,0,c[2],H);return {t,w:c[2],d:q.getImageData(0,0,c[2],H).data};
-    };
-    const op=(m,x,y)=>m.d[(y*m.w+x)*4+3]>120;
-    const cara=m=>{let v=dir>0?0:m.w;for(let y=0;y<H*.14;y++)for(let x=0;x<m.w;x++)if(op(m,x,y))v=dir>0?Math.max(v,x):Math.min(v,x);return v;};
-    const a=lee(paso),b=lee(rodilla),huecos=[];
-    for(let y=Math.floor(H*.78);y<H*.9;y++){                       // el eje es el medio del hueco entre las piernas
+  const lee=(img,c,H=c[3])=>{
+    const t=document.createElement('canvas');t.width=c[2];t.height=H;const q=t.getContext('2d',{willReadFrequently:true});
+    q.drawImage(img,...c,0,0,c[2],H);return {t,w:c[2],H,d:q.getImageData(0,0,c[2],H).data};
+  };
+  const lleno=(m,x,y)=>m.d[(y*m.w+x)*4+3]>120;
+  const caraDe=(m,dir)=>{                                           // hasta donde llega la cara, hacia donde mira
+    let y0=0;while(y0<m.H-1&&!m.d.subarray(y0*m.w*4,(y0+1)*m.w*4).some((v,i)=>i%4===3&&v>120))y0++;
+    let v=dir>0?0:m.w;for(let y=y0;y<y0+m.H*.14;y++)for(let x=0;x<m.w;x++)if(lleno(m,x,y))v=dir>0?Math.max(v,x):Math.min(v,x);return v;
+  };
+  const suelas=(m,a=0,b=m.w)=>{let x0=b,x1=a;for(let y=Math.floor(m.H*.95);y<m.H;y++)for(let x=a;x<b;x++)if(lleno(m,x,y)){x0=Math.min(x0,x);x1=Math.max(x1,x);}return (x0+x1)/2;};
+  // El medio del hueco entre las piernas, a media canilla.
+  function ejeDe(m){
+    const h=[];
+    for(let y=Math.floor(m.H*.78);y<m.H*.9;y++){
       let ant=-1,mejor=15,eje=0;
-      for(let x=0;x<a.w;x++)if(op(a,x,y)){if(ant>=0&&x-ant>mejor){mejor=x-ant;eje=(x+ant)/2;}ant=x;}
-      if(eje)huecos.push(eje);
+      for(let x=0;x<m.w;x++)if(lleno(m,x,y)){if(ant>=0&&x-ant>mejor){mejor=x-ant;eje=(x+ant)/2;}ant=x;}
+      if(eje)h.push(eje);
     }
-    if(!huecos.length)return;
-    const eje=Math.round(huecos.sort((x,y)=>x-y)[huecos.length>>1]),lim=[a.w,0,a.w,0];
-    for(let y=Math.floor(H*.93);y<H;y++)for(let x=0;x<a.w;x++)if(op(a,x,y)){const k=x<eje?0:2;lim[k]=Math.min(lim[k],x);lim[k+1]=Math.max(lim[k+1],x);}
-    const izq=eje-(lim[0]+lim[1])/2,der=(lim[2]+lim[3])/2-eje,corte=Math.floor(H*cadera),frente=cara(a);
-    [0,.3,.6].forEach((k,i)=>{
-      const x0=W*i+30;g.drawImage(a.t,0,0,a.w,k?corte:H,x0,0,a.w,k?corte:H);
-      if(k)for(const lado of [0,1])for(let y=corte;y<H;y++){
-        const s=Math.round((lado?-der:izq)*k*Math.min(1,(y-corte)/(H*.93-corte)));
-        if(lado)g.drawImage(a.t,eje,y,a.w-eje,1,x0+eje+s,y,a.w-eje,1);else g.drawImage(a.t,0,y,eje+1,1,x0+s,y,eje+1,1);
-      }
-    });
-    const xb=30+frente-cara(b);g.drawImage(b.t,W*3+xb,0);
-    let b0=b.w,b1=0;for(let y=Math.floor(H*.95);y<H;y++)for(let x=0;x<b.w;x++)if(op(b,x,y)){b0=Math.min(b0,x);b1=Math.max(b1,x);}
-    const todas=marchas.get(img)||{};marchas.set(img,todas);
-    // la cara queda donde la tiene la pose quieta: al echar a andar el cuerpo no salta
-    const dx=fija?0:(q=>cara(q)-q.w/2)(lee(atlas[hero.id][0]))-(frente+30-W/2);
-    todas[paso.join()]={hoja,W,H,dx,pie:((eje+30)*2+(xb+(b0+b1)/2))/3-W/2+dx};      // pie: donde pisa en promedio, para la sombra
+    return h.length?Math.round(h.sort((x,y)=>x-y)[h.length>>1]):0;
+  }
+  function cierra(g,m,x0,k,cadera){                                  // k: cuanto se acercan las piernas al eje
+    const eje=ejeDe(m),corte=k&&eje?Math.floor(m.H*cadera):m.H;
+    g.drawImage(m.t,0,0,m.w,corte,x0,0,m.w,corte);
+    if(corte===m.H)return;
+    const izq=eje-suelas(m,0,eje),der=suelas(m,eje,m.w)-eje;
+    for(const lado of [0,1])for(let y=corte;y<m.H;y++){
+      const s=Math.round((lado?-der:izq)*k*Math.min(1,(y-corte)/(m.H*.93-corte)));
+      if(lado)g.drawImage(m.t,eje,y,m.w-eje,1,x0+eje+s,y,m.w-eje,1);else g.drawImage(m.t,0,y,eje+1,1,x0+s,y,eje+1,1);
+    }
+  }
+  function guardaMarcha(img,caja,m){const t=marchas.get(img)||{};marchas.set(img,t);t[caja.join()]=m;}
+  // El zombi: paso, cerrado, mas cerrado y rodilla.
+  function armaMarcha(img,paso,rodilla,dir,cadera){
+    const a=lee(img,paso),b=lee(img,rodilla,a.H),W=a.w+60,H=a.H,hoja=document.createElement('canvas');hoja.width=W*4;hoja.height=H;
+    const g=hoja.getContext('2d'),xb=30+caraDe(a,dir)-caraDe(b,dir);
+    if(!ejeDe(a))return;
+    [0,.3,.6].forEach((k,i)=>cierra(g,a,W*i+30,k,cadera));
+    g.drawImage(b.t,W*3+xb,0);
+    guardaMarcha(img,paso,{hoja,W,H,dx:0,ref:paso,orden:ARRASTRE,sube:SUBE,pie:((ejeDe(a)+30)*2+xb+suelas(b))/3-W/2});
+  }
+  // Quien pelea: contacto, contacto que se cierra, apoyo y cruce de una pierna, y lo mismo con la otra.
+  const LADO=384,SUELO=[366,750],ZANCADA=[0,1,2,3,5,4,5,6,7,1];
+  function dibujaMarcha(img,caja,quieta){
+    const W=LADO,H=354,hoja=document.createElement('canvas');hoja.width=W*8;hoja.height=H;
+    const g=hoja.getContext('2d'),celda=i=>lee(img,[LADO*(i%3),SUELO[i/3|0]-H,LADO,H]),c=[0,1,2,3,4,5].map(celda);
+    [[0,0],[0,.3],[1,0],[2,0],[3,0],[3,.3],[4,0],[5,0]].forEach(([i,k],n)=>cierra(g,c[i],W*n,k,.55));
+    const q=lee(art[1],quieta),dx=(caraDe(q,1)-q.w/2)*H/q.H-(caraDe(c[0],1)-W/2);     // la cara, donde la tiene al estar quieto
+    guardaMarcha(art[1],caja,{hoja,W,H,dx,ref:quieta,orden:ZANCADA,sube:null,pie:c.reduce((s,m)=>s+suelas(m),0)/6-W/2+dx});
   }
   // Los rivales que nacen de otro dibujo se arman en la CARGA: dentro de la pelea serian un tiron.
   function preparaAtlas(){
     const c=atlas[hero.id];
-    if(!marchaDe(art[1],c[1]))armaMarcha(art[1],c[1],c[2],1,.5);
-    for(const i of [0,3])if(!marchaDe(art[2],enemyRects[i]))armaMarcha(art[2],enemyRects[i],enemyRects[i+1],-1,.64,true);
+    if(!marchaDe(art[1],c[1]))dibujaMarcha(pasos,c[1],c[0]);
+    for(const i of [0,3])if(!marchaDe(art[2],enemyRects[i]))armaMarcha(art[2],enemyRects[i],enemyRects[i+1],-1,.64);
     if(route?.via==='alameda')atlasBlindado();if(route?.via==='fonda')Jefes.preparar(art[2]);}
   const enemyRects=[[45,17,403,454],[556,22,328,450],[971,14,560,457],
     [38,526,414,475],[549,528,322,472],[970,525,563,476]];
@@ -1599,8 +1619,8 @@ window.Arena = (() => {
   // y apoyo central para el paso corto, la patada y el retorno.
   const offsets={
     pedrito:[0,0,1,17,49,15],
-    lamon:[0,0,0,7,42,10],
-    eltono:[0,0,-15,11,45,17]
+    lamon:[0,0,-4,7,43,10],
+    eltono:[0,0,-15,8,53,15]
   };
   // E04 · lo que se lee en el piso: la franja de la carga (chevrones hacia donde va) y el aro dorado de la exposicion.
   function dibujaDueloPiso(){
@@ -1648,7 +1668,7 @@ window.Arena = (() => {
   }
   function sprite(a){
     const player=a===p,poseJefe=a.jefe?faseJefe():'';
-    // doce cuadros por segundo a pie: un paso cada medio segundo, que es lo que avanza la zancada. El zombi arrastra.
+    // doce cuadros por segundo y cinco por paso: el pie avanza casi lo que avanza el cuerpo. El zombi arrastra.
     const walk=Math.floor(a.stride*(player?12:a.runner?8:5)+1e-6);
     const strike=p.attack && p.age>=moves[p.kind].wind;
     const plant=p.kind==='kick' && !p.hurt && !p.moving && !strike &&
@@ -1657,7 +1677,7 @@ window.Arena = (() => {
       :(a.heavy&&!a.jefe?3:0)+(a.attack||(a.jefe&&['carga','aire','fuego'].includes(poseJefe))?2:walk%2);
     const propio=a.jefe||(a.agente&&(a.dama?'seguidora':'agente'));
     const andando=player?p.moving&&!p.grip&&!p.jump&&!strike&&!plant:!propio&&!a.blindado&&!a.attack;
-    const marcha=andando?marchaDe(player?art[1]:art[2],player?atlas[hero.id][1]:enemyRects[a.heavy?3:0]):null,cuadro=ZANCADA[walk%6];
+    const marcha=andando?marchaDe(player?art[1]:art[2],player?atlas[hero.id][1]:enemyRects[a.heavy?3:0]):null,cuadro=marcha?marcha.orden[walk%marcha.orden.length]:0;
     const box=marcha?[marcha.W*cuadro,0,marcha.W,marcha.H]:(player?atlas[hero.id]:propio?Jefes.rects:enemyRects)[idx];
     const z=hondo(a.y);
     const h=(player?177:a.jefe?236:a.agente?182:a.heavy?169:162)*z;
@@ -1714,7 +1734,8 @@ window.Arena = (() => {
       if(poseJefe==='expuesto'||poseJefe==='recupera'){ctx.rotate(-.13);if(!REDUCE)ctx.translate(0,Math.round(Math.sin(now*9)*2));}
     }
     const adjust=marcha?marcha.dx*w/box[2]:player?offsets[hero.id][idx]:a.attack?-19:0;
-    if(marcha&&!REDUCE)ctx.translate(0,-SUBE[walk%6]);
+    if(marcha?.sube&&!REDUCE)ctx.translate(0,-marcha.sube[walk%6]);
+    const wq=marcha?marcha.ref[2]*h/marcha.ref[3]:w;             // el equipo se mide contra el cuerpo quieto, no contra la caja de la marcha
     if(player && strike && !REDUCE && idx!==5){
       // El arco muestra el límite efectivo aun si la pose es más corta.
       const kick=idx===4, end=moves[p.kind].range;
@@ -1728,8 +1749,8 @@ window.Arena = (() => {
     if(player && !p.jump && !p.grip && !p.moving && !p.attack && !REDUCE)ctx.translate(0,Math.round(Math.sin(now*4)*1.5));
     if(player&&p.eq?.tipo==='terremoto'){   // mochila a la espalda (detras del cuerpo)
       const C=Equipo.TIPOS[p.eq.tipo].colores;
-      ctx.fillStyle=C.mochila;ctx.fillRect(-w*.47+adjust,-h*.68,w*.2,h*.26);
-      ctx.fillStyle=C.borde;ctx.fillRect(-w*.47+adjust,-h*.52,w*.2,h*.05);
+      ctx.fillStyle=C.mochila;ctx.fillRect(-wq*.47+adjust,-h*.68,wq*.2,h*.26);
+      ctx.fillStyle=C.borde;ctx.fillRect(-wq*.47+adjust,-h*.52,wq*.2,h*.05);
     }
     if(a.jefe==='lucia'){                       // la sarten, en la mano de cada pose
       const [mx,my]=[[152,250],[622,250],[1030,196]][idx],q=w/box[2];
@@ -1738,33 +1759,33 @@ window.Arena = (() => {
     ctx.drawImage(marcha?marcha.hoja:player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
     if(!player&&a.blindado)dibujaEscudo(a,box,w,h,adjust);
     if(player&&p.eq?.tipo==='parrilla'){    // delantal blanco: el texto se dibuja SIN el espejo del cuerpo
-      ctx.fillStyle='#fffdf2';ctx.fillRect(adjust-w*.15,-h*.56,w*.3,h*.27);
-      ctx.fillStyle='#8f1d12';ctx.fillRect(adjust-w*.15,-h*.56,w*.3,h*.03);
+      ctx.fillStyle='#fffdf2';ctx.fillRect(adjust-wq*.15,-h*.56,wq*.3,h*.27);
+      ctx.fillStyle='#8f1d12';ctx.fillRect(adjust-wq*.15,-h*.56,wq*.3,h*.03);
       ctx.save();ctx.translate(adjust,-h*.36);ctx.scale(p.face,1);
       text('I ♥ PARRILLERO',0,0,Math.max(4,6*z),'#8f1d12','center');
       ctx.restore();
     }
     if(player&&p.eq?.tipo==='bazuca'){      // tubo corto de cobre al hombro: apunta hacia adelante, lejos del rostro
       ctx.save();ctx.translate(adjust,-h*.52);ctx.rotate(-.06);
-      ctx.fillStyle='#c27a3a';ctx.fillRect(-w*.22,-5*z,w*.62,10*z);
-      ctx.fillStyle='#e8a15a';ctx.fillRect(-w*.22,-5*z,w*.62,3*z);
-      ctx.fillStyle='#3a1f12';ctx.fillRect(w*.40,-6*z,4*z,12*z);
-      ctx.fillStyle='#e6b04a';ctx.fillRect(-w*.22,-6*z,3*z,12*z);
+      ctx.fillStyle='#c27a3a';ctx.fillRect(-wq*.22,-5*z,wq*.62,10*z);
+      ctx.fillStyle='#e8a15a';ctx.fillRect(-wq*.22,-5*z,wq*.62,3*z);
+      ctx.fillStyle='#3a1f12';ctx.fillRect(wq*.40,-6*z,4*z,12*z);
+      ctx.fillStyle='#e6b04a';ctx.fillRect(-wq*.22,-6*z,3*z,12*z);
       ctx.restore();
     }
     if(player&&p.arma&&armaDe(p.arma.id)){   // R15: el implemento en la mano (lo que lleva se ve; el punto de apoyo no cambia)
       const T=armaDe(p.arma.id),golpe=!!(p.attack&&p.mv),m=p.mv||T;
       // reposo: al hombro. Preparar: atras. Activo: barrido al frente, con la mano donde la pone la pose del puño.
       const giro=!golpe?-1.05:p.age<m.wind?-1.05-.9*p.age/m.wind:-1.95+2.2*Math.min(1,(p.age-m.wind+1)/3);
-      ctx.save();ctx.translate(golpe?w*.3+adjust:w*.2+adjust,golpe?-h*.66:-h*.6);ctx.rotate(giro);ctx.scale(z,z);
+      ctx.save();ctx.translate(golpe?wq*.3+adjust:wq*.2+adjust,golpe?-h*.66:-h*.6);ctx.rotate(giro);ctx.scale(z,z);
       via.dibujaArma?.(ctx,p.arma.id,p.arma.usos);
       ctx.restore();
     }
     if(player&&p.eq?.tipo==='terremoto'){   // manguera: de la mochila a las manos, a la altura de la cintura
       const C=Equipo.TIPOS[p.eq.tipo].colores;
       ctx.strokeStyle=C.borde;ctx.lineWidth=4*z;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(-w*.3+adjust,-h*.5);ctx.quadraticCurveTo(0,-h*.28,w*.22+adjust,-h*.44);ctx.stroke();
-      ctx.fillStyle=C.centro;ctx.beginPath();ctx.arc(w*.24+adjust,-h*.44,4.5*z,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.moveTo(-wq*.3+adjust,-h*.5);ctx.quadraticCurveTo(0,-h*.28,wq*.22+adjust,-h*.44);ctx.stroke();
+      ctx.fillStyle=C.centro;ctx.beginPath();ctx.arc(wq*.24+adjust,-h*.44,4.5*z,0,Math.PI*2);ctx.fill();
     }
     ctx.restore();
   }

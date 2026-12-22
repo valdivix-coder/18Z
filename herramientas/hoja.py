@@ -254,7 +254,7 @@ def todo():
 
 def vista(at, cajas):
     """Lo que hay que MIRAR: tamaño real sobre la noche y sobre el dia, y ampliado."""
-    ped = Image.open(os.path.join(RAIZ, "assets", "arena-pedrito.webp")).convert("RGBA")
+    ped = Image.open(os.path.join(RAIZ, "assets", "combate-pedrito.webp")).convert("RGBA")
     pc = [51, 11, 278, 350]
     V = Image.new("RGB", (1500, 1010), (24, 19, 45))
     d = ImageDraw.Draw(V)

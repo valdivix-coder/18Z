@@ -54,7 +54,7 @@ Aplica las secciones pertinentes de [la guía de arte](../GUIA-04-4.md). Si falt
 
 El reparto vive en `PERSONAJES`. No duplicar en el selector. La ficha y el retrato no son atlas de combate. Requisitos de entrada del canal arte: referencia aportada y autorizada para el uso, material de combate permitido y comprobación del movimiento de Pedrito en teléfono. Para personas públicas utilizar solo material de referencia pertinente suministrado por el usuario para el juego. Si falta, conservar la ficha en reserva, usar un actor de pruebas abstracto fuera de producción y avanzar código independiente. No inventar permisos, nombres, retratos, imitaciones de voz ni aprobaciones.
 
-Una alta por ciclo. Con recursos disponibles revisar `assets/p-<id>.webp`, `f-<id>.webp`, `arena-<id>.webp`, recortes, seis poses, anclas, giro, habilidad, audio, guardia y postal. Probar tres oleadas, corredor, escudo, asistencia, campaña en ambas vías y guardado independiente. No habilitar `power` antes de que todo funcione. Actualizar las expectativas de recuento en las pruebas manteniendo los casos previos. Identificar las habilidades propuestas en las fichas como decisiones de diseño todavía sujetas a pruebas.
+Una alta por ciclo. Con recursos disponibles revisar `assets/p-<id>.webp`, `f-<id>.webp`, `combate-<id>.webp`, `camina-<id>.webp`, recortes, seis poses, anclas, giro, habilidad, audio, guardia y postal. Probar tres oleadas, corredor, escudo, asistencia, campaña en ambas vías y guardado independiente. No habilitar `power` antes de que todo funcione. Actualizar las expectativas de recuento en las pruebas manteniendo los casos previos. Identificar las habilidades propuestas en las fichas como decisiones de diseño todavía sujetas a pruebas.
 
 ## 6. Medición física
 

@@ -12,7 +12,7 @@ const Firma=(()=>{
     const rig={
       pedrito:[.38,.26,.66,.21,1,1],
       lamon:[.42,.29,.69,.25,1.2,1.4],
-      eltono:[.38,.28,.69,.27,.8,1.1]
+      eltono:[.37,.30,.74,.28,.8,1.1]
     }[id];
     if(!rig||REDUCE)return;
     const img=$('p1Sprite'), cv=$('guardia'),v=version;

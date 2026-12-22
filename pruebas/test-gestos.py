@@ -114,7 +114,7 @@ async def main():
         async def _tarde(r):
             await liberar_carga.wait()
             await r.continue_()
-        await pt.route("**/assets/arena-pedrito.webp*", _tarde)
+        await pt.route("**/assets/combate-pedrito.webp*", _tarde)
         await pt.goto(ayuda.servidor()); await pt.tap("#skip"); await pt.wait_for_selector("#title.ready")
         ses = await ctx.new_cdp_session(pt)
         async def centro(sel):
