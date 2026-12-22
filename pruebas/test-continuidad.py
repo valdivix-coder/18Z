@@ -1,7 +1,7 @@
 """R17 · Continuidad de la Alameda y prueba de aceptacion.
 
  · la ruta clasica (sin tocar nada) y la ruta explorada (todo roto, todo recogido, blindado incluido), con los
-   tres luchadores y los dos esquemas de control: 3, 7, 13, 20 y 23 bajas, $1.600 como tope y un solo bono;
+   tres luchadores y los dos esquemas de control: 3, 7, 13, 20 y 24 bajas, $1.600 como tope y un solo bono;
  · los mismos cuadros a 30, 60 y 120 Hz dan la misma partida; en pausa nada avanza;
  · ida y vuelta: las recompensas no reaparecen; el arma de ocasion no sube al Metro;
  · una misma señal (re-la-fa) enlaza las cuatro etapas, tambien por escrito; en la fonda se corta en la tercera nota;
@@ -20,7 +20,7 @@ INY = (R / "demo.js").read_text().replace("  return {open,prepare", "window.prob
 
 # El guion. `explora`: rompe y recoge todo antes de cada puerta. `gestos`: ataca con el clasificador de R12.
 BOT = r"""(()=>{
-  cancelAnimationFrame(frame);route.parte=null;ocultaParte();
+  cancelAnimationFrame(frame);
   const explora=EXPLORA,gestos=GESTOS,log=[],visto={blindado:0,armas:[],max:0};let id=50;
   const suelta=()=>{for(const k of ['left','right','up','down'])release(k);};
   const golpe=(k)=>{
@@ -53,6 +53,7 @@ BOT = r"""(()=>{
         const o=via.decorado.find(o=>o.x<puerta-30&&(route.deco.e[o.id]||0)<2);
         if(q)meta={x:q.x,y:q.y};else if(o)meta={x:o.x-70,y:o.y,o};
       }
+      if(route.safe.index===5&&!route.safe.papel)meta={x:papelX(),y:424};      // el papel es obligatorio
       if(!meta){release('left');release('up');release('down');press('right');}
       else{
         const ax=meta.x-w,ay=Math.max(383,Math.min(465,meta.y))-p.y;
@@ -62,6 +63,7 @@ BOT = r"""(()=>{
       }
     }
     tick();
+    if(mode==='lectura')LEE;
     if(old!==route.safe.index){if(foes.length||reserve.length)throw Error('puerta prematura');log.push(kills);}
   }
   suelta();draw();
@@ -85,23 +87,23 @@ with sync_playwright() as pw:
     def jugar(h, explora, gestos):
         abrir(h)
         pg.evaluate("g=>probe('elegirEsquema(\"'+(g?'gestos':'botones')+'\")')", gestos)
-        return pg.evaluate("s=>probe(s)", BOT.replace("EXPLORA", str(explora).lower()).replace("GESTOS", str(gestos).lower()))
+        return pg.evaluate("s=>probe(s)", BOT.replace("LEE", ayuda.LEE).replace("EXPLORA", str(explora).lower()).replace("GESTOS", str(gestos).lower()))
 
     # ---------- 1 · clasica y explorada, tres luchadores, dos esquemas ----------
-    BAJAS = [3, 7, 13, 20, 23]
+    BAJAS = [3, 7, 13, 20, 24]
     for h in ("elboris", "lamami", "pedrito", "lamon", "eltono"):
         for gestos in (False, True):
             r = jugar(h, False, gestos)
             n = h + (" con gestos" if gestos else " con botones")
-            ok(r["mode"] == "result" and r["hp"] > 0 and r["log"] == BAJAS and r["visto"]["max"] <= 3, n + ": ruta clasica completa, 3/7/13/20/23 bajas y nunca mas de tres rivales", r)
-            ok(r["vuelto"] == 0 and r["rotos"] == [] and r["visto"]["blindado"] == 0 and "VUELTO" not in r["texto"], n + ": sin explorar no hay vuelto, ni blindado, ni premio", r)
+            ok(r["mode"] == "result" and r["hp"] > 0 and r["log"] == BAJAS and r["visto"]["max"] <= 3, n + ": ruta clasica completa, 3/7/13/20/24 bajas y nunca mas de tres rivales", r)
+            ok(r["vuelto"] == 0 and r["rotos"] == ["P02"] and r["visto"]["blindado"] == 1 and "VUELTO" not in r["texto"], n + ": sin explorar no hay vuelto, ni premio", r)
             if not gestos:
-                ok(r["score"] == 3210 + 1000 + 5 * r["hp"], n + ": 3210 + 1000 + 5 x salud, como en B78", [r["score"], r["hp"]])
+                ok(r["score"] == 3710 + 1000 + 5 * r["hp"], n + ": 3710 + 1000 + 5 x salud, como en B78", [r["score"], r["hp"]])
             r = jugar(h, True, gestos)
-            ok(r["mode"] == "result" and r["hp"] > 0 and r["log"] == BAJAS and r["visto"]["max"] <= 3, n + ": ruta explorada, las MISMAS bajas con el blindado", r)
+            ok(r["mode"] == "result" and r["hp"] > 0 and r["log"] == BAJAS and r["visto"]["max"] <= 3, n + ": ruta explorada, las MISMAS bajas con Paco Zombie", r)
             ok(r["vuelto"] == 1600 and "VUELTO RESCATADO   ·   $1.600" in r["texto"], n + ": explorando todo se cobran $1.600 exactos", r)
             ok(r["visto"]["blindado"] == 1 and r["visto"]["armas"][:1] == ["bate"] and all(k in r["rotos"] for k in ("B01", "K01", "M01", "M02", "M03", "M04", "M05", "P01", "P02", "S01")),
-               n + ": todo se rompe, hay arma y aparece el blindado", r)
+               n + ": todo se rompe, hay arma y está Paco Zombie", r)
     arma = pg.evaluate("probe('JSON.stringify(semillaDeTraspaso())')")
     ok("arma" not in arma and "deco" not in arma, "al Metro no suben ni el arma de ocasion ni el decorado", arma)
 
@@ -131,7 +133,7 @@ with sync_playwright() as pw:
     for f in (30, 60, 120):
         abrir("pedrito")
         hz[f] = pg.evaluate("""f=>probe(`(()=>{cancelAnimationFrame(frame);const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;
-          reset();mode='fight';route.parte=null;let t=1000;last=t;debt=0;press('right');
+          reset();mode='fight';let t=1000;last=t;debt=0;press('right');
           const n=${f}*8;for(let i=0;i<n;i++){t+=1000/${f};loop(t);if(steps>=600)release('right');}
           release('right');window.requestAnimationFrame=raf;
           return [Math.round((route.cam+p.x)),p.hp,kills,foes.length,route.locked,steps];})()`)""", f)

@@ -213,13 +213,15 @@ código | R11 | test-gestos test-inicio test-combate test-ramadas test-fisica te
 Evidencia `pruebas/test-clasificador.py` las mismas intenciones al mismo paso en 568x320, 640x360 y 844x390, ambas manos
 
 ## R13 · La transmisión del 17 y el Kioskito
-código | R10 | test-portada test-inicio test-ruta test-rotulos test-audio test-transiciones test-transmision
+código | R10 | test-portada test-inicio test-ruta test-rotulos test-audio test-transiciones test-historia
 
 **Archivos.** `inicio.html`, `demo.css`, `demo.js` y `game/stages.js`. Seguir el guion, fechas, titulares y audio en [HISTORIA · R13](HISTORIA.md).
 
 **Aceptar.** El arranque sigue siendo jugable desde el primer cuadro de campaña. Omitir conserva destino y control, no repite prólogo ni duplica ataque. Siete portadas ficticias legibles, pista de ruta incluso sin audio y continuidad hasta Baquedano. Comprobar material ausente antes de cerrar.
 
-Evidencia `pruebas/test-transmision.py` la locucion se rotula PROVISIONAL con su aprobacion pendiente
+**Reemplazada en B106** por [La Víspera](vispera/PLAN.md): los textos de introducción pasan a pantallas de lectura con el juego detenido y el destino solo lo revela el papel.
+
+Evidencia `pruebas/test-historia.py` el aviso del vendedor sigue siendo de dos mitades y no inmoviliza
 
 ## R14 · Romper cajas, bolsas y televisores de BCD
 código | R13 | test-ruta test-fonda test-combate test-fisica test-estable test-decorado
@@ -245,6 +247,8 @@ código | R15 | test-ruta test-combate test-fisica test-audio test-inicio test-b
 **Archivos.** `game/stages.js`, `game/equipo.js` y `demo.js` en generación, guardia, baja y botín. Aplicar [HISTORIA · R16](HISTORIA.md).
 
 **Aceptar.** Solo si se soltó el semáforo antes de la puerta, sustituir un pesado de plaza. Mismo total de bajas y límite de tres. Aviso evitable, asistencia, máximo un premio P02 y seis usos. Sin arma de fuego en este corte.
+
+**Cambiada en B106.** Por decisión de Simón deja de ser opcional: es Paco Zombie, jefe fijo de Metro Baquedano. Ver [La Víspera](vispera/PLAN.md).
 
 Evidencia `pruebas/test-blindado.py` solo la plaza lo recibe
 

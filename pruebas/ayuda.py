@@ -32,6 +32,15 @@ def casi(a, b, tol, etiqueta):
 # OTRA cosa —guardados, migraciones— piden arrancar sin esa marca; el aviso en si lo mide `test-cortes`.
 SIN_AVISO = "try{localStorage.removeItem('18z.viva.v1')}catch{}"
 
+# Las lecturas de «La Víspera» (noticieros, televisor, kiosko) salen SOLAS una vez por personaje y detienen el juego.
+# Las suites que miden otra cosa parten con todas vistas: el SERVIDOR DE PRUEBAS agrega estas marcas al documento
+# (el juego publicado no tiene ningun atajo). Quien mide las lecturas pide `servidor(historia=True)`: test-historia.
+# El papel de Paco Zombie NO se puede dar por leido asi: quien recorra la etapa entera tiene que leerlo (`LEE`).
+VISTO = ("<script>try{for(const h of ['pedrito','lamon','eltono','tatan','lamami','elboris','tiaevelyn','falzate'])"
+         "if(!localStorage.getItem('18z.visto.v1.'+h))localStorage.setItem('18z.visto.v1.'+h,'{\"intro\":1,\"tele\":1,\"kiosco\":1}')}catch{}</script>")
+# Para los recorridos automaticos: pasa todas las paginas abiertas y deja el juego en marcha.
+LEE = "(()=>{while(Historia.abierta){const r=performance.now;performance.now=()=>r.call(performance)+1e4;Historia.avanzar();performance.now=r;}cancelAnimationFrame(frame);})()"
+
 def nota(txt):
     _notas.append(txt)
 
@@ -55,6 +64,15 @@ class _H(http.server.SimpleHTTPRequestHandler):
         # el anfitrion real manda charset; sin esto salen acentos rotos y
         # una prueba de texto falla por el motivo equivocado
         return "text/html; charset=utf-8" if t == "text/html" else t
+    historia = False
+    def do_GET(self):
+        if not self.historia and self.path.split("?")[0] in ("/", "/inicio.html"):
+            with open(JUEGO, "rb") as f:
+                d = f.read().replace(b'<script src="identidad.js', VISTO.encode() + b'<script src="identidad.js', 1)
+            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(d))); self.end_headers(); self.wfile.write(d)
+            return
+        super().do_GET()
     def log_message(self, *a):
         pass
     def handle_one_request(self):
@@ -66,11 +84,11 @@ class _H(http.server.SimpleHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True
 
-def servidor():
+def servidor(historia=False):
     """Levanta el juego en un puerto libre. Uno por proceso, asi que las
     suites no se estorban entre si al correr en serie o en paralelo."""
     s = socket.socket(); s.bind(("127.0.0.1", 0)); puerto = s.getsockname()[1]; s.close()
-    srv = socketserver.TCPServer(("127.0.0.1", puerto), _H)
+    srv = socketserver.TCPServer(("127.0.0.1", puerto), type("_Hs", (_H,), {"historia": historia}))
     srv.allow_reuse_address = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{puerto}/inicio.html"

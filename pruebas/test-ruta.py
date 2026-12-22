@@ -71,12 +71,14 @@ with sync_playwright() as pw:
         state=run("""
           const log=[];
           for(let t=0;t<20000&&active();t++){
-            if(!route.locked)press("right");else release("right");
+            const atras=route.safe.index===5&&!route.safe.papel&&route.cam+p.x>papelX()+20;      // el papel puede quedar a la espalda
+            if(route.locked){release("right");release("left");}else if(atras){release("right");press("left");}else{release("left");press("right");}
             if(route.locked && t%18===0){
               const k=t%54===0?'kick':'hit';press(k);release(k);
             }
             const old=route.safe.index;
             tick();
+            if(mode==='lectura'){release('right');release('left');"""+ayuda.LEE+""";press('right');}      // el papel: obligatorio
             if(route.cam<0||route.cam>7140)throw Error('cámara');
             if(old!==route.safe.index){
               if(foes.length||reserve.length)throw Error('puerta prematura');
@@ -85,8 +87,8 @@ with sync_playwright() as pw:
           }
           draw();return {...Arena.state,log}
         """)
-        ok(state['mode']=='result' and state['hp']>0 and state['log']==[3,7,13,20,23],'cinco salidas sin duplicar',state)
-        ok(state['score']==3210+1000+5*state['hp'],'bono único y puntaje',state)
+        ok(state['mode']=='result' and state['hp']>0 and state['log']==[3,7,13,20,24],'cinco salidas sin duplicar',state)
+        ok(state['score']==3710+1000+5*state['hp'],'bono único y puntaje',state)
         if width==960: baseline=state
         if index==0:ok(state==baseline,'mismo mundo en dos resoluciones')
         ok(run("return !Alameda.load(hero.id)"),'se libera partida completada')
@@ -103,7 +105,7 @@ with sync_playwright() as pw:
     p.tap('#retry')
     p.wait_for_function("Arena.state.mode==='fight'")
     ok(run("return [route.via,via.etapa,kills,route.safe.lives,Math.round(route.cam)]")
-       ==['metro',2,23,3,0],'y sube al tren con la partida puesta',
+       ==['metro',2,24,3,0],'y sube al tren con la partida puesta',
        run("return [route.via,via.etapa,kills,route.safe.lives]"))
     p.evaluate("probe('exit()')")   # el boton PORTADA vive en el parte, que
     p.wait_for_selector('#title.ready')  # esta escondido mientras se pelea

@@ -4,6 +4,8 @@
 
 ## R13 · La víspera
 
+**REEMPLAZADA en B106.** Manda [vispera/PLAN.md](vispera/PLAN.md). Lo de abajo es el diseño anterior y se conserva como antecedente.
+
 **Fecha de ficción.** Santiago, viernes 17 de septiembre de 2027. De la última luz en La Moneda a la noche en las ramadas. El 18 empieza dentro de la Gran Fonda Gran. Corregir el rótulo actual de `inicio.html:264` y revisar la alternativa sin video, textos accesibles y cualquier fecha incrustada. Mantener 18Z, el título original, el 18 del logotipo y su Z verde. Diferenciar fecha del relato y nombre de la obra.
 
 **Entrada sin nueva espera.** En campaña nueva repartir 12 segundos de relato entre las ventanas de marcha sin combate. Desde el primer cuadro se puede caminar. Usar una franja de radio de dos líneas como máximo, lejos de pies, controles y vida. La tabla usa segundos acumulados de narración. A máxima velocidad se llega de x 230 a la primera puerta en x 570 en solo 1,56 s. Al entrar en combate cortar la radio, guardar la frase interrumpida y retomarla desde el comienzo tras la oleada. Si se llega al kiosco sin terminar, priorizar la última frase sobre las anteriores. BCD muestra «VIRUS EN SANTIAGO · ÚLTIMA SEÑAL EN EL PARQUE» desde antes de romper la vitrina. Nunca poner al personaje bajo ataque para escuchar un texto. Mientras habla la radio, tocar OMITIR o pulsar la tecla O omite solo el relato y consume ese evento. Ataques, pausa y Escape conservan su función. Al entrar, marcar el prólogo como iniciado por personaje. Dentro de la partida en curso conservar el avance si se interrumpe. Marcarlo visto al acabar u omitir. Práctica, reintento, recarga y continuación no lo repiten. Pausa ofrece «Leer el parte» sin alterar el guardado.
@@ -70,6 +72,8 @@ Usar un único espacio de arma temporal. Los implementos urbanos se ofrecen al a
 Aplicar `hondo` al alcance, profundidad menor de 33 y un solo daño por blanco por ataque. Priorizar cercanía y después orden de aparición. Restar un uso por golpe que llega a uno o varios enemigos, incluso si bloquean. Fallar al aire no lo desgasta. No permitir daño accidental a los puestos, transeúntes o al portador. Un sonido de metal corto al soltar la pieza. En el semáforo la primera luz se apaga al primer impacto y la segunda al último. Conservar al menos una silueta de mano y el contacto de los pies. Sin aumentar el tamaño del personaje ni del mundo. Alertar visualmente cuando queda un uso.
 
 ## R16 · Un carabinero zombi de Fuerzas Especiales
+
+**CAMBIADA en B106.** Ya no es opcional ni sale en la plaza: es Paco Zombie, el jefe de Metro Baquedano. Ver [vispera/PLAN.md](vispera/PLAN.md).
 
 Una sirena distorsionada contesta al semáforo cuando cae. Si el jugador desprendió P01 **antes** de la puerta de Plaza Baquedano, reemplazar al pesado de la segunda oleada de plaza por el blindado. Nunca sumar otro enemigo. Si se llega sin activar el evento, mantener la oleada histórica. Congelar esta decisión al cerrar la puerta. La variante es un zombi adulto inequívoco, uniforme verde oscuro roto, casco ladeado, visor opaco con grieta en diagonal y ojos fuera de color. Silueta ancha y paso asimétrico, distinta del corredor y del agente de terno.
 

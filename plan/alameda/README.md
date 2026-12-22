@@ -30,7 +30,7 @@ Las referencias son fotografías de consulta de Wikimedia Commons. Los fondos se
 3. Anclar cada elemento golpeable y su fondo al mismo desplazamiento. Comprobar que al retroceder coincidan sus centros. Usar profundidad solo en hitos lejanos y probar cada unión en los dos sentidos.
 4. Rotular estaciones con nombre, símbolo y número. Contrastar los enlaces de líneas con el trayecto. En la prensa, letra grande para el dato principal, identificación de ficción y cierre automático. No abrir titulares durante una oleada.
 5. Empaquetar cada atlas con nombre nuevo si cambian los recortes. Medir tamaño y revisar las postales que lo reutilicen. B101 usa tres WebP de 1.960.232 bytes en total para la ruta, frente a 1.595.410 en B100. Los anteriores se conservan para versiones previas. El suelo, los torniquetes y la práctica mantienen el dibujo anterior.
-6. En campaña nueva, romper los televisores. Retroceder y confirmar que no se repite el premio. Salir y continuar desde un sector limpio. Revisar la portada ampliada, la pausa y los dos formatos de postal. Ejecutar test-ruta, test-transmision, test-decorado, test-continuidad y el conjunto completo. Verificar además en iPhone y Android antes de certificar rendimiento físico.
+6. En campaña nueva, romper los televisores. Retroceder y confirmar que no se repite el premio. Salir y continuar desde un sector limpio. Revisar la portada ampliada, la pausa y los dos formatos de postal. Ejecutar test-ruta, test-historia, test-decorado, test-continuidad y el conjunto completo. Verificar además en iPhone y Android antes de certificar rendimiento físico.
 
 ## Evidencia de jugabilidad
 

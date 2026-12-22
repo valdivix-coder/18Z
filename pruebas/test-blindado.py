@@ -1,16 +1,13 @@
-"""R16 · El blindado zombi y el baston recuperable (P02).
+"""N4 · PACO ZOMBIE, el jefe de la Alameda (antes, R16: el blindado opcional de la plaza).
 
-Lo que se vigila, con plaza de HISTORIA · R16 delante:
- · SOLO si el semaforo (P01) cayo antes de cerrarse la puerta de la plaza, el pesado de la SEGUNDA oleada es el
-   blindado; el total de rivales y de bajas no cambia y la decision se congela al cerrar la puerta;
- · hp 90, rol pesado a efectos de puntos y de limite de tres; con asistencia empieza sin guardia;
- · empujon con escudo: aviso de 42 pasos (54 con asistencia) con carril y direccion fijos, 6 pasos activos con
-   alcance 138 y |dy|<27, UN dano de 12, expuesto 54 pasos sin guardia; se evita (carril, salto) o se interrumpe;
-   nunca coincide con el aviso de otro rival;
- · al caer, una baja por la via comun y UN solo baston P02 aunque el golpe final sea un lanzamiento o un especial;
- · el baston: 4/4/10, alcance 153, daño 23, seis usos, un blanco; el control lo valida;
- · sin arma de fuego en este corte.
-No hay evaluacion humana ni telefono aqui: es un navegador de escritorio.
+Lo que se vigila, con plan/vispera/PLAN.md delante:
+ · sale SIEMPRE, solo, en la última oleada de Metro Baquedano, y ya no en la plaza;
+ · 240 de vida; con escudo la patada rebota y el puño lo abre un rato; no se puede agarrar;
+ · empujón: aviso de 42 pasos (54 con asistencia) con carril y dirección fijos, UN daño de 12, 54 pasos expuesto;
+   se evita cambiando de carril o saltando; golpearlo duele pero no lo interrumpe; nunca coincide con otro aviso;
+ · no se le encadena sin fin: contesta; a media vida pierde el escudo, suelta el bastón (P02, una vez) y carga;
+ · al caer: una baja, 500 puntos y el papel, siempre antes de la escalera; el control valida P02.
+No hay evaluación humana ni teléfono aquí: es un navegador de escritorio.
 """
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -19,7 +16,6 @@ from ayuda import ok
 
 SRC = (Path(ayuda.RAIZ) / "demo.js").read_text()
 INY = SRC.replace("  return {open,prepare", "window.probe=f=>eval(f);return {open,prepare")
-FOE = "{x:p.x+%d,y:%s,hp:%d,face:-1,runner:false,heavy:false,guard:false,cool:30,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}"
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox"])
@@ -33,42 +29,23 @@ with sync_playwright() as pw:
         pg.evaluate("h=>localStorage.setItem('18z.hero',h)", "pedrito"); pg.reload(); pg.wait_for_selector("#title.ready")
         pg.evaluate("h=>{SEL.entrar(true);document.querySelectorAll('#slots .slot')[GRILLA.findIndex(x=>x.id===h)].click()}", "pedrito"); pg.wait_for_timeout(450)
         pg.tap("#goBtn"); pg.wait_for_function("Arena.state.mode==='fight'")
-        pg.evaluate("probe('cancelAnimationFrame(frame);foes=[];reserve=[];route.parte=null;route.safe.index=3;route.safe.kills=13;kills=13;route.locked=false;route.cam=5000;p.x=400;p.y=421;p.face=1;p.inv=0;p.hp=100;0')")
+        pg.evaluate("probe('cancelAnimationFrame(frame);foes=[];reserve=[];route.safe.index=3;route.safe.kills=13;kills=13;route.locked=false;route.cam=5000;p.x=400;p.y=421;p.face=1;p.inv=0;p.hp=100;0')")
         return ctx, pg, fallos
 
-    def roles(pg, evento):
-        return pg.evaluate("""e=>probe(`(()=>{route.blindado=undefined;route.deco.e.P01=${e?2:0};const a=via.wave(route,1,1,0).map(x=>x.role),c=via.wave(route,2,1,0).map(x=>x.role);
-          return [a,c,route.blindado];})()`)""", evento)
-
-    # ---------- 1 · la decision depende del semaforo y se congela ----------
+    # ---------- 1 · donde y como sale ----------
     ctx, pg, fallos = nueva()
-    sin = roles(pg, False)
-    ok(sin[1] == ["heavy", "walk", "runner", "walk"] and sin[2] is False, "sin haber soltado el semaforo la oleada historica no cambia", sin)
-    con = roles(pg, True)
-    ok(con[1] == ["blindado", "walk", "runner", "walk"] and con[2] is True and len(con[1]) == len(sin[1]) and con[0] == sin[0],
-       "con el semaforo caido, el pesado de la segunda oleada es el blindado: mismo total, primera oleada intacta", con)
-    cong = pg.evaluate("""probe(`(()=>{route.blindado=undefined;route.deco.e.P01=0;via.wave(route,1,1,0);route.deco.e.P01=2;return via.wave(route,2,1,0).map(x=>x.role);})()`)""")
-    ok("blindado" not in cong, "la decision se congela al cerrar la puerta: caer el semaforo despues no la cambia", cong)
-    cong = pg.evaluate("""probe(`(()=>{route.blindado=undefined;route.deco.e.P01=2;via.wave(route,1,1,0);route.deco.e.P01=0;return via.wave(route,2,1,0).map(x=>x.role);})()`)""")
-    ok("blindado" in cong, "y a la inversa: lo decidido al cerrar se mantiene aunque el estado cambie", cong)
-    otro = pg.evaluate("""probe(`(()=>{route.safe.index=2;route.blindado=undefined;route.deco.e.P01=2;const r=via.wave(route,2,1,0).map(x=>x.role);route.safe.index=3;return r;})()`)""")
-    ok("blindado" not in otro, "solo la plaza lo recibe: otros sectores conservan sus pesados", otro)
-    ctx.close()
-
-    # ---------- 2 · el rival: hp 90, rol pesado, limite de tres, asistencia ----------
-    ctx, pg, fallos = nueva()
-    r = pg.evaluate("""probe(`(()=>{route.deco.e.P01=2;route.blindado=true;assisted=false;wave=1;spawn();wave=1;
-      reserve=via.wave(route,2,1,0).map((q,i)=>({role:q.role,edge:q.edge,at:0,y:q.y}));foes=[];reinforce();
-      const bl=foes.find(e=>e.blindado);return [foes.length,reserve.length,bl.hp,bl.heavy,bl.guard,bl.runner];})()`)""")
-    ok(r == [3, 1, 90, True, True, False], "nace con 90 de vida, rol pesado y guardia; el limite de tres rivales se respeta", r)
-    r = pg.evaluate("""probe(`(()=>{assisted=true;foes=[];reserve=[{role:'blindado',edge:1,at:0,y:421}];reinforce();const g=foes[0].guard;assisted=false;return g;})()`)""")
-    ok(r is False, "con asistencia empieza sin guardia", r)
+    w = pg.evaluate("Alameda.sectors.map(s=>s.waves.map(o=>o.join()))")
+    ok(sum(o.split(",").count("paco") for s in w for o in s) == 1 and w[4][-1] == "paco", "solo la plaza lo recibe: ya no; Paco Zombie cierra la etapa, solo, en Metro Baquedano", w)
+    r = pg.evaluate("""probe(`(()=>{route.deco.e.P01=2;const o=[1,2].map(n=>via.wave(route,n,1,0).map(x=>x.role).join());route.safe.index=4;const m=[1,2].map(n=>via.wave(route,n,1,0).map(x=>x.role).join());route.safe.index=3;return [o,m];})()`)""")
+    ok(r == [["walk,runner,walk", "heavy,walk,runner,walk"], ["walk,runner,heavy", "paco"]], "botar el semáforo ya no cambia a nadie de la plaza", r)
+    r = pg.evaluate("""probe(`(()=>{const o=[];for(const a of [false,true]){assisted=a;foes=[];reserve=[{role:'paco',edge:1,at:0,y:421}];reinforce();const e=foes[0];p.x=e.x-60;p.y=e.y;p.cool=0;o.push([e.hp,e.heavy,e.guard,e.paco,canGrab()===null]);}assisted=false;return o;})()`)""")
+    ok(r == [[240, True, True, 1, True], [240, True, False, 1, True]], "nace con 240 de vida y escudo (sin escudo con asistencia) y no se puede agarrar", r)
     ctx.close()
 
     # ---------- 3 · el empujon con escudo ----------
     def blind(pg, asis=False, y="p.y", gap=100):
         return pg.evaluate("""a=>probe(`(()=>{cancelAnimationFrame(frame);assisted=${a.asis};p.inv=0;p.hp=100;p.y=421;p.x=400;p.jump=0;p.height=0;p.hurt=0;p.cool=0;p.attack=0;
-          foes=[{x:p.x+${a.gap},y:${a.y},hp:90,face:-1,runner:false,heavy:true,guard:${a.guard},blindado:true,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];reserve=[];route.locked=true;
+          foes=[{x:p.x+${a.gap},y:${a.y},hp:240,face:-1,runner:false,heavy:true,guard:${a.guard},blindado:true,paco:1,abre:0,golpes:0,ultimo:-999,saluda:0,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];reserve=[];route.locked=true;
           return 0;})()`)""", {"asis": "true" if asis else "false", "guard": "false" if asis else "true", "y": y, "gap": gap})
 
     def avanzar(pg, n):
@@ -108,11 +85,11 @@ with sync_playwright() as pw:
     pg.evaluate("probe('p.jump=30;p.height=60;0')")
     a = avanzar(pg, 3)
     ok(a[2] == 100, "un salto valido durante la fase activa lo evita", a)
-    # interrumpir
+    # golpearlo no lo interrumpe, pero duele
     blind(pg); avanzar(pg, 20)
-    pg.evaluate("probe('damage(foes[0],10,1,`hit`);0')")
+    pg.evaluate("probe('damage(foes[0],10,1,`hit`);freeze=0;0')")
     a = avanzar(pg, 2)
-    ok(a[0] is None and a[2] == 100, "golpearlo durante el aviso lo interrumpe", a)
+    ok(a[0] == "aviso" and pg.evaluate("probe('foes[0].hp')") == 230, "golpearlo durante el aviso duele pero no lo interrumpe", a)
     # no coincide con el aviso de un corredor
     blind(pg)
     pg.evaluate("probe('foes.push({x:p.x+400,y:p.y,hp:32,face:-1,runner:true,heavy:false,guard:false,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:30,rest:0,push:0});0')")
@@ -121,39 +98,38 @@ with sync_playwright() as pw:
     ok(not fallos, "empujon: sin errores", fallos[:2])
     ctx.close()
 
-    # ---------- 4 · la baja y el baston P02 ----------
-    def baja(pg, tipo, evento=True):
-        return pg.evaluate("""a=>probe(`(()=>{cancelAnimationFrame(frame);route.deco.e.P01=${a.ev?2:0};route.deco.e.P02=0;route.deco.b=route.deco.b.filter(q=>q.id!=='P02');route.deco.c=route.deco.c.filter(q=>q!=='P02');
-          p.x=400;p.y=421;const k0=kills,s0=score;foes=[{x:p.x+120,y:421,hp:90,face:-1,runner:false,heavy:true,guard:false,blindado:${a.ev},cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];
-          damage(foes[0],200,1,'${a.t}');const q=route.deco.b.find(z=>z.id==='P02');return [kills-k0,Math.round(score-s0),q?[q.x,q.y]:null];})()`)""", {"t": tipo, "ev": "true" if evento else "false"})
-
+    # ---------- 4 · escudo, encadenado, media vida, baja ----------
     ctx, pg, fallos = nueva()
+    P = lambda c: pg.evaluate("s=>probe(s)", "(()=>{cancelAnimationFrame(frame);" + c + "})()")
+    blind(pg, gap=110)
+    r = P("const e=foes[0];e.cool=9;damage(e,30,1,'kick');const k=[e.hp,e.guard];damage(e,20,1,'hit');return [k,e.hp,e.guard,e.abre]")
+    ok(r == [[240, True], 220, False, 130], "con escudo la patada rebota; el puño lo abre y duele", r)
+    r = P("const e=foes[0];let n=0;p.inv=1e9;p.x=100;while(!e.guard&&n<400){tick();n++}return [n,e.guard]"); ok(r[1] and 130 <= r[0] <= 175, "y al rato vuelve a levantarlo", r)
+    blind(pg, gap=80)
+    r = P("const e=foes[0];e.cool=9;const o=[];for(let i=0;i<6;i++){damage(e,5,1,'hit');freeze=0;o.push(e.esc?.fase||'');for(let j=0;j<8;j++)tick();}return o")
+    ok(r[:5] == [""] * 5 and r[5] == "aviso", "al sexto golpe seguido contesta con un empujón avisado: no hay encadenado infinito", r)
+    blind(pg, gap=100)
+    r = P("const e=foes[0];route.cam=7000;route.safe.index=4;route.deco.e.P02=0;route.deco.b=[];e.hp=125;e.guard=false;damage(e,10,1,'hit');const b=route.deco.b.map(q=>[q.id,Alameda.limpiarDeco({v:1,e:{P02:2},c:[],b:[q]}).b.length]);return [e.fase2,e.guard,e.hp,b]")
+    ok(r == [True, False, 115, [["P02", 1]]], "a media vida pierde el escudo y suelta el bastón, que el control acepta", r)
+    r = P("const e=foes[0];e.hp=240;e.fase2=false;damage(e,125,1,'hit');return route.deco.b.length"); ok(r == 1, "un solo bastón por partida", r)
+    r = P("const e=foes[0];freeze=0;e.fase2=true;e.esc=null;e.hurt=0;e.cool=0;p.x=300;e.x=520;e.y=p.y=421;p.inv=0;p.hp=100;let n=0;while(!e.warn&&n<60){tick();n++}const a=e.warn;while(e.warn||e.dash)tick();return [a>0,p.hp]")
+    ok(r == [True, 88], "sin escudo carga por el carril: avisa y pega 12", r)
+    r = P("const e=foes[0];e.rest=0;e.cool=0;p.x=300;p.hp=100;p.inv=0;p.hurt=0;e.x=520;e.y=p.y=421;let n=0;while(!e.warn&&n<60){tick();n++}p.y=460;while(e.warn||e.dash)tick();return [p.hp,e.rest>0]")
+    ok(r == [100, True], "cambiar de carril lo esquiva y lo deja expuesto", r)
     for tipo in ("hit", "kick", "power", "item", "throw"):
-        r = baja(pg, tipo)
-        ok(r[0] == 1 and r[2] == [5496, 421],
-           "al caer (golpe «%s») cuenta UNA baja y suelta el baston a 24 hacia el jugador, en el corredor" % tipo, r)
-    r = baja(pg, "hit", evento=False)
-    ok(r[0] == 1 and r[2] is None, "un pesado comun no suelta ningun baston (ruta clasica sin blindado)", r)
-    r = baja(pg, "hit")
-    pg.evaluate("probe('foes=[{x:p.x+100,y:421,hp:90,face:-1,runner:false,heavy:true,guard:false,blindado:true,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];damage(foes[0],200,1,`hit`);0')")
-    n = pg.evaluate("probe('route.deco.b.filter(q=>q.id===`P02`).length')")
-    ok(n == 1, "una sola caida de P02: nunca un segundo premio", n)
-    pts = pg.evaluate("""probe(`(()=>{route.chain=0;route.killStep=-9999;const s=score;foes=[{x:p.x+100,y:421,hp:1,face:-1,runner:false,heavy:true,guard:false,blindado:true,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];damage(foes[0],9,1,'hit');return Math.round(score-s);})()`)""")
-    ok(pts == 200, "puntua como un pesado (200 base) por la via comun", pts)
-    # recogerlo: se ofrece, 6 usos
-    pg.evaluate("probe('route.deco.e.P02=0;route.deco.b=[];route.deco.c=[];foes=[{x:p.x+120,y:421,hp:90,face:-1,runner:false,heavy:true,guard:false,blindado:true,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];damage(foes[0],200,1,`hit`);0')")
-    q = pg.evaluate("probe('route.deco.b.find(z=>z.id===`P02`)')")
-    pg.evaluate("q=>probe(`cancelAnimationFrame(frame);foes=[];route.cam=${q.x}-400;p.x=400;p.y=${q.y};p.hp=60;0`)", q)
-    pg.evaluate("probe('freeze=0;for(let i=0;i<6;i++)tick();press(`equip`);for(let i=0;i<3;i++)tick();release(`equip`);0')")
-    st = pg.evaluate("probe('[p.arma,route.deco.c]')")
-    ok(st[0] == {"id": "baston", "usos": 6} and st[1] == ["P02"], "el baston se ofrece y se toma con seis usos", st)
+        for x, lim in ((60, 7110), (900, 7560)):
+            blind(pg)
+            r = P("route.cam=7000;route.safe.index=4;route.papelX=undefined;route.chain=0;route.killStep=-9999;const e=foes[0];e.x=%d;e.guard=false;e.fase2=true;const k=kills,s=score;damage(e,999,1,'%s');return [kills-k,score-s,route.papelX]" % (x, tipo))
+            ok(r == [1, 500, lim], "cae con «%s»: una baja, 500 puntos y el papel siempre antes de la escalera" % tipo, r)
+    q = P("route.papelX=undefined;foes=[];route.safe.index=4;route.deco.e.P02=2;route.deco.b=[{id:'P02',x:7300,y:421}];route.deco.c=[];route.cam=6900;p.x=400;p.y=421;p.arma=null;p.cool=0;freeze=0;route.locked=true;foes=[{x:900,y:460,hp:60,face:-1,cool:99,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];for(let i=0;i<6;i++)tick();press('equip');for(let i=0;i<3;i++)tick();release('equip');return p.arma")
+    ok(q == {"id": "baston", "usos": 6}, "su bastón se toma en plena pelea, con seis usos", q)
     tabla = pg.evaluate("probe('[via.armas.baston.wind,via.armas.baston.active,via.armas.baston.recover,via.armas.baston.range,via.armas.baston.damage,via.armas.baston.usos,via.armas.baston.blancos]')")
-    ok(tabla == [4, 4, 10, 153, 23, 6, 1], "baston retractil: 4/4/10, alcance 153, daño 23, seis usos, un blanco", tabla)
+    ok(tabla == [4, 4, 10, 153, 23, 6, 1], "bastón retráctil: 4/4/10, alcance 153, daño 23, seis usos, un blanco", tabla)
     ok(sorted(pg.evaluate("probe('Object.keys(via.armas)')")) == ["baston", "bate", "letrero", "semaforo"], "sin arma de fuego en este corte")
-    # sirena al caer el semaforo
     pg.evaluate("probe('window.__s=0;const o=A.sirena;A.sirena=function(){window.__s++;return o.apply(this,arguments)};0')")
-    pg.evaluate("probe('cancelAnimationFrame(frame);route.deco.e.P01=1;route.cam=5520-400-60;p.x=400;p.y=455;p.face=1;p.arma=null;p.cool=0;p.attack=0;foes=[];press(`hit`);for(let i=0;i<4;i++)tick();release(`hit`);for(let i=0;i<40;i++)tick();0')")
-    ok(pg.evaluate("window.__s") == 1, "al caer el semaforo suena la sirena distorsionada")
+    pg.evaluate("probe('cancelAnimationFrame(frame);route.locked=false;route.safe.index=3;route.deco.e.P01=1;route.cam=5520-400-60;p.x=400;p.y=455;p.face=1;p.arma=null;p.cool=0;p.attack=0;foes=[];press(`hit`);for(let i=0;i<4;i++)tick();release(`hit`);for(let i=0;i<40;i++)tick();0')")
+    ok(pg.evaluate("window.__s") == 1, "al caer el semáforo suena la sirena distorsionada")
+    ok(not fallos, "jefe: sin errores", fallos[:2])
     ctx.close()
 
     # ---------- 5 · el control valida P02 ----------
@@ -173,7 +149,7 @@ with sync_playwright() as pw:
         pg.evaluate("bl=>probe(`(()=>{cancelAnimationFrame(frame);foes=[{x:700,y:421,hp:90,face:-1,runner:false,heavy:true,guard:false,blindado:${bl},cool:5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];route.locked=true;draw();})()`)", bl)
         return pg.locator("canvas").first.screenshot()
     h = [foto("false"), foto("true")]
-    ok(h[0] != h[1] and len(h[0]) > 1000, "el blindado se dibuja distinto del pesado comun (casco, visor, uniforme)")
+    ok(h[0] != h[1] and len(h[0]) > 1000, "se dibuja distinto del pesado común (casco, visor, uniforme)")
     ok(not fallos, "dibujo: sin errores", fallos[:2])
     ctx.close()
     b.close()

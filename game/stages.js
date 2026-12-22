@@ -5,7 +5,7 @@ const Alameda=(()=>{
     ['kiosco','El Kioskito',1400,610,1,[['walk','walk'],['walk','heavy']]],
     ['cerro','Santa Lucía',1800,800,-1,[['walk','runner','walk'],['heavy','walk','runner']]],
     ['plaza','Plaza Baquedano',2200,1170,2,[['walk','runner','walk'],['heavy','walk','runner','walk']]],
-    ['metro','Metro Baquedano',1100,410,3,[['walk','runner','heavy']]]
+    ['metro','Metro Baquedano',1100,410,3,[['walk','runner','heavy'],['paco']]]
   ];
   let length=0;
   const sectors=map.map(([id,name,width,gate,tile,waves],i)=>{
@@ -15,6 +15,7 @@ const Alameda=(()=>{
       floor:[381,467],music:'cerro'};
   });
   const get=id=>sectors.find(s=>s.id===id)??null;
+  const BOCA=7538;      // centro de la escalera del Metro en el dibujo
   const last=sectors.length-1,limit=length-960;
   const key='18z.run.v1.';
   const memory=new Map();
@@ -27,7 +28,10 @@ const Alameda=(()=>{
       const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
       if(s?.version===1&&s.id===id&&integer(s.index,0,5)&&integer(s.hp,1,100)&&integer(s.lives,1,3)
         &&integer(s.score,0,10000)&&integer(s.best,0,200)&&typeof s.assist==='boolean'
-        &&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<86400&&s.kills===[0,3,7,13,20,23][s.index])return {...s};
+        &&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<86400
+        &&(s.kills===[0,3,7,13,20,24][s.index]||(s.index===5&&s.kills===23))){      // 23: controles de antes de Paco Zombie
+        const r={...s};if(r.papel!==true)delete r.papel;return r;
+      }
     }catch{}
     return null;
   }
@@ -62,7 +66,8 @@ const Alameda=(()=>{
     player.x=world-r.cam;
     const gate=sectors[r.safe.index]?.gate;
     if(world>=gate){r.locked=true;return true;}
-    if(r.safe.index>last&&world>=limit+520)r.stairs=1;
+    if(r.respiro>0)r.respiro--;       // tras leer, un momento en la calle: que se vea adónde ir
+    else if(r.safe.index>last&&r.safe.papel&&(world>=limit+520||(Math.abs(world-BOCA)<72&&player.y<404)))r.stairs=1;      // sin leer el papel no se baja: nadie sabría adónde ir
     return false;
   }
   // Tramos en coordenadas de mundo. El último acaba en length. El atlas central
@@ -128,7 +133,7 @@ const Alameda=(()=>{
      exportada las rotulan «Edicion ficticia de 18Z». Nada obliga a leerlas. */
   const PORTADAS=[
     {id:'mercurio',cab:'El Mercurio',tit:'Apocalipsis zombi en la capital. ¿Qué hará el Gobierno?',papel:'#e8e0cb',banda:'#243a5e'},
-    {id:'tercera',cab:'La Tercera',tit:'Chile resiste. Una radio sigue al aire en el Parque O’Higgins',papel:'#ece6d6',banda:'#1b1b1b'},
+    {id:'tercera',cab:'La Tercera',tit:'Chile resiste. El Gobierno evalúa evaluarlo',papel:'#ece6d6',banda:'#1b1b1b'},
     {id:'cuarta',cab:'La Cuarta',tit:'¡Se levantó el finao y pidió otra empaná!',papel:'#f4e47a',banda:'#c1272d'},
     {id:'segunda',cab:'La Segunda',tit:'Última hora. La Alameda avanza a paso de muerto',papel:'#dfe6d8',banda:'#3c6b4a'},
     {id:'siglo',cab:'El Siglo',tit:'¡Los zombis unidos jamás serán vencidos!',papel:'#f0d8d2',banda:'#9b1c1c'},
@@ -136,7 +141,7 @@ const Alameda=(()=>{
     {id:'yahora',cab:'Revista ¿Y ahora?',tit:'Cómo saber si tu pololo es zombi o solo te dejó en visto',papel:'#f2d3e4',banda:'#a23b78'}
   ];
   const MURO={x:1800,w:360,y:183,h:165};
-  const BCD={x:1280,w:150,texto:'VIRUS EN SANTIAGO · ÚLTIMA SEÑAL EN EL PARQUE'};
+  const BCD={x:1280,w:150,texto:'VIRUS EN SANTIAGO · TODO VA A ESTAR BIEN'};
   function palabras(ctx,txt,ancho){
     const out=[];let linea='';
     for(const w of txt.split(' ')){
@@ -241,7 +246,7 @@ const Alameda=(()=>{
       }
       for(const q of raw.b){
         const o=DECO_ID[q?.id],t=o&&tramoDe(o.dinamico&&Number.isInteger(q.x)?q.x:o.x);
-        if(o?.dinamico&&t.id!=='plaza')return decoVacio();
+        if(o?.dinamico&&t.id!=='plaza'&&t.id!=='metro')return decoVacio();      // plaza: controles antiguos
         if(!o||c.includes(q.id)||b.some(z=>z.id===q.id)||e[q.id]!==2)return decoVacio();
         if(!Number.isInteger(q.x)||!Number.isInteger(q.y)||q.x<t.start||q.x>=t.start+t.width||q.y<381||q.y>467)return decoVacio();
         b.push({id:q.id,x:q.x,y:q.y});
@@ -542,35 +547,29 @@ const Alameda=(()=>{
   // Vivia en `spawn()`, y ahi no podia ser de otra manera para un vagon.
   function wave(r,n,side,steps){
     const group=(sectors[r.safe.index].waves[n-1]||[]).slice();
-    // R16: la decision se CONGELA al cerrarse la puerta (primera oleada de la plaza): si el semaforo ya cayo,
-    // el pesado de la segunda oleada es el blindado. Mismo total de rivales; nunca se suma otro.
-    if(sectors[r.safe.index].id==='plaza'){
-      if(n===1||r.blindado===undefined)r.blindado=(r.deco?.e?.P01===2);
-      if(n===2&&r.blindado){const i=group.indexOf('heavy');if(i>=0)group[i]='blindado';}
-    }
     return group.map((role,i)=>({role,edge:i%2&&r.safe.index? -side:side,
       at:steps+[0,36,94,135][i],y:[408,450,390,429][i]}));
   }
   function pista(r,tactil){
     if(r.stairs)return 'LÍNEA 1   /   DIRECCIÓN SAN PABLO';
-    if(r.safe.index===5)return 'ENTRA AL METRO   ▸';
+    if(r.safe.index===5)return r.safe.papel?'ACÉRCATE A LAS ESCALERAS DEL METRO   ▾':'ALGO SE LE CAYÓ DEL BOLSILLO   /   RECÓGELO';
     // R13: la pista de la ruta tambien existe SIN audio
     if(r.safe.index===2)return 'LA ESTÁTICA SE VUELVE UN PULSO   /   SIGUE AL ORIENTE  ▸';
-    if(r.safe.index===3)return 'RE · LA · FA   /   LA SEÑAL SIGUE EN EL PARQUE  ▸';
+    if(r.safe.index===3)return 'RE · LA · FA   /   LAS MISMAS TRES NOTAS OTRA VEZ  ▸';
     return tactil?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON D O FLECHA DERECHA  ▸';
   }
   function aviso(r,sector){
     // El Kioskito: 260 pasos, dos mitades, descartable sin inmovilizar. La flecha sigue hacia el oriente.
-    if(sector.id==='kiosco')return ['VENDEDOR   /   ¡OIGA! LA SEÑAL SALE DE LA GRAN FONDA GRAN  ▸',260,'VENDEDOR   /   METRO BAQUEDANO → LOS HÉROES → LÍNEA 2  ▸'];
+    if(sector.id==='kiosco')return ['VENDEDOR   /   ¡OIGA! EN TODAS LAS RADIOS SUENAN TRES NOTAS  ▸',260,'VENDEDOR   /   SIGA AL ORIENTE. YO CUIDO LOS DIARIOS  ▸'];
     const next=sectors[r.safe.index];
-    return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'BAJA AL METRO  ▸',110];
+    return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'CAYÓ PACO ZOMBIE   /   ALGO SE LE SALIÓ DEL BOLSILLO',110];
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
-  return {id:'alameda',etapa:1,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
+  return {id:'alameda',etapa:1,cierre:true,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
     back,front,wave,pista,aviso,avance,
     senal:{cerro:{tipo:'pulso'},plaza:{tipo:'motivo',claridad:0}},
     assets:['alameda-oriente','alameda-comercio','alameda-centro'],music:'cerro',title:'ALAMEDA',
     aria:'Campaña de la Alameda',goal:'Avanza hasta el Metro Baquedano',
-    salida:{x:480,y:345},sigue:'metro',bono:true,conserva:false,
+    salida:{x:398,y:345},sigue:'metro',bono:true,conserva:false,
     final:['STAGE 1 CLEAR','RUMBO AL METRO   /   EL TREN TE ESPERA','LÍNEA 1  ▸']};
 })();

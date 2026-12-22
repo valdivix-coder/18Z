@@ -50,10 +50,10 @@ SUITES = [
     "test-sw.py",           # una version entera o ninguna
     "test-inicio.py",       # primera partida y reingreso táctil
     "test-clasificador.py", # R12: el esquema de gestos, un contacto una intencion
-    "test-transmision.py",  # R13: la transmision del 17, el Kioskito y las portadas
+    "test-historia.py",     # la vispera: noticieros, televisor, portadas, papel, decision y cierre
     "test-decorado.py",     # R14: cajas, bolsas y televisores de BCD
     "test-armas.py",        # R15: bate, letrero y semaforo portatiles
-    "test-blindado.py",     # R16: el blindado zombi y el baston recuperable
+    "test-blindado.py",     # N4: Paco Zombie, el jefe de la Alameda (antes R16)
     "test-continuidad.py",  # R17: la Alameda entera, tres heroes, dos esquemas, postal y señal
     "test-estabilidad.py",  # R10: 100 secuencias, 30 navegaciones y 20 interrupciones por mano
 ]

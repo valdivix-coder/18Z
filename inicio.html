@@ -27,8 +27,9 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=105">
-<link rel="preload" href="demo.js?v=105" as="script">
+<link rel="stylesheet" href="demo.css?v=106">
+<link rel="stylesheet" href="historia.css?v=106">
+<link rel="preload" href="demo.js?v=106" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -262,7 +263,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B105</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B106</span></div>
   <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -329,11 +330,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <canvas width="1280" height="720" id="fight" aria-label="Combate contra tres oleadas"></canvas>
     <div id="coach" role="status" aria-live="polite" hidden></div>
     <div id="gestoEtiqueta" aria-hidden="true" hidden></div>
-    <div id="parte" role="status" aria-live="polite" hidden>
-      <small id="parteFecha">17 SEP 2027 · SANTIAGO</small><b id="parteTxt"></b>
-      <button id="parteOmitir" type="button" aria-label="Omitir el relato (tecla O)">OMITIR <i>O</i></button>
-    </div>
-    <div id="titular" role="status" aria-live="polite" hidden><small>Edición ficticia de 18Z</small><em id="titularCab"></em><b id="titularTxt"></b></div>
     <div id="pad"><div></div></div>
     <button id="hit" aria-label="Puño, mantener para especial"><b>J</b>PUÑO</button>
     <button id="dodge" aria-label="Esquivar, barra espaciadora"><b>↕</b>ESQUIVA</button>
@@ -347,8 +343,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <label id="assistLabel"><input type="checkbox" id="assist"> Asistencia · repetir patada y avisos más largos</label>
       <label id="leftLabel"><input type="checkbox" id="leftHand"> Ataques a la izquierda</label>
       <div id="esquemaFila" role="group" aria-label="Controles"><button id="esqBotones" type="button" aria-pressed="true">BOTONES</button><button id="esqGestos" type="button" aria-pressed="false">GESTOS</button></div>
-      <button id="leerParte" type="button" aria-expanded="false">LEER EL PARTE</button>
-      <div id="parteLectura" hidden></div>
+      <div id="relee" role="group" aria-label="Volver a leer"><button id="verNoticias" type="button">VER NOTICIEROS</button><button id="verPortadas" type="button">VER PORTADAS</button></div>
+      <div id="cierre"><img id="cierreFoto" alt=""><div id="cierreTabla"></div><div id="cierreNota">Próxima parada: Parque O’Higgins</div></div>
       <p id="gestoAyuda" hidden>GESTOS · izquierda: desliza para moverte (más lejos, más rápido) · derecha: toca para pegar, ↔ patada, ↑ salto, ↓ esquiva, toma o agarra (la etiqueta lo dice), mantén para cargar el poder. «Botones» vuelve sin perder la partida.</p>
       <svg id="vineta" viewBox="0 0 120 150" role="img" aria-label="Una figura con túnica oscura, forro amarillo y banda de ceniza" hidden>
         <path d="M60 8c-22 0-34 16-34 36 0 10 3 18 7 24-14 12-22 40-24 78h102c-2-38-10-66-24-78 4-6 7-14 7-24 0-20-12-36-34-36z" fill="#16101f" stroke="#2e2440" stroke-width="2"/>
@@ -363,6 +359,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <button id="share" hidden>COMPARTIR RETO</button>
       <small>18Z · NEURALIA</small>
     </section>
+    <div id="lectura" role="dialog" aria-modal="true" aria-label="Lectura: toca para seguir" hidden>
+      <div id="lecHoja" class="h-pag" aria-live="polite"></div><div id="lecEstatica" aria-hidden="true"></div>
+      <div id="lecPie"><button id="lecSalta" type="button">SALTAR</button><button id="lecSigue" type="button">TOCA PARA SEGUIR  ▸</button></div>
+    </div>
   </section>
   <div id="flash" aria-hidden="true"></div>
   <div id="ring" aria-hidden="true"></div>
@@ -402,7 +402,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=105"></script>
+<script src="identidad.js?v=106"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -841,11 +841,11 @@ var A = {
     this.pendingTitle=false;
     this.voice(0,480,1,.82);
   },
-  voice:function(index,x,rate,level){
+  voice:function(index,x,rate,level,siempre){          /* siempre: suena aunque el juego este detenido (lecturas) */
     if(!this.live()||!this.on||!this.started)return;
     const epoch=this.serial;
     this.buffer("voces").then(buffer=>{
-      if(epoch!==this.serial || !this.on || (index && this.paused))return;
+      if(epoch!==this.serial || !this.on || (index && this.paused && !siempre))return;
       const ac=this.ctx, t=ac.currentTime, src=ac.createBufferSource(),g=ac.createGain();
       src.buffer=buffer; src.playbackRate.value=rate;
       g.gain.value=level;
@@ -1086,6 +1086,21 @@ var A = {
     if(!this.live()||!this.on||!this.started)return;
     this.motivo3(1);clearTimeout(this.mudoT);
     this.mudoT=setTimeout(()=>{this.mudo=true;this.level();this.mudoT=setTimeout(()=>{this.mudo=false;this.level();},1700);},1180);
+  },
+  /* Cambio de canal en una tele antigua: chicharreo que barre el dial, silbido del tubo y un golpe de encendido. */
+  estatica:function(dura=.42){
+    if(!this.live()||!this.on||!this.started||!this.noise)return;
+    const ac=this.ctx,t=ac.currentTime+.01,g=ac.createGain(),s=ac.createBufferSource(),f=ac.createBiquadFilter(),l=ac.createOscillator(),q=ac.createGain();
+    s.buffer=this.noise;s.loop=true;f.type='bandpass';f.Q.value=.8;
+    f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(5200,t+dura*.4);f.frequency.exponentialRampToValueAtTime(1500,t+dura);
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.3,t+.015);
+    for(let i=1;i<7;i++)g.gain.setValueAtTime(i%2?.13:.3,t+dura*i/8);      /* el chicharreo: la señal que entra y sale */
+    g.gain.exponentialRampToValueAtTime(.0001,t+dura);
+    l.type='sine';l.frequency.setValueAtTime(2100,t);l.frequency.exponentialRampToValueAtTime(320,t+dura*.5);
+    q.gain.setValueAtTime(.045,t);q.gain.exponentialRampToValueAtTime(.0001,t+dura*.5);
+    s.connect(f);f.connect(g);g.connect(ac.destination);l.connect(q);q.connect(ac.destination);
+    s.start(t);s.stop(t+dura+.02);l.start(t);l.stop(t+dura*.5+.02);
+    this.ultimaEstatica=(this.ultimaEstatica||0)+1;
   },
   /* R14: una sola nota de acordeon al apagarse el ultimo televisor */
   acordeon:function(){
@@ -1751,11 +1766,12 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=105"></script>
-<script src="game/metro.js?v=105"></script>
-<script src="game/equipo.js?v=105"></script>
-<script src="game/ramadas.js?v=105"></script>
-<script src="game/jefes.js?v=105"></script>
-<script src="game/fonda.js?v=105"></script>
-<script src="demo.js?v=105"></script>
+<script src="game/historia.js?v=106"></script>
+<script src="game/stages.js?v=106"></script>
+<script src="game/metro.js?v=106"></script>
+<script src="game/equipo.js?v=106"></script>
+<script src="game/ramadas.js?v=106"></script>
+<script src="game/jefes.js?v=106"></script>
+<script src="game/fonda.js?v=106"></script>
+<script src="demo.js?v=106"></script>
 </body></html>
