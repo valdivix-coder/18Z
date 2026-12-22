@@ -10,7 +10,7 @@ Demo en JavaScript para celular horizontal. Desde la raíz del proyecto ejecutar
 `python3 -m http.server 3000` y abrir http://localhost:3000/inicio.html.
 En Vercel la ruta raíz sirve esa misma página. La demo 05.4 ofrece tres luchadores y cinco fichas.
 Elige Campaña · 01 para ir desde La Moneda hasta los torniquetes de Baquedano.
-Pedrito, La Mon, El Toño, La Mami y El Boris tienen partidas independientes. Práctica mantiene las tres oleadas del cerro.
+Pedrito, La Mon, El Toño, La Mami, El Boris, Tatán y La Tía Evelyn tienen partidas independientes. Práctica mantiene las tres oleadas del cerro.
 La campaña continúa en Línea 1 hasta Los Héroes. Tras la combinación, toma Línea 2 y baja en Parque O’Higgins. En las ramadas puedes recoger el terremoto, la parrilla roja y la bazuca de empanadas. Usa J o Puño para el equipo y E para cambiarlo. La carga del último control se conserva al cruzar a la Gran Fonda Gran. El interior ya tiene banda y mesas rompibles. El Toño tiene su final alternativo. Los demás llegan hasta la grieta, con jefes y desenlace normal aún pendientes.
 
 **Planificación B78.** El tablero acredita 42 de 56 tareas. El [plan de estabilidad](plan/ESTABILIDAD.md), los [gestos](plan/GESTOS.md) y la [nueva historia y objetos](plan/HISTORIA.md) son propuestas para desarrollar a partir de R06. La demo sigue con los controles actuales.

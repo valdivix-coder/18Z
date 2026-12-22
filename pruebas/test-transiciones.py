@@ -13,7 +13,7 @@ async def main():
         await pg.evaluate("window.introSong=A.song")
         await pg.click("#cta")
         ok(await pg.evaluate("introSong!==A.song && A.cue==='elenco' && !fx.classList.contains('on') && selFx.classList.contains('on')"),"tema propio, un solo fuego")
-        for cid in ['elboris','lamami','pedrito','lamon','eltono']:
+        for cid in ['tatan','tiaevelyn','elboris','lamami','pedrito','lamon','eltono']:
             # por ID y no por posicion: la grilla va alfabetica
             await ayuda.tocar_casilla(pg,await ayuda.indice(pg,cid))
             await pg.keyboard.press("Enter")

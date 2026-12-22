@@ -11,7 +11,7 @@ async def main():
         await ayuda.a_seleccion(pg,500)
         rep=await ayuda.grilla(pg)
         ok(len(rep)==8 and await pg.locator('.slot').count()==8, "exactamente ocho")
-        ok(await pg.locator('.slot.playable').count()==5, "jugables identificados")
+        ok(await pg.locator('.slot.playable').count()==7, "jugables identificados")
         ok(await pg.evaluate("[...slots.querySelectorAll('img')].every(im=>im.naturalWidth>0)"),"rostros cargados")
         for w,h in [(844,390),(640,360),(1440,900)]:
             await pg.set_viewport_size({"width":w,"height":h})

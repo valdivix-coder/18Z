@@ -24,11 +24,11 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 
 | Bloque | Avance | Lo que hay y lo pendiente |
 |---|---:|---|
-| Base y demo | 6/6 y 10/10 | Ocho fichas. Pedrito, La Mon, El Toño, La Mami y El Boris jugables |
+| Base y demo | 6/6 y 10/10 | Ocho fichas. Siete jugables; Falsate en reserva |
 | A · Dispositivos | 5/11 | A06–A11 requieren iPhone y Android reales, incluida la vuelta de segundo plano |
 | B · Alameda | 9/9 | Cinco sectores, nueve oleadas, 24 bajas, Paco Zombie y bajada al Metro. R13–R17 cerradas; historia nueva en B106 (plan/vispera/PLAN.md) |
 | C · Metro | 7/7 | Ambas líneas, combinación, apagón, La Mami y El Boris |
-| D · Ramadas | 4/7 | Tres armas y guardado de la carga. Faltan D01 Tatán, D02 La Tía Evelyn y D06 matriz de siete cuerpos |
+| D · Ramadas | 6/7 | Fiesta, equipo, Tatán y La Tía Evelyn. Falta D06, las armas ajustadas a cada cuerpo |
 | E · Gran Fonda Gran | 5/6 | Banda, mesas, desenlace alternativo y los dos duelos. E06 cubre el cierre normal |
 
 **Base comprobada.** En la revisión de partida, las 23 suites locales existentes aprobaron 1.324 comprobaciones con Chromium. No se reprodujo en el teléfono del usuario. Las condiciones de fallo del análisis estático se convierten en pruebas nuevas antes de modificar el producto. Hasta entonces no atribuir una causa única ni comunicar que los incidentes se resolvieron.

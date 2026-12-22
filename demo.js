@@ -330,7 +330,12 @@ window.Arena = (() => {
     respiro:{damage:18,rx:155,ry:55,push:0,calma:1.5},
     // C02 · El Boris: le cierra la puerta en la cara al PRIMERO que tenga delante. El mas fuerte de todos, a uno solo, y
     // deja 12 pasos mas de recuperacion: si no hay nadie, se nota.
-    portazo:{damage:60,reach:180,width:33,push:60,primero:true,recupera:12}
+    portazo:{damage:60,reach:180,width:33,push:60,primero:true,recupera:12},
+    // D01 · Tatán: la aureola se enciende y suelta DOS anillos de luz, el segundo 15 pasos despues. Cada uno pega una vez.
+    destello:{damage:18,rx:135,ry:50,push:0,otra:15,vida:27},
+    // D02 · La Tía Evelyn: pasa la escoba a ras de suelo. A quien alcanza de frente lo bota y lo deja `bota` segundos en el
+    // piso (no a jefes): pega menos que El Toño, pero compra tiempo contra un grupo.
+    barrido:{damage:30,reach:205,width:45,push:26,bota:.7}
   };
   let hero, queued, held=0, fired=false, scale, lastImpact=-1, proy=[], expl=[];
   const moves={
@@ -1055,7 +1060,7 @@ window.Arena = (() => {
         }
       }
     }
-    const [voz,tono]={pedrito:[5,1],lamon:[7,1],eltono:[9,1],lamami:[7,.8],elboris:[9,1.14]}[hero.id];      // el banco trae tres voces: el tono hace las demas
+    const [voz,tono]={pedrito:[5,1],lamon:[7,1],eltono:[9,1],lamami:[7,.8],elboris:[9,1.14],tatan:[5,1.17],tiaevelyn:[7,.9]}[hero.id];      // el banco trae tres voces: el tono hace las demas
     A.voice(voz+(kind!=='hit'?1:0),p.x,((kind==='power'?.86:1)+Math.random()*.08)*tono,.34);
     const arma=kind==='hit'&&p.arma?armaDe(p.arma.id):null;      // R15: el puño usa el implemento
     const m=arma||moves[kind];
@@ -1143,6 +1148,9 @@ window.Arena = (() => {
     const type=hero.ability, spec=powers[type];
     cards.push({type,base:p.x,x:p.x,y:p.y,dir:p.face,seen:new Set(),age:0});
     if(type==='tarot')return;
+    pegaPoder(spec);
+  }
+  function pegaPoder(spec){
     const zz=hondo(p.y);
     let blancos=foes;
     if(spec.primero)blancos=foes.filter(e=>e.hp>0&&(e.x-p.x)*p.face>=0&&(e.x-p.x)*p.face<=spec.reach*zz&&Math.abs(e.y-p.y)<=spec.width).sort((a,b)=>(a.x-b.x)*p.face).slice(0,1);
@@ -1156,6 +1164,7 @@ window.Arena = (() => {
 
       damage(e,spec.damage,dir,'power');
       if(spec.calma&&!e.jefe)e.cool=Math.max(e.cool,spec.calma);
+      if(spec.bota&&!e.jefe&&!e.paco&&e.hp>0){e.hurt=spec.bota;e.botado=steps+Math.round(spec.bota*60);e.haciaDonde=dir;}
       e.push=0;
       e.x=capped(e.x+dir*spec.push,36,924);
     }
@@ -1164,6 +1173,7 @@ window.Arena = (() => {
     const spec=powers.tarot;
     for(const card of cards){
       card.age++;
+      if(card.age===powers[card.type].otra)pegaPoder(powers[card.type]);      // el segundo anillo sale de donde este quien lo lanzo
       if(card.type!=='tarot')continue;
       const start=card.x;
       const end=Math.min(spec.length,card.age*spec.speed*dt);
@@ -1174,7 +1184,7 @@ window.Arena = (() => {
         }
       }
     }
-    cards=cards.filter(c=>c.type==='tarot'?c.age*spec.speed*dt<spec.length:c.age<16);
+    cards=cards.filter(c=>c.type==='tarot'?c.age*spec.speed*dt<spec.length:c.age<(powers[c.type].vida||16));
   }
   function hurtPlayer(e,amount){
     if(p.inv)return;
@@ -1565,7 +1575,9 @@ window.Arena = (() => {
     lamon:[[58,16,268,350],[432,16,288,350],[880,16,160,350],[45,400,294,349],[408,401,336,349],[809,400,303,350]],
     eltono:[[56,19,272,347],[425,17,291,349],[864,19,164,346],[38,397,307,352],[424,397,304,353],[793,398,334,352]],
     lamami:[[57,16,270,350],[437,16,279,349],[868,16,184,350],[48,400,290,349],[423,400,306,349],[809,400,304,350]],
-    elboris:[[54,16,275,349],[431,17,291,348],[887,15,145,350],[35,402,314,348],[417,400,318,350],[798,400,324,350]]
+    elboris:[[54,16,275,349],[431,17,291,348],[887,15,145,350],[35,402,314,348],[417,400,318,350],[798,400,324,350]],
+    tatan:[[51,16,283,349],[427,16,298,350],[873,16,176,350],[37,400,311,350],[423,400,306,349],[800,400,321,350]],
+    tiaevelyn:[[64,16,256,350],[436,16,281,349],[880,16,161,349],[57,400,271,350],[427,400,298,350],[811,400,299,350]]
   };
   /* R16 · el blindado sale del MISMO dibujo del pesado: se cambia el material pixel a pixel (casco, chaleco,
      pantalon, botas y ojos) conservando su luz y su contorno, y se le pone un visor. Se hace una vez. */
@@ -1679,6 +1691,7 @@ window.Arena = (() => {
   function preparaAtlas(){
     const c=atlas[hero.id];
     if(!marchaDe(art[1],c[1]))dibujaMarcha(pasos,c[1],c[0]);
+    preparaCorona();
     for(const i of [0,3])if(!marchaDe(art[2],enemyRects[i]))armaMarcha(art[2],enemyRects[i],enemyRects[i+1],-1,.64);
     if(route?.via==='alameda')atlasBlindado();if(route?.via==='fonda')Jefes.preparar(art[2]);}
   const enemyRects=[[45,17,403,454],[556,22,328,450],[971,14,560,457],
@@ -1695,7 +1708,9 @@ window.Arena = (() => {
     lamon:[0,0,-4,7,43,10],
     eltono:[0,0,-15,8,53,15],
     lamami:[0,0,-9,5,52,9],
-    elboris:[0,0,-7,11,52,13]
+    elboris:[0,0,-7,11,52,13],
+    tatan:[0,0,-11,7,43,15],
+    tiaevelyn:[0,0,-12,4,45,10]
   };
   // E04 · lo que se lee en el piso: la franja de la carga (chevrones hacia donde va) y el aro dorado de la exposicion.
   function dibujaDueloPiso(){
@@ -1718,6 +1733,66 @@ window.Arena = (() => {
     }else if(f==='expuesto'){
       aroJefe(e,1-(d.t%E.ciclo-E.aviso-E.carga)/E.expuesto);
     }
+  }
+  // La aureola de Tatan es decorativa: va sobre la coronilla de CADA dibujo (se mide una vez, en la carga) y no cuenta para el cuerpo.
+  const coronas=new WeakMap();
+  const coronilla=(img,c)=>{
+    const m=lee(img,c);let y0=0,a=m.w,b=0;
+    const fila=y=>{let s=0;for(let x=0;x<m.w;x++)if(lleno(m,x,y))s++;return s;};
+    while(y0<m.H-1&&fila(y0)<6)y0++;
+    for(let y=y0;y<y0+46&&y<m.H;y++)for(let x=0;x<m.w;x++)if(lleno(m,x,y)){a=Math.min(a,x);b=Math.max(b,x);}
+    m.t.width=0;return [(a+b)/2,y0];
+  };
+  function preparaCorona(){
+    if(hero.id!=='tatan'||coronas.has(art[1]))return;
+    const ma=marchaDe(art[1],atlas.tatan[1]);
+    coronas.set(art[1],{fijas:atlas.tatan.map(c=>coronilla(art[1],c)),marcha:ma?[0,1,2,3,4,5,6,7].map(i=>coronilla(ma.hoja,[ma.W*i,0,ma.W,ma.H])):[]});
+  }
+  function dibujaCorona(q,idx,cuadro,w,h,box,adjust){
+    const c=coronas.get(art[1]),at=c&&(q?c.marcha[cuadro]:c.fijas[idx]);if(!at)return;
+    const e=h/box[3],luz=cards.some(k=>k.type==='destello'),x=-w/2+adjust+at[0]*e,y=-h+4+at[1]*e-9*h/177,rx=(luz?27:23)*h/177,ry=6.5*h/177;
+    ctx.save();ctx.translate(x,y);ctx.rotate(-.06);
+    if(!REDUCE){ctx.globalAlpha=luz?.55:.28;ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.ellipse(0,0,rx*1.35,ry*2.3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+    for(const [g,col] of [[7,'#5a3208'],[4.4,luz?'#fff6c0':'#ffc93a'],[1.6,'#fffbe0']]){ctx.lineWidth=g*h/177;ctx.strokeStyle=col;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.stroke();}
+    ctx.restore();
+  }
+  // El destello: dos anillos dorados con rayos cortos. Sin velo de pantalla: nada parpadea. En movimiento reducido, contorno fijo.
+  function dibujaDestello(c,spec){
+    const z=hondo(c.y);
+    ctx.save();ctx.translate(c.x,c.y);
+    ctx.lineWidth=3;ctx.strokeStyle='#fff0b0';ctx.globalAlpha=REDUCE?.9:.5*(1-c.age/spec.vida);ctx.beginPath();ctx.ellipse(0,0,spec.rx*z,spec.ry*z,0,0,Math.PI*2);ctx.stroke();
+    if(REDUCE){ctx.globalAlpha=.25;ctx.fillStyle=hero.color;ctx.fill();ctx.restore();return;}
+    for(const ini of [0,spec.otra]){
+      const t=(c.age-ini)/12;if(t<0||t>1)continue;
+      const u=1-(1-t)**2.4,a=1-t*t,rx=spec.rx*z*u,ry=spec.ry*z*u;
+      ctx.globalAlpha=a*.42;ctx.fillStyle=hero.color;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=a;for(const [g,col] of [[11,'#7a4a08'],[7,'#ffc645'],[3,'#fffbe0']]){ctx.lineWidth=g;ctx.strokeStyle=col;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.stroke();}
+      ctx.lineCap='round';
+      for(let j=0;j<12;j++){                                      // rayos que se levantan desde el anillo
+        const f=j*Math.PI/6+(ini?.26:0),x=Math.cos(f)*rx,y=Math.sin(f)*ry,l=(26+26*(1-t))*z*(j%2?1:.6);
+        for(const [g,col] of [[8,'#7a4a08'],[4,j%2?'#fff3bd':'#ffc645']]){ctx.lineWidth=g;ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(x,y-8*z);ctx.lineTo(x*1.1,y-8*z-l);ctx.stroke();}
+      }
+    }
+    ctx.restore();
+  }
+  // El barrido: la escoba sale de la mano, cruza el piso hasta el alcance y deja la estela con la basura que levanta.
+  function dibujaBarrido(c,spec){
+    const z=hondo(c.y),t=REDUCE?.8:Math.min(1,c.age/9),u=1-(1-t)**2,a=c.age<10?1:Math.max(0,1-(c.age-10)/6),L=spec.reach,x=40+(L-52)*u;
+    ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir*z,z);ctx.globalAlpha=a;
+    ctx.fillStyle=hero.color+'66';ctx.beginPath();ctx.moveTo(18,-spec.width*.55);ctx.quadraticCurveTo(x*.75,-spec.width*1.05,x,-10);ctx.quadraticCurveTo(x*.8,spec.width*1.05,18,spec.width*.62);ctx.quadraticCurveTo(58,4,18,-spec.width*.55);ctx.fill();
+    ctx.lineCap='round';for(const [k,col] of [[-.62,'#e9e4ff'],[-.1,hero.color],[.42,'#e9e4ff'],[.8,hero.color]]){ctx.lineWidth=4;ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(30+x*.12,k*spec.width);ctx.quadraticCurveTo(x*.6,k*spec.width*1.25,x-20,k*spec.width*.55);ctx.stroke();}
+    for(let j=0;j<9;j++){                                          // tierra, hojas y un papel
+      const f=(j*37%100)/100,px=x-14+f*44,py=-6-(16+f*54)*u+(j%3)*9,r=j%4?4+f*5:7;
+      ctx.fillStyle='#140d1c';ctx.beginPath();ctx.arc(px,py,r+2.5,0,7);ctx.fill();ctx.fillStyle=['#c9b291','#8d7355','#caa94e','#f5efe0'][j%4];ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.fill();
+    }
+    // la escoba
+    const mx=80,my=-139,bx=x-6,by=-22,g=Math.atan2(by-my,bx-mx);ctx.lineCap='round';
+    for(const [w,col] of [[12,'#140d1c'],[7,'#c98a3c'],[2.5,'#f2c47a']]){ctx.lineWidth=w;ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(bx,by);ctx.stroke();}
+    ctx.translate(bx,by);ctx.rotate(g*.45-.1);ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(-10,-14);ctx.lineTo(14,-12);ctx.quadraticCurveTo(28,8,40,26);ctx.lineTo(-22,28);ctx.quadraticCurveTo(-16,4,-10,-14);ctx.lineWidth=8;ctx.strokeStyle='#140d1c';ctx.stroke();ctx.fillStyle='#e3b23f';ctx.fill();
+    ctx.lineWidth=2.5;ctx.strokeStyle='#9a6a1c';for(let j=0;j<5;j++){ctx.beginPath();ctx.moveTo(-5+j*4,-4);ctx.lineTo(-14+j*12,25);ctx.stroke();}
+    ctx.fillStyle=hero.color;ctx.fillRect(-11,-10,26,7);
+    ctx.restore();
   }
   // El respiro: una bocanada que sale del pecho y se abre a ras de suelo, sin puas ni destello.
   function dibujaRespiro(c,spec){
@@ -1839,7 +1914,9 @@ window.Arena = (() => {
     ctx.scale(player?a.face:-a.face,1);
     if(steps<a.slipUntil && !REDUCE)ctx.rotate(.22);
     if(a.warn||a.dash)ctx.rotate(a.dash?-.26:-.14);
-    if(a.hurt&&!REDUCE)ctx.rotate((player?-1:1)*.16*Math.min(1,a.hurt*7));
+    if(!player&&steps<a.botado){             // barrido: cae de espaldas, se queda y se levanta
+      const q=a.botado-steps,k=Math.min(1,(42-q)/7,q/9);ctx.rotate(1.32*Math.max(0,k)*(-a.haciaDonde*a.face||1));
+    }else if(a.hurt&&!REDUCE)ctx.rotate((player?-1:1)*.16*Math.min(1,a.hurt*7));
     if(player && p.inv>0 && Math.floor(now*14)%2) ctx.globalAlpha=.64;
     if(!player&&a.wind)ctx.translate(7,0);
     if(a.jefe){                                  // se echa atras al avisar y se dobla, sin aire, al quedar expuesto
@@ -1870,6 +1947,7 @@ window.Arena = (() => {
       ctx.save();ctx.translate((mx-box[0])*q-w/2+adjust,(my-box[1])*q-h+4);ctx.rotate(idx===2?-.35:-.62);ctx.scale(q*.92,q*.92);Jefes.sarten(ctx);ctx.restore();
     }
     ctx.drawImage(marcha?marcha.hoja:player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
+    if(player)dibujaCorona(!!marcha,idx,cuadro,w,h,box,adjust);
     if(!player&&a.blindado&&!a.fase2)dibujaEscudo(a,box,w,h,adjust);
     if(player&&p.eq?.tipo==='parrilla'){    // delantal blanco: el texto se dibuja SIN el espejo del cuerpo
       ctx.fillStyle='#fffdf2';ctx.fillRect(adjust-wq*.15,-h*.56,wq*.3,h*.27);
@@ -2026,6 +2104,8 @@ window.Arena = (() => {
       const spec=powers[c.type];
       if(c.type==='respiro'){dibujaRespiro(c,spec);continue;}
       if(c.type==='portazo'){dibujaPortazo(c,spec);continue;}
+      if(c.type==='destello'){dibujaDestello(c,spec);continue;}
+      if(c.type==='barrido'){dibujaBarrido(c,spec);continue;}
       ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir,1);
       ctx.globalAlpha=1-c.age/16;ctx.fillStyle=hero.color+'77';ctx.strokeStyle='#fff';ctx.lineWidth=3;
       ctx.beginPath();

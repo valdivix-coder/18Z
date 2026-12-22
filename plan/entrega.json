@@ -1,19 +1,18 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "La nueva historia de la Alameda ya se juega, de los noticieros al papel con sangre",
+ "titulo": "Tatán y La Tía Evelyn ya pelean: hay siete personajes para elegir",
  "hecho": [
-  "Ocho pantallas del día 17, con los canales y Turno AM.",
-  "Siete portadas con diseño propio, y televisor en la vitrina.",
-  "Paco Zombie es el jefe. Al caer deja el papel.",
-  "Decisión, escaleras y «Stage 1 Clear» nuevos.",
-  "Encargo nº 2 listo para el modelo ilustrador."
+  "Tatán jugable, con «Destello» y su aureola.",
+  "La Tía Evelyn jugable, con «Barrido».",
+  "Ambos recorren la campaña completa.",
+  "Antes, hoy: la nueva historia de la Alameda."
  ],
- "ahora": "Sigue Tatán jugable, con «Destello». En paralelo, el ilustrador puede partir con Paco Zombie.",
+ "ahora": "El ilustrador puede partir con el encargo nº 2. En código sigue ajustar las armas a los siete cuerpos.",
  "falta": {
   "cod": "Armas adaptadas a cada luchador, y la victoria con el final.",
-  "arte": "Hacer jugables a Tatán y La Tía Evelyn. Dibujos definitivos de la nueva historia.",
+  "arte": "Dibujos definitivos de la nueva historia. No frenan el juego.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "Pruébalo: parte una campaña nueva con cualquier personaje, con sonido."
+ "probar": "Instálalo desde el navegador del teléfono y elige a Tatán o a La Tía Evelyn."
 }

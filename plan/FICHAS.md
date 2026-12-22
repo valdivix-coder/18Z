@@ -301,18 +301,22 @@ arte | C01 | chk-arte test-reparto test-seleccion test-guardia test-combate test
 **Cierre (B105).** `test-poderes`: 60 solo al primero de frente hasta 180, fondo 33, ambos sentidos, sin tocar al segundo ni a la espalda; 12 pasos más de recuperación únicamente en el especial. Decisión propia: empuja 60 al alcanzado, y se dibuja como una puerta que se cierra. Voz provisional.
 
 ## D01 · Tatán jugable
-arte | C02 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro
+arte | C02 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes
 
 **Archivos.** Mismo proceso de alta con `tatan`. **Pasos.** Acento oro. La aureola es decorativa y queda fuera de la colisión. Especial propuesto «Destello» con dos pulsos de 18 de daño separados por 15 pasos, en radio 135. Con movimiento reducido sustituir el destello por contorno fijo.
 
 **Aceptar.** Altura de pies y cuerpo sin incluir aureola. Dos impactos como máximo por blanco. No duplicar bajas, no atacar tras abandonar la arena. Matriz de alta completa.
 
+**Cierre (B107).** `test-poderes`: dos golpes de 18 a ambos lados dentro de 135, el segundo a los 15 pasos y nunca un tercero; no duplica bajas ni sobrevive a un reinicio. La aureola se mide sobre cada dibujo en la carga (`preparaCorona`) y no cuenta para el cuerpo. Voz provisional.
+
 ## D02 · La Tía Evelyn jugable
-arte | D01 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro
+arte | D01 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes
 
 **Archivos.** Mismo proceso de alta con `tiaevelyn`. **Pasos.** Acento violeta. Especial propuesto «Barrido» de arco bajo frontal con 30 de daño, alcance 205 y profundidad de 45. Rompe la guardia una vez. No renombrar la ficha ni cambiar la posición de las demás manualmente.
 
 **Aceptar.** Matriz de alta completa. Probar escudo, corredor y rival a la espalda. La grilla termina en ocho fichas, siete luchadores habilitados y Falsate en reserva.
+
+**Cierre (B107).** `test-poderes`: 30 a todos los de frente hasta 205, fondo 45, ambos sentidos. Decisión propia: además los bota siete décimas (`bota`), salvo a jefes, y se dibuja como una escoba; sin eso el poder era peor que el de El Toño en todo. Voz provisional.
 
 ## D06 · Las tres armas en los siete cuerpos
 código | C01 C02 D01 D02 D03 D04 D05 | test-reparto test-combate test-inicio test-fisica

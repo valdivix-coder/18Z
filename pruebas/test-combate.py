@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     # —el tarot perfora una fila, la voz empuja a los dos lados, el
     # choque golpea de frente—, asi que atarlas al lugar que ocupa cada
     # uno en la grilla las rompia en cuanto el orden paso a alfabetico.
-    for i, cid in enumerate(['pedrito', 'lamon', 'eltono', 'lamami', 'elboris']):
+    for i, cid in enumerate(['pedrito', 'lamon', 'eltono', 'lamami', 'elboris', 'tatan', 'tiaevelyn']):
         pg.evaluate('c=>Arena.open(GRILLA.find(h=>h.id===c))', cid)
         for sign in [1,-1]:
             hp=run(f"p.x=480;p.face={sign};"+"""
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
               castPower();for(let j=0;j<90;j++)advanceEffects();
               return foes.map(e=>100-e.hp)
             """)
-            ok(hp==[[48,0,48],[36,36,0],[54,0,0],[18,18,0],[60,0,0]][i],"alcance y daño por orientación",(i,sign,hp))
+            ok(hp==[[48,0,48],[36,36,0],[54,0,0],[18,18,0],[60,0,0],[36,36,0],[30,0,0]][i],"alcance y daño por orientación",(i,sign,hp))
         ok(run("""
           press('jump');release('jump');press('right');
           const y=p.y,z=[];
@@ -157,7 +157,7 @@ with sync_playwright() as pw:
                 return e.hp===32 && p.best===3 && p.attacks===3"""%face),'tres contactos y remate',(i,face))
         ok(run("""let e=foes[0];e.x=p.x+100;e.guard=true;e.hp=100;
                   castPower();for(let i=0;i<20;i++)advanceEffects();
-                  return !e.guard && e.hp===100-powers[hero.ability].damage"""),"el especial rompe la guardia",i)
+                  return !e.guard && e.hp===100-powers[hero.ability].damage*(powers[hero.ability].otra?2:1)"""),"el especial rompe la guardia",i)
         if i==0:
             ok(run("""$('assist').checked=true;resume();pause();$('assist').checked=false;resume();
                       p.hp=0;tick();return $('stats').textContent.includes('CON ASISTENCIA')"""),'resultados conservan el uso de asistencia')
