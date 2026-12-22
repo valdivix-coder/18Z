@@ -7,10 +7,10 @@ Para el modelo que toma la dirección de arte de **Zombies en el 18**. Puedes ve
 ## Qué tiene que quedar resuelto
 
 1. Que los siete luchadores **tomen y usen** cada objeto como lo haría una persona.
-2. Que cada **objeto** parezca del mismo juego que los personajes.
-3. Que el **Metro, las ramadas y la Fonda** estén a la altura de la Alameda.
-4. Que las **noticias, la intro y el final** cuenten la historia con imágenes propias.
-5. Que haya **más de dos zombis**.
+2. Que cada lugar tenga **sus propios zombis**: huaso, china y curado en la Gran Fonda, flaites en las ramadas, escolares y señoras con bolsas en el Metro, y un rapero zombi como jefe final del Metro.
+3. Que cada **objeto** parezca del mismo juego que los personajes.
+4. Que el **Metro, las ramadas y la Fonda** estén a la altura de la Alameda.
+5. Que las **noticias, la intro y el final** cuenten la historia con imágenes propias.
 
 Hazlo en ese orden, un lote a la vez. Cada lote sirve por sí solo, aunque el siguiente no llegue.
 
@@ -24,6 +24,7 @@ Hazlo en ese orden, un lote a la vez. Cada lote sirve por sí solo, aunque el si
    python3 herramientas/mirar.py objeto letrero          # los siete, 14 momentos
    python3 herramientas/mirar.py escenario ramadas,fonda
    python3 herramientas/mirar.py noticias
+   python3 herramientas/mirar.py zombis                  # los que ya integraste
    ```
 
 4. Escribe `arte/entregas/diagnostico.md`, de una página: qué viste, qué cambiarías de este encargo y por qué. **Muéstraselo a Simón antes de seguir.** Si tu ojo contradice algo de aquí, manda tu ojo, salvo en las reglas de la sección siguiente.
@@ -98,7 +99,27 @@ Manos, torsos, brazos y mochila están especificados en [ENCARGO-3.md](ENCARGO-3
 
 ---
 
-## Lote 2 · Los objetos
+## Lote 2 · Los zombis y los jefes
+
+**Lo más pedido por Simón y lo más fácil de poner en el juego:** el código ya está listo y cada dibujo entra con un comando. Todo está en **[ENCARGO-ZOMBIS.md](ENCARGO-ZOMBIS.md)**: los ocho zombis, dónde sale cada uno, la hoja con su guía y el jefe del Metro.
+
+| Lugar | Zombis propios | Jefe |
+|---|---|---|
+| Alameda | Oficinista y obrero, los de hoy | Paco Zombie, en el [encargo nº 2](ENCARGO-2.md) |
+| Metro | Escolar hombre, escolar mujer, señora con bolsas | **MC Sin Pulso**, el rapero y su parlante |
+| Ramadas | Flaite hombre, flaite mujer | No tiene |
+| Gran Fonda | **Huaso y china, que no salen de ahí**, y el curado con garrafa | El Emperador y La Vieja Lucía |
+
+Además:
+
+- **El Emperador y La Vieja Lucía** (`game/jefes.js`) se arman recoloreando dibujos existentes. Necesitan hoja propia. Lee sus fases antes de dibujar: aviso, ataque, expuesto y furia tienen que verse distintas.
+- **Falsate** ya tiene hoja y marcha en `arte/entregas/falzate`. Falta definir su poder con Simón e integrarlo. La receta está en `herramientas/hoja.py` y `herramientas/sumar-personaje.py`.
+
+**Listo cuando** una captura de la pelea, sin el fondo, dice en qué lugar estás.
+
+---
+
+## Lote 3 · Los objetos
 
 Hoy se dibujan con formas simples en código. Junto a los luchadores se notan más planos. Lee primero `game/armas.js` y `dibujaArma`, `dibujaObjeto` y `dibujaBotin` en `game/stages.js`.
 
@@ -125,7 +146,7 @@ Dibuja a **4 píxeles por unidad**, fondo transparente, contorno oscuro y luz de
 
 ---
 
-## Lote 3 · Los escenarios
+## Lote 4 · Los escenarios
 
 ![Alameda y Metro](referencias/estado-b110/alameda-y-metro.webp)
 ![Línea 2, ramadas y Fonda](referencias/estado-b110/linea2-ramadas-fonda.webp)
@@ -148,7 +169,7 @@ Entrega cada capa al doble de ese tamaño en `arte/entregas/escenarios/<nombre>/
 
 ---
 
-## Lote 4 · Las noticias, la intro y el final
+## Lote 5 · Las noticias, la intro y el final
 
 ![Noticias](referencias/estado-b110/noticias.webp)
 ![Menús e intro](referencias/estado-b110/menus.webp)
@@ -157,14 +178,22 @@ Los dibujos que faltan están en [ENCARGO-2.md](ENCARGO-2.md): fondos, conductor
 
 | Pantalla | Problema |
 |---|---|
-| Todas las de noticiero | El cintillo de abajo pasa **por debajo de los botones** SALTAR y SEGUIR. Los mejores chistes no se alcanzan a leer |
-| Todas | Los dos mismos zombis, a la misma escala, en siete escenas. Parece un error, no una epidemia |
+| Todas | Los dos mismos zombis, a la misma escala, en siete escenas. Parece un error, no una epidemia. Usa los del lote 2 |
 | 08:12 Turno AM | La primera línea del chat sale cortada por arriba. El kiosco celeste no tiene nada que ver con la luz de una mañana |
 | 13:05 T13 | Dice mediodía y es de noche, con incendios. Rompe la idea central: el día se descompone de a poco |
 | 18:40 Congreso | Cabezas de monigote. Es el mejor chiste de la historia y la escena peor dibujada |
 | 20:15 y 22:30 | La misma Moneda. El podio, que es la imagen de la historia, no tiene impacto |
 | 21:50 T13 Noche | El conductor es el zombi de la calle recortado detrás de una mesa |
 | Señal perdida | Cumple. Podría dar miedo |
+
+**Los titulares ya se acortaron** (B111), por pedido de Simón: «muy largo y pierde la gracia». La vara es *«El Congreso vota: ¿catástrofe o feriado?»*. Si escribes o cambias uno:
+
+- Una sola idea, hasta **8 palabras y 44 letras**. Se lee de un vistazo.
+- La bajada remata, no explica: hasta 9 palabras.
+- Cada chiste del cintillo, hasta 50 letras.
+- Prueba quitando palabras. Si sigue dando risa, sobraban.
+
+`test-historia` mide esos límites.
 
 Mira noticieros chilenos de verdad: jerarquía de textos, posición del reloj, ritmo del cintillo, cómo entra un «último minuto». Copia la **lógica**, no los logos. Cada canal tiene que distinguirse en medio segundo.
 
@@ -178,22 +207,13 @@ Mira noticieros chilenos de verdad: jerarquía de textos, posición del reloj, r
 
 ---
 
-## Lote 5 · Los zombis y los jefes
-
-El juego entero usa **dos zombis**: oficinista y obrero. Con seis escenarios, se agota.
-
-- **Seis nuevos**, uno por lugar: garzona de fonda, huaso, escolar, guardia del Metro, vendedor ambulante, turista. Inventados: nadie reconocible. Misma hoja que `assets/zombi-01.webp`: miran a la **izquierda**, seis poses. Cada uno se distingue por la silueta.
-- **Paco Zombie**, en el encargo nº 2.
-- **El Emperador y La Vieja Lucía** (`game/jefes.js`): hoy se arman recoloreando dibujos existentes. Necesitan hoja propia. Lee sus fases antes de dibujar: aviso, ataque, expuesto y furia tienen que verse distintas.
-- **Falsate** ya tiene hoja y marcha en `arte/entregas/falzate`. Falta definir su poder con Simón e integrarlo. La receta está en `herramientas/hoja.py` y `herramientas/sumar-personaje.py`.
-
 ---
 
 ## Cómo se trabaja
 
-**Dónde.** Los dibujos originales van a la rama `arte/hojas`, solo dentro de `arte/entregas/`. Los cambios al juego van a una rama nueva, `arte/maestro`, creada desde `main`. **No empujes a `main`: publica en producción al instante.** Cuando un lote esté listo y Simón lo apruebe, se fusiona.
+**Dónde.** Trabaja en una rama nueva, `arte/maestro`, creada desde `main`: ahí van los dibujos originales, en `arte/entregas/`, y los cambios al juego. La rama `arte/hojas` guarda las entregas anteriores. **No empujes a `main`: publica en producción al instante.** Cuando un lote esté listo y Simón lo apruebe, se fusiona.
 
-**Integrar un dibujo:**
+**Integrar un dibujo** (los zombis tienen su propio comando, `zombi.py integrar`):
 
 1. Redúcelo y guárdalo como WebP en `assets/` con un **nombre nuevo**. El servidor guarda cada archivo siete días: si repites el nombre, la gente ve el viejo.
 2. Haz que el código lo use. Si no carga, tiene que quedar el dibujo actual, nunca un hueco.
@@ -212,13 +232,26 @@ El juego entero usa **dos zombis**: oficinista y obrero. Con seis escenarios, se
 Tomas la dirección de arte de «Zombies en el 18» (18Z), un juego de peleas arcade chileno para celular.
 Repositorio: https://github.com/valdivix-coder/18Z (rama main). Se juega en https://18-z.vercel.app
 
-Lee completo arte/ENCARGO-MAESTRO.md y sigue su orden. Tu ventaja es que puedes ver fotos y videos:
-úsalos para corregir cómo los personajes toman y usan las cosas, y para rediseñar objetos, escenarios,
-noticias y final. Mide contra referencias reales, no inventes de memoria.
+Lee completos arte/ENCARGO-MAESTRO.md y arte/ENCARGO-ZOMBIS.md, y sigue ese orden. Tu ventaja es que
+puedes ver fotos y videos: úsalos. Mide contra referencias reales, no inventes de memoria.
+
+Lo que más me importa:
+1. Que los personajes tomen y usen las cosas como una persona de verdad.
+2. Zombis propios de cada lugar. Gran Fonda: huaso, china (bailarina de cueca) y un curado con su garrafa
+   en la mano. Ramadas: flaites, hombre y mujer. Metro: escolares de enseñanza media con uniforme, hombre y
+   mujer, y señoras con bolsas. Se turnan entre lugares, pero huaso y china SOLO salen en la Gran Fonda.
+3. El jefe final del Metro: un rapero zombi con su parlante, que se convirtió en el tren mientras torturaba
+   a los pasajeros con sus rimas.
+4. Objetos, escenarios, noticias y final, con la calidad de los personajes. Titulares cortos: una idea,
+   máximo 8 palabras.
+
+El juego ya sabe dónde sale cada zombi: revisa e integra cada dibujo con herramientas/zombi.py.
 
 Empieza por «Tu primera hora» y muéstrame tu diagnóstico de una página antes de cambiar nada.
-Después haz el lote 1 con un solo personaje, Tatán, y espera mi aprobación para seguir con los demás.
+Después haz dos piezas de muestra: Tatán tomando las armas (lote 1) y el huaso completo (lote 2).
+Espera mi aprobación para seguir con los demás.
 
-No empujes a main. No cambies daño, alcance, tiempos ni guardados. No aflojes ninguna prueba.
-No nombres a personas reales en los textos del juego ni copies logos. Sé honesto con lo que no quede bien.
+Trabaja en la rama arte/maestro. No empujes a main. No cambies daño, alcance, tiempos ni guardados.
+No aflojes ninguna prueba. No uses caras ni nombres de personas reales, ni logos o marcas.
+Sé honesto con lo que no quede bien.
 ```

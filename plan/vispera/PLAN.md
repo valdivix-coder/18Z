@@ -24,6 +24,7 @@ Si un cambio debilita alguna de las tres, no va.
 | Leer **detiene** el juego: ni pasos, ni daño, ni reloj | Nadie puede morir por leer | `test-historia` |
 | Un toque, **una** página. Todo se puede saltar, menos el papel | Se juega con el pulgar | `test-historia` |
 | Ningún texto queda bajo un botón, desde 640×360. Letra mínima 17 px del lienzo, 19 en lo importante | Se lee en un teléfono | `test-historia` mide tres pantallas |
+| Titulares de una idea: hasta 8 palabras y 44 letras. Bajadas, hasta 9 palabras | Simón: «muy largo y pierde la gracia» | `test-historia` |
 | La burla se reparte a todos los sectores | Es sátira, no propaganda | Criterio |
 
 ## El recorrido
@@ -32,7 +33,7 @@ Si un cambio debilita alguna de las tres, no va.
 |---|---|---|---|
 | 08:12 | Turno AM, con chat | «¿Caña o virus?» El chat se va convirtiendo: `pancho.v` pasa de «jajaja» a «grrrhh» | Risa. Nada grave |
 | 13:05 | T13 | Fonderos del Parque O'Higgins: «Con virus o sin virus, abrimos» | Chile siendo Chile. **Aquí se planta el destino** |
-| 18:40 | Meganoticias | «El Congreso lleva nueve horas debatiendo si es feriado o catástrofe». Tablero: durmiendo 71, mordidos 12 | Nadie está a cargo |
+| 18:40 | Meganoticias | «El Congreso vota: ¿catástrofe o feriado?» Tablero: catástrofe 1, feriado 71, durmiendo 71, mordidos 12 | Nadie está a cargo |
 | 20:15 | 24 Horas | «Presidente se dirigirá al país», a las 22:30 | Expectativa |
 | 21:03 | CHV | «¿Me escuchan en el estudio?» El zombi salta a la cámara | Susto |
 | 21:50 | T13 | Conductor ya convertido: «Nadie sabe qué va a pasar» | Se acabó la tele |

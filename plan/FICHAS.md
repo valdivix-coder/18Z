@@ -76,6 +76,15 @@ código | C05 | test-metro test-combate test-fisica test-inicio test-audio
 
 Evidencia `pruebas/test-metro.py` la pausa congela el evento y al seguir retoma donde iba
 
+## C08 · Jefe final del Metro: el rapero zombi
+código | C07 R18 | test-metro test-combate test-fisica test-audio test-transiciones
+
+**Archivos.** Reglas y dibujo en `game/jefes.js`, que hoy atiende solo a la Gran Fonda. Entrada, control previo y salida en `game/metro.js` y `demo.js`. Diseño completo, frases y arte en [ENCARGO-ZOMBIS](../arte/ENCARGO-ZOMBIS.md), sección «El jefe del Metro».
+
+**Pasos.** MC Sin Pulso, 420 de salud. Aparece en Línea 2, entre Toesca y Parque O’Higgins, cuando vuelve la luz del apagón de C07. El tren no llega hasta vencerlo. Ciclo de 420 pasos: 54 de aviso, 90 de rimas, 48 de aviso del bajo, 12 de golpe del parlante, 126 de acople (expuesto) y 90 de respiro. Las rimas son ondas que recorren dos de los tres carriles; nunca el libre, que no es el que ocupa quien juega. El bajo se evita saltando o a más de 150 unidades. Fuera del acople recibe la mitad del daño. Bajo 210 llama hasta dos pasajeros por ciclo. Reusar `Jefes.libreDe`, la barra y el control previo de E04 y E05.
+
+**Aceptar.** Todo aviso deja una maniobra posible con y sin asistencia, reaccionando tarde. La pausa congela el ciclo. Un guion lo vence con los siete luchadores sin perder más de dos vidas. Vencido, el tren llega una sola vez, con un solo bono y una sola postal. Recargar en la pelea vuelve al inicio del jefe, no a Toesca. Un guardado antiguo en `parque` sigue siendo válido. Con movimiento reducido las ondas se leen sin parpadeo; sin sonido, los avisos se ven.
+
 ## R04 · Conectar el parque con las ramadas
 código | C07 | test-ruta test-metro test-transiciones test-inicio
 
@@ -260,6 +269,15 @@ código | R16 | test-ruta test-metro test-ramadas test-fonda test-transiciones t
 **Aceptar.** Recorrido clásico y exploración con tres héroes, ambos esquemas, postal optativa, descarga y cancelación sin duplicar bono. Una misma señal enlaza las cuatro etapas. Conservar la salida alternativa y la parada anterior a los jefes hasta que estos existan.
 
 Evidencia `pruebas/test-continuidad.py` la postal se descarga como PNG
+
+## R18 · Zombis propios de cada lugar
+código | R17 | test-zombis test-metro test-ramadas test-fonda test-ruta test-marcha
+
+**Archivos.** `game/zombis.js` (quién, dónde, con qué reglas), `herramientas/zombi.py`, `demo.js` al nacer y dibujar un rival. Pedido de Simón del 22 dic: huaso, china y curado con garrafa en la Gran Fonda; flaites, hombre y mujer, en las ramadas; escolares y señoras con bolsas en el Metro. Se turnan entre lugares, salvo los trajes típicos, que solo salen en la Gran Fonda.
+
+**Aceptar.** Todos los de la casa salen en cada partida. Ningún traje típico fuera de la Gran Fonda en 40 partidas. Un dibujo cambia el aspecto y ninguna regla. Sin dibujo, o si falla la carga, sale el zombi de siempre y la pelea no espera. Los dibujos los pide `arte/ENCARGO-ZOMBIS.md`.
+
+Evidencia `pruebas/test-zombis.py` en 40 partidas, ningún traje típico sale de la Gran Fonda
 
 ## E04 · Relevo del Emperador al 50 %
 código | E03 R10 | test-combate test-fisica test-ruta test-audio test-jefe

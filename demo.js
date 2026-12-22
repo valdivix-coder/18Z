@@ -548,6 +548,8 @@ window.Arena = (() => {
       return;
     }
     if(run!==serial) return;
+    await Zombis.trae(recibo?'':route?route.via:'practica',load);      // R18: los zombis propios del lugar; si no hay o fallan, los de siempre
+    if(run!==serial) return;
     scale=window.innerWidth<1000?1:4/3;
     $('fight').width=960*scale; $('fight').height=540*scale;
     panel.style.setProperty('--scene','url('+art[0].src+')');
@@ -641,7 +643,7 @@ window.Arena = (() => {
       // canto de la pantalla, que en un vagón seria atravesar el testero.
       foes.push({x:entrada??(wave===1 && steps===0?656:edge===1?912:48),y,
         face:entrada==null?-edge:(Math.sign(p.x-entrada)||1),runner:role==='runner',heavy:role==='heavy'||role==='paco',guard:role==='heavy'||(role==='paco'&&!assisted),blindado:role==='paco',
-        ...(role==='paco'?{paco:1,abre:0,golpes:0,ultimo:-999,saluda:steps+150}:null),agente:role==='agente'||role==='seguidora',dama:role==='seguidora',
+        ...(role==='paco'?{paco:1,abre:0,golpes:0,ultimo:-999,saluda:steps+150}:null),agente:role==='agente'||role==='seguidora',dama:role==='seguidora',traza:['walk','runner','heavy'].includes(role)?Zombis.elige(role):null,
         hp:{walk:36,heavy:60,runner:32,paco:PACO.hp,agente:36,seguidora:36}[role],cool:.5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0});
       if(role==='paco'){A.sirena();Firma.sound('last');}
     }
@@ -1357,7 +1359,7 @@ window.Arena = (() => {
   // anuncia con aviso, sonido y un destello en el asiento, y tarda un segundo
   // en ponerse de pie (cool) antes de poder pegar.
   function levantarPasajero(q){
-    foes.push({x:q.x,y:q.y,face:Math.sign(p.x-q.x)||1,pasajero:true,runner:false,heavy:false,guard:false,
+    foes.push({x:q.x,y:q.y,face:Math.sign(p.x-q.x)||1,pasajero:true,traza:Zombis.elige('walk'),runner:false,heavy:false,guard:false,
       hp:36,cool:1,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0});
     notice('¡UN PASAJERO SE LEVANTA!',120);
     Firma.sound('wave');A.voice(11,q.x,.8,.5);
@@ -1369,7 +1371,7 @@ window.Arena = (() => {
   // salir del carril, esquivar o saltar; con la esquiva en recarga queda el salto.
   function embestidaDeApagon(){
     const lado=p.x<480?1:-1;
-    foes.push({x:capped(p.x+lado*225,60,900),y:p.y,face:-lado,runner:true,heavy:false,guard:false,apagon:true,
+    foes.push({x:capped(p.x+lado*225,60,900),y:p.y,face:-lado,runner:true,heavy:false,guard:false,apagon:true,traza:Zombis.elige('runner'),
       hp:32,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:assisted?64:52,rest:0,push:0,landed:false});
   }
   function resolveRoute(){
@@ -1915,12 +1917,12 @@ window.Arena = (() => {
     // con algo en las manos, quieto o golpeando, los brazos se arman aparte (cuerpos.js): las dos poses comparten las piernas
     const anda=player&&!p.attack&&!p.grip&&(p.moving||p.jump>0),arma2=lleva&&!!torso&&!p.grip&&(idx===0||idx===3||anda);if(arma2)idx=3;
     const propio=a.jefe||(a.agente&&(a.dama?'seguidora':'agente'));
-    const andando=player?p.moving&&!p.grip&&!p.jump&&!strike&&!plant:!propio&&!a.blindado&&!a.attack;
+    const z=hondo(a.y),traje=a.traza&&!propio&&!a.blindado?Zombis.pinta(a.traza,a.attack||a.dash?5:a.wind||a.warn?4:walk%4,z):null;     // R18
+    const andando=player?p.moving&&!p.grip&&!p.jump&&!strike&&!plant:!propio&&!a.blindado&&!a.attack&&!traje;
     const marcha=andando?marchaDe(player?art[1]:art[2],player?atlas[hero.id][1]:enemyRects[a.heavy?3:0]):null,cuadro=marcha?marcha.orden[walk%marcha.orden.length]:0;
-    const box=marcha?[marcha.W*cuadro,0,marcha.W,marcha.H]:(player?atlas[hero.id]:propio?Jefes.rects:enemyRects)[idx];
-    const z=hondo(a.y);
-    const h=(player?177:a.jefe?236:a.paco?212:a.agente?182:a.heavy?169:162)*z;
-    const w=box[2]*h/box[3];
+    const box=traje?traje.box:marcha?[marcha.W*cuadro,0,marcha.W,marcha.H]:(player?atlas[hero.id]:propio?Jefes.rects:enemyRects)[idx];
+    const h=traje?traje.h:(player?177:a.jefe?236:a.paco?212:a.agente?182:a.heavy?169:162)*z;
+    const w=traje?traje.w:box[2]*h/box[3];
     ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));
     /* la sombra encoge con el cuerpo: es la misma mancha vista de mas lejos */
     ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(marcha?marcha.pie*(player?a.face:-a.face)*w/box[2]:0,-3,(60-(player?p.height*.25:0))*z,8*z,0,0,Math.PI*2);ctx.fill();
@@ -1975,7 +1977,7 @@ window.Arena = (() => {
       if(poseJefe==='aviso'||poseJefe==='aire')ctx.rotate(.07);
       if(poseJefe==='expuesto'||poseJefe==='recupera'){ctx.rotate(-.13);if(!REDUCE)ctx.translate(0,Math.round(Math.sin(now*9)*2));}
     }
-    const adjust=marcha?marcha.dx*w/box[2]:player?offsets[hero.id][idx]:a.attack?-19:0;
+    const adjust=traje?traje.adjust:marcha?marcha.dx*w/box[2]:player?offsets[hero.id][idx]:a.attack?-19:0;
     if(marcha?.sube&&!REDUCE)ctx.translate(0,-marcha.sube[walk%6]);
     const wq=marcha?marcha.ref[2]*h/marcha.ref[3]:w;             // el equipo se mide contra el cuerpo quieto, no contra la caja de la marcha
     if(player && strike && !REDUCE && idx!==5 && !(arma2&&larga)){
@@ -1997,7 +1999,7 @@ window.Arena = (() => {
       const [mx,my]=[[152,250],[622,250],[1030,196]][idx],q=w/box[2];
       ctx.save();ctx.translate((mx-box[0])*q-w/2+adjust,(my-box[1])*q-h+4);ctx.rotate(idx===2?-.35:-.62);ctx.scale(q*.92,q*.92);Jefes.sarten(ctx);ctx.restore();
     }
-    ctx.drawImage(marcha?marcha.hoja:player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
+    ctx.drawImage(traje?traje.img:marcha?marcha.hoja:player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
     if(player)dibujaCorona(!!marcha,idx,cuadro,w,h,box,adjust);
     if(!player&&a.blindado&&!a.fase2)dibujaEscudo(a,box,w,h,adjust);
     if(porta&&puños)conEquipoDelante(porta,puños,art[1],box,w,h,adjust,larga,idx);

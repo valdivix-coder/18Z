@@ -1,19 +1,19 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "Golpean como bateadores y toman la manguera como bomberos",
+ "titulo": "Cada lugar tendrá sus propios zombis",
  "hecho": [
-  "Bate, letrero y semáforo: manos juntas, en orden y sin cruzarse.",
-  "El golpe sigue el bateo real: cadera, tronco, manos y punta.",
-  "Terremoto: una mano en el pitón y otra en la manguera.",
-  "La mochila es un terremoto que se vacía a la vista.",
-  "Encargo maestro listo para el modelo de ilustración."
+  "Encargo nuevo: ocho zombis y el rapero, jefe del Metro.",
+  "El juego ya sabe qué zombi sale en cada lugar.",
+  "Huaso y china solo pueden salir en la Gran Fonda.",
+  "Titulares de una línea, con límite de ocho palabras.",
+  "El texto que corre ya no pasa bajo los botones."
  ],
- "ahora": "Código: queda la victoria y el final. Arte: cinco lotes en el encargo maestro, partiendo por cómo toman las cosas.",
+ "ahora": "Los dibujos los hace el otro modelo y entran con un comando. Se sumó una tarea, el jefe del Metro: por eso el avance baja de 88 a 86 %.",
  "falta": {
-  "cod": "La victoria, con el final de la historia.",
-  "arte": "Fichas frenadas por arte. Los dibujos que mejoran el juego van en el encargo maestro.",
+  "cod": "El jefe del Metro, y la victoria con el final.",
+  "arte": "Fichas frenadas por arte. Los dibujos nuevos van en el encargo.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "Pruébalo: arranca el letrero de Santa Lucía y golpea. En las ramadas, toma el terremoto."
+ "probar": "Pruébalo: empieza una partida nueva y lee las noticias. Los zombis nuevos se verán cuando lleguen sus dibujos."
 }

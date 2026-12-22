@@ -81,6 +81,7 @@ PLAN = [
    ("Línea 2 hasta Parque O'Higgins", 1, "test-metro"),
    ("Puertas solo con el tren detenido", 1, "test-metro"),
    ("Apagón con esquiva y salida libre", 1, "test-metro"),
+   ("Jefe final del Metro: el rapero zombi", 0, ""),
  ]),
  ("Etapa D · Ramadas", [
    ("Tatán jugable", 1, "test-poderes"), ("La Tía Evelyn jugable", 1, "test-poderes"),

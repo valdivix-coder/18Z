@@ -43,6 +43,7 @@
 .h-gc .b{font:800 43px/1 Barlow18,sans-serif;padding:10px 30px 8px;text-wrap:balance}
 .h-gc .c{font:700 25px/1.05 Barlow18,sans-serif;padding:8px 30px}
 .h-cinta{position:absolute;left:0;right:0;bottom:0;height:72px;overflow:hidden;font:700 23px/72px Barlow18,sans-serif;white-space:nowrap}
+.h-cinta::after{content:'';position:absolute;right:0;top:0;bottom:0;width:388px;background:inherit}   /* el texto se corta ANTES de los botones: por debajo no se leía */
 .h-cinta span{display:inline-block;padding-left:560px;animation:hCorre 30s linear infinite}@keyframes hCorre{to{transform:translateX(-100%)}}
 .h-lineas{position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 4px);pointer-events:none}
 .h-falla{position:absolute;inset:0;animation:hFalla 3.1s steps(1) infinite}

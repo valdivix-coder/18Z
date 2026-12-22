@@ -27,30 +27,30 @@ const Historia=(()=>{
     ['pancho.v','me mordió mi primo jajaja',0],['Caro_dlF','ahora mi jefe quiere abrazarme',3],['elnico18','¿alguien más tiene hambre?',1],['pancho.v','jajaj grrr',0],['pancho.v','grrrhh',0]];
   const intro=()=>[
     {id:'turno',tipo:'tv',tele:true,html:`<div class="h-turno"><div class="h-video">${fondo('calle','h-sube')}${zombi(-330,404,250,190,15)}${zombi(150,408,240,-150,18,{tipo:'o'})}${vivo('EN VIVO')}${hora('08:12')}
-      <div class="h-gc"><div class="b">¿CAÑA O VIRUS?</div><div class="c">Oficinistas llegan sin pulso a trabajar. RR. HH. pide licencia</div></div>${lineas}</div>
+      <div class="h-gc"><div class="b">¿CAÑA O VIRUS?</div><div class="c">Oficinistas llegan sin pulso. RR. HH. pide licencia</div></div>${lineas}</div>
       <div class="h-ficha"><i class="h-play"></i><div><b>¿Caña o virus? Lo que se sabe hasta ahora</b><small>TURNO AM · 18.418 personas viendo ahora</small></div><span>EMISIÓN FICTICIA DE 18Z</span></div>
       <div class="h-chat"><h4>CHAT EN VIVO</h4>${chat.map(([n,t,c],i)=>`<p style="--i:${i}" class="c${c}"><b>${n}</b> ${t}</p>`).join('')}</div></div>`},
     {id:'fonderos',tipo:'tv',tele:true,html:`<div class="h-t13">${fondo('ramadas','h-lento')}${zombi(-420,372,170,150,20,{tipo:'o'})}
       <div class="h-logo">T13 <em>TARDE</em></div>${vivo()}${hora('13:05')}
-      ${gc('PARQUE O’HIGGINS','«Con virus o sin virus, abrimos»','Fonderos temen perder la carne ya comprada. Autoridad sanitaria pide «no compartir el vaso»')}
-      ${cinta('TERREMOTO SE MANTIENE EN TRES LUCAS','METRO OPERA CON NORMALIDAD, SEGÚN METRO','SUSPENDEN LAS CLASES, NO LAS PRUEBAS')}</div>${lineas}`},
+      ${gc('PARQUE O’HIGGINS','«Con virus o sin virus, abrimos»','Fonderos: «La carne ya está comprada»')}
+      ${cinta('AUTORIDAD PIDE NO COMPARTIR EL VASO','TERREMOTO SIGUE EN TRES LUCAS','METRO OPERA NORMAL, SEGÚN METRO','SUSPENDEN LAS CLASES, NO LAS PRUEBAS')}</div>${lineas}`},
     {id:'congreso',tipo:'tv',tele:true,html:`<div class="h-mega">${fondo('congreso','h-lento')}
-      <div class="h-tablero"><h4>VOTACIÓN EN SALA</h4><p><span>A FAVOR</span><b>0</b></p><p><span>EN CONTRA</span><b>0</b></p><p><span>DURMIENDO</span><b>71</b></p><p class="r"><span>MORDIDOS</span><b>12</b></p></div>
+      <div class="h-tablero"><h4>VOTACIÓN EN SALA</h4><p><span>CATÁSTROFE</span><b>1</b></p><p><span>FERIADO</span><b>71</b></p><p><span>DURMIENDO</span><b>71</b></p><p class="r"><span>MORDIDOS</span><b>12</b></p></div>
       <div class="h-logo"><span>MEGA</span><em>NOTICIAS</em></div>${vivo('SESIÓN ESPECIAL')}${hora('18:40')}
-      ${gc('HORA NUEVE DE DEBATE','El Congreso lleva nueve horas debatiendo si es feriado o catástrofe','Comisión investigadora pidió más plazo. Después la mordieron')}
-      ${cinta('MINISTROS PIDEN CALMA Y UN CAFÉ','CREAN MESA DE TRABAJO PARA CREAR UNA MESA DE TRABAJO','SENADOR PIDE LA PALABRA Y UN BRAZO')}</div>${lineas}`},
+      ${gc('NUEVE HORAS DE SESIÓN','El Congreso vota: ¿catástrofe o feriado?','La comisión pidió más plazo. La mordieron')}
+      ${cinta('MINISTROS PIDEN CALMA Y UN CAFÉ','CREAN UNA MESA PARA CREAR OTRA MESA','SENADOR PIDE LA PALABRA Y UN BRAZO')}</div>${lineas}`},
     {id:'anuncio',tipo:'tv',tele:true,html:`<div class="h-24">${fondo('moneda','h-sube h-lento')}${zombi(280,388,172,-330,19)}${zombi(440,392,164,-300,22,{tipo:'o'})}${zombi(-230,374,134,-200,24,{filtro:'brightness(.8)'})}
       <div class="h-logo">24 HORAS</div>${vivo()}${hora('20:15')}
-      ${gc('ÚLTIMO MINUTO','Presidente se dirigirá al país','Cadena nacional a las 22:30. Piden no morder a nadie hasta entonces')}
-      ${cinta('CORTES DE LUZ EN SEIS COMUNAS','COLAS DE TRES HORAS POR BENCINA Y MARRAQUETAS','SI ALGUIEN GOLPEA LA PUERTA, MIRE SI RESPIRA')}</div>${lineas}`},
+      ${gc('ÚLTIMO MINUTO','Presidente se dirigirá al país','A las 22:30. Piden no morder hasta entonces')}
+      ${cinta('CORTES DE LUZ EN SEIS COMUNAS','TRES HORAS DE COLA POR MARRAQUETAS','SI GOLPEAN LA PUERTA, MIRE SI RESPIRAN')}</div>${lineas}`},
     {id:'plaza',tipo:'tv',tele:true,html:`<div class="h-chv">${fondo('plaza','h-mano')}${zombi(-330,440,150,130,20,{filtro:'brightness(.6)'})}
       <div class="h-ataque"></div>${micro}
       <div class="h-logo">CHV <em>NOTICIAS</em></div>${vivo('EN VIVO · PLAZA BAQUEDANO')}${hora('21:03')}
-      ${gc('','«¿Me escuchan en el estudio?»','Periodista pide ayuda en plena transmisión')}
-      ${cinta('PIDEN NO CORRER: LOS ZOMBIS TAMPOCO CORREN… LA MAYORÍA','CANAL BUSCA PERIODISTA, INICIO INMEDIATO')}</div>${lineas}`},
+      ${gc('','«¿Me escuchan en el estudio?»','Periodista pide ayuda en vivo')}
+      ${cinta('PIDEN CALMA: LOS ZOMBIS NO CORREN… CASI NINGUNO','CANAL BUSCA PERIODISTA, INICIO INMEDIATO')}</div>${lineas}`},
     {id:'estudio',tipo:'tv',tele:true,html:`<div class="h-t13 noche h-falla">${fondo('estudio')}<div class="h-conductor"><i></i></div><div class="h-mesa"><b>T13</b><u></u></div>
       <div class="h-logo">T13 <em>NOCHE</em></div>${vivo()}${hora('21:50')}
-      ${gc('DESDE EL ESTUDIO','Nadie sabe qué va a pasar','Conductor sigue al aire. No pestañea hace veinte minutos')}
+      ${gc('DESDE EL ESTUDIO','Nadie sabe qué va a pasar','El conductor no pestañea hace veinte minutos')}
       ${cinta('SEÑAL INESTABLE','SEÑAL INEST','SEÑAL','SI NOS ESTÁ VIENDO, CIERRE CON LLAVE')}</div><div class="h-nieve suave"></div>${lineas}`},
     {id:'cadena',tipo:'tv',tele:true,html:`<div class="h-cadena">${podio()}
       <div class="h-faja">CADENA NACIONAL DE RADIO Y TELEVISIÓN</div>${hora('22:30')}
@@ -79,16 +79,16 @@ const Historia=(()=>{
   const foto=(n,pos,tam,clase='')=>`<div class="h-foto ${clase}" style="background-image:url(assets/${n}.webp);background-position:${pos};background-size:${tam}"></div>`;
   const DIARIOS={
     mercurio:`<header><span>SANTIAGO DE CHILE, VIERNES ${F}</span><span>${E}</span></header><h1>El Mercurio</h1><nav><span>CUERPO A</span><span>El tiempo: humo parcial, 12° / 24°</span><span>$1.200 · Con brazo, $800</span></nav>
-      <div class="g"><section><h2>Apocalipsis zombi en la capital. ¿Qué hará el Gobierno?</h2><h3>Ministros piden un plazo para fijar otro plazo</h3>
+      <div class="g"><section><h2>Zombis: el Gobierno pide paciencia</h2><h3>Ministros piden un plazo para fijar otro plazo</h3>
       <div class="dos"><p>El comité se reunió de madrugada y nadie quiso firmar primero. Al cierre de esta edición, tres asesores habían mordido a un cuarto.</p><p>La oposición exigió una comisión investigadora. <b>La comisión fue mordida.</b> Su informe se espera para marzo.</p></div></section>
-      <aside>${foto('alameda-centro','-150px -4px','620px auto','gris')}<small>La Moneda, ayer. Las piletas siguen funcionando.</small><h4>El Congreso lleva nueve horas debatiendo si es feriado o catástrofe</h4><p>Votan mañana si votan hoy</p></aside></div>`,
+      <aside>${foto('alameda-centro','-150px -4px','620px auto','gris')}<small>La Moneda, ayer. Las piletas siguen funcionando.</small><h4>Congreso: ¿catástrofe o feriado?</h4><p>Votan mañana si votan hoy</p></aside></div>`,
     tercera:`<header><h1>LA TERCERA</h1><span>Viernes 17 de septiembre de 2027<br>${E}</span></header>
       <div class="hero">${foto('alameda-oriente','0 -372px','836px auto')}<h2>Chile resiste. El Gobierno evalúa evaluarlo</h2></div>
       <div class="g"><section><b>9</b><p>horas de debate en el Congreso</p></section><section><b>3</b><p>comités de crisis, todos en crisis</p></section><section><b>0</b><p>decisiones tomadas</p></section><section><b>1</b><p>ministro que dio una idea. Era zombi</p></section></div>
       <footer><b>Vecinos se organizan</b> Con ollas, turnos y un grupo de WhatsApp que ya se peleó. <i>Pág. 6</i></footer>`,
     cuarta:`<header><h1>La Cuarta</h1><span>VIERNES 17 · SEP 2027<br>${E}</span></header>
       <h2>¡Se levantó el finao y pidió otra <em>empaná!</em></h2>
-      <div class="g"><div class="caja"><div class="muerto"></div><b>¡Y CON PEBRE!</b></div><section><h3>Velorio en Maipú terminó con el muerto bailando pie de cueca</h3><p>«Lo echábamos de menos, pero no tanto», contó la viuda. Los deudos arrancaron por el patio. El finao se comió la de pino y siguió con el primo.</p><h4>ADEMÁS · Sube la olla: ahora sirve para cocinar y para pegarles</h4></section></div>`,
+      <div class="g"><div class="caja"><div class="muerto"></div><b>¡Y CON PEBRE!</b></div><section><h3>El muerto cerró el velorio con cueca</h3><p>«Lo echábamos de menos, pero no tanto», contó la viuda. Los deudos arrancaron por el patio. El finao se comió la de pino y siguió con el primo.</p><h4>ADEMÁS · Sube la olla: ahora sirve para cocinar y para pegarles</h4></section></div>`,
     segunda:`<header><h1>La Segunda</h1><span>VIERNES 17 DE SEPTIEMBRE<br>${E}</span></header>
       <h3>ÚLTIMA HORA</h3><h2>La Alameda avanza a paso de muerto</h2>${foto('alameda-centro','0 -362px','800px auto')}
       <div class="g"><p><b>Transporte.</b> La micro pasa llena, pero nadie baja. Ni respira.</p><p><b>Economía.</b> Dólar sube, pulso baja. Expertos culpan a los dos.</p><p><b>Política.</b> Subsecretario renuncia por razones familiares: se los comió.</p></div>`,
@@ -96,10 +96,10 @@ const Historia=(()=>{
       <h2>¡Los zombis unidos jamás serán vencidos!</h2>
       <div class="g"><section><h3>El pliego de los no muertos</h3><ul><li>Jornada de 40 horas, arrastrando un solo pie</li><li>Fuero desde la primera mordida</li><li>Cerebro digno para todos y todas</li></ul></section><section><h3>Patronal responde</h3><p>«Si no respiran, no hacen horas extras.» El gremio llamó a marchar. Llevan tres días marchando y no hay cómo pararlos.</p></section></div>`,
     planb:`<header><h1>PLAN B</h1><span>LA REVISTA PARA CUANDO FALLA EL A<br>SEPTIEMBRE 2027 · ${E}</span></header>
-      <div class="g"><section><h2>Qué hacer en un apocalipsis zombi si te pilló en la micro</h2><h3>Y no traes saldo</h3></section><ol><li><b>No toques el timbre.</b> El ruido los atrae. Al chofer también.</li><li><b>Cede el asiento.</b> Un zombi sentado muerde menos.</li><li><b>Usa la mochila adelante.</b> Por fin sirve de algo.</li><li><b>Bájate por atrás.</b> Hoy nadie te va a retar.</li></ol></div>
+      <div class="g"><section><h2>¿Zombis en la micro? Cede el asiento</h2><h3>Guía para llegar vivo a la casa</h3></section><ol><li><b>No toques el timbre.</b> El ruido los atrae. Al chofer también.</li><li><b>Que se siente él.</b> Un zombi sentado muerde menos.</li><li><b>Usa la mochila adelante.</b> Por fin sirve de algo.</li><li><b>Bájate por atrás.</b> Hoy nadie te va a retar.</li></ol></div>
       <footer>TEST: ¿Tu grupo del colegio sobrevive o se queda en «vamos viendo»?</footer>`,
     yahora:`<header><h1>¿Y ahora?</h1><span>AMOR, SALUD Y MORDIDAS · N.º 17<br>${E}</span></header>
-      <h2>Cómo saber si tu pololo es zombi o solo te dejó en visto</h2>
+      <h2>¿Es zombi o solo te dejó en visto?</h2>
       <div class="g"><section><h3>MARCA LO QUE TE SUENE</h3><ul><li class="x">Responde con un solo «grr»</li><li class="x">Llega a cualquier hora y con hambre</li><li>Te mira y no parpadea</li><li class="x">Dice que «no está en su mejor momento»</li></ul></section><section class="res"><p><b>1 a 2:</b> es él, no más.</p><p><b>3:</b> tómale el pulso.</p><p><b>4:</b> corre. Si te sigue, por fin le importas.</p></section></div>`
   };
   const kiosco=portadas=>portadas.map((p,i)=>({id:p.id,tipo:'diario',html:`<div class="h-fondo-mesa"></div><article class="h-diario ${p.id}" aria-label="${p.cab}">${DIARIOS[p.id]}</article><div class="h-cuenta">PORTADA ${i+1} DE ${portadas.length}</div>`}));

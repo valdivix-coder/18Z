@@ -63,8 +63,14 @@ with sync_playwright() as pw:
     ok(horas == ["08:12", "13:05", "18:40", "20:15", "21:03", "21:50", "22:30"], "el día avanza de la mañana a la última transmisión", horas)
     t = "\n".join(textos).upper()
     ok(all(x in t for x in ("TURNO AM", "T13", "MEGA", "NOTICIAS", "24 HORAS", "CHV")), "están los medios que pidió Simón, con su nombre")
-    ok("EL CONGRESO LLEVA NUEVE HORAS" in t and "PRESIDENTE SE DIRIGIRÁ AL PAÍS" in t and "TODO VA A ESTAR BIEN" in t and "BAJO CONTROL" not in t, "el Congreso, el anuncio y el mensaje final")
+    ok("EL CONGRESO VOTA: ¿CATÁSTROFE O FERIADO?" in t and "PRESIDENTE SE DIRIGIRÁ AL PAÍS" in t and "TODO VA A ESTAR BIEN" in t and "BAJO CONTROL" not in t, "el Congreso, el anuncio y el mensaje final")
     ok(t.count("HIGGINS") == 1 and "HIGGINS" in textos[1].upper() and "FONDEROS" in textos[1].upper(), "el Parque O’Higgins se nombra una sola vez: por los fonderos", t.count("HIGGINS"))
+    # Simón: «los titulares deben ser más cortos y precisos». Una idea por titular; el detalle, en la bajada; y nada bajo los botones.
+    largos = pg.evaluate("""()=>{const d=document.createElement('div'),o=[],m=(s,n,k)=>{for(const e of d.querySelectorAll(s)){const x=e.textContent.trim();if(x.length>n||x.split(/\\s+/).length>k)o.push(x);}};
+      d.innerHTML=[...Historia.intro(),...Historia.kiosco(Alameda.portadas)].map(p=>p.html).join('');m('.h-gc .b,h2',44,8);m('.h-gc .c',52,9);
+      for(const e of d.querySelectorAll('.h-cinta span'))for(const x of e.textContent.split('•'))if(x.trim().length>50)o.push(x.trim());
+      for(const p of Alameda.portadas)if(p.tit.length>44)o.push(p.tit);return o;}""")
+    ok(not largos, "titulares de hasta 8 palabras y 44 letras, bajadas de hasta 9, y cintillos cortos", largos)
     ok(t.count("FICTICIA DE 18Z") >= 6, "las emisiones se rotulan como ficticias", t.count("FICTICIA DE 18Z"))
     toca(pg); pg.wait_for_function("Arena.state.mode==='fight'")
     ok(pg.is_hidden("#lectura") and pg.is_visible("#pad") and pg.evaluate("JSON.parse(localStorage['18z.visto.v1.pedrito']).intro") == 1, "al terminar se pelea y queda marcada para ese personaje")
@@ -164,6 +170,8 @@ with sync_playwright() as pw:
       while(n=it.nextNode()){if(!n.textContent.trim()||n.parentElement.closest('.h-cinta,.h-papel,.h-chat,.h-mesa,.h-micro'))continue;const r=document.createRange();r.selectNodeContents(n);
         for(const q of r.getClientRects()){if(q.width<2)continue;if(q.left<-1||q.right>W+1||q.top<-1||q.bottom>H+1||pie.some(b=>q.left<b.right-3&&q.right>b.left+3&&q.top<b.bottom-5&&q.bottom>b.top+5))malo.push(n.textContent.trim().slice(0,40));}}
       return [...new Set(malo)];}"""
+    CINTA = """()=>{const c=document.querySelector('.h-cinta');if(!c)return 0;const k=getComputedStyle(c,'::after'),b=document.getElementById('lecSalta').getBoundingClientRect(),r=c.getBoundingClientRect(),e=r.height/72;
+      return k.backgroundColor!=='rgba(0, 0, 0, 0)'&&r.right-parseFloat(k.width)*e<=b.left?0:1;}"""
     for w, h in ((640, 360), (844, 390), (932, 430)):
         ctx, pg, fallos = nueva(w, h, reducido=True); abrir(pg, "lamon")
         mal = {}
@@ -171,6 +179,7 @@ with sync_playwright() as pw:
             if lista: pg.evaluate("Historia.cerrar()"); pg.evaluate("s=>probe(s)", ("mode='fight';" + LEER.replace("%s)", "%s") + ");0") % lista)
             for i in range(n):
                 m = pg.evaluate(TAPA)
+                if pg.evaluate(CINTA): m = m + ['el cintillo pasa por debajo de los botones']
                 if m: mal[pag(pg)] = m
                 if i < n - 1: pg.wait_for_timeout(360); pg.evaluate("Historia.avanzar()")
         ok(not mal, "%d×%d: todo el texto se lee completo, sin botones encima" % (w, h), mal)

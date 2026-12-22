@@ -4,6 +4,7 @@
     python3 herramientas/mirar.py objeto letrero                    # los siete, cuadro a cuadro, ampliado
     python3 herramientas/mirar.py objeto terremoto tatan,lamon
     python3 herramientas/mirar.py escenario ramadas,fonda           # cada sector
+    python3 herramientas/mirar.py zombis                            # los integrados, al lado de uno de siempre: caminan, avisan, atacan
     python3 herramientas/mirar.py noticias                          # las ocho pantallas de la vispera (un minuto)
 
 Objetos: bate letrero semaforo baston terremoto parrilla bazuca. Escenarios: alameda metro combinacion linea2 ramadas fonda.
@@ -49,6 +50,15 @@ def main(que, cual="", quienes=SIETE):
                     P("(()=>{cancelAnimationFrame(frame);clearInput();const s=via.sectors[%d];mode='fight';route.cam=Math.max(0,Math.min((s.start||0)+(s.width||900)/2-400,(via.length||1e9)-960));p.x=330;p.y=435;foes=[];next=0;draw();})()" % i); pg.wait_for_timeout(80)
                     T.paste(Image.open(io.BytesIO(pg.screenshot())).convert("RGB"), (0, i*720))
                 T.save(D/f"{v}.png"); print("vistas/%s.png" % v)
+        elif que == "zombis":
+            ids = [None]+pg.evaluate("Object.keys(Zombis.DATOS)"); W, H = 300, 260; T = Image.new("RGB", (7*W, len(ids)*H))
+            for j, z in enumerate(ids):
+                abre("tatan", "'%s'" % pg.evaluate("z=>Zombis.LISTA[z].sitios[0]", z) if z else "false"); pg.wait_for_timeout(300)
+                for i in range(7):
+                    x, y, k = P("(()=>{cancelAnimationFrame(frame);clearInput();mode='fight';p.x=120;p.y=440;foes=[{traza:%s,x:600,y:440,hp:36,face:-1,cool:9,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];reserve=[];next=1e9;coach.hidden=true;const e=foes[0];%s;draw();return [e.x,e.y,scale];})()" % (repr(z) if z else "null", ["", "e.stride=.25", "e.stride=.45", "e.stride=.65", "e.wind=.3", "e.attack=.1", "e.hurt=.2"][i]))
+                    im = Image.open(io.BytesIO(base64.b64decode(pg.evaluate("()=>document.getElementById('fight').toDataURL()").split(",")[1]))).convert("RGBA")
+                    f = Image.new("RGBA", im.size, "#6c6880"); f.alpha_composite(im); T.paste(f.crop((int((x-120)*k), int((y-205)*k), int((x+120)*k), int((y+3)*k))).convert("RGB").resize((W, H), 3), (i*W, j*H))
+            T.save(D/"zombis.png"); print("vistas/zombis.png · filas:", ", ".join(z or "el de siempre" for z in ids), "· columnas: cuatro pasos, aviso, ataque, golpeado")
         elif que == "noticias":
             pg.evaluate("()=>{Arena.open(GRILLA.find(x=>x.id==='tatan'),true)}"); pg.wait_for_function("Historia.abierta"); T = Image.new("RGB", (2*1280, 4*720))
             for i in range(8):

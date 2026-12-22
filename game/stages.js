@@ -132,13 +132,13 @@ const Alameda=(()=>{
      arriba y cinco abajo, con el texto dibujado en el lienzo (capa editable). El detalle y cualquier imagen
      exportada las rotulan «Edicion ficticia de 18Z». Nada obliga a leerlas. */
   const PORTADAS=[
-    {id:'mercurio',cab:'El Mercurio',tit:'Apocalipsis zombi en la capital. ¿Qué hará el Gobierno?',papel:'#e8e0cb',banda:'#243a5e'},
+    {id:'mercurio',cab:'El Mercurio',tit:'Zombis: el Gobierno pide paciencia',papel:'#e8e0cb',banda:'#243a5e'},
     {id:'tercera',cab:'La Tercera',tit:'Chile resiste. El Gobierno evalúa evaluarlo',papel:'#ece6d6',banda:'#1b1b1b'},
     {id:'cuarta',cab:'La Cuarta',tit:'¡Se levantó el finao y pidió otra empaná!',papel:'#f4e47a',banda:'#c1272d'},
-    {id:'segunda',cab:'La Segunda',tit:'Última hora. La Alameda avanza a paso de muerto',papel:'#dfe6d8',banda:'#3c6b4a'},
+    {id:'segunda',cab:'La Segunda',tit:'La Alameda avanza a paso de muerto',papel:'#dfe6d8',banda:'#3c6b4a'},
     {id:'siglo',cab:'El Siglo',tit:'¡Los zombis unidos jamás serán vencidos!',papel:'#f0d8d2',banda:'#9b1c1c'},
-    {id:'planb',cab:'Revista Plan B',tit:'Qué hacer en un apocalipsis zombi si te pilló en la micro',papel:'#cfe3ea',banda:'#1f6f8b'},
-    {id:'yahora',cab:'Revista ¿Y ahora?',tit:'Cómo saber si tu pololo es zombi o solo te dejó en visto',papel:'#f2d3e4',banda:'#a23b78'}
+    {id:'planb',cab:'Revista Plan B',tit:'¿Zombis en la micro? Cede el asiento',papel:'#cfe3ea',banda:'#1f6f8b'},
+    {id:'yahora',cab:'Revista ¿Y ahora?',tit:'¿Es zombi o solo te dejó en visto?',papel:'#f2d3e4',banda:'#a23b78'}
   ];
   const MURO={x:1800,w:360,y:183,h:165};
   const BCD={x:1280,w:150,texto:'VIRUS EN SANTIAGO · TODO VA A ESTAR BIEN'};

@@ -2,7 +2,7 @@ name: Revisar arte
 # Mide cada dibujo que se sube a arte/entregas/. Solo lee: no publica ni cambia nada.
 on:
   push:
-    paths: ["arte/entregas/**", "herramientas/hoja.py"]
+    paths: ["arte/entregas/**", "herramientas/hoja.py", "herramientas/zombi.py"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,7 @@ jobs:
         run: |
           set -o pipefail
           python3 herramientas/hoja.py todo | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 herramientas/zombi.py todo | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
