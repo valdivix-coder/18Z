@@ -12,12 +12,12 @@ Para el modelo que toma la dirección de arte de **Zombies en el 18**. Puedes ve
 4. Que el **Metro, las ramadas y la Fonda** estén a la altura de la Alameda.
 5. Que las **noticias, la intro y el final** cuenten la historia con imágenes propias.
 
-Hazlo en ese orden, un lote a la vez. Cada lote sirve por sí solo, aunque el siguiente no llegue.
+Hazlo en ese orden. Parte con **dos muestras**: Tatán tomando las armas y el huaso completo. Con las dos aprobadas por Simón, sigue un lote a la vez. Cada lote sirve por sí solo, aunque el siguiente no llegue.
 
 ## Tu primera hora
 
 1. Juega diez minutos en un teléfono o en ventana horizontal. Anota lo que te moleste antes de leer lo que me molestó a mí.
-2. Lee `AGENTS.md`, los tres primeros párrafos de `plan/TRASPASO.md` y `plan/vispera/PLAN.md`.
+2. Lee `AGENTS.md`, los cuatro primeros párrafos de `plan/TRASPASO.md`, `plan/vispera/PLAN.md` y [ENCARGO-ZOMBIS.md](ENCARGO-ZOMBIS.md).
 3. Mira el estado real con la lupa. Retrata el juego en marcha, cuadro a cuadro:
 
    ```bash
@@ -204,8 +204,6 @@ Mira noticieros chilenos de verdad: jerarquía de textos, posición del reloj, r
 **El final no existe todavía** (ficha E06). Propón a Simón tres finales de una frase, de humor chileno, que cierren lo que empezó el podio vacío. Con el que elija, haz cinco pantallas en guion gráfico antes de dibujar la definitiva.
 
 **Listo cuando** alguien ve las ocho pantallas sin leer y cuenta en orden qué pasó ese día.
-
----
 
 ---
 
