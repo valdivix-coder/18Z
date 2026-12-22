@@ -90,7 +90,9 @@ Cuando estén los ocho, úsalos en las noticias: hoy salen los mismos dos zombis
 
 Un rapero que cantaba en los vagones con su parlante. Lo mordieron a mitad de una canción y no paró. Sigue en el tren, torturando pasajeros con sus rimas. El nombre es una propuesta: lo decide Simón. Es inventado; que no se parezca a ningún rapero real, ni en la cara, ni en el nombre, ni en las letras.
 
-**Dónde sale.** Línea 2, entre Toesca y Parque O'Higgins. Ahí el juego ya tiene un apagón. Vuelve la luz y está él, al fondo del vagón, junto al parlante. El tren no llega hasta vencerlo.
+**Dónde sale.** Línea 2, entre Toesca y Parque O'Higgins. Ahí el juego ya tiene un apagón. Vuelve la luz y está él, al fondo del vagón, junto al parlante. El tren llega y espera con las puertas cerradas hasta que lo vences.
+
+**Cómo es el lugar.** El vagón rehecho en B114: asientos rojos, piso oscuro, ciudad morada tras las ventanas. Míralo a oscuras con `mirar.py escenario linea2`. Él tiene que resaltar ahí: polerón de un color que no sea rojo ni morado, y las luces del parlante como única fiesta. No puede tapar las puertas de x = 150, 480 y 810, por donde suben sus dos pasajeros.
 
 **Cómo pelea.** Lo programa quien tome la ficha C08; tú lo dibujas. Cada momento necesita una pose que se entienda sola:
 
@@ -131,4 +133,5 @@ Las letras las escribe el juego: en el dibujo no va texto. `zombi.py` no revisa 
 - [ ] En la Fonda, huaso y china parecen una pareja que sigue bailando.
 - [ ] La garrafa está en las seis poses del curado.
 - [ ] Cada aviso se distingue de caminar sin mirar el signo «!».
+- [ ] Escolares y señoras se distinguen contra los asientos rojos del vagón, y los flaites contra la noche de las ramadas.
 - [ ] Simón los vio en su teléfono.

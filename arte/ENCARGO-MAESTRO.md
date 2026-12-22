@@ -9,20 +9,34 @@ Para el modelo que toma la dirección de arte de **Zombies en el 18**. Puedes ve
 1. Que los siete luchadores **tomen y usen** cada objeto como lo haría una persona.
 2. Que cada lugar tenga **sus propios zombis**: huaso, china y curado en la Gran Fonda, flaites en las ramadas, escolares y señoras con bolsas en el Metro, y un rapero zombi como jefe final del Metro.
 3. Que cada **objeto** parezca del mismo juego que los personajes.
-4. Que el **Metro, las ramadas y la Fonda** estén a la altura de la Alameda.
+4. Que la **Gran Fonda y las ramadas** estén a la altura de la Alameda, y que el Metro nuevo quede terminado.
 5. Que las **noticias, la intro y el final** cuenten la historia con imágenes propias.
 
 Hazlo en ese orden. Parte con **dos muestras**: Tatán tomando las armas y el huaso completo. Con las dos aprobadas por Simón, sigue un lote a la vez. Cada lote sirve por sí solo, aunque el siguiente no llegue.
 
+## Dónde está el juego hoy (B114)
+
+| Parte | Estado |
+|---|---|
+| Metro | Rehecho por Codex en B102 a B114: viaje, combinación a pie, señalética y sonido. Faltan detalles, en el lote 4 |
+| Botón de agarre | Resuelto en B113: ya no tapa al rival. No lo toques |
+| Noticias | Titulares cortos y cintillo legible desde B111. Faltan los dibujos |
+| Zombis por lugar | El código está listo desde B111. **Todavía no hay ningún dibujo nuevo** |
+| Manos y armas | Sin cambios desde B110. Sigue siendo lo primero |
+| Gran Fonda y ramadas | Fondos provisionales. Lo más débil del juego |
+| Jefe del Metro y final | Sin programar (fichas C08 y E06) |
+
+Varios modelos trabajan aquí. **Antes de cada sesión** trae lo último de `main` a tu rama y lee el primer párrafo de `plan/TRASPASO.md`. Si alguien avanzó, manda lo que esté en `main` y no esta tabla.
+
 ## Tu primera hora
 
 1. Juega diez minutos en un teléfono o en ventana horizontal. Anota lo que te moleste antes de leer lo que me molestó a mí.
-2. Lee `AGENTS.md`, los cuatro primeros párrafos de `plan/TRASPASO.md`, `plan/vispera/PLAN.md` y [ENCARGO-ZOMBIS.md](ENCARGO-ZOMBIS.md).
+2. Lee `AGENTS.md`, los ocho primeros párrafos de `plan/TRASPASO.md`, `plan/vispera/PLAN.md` y [ENCARGO-ZOMBIS.md](ENCARGO-ZOMBIS.md).
 3. Mira el estado real con la lupa. Retrata el juego en marcha, cuadro a cuadro:
 
    ```bash
    python3 herramientas/mirar.py objeto letrero          # los siete, 14 momentos
-   python3 herramientas/mirar.py escenario ramadas,fonda
+   python3 herramientas/mirar.py escenario ramadas,fonda  # también metro, combinacion, linea2, alameda
    python3 herramientas/mirar.py noticias
    python3 herramientas/mirar.py zombis                  # los que ya integraste
    ```
@@ -148,20 +162,49 @@ Dibuja a **4 píxeles por unidad**, fondo transparente, contorno oscuro y luz de
 
 ## Lote 4 · Los escenarios
 
-![Alameda y Metro](referencias/estado-b110/alameda-y-metro.webp)
-![Línea 2, ramadas y Fonda](referencias/estado-b110/linea2-ramadas-fonda.webp)
+![La Alameda, la vara](referencias/estado-b114/alameda.webp)
 
-**La Alameda es la vara.** Los otros cinco son provisionales: fondos lisos, puestos cuadrados, un vagón que se repite. Es la diferencia de calidad más grande del juego, y pasa justo cuando la historia llega a su mejor parte.
+**La Alameda es la vara.** El Metro ya se rehízo (B102 a B114) y dio un salto. Ahora lo más débil del juego es el final: las ramadas y la Gran Fonda. Por eso el orden es este.
+
+### Primero, la Gran Fonda y las ramadas
+
+![Ramadas y Gran Fonda](referencias/estado-b114/ramadas-fonda.webp)
 
 | Escenario | Archivo | Qué se ve hoy | Qué tiene que ser |
 |---|---|---|---|
-| Ramadas, 4 sectores | `game/ramadas.js` | Cerros planos, toldos sueltos, una rueda | Parque O'Higgins de noche: guirnaldas, humo de parrillas, ramadas con techo de totora, volantines enredados, gente que dejó todo a medias |
-| La Fonda, 5 sectores | `game/fonda.js` | Pared café, dos mesas, una banda en silueta | Una fonda enorme por dentro: aserrín, banderines, barra, pista, escenario con la banda, la grieta que se abre |
-| Vagón L1 | `game/metro.js` | Un vagón oscuro igual en las seis estaciones | El tren real de Santiago por dentro, con un detalle distinto por estación tras la ventana |
-| Combinación Los Héroes | `game/metro.js` | Pasillo negro con un cartel | Andén y pasillo reales, con su cerámica y señalética |
-| Línea 2 | `game/metro.js` | El mismo vagón en amarillo | Otro tren, otra gente, más destrucción |
+| La Gran Fonda, 5 sectores | `game/fonda.js` | Una pared café vacía. Tres sectores son casi iguales. La bandera no tiene estrella. La banda es una silueta | Una fonda enorme por dentro: aserrín, banderines, barra, pista, mesas a medio comer, escenario con la banda y la grieta que se abre |
+| Ramadas, 4 sectores | `game/ramadas.js` | Cerro plano, toldos sueltos con un punto por vendedor, la misma rueda | Parque O'Higgins de noche: guirnaldas, humo de parrillas, ramadas con techo de totora, volantines enredados, gente que dejó todo a medias |
 
-**Busca fotos de los lugares reales** y toma de ahí la arquitectura, los colores y la luz. Mira cómo están hechos `alameda-centro.webp` y sus hermanos, y entrega cada escenario en capas: cielo, fondo lejano, fondo cercano, piso y primer plano. El piso jugable va de y = 381 a 467 en un lienzo de 960 × 540, y ahí no puede haber nada que confunda. Los botones tapan la parte baja de los dos costados.
+### Después, terminar el Metro
+
+![Línea 1](referencias/estado-b114/linea1.webp)
+![Combinación](referencias/estado-b114/combinacion.webp)
+![Línea 2](referencias/estado-b114/linea2.webp)
+
+**Ya está hecho, no lo rehagas:** el vagón, las puertas, el túnel en marcha, la subida a pie en Los Héroes, los letreros de línea y el sonido real del tren. Lee [plan/metro/README.md](../plan/metro/README.md) antes de tocarlo.
+
+**Lo que falta:**
+
+| Dónde | Qué falta |
+|---|---|
+| Línea 1 | **Las seis estaciones son la misma imagen con otro nombre:** misma maleta, mismos afiches, mismo vidrio trizado. Cada una necesita un detalle propio que se reconozca sin leer. Busca fotos de cada andén |
+| Línea 2 | Usa el mismo vagón que la Línea 1, y Toesca y Parque O'Higgins se ven iguales |
+| Todo | Está limpio y vacío, como un día cualquiera. Faltan rastros del 17 de septiembre: volantines, cotillón, bolsas, una puerta forzada, manos en el vidrio |
+| Todo | Son dibujos planos detrás de personajes con mucha textura. Se nota que los hicieron por separado |
+| Escalera | El mural de la pared parece una pila de libros, y los peldaños de adelante son rayas |
+| Combinación | El marcador tapa los letreros «Los Héroes», «Combinación» y el plano de la red. Tienen que ir más abajo |
+
+**Lo que no se puede romper en el Metro:**
+
+- Las tres puertas van en x = 150, 480 y 810: por ahí suben los zombis.
+- El fondo detenido se dibuja **una vez** y se reutiliza. Eso lo hizo unas 50 a 80 veces más liviano en Chromium. `test-metro` lo vigila.
+- La escalera sube 216 unidades y se puede devolver. No cambies esa cuenta.
+- El sonido exige mantener el crédito de `assets/metro-credito.txt`.
+- El tramo a oscuras entre Toesca y Parque O'Higgins es la entrada del jefe: ver [ENCARGO-ZOMBIS.md](ENCARGO-ZOMBIS.md).
+
+### Cómo entregar un escenario
+
+**Busca fotos de los lugares reales** y toma de ahí la arquitectura, los colores y la luz. Mira cómo están hechos `alameda-centro.webp` y sus hermanos, y entrega en capas: cielo, fondo lejano, fondo cercano, piso y primer plano. El piso jugable va de y = 381 a 467 en un lienzo de 960 × 540, y ahí no puede haber nada que confunda. Los botones tapan la parte baja de los dos costados y el marcador, los primeros 90 de arriba.
 
 Entrega cada capa al doble de ese tamaño en `arte/entregas/escenarios/<nombre>/`. Una capa ancha se parte en tramos de 1254 px o menos: los teléfonos no cargan imágenes gigantes. Suma como máximo 1,5 MB por escenario ya comprimido.
 
@@ -209,13 +252,13 @@ Mira noticieros chilenos de verdad: jerarquía de textos, posición del reloj, r
 
 ## Cómo se trabaja
 
-**Dónde.** Trabaja en una rama nueva, `arte/maestro`, creada desde `main`: ahí van los dibujos originales, en `arte/entregas/`, y los cambios al juego. La rama `arte/hojas` guarda las entregas anteriores. **No empujes a `main`: publica en producción al instante.** Cuando un lote esté listo y Simón lo apruebe, se fusiona.
+**Dónde.** Trabaja en una rama nueva, `arte/maestro`, creada desde `main`: ahí van los dibujos originales, en `arte/entregas/`, y los cambios al juego. Las ramas `arte/hojas` y `arte/alameda` guardan entregas anteriores: no sigas en ellas. **No empujes a `main`: publica en producción al instante.** Cuando un lote esté listo y Simón lo apruebe, se fusiona.
 
 **Integrar un dibujo** (los zombis tienen su propio comando, `zombi.py integrar`):
 
 1. Redúcelo y guárdalo como WebP en `assets/` con un **nombre nuevo**. El servidor guarda cada archivo siete días: si repites el nombre, la gente ve el viejo.
 2. Haz que el código lo use. Si no carga, tiene que quedar el dibujo actual, nunca un hueco.
-3. `python3 herramientas/sellar.py` sube la versión.
+3. `python3 herramientas/sellar.py` sube la versión. Si al traer `main` chocan los números de versión, quédate con el mayor y sella de nuevo.
 4. `python3 herramientas/mirar.py …` y **mira la imagen**.
 5. `cd pruebas && python3 correr-todo.py`. Todo en verde, sin saltar ninguna.
 6. Un párrafo en `plan/TRASPASO.md`: qué cambiaste, qué descubriste, qué no quedó bien.
@@ -230,6 +273,8 @@ Mira noticieros chilenos de verdad: jerarquía de textos, posición del reloj, r
 Tomas la dirección de arte de «Zombies en el 18» (18Z), un juego de peleas arcade chileno para celular.
 Repositorio: https://github.com/valdivix-coder/18Z (rama main). Se juega en https://18-z.vercel.app
 
+El juego va en la versión B114. Trae lo último de main antes de empezar.
+
 Lee completos arte/ENCARGO-MAESTRO.md y arte/ENCARGO-ZOMBIS.md, y sigue ese orden. Tu ventaja es que
 puedes ver fotos y videos: úsalos. Mide contra referencias reales, no inventes de memoria.
 
@@ -240,8 +285,9 @@ Lo que más me importa:
    mujer, y señoras con bolsas. Se turnan entre lugares, pero huaso y china SOLO salen en la Gran Fonda.
 3. El jefe final del Metro: un rapero zombi con su parlante, que se convirtió en el tren mientras torturaba
    a los pasajeros con sus rimas.
-4. Objetos, escenarios, noticias y final, con la calidad de los personajes. Titulares cortos: una idea,
-   máximo 8 palabras.
+4. La Gran Fonda y las ramadas, que hoy son lo más débil, al nivel de la Alameda. El Metro ya se rehízo
+   (B102 a B114): no lo empieces de nuevo, termínalo. Hoy sus seis estaciones de Línea 1 son iguales.
+5. Objetos, noticias y final, con la calidad de los personajes. Titulares cortos: una idea, máximo 8 palabras.
 
 El juego ya sabe dónde sale cada zombi: revisa e integra cada dibujo con herramientas/zombi.py.
 
@@ -249,7 +295,7 @@ Empieza por «Tu primera hora» y muéstrame tu diagnóstico de una página ante
 Después haz dos piezas de muestra: Tatán tomando las armas (lote 1) y el huaso completo (lote 2).
 Espera mi aprobación para seguir con los demás.
 
-Trabaja en la rama arte/maestro. No empujes a main. No cambies daño, alcance, tiempos ni guardados.
+Trabaja en una rama nueva, arte/maestro, creada desde main. No empujes a main. No cambies daño, alcance, tiempos ni guardados.
 No aflojes ninguna prueba. No uses caras ni nombres de personas reales, ni logos o marcas.
 Sé honesto con lo que no quede bien.
 ```

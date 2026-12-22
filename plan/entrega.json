@@ -1,18 +1,19 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Metro",
- "titulo": "El Metro se integra a la campaña de Zombies en el 18",
+ "titulo": "El encargo, al día con el Metro nuevo",
  "hecho": [
-  "Viaje con sonido de tren y luces de túnel.",
-  "Combinación a pie de L1 a L2 en Los Héroes.",
-  "Agarre visible sin tapar al rival.",
-  "Se mantienen los personajes, las armas y los zombis por escenario."
+  "Codex rehízo el Metro: viaje, combinación a pie y sonido real.",
+  "El agarre ya no tapa al rival.",
+  "El encargo descuenta lo que ya está resuelto.",
+  "La Gran Fonda y las ramadas pasan a ser lo primero en escenarios.",
+  "Fotos nuevas de cómo está hoy cada lugar."
  ],
- "ahora": "B114 reúne el Metro y los últimos cambios de la campaña. Quedan pendientes seis verificaciones en teléfonos reales.",
+ "ahora": "El juego va en B114. Los dibujos nuevos los hace el modelo de ilustración, partiendo por dos muestras: Tatán con las armas y el huaso.",
  "falta": {
-  "cod": "El rapero zombi del Metro y los finales del juego.",
-  "arte": "Sin tareas de dibujo que bloqueen el plan.",
+  "cod": "El rapero zombi del Metro, y la victoria con el final.",
+  "arte": "Fichas frenadas por arte. Los dibujos nuevos van en el encargo.",
   "tel": "Mediciones en iPhone y Android de gama media."
  },
- "probar": "En Los Héroes, sube a la mezanina y busca la Línea 2 hacia Hospital El Pino."
+ "probar": "Pruébalo: entra al Metro, baja en Los Héroes y sube a pie a la Línea 2."
 }

@@ -45,9 +45,16 @@ def main(que, cual="", quienes=SIETE):
                 T.save(D/f"{ob}.png"); print("vistas/%s.png" % ob, "·", " | ".join(m for m, _ in MOMENTOS))
         elif que == "escenario":
             for v in cual.split(","):
-                abre("tatan", "true" if v == "alameda" else "'%s'" % v); pg.wait_for_timeout(900); n = P("via.sectors.length"); T = Image.new("RGB", (1280, n*720))
-                for i in range(n):
-                    P("(()=>{cancelAnimationFrame(frame);clearInput();const s=via.sectors[%d];mode='fight';route.cam=Math.max(0,Math.min((s.start||0)+(s.width||900)/2-400,(via.length||1e9)-960));p.x=330;p.y=435;foes=[];next=0;draw();})()" % i); pg.wait_for_timeout(80)
+                abre("tatan", "true" if v == "alameda" else "'%s'" % v); pg.wait_for_timeout(900); n = P("via.sectors.length")
+                # Cada lugar en el estado en que de verdad se ve: el tren parado en su estacion, en marcha y a oscuras; la combinacion, a lo largo de la subida.
+                para = "route.cam=via.sectors[%d].start;route.safe.index=%d;route.doors=1;route.anden=1;route.speed=0;"
+                viaja = "route.cam=via.sectors[%d].start-300;route.safe.index=%d;route.doors=0;route.anden=0;route.speed=1;"
+                if v in ("metro", "linea2"): PUNTOS = [para % (i, i) for i in range(n)]+[viaja % (n-1, n-1)]+(["route.apagon.fase=2;route.apagon.t=40;"+viaja % (2, 2)] if v == "linea2" else [])
+                elif v == "combinacion": PUNTOS = ["route.safe.index=1;route.locked=false;foes=[];reserve=[];route.cam=%d;route.nivel=Math.max(0,Math.min(216,(%d+330-960)*.375));" % (c, c) for c in (0, 420, 900, 1500, 2112)]
+                else: PUNTOS = ["const s=via.sectors[%d];route.cam=Math.max(0,Math.min((s.start||0)+(s.width||900)/2-400,(via.length||1e9)-960));" % i for i in range(n)]
+                T = Image.new("RGB", (1280, len(PUNTOS)*720))
+                for i, js in enumerate(PUNTOS):
+                    P("(()=>{cancelAnimationFrame(frame);clearInput();mode='fight';%sp.x=330;p.y=435;foes=[];next=0;coach.hidden=true;draw();coach.hidden=true;})()" % js); pg.wait_for_timeout(80)
                     T.paste(Image.open(io.BytesIO(pg.screenshot())).convert("RGB"), (0, i*720))
                 T.save(D/f"{v}.png"); print("vistas/%s.png" % v)
         elif que == "zombis":

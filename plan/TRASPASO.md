@@ -1,5 +1,7 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**Encargo al día con B114 (22 dic).** `arte/ENCARGO-MAESTRO.md` descuenta lo que ya resolvieron B102 a B114 en el Metro y el botón de agarre, y pone primero la Gran Fonda y las ramadas entre los escenarios. `mirar.py escenario` retrata ahora cada tren parado en su estación, en marcha y a oscuras, y la combinación en cinco puntos: antes fijaba solo la cámara y mostraba estaciones mezcladas. Capturas en `arte/referencias/estado-b114/`. Sin cambios en el juego.
+
 **B114 · Integración.** Se conserva la cadencia de pasos de main y el sonido del pasillo de Los Héroes. La aplicación incluye el reparto, los objetos, las noticias y los zombis por escenario de B111 junto con el Metro de arte/alameda.
 
 **B113 · Arte y controles.** [Revisión visual y capturas](metro/visual.md). Aro de agarre, margen del lienzo, señalética y profundidad del Metro. Rama local arte/alameda. La integración con main queda separada.
