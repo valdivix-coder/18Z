@@ -1,18 +1,18 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "La Alameda tiene ocho escenarios, una vitrina propia para BCD y siete portadas",
+ "titulo": "El viaje en Metro ahora incluye la caminata de Los Héroes",
  "hecho": [
-  "La Moneda queda despejada y las teles siguen frente a BCD.",
-  "La Biblioteca, la terraza Neptuno, el GAM y Plaza Italia tienen fondos propios.",
-  "Las cinco estaciones llevan placas de línea.",
-  "El kiosco distingue diarios y revistas."
+  "La luz del túnel recorre ventanas y piso.",
+  "La marcha y el freno siguen la velocidad del tren.",
+  "Subes a pie desde L1 y buscas el andén de L2.",
+  "Tras la combinación, ves la ciudad camino a Toesca."
  ],
- "ahora": "Revisión gráfica de la etapa 1 en la rama arte/alameda. La ruta y los premios se mantienen.",
+ "ahora": "B102 en arte/alameda. El recorrido comprime los pasillos de Los Héroes. Falta contrastarlos en terreno.",
  "falta": {
   "cod": "Victoria y final del juego, y las armas adaptadas a cada luchador.",
   "arte": "Integrar las hojas de los personajes y adaptar las armas.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "En B101, rompe las teles, visita el kiosco y llega a Baquedano."
+ "probar": "En la vista previa, sube la escalera, retrocede y aborda la L2 hacia Hospital El Pino."
 }

@@ -683,11 +683,21 @@ with sync_playwright() as pw:
     ok(rec[0]=='combinacion' and rec[1]==1 and rec[2] is False and rec[3]==0 and rec[4]==antes[1]+3,
        'se recupera el pasillo libre, sin repetir la pelea', rec)
 
+    recorrido=pr.evaluate("""probe(`(()=>{
+      cancelAnimationFrame(frame);press('right');for(let i=0;i<285;i++)tick();release('right');
+      const a=route.cam+p.x, altura=route.nivel;draw();
+      for(let i=0;i<60;i++)tick();const quieto=route.cam+p.x;
+      press('left');for(let i=0;i<55;i++)tick();release('left');
+      return [a,altura,quieto,route.cam+p.x,route.nivel,route.stairs];
+    })()`)""")
+    a,h,q,v,h2,sal=recorrido
+    ok(960<a<1536 and 0<h<216 and abs(q-a)<.01 and v<a and h2<h and not sal,
+       'escalera jugable en ambos sentidos y sin desplazamiento al soltar',recorrido)
     # cruzar UNA vez: sin bono, sin postal, sin victoria; fin de la prueba
-    pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);window.__cortes=[];p.inv=9999;p.x=900;})()`)""")
+    pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);window.__cortes=[];p.inv=9999;})()`)""")
     pr.evaluate("""()=>{window.__cortes=[];const o=Firma.cut;Firma.cut=function(...a){window.__cortes.push(a[0]||'');return o.apply(this,a)}}""")
     sc = pr.evaluate("probe('Math.round(score)')")
-    pr.evaluate("probe(`(()=>{let n=0;while(n++<400&&mode==='fight')tick();})()`)")
+    pr.evaluate("probe(`(()=>{press('right');let n=0;while(n++<1500&&mode==='fight')tick();release('right');})()`)")
     pr.wait_for_function("Arena.state.mode==='result'")
     fin2 = pr.evaluate("""()=>({t:document.getElementById('result').textContent,
         c:!document.getElementById('share').hidden,w:window.__cortes,
@@ -821,7 +831,7 @@ with sync_playwright() as pw:
     pr.tap('#credits')
     ok('COMBINACI' in pr.locator('#goBtn').inner_text().upper(),'con combinacion guardada Campaña la ofrece')
     pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
-    pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;p.x=900;let n=0;while(n++<400&&mode==='fight')tick();})()`)")
+    pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;press('right');let n=0;while(n++<1500&&mode==='fight')tick();release('right');})()`)")
     pr.wait_for_function("Arena.state.mode==='result'")
     ok(pr.locator('#retry').inner_text().startswith('LÍNEA 2'),'el parte de la combinacion ofrece la Linea 2')
     pr.evaluate("()=>{window.__s=[];const f=A.fx;A.fx=function(k,...r){window.__s.push(k);return f.call(this,k,...r)};const c=A.coin;A.coin=function(...r){window.__s.push('coin');return c.apply(this,r)}}")
@@ -833,7 +843,21 @@ with sync_playwright() as pw:
        'y la semilla de la L2 queda guardada antes de pelear, liberando la combinacion')
     pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;let n=0;while(n++<4000&&route.safe.index<1){foes=[];reserve=[];tick();}for(let i=0;i<1400;i++){foes=[];reserve=[];tick();}})()`)")
     sn = pr.evaluate("window.__s")
-    ok('sweep' in sn and 'coin' in sn,'el tren avisa el freno y suena el timbre de apertura', sn)
+    ok({'arranque','freno','abre','cierra','timbre'}<=set(sn),'el tren avisa el freno y suena el timbre de apertura', sn)
+    prueba_audio=pr.evaluate("""async()=>{
+      await A.cargaRiel;
+      const ok=[];
+      for(let i=0;i<3;i++){
+        A.paused=false;A.rodar(.5);const m=A.motor;
+        A.rodar(.8);ok.push(m===A.motor&&m?.real&&m.speed===.8);
+        A.paused=true;A.level();ok.push(!A.motor);
+      }
+      A.paused=false;A.on=false;A.rodar(1);ok.push(!A.motor);
+      A.on=true;const muestra=A.riel;A.riel=null;A.rodar(.8);ok.push(A.motor?.real===false);
+      A.riel=muestra;A.rodar(.8);ok.push(A.motor?.real===true);
+      A.scene('elenco');ok.push(!A.motor);return ok;
+    }""")
+    ok(all(prueba_audio),'una marcha por tren, tres pausas, silencio, respaldo y salida limpia',prueba_audio)
     ok(not fallos,'sin errores en la Linea 2',fallos)
     ctx.close()
     # ---------- C07 · APAGON CON ESQUIVA Y SALIDA LIBRE ----------

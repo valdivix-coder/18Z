@@ -25,8 +25,8 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=101">
-<link rel="preload" href="demo.js?v=101" as="script">
+<link rel="stylesheet" href="demo.css?v=102">
+<link rel="preload" href="demo.js?v=102" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -260,7 +260,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B101</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B102</span></div>
   <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -392,7 +392,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=101"></script>
+<script src="identidad.js?v=102"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -757,7 +757,40 @@ var A = {
     }
     return this.cache.get(name);
   },
+  // B102 · NS-16, SoccerFemCHI (CC BY 4.0), ver assets/metro-credito.txt.
+  // La descarga sólo prepara datos. Nunca dispara un cue fuera de tiempo.
+  rodar:function(speed,preparar=false){
+    const ctx=this.ctx;
+    if(!this.on||this.paused||!this.live())speed=0;
+    if((speed>0||preparar)&&this.on&&ctx&&!this.cargaRiel){
+      this.cargaRiel=fetch('assets/riel.mp3').then(r=>r.arrayBuffer())
+        .then(a=>ctx.decodeAudioData(a)).then(b=>{this.riel=b;}).catch(()=>{});
+    }
+    // Si la muestra llega tarde, el siguiente paso de simulación cruza
+    // el respaldo con la marcha real, incluso a velocidad constante.
+    if(!speed||(this.motor&&!this.motor.real&&this.riel)){
+      if(this.motor){
+        const m=this.motor;this.motor=null;
+        m.g.gain.setTargetAtTime(0,ctx.currentTime,.025);
+        m.src.stop(ctx.currentTime+.13);
+      }
+      if(!speed)return;
+    }
+    if(!this.motor){
+      const src=ctx.createBufferSource(),g=ctx.createGain();
+      src.buffer=this.riel||this.noise;if(!src.buffer)return;
+      src.loop=true;src.loopEnd=this.riel?3:src.buffer.duration;
+      g.gain.value=0;src.connect(g);g.connect(this.master);src.start();
+      this.motor={src,g,real:!!this.riel};
+    }
+    const m=this.motor;
+    if(m.speed===speed)return;
+    m.speed=speed;
+    m.src.playbackRate.setTargetAtTime((m.real?1:.16)*(.52+.48*speed),ctx.currentTime,.07);
+    m.g.gain.setTargetAtTime(speed*(m.real?.27:.022),ctx.currentTime,.055);
+  },
   level:function(){
+    if(this.paused)this.rodar(0);
     if(!this.track)return;
     this.track.gain.cancelScheduledValues(this.ctx.currentTime);
     const v=!$("album").hidden?.72:this.fighting?(this.paused?.085:.215+this.wave*.048):this.cue==="elenco"?.51:.67;
@@ -770,6 +803,7 @@ var A = {
   },
   scene:function(name,restart=false){
     if(name===this.cue&&!restart)return;
+    this.rodar(0);
     this.cue=name;
     this.fighting=$("album").hidden && !["cenizas","elenco"].includes(name);
     const epoch=++this.serial;
@@ -856,6 +890,25 @@ var A = {
     };
     if(kind==="kick"||kind==="punch"||kind==="hurt")this.duck();
     switch(kind){
+      case 'arranque': case 'freno': case 'abre': case 'cierra': {
+        // Un chasquido neumático marca el contacto, incluso sin red.
+        const [offset,dur]=({arranque:[5.35,2],freno:[3,1],abre:[4,.7],cierra:[4.7,.65]})[kind];
+        if(this.riel){
+          const src=ctx.createBufferSource(),g=ctx.createGain();
+          src.buffer=this.riel;g.gain.value=.46;src.connect(g);g.connect(out);src.start(t,offset,dur);
+        }
+        if(kind==='arranque'){layer(0,74,216,.068,1.6,.35);layer(0,148,432,.028,1.4,.5);}
+        else if(kind==='freno'){layer(1,3100,530,.095,.87,.1);layer(0,1070,770,.022,.72,.21);}
+        else{
+          const abrir=kind==='abre';
+          layer(1,abrir?720:1950,abrir?2200:440,.13,.37,.045);
+          layer(0,156,64,.14,.13,.004,.32);
+          if(!abrir)layer(0,1460,1460,.034,.24);
+        }
+        break;
+      }
+      case 'timbre':layer(0,880,880,.046,.23);layer(0,659,659,.046,.32,.006,.11);break;
+      case 'pasoMetro':layer(1,1620,480,.094,.13);layer(0,184,86,.082,.13);break;
       case 'drag': layer(1,2100,330,.075,.24,.042);layer(0,92,48,.065,.09);break;
       case 'boot': layer(1,810,410,.1,.1);layer(0,132,70,.09,.09);break;
       case 'thunder': layer(1,940,95,.44,.75);layer(0,83,30,.36,.86);break;
@@ -1674,11 +1727,11 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/stages.js?v=101"></script>
-<script src="game/metro.js?v=101"></script>
-<script src="game/equipo.js?v=101"></script>
-<script src="game/ramadas.js?v=101"></script>
-<script src="game/jefes.js?v=101"></script>
-<script src="game/fonda.js?v=101"></script>
-<script src="demo.js?v=101"></script>
+<script src="game/stages.js?v=102"></script>
+<script src="game/metro.js?v=102"></script>
+<script src="game/equipo.js?v=102"></script>
+<script src="game/ramadas.js?v=102"></script>
+<script src="game/jefes.js?v=102"></script>
+<script src="game/fonda.js?v=102"></script>
+<script src="demo.js?v=102"></script>
 </body></html>
