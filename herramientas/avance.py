@@ -182,7 +182,7 @@ def dibuja(destino):
     texto(70, 1403, "AHORA  /  " + tag, 34, LIMA, "t")
     texto(737, 1403, "LO QUE FALTA", 34, celeste, "t")
     d.line((694, 1388, 694, 1593), fill=pista, width=3)
-    for x, lineas in [(70, ["Metro con sonido de vía,", "luces en el túnel y subida", "a pie de L1 a L2."]),
+    for x, lineas in [(70, ["Fondo del Metro reutilizado", "en combate. Pruebas táctiles", "en tres tamaños de pantalla."]),
                       (737, ["Victoria y final oscuro.", "Integrar personajes y armas.", f"{por_medir} mediciones en móviles."])]:
         for j, linea in enumerate(lineas):
             texto(x, 1469+j*50, linea, 34, HUESO, "r")

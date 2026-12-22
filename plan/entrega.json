@@ -1,18 +1,18 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "El viaje en Metro ahora incluye la caminata de Los Héroes",
+ "titulo": "El Metro reutiliza el fondo durante el combate en las estaciones",
  "hecho": [
-  "La luz del túnel recorre ventanas y piso.",
-  "La marcha y el freno siguen la velocidad del tren.",
-  "Subes a pie desde L1 y buscas el andén de L2.",
-  "Tras la combinación, ves la ciudad camino a Toesca."
+  "Se evita redibujar el andén quieto a cada golpe.",
+  "Se verificaron tres tamaños en ambas manos.",
+  "La rotación pausó el juego y liberó la palanca.",
+  "Se comparó el fondo antes y después del cambio."
  ],
- "ahora": "B102 en arte/alameda. El recorrido comprime los pasillos de Los Héroes. Falta contrastarlos en terreno.",
+ "ahora": "Candidata local en arte/alameda. Las pruebas se hicieron en Chromium. Faltan mediciones en teléfonos reales.",
  "falta": {
   "cod": "Victoria y final del juego, y las armas adaptadas a cada luchador.",
   "arte": "Integrar las hojas de los personajes y adaptar las armas.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "En la vista previa, sube la escalera, retrocede y aborda la L2 hacia Hospital El Pino."
+ "probar": "B112 local. En Baquedano, combina palanca y patada, gira la pantalla y reanuda."
 }

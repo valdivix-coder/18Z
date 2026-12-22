@@ -1,5 +1,7 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B112 · Móvil en arte/alameda.** [Medidas de dibujo y controles](metro/movil.md). La rama parte de B102 del Metro, sin los cambios paralelos de main. A06–A11 siguen abiertas.
+
 **B102 · Metro.** [Recorrido, audio, referencias y prueba](metro/README.md). El control de Los Héroes recuerda si se ganó el combate. La subida es reversible y no altera las coordenadas de golpe. El sonido adaptado del NS-16 requiere [atribución](../assets/metro-credito.txt). No sumar una ficha nueva por este ajuste.
 
 **B101 · Alameda.** [Recorrido y comparativa](alameda/README.md). Los ocho fondos no añaden combates. La cámara se mide desde la izquierda del mundo. Para probar, introducir la posición de cámara solo desde el arnés de pruebas. Revisar 0, 870, 1500, 2350, 3420, 4550, 5680 y 7140. Los tres atlas de campaña se cargan después de los cuatro recursos de práctica. Las hojas de personajes siguen en la rama aparte arte/hojas. B101 no las integra ni cambia los finales.

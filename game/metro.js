@@ -62,6 +62,34 @@ function tallerMetro(c){
   }
   return {b,grad,line,label,pane,pole,glow,badge,ciudad};
 }
+// En combate, la cámara queda inmóvil hasta despejar el andén. Solo se
+// memoriza el fondo, nunca los actores, los avisos ni las zonas de impacto.
+// Un lienzo por ruta viva (960 × 540). Se libera al abandonar esa partida.
+const fondosMetro=new WeakMap();
+function fondoDetenido(pintar){
+  return function(ctx,r){
+    const tren=r.via!=='combinacion';
+    if(!r.locked||r.stairs||ctx.canvas.width!==960||ctx.canvas.height!==540||
+       (tren&&(r.speed||r.doors!==1||r.anden!==1||penumbraActiva(r)))){
+      pintar(ctx,r);return;
+    }
+    let f=fondosMetro.get(r);
+    if(!f){
+      const c=document.createElement('canvas');c.width=960;c.height=540;
+      const g=c.getContext('2d');
+      if(!g){pintar(ctx,r);return;}
+      f={c,g};fondosMetro.set(r,f);
+      c.addEventListener('contextlost',()=>fondosMetro.delete(r));
+    }
+    if(f.cam!==r.cam||f.nivel!==r.nivel||f.lean!==r.lean||f.reducido!==r.reducido){
+      pintar(f.g,r);
+      f.cam=r.cam;f.nivel=r.nivel;f.lean=r.lean;f.reducido=r.reducido;
+    }
+    ctx.drawImage(f.c,0,0);
+  };
+  function penumbraActiva(r){return r.apagon?.fase>0&&r.apagon.fase<4;}
+}
+
 const trenDe=cfg=>{
   // [id, rótulo, tramo hasta aquí, oleadas]. El tramo va en unidades de
   // túnel: una por paso a velocidad de crucero, así que 660 ≈ 11 s.
@@ -437,7 +465,7 @@ const trenDe=cfg=>{
     ctx.restore();
   }
   return {id:cfg.id,etapa:cfg.etapa,sectors,get,length,load,save,create,travel,visible,
-    avance,wave,pista,aviso,pasajero,penumbra,back,front,
+    avance,wave,pista,aviso,pasajero,penumbra,back:fondoDetenido(back),front,
     assets:[],music:'tunel',title:cfg.title,aria:cfg.aria,goal:cfg.goal,salida:cfg.salida,
     senal:cfg.senal,sigue:cfg.sigue,bono:cfg.bono,conserva:cfg.conserva,final:cfg.final};
 };
@@ -656,7 +684,7 @@ const Combinacion=(()=>{
   }
   function front(){}
   return {id:'combinacion',etapa:2,sectors,get,length,load,save,create,travel,visible,
-    avance,wave,pista,aviso,back,front,
+    avance,wave,pista,aviso,back:fondoDetenido(back),front,
     lugar:x=>x<960?'Los Héroes · L1':x<1536?'Combinación':x<2112?'Mezanina':'Los Héroes · L2',
     assets:[],music:'tunel',title:'COMBINACIÓN',aria:'Combinación en Los Héroes',
     goal:'Cruza el pasillo hasta la Línea 2',salida:{x:810,y:360},

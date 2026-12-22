@@ -166,6 +166,33 @@ with sync_playwright() as pw:
     """)
     ok(pintado==[], 'el vagon se dibuja entero, sin agujeros', pintado)
 
+    # El fondo detenido no debe reconstruirse bajo cada golpe. Comparamos
+    # píxeles, no milisegundos: la carga de la máquina de pruebas varía.
+    reposo=run("""
+      const c=document.createElement('canvas');c.width=960;c.height=540;
+      const g=c.getContext('2d',{willReadFrequently:true}),grad=g.createLinearGradient;
+      let n=0;g.createLinearGradient=function(...a){n++;return grad.apply(this,a)};
+      return [Metro,Linea2,Combinacion].map(v=>{
+        const r=Object.assign(v.create('pedrito',false),{locked:true,doors:1,anden:1});
+        function muestra(){
+          g.clearRect(0,0,960,540);v.back(g,r);
+          const data=g.getImageData(0,0,960,540).data;
+          let h=0;for(let i=0;i<data.length;i+=17)h=(h*31+data[i])|0;
+          return h;
+        }
+        r.locked=false;const original=muestra();r.locked=true;
+        const a=muestra();n=0;const b=muestra(),costo=n;
+        r.locked=false;r.doors=0;r.cam=405;r.anden=0;r.speed=1;
+        const viaje=muestra();
+        r.locked=true;r.cam=v===Combinacion?0:v.sectors[1].start;r.doors=r.anden=1;r.speed=0;
+        const otra=muestra();
+        r.stairs=92;const salida=muestra();
+        return [v.id,original===a&&a===b,costo,viaje!==a,v===Combinacion||otra!==a,salida!==otra];
+      });
+    """)
+    ok(all(row[1:]==[True,0,True,True,True] for row in reposo),
+       'fondo quieto reutilizado, sin congelar marcha, estación ni salida',reposo)
+
     # La luz del túnel tiene que MOVERSE con el tren: es lo único que dice
     # que el vagón avanza, y es justo lo que un fondo fijo no diría.
     corre = run("""
