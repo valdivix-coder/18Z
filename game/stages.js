@@ -342,7 +342,7 @@ const Alameda=(()=>{
   }
   /* El arma, con la empuñadura en (0,0) y la punta hacia +x. La misma pieza en la mano y en el suelo.
      `usos` apaga las luces del semaforo: la primera al primer impacto y la segunda al ultimo. */
-  function dibujaArma(ctx,id,usos=9){
+  function dibujaArma(ctx,id,usos=9,lado=1){
     if(id==='bate'){
       poligono(ctx,[[-10,-4],[-6,-5],[-5,-3],[24,-4],[52,-8],[74,-9],[80,-5],[80,5],[74,9],[52,8],[24,4],[-5,3],[-6,5],[-10,4]],'#c98f4e');
       ctx.fillStyle='#efc27e';ctx.fillRect(26,-4,50,3);
@@ -353,7 +353,7 @@ const Alameda=(()=>{
       pieza(ctx,-10,-3,56,6,'#8d93a3','#c9d0dc','#565b6b');
       pieza(ctx,42,-15,66,30,'#1b57a0','#5d9be0','#123a70');
       ctx.strokeStyle='#eef4ff';ctx.lineWidth=2;ctx.strokeRect(45,-12,60,24);
-      rotulo(ctx,'SANTA',75,-1,10,'#fff',54);rotulo(ctx,'LUCÍA',75,9,10,'#fff',54);
+      ctx.save();ctx.translate(75,0);ctx.scale(lado,1);rotulo(ctx,'SANTA',0,-1,10,'#fff',54);rotulo(ctx,'LUCÍA',0,9,10,'#fff',54);ctx.restore();      // el letrero se lee mirando a los dos lados
     }else if(id==='semaforo'){
       pieza(ctx,-12,-4,50,8,'#6d7280','#aab0bf','#3f4350');
       pieza(ctx,34,-14,76,28,'#2b2e38','#5a5f70','#1a1c23');

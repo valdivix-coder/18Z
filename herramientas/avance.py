@@ -86,7 +86,7 @@ PLAN = [
    ("Tatán jugable", 1, "test-poderes"), ("La Tía Evelyn jugable", 1, "test-poderes"),
    ("Terremoto con espuma de granadina", 1, "test-ramadas"),
    ("Parrilla roja", 1, "test-ramadas"), ("Bazuca de seis empanadas", 1, "test-ramadas"),
-   ("Las tres armas en los siete cuerpos", 0, ""),
+   ("Las tres armas en los siete cuerpos", 1, "test-equipo"),
    ("Guardar la carga al cruzar el arco", 1, "test-ramadas"),
  ]),
  ("Etapa E · Gran Fonda Gran", [

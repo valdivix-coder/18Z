@@ -948,6 +948,7 @@ window.Arena = (() => {
   function lanzarChoripan(){
     const T=Equipo.TIPOS.parrilla;
     p.eq.municion--;
+    p.tiro=steps+10;
     proy.push({x0:p.x,x:p.x,y:p.y,dir:p.face,edad:0,alt:0,alc:T.alcance,vuelo:T.vuelo,dano:T.dano});
     p.attacks=(p.attacks||0)+1;
     A.fx('swish',p.x);
@@ -955,6 +956,7 @@ window.Arena = (() => {
   function lanzarEmpanada(){
     const T=Equipo.TIPOS.bazuca;
     p.eq.municion--;p.eq.espera=T.espera;
+    p.tiro=steps+10;
     proy.push({tipo:'bazuca',x0:p.x,x:p.x,y:p.y,dir:p.face,edad:0,alt:48,vel:T.vel/60,alc:T.alcance});
     p.attacks=(p.attacks||0)+1;
     A.fx('power',p.x);
@@ -1691,7 +1693,7 @@ window.Arena = (() => {
   function preparaAtlas(){
     const c=atlas[hero.id];
     if(!marchaDe(art[1],c[1]))dibujaMarcha(pasos,c[1],c[0]);
-    preparaCorona();
+    preparaAnclas();
     for(const i of [0,3])if(!marchaDe(art[2],enemyRects[i]))armaMarcha(art[2],enemyRects[i],enemyRects[i+1],-1,.64);
     if(route?.via==='alameda')atlasBlindado();if(route?.via==='fonda')Jefes.preparar(art[2]);}
   const enemyRects=[[45,17,403,454],[556,22,328,450],[971,14,560,457],
@@ -1734,22 +1736,54 @@ window.Arena = (() => {
       aroJefe(e,1-(d.t%E.ciclo-E.aviso-E.carga)/E.expuesto);
     }
   }
-  // La aureola de Tatan es decorativa: va sobre la coronilla de CADA dibujo (se mide una vez, en la carga) y no cuenta para el cuerpo.
-  const coronas=new WeakMap();
-  const coronilla=(img,c)=>{
-    const m=lee(img,c);let y0=0,a=m.w,b=0;
+  /* LAS ANCLAS. Donde va cada cosa que se lleva puesta, medido en la CARGA sobre cada dibujo del luchador elegido (seis poses y
+     ocho cuadros de marcha), en pixeles de su recuadro: `cima`, el centro de la coronilla; `cinta`, el centro de la cintura y
+     su medio ancho; `mano`, la punta del puño de adelante. Nada se escribe a mano: un luchador nuevo se mide solo. */
+  const anclas=new WeakMap();
+  function mide(img,c){
+    const m=lee(img,c),q=[];let y0=0,a=m.w,b=0,sx=0,n=0;
     const fila=y=>{let s=0;for(let x=0;x<m.w;x++)if(lleno(m,x,y))s++;return s;};
     while(y0<m.H-1&&fila(y0)<6)y0++;
     for(let y=y0;y<y0+46&&y<m.H;y++)for(let x=0;x<m.w;x++)if(lleno(m,x,y)){a=Math.min(a,x);b=Math.max(b,x);}
-    m.t.width=0;return [(a+b)/2,y0];
-  };
-  function preparaCorona(){
-    if(hero.id!=='tatan'||coronas.has(art[1]))return;
-    const ma=marchaDe(art[1],atlas.tatan[1]);
-    coronas.set(art[1],{fijas:atlas.tatan.map(c=>coronilla(art[1],c)),marcha:ma?[0,1,2,3,4,5,6,7].map(i=>coronilla(ma.hoja,[ma.W*i,0,ma.W,ma.H])):[]});
+    const cx=(a+b)/2;
+    for(let y=Math.floor(m.H*.5);y<m.H*.56;y+=2){                    // el tramo lleno mas cercano al eje: asi un brazo suelto no cuenta
+      let x0=-1,mejor=null;
+      for(let x=0;x<=m.w;x++){const l=x<m.w&&lleno(m,x,y);if(l&&x0<0)x0=x;if(!l&&x0>=0){const t=[x0,x-1],d=cx<t[0]?t[0]-cx:cx>t[1]?cx-t[1]:0;if(x-x0>40&&(!mejor||d<mejor.d))mejor={t,d};x0=-1;}}
+      if(mejor){q.push(mejor.t);sx+=(mejor.t[0]+mejor.t[1])/2;n++;}
+    }
+    let mx=0,my=m.H*.3;
+    for(let y=Math.floor(m.H*.17);y<m.H*.42;y++)for(let x=m.w-1;x>mx;x--)if(lleno(m,x,y)){mx=x;my=y;break;}
+    m.t.width=0;
+    return {cima:[cx,y0],cinta:[n?sx/n:cx,m.H*.53,n?q.map(t=>(t[1]-t[0])/2).sort((u,v)=>u-v)[n>>1]:40],mano:[mx,my]};
+  }
+  function preparaAnclas(){
+    if(anclas.has(art[1]))return;
+    const c=atlas[hero.id],ma=marchaDe(art[1],c[1]);
+    anclas.set(art[1],{fijas:c.map(k=>mide(art[1],k)),marcha:ma?[0,1,2,3,4,5,6,7].map(i=>mide(ma.hoja,[ma.W*i,0,ma.W,ma.H])):[]});
+  }
+  // Las mismas anclas en unidades de quien dibuja: origen en los pies, u = un pixel de la arena a esa profundidad.
+  function anclaDe(q,idx,cuadro,w,h,box,adjust){
+    const c=anclas.get(art[1]),m=c&&(q?c.marcha[cuadro]:c.fijas[idx]);if(!m)return null;
+    const e=h/box[3],P=([x,y])=>[-w/2+adjust+x*e,-h+4+y*e];
+    return {u:h/177,cima:P(m.cima),cinta:P(m.cinta),ancho:m.cinta[2]*e,mano:P(m.mano)};
+  }
+  function ponDelantal(g,{u,cima:[hx],cinta:[cx,cy],ancho},corto){
+    g.translate(cx,cy);g.rotate(Math.max(-.22,Math.min(.22,(hx-cx)/(95*u))));g.scale(u,u);Armas.delantal(g,p.face,Math.max(15,Math.min(27,ancho/u*.95)),corto);
+  }
+  // La ropa se dibuja aparte, recortada a la silueta: nada puede quedar flotando fuera del cuerpo.
+  let sastre=null;
+  function viste(img,box,w,h,adjust,f){
+    sastre??=document.createElement('canvas');
+    const K=2,g=sastre.getContext('2d');sastre.width=Math.ceil(w*K);sastre.height=Math.ceil(h*K);
+    g.drawImage(img,...box,0,0,w*K,h*K);g.globalCompositeOperation='source-in';
+    const q=viste.capa??=document.createElement('canvas'),r=q.getContext('2d');q.width=sastre.width;q.height=sastre.height;
+    r.setTransform(K,0,0,K,(w/2-adjust)*K,(h-4)*K);f(r);
+    g.drawImage(q,0,0);
+    ctx.drawImage(sastre,-w/2+adjust,-h+4,w,h);
   }
   function dibujaCorona(q,idx,cuadro,w,h,box,adjust){
-    const c=coronas.get(art[1]),at=c&&(q?c.marcha[cuadro]:c.fijas[idx]);if(!at)return;
+    if(hero.id!=='tatan')return;
+    const c=anclas.get(art[1]),at=c&&(q?c.marcha[cuadro]:c.fijas[idx]).cima;if(!at)return;      // decorativa: no cuenta para el cuerpo
     const e=h/box[3],luz=cards.some(k=>k.type==='destello'),x=-w/2+adjust+at[0]*e,y=-h+4+at[1]*e-9*h/177,rx=(luz?27:23)*h/177,ry=6.5*h/177;
     ctx.save();ctx.translate(x,y);ctx.rotate(-.06);
     if(!REDUCE){ctx.globalAlpha=luz?.55:.28;ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.ellipse(0,0,rx*1.35,ry*2.3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
@@ -1860,7 +1894,8 @@ window.Arena = (() => {
     const strike=p.attack && p.age>=moves[p.kind].wind;
     const plant=p.kind==='kick' && !p.hurt && !p.moving && !strike &&
       (p.attack || p.cool>moves.kick.recover-5);
-    const idx=player?(p.grip?3:p.jump&&!strike?1:strike?({power:5,kick:4,hit:3})[p.kind]:plant?2:p.moving?[1,2][walk%2]:0)
+    const usa=player&&!p.moving&&!p.hurt&&(p.eq?.activo||steps<p.tiro);      // rociar o disparar: el brazo se estira
+    const idx=player?(p.grip||(usa&&!p.attack&&!p.jump)?3:p.jump&&!strike?1:strike?({power:5,kick:4,hit:3})[p.kind]:plant?2:p.moving?[1,2][walk%2]:0)
       :(a.heavy&&!a.jefe?3:0)+(a.attack||(a.jefe&&['carga','aire','fuego'].includes(poseJefe))?2:walk%2);
     const propio=a.jefe||(a.agente&&(a.dama?'seguidora':'agente'));
     const andando=player?p.moving&&!p.grip&&!p.jump&&!strike&&!plant:!propio&&!a.blindado&&!a.attack;
@@ -1937,46 +1972,42 @@ window.Arena = (() => {
       ctx.fill();ctx.restore();
     }
     if(player && !p.jump && !p.grip && !p.moving && !p.attack && !REDUCE)ctx.translate(0,Math.round(Math.sin(now*4)*1.5));
-    if(player&&p.eq?.tipo==='terremoto'){   // mochila a la espalda (detras del cuerpo)
-      const C=Equipo.TIPOS[p.eq.tipo].colores;
-      ctx.fillStyle=C.mochila;ctx.fillRect(-wq*.47+adjust,-h*.68,wq*.2,h*.26);
-      ctx.fillStyle=C.borde;ctx.fillRect(-wq*.47+adjust,-h*.52,wq*.2,h*.05);
+    const porta=player&&(p.eq||p.arma)?anclaDe(!!marcha,idx,cuadro,w,h,box,adjust):null;
+    if(porta&&p.eq?.tipo==='terremoto'){      // la garrafa cuelga de la espalda, detras del cuerpo, y sigue la inclinacion del tronco
+      const {u,cima:[hx,hy],cinta:[cx]}=porta;
+      ctx.save();ctx.translate((hx*.6+cx*.4)-(23+Math.min(24,porta.ancho/u)*.45)*u,hy+66*u);ctx.rotate(Math.max(-.2,Math.min(.2,(hx-cx)/(90*u)))-.08);ctx.scale(u,u);
+      Armas.garrafa(ctx,p.eq.pasos/Equipo.TIPOS.terremoto.pasos);ctx.restore();
+    }
+    if(porta&&p.eq?.tipo==='bazuca'){         // al hombro y detras de la cara: el rostro y las manos quedan siempre por delante
+      const {u,cima:[hx,hy],cinta:[cx]}=porta,golpe=steps<p.tiro?(p.tiro-steps)*1.6:0;
+      ctx.save();ctx.translate((hx+cx)/2+(21-golpe)*u,hy+56*u);ctx.rotate(-.05-golpe*.006);ctx.scale(u,u);Armas.tubo(ctx,p.eq.municion>0&&!(p.eq.espera>12));ctx.restore();
     }
     if(a.jefe==='lucia'){                       // la sarten, en la mano de cada pose
       const [mx,my]=[[152,250],[622,250],[1030,196]][idx],q=w/box[2];
       ctx.save();ctx.translate((mx-box[0])*q-w/2+adjust,(my-box[1])*q-h+4);ctx.rotate(idx===2?-.35:-.62);ctx.scale(q*.92,q*.92);Jefes.sarten(ctx);ctx.restore();
     }
+    if(porta&&!p.eq&&armaDe(p.arma.id)){      // R15: el implemento, por detras del puño medido: la mano lo agarra y la cara queda libre
+      const T=armaDe(p.arma.id),golpe=!!(p.attack&&p.mv),m=p.mv||T,{u,cima:[hx,hy],mano:[mx,my]}=porta,alza=idx===4&&!marcha;
+      // reposo: en alto. Preparar: atras. Activo: barrido al frente. En la patada lo sujeta el puño que queda arriba.
+      const giro=!golpe?-1.05:p.age<m.wind?-1.05-.9*p.age/m.wind:-1.95+2.2*Math.min(1,(p.age-m.wind+1)/3);
+      ctx.save();ctx.translate(alza?hx+34*u:mx-8*u,alza?hy+42*u:my+2*u);ctx.rotate(giro);ctx.scale(u,u);
+      via.dibujaArma?.(ctx,p.arma.id,p.arma.usos,p.face);
+      ctx.restore();
+    }
+    // por detras, el mismo delantal sin recortar: es la tela que se ve entre las piernas
+    if(porta&&p.eq?.tipo==='parrilla'&&!(idx===4&&!marcha)){ctx.save();ponDelantal(ctx,porta,false);ctx.restore();}
     ctx.drawImage(marcha?marcha.hoja:player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
     if(player)dibujaCorona(!!marcha,idx,cuadro,w,h,box,adjust);
     if(!player&&a.blindado&&!a.fase2)dibujaEscudo(a,box,w,h,adjust);
-    if(player&&p.eq?.tipo==='parrilla'){    // delantal blanco: el texto se dibuja SIN el espejo del cuerpo
-      ctx.fillStyle='#fffdf2';ctx.fillRect(adjust-wq*.15,-h*.56,wq*.3,h*.27);
-      ctx.fillStyle='#8f1d12';ctx.fillRect(adjust-wq*.15,-h*.56,wq*.3,h*.03);
-      ctx.save();ctx.translate(adjust,-h*.36);ctx.scale(p.face,1);
-      text('I ♥ PARRILLERO',0,0,Math.max(4,6*z),'#8f1d12','center');
-      ctx.restore();
+    const cuerpo=marcha?marcha.hoja:art[1];
+    if(porta&&p.eq?.tipo==='parrilla'){       // el delantal va recortado a la silueta; el texto se dibuja SIN el espejo del cuerpo
+      viste(cuerpo,box,w,h,adjust,g=>ponDelantal(g,porta,idx===4&&!marcha));
     }
-    if(player&&p.eq?.tipo==='bazuca'){      // tubo corto de cobre al hombro: apunta hacia adelante, lejos del rostro
-      ctx.save();ctx.translate(adjust,-h*.52);ctx.rotate(-.06);
-      ctx.fillStyle='#c27a3a';ctx.fillRect(-wq*.22,-5*z,wq*.62,10*z);
-      ctx.fillStyle='#e8a15a';ctx.fillRect(-wq*.22,-5*z,wq*.62,3*z);
-      ctx.fillStyle='#3a1f12';ctx.fillRect(wq*.40,-6*z,4*z,12*z);
-      ctx.fillStyle='#e6b04a';ctx.fillRect(-wq*.22,-6*z,3*z,12*z);
-      ctx.restore();
-    }
-    if(player&&p.arma&&armaDe(p.arma.id)){   // R15: el implemento en la mano (lo que lleva se ve; el punto de apoyo no cambia)
-      const T=armaDe(p.arma.id),golpe=!!(p.attack&&p.mv),m=p.mv||T;
-      // reposo: al hombro. Preparar: atras. Activo: barrido al frente, con la mano donde la pone la pose del puño.
-      const giro=!golpe?-1.05:p.age<m.wind?-1.05-.9*p.age/m.wind:-1.95+2.2*Math.min(1,(p.age-m.wind+1)/3);
-      ctx.save();ctx.translate(golpe?wq*.3+adjust:wq*.2+adjust,golpe?-h*.66:-h*.6);ctx.rotate(giro);ctx.scale(z,z);
-      via.dibujaArma?.(ctx,p.arma.id,p.arma.usos);
-      ctx.restore();
-    }
-    if(player&&p.eq?.tipo==='terremoto'){   // manguera: de la mochila a las manos, a la altura de la cintura
-      const C=Equipo.TIPOS[p.eq.tipo].colores;
-      ctx.strokeStyle=C.borde;ctx.lineWidth=4*z;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(-wq*.3+adjust,-h*.5);ctx.quadraticCurveTo(0,-h*.28,wq*.22+adjust,-h*.44);ctx.stroke();
-      ctx.fillStyle=C.centro;ctx.beginPath();ctx.arc(wq*.24+adjust,-h*.44,4.5*z,0,Math.PI*2);ctx.fill();
+    if(porta&&p.eq?.tipo==='terremoto'){
+      const {u,cima:[hx,hy],cinta:[cx,cy],mano:[mx,my]}=porta,suelta=idx===4&&!marcha;
+      viste(cuerpo,box,w,h,adjust,g=>{g.translate(hx-15*u,hy+49*u);g.scale(u,u);Armas.correa(g);});
+      const x=suelta?cx+16*u:mx-7*u,y=suelta?cy-20*u:my+3*u;                                   // en la patada la pistola va al cinto
+      ctx.save();ctx.scale(u,u);Armas.manguera(ctx,(cx-22*u)/u,(hy+92*u)/u,x/u,y/u,usa?16:17);ctx.translate(x/u,y/u);ctx.rotate(suelta?1.1:usa?0:-.22);Armas.pistola(ctx);ctx.restore();
     }
     ctx.restore();
   }
@@ -1988,42 +2019,23 @@ window.Arena = (() => {
       const sx=it.x-route.cam;
       if(sx<-40||sx>1000)continue;
       const z=hondo(it.y),bob=REDUCE?0:Math.sin(now*4+it.x)*3;
-      const C=Equipo.TIPOS[it.tipo]?.colores;
       ctx.save();ctx.translate(sx,it.y);
-      ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-2,26*z,6*z,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-2,30*z,7*z,0,0,Math.PI*2);ctx.fill();
+      ctx.lineWidth=3;ctx.strokeStyle='#ffe28a';ctx.globalAlpha=REDUCE?.8:.55+.3*Math.sin(now*4+it.x);ctx.beginPath();ctx.ellipse(0,-2,38*z,10*z,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
       ctx.translate(0,-18*z+bob);ctx.scale(z,z);
       if(it.tipo==='corazon'){
         ctx.fillStyle='#e0245a';ctx.beginPath();ctx.moveTo(0,10);ctx.bezierCurveTo(-22,-8,-12,-22,0,-9);ctx.bezierCurveTo(12,-22,22,-8,0,10);ctx.fill();
         ctx.lineWidth=2;ctx.strokeStyle='#ffffffcc';ctx.stroke();
-      }else if(it.tipo==='bazuca'){
-        ctx.fillStyle=C.borde;ctx.fillRect(-18,-6,36,12);ctx.fillStyle='#e8a15a';ctx.fillRect(-18,-6,36,3);
-        ctx.fillStyle=C.centro;ctx.beginPath();ctx.arc(0,-8,8,Math.PI,0);ctx.fill();
-        ctx.lineWidth=2;ctx.strokeStyle='#ffffffcc';ctx.strokeRect(-18,-6,36,12);
-      }else if(it.tipo==='parrilla'){
-        ctx.fillStyle=C.centro;ctx.fillRect(-16,-8,32,16);                // parrilla roja con sus patas
-        ctx.fillStyle=C.borde;ctx.fillRect(-16,-8,32,4);ctx.fillRect(-13,8,4,8);ctx.fillRect(9,8,4,8);
-        ctx.fillStyle='#2a0f1c';for(let g=-12;g<=12;g+=6)ctx.fillRect(g,-14,2,6);
-        ctx.lineWidth=2;ctx.strokeStyle='#ffffffcc';ctx.strokeRect(-16,-8,32,16);
       }else{
-        ctx.fillStyle=C.mochila;ctx.fillRect(-12,-22,24,34);              // mochila
-        ctx.fillStyle=C.borde;ctx.fillRect(-12,-6,24,7);
-        ctx.fillStyle='#2a0f1c';ctx.fillRect(-5,-28,10,6);
-        ctx.lineWidth=2;ctx.strokeStyle='#ffffffcc';ctx.strokeRect(-12,-22,24,34);
+        ctx.translate(0,18);Armas.recogida(ctx,it.tipo);
       }
       ctx.restore();
     }
     if(p.eq?.tipo==='parrilla'){            // la parrilla va DETRAS y cambia de lado al girar; sin colision
-      const c=Equipo.carro('parrilla',p),z=hondo(c.y),C=Equipo.TIPOS.parrilla.colores;
-      ctx.save();ctx.translate(c.x,c.y);ctx.scale(z,z);
-      ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-2,34,7,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle=C.centro;ctx.fillRect(-26,-34,52,20);                  // cuba roja
-      ctx.fillStyle=C.borde;ctx.fillRect(-26,-34,52,5);
-      ctx.fillStyle='#2a0f1c';for(let g=-22;g<=22;g+=8)ctx.fillRect(g,-40,3,7);   // parrilla
-      for(const wx of [-16,16]){ctx.fillStyle='#1b1228';ctx.beginPath();ctx.arc(wx,-9,9,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#8c7f97';ctx.beginPath();ctx.arc(wx,-9,3,0,Math.PI*2);ctx.fill();}   // dos ruedas
-      for(let i=0;i<4;i++){ctx.globalAlpha=.4-i*.08;ctx.fillStyle='#bfb3c9';
-        ctx.beginPath();ctx.arc(-6+(REDUCE?0:Math.sin(now*3+i)*4),-46-i*11,5+i*2,0,Math.PI*2);ctx.fill();}
-      ctx.restore();
+      const c=Equipo.carro('parrilla',p),z=hondo(c.y);
+      ctx.save();ctx.translate(c.x,c.y);ctx.scale(p.face*z,z);
+      ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-2,40,7,0,0,Math.PI*2);ctx.fill();
+      Armas.tambor(ctx,p.eq.municion,now,REDUCE);ctx.restore();
     }
     for(const x of expl){                    // estallido: el radio de 88 se ve en el piso
       const f=x.t/16,z=hondo(x.y);
@@ -2043,9 +2055,9 @@ window.Arena = (() => {
       ctx.lineTo(L,T.cono.ancho1*z);ctx.lineTo(0,T.cono.ancho0*z);ctx.closePath();
       ctx.globalAlpha=.3;ctx.fillStyle=T.colores.centro;ctx.fill();
       ctx.globalAlpha=.85;ctx.lineWidth=3;ctx.strokeStyle=T.colores.borde;ctx.stroke();
-      for(let i=0;i<9;i++){                                              // espuma: marfil al centro, rosa al borde
-        const t=((i/9)+(REDUCE?0:now*1.3))%1,x=t*L,r=(6+t*14)*z;
-        const y=Math.sin(i*2.3)*Equipo.semiancho(p.eq.tipo,t*T.cono.alcance)*z*.55-(14+26*t)*z;
+      for(let i=0;i<14;i++){                                             // espuma: marfil al centro, rosa al borde
+        const t=((i/14)+(REDUCE?0:now*1.3))%1,x=88*z+t*(L-88*z),r=(5+t*13)*z;
+        const cae=(1-Math.min(1,t*1.25))**1.6,y=Math.sin(i*2.3)*Equipo.semiancho(p.eq.tipo,t*T.cono.alcance)*z*.55*Math.min(1,t*2.5)-(16+20*t)*z-119*z*cae;      // sale de la pistola y cae al piso
         ctx.globalAlpha=(1-t)*.75;ctx.fillStyle=T.colores.centro;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
         ctx.lineWidth=2;ctx.strokeStyle=T.colores.borde;ctx.stroke();
       }
@@ -2128,21 +2140,20 @@ window.Arena = (() => {
       ctx.globalAlpha=Math.min(1,(96-route.stairs)/21);sprite(p);ctx.restore();
     }else for(const actor of [...caido(),...foes,p].sort((a,b)=>a.y-b.y)) sprite(actor);
     if(route?.duelo?.fase==='pelea')dibujaDueloEncima();
+    // Se ve salir de la boca del tubo o de la mano estirada y en diez pasos toma su trayectoria. El golpe se mide igual que siempre.
+    const sale=q=>Math.max(0,1-q.edad/10);
     for(const q of proy){                    // la empanada, recta y a la altura del tubo
       if(q.tipo!=='bazuca')continue;
       const z=hondo(q.y);
-      ctx.save();ctx.translate(q.x,q.y-q.alt*z);ctx.scale(q.dir*z,z);
-      ctx.fillStyle='#d98f3a';ctx.beginPath();ctx.arc(0,0,13,Math.PI,0);ctx.lineTo(13,0);ctx.closePath();ctx.fill();   // media luna
-      ctx.fillStyle='#e6b04a';ctx.fillRect(-13,-1,26,3);                                                              // repulgue
-      for(let g=-11;g<=11;g+=4){ctx.fillStyle='#fff0b0';ctx.fillRect(g,-3,2,2);}
+      const s=sale(q);ctx.save();ctx.translate(q.x+q.dir*82*s*z,q.y-(q.alt+74*s)*z);ctx.scale(q.dir*z,z);
+      ctx.rotate(REDUCE?0:q.edad*.16);Armas.empanada(ctx,1.1);
       ctx.restore();
     }
     for(const q of proy){                    // el choripan, encima de los cuerpos (vuela a <= 64)
       if(q.tipo==='bazuca')continue;
       const z=hondo(q.y);
-      ctx.save();ctx.translate(q.x,q.y-q.alt*z-10*z);ctx.rotate(REDUCE?0:q.edad*.5*q.dir);ctx.scale(z,z);
-      ctx.fillStyle='#e9c98a';ctx.beginPath();ctx.ellipse(0,0,13,5.5,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#a8321f';ctx.beginPath();ctx.ellipse(0,0,12,3.2,0,0,Math.PI*2);ctx.fill();
+      const s=sale(q);ctx.save();ctx.translate(q.x+q.dir*78*s*z,q.y-(q.alt+10+118*s)*z);ctx.rotate(REDUCE?0:q.edad*.5*q.dir);ctx.scale(z,z);
+      Armas.choripan(ctx);
       ctx.restore();
     }
     for(const c of cards){
@@ -2229,8 +2240,8 @@ window.Arena = (() => {
       ctx.fillStyle='#ffdc54';ctx.fillRect(26,145,146*(1-(steps-p.lastContact)/72),4);
     }
     if(next)text(route&&via.sectors[route.safe.index]?.waves[wave]?.[0]==='paco'?'¡ALGO PESADO SE ACERCA!':route?'¡REFUERZOS!':wave===1?'¡ESQUIVA LA FRANJA ROJA!':'¡SIGUE!',480,168,27,'#d4ff56','center');
-    ctx.fillStyle='#161029de';ctx.fillRect(14,77,244,29);
-    if(!p.arma||p.eq){                       // con arma de ocasion no hay carga: su sitio lo ocupan los usos
+    ctx.fillStyle='#161029de';ctx.fillRect(14,77,244,p.eq?58:29);
+    if(!p.arma&&!p.eq){                       // con arma de ocasion no hay carga: su sitio lo ocupan los usos
       ctx.fillStyle='#443351';ctx.fillRect(22,94,224,6);
       ctx.fillStyle=p.magic?'#988ea1':hero.color;
       ctx.fillRect(22,94,224*(p.magic?1-p.magic/recharge:held/chargeTime),6);
@@ -2244,9 +2255,9 @@ window.Arena = (() => {
     }
     if(p.eq){
       const T=Equipo.TIPOS[p.eq.tipo];
-      text(T.nombre+'   '+Math.ceil(p.eq.pasos/60)+' S',22,108,11,T.colores.borde);
+      text(T.nombre+'   '+Math.ceil(p.eq.pasos/60)+' S',22,100,15,T.colores.letra||T.colores.borde);
       ctx.fillStyle='#3a2a44';ctx.fillRect(22,113,200,4);
-      ctx.fillStyle=T.colores.borde;ctx.fillRect(22,113,200*p.eq.pasos/T.pasos,4);
+      ctx.fillStyle=T.colores.letra||T.colores.borde;ctx.fillRect(22,113,200*p.eq.pasos/T.pasos,4);
       if(T.uso==='pulsar'){                                   // choripanes: llenos, y el que se esta cocinando
         for(let i=0;i<(T.max||T.inicial);i++){
           ctx.fillStyle=i<p.eq.municion?(p.eq.tipo==='bazuca'?'#e6b04a':'#e9c98a'):'#3a2a44';ctx.fillRect(22+i*20,122,16,7);
@@ -2255,7 +2266,7 @@ window.Arena = (() => {
       }
     }
     $('equip').hidden=!(p.ofrece&&mode==='fight');
-    if(!p.arma||p.eq)text(p.magic?'RECARGA '+(p.magic/60).toFixed(1)+' S':fired?'SUELTA EL PUÑO':held>6?'CARGANDO '+hero.power.toUpperCase():'MANTÉN PUÑO · 1,2 S',22,91,11,hero.color);
+    if(!p.arma&&!p.eq)text(p.magic?'RECARGA '+(p.magic/60).toFixed(1)+' S':fired?'SUELTA EL PUÑO':held>6?'CARGANDO '+hero.power.toUpperCase():'MANTÉN PUÑO · 1,2 S',22,91,11,hero.color);
   }
   /* ---------- R12 · el esquema de GESTOS (opcional; «Botones» es el predeterminado) ----------
      Dos pulgares sin buscar botones. A la izquierda el movimiento libre de R11; a la derecha el

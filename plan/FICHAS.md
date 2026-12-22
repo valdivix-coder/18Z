@@ -319,11 +319,13 @@ arte | D01 | chk-arte test-reparto test-seleccion test-guardia test-combate test
 **Cierre (B107).** `test-poderes`: 30 a todos los de frente hasta 205, fondo 45, ambos sentidos. Decisión propia: además los bota siete décimas (`bota`), salvo a jefes, y se dibuja como una escoba; sin eso el poder era peor que el de El Toño en todo. Voz provisional.
 
 ## D06 · Las tres armas en los siete cuerpos
-código | C01 C02 D01 D02 D03 D04 D05 | test-reparto test-combate test-inicio test-fisica
+código | C01 C02 D01 D02 D03 D04 D05 | test-reparto test-combate test-inicio test-fisica test-equipo
 
 **Archivos.** Puntos de anclaje del equipo por héroe y prueba de ramadas. **Pasos.** Ajustar mochila, boca de bazuca, manos, delantal y arrastre según el atlas. No escalar el personaje para hacer calzar un arma. La silueta del rostro queda libre y el texto nunca se refleja.
 
 **Aceptar.** 7 × 3 × 2 = 42 combinaciones de héroe, objeto y orientación. Capturar contacto y giro en profundidad 381, 421 y 467. Comprobar origen de disparo, alcance, agotamiento y pausa. Con tres luchadores solo hay una prueba parcial. No cerrar hasta verificar siete.
+
+**Cierre (B108).** `test-equipo`: las 42 combinaciones a las tres profundidades, el rostro libre en todas, y también las cuatro armas de la calle. Los puntos de apoyo no se escriben: `mide` (demo.js) los saca de cada dibujo en la carga, así que un luchador nuevo se viste solo. El dibujo de las tres armas se rehízo en `game/armas.js`. Las reglas (daño, alcance, tiempos) no cambiaron.
 
 ## A06 · Cinco arranques fríos y cinco calientes en iPhone
 dispositivo | - | test-medicion test-inicio test-estable

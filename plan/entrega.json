@@ -1,18 +1,19 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "Tatán y La Tía Evelyn ya pelean: hay siete personajes para elegir",
+ "titulo": "Las armas ya calzan en los siete personajes, y se rehicieron por completo",
  "hecho": [
-  "Tatán jugable, con «Destello» y su aureola.",
-  "La Tía Evelyn jugable, con «Barrido».",
-  "Ambos recorren la campaña completa.",
-  "Antes, hoy: la nueva historia de la Alameda."
+  "Terremoto: garrafa con helado y manguera a la mano.",
+  "Parrilla: delantal a la medida y tambor con choripanes.",
+  "Bazuca de cobre al hombro, con su empanada.",
+  "Bate, letrero, semáforo y bastón, bien agarrados.",
+  "Las ramadas quedan completas."
  ],
- "ahora": "El ilustrador puede partir con el encargo nº 2. En código sigue ajustar las armas a los siete cuerpos.",
+ "ahora": "En código queda una sola tarea: la victoria y el final. El ilustrador avanza con el encargo nº 2.",
  "falta": {
-  "cod": "Armas adaptadas a cada luchador, y la victoria con el final.",
+  "cod": "La victoria, con el final de la historia.",
   "arte": "Dibujos definitivos de la nueva historia. No frenan el juego.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "Instálalo desde el navegador del teléfono y elige a Tatán o a La Tía Evelyn."
+ "probar": "Pruébalo: llega a las ramadas y toma el terremoto, la parrilla o la bazuca."
 }

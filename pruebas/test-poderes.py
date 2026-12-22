@@ -76,7 +76,7 @@ with sync_playwright() as pw:
     ok(r == [True, 64], "manteniendo Puño salen los dos, y la recarga es la común", r)
     r = run("foes=[Z(60,{heavy:true,guard:true,hp:60})];castPower();for(let i=0;i<20;i++)advanceEffects();return [foes[0].guard,foes[0].hp]")
     ok(r == [False, 24], "rompe la guardia y el segundo entra", r)
-    co = pg.evaluate("s=>probe(s)", "(()=>{const c=coronas.get(art[1]);return [c.fijas.length,c.marcha.length,c.fijas.every((q,i)=>q[0]>10&&q[0]<atlas.tatan[i][2]-10&&q[1]<20),c.marcha.every(q=>q[0]>150&&q[0]<250&&q[1]<20)]})()")
+    co = pg.evaluate("s=>probe(s)", "(()=>{const k=anclas.get(art[1]),c={fijas:k.fijas.map(q=>q.cima),marcha:k.marcha.map(q=>q.cima)};return [c.fijas.length,c.marcha.length,c.fijas.every((q,i)=>q[0]>10&&q[0]<atlas.tatan[i][2]-10&&q[1]<20),c.marcha.every(q=>q[0]>150&&q[0]<250&&q[1]<20)]})()")
     ok(co == [6, 8, True, True], "la aureola tiene su lugar medido en las seis poses y los ocho cuadros de la marcha", co)
     r = run("for(const k of ['hit','kick','power']){cards=[];attack(k);for(let i=0;i<30;i++){draw();advanceEffects();}}return cards.length")
     ok(r == 0, "se dibuja y termina solo", r)

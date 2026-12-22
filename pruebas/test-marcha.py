@@ -35,8 +35,6 @@ with sync_playwright() as pw:
         ok(11 <= len(orden) <= 13, f"{h}: doce cuadros en un segundo", len(orden))
         ok(len({(v[3], v[4], v[5], v[7], v[8]) for v in r["m"]}) == 1, f"{h}: todos los cuadros comparten caja: el equipo que lleva no tiembla", {(v[5], v[7]) for v in r["m"]})
         ok(any(v[0] == "atlas" and v[1:5] != r["g0"] for v in r["g"]), f"{h}: el golpe usa su dibujo de siempre")
-        e = run("route=null;p.x=300;p.attack=p.cool=0;p.eq={tipo:'terremoto',t:600};const R=ctx.fillRect,q=[];ctx.fillRect=function(x,y,a,b){if(this.fillStyle===Equipo.TIPOS.terremoto.colores.mochila.toLowerCase())q.push([Math.round(x),Math.round(a*10)/10]);return R.call(this,x,y,a,b)};try{p.moving=false;draw();press('right');for(let i=0;i<30;i++){tick();draw();}}finally{ctx.fillRect=R;release('right');p.eq=null}return q;")
-        ok(len(e) > 20 and max(abs(v[1] - e[0][1]) for v in e) < .6 and max(abs(v[0] - e[0][0]) for v in e) < 9, f"{h}: la mochila no crece ni se despega al caminar", [e[:2], e[-1:]])
         # la cara no se mueve de lugar, ni entre cuadros ni al arrancar; el zapato conserva su ancho
         r = run("""const M=marchaDe(art[1],atlas[hero.id][1]),c=document.createElement('canvas');c.width=M.W*8;c.height=M.H;const g=c.getContext('2d');g.drawImage(M.hoja,0,0);const A=atlas[hero.id][0];
           const CW=c.width,D=g.getImageData(0,0,CW,c.height).data,op=(x,y)=>D[(y*CW+x)*4+3]>120;

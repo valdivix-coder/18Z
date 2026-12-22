@@ -31,7 +31,7 @@ const Equipo=(()=>{
     parrilla:{
       nombre:'PARRILLA',pasos:1200,uso:'pulsar',inicial:2,max:3,coccion:48,
       vuelo:30,alcance:325,dano:24,alto:256,carro:72,
-      colores:{centro:'#e0422c',borde:'#8f1d12',mochila:'#fff6db'}
+      colores:{centro:'#e0422c',borde:'#8f1d12',mochila:'#fff6db',letra:'#ff9a7a'}
     },
     // Bazuca de seis empanadas: tubo corto de cobre y empanada con repulgue dorado.
     // Seis lanzamientos separados por 33 pasos como mínimo; vuela a 540 por segundo
@@ -41,7 +41,7 @@ const Equipo=(()=>{
     bazuca:{
       nombre:'BAZUCA',pasos:1200,uso:'pulsar',inicial:6,max:6,coccion:0,espera:33,
       vel:540,alcance:440,dano:46,menos:22,radio:88,
-      colores:{centro:'#e6b04a',borde:'#c27a3a',mochila:'#d98f3a'}
+      colores:{centro:'#e6b04a',borde:'#c27a3a',mochila:'#d98f3a',letra:'#ffc06a'}
     }
   };
   const nuevo=tipo=>{

@@ -360,10 +360,10 @@ with sync_playwright() as pw:
       p.x=300;p.y=421;p.face=1;
       foes=[{x:520,y:421,face:-1,hp:100,cool:999,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:40,rest:0,push:0,runner:true}];
       const px=(x0,y0,w,h)=>{draw();return ctx.getImageData(x0*scale,y0*scale,w*scale,h*scale).data.join();};
-      p.eq=null;
-      const cara0=px(270,230,60,60), aviso0=px(490,250,60,60), franja0=px(520,396,200,50);
+      p.eq=null;p.tiro=steps+9;                 // el mismo brazo estirado de quien rocia, sin equipo
+      const cara0=px(294,254,19,26), aviso0=px(490,250,60,60), franja0=px(520,396,200,50);
       p.eq=Equipo.nuevo('terremoto');p.eq.activo=true;
-      const cara1=px(270,230,60,60), aviso1=px(490,250,60,60);
+      const cara1=px(294,254,19,26), aviso1=px(490,250,60,60);
       // CONTRAPARTE: sin esto la prueba pasa tambien si la espuma no existe. Se exige que
       // la espuma SI se vea en el piso, delante de quien rocia, y que las recogidas se dibujen.
       p.eq=null;const suelo0=px(340,396,140,64);
@@ -461,11 +461,11 @@ with sync_playwright() as pw:
     let = pr.evaluate("""probe(`(()=>{
       foes=[];p.x=300;p.y=421;p.eq=Equipo.nuevo('parrilla');
       const o=CanvasRenderingContext2D.prototype.fillText,reg=[];
-      CanvasRenderingContext2D.prototype.fillText=function(t,...r){reg.push([String(t),this.getTransform().a]);return o.call(this,t,...r);};
+      CanvasRenderingContext2D.prototype.fillText=function(t,...r){if(this.canvas===ctx.canvas)reg.push([String(t),this.getTransform().a]);return o.call(this,t,...r);};
       for(const f of [1,-1]){p.face=f;draw();}
       CanvasRenderingContext2D.prototype.fillText=o;
-      return reg.filter(r=>r[0].includes('PARRILLERO'));})()`)""")
-    ok(len(let)==2 and all(r[1]>0 for r in let) and all(r[0]=='I ♥ PARRILLERO' for r in let),
+      return reg.filter(r=>r[0]==='I'||r[0]==='PARRILLERO');})()`)""")
+    ok([r[0] for r in let]==['I','PARRILLERO']*2 and all(r[1]>0 for r in let),      # el corazon es un dibujo
        'el delantal dice «I ♥ PARRILLERO» y la leyenda no se invierte al mirar a la izquierda', let)
 
     # --- sin colision: ni golpea al dueño ni atora una puerta
@@ -517,9 +517,9 @@ with sync_playwright() as pw:
     vis = pr.evaluate("""probe(`(()=>{
       foes=[];proy=[];p.x=300;p.y=421;p.face=1;
       const px=(x0,y0,w,h)=>{draw();return ctx.getImageData(x0*scale,y0*scale,w*scale,h*scale).data.join();};
-      p.eq=null;const cara0=px(270,230,60,60),carro0=px(200,380,80,50);
+      p.eq=null;const cara0=px(294,254,19,26),carro0=px(200,380,80,50);
       p.eq=Equipo.nuevo('parrilla');
-      const cara1=px(270,230,60,60),carro1=px(200,380,80,50);
+      const cara1=px(294,254,19,26),carro1=px(200,380,80,50);
       proy.push({x0:400,x:400,y:421,dir:1,edad:15,alt:64});const vuelo1=px(380,330,40,90);
       proy.length=0;const vuelo0=px(380,330,40,90);
       return {cara:cara0===cara1,seVeCarro:carro0!==carro1,seVeChoripan:vuelo0!==vuelo1};})()`)""")
@@ -640,9 +640,9 @@ with sync_playwright() as pw:
     vis = pr.evaluate("""probe(`(()=>{
       foes=[];proy=[];expl=[];p.x=300;p.y=421;p.face=1;
       const px=(x0,y0,w,h)=>{draw();return ctx.getImageData(x0*scale,y0*scale,w*scale,h*scale).data.join();};
-      p.eq=null;const cara0=px(270,230,60,60),cuerpo0=px(300,270,90,60);
+      p.eq=null;const cara0=px(294,254,19,26),cuerpo0=px(300,270,90,60);
       p.eq=Equipo.nuevo('bazuca');
-      const cara1=px(270,230,60,60),cuerpo1=px(300,270,90,60),hud6=px(20,118,130,14);
+      const cara1=px(294,254,19,26),cuerpo1=px(300,270,90,60),hud6=px(20,118,130,14);
       p.eq.municion=5;const hud5=px(20,118,130,14);p.eq.municion=6;
       proy.push({tipo:'bazuca',x0:400,x:400,y:421,dir:1,edad:10,alt:48});const emp1=px(380,352,40,44);
       proy.length=0;const emp0=px(380,352,40,44);

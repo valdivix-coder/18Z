@@ -50,6 +50,7 @@ SUITES = [
     "test-sw.py",           # una version entera o ninguna
     "test-inicio.py",       # primera partida y reingreso táctil
     "test-clasificador.py", # R12: el esquema de gestos, un contacto una intencion
+    "test-equipo.py",       # D06: las tres armas y las de la calle en los siete cuerpos
     "test-historia.py",     # la vispera: noticieros, televisor, portadas, papel, decision y cierre
     "test-decorado.py",     # R14: cajas, bolsas y televisores de BCD
     "test-armas.py",        # R15: bate, letrero y semaforo portatiles
