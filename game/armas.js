@@ -9,54 +9,62 @@ const Armas=(()=>{
   const pinta=(g,col,f,borde=3)=>{g.beginPath();f();if(borde){g.lineJoin='round';g.lineWidth=borde*2;g.strokeStyle=T;g.stroke();}g.fillStyle=col;g.fill();};
   const grad=(g,x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((k,i)=>q.addColorStop(i/(c.length-1),k));return q;};
 
-  /* ---------- TERREMOTO: una garrafa de pipeño a la espalda, con su bola de helado de piña y la granadina corriendo ----------
-     Origen: el centro de la garrafa. Mide 46 × 92. */
-  function garrafa(g,llena=1){
-    pinta(g,'#f5d9a0',()=>{g.moveTo(-9,-30);g.lineTo(-9,-38);g.lineTo(9,-38);g.lineTo(9,-30);});                                           // cuello
-    pinta(g,'#fff1c4',()=>{g.arc(-1,-46,12,Math.PI*.95,Math.PI*2.05);g.quadraticCurveTo(12,-37,6,-38);g.quadraticCurveTo(1,-34,-4,-38);g.quadraticCurveTo(-12,-36,-13,-44);});      // helado
-    g.fillStyle='#fffdf0';g.beginPath();g.ellipse(-5,-52,4,2.6,-.5,0,7);g.fill();
-    traza(g,7,T,()=>{g.moveTo(5,-52);g.lineTo(13,-70);});traza(g,3.6,'#ff5a7a',()=>{g.moveTo(5,-52);g.lineTo(13,-70);});                     // bombilla
-    pinta(g,'#e2203f',()=>{g.arc(-3,-59,4.4,0,7);},2);                                                                                      // guinda
-    pinta(g,'#dff0e2',()=>{g.moveTo(-9,-31);g.quadraticCurveTo(-24,-24,-23,-4);g.lineTo(-22,18);g.quadraticCurveTo(-20,32,0,32);g.quadraticCurveTo(20,32,22,18);g.lineTo(23,-4);g.quadraticCurveTo(24,-24,9,-31);g.closePath();});
-    g.save();g.beginPath();g.moveTo(-9,-31);g.quadraticCurveTo(-24,-24,-23,-4);g.lineTo(-22,18);g.quadraticCurveTo(-20,32,0,32);g.quadraticCurveTo(20,32,22,18);g.lineTo(23,-4);g.quadraticCurveTo(24,-24,9,-31);g.clip();
-    const y=30-50*llena;g.fillStyle=grad(g,0,y,0,32,'#ffe9a0','#f6b73c','#e8743a');g.fillRect(-26,y,52,70);                                   // lo que queda
-    g.fillStyle='#fff6db';g.beginPath();g.ellipse(0,y,24,4,0,0,7);g.fill();
-    g.fillStyle='#d8294f';g.beginPath();g.moveTo(-24,y+3);for(const [a,b] of [[-16,20],[-8,8],[0,26],[9,10],[16,18],[24,5]])g.quadraticCurveTo(a-4,y+b,a,y+4);g.lineTo(24,y-2);g.lineTo(-24,y-2);g.fill();   // granadina
-    g.fillStyle='#ffffff90';g.fillRect(-17,-20,5,34);
+  /* ---------- TERREMOTO: la mochila de fumigar, pero es un terremoto ----------
+     Un vaso transparente a la espalda: granadina, pipeño y la bola de helado de piña flotando. `nivel`, de 1 a 0: lo que queda; baja
+     la superficie, el helado baja con ella y en el vidrio queda la marca rosada de hasta donde estuvo lleno. `ola`: cuanto se
+     inclina el liquido (al caminar se atrasa respecto del cuerpo). Origen: el centro. Mide 46 × 64, de los hombros a la cintura. */
+  function tanque(g,nivel=1,ola=0,t=0){
+    const N=Math.max(0,Math.min(1,nivel)),vaso_=()=>{g.moveTo(-23,-28);g.lineTo(23,-28);g.lineTo(18.5,26);g.quadraticCurveTo(18,31,12,31);g.lineTo(-12,31);g.quadraticCurveTo(-18,31,-18.5,26);g.closePath();};
+    traza(g,6.6,T,()=>{g.moveTo(8,-30);g.lineTo(13,-49);g.lineTo(20,-51);});traza(g,3.6,'#ff5a7a',()=>{g.moveTo(8,-30);g.lineTo(13,-49);g.lineTo(20,-51);});        // la bombilla
+    pinta(g,'#e6f4ee',vaso_,3);
+    g.save();g.beginPath();vaso_();g.clip();
+    const lleno=-20,y=28-(28-lleno)*N,s=(x)=>y+x*ola+Math.sin(x*.28+t*7)*Math.min(1.1,Math.abs(ola)*9);
+    g.fillStyle='#f58aa055';g.fillRect(-24,lleno,48,60);                                                                      // la marca de lo que ya se gasto
+    g.strokeStyle='#e2506e88';g.lineWidth=1.8;for(const [x,l] of [[-15,17],[-7,9],[4,21],[12,12]]){g.beginPath();g.moveTo(x,lleno);g.lineTo(x*.96,Math.min(y,lleno+l));g.stroke();}
+    if(N>.015){
+      g.fillStyle=grad(g,0,y,0,31,'#ffc25e','#ff7a4a','#e2284c','#a80f33');g.beginPath();g.moveTo(-26,s(-26));for(let x=-22;x<=26;x+=4)g.lineTo(x,s(x));g.lineTo(26,36);g.lineTo(-26,36);g.fill();
+      g.fillStyle='#ffd9e0aa';for(let i=0;i<6;i++){const f=(t*.35+i*.37)%1,X=-15+i*6.2,Y=29-f*(29-y);if(Y>y+3){g.beginPath();g.arc(X+Math.sin(t*3+i)*1.4,Y,1.2+i%3*.5,0,7);g.fill();}}      // burbujas
+      const r=6+5.5*N;g.save();g.translate(-3,s(-3)-r*.32);g.rotate(ola*1.6);pinta(g,'#fff1c4',()=>{g.arc(0,0,r,0,7);},2);g.fillStyle='#fffdf0';g.beginPath();g.ellipse(-r*.35,-r*.4,r*.34,r*.2,-.5,0,7);g.fill();g.restore();
+      g.fillStyle='#fff6db';g.beginPath();g.moveTo(-26,s(-26)-1.6);for(let x=-22;x<=26;x+=4)g.lineTo(x,s(x)-1.6);for(let x=26;x>=-26;x-=4)g.lineTo(x,s(x)+2);g.fill();                 // espuma
+    }
+    g.fillStyle='#7d1f2a';for(let i=1;i<4;i++)g.fillRect(14.5,lleno+(48*i)/4-1,6,1.8);                                        // medida
+    g.fillStyle='#ffffff9c';g.beginPath();g.moveTo(-19,-24);g.lineTo(-13.5,-24);g.lineTo(-12,24);g.lineTo(-15.6,24);g.fill();
     g.restore();
-    pinta(g,grad(g,-22,0,22,0,'#c98a3c','#a3672a','#7c4a1c'),()=>{g.moveTo(-23,9);g.lineTo(23,9);g.lineTo(20,27);g.quadraticCurveTo(16,35,0,35);g.quadraticCurveTo(-16,35,-20,27);g.closePath();});       // canasto
-    g.lineWidth=1.8;g.strokeStyle='#5b3412';for(let i=-18;i<=18;i+=6){g.beginPath();g.moveTo(i,10);g.lineTo(i*.86,33);g.stroke();}
-    g.strokeStyle='#e3b26a';for(const q of [15,21,27]){g.beginPath();g.moveTo(-21,q);g.lineTo(21,q);g.stroke();}
+    pinta(g,grad(g,0,-36,0,-26,'#ffe7a0','#d9992f','#8f5a14'),()=>{g.moveTo(-25,-27);g.lineTo(-22,-34);g.lineTo(22,-34);g.lineTo(25,-27);g.closePath();},2.6);                       // tapa
+    pinta(g,grad(g,0,24,0,34,'#ffe7a0','#d9992f','#8f5a14'),()=>{g.moveTo(-20,25);g.lineTo(20,25);g.lineTo(18,34);g.lineTo(-18,34);g.closePath();},2.6);                              // base
+    pinta(g,'#d9992f',()=>{g.rect(5,33,9,5);},2);                                                                             // por aqui sale la manguera
+  }
+  // El arnes de una mochila bien puesta: dos tirantes que bajan de los hombros a las axilas, el broche del pecho y el cinturon.
+  // Van sobre la ropa y bajo los brazos. (ax,ay) y (bx,by): lo alto de cada hombro; `cy`: la cintura; (iz,de): sus costados.
+  function arnes(g,ax,ay,bx,by,cy,iz,de){
+    for(const [w,col] of [[8,T],[5,'#8a4a22'],[1.4,'#d9a05e']]){
+      traza(g,w,col,()=>{g.moveTo(ax,ay);g.bezierCurveTo(ax+7,ay+12,ax+5,ay+28,iz+3,cy-10);});traza(g,w,col,()=>{g.moveTo(bx,by);g.bezierCurveTo(bx-6,by+12,bx-3,by+28,de-3,cy-10);});
+      traza(g,w*.8,col,()=>{g.moveTo(ax+6,ay+18);g.quadraticCurveTo((ax+bx)/2,ay+22,bx-4,by+18);});
+    }
+    pinta(g,'#e6b04a',()=>{g.rect((ax+bx)/2-4,ay+17,8,7);},2);
   }
   // Las correas, que se ven POR ENCIMA de la ropa. Origen: el hombro de atras.
   function correa(g){
     for(const [w,c] of [[7.5,T],[4,'#8a4a22'],[1.2,'#d9a05e']])traza(g,w,c,()=>{g.moveTo(-6,-6);g.quadraticCurveTo(7,4,1,27);});
   }
-  // La manguera, de la garrafa a la mano. `largo` cuelga; la pistola queda en (x1,y1).
-  function manguera(g,x0,y0,x1,y1,cuelga){
-    const f=()=>{g.moveTo(x0,y0);g.bezierCurveTo(x0+16,y0+cuelga,x1-26,y1+cuelga,x1-9,y1+5);};
-    tubito(g,f);
-  }
-  function tubito(g,f){
-    traza(g,9,T,f);traza(g,5.4,'#ff8fb8',f);traza(g,1.6,'#ffd3e4',f);
-  }
-  /* La lanza del terremoto, como la de una hidrolavadora: gatillo atras, apoyo adelante y la manguera entrando por abajo del mango.
-     Origen: el centro del mango, que es donde cierra la mano de atras. La de adelante cierra en (APOYO,0). El pico queda en PICO. */
-  const APOYO=34,PICO=69,MANGO=1.9,ALTO=-15;
+  /* El piton del terremoto, de bombero: mango de pistola abajo, palanca arriba y la manguera entrando por atras. Origen: el centro del
+     mango, donde cierra la mano de adelante. El eje pasa a ALTO; la manguera se une en UNION y el agua sale en PICO. */
+  const UNION=-17,PICO=42,MANGO=1.9,ALTO=-15;
   function lanza(g){
-    for(const x of [0,APOYO])pinta(g,'#3a3f4d',()=>{g.moveTo(x-1,ALTO+4);g.lineTo(x+10,ALTO+4);g.lineTo(x+1,14);g.quadraticCurveTo(x-4,17,x-9,13);g.closePath();},2.4);      // las dos empuñaduras, echadas atras como las de verdad (MANGO)
-    g.fillStyle='#646b7e';for(const x of [0,APOYO])for(const y of [-6,-1,4,9])g.fillRect(x-3.4-y*.34,y,6.6,1.4);
-    traza(g,4.6,T,()=>{g.arc(11,-6,6,-1.2,1.9);});traza(g,2.2,'#d9992f',()=>{g.arc(11,-6,6,-1.2,1.9);});                                                                    // guardamonte
-    pinta(g,grad(g,0,ALTO-6,0,ALTO+6,'#ffe7a0','#d9992f','#8f5a14'),()=>{g.moveTo(-12,ALTO-5);g.lineTo(46,ALTO-4);g.lineTo(50,ALTO-7);g.lineTo(PICO,ALTO-8);g.lineTo(PICO,ALTO+7);g.lineTo(50,ALTO+6);g.lineTo(46,ALTO+4);g.lineTo(-12,ALTO+5);g.closePath();},2.6);
-    g.fillStyle='#fff3c4';g.fillRect(-8,ALTO-3,52,1.8);g.fillStyle='#8f5a14';for(const x of [-6,17,43])g.fillRect(x,ALTO-4,3,8);
-    pinta(g,'#c9ced8',()=>{g.arc(17,ALTO-9,5,0,7);},2);traza(g,1.6,'#c22a1c',()=>{g.moveTo(17,ALTO-9);g.lineTo(20,ALTO-11.5);});                                                // manometro
-    pinta(g,'#d9992f',()=>{g.moveTo(-9.6,13);g.lineTo(-.4,15.6);g.lineTo(-1.8,20.4);g.lineTo(-11,17.8);g.closePath();},2);                                                                                                                       // el racor de la manguera
+    pinta(g,'#3a3f4d',()=>{g.moveTo(-1,ALTO+4);g.lineTo(10,ALTO+4);g.lineTo(1,14);g.quadraticCurveTo(-4,17,-9,13);g.closePath();},2.4);      // echado atras, como los de verdad (MANGO)
+    g.fillStyle='#646b7e';for(const y of [-6,-1,4,9])g.fillRect(-3.4-y*.34,y,6.6,1.4);
+    pinta(g,grad(g,0,ALTO-7,0,ALTO+7,'#ff8a6a','#d93622','#8c1a12'),()=>{g.moveTo(UNION,ALTO-6);g.lineTo(-9,ALTO-6);g.lineTo(-7,ALTO-7);g.lineTo(16,ALTO-6);g.lineTo(16,ALTO+6);g.lineTo(-7,ALTO+7);g.lineTo(-9,ALTO+6);g.lineTo(UNION,ALTO+6);g.closePath();},2.6);
+    pinta(g,grad(g,0,ALTO-9,0,ALTO+9,'#ffe7a0','#d9992f','#8f5a14'),()=>{g.moveTo(16,ALTO-5);g.lineTo(28,ALTO-6);g.lineTo(33,ALTO-9);g.lineTo(PICO,ALTO-9);g.lineTo(PICO,ALTO+9);g.lineTo(33,ALTO+9);g.lineTo(28,ALTO+6);g.lineTo(16,ALTO+5);g.closePath();},2.6);
+    g.fillStyle='#8f5a14';for(const x of [35,38.5])g.fillRect(x,ALTO-7,1.6,14);g.fillStyle='#ffd0c2';g.fillRect(-5,ALTO-4,18,1.8);
+    for(const x of [UNION+1,UNION+5]){g.fillStyle='#ffe7a0';g.fillRect(x,ALTO-6,2,12);}
+    traza(g,6,T,()=>{g.moveTo(3,ALTO-2);g.quadraticCurveTo(0,ALTO-17,12,ALTO-15);});traza(g,3.2,'#c9ced8',()=>{g.moveTo(3,ALTO-2);g.quadraticCurveTo(0,ALTO-17,12,ALTO-15);});     // la palanca
   }
-  // De la garrafa al racor: sale hacia abajo, cuelga por su peso y sube a entrar DERECHA en el mango. (dx,dy): hacia donde mira el racor.
-  function mangueraLanza(g,x0,y0,x1,y1,dx,dy,cuelga){
-    tubito(g,()=>{g.moveTo(x0,y0);g.bezierCurveTo(x0+2,y0+cuelga,x1+dx*(cuelga+8),y1+dy*(cuelga+8),x1,y1);});
+  // La manguera: sale del fondo de la mochila, da la vuelta bajo el brazo, pasa por la mano de atras (P, con angulo th) y sigue tirante
+  // hasta la union del piton (C, con angulo a). La tangente es la misma a los dos lados de la mano: ahi no se quiebra.
+  function mangueraBombero(g,O,P,th,C,a){
+    const f=()=>{g.moveTo(...O);g.bezierCurveTo(O[0]-2,O[1]+24,P[0]-Math.cos(th)*27,P[1]-Math.sin(th)*27,...P);g.bezierCurveTo(P[0]+Math.cos(th)*13,P[1]+Math.sin(th)*13,C[0]-Math.cos(a)*11,C[1]-Math.sin(a)*11,...C);};
+    traza(g,12,T,f);traza(g,8,'#d8466c',f);g.save();g.setLineDash([2.2,4.2]);g.lineCap='butt';g.lineWidth=8;g.strokeStyle='#ff9db8';g.beginPath();f();g.stroke();g.restore();traza(g,1.8,'#ffe3ea',f);
   }
-
   // El chorro: espuma marfil con vetas de granadina. Sale de (x0,y0) casi recto, pierde velocidad y cae: y = y0 + g·t². Si hay
   // alguien en `tope`, revienta contra el cuerpo; si no, muere en el piso.
   function chorro(g,x0,y0,largo,tope,t,quieto=false){
@@ -203,5 +211,5 @@ const Armas=(()=>{
     else if(tipo==='parrilla'){for(const [x,y,a] of [[-11,-10,-.18],[12,-9,.16],[0,-24,-.05]]){g.save();g.translate(x,y);g.rotate(a);g.scale(1.12,1.12);choripan(g);g.restore();}}
     else{g.save();g.translate(0,-15);g.rotate(-.12);empanada(g,1.4);g.restore();}
   }
-  return {garrafa,correa,manguera,mangueraLanza,lanza,APOYO,MANGO,ALTO,delantal,tambor,manilla,tubo,fogonazo,chorro,charco,rastro,estallido,empanada,choripan,longaniza,vaso,recogida,BOCA,PUNOS,PICO,REJA};
+  return {tanque,arnes,correa,mangueraBombero,lanza,UNION,MANGO,ALTO,delantal,tambor,manilla,tubo,fogonazo,chorro,charco,rastro,estallido,empanada,choripan,longaniza,vaso,recogida,BOCA,PUNOS,PICO,REJA};
 })();

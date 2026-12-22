@@ -43,18 +43,19 @@ const Cuerpos=(()=>{
      abajo y atras, nunca por delante de la mano. Si no alcanza, el brazo se estira hasta un 10% (el hombro acompaña) y no mas: se devuelve donde quedo la mano DE VERDAD. */
   const GIRO=.72,dif=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
   /* Se prueban todas las direcciones de la mano, con el codo a un lado y al otro, y gana la postura mas comoda: puño atravesado,
-     muñeca poco doblada, codo abajo y atras, brazo sin estirar. Una vuelta gruesa de 6° y otra fina alrededor de la mejor. */
-  function dobla(D,U,S,H,eje=null){
-    const [a0,b0,pal]=D.largo.map(v=>v*U),max=a0+b0;let B=null;
+     muñeca poco doblada, codo abajo y atras, brazo sin estirar. `corto`: el brazo que apunta hacia quien mira se ve mas corto (1 = de lado).
+     `lado`: hacia donde prefiere abrirse el codo (positivo, atras; negativo, adelante): asi los antebrazos no se cruzan. Una vuelta gruesa de 6° y otra fina alrededor de la mejor. */
+  function dobla(D,U,S,H,eje=null,fuerza=1,corto=1,lado=.055){
+    const pal=D.largo[2]*U,[a0,b0]=D.largo.map(v=>v*U*corto),max=a0+b0;let B=null;
     const prueba=phi=>{
       const px=Math.cos(phi)*pal,py=Math.sin(phi)*pal;let x=H[0]-px-S[0],y=H[1]-py-S[1],d=Math.hypot(x,y)||1e-3;const falta=Math.max(0,d/(max*1.098)-1),f=tope(d/(max*.998),1,1.1),a=a0*f,b=b0*f;
       if(falta){const k=1/(1+falta);x*=k;y*=k;d*=k;}
-      const corto=Math.max(0,Math.abs(a-b)+2-d),dd=Math.max(d,Math.abs(a-b)+1),base=Math.atan2(y,x),q=Math.acos(tope((a*a+dd*dd-b*b)/(2*a*dd),-1,1));
+      const junto=Math.max(0,Math.abs(a-b)+2-d),dd=Math.max(d,Math.abs(a-b)+1),base=Math.atan2(y,x),q=Math.acos(tope((a*a+dd*dd-b*b)/(2*a*dd),-1,1));
       const c=eje===null?0:Math.PI/2-Math.abs(Math.PI/2-Math.abs(dif(phi,eje+Math.PI/2)));
       for(const t of [base+q,base-q]){
         const E=[S[0]+Math.cos(t)*a,S[1]+Math.sin(t)*a],W=[S[0]+x,S[1]+y],al=Math.atan2(W[1]-E[1],W[0]-E[0]),m=dif(phi,al),g=Math.max(0,Math.abs(m)-GIRO);
-        const J=60*g*g+.4*m*m+2.4*c*c+300*falta*falta+18*(f-1)+corto*corto+.045*(S[1]+y/2-E[1])+.02*(E[0]-S[0]-x/2)+.16*Math.max(0,S[1]+9-E[1]);      // el codo no sube al hombro: ahi taparia la cara
-        if(!B||J<B.J)B={J,S,E,W,H:[W[0]+px,W[1]+py],phi,f,muneca:m,cierra:c};
+        const J=160*g*g+.4*m*m+2.4*fuerza*c*c+300*falta*falta+18*(f-1)+junto*junto+.045*(S[1]+y/2-E[1])+lado*(E[0]-S[0]-x/2)+.16*Math.max(0,S[1]+9-E[1]);      // el codo no sube al hombro: ahi taparia la cara
+        if(!B||J<B.J)B={J,S,E,W,H:[W[0]+px,W[1]+py],phi,f:f*corto,estira:f,muneca:m,cierra:c};
       }
     };
     for(let i=0;i<60;i++)prueba(i*Math.PI/30);
@@ -70,39 +71,50 @@ const Cuerpos=(()=>{
     if(que!=='brazo')pon(D.mano,W,phi,mx,1);                       // el puño, siempre encima: es lo que se tiene que ver
   }
 
-  /* ---------- LOS GOLPES ----------
-     Cada arma larga es un cuerpo rigido: un centro de agarre `g` (respecto del pecho), un angulo `a`, la separacion `s` de las
-     manos y `c`, que punto del mango cae en ese centro (las manos se corren: cerca del peso al cargarlo, atras al golpear).
-     Preparar frena al llegar atras; el golpe ACELERA (t²: par constante) y pasa de largo; al recuperar, el peso manda: se queda
-     un instante abajo y vuelve. `peso` inclina el cuerpo. */
+  /* ---------- LOS GOLPES: un bateador diestro ----------
+     Quien pelea muestra el pecho y mira a la derecha: su brazo IZQUIERDO es el de adelante (`lejos`) y el DERECHO el de atras (`cerca`).
+     Como en el beisbol, la mano de adelante va en la BASE del mango y la de atras ENCIMA, juntas y sin cambiarse nunca. Todo se
+     escribe respecto del pecho, en cinco posturas: guardia (el arma sobre el hombro de atras), carga (las manos van atras),
+     bajada, contacto (los dos brazos estirados en V) y salida (la punta sube por delante).
+     El arma gira en un PLANO inclinado, en tres dimensiones: pasa por delante del cuerpo y ahi se ve mas corta, porque apunta a
+     quien mira. `d` es su direccion [x, y hacia abajo, z hacia quien mira].
+     El orden es el de un golpe de verdad: primero la cadera (`px`), despues el tronco (`gira`), las manos y al final la punta. */
+  const TAU=.5,plano=f=>[Math.cos(f),Math.sin(f)*Math.sin(TAU),Math.sin(f)*Math.cos(TAU)],uni=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);},junta=(a,b,k)=>uni(a.map((x,i)=>mezcla(x,b[i],k)));
+  const hacia=(a,z)=>uni([Math.cos(a)*Math.sqrt(1-z*z),Math.sin(a)*Math.sqrt(1-z*z),z]);
+  const BAJA=3.62,TOCA=.2;      // el angulo dentro del plano al empezar la bajada (la punta atras) y al tocar (la punta adelante)
   const LARGAS={
-    letrero:{peso:1,filo:[62,122],reposo:{g:[24,40],a:-.64,s:34,c:26},atras:{g:[-7,27],a:-2.4,s:26,c:4},golpe:{g:[36,21],a:.02,s:26,c:0},sigue:{g:[30,30],a:.42,s:26,c:4}},
-    semaforo:{peso:1.5,filo:[64,152],reposo:{g:[22,40],a:-.7,s:34,c:34},atras:{g:[-9,29],a:-2.5,s:28,c:4},golpe:{g:[36,22],a:.04,s:28,c:0},sigue:{g:[27,38],a:.62,s:28,c:6}},
-    bate:{peso:.7,filo:[30,80],reposo:{g:[24,27],a:-1.12,s:15,c:7},atras:{g:[-14,25],a:-2.4,s:15,c:7},golpe:{g:[39,13],a:0,s:15,c:7},sigue:{g:[31,24],a:.5,s:15,c:7}},
-    baston:{peso:.4,una:true,guardia:[-2,26],filo:[24,74],reposo:{g:[42,14],a:-1.02,s:0,c:0},atras:{g:[14,16],a:-2.4,s:0,c:0},golpe:{g:[70,5],a:.02,s:0,c:0},sigue:{g:[58,26],a:.6,s:0,c:0}}
+    bate:{peso:.7,filo:[30,80],c:7,s:13,guardia:{g:[-17,9],d:hacia(-2,-.3)},carga:{g:[-24,5],d:hacia(-2.3,-.35)},toca:{g:[43,16]},sale:{g:[31,3],f:-1.1}},
+    letrero:{peso:1,filo:[62,122],c:-19,s:19,guardia:{g:[-16,13],d:hacia(-2.08,-.25)},carga:{g:[-23,9],d:hacia(-2.55,-.3)},toca:{g:[42,18]},sale:{g:[31,8],f:-.95}},
+    semaforo:{peso:1.5,filo:[64,152],c:-18,s:21,guardia:{g:[-15,15],d:hacia(-2.12,-.25)},carga:{g:[-22,12],d:hacia(-2.65,-.3)},toca:{g:[41,20]},sale:{g:[31,14],f:-.7}},
+    baston:{peso:.4,una:true,libre:[33,15],filo:[24,74],c:0,s:0,guardia:{g:[-22,8],d:hacia(-1.95,-.3)},carga:{g:[-29,5],d:hacia(-2.35,-.35)},toca:{g:[42,14]},sale:{g:[33,10],f:-.9}}
   };
-  const entre=(A,B,k,comba=0)=>({g:[mezcla(A.g[0],B.g[0],k),mezcla(A.g[1],B.g[1],k)-comba*Math.sin(Math.PI*k)],a:mezcla(A.a,B.a,k),s:mezcla(A.s,B.s,k),c:mezcla(A.c,B.c,k)});
-  // `t`: pasos desde que se pulso; `m`: sus tiempos (preparar, activo, recuperar). Sin `t`, el reposo.
+  // `t`: pasos desde que se pulso; `m`: sus tiempos (preparar, activo, recuperar). Sin `t`, la guardia.
+  // El daño cae en el paso `wind`: ahi la punta esta tocando.
   function golpe(id,t,m){
-    const L=LARGAS[id];if(!(t>=0))return {...entre(L.reposo,L.reposo,0),cuerpo:0};
-    // El daño cae en el paso `wind`: ahi el arma tiene que estar tocando. Prepara la primera mitad y baja en la segunda.
-    const sube=m.wind*.52,fin=m.wind+m.active;
-    if(t<sube){const k=1-(1-t/sube)**2;return {...entre(L.reposo,L.atras,k),cuerpo:-.07*L.peso*k,v:0};}
-    if(t<=m.wind){const k=((t-sube)/(m.wind-sube))**2;return {...entre(L.atras,L.golpe,k,-5),cuerpo:mezcla(-.07,.07,k)*L.peso,v:1};}
-    if(t<fin)return {...entre(L.golpe,L.sigue,1-(1-(t-m.wind)/m.active)**2),cuerpo:.07*L.peso,v:1-(t-m.wind)/m.active};
-    const r=tope((t-m.wind-m.active)/m.recover,0,1),k=suave((r-.18)/.82);
-    return {...entre(L.sigue,L.reposo,k,5),cuerpo:.07*L.peso*(1-k),v:0};
+    const L=LARGAS[id],q=(g,d,gira=0,px=0,cuerpo=0,v=0)=>({g,d,gira,px,cuerpo,v,s:L.s,c:L.c,a:Math.atan2(d[1],d[0]),k:Math.max(.12,Math.hypot(d[0],d[1])),ancho:1+.16*d[2]}),P=L.peso;
+    const G=(a,b,k,cae=0)=>[mezcla(a[0],b[0],k),mezcla(a[1],b[1],k)+cae*Math.sin(Math.PI*k)];
+    if(!(t>=0))return q(L.guardia.g,L.guardia.d);
+    const ini=m.wind*.42,fin=m.wind+m.active;
+    if(t<ini){const k=suave(t/ini);return q(G(L.guardia.g,L.carga.g,k),junta(L.guardia.d,L.carga.d,k),-.12*k,-3*k,-.05*P*k);}
+    if(t<=m.wind){                                  // la cadera parte primero, la punta al final: el latigazo
+      const x=(t-ini)/(m.wind-ini),f=mezcla(BAJA,TOCA,x**2.3);
+      return q(G(L.carga.g,L.toca.g,x**1.2,7),junta(L.carga.d,plano(f),suave(x/.34)),mezcla(-.12,1,suave(x*1.3)),mezcla(-3,5,suave(x*1.5)),mezcla(-.05,.05,suave(x*1.2))*P,1);
+    }
+    if(t<fin){const x=(t-m.wind)/m.active,k=(1-Math.exp(-2.6*x))/(1-Math.exp(-2.6));return q(G(L.toca.g,L.sale.g,k,3),plano(mezcla(TOCA,L.sale.f,k)),1,5,mezcla(.05,.01,k)*P,1-x);}
+    const r=tope((t-fin)/m.recover,0,1),k=suave((r-.16)/.84);
+    return q(G(L.sale.g,L.guardia.g,k,3),junta(plano(L.sale.f),L.guardia.d,k),1-suave(k/.3),5*(1-k),.01*P*(1-k));
   }
-  const agarre=q=>{const x=Math.cos(q.a)*q.s/2,y=Math.sin(q.a)*q.s/2;return {cerca:[q.g[0]-x,q.g[1]-y],lejos:[q.g[0]+x,q.g[1]+y]};};
+  // La mano de atras (`cerca`) arriba; la de adelante (`lejos`), en la base.
+  const agarre=q=>{const x=q.d[0]*q.s/2,y=q.d[1]*q.s/2;return {cerca:[q.g[0]+x,q.g[1]+y],lejos:[q.g[0]-x,q.g[1]-y]};};
 
-  // La estela: el barrido real de la punta en los ultimos tres pasos, no un arco de adorno. Se dibuja por detras del arma.
+  // La estela: el barrido real de la punta en los ultimos tres pasos, con su perspectiva. Se dibuja por detras del arma.
   function estela(g,id,t,m){
     const L=LARGAS[id],q0=t>=0&&t<=m.wind+m.active?golpe(id,t,m):null;if(!q0||!q0.v)return;
-    const P=(u,r)=>{const q=golpe(id,Math.max(m.wind*.52,u),m);return [q.g[0]+Math.cos(q.a)*(r-q.c),q.g[1]+Math.sin(q.a)*(r-q.c)];},N=9;
+    const P=(u,r)=>{const q=golpe(id,Math.max(m.wind*.42,u),m);return [q.g[0]+q.px+q.d[0]*(r-q.c),q.g[1]+q.d[1]*(r-q.c)];},N=14;
     for(let i=0;i<N;i++){
-      const u0=t-3+3*i/N,u1=t-3+3*(i+1)/N;if(u1<=m.wind*.52)continue;
+      const u0=t-2.6+2.6*i/N,u1=t-2.6+2.6*(i+1)/N;if(u1<=m.wind*.42)continue;
       const [a,b]=[P(u0,L.filo[1]),P(u1,L.filo[1])],[c,d]=[P(u1,L.filo[0]),P(u0,L.filo[0])];
-      g.globalAlpha=.62*((i+1)/N)**1.7;g.fillStyle=i>N-4?'#fffbe6':'#ffdf86';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...c);g.lineTo(...d);g.fill();
+      g.globalAlpha=.62*((i+1)/N)**1.7;g.fillStyle=i>N-5?'#fffbe6':'#ffdf86';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...c);g.lineTo(...d);g.fill();
     }
     g.globalAlpha=1;
   }
@@ -112,9 +124,11 @@ const Cuerpos=(()=>{
   const amortigua=n=>n<14?Math.exp(-n/3.4)*Math.cos(n*.62):0;                     // resorte: patea, vuelve, se pasa un poco y queda
   const MANILLA=[-45,46],LANZA=5;
   function equipo(tipo,{usa,n,t,quieto}){
-    if(tipo==='terremoto'){                                                       // lanza a dos manos: la de atras en el gatillo, la de adelante sostiene el cañon
-      const j=usa&&!quieto?Math.sin(t*41)*.8:0,a=usa?-.02+j*.012:.16,x=usa?3-Math.abs(j):1,y=usa?31+j*.4:35,Q=(u,v)=>[x+Math.cos(a)*u-Math.sin(a)*v,y+Math.sin(a)*u+Math.cos(a)*v];
-      return {lanza:[x,y],a,cerca:Q(0,0),lejos:Q(Armas.APOYO,0),eje:[a+Armas.MANGO,a+Armas.MANGO],cuerpo:usa?-.035:0};
+    /* Como un bombero con su manguera: la mano de adelante a un brazo de distancia, en el mango del piton; la de atras toma la manguera
+       junto a la cadera, y la manguera sube tirante de una a otra. Al abrir, el cuerpo se va ADELANTE para aguantar el empuje. */
+    if(tipo==='terremoto'){
+      const j=usa&&!quieto?Math.sin(t*41)*.7:0,a=usa?-.03+j*.01:.2,f=usa?[45-Math.abs(j),26+j*.6]:[39,33],r=usa?[-1,41+j*.3]:[-3,46],M=Armas.UNION,C=[f[0]+Math.cos(a)*M-Math.sin(a)*Armas.ALTO,f[1]+Math.sin(a)*M+Math.cos(a)*Armas.ALTO];
+      return {lanza:f,a,cerca:r,lejos:[...f],th:Math.atan2(C[1]-r[1],C[0]-r[0])*.86,eje:[Math.atan2(C[1]-r[1],C[0]-r[0])*.86,a+Armas.MANGO],cuerpo:usa?.055:0,px:usa?3:0};
     }
     if(tipo==='bazuca'){                                                          // el tubo descansa en el hombro y las manos cuelgan de el
       const k=amortigua(n),a=-.04-.1*k,x=-8-13*k,y=9-3*k,Q=u=>[x+Math.cos(a)*u-Math.sin(a)*17,y+Math.sin(a)*u+Math.cos(a)*17];
@@ -140,5 +154,5 @@ const Cuerpos=(()=>{
     const P=i=>[x0+q[i]*e,-173+q[i+1]*e];
     return {atras:P(0),adelante:P(2),cruza:q.length>4?[P(4),P(6)]:null};
   }
-  return {DATOS,MANOS,LARGAS,MANILLA,LANZA,GIRO,PICO:[78,-112],dobla,brazo,golpe,agarre,estela,equipo,marco,manos,mezcla,suave,tope};
+  return {DATOS,MANOS,LARGAS,plano,MANILLA,LANZA,GIRO,PICO:[89,-119],dobla,brazo,golpe,agarre,estela,equipo,marco,manos,mezcla,suave,tope};
 })();

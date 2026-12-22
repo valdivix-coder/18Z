@@ -329,6 +329,8 @@ código | C01 C02 D01 D02 D03 D04 D05 | test-reparto test-combate test-inicio te
 
 **Ajuste (B109).** Pedido de Simón: letrero y semáforo como los de la calle y a dos manos, iconos de comida y manos que tomen de verdad. `test-equipo` acredita, en los siete, quieto, usando, caminando un ciclo entero y saltando: cada mano a menos de 1,6 de su empuñadura; el puño atravesado sobre lo que toma; la muñeca dentro de su rango; los puños a la vista, sin nada encima; la pieza asomando por los dos lados del puño; los codos sin saltos; los brazos sin estirarse más de 10 %; el rostro libre; y la punta adelante cuando cae el daño. Alcance, daño y tiempos, iguales.
 
+**Ajuste (B110).** Bateo y manguera según la referencia real. `test-equipo` suma: la mano de atrás siempre arriba y juntas; antebrazos sin cruzarse a más de un puño de las manos; guardia al hombro de atrás; brazos en V en el contacto; punta arriba a la salida; cadera, tronco, manos y punta en ese orden; el arma no cambia de largo en el espacio; la mano de atrás en la manguera; la mochila de los hombros a la cintura; el terremoto baja a la vista hasta vaciarse.
+
 ## A06 · Cinco arranques fríos y cinco calientes en iPhone
 dispositivo | - | test-medicion test-inicio test-estable
 

@@ -2012,7 +2012,7 @@ window.Arena = (() => {
   function acerca(clave,q){
     const v=p.brazos,dt=v?steps-v.paso:99;
     if(!v||v.clave!==clave||dt<0||dt>12||REDUCE){p.brazos={clave,paso:steps,q};return q;}
-    if(dt){const k=1-.58**dt;for(const c of ['cerca','lejos','lanza'])v.q[c]=v.q[c].map((x,i)=>x+(q[c][i]-x)*k);v.q={...q,cerca:v.q.cerca,lejos:v.q.lejos,lanza:v.q.lanza,a:v.q.a+(q.a-v.q.a)*k,cuerpo:v.q.cuerpo+(q.cuerpo-v.q.cuerpo)*k};v.paso=steps;}
+    if(dt){const k=1-.58**dt;for(const c of ['cerca','lejos','lanza'])v.q[c]=v.q[c].map((x,i)=>x+(q[c][i]-x)*k);v.q={...q,cerca:v.q.cerca,lejos:v.q.lejos,lanza:v.q.lanza,a:v.q.a+(q.a-v.q.a)*k,cuerpo:v.q.cuerpo+(q.cuerpo-v.q.cuerpo)*k,px:v.q.px+(q.px-v.q.px)*k,th:v.q.th+(q.th-v.q.th)*k,eje:q.eje.map((x,i)=>v.q.eje[i]+(x-v.q.eje[i])*k)};v.paso=steps;}
     return v.q;
   }
   const cuadroPaso=walk=>{const o=marchaDe(art[1],atlas[hero.id][1]).orden;return o[walk%o.length];};
@@ -2028,37 +2028,53 @@ window.Arena = (() => {
       g.drawImage(m.hoja,m.W*k,0,m.W,m.H,xm,-173,m.W*em,177);g.restore();
       M=Cuerpos.marco(D,xm+D.pie[n]*em-D.une[2]*e,-173+corte*em-D.une[0]*e+(anclas.get(art[1]).marcha[n].cima[1]-anclas.get(art[1]).marcha[0].cima[1])*em*.8,.75);      // sube y baja con el paso
     }else{
-      M=Cuerpos.marco(D,-box[2]*e/2+offsets[hero.id][3]/u);const corte=D.une[0];
-      g.drawImage(art[1],box[0],box[1]+corte-1,box[2],box[3]-corte+1,M.x0,-173+(corte-1)*e,box[2]*e,(box[3]-corte+1)*e);
+      M=Cuerpos.marco(D,-box[2]*e/2+offsets[hero.id][3]/u);
     }
     const {U,pecho}=M,R=q=>[pecho[0]+q[0],pecho[1]+q[1]];
     let q,t=-1,T=null;
     if(larga){T=armaDe(larga);t=tiempoGolpe();if(anda)t=-1;q=Cuerpos.golpe(larga,t,p.mv||T);
-      if(t<0){q.a+=respira*.016+(REDUCE?0:Math.sin(fase*2-.6)*.03);q.g=[q.g[0]+(anda?2:0),q.g[1]+respira*.6+(REDUCE||!anda?0:Math.cos(fase*2)*1.6)];}      // el peso se atrasa un poco respecto del paso
-      Object.assign(q,Cuerpos.agarre(q));q.eje=[q.a,q.a];if(Cuerpos.LARGAS[larga].una){q.cerca=Cuerpos.LARGAS[larga].guardia;q.eje=[null,q.a];}}
+      if(t<0){q.g=[q.g[0]-(anda?1:0),q.g[1]+respira*.6+(REDUCE||!anda?0:Math.cos(fase*2)*1.6)];const b=respira*.03+(REDUCE||!anda?0:Math.sin(fase*2-.8)*.035);q.a+=b;q.d=[Math.cos(q.a)*q.k,Math.sin(q.a)*q.k,q.d[2]];}      // en guardia la punta oscila: el peso se atrasa un poco
+      Object.assign(q,Cuerpos.agarre(q));q.eje=[q.a,q.a];if(Cuerpos.LARGAS[larga].una){q.lejos=Cuerpos.LARGAS[larga].libre;q.eje=[q.a,null];}}
     else{q=Cuerpos.equipo(p.eq.tipo,{usa:p.eq.activo&&!anda,n:anda?Infinity:desdeTiro(),t:now,quieto:REDUCE});if(p.eq.tipo==='terremoto')q=acerca('terremoto',q);
       if(anda&&!REDUCE&&p.eq.tipo!=='parrilla'){const y=Math.cos(fase*2)*1.3;for(const k of ['cerca','lejos','lanza','tubo'])if(q[k])q[k]=[q[k][0],q[k][1]+y];}}
-    if(anda)q.cuerpo=p.jump?-.03:.035;
+    if(anda){q.cuerpo=p.jump?-.03:.035;q.px=0;}
+    const px=q.px||0,gira=q.gira||0;
+    if(!anda){                                    // las piernas: los pies clavados y la cadera que se corre con el peso
+      const corte=D.une[0],y=-173+corte*e;g.save();g.transform(1,0,px/y,1,0,0);g.drawImage(art[1],box[0],box[1]+corte-1,box[2],box[3]-corte+1,M.x0,y-e,box[2]*e,(box[3]-corte+1)*e);g.restore();
+    }
+    {                                             // el tronco rota: el hombro de atras viene adelante y el otro se va, hasta quedar los dos de frente al golpe
+      const m=(M.lejos[0]-M.cerca[0])/2;if(larga){const x=(21.5-m)*(1-Math.max(0,gira));for(const k of ['g','cerca','lejos'])q[k]=[q[k][0]+x,q[k][1]];}      // la guardia se mide desde el hombro de atras, sea ancho o angosto
+      M.cerca=[M.cerca[0]+gira*(m+2),M.cerca[1]+Math.max(0,gira)*1.5];M.lejos=[M.lejos[0]-gira*(m+8),M.lejos[1]];
+    }
+    g.translate(px,0);
     g.translate(...M.cintura);g.rotate(q.cuerpo);g.translate(-M.cintura[0],-M.cintura[1]);      // el tronco se inclina desde la cintura con el peso de lo que lleva
-    const dobla=k=>Cuerpos.dobla(D,U,M[k],R(q[k]),q.eje[k==='cerca'?0:1]);let cerca=dobla('cerca'),lejos=dobla('lejos');
+    const dobla=k=>Cuerpos.dobla(D,U,M[k],R(q[k]),q.eje[k==='cerca'?0:1],larga?Math.max(0,q.k*1.5-.5):1,larga?Cuerpos.mezcla(k==='cerca'?.78:.88,1,Cuerpos.suave(gira*1.4)):1,larga&&k==='lejos'?Cuerpos.mezcla(-.1,.05,Cuerpos.suave((gira-.4)/.4)):.055);      // en guardia los brazos van hacia quien mira: se ven mas cortos
+    let cerca=dobla('cerca'),lejos=dobla('lejos');
     // si un brazo no alcanza, lo que se mueve es el ARMA hacia el cuerpo: las manos nunca se sueltan de lo que toman
     const pieza=larga?'g':q.lanza?'lanza':q.tubo?'tubo':null;
     if(pieza&&!(larga&&Cuerpos.LARGAS[larga].una)){q={...q,cerca:[...q.cerca],lejos:[...q.lejos],[pieza]:[...q[pieza]]};for(let i=0;i<4;i++)for(const k of ['cerca','lejos']){const H=R(q[k]),B=dobla(k),x=B.H[0]-H[0],y=B.H[1]-H[1];if(Math.hypot(x,y)<.02)continue;for(const c of [pieza,'cerca','lejos'])q[c]=[q[c][0]+x,q[c][1]+y];}cerca=dobla('cerca');lejos=dobla('lejos');}
-    const filas=D.une[0]+(anda?4:Math.abs(q.cuerpo)>.02?7:2),tronco=()=>{g.drawImage(torso,anda?D.talle:0,0,D.torso[0],filas,M.x0,M.y0,D.torso[0]*U,filas*U);corona(M.P(anclas.get(art[1]).fijas[3].cima));};
+    const filas=D.une[0]+(anda?4:Math.abs(q.cuerpo)>.02?7:2),tronco=()=>{
+      const tx=anda?D.talle:0,f=1-.15*Math.max(0,gira),cx=D.eje;      // al rotar se ve mas angosto; la cabeza no: sigue mirando al frente
+      if(f>.995)g.drawImage(torso,tx,0,D.torso[0],filas,M.x0,M.y0,D.torso[0]*U,filas*U);
+      else{for(let y=62;y<filas;y+=6){const v=Cuerpos.mezcla(f,1,Cuerpos.suave((y-70)/(D.une[0]-74))),b=Math.min(7,filas-y);g.drawImage(torso,0,y,D.torso[0],b,M.x0+cx*U*(1-v),M.y0+y*U,D.torso[0]*U*v,b*U);}      // en franjas: angosto en los hombros, entero en la cintura
+        g.drawImage(torso,0,0,D.torso[0],70,M.x0,M.y0,D.torso[0]*U,70*U);}
+      corona(M.P(anclas.get(art[1]).fijas[3].cima));};
     const mano=(B,c,que)=>Cuerpos.brazo(g,torso,D,U,B,c,que);
     if(larga){
-      const L=Cuerpos.LARGAS[larga],pinta=()=>{g.save();g.translate(...R(q.g));g.rotate(q.a);g.translate(-q.c,0);via.dibujaArma?.(g,larga,p.arma?p.arma.usos:0,p.face);g.restore();};
-      const [ex]=M.P([D.eje,0]),cabeza=()=>{g.save();g.beginPath();g.rect(ex-26,M.y0-10,64,51);g.clip();tronco();g.restore();};      // el arma pasa siempre por DETRAS de la cabeza: el rostro nunca se tapa
-      if(!REDUCE){g.save();g.translate(...pecho);Cuerpos.estela(g,larga,t,p.mv||T);g.restore();}
+      const L=Cuerpos.LARGAS[larga],pinta=()=>{g.save();g.translate(...R(q.g));g.rotate(q.a);g.scale(q.k,q.ancho);g.translate(-q.c,0);via.dibujaArma?.(g,larga,p.arma?p.arma.usos:0,p.face);g.restore();};
+      const [ex]=M.P([D.eje,0]),cabeza=()=>{g.save();g.beginPath();g.ellipse(ex+4,M.y0+15,30,24,0,0,7);g.clip();tronco();g.restore();};      // el arma pasa siempre por DETRAS de la cabeza: el rostro nunca se tapa
+      if(!REDUCE){g.save();g.translate(pecho[0]-px,pecho[1]);Cuerpos.estela(g,larga,t,p.mv||T);g.restore();}
       tronco();pinta();cabeza();
-      mano(cerca,true);mano(lejos,false);
+      if(gira>.3){mano(lejos,false);mano(cerca,true);}else{mano(cerca,true);mano(lejos,false);}      // al rotar, el brazo de atras pasa por delante
     }else if(p.eq.tipo==='terremoto'){
-      const G=[M.cintura[0]-34,M.pecho[1]+18];
-      g.save();g.translate(...G);g.rotate(-.08);Armas.garrafa(g,p.eq.pasos/Equipo.TIPOS.terremoto.pasos);g.restore();
+      // la mochila va pegada a la espalda, de los hombros a la cintura, y se inclina con el tronco; el liquido llega tarde a cada paso
+      const G=[M.cerca[0]-12,M.cerca[1]+16],ola=REDUCE?0:anda?Math.sin(fase*2-1.1)*.1:Math.sin(now*2.2)*.018-q.cuerpo*.8;
+      g.save();g.translate(...G);g.rotate(-.05);g.scale(.82,.82);Armas.tanque(g,p.eq.pasos/Equipo.TIPOS.terremoto.pasos,ola,REDUCE?0:now);g.restore();
       tronco();
-      g.save();g.translate(M.cerca[0]+7,M.cerca[1]-2);Armas.correa(g);g.restore();
-      const [lx,ly]=R(q.lanza),c=Math.cos(q.a),n=Math.sin(q.a),x=-6.4,y=19;
-      Armas.mangueraLanza(g,G[0]+3,G[1]+29,lx+c*x-n*y,ly+n*x+c*y,-n-c*.32,c-n*.32,20);
+      const co=M.P([0,D.une[0]])[1],an=anda?.72:1;Armas.arnes(g,M.cerca[0]+4,M.cerca[1]-8,M.lejos[0]-1,M.lejos[1]-9,co,M.cintura[0]-25*an,M.cintura[0]+25*an);
+      {const [ex]=M.P([D.eje,0]);g.save();g.beginPath();g.ellipse(ex+4,M.y0+15,30,24,0,0,7);g.clip();tronco();g.restore();}      // la cara y el pelo, por encima de los tirantes
+      const [lx,ly]=R(q.lanza),c=Math.cos(q.a),n=Math.sin(q.a);
+      Armas.mangueraBombero(g,[G[0]+9,G[1]+30],R(q.cerca),q.th,[lx+c*Armas.UNION-n*Armas.ALTO,ly+n*Armas.UNION+c*Armas.ALTO],q.a);
       g.save();g.translate(lx,ly);g.rotate(q.a);Armas.lanza(g);g.restore();
       mano(lejos,false);mano(cerca,true);
     }else if(p.eq.tipo==='bazuca'){
@@ -2081,30 +2097,30 @@ window.Arena = (() => {
   function conEquipoAtras(porta,puños,larga,idx){
     const {u,cima:[hx,hy],cinta:[cx]}=porta,{atras,adelante}=puños;
     ctx.save();ctx.scale(u,u);
-    if(p.eq?.tipo==='terremoto'){              // garrafa y lanza cruzan por detras del cuerpo: el puño de adelante la toma por el cañon y la cara queda libre
-      const f=idx===4?adelante:atras,a=idx===4?-.3:-.1,k=Math.cos(a),n=Math.sin(a),d=idx===4?Armas.APOYO:0,o=[f[0]-k*d,f[1]-n*d+(idx===4?13:0)],x=-6.4,y=19,E=[(hx*.6+cx*.4)/u-23-Math.min(24,porta.ancho/u)*.45,hy/u+66];
-      ctx.save();ctx.translate(...E);ctx.rotate(Cuerpos.tope((hx-cx)/(90*u),-.2,.2)-.08);Armas.garrafa(ctx,p.eq.pasos/Equipo.TIPOS.terremoto.pasos);ctx.restore();
-      Armas.mangueraLanza(ctx,E[0]+3,E[1]+29,o[0]+k*x-n*y,o[1]+n*x+k*y,-n-k*.32,k-n*.32,20);ctx.translate(...o);ctx.rotate(a);Armas.lanza(ctx);
+    if(p.eq?.tipo==='terremoto'){              // mochila y piton cruzan por detras del cuerpo: el puño lo sostiene y la cara queda libre
+      const f=idx===4?adelante:atras,a=idx===4?-.3:-.1,k=Math.cos(a),n=Math.sin(a),o=[f[0],f[1]+(idx===4?13:0)],E=[(hx*.5+cx*.5)/u-25,hy/u+60],P=[cx/u+2,hy/u+88];
+      ctx.save();ctx.translate(...E);ctx.rotate(Cuerpos.tope((hx-cx)/(90*u),-.2,.2)-.05);ctx.scale(.82,.82);Armas.tanque(ctx,p.eq.pasos/Equipo.TIPOS.terremoto.pasos,.05);ctx.restore();
+      Armas.mangueraBombero(ctx,[E[0]+9,E[1]+30],P,-.5,[o[0]+k*Armas.UNION-n*Armas.ALTO,o[1]+n*Armas.UNION+k*Armas.ALTO],a);ctx.translate(...o);ctx.rotate(a);Armas.lanza(ctx);
     }
     else if(p.eq?.tipo==='bazuca'){            // el puño sube: el tubo cruza por detras de la espalda y la cara queda libre
       const f=idx===4?adelante:atras,a=-.16,k=idx===4?Armas.PUNOS[1]-1:Armas.PUNOS[0]-1;ctx.translate(f[0]-Math.cos(a)*k,f[1]-Math.sin(a)*k-4);ctx.rotate(a);Armas.tubo(ctx,p.eq.municion>0&&!(p.eq.espera>12));
     }else if(larga&&idx!==4){                  // agarrando o en el poder: lo sostiene la mano de atras, terciado a la espalda
-      ctx.translate(...atras);ctx.rotate(-2.15);ctx.translate(-Cuerpos.LARGAS[larga].reposo.c,0);via.dibujaArma?.(ctx,larga,p.arma?p.arma.usos:0,p.face);
+      ctx.translate(...atras);ctx.rotate(-2.15);ctx.translate(-Cuerpos.LARGAS[larga].c-(Cuerpos.LARGAS[larga].s||0)/2,0);via.dibujaArma?.(ctx,larga,p.arma?p.arma.usos:0,p.face);
     }
     ctx.restore();
   }
   function conEquipoDelante(porta,puños,hoja,box,w,h,adjust,larga,idx){
-    const {u,cima:[hx,hy],cinta:[cx]}=porta,cuerpo=()=>ctx.drawImage(hoja,...box,(-w/2+adjust)/u,(-h+4)/u,w/u,h/u),{atras,adelante}=puños,puño=q=>repinta(q,cuerpo,10);
+    const {u,cima:[hx,hy],cinta:[cx]}=porta,cuerpo=()=>ctx.drawImage(hoja,...box,(-w/2+adjust)/u,(-h+4)/u,w/u,h/u),{atras,adelante}=puños,puño=q=>repinta(q,cuerpo,10),cabeza=()=>{ctx.save();ctx.beginPath();ctx.rect(hx/u-26,hy/u-6,56,46);ctx.clip();cuerpo();ctx.restore();};
     ctx.save();
     if(p.eq?.tipo==='parrilla'){viste(hoja,box,w,h,adjust,g=>ponDelantal(g,porta,idx===4,0));ctx.scale(u,u);puño(atras);puño(adelante);}
     else if(p.eq?.tipo==='terremoto'){
       viste(hoja,box,w,h,adjust,g=>{g.translate(hx-15*u,hy+49*u);g.scale(u,u);Armas.correa(g);});
       ctx.scale(u,u);puño(idx===4?adelante:atras);
     }else if(p.eq?.tipo==='bazuca'){ctx.scale(u,u);puño(idx===4?adelante:atras);}
-    else if(larga&&idx===4){                   // en la patada el poste pasa por los DOS puños: la recta que los une
-      ctx.scale(u,u);const L=Cuerpos.LARGAS[larga],dos=!L.una&&larga!=='bate';
-      ctx.save();ctx.translate(...adelante);ctx.rotate(dos?Math.atan2(adelante[1]-atras[1],adelante[0]-atras[0]):-.95);ctx.translate(-(dos?22:L.una?0:6),0);via.dibujaArma?.(ctx,larga,p.arma?p.arma.usos:0,p.face);ctx.restore();
-      puño(adelante);if(dos)puño(atras);
+    else if(larga&&idx===4){                   // en la patada no se cambian las manos: la de adelante en la base, la de atras arriba y el arma hacia el hombro de atras
+      ctx.scale(u,u);const L=Cuerpos.LARGAS[larga],dos=!L.una&&larga!=='bate',f=dos?adelante:atras;
+      ctx.save();ctx.translate(...f);ctx.rotate(dos?Math.atan2(atras[1]-adelante[1],atras[0]-adelante[0]):-2.05);ctx.translate(dos?30:-L.c,0);via.dibujaArma?.(ctx,larga,p.arma?p.arma.usos:0,p.face);ctx.restore();
+      cabeza();puño(atras);if(dos)puño(adelante);
     }
     ctx.restore();
   }
