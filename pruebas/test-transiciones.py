@@ -71,6 +71,8 @@ async def main():
         ok(await pg2.evaluate("Arena.state.mode") == "error", "V1 la imagen que llega TARDE no compromete la escena ni arranca la pelea")
         await pg2.tap("#retry")
         await pg2.wait_for_function("Arena.state.mode==='fight'")
+        # el primer cuadro sube los dibujos a la pantalla y con la maquina cargada tarda hasta medio segundo: se cuenta desde el siguiente
+        await pg2.wait_for_function("Arena.state.steps>0", timeout=5000)
         pasos = await pg2.evaluate("Arena.state.steps"); await pg2.wait_for_timeout(500)
         avance = await pg2.evaluate("Arena.state.steps") - pasos
         ok(0 < avance < 45, "V1 tras el reintento corre UN solo bucle (cerca de 60 pasos por segundo)", avance)
