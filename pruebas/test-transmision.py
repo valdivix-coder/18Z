@@ -189,7 +189,7 @@ with sync_playwright() as pw:
     ok(lista == [list(x) for x in PORTADAS], "siete portadas ficticias con las cabeceras y titulares del guion, en orden", lista)
     # el muro se dibuja (dos grandes y cinco pequeñas) y BCD tambien
     huella = pg.evaluate("""()=>{const m=Alameda.muro,mk=()=>{const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;return l;};
-      const art=[...Array(6)].map(()=>{const c=document.createElement('canvas');c.width=1536;c.height=1024;return c;});
+      const art=[...Array(4+Alameda.assets.length)].map(()=>{const c=document.createElement('canvas');c.width=1536;c.height=1024;return c;});
       const cuenta=(cam)=>{const l=mk();Alameda.back(l,{cam,stairs:0},art);const d=l.getImageData(0,160,960,180).data;let n=0;
         for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]>200&&d[i+2]>180)n++;return n;};
       return {muro:cuenta(m.x-300),lejos:cuenta(0)};}""")

@@ -1,18 +1,18 @@
 {
  "fecha": "22 de diciembre de 2026",
  "aqui": "Gran Fonda",
- "titulo": "Los personajes ya caminan con fluidez y el ilustrador sube sus dibujos directo a GitHub",
+ "titulo": "La Alameda tiene ocho escenarios, una vitrina propia para BCD y siete portadas",
  "hecho": [
-  "Caminar pasa de tres a seis cuadros por paso y ya no salta a la pose de pelea.",
-  "Los zombis arrastran los pies en vez de vibrar.",
-  "El encargo pide parecido real, con fotos actuales, y caminata para los ocho.",
-  "Cada dibujo que se suba a GitHub se mide solo."
+  "La Moneda queda despejada y las teles siguen frente a BCD.",
+  "La Biblioteca, la terraza Neptuno, el GAM y Plaza Italia tienen fondos propios.",
+  "Las cinco estaciones llevan placas de línea.",
+  "El kiosco distingue diarios y revistas."
  ],
- "ahora": "El modelo ilustrador parte por la cara y el pelo de El Toño. Después vienen Falsate y El Boris arremangado.",
+ "ahora": "Revisión gráfica de la etapa 1 en la rama arte/alameda. La ruta y los premios se mantienen.",
  "falta": {
   "cod": "Victoria y final del juego, y las armas adaptadas a cada luchador.",
-  "arte": "Dibujos de pelea de cuatro luchadores. Se rehacen El Toño y Falsate.",
+  "arte": "Integrar las hojas de los personajes y adaptar las armas.",
   "tel": "Mediciones en un iPhone y un Android reales. Dependen de ti."
  },
- "probar": "Pruébalo: camina con cualquier luchador, despacio y rápido."
+ "probar": "En B101, rompe las teles, visita el kiosco y llega a Baquedano."
 }

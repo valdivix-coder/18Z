@@ -182,8 +182,8 @@ def dibuja(destino):
     texto(70, 1403, "AHORA  /  " + tag, 34, LIMA, "t")
     texto(737, 1403, "LO QUE FALTA", 34, celeste, "t")
     d.line((694, 1388, 694, 1593), fill=pista, width=3)
-    for x, lineas in [(70, ["Se juega de la Alameda a las", "Ramadas y entra a la Fonda, en", "prueba y todavía sin jefe."]),
-                      (737, ["Código: Toño, Emperador, Lucía.", "Arte: cuatro luchadores y armas.", f"Aparato: {por_medir} mediciones en móviles."])]:
+    for x, lineas in [(70, ["Ocho vistas de la Alameda,", "siete portadas y una vitrina", "para las teles de BCD."]),
+                      (737, ["Victoria y final oscuro.", "Integrar personajes y armas.", f"{por_medir} mediciones en móviles."])]:
         for j, linea in enumerate(lineas):
             texto(x, 1469+j*50, linea, 34, HUESO, "r")
     d.line((68, 1630, 1372, 1630), fill=pista, width=3)

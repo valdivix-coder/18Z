@@ -65,39 +65,61 @@ const Alameda=(()=>{
     if(r.safe.index>last&&world>=limit+520)r.stairs=1;
     return false;
   }
-  // Los cortes son del paisaje, independientes de las puertas del combate.
-  // Un poste de la Alameda tapa la junta al desplazarse por la ventana.
+  // Tramos en coordenadas de mundo. El último acaba en length. El atlas central
+  // contiene palacio, biblioteca y cerro. El oriental contiene GAM, plaza y Metro.
+  // [inicio, nombre del HUD, cruce, índice de arte, y de origen, alto de origen]
   const views=[
-    [0,0,'LA MONEDA'],[1600,1,'EL KIOSKITO'],[3000,-1,'SANTA LUCÍA'],
-    [4550,-2,'GAM'],[5480,2,'PLAZA BAQUEDANO'],[7000,3,'METRO L1']
+    [0,'La Moneda','',6,2,413],
+    [1080,'Galería BCD','Paseo Ahumada',5,2,474],
+    [1620,'El Kioskito','San Antonio',5,483,474],
+    [2340,'Biblioteca Nacional','Mac Iver',6,420,423],
+    [3300,'Santa Lucía','Santa Lucía',6,849,402],
+    [4550,'GAM','José V. Lastarria',4,2,413],
+    [5480,'Plaza Baquedano','Vicuña Mackenna',4,420,410],
+    [7000,'Metro Baquedano','Providencia',4,837,414]
   ];
-  function gam(center){return center>=views[3][0] && center<views[4][0];}
+  function tramo(x){return views.reduce((a,b)=>x>=b[0]?b:a);}
+  function gam(center){return tramo(center)[1]==='GAM';}
+  function lugar(x){return tramo(x)[1];}
   function visible(r){
     return sectors.findIndex(s=>r.cam+480<s.start+s.width);
   }
-  function divider(ctx,x,title){
-    ctx.save();
-    ctx.translate(x,0);
-    ctx.fillStyle='#150f24';
-    ctx.fillRect(-12,0,24,390);
-    ctx.fillRect(-19,343,38,51);
-    ctx.fillStyle='#413147';ctx.fillRect(-8,0,5,343);
-    ctx.fillStyle='#a06651';ctx.fillRect(8,0,2,343);
-    for(const y of [24,93,214,340,381]){
-      ctx.fillStyle='#170e21';ctx.fillRect(-17,y,34,11);
-      ctx.fillStyle='#ce8a50';ctx.fillRect(-15,y+1,30,2);
+  // Las placas están en los postes que separan los fondos. El color de
+  // combinación acompaña al número para que la lectura no dependa del color.
+  const estaciones=[
+    [924,'La Moneda'],[1660,'Universidad de Chile','3','#8d4829'],
+    [3170,'Santa Lucía'],[5330,'Universidad Católica'],[7850,'Baquedano','5','#08794d']
+  ];
+  function poste(ctx,x,calle){
+    ctx.save();ctx.translate(x,0);
+    ctx.fillStyle='#140f24';ctx.fillRect(-8,0,16,396);
+    ctx.fillStyle='#694960';ctx.fillRect(-6,0,3,390);
+    ctx.fillStyle='#c28a69';ctx.fillRect(5,0,1,390);
+    for(const y of [70,160,208,324,378])pieza(ctx,-11,y,22,7,'#483448','#e2a258','#231930');
+    const w=Math.max(140,calle.length*10+36);
+    pieza(ctx,-w/2,125,w,44,'#17213a','#f9e4ba','#080b19');
+    ctx.textAlign='left';ctx.fillStyle='#ffdb98';ctx.font='bold 10px sans-serif';
+    ctx.fillText('ALAMEDA   /   ORIENTE  →',9-w/2,140);
+    ctx.font='bold 17px sans-serif';ctx.fillStyle='#fffdf4';
+    ctx.fillText(calle.toUpperCase(),9-w/2,160,w-18);
+    ctx.restore();
+  }
+  function estacion(ctx,x,nombre,otra,color){
+    ctx.save();ctx.translate(x,0);
+    pieza(ctx,-5,220,10,174,'#464152','#e6c6a0','#241932');
+    ctx.fillStyle='#fff7df';ctx.beginPath();ctx.ellipse(0,199,36,26,0,0,7);ctx.fill();
+    ctx.strokeStyle='#281629';ctx.lineWidth=4;ctx.stroke();
+    for(const a of [-16,0,16])poligono(ctx,[[a-9,199],[a,183],[a+9,199],[a,215]],'#cf1733',0);
+    const w=nombre.length*8+40+(otra?19:0);
+    pieza(ctx,-w/2,224,w,29,'#202236','#ddd2be','#1b1326');
+    ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='bold 14px sans-serif';
+    ctx.fillText(nombre,7-w/2,244,nombre.length*8);
+    ctx.textAlign='center';
+    for(const [n,c,a] of [['1','#da162b',w/2-(otra?33:13)],[otra,color,w/2-13]]){
+      if(!n)continue;
+      ctx.fillStyle=c;ctx.beginPath();ctx.arc(a,238,9,0,7);ctx.fill();
+      ctx.fillStyle='#fff';ctx.fillText(n,a,243);
     }
-    ctx.fillStyle='#231c34';ctx.fillRect(-28,100,56,108);
-    ctx.fillStyle='#293d89';ctx.fillRect(-24,104,48,48);
-    ctx.fillStyle='#fff6db';ctx.fillRect(-24,152,48,26);
-    ctx.fillStyle='#cf2446';ctx.fillRect(-24,178,48,26);
-    ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('★',0,139);
-    ctx.font='14px Bungee, sans-serif';
-    const w=Math.ceil(ctx.measureText(title).width)+57;
-    ctx.fillStyle='#110e21';ctx.fillRect(-w/2,232,w,38);
-    ctx.strokeStyle='#ffcf8b';ctx.lineWidth=2;ctx.strokeRect(-w/2+3,235,w-6,32);
-    ctx.fillStyle='#fff6db';ctx.fillText(title,-12,256);
-    ctx.fillStyle='#bdff41';ctx.fillText('>',w/2-19,256);
     ctx.restore();
   }
   /* ---------- R13 · el muro del Kioskito y el letrero de BCD ----------
@@ -113,57 +135,56 @@ const Alameda=(()=>{
     {id:'planb',cab:'Revista Plan B',tit:'Qué hacer en un apocalipsis zombi si te pilló en la micro',papel:'#cfe3ea',banda:'#1f6f8b'},
     {id:'yahora',cab:'Revista ¿Y ahora?',tit:'Cómo saber si tu pololo es zombi o solo te dejó en visto',papel:'#f2d3e4',banda:'#a23b78'}
   ];
-  const MURO={x:1800,w:360,y:172,h:150};              // mundo, y de pantalla
+  const MURO={x:1800,w:360,y:183,h:165};
   const BCD={x:1280,w:150,texto:'VIRUS EN SANTIAGO · ÚLTIMA SEÑAL EN EL PARQUE'};
-  function palabras(ctx,txt,ancho,maxLineas){
+  function palabras(ctx,txt,ancho){
     const out=[];let linea='';
     for(const w of txt.split(' ')){
       const t=linea?linea+' '+w:w;
       if(ctx.measureText(t).width>ancho&&linea){out.push(linea);linea=w;}else linea=t;
     }
     out.push(linea);
-    return out.slice(0,maxLineas);
+    return out;
   }
-  function muro(ctx,x){
-    const w=Math.round(MURO.w*1.12),y=MURO.y;
-    ctx.save();
-    ctx.fillStyle='#2a1a12';ctx.fillRect(x-6,y-8,w+12,MURO.h+16);
-    ctx.fillStyle='#3a261a';ctx.fillRect(x-3,y-5,w+6,MURO.h+10);
-    // dos grandes arriba, cinco abajo
-    const g=Math.floor((w-24)/2),gh=70;
+  // Componer una vez por atlas. Las dos portadas grandes usan recortes del
+  // mismo Santiago que se ve en la calle. El resto tiene su propia cabecera.
+  let vitrina=null,fuente=null;
+  function muro(ctx,x,art){
+    if(vitrina&&fuente===art[4]){ctx.drawImage(vitrina,x,MURO.y,MURO.w,MURO.h);return;}
+    const papel=document.createElement('canvas');
+    papel.width=MURO.w*2;papel.height=MURO.h*2;
+    const g=papel.getContext('2d');g.scale(2,2);
+    g.fillStyle='#241623';g.fillRect(0,0,360,165);
+    g.fillStyle='#cd9754';g.fillRect(0,0,360,2);g.fillRect(0,85,360,2);
     PORTADAS.forEach((p,i)=>{
-      let px,py,pw,ph;
-      if(i<2){pw=g;ph=gh;px=x+6+i*(g+12);py=y+3;}
-      else{pw=Math.floor((w-12-4*5)/5);ph=MURO.h-gh-14;px=x+6+(i-2)*(pw+5);py=y+gh+8;}
-      ctx.fillStyle=p.papel;ctx.fillRect(px,py,pw,ph);
-      ctx.fillStyle=p.banda;ctx.fillRect(px,py,pw,i<2?15:11);
-      ctx.fillStyle='#fff6db';ctx.textAlign='center';ctx.font=(i<2?'11':'7')+'px Bungee, sans-serif';
-      ctx.fillText(p.cab.replace('Revista ','').toUpperCase().slice(0,i<2?14:9),px+pw/2,py+(i<2?12:8.5),pw-4);
-      ctx.fillStyle='#1a1a1a';ctx.textAlign='left';ctx.font=(i<2?'bold 8':'bold 5.5')+'px Georgia, serif';
-      palabras(ctx,p.tit,pw-6,i<2?4:5).forEach((l,k)=>ctx.fillText(l,px+3,py+(i<2?27:20)+k*(i<2?9:6.4),pw-6));
-      ctx.fillStyle='#00000030';ctx.fillRect(px,py+ph-5,pw,5);
+      const grande=i<2,w=grande?173:66,h=grande?78:70;
+      g.save();g.translate(grande?5+177*i:5+71*(i-2),grande?5:91);
+      g.fillStyle=p.papel;g.fillRect(0,0,w,h);
+      const tinta=i===0?'#192233':'#fffaf0';
+      g.fillStyle=i===0?p.papel:p.banda;g.fillRect(0,0,w,grande?20:15);
+      g.textAlign='center';g.fillStyle=tinta;
+      g.font=['bold 19px Georgia,serif','900 17px sans-serif','italic 900 14px sans-serif',
+        'bold 12px Georgia,serif','bold 14px Georgia,serif','900 12px sans-serif','italic bold 12px serif'][i];
+      const cab=p.cab.replace('Revista ','');
+      g.fillText(i===1||i===4?cab.toUpperCase():cab,w/2,grande?16:12,w-4);
+      g.fillStyle=p.banda;g.fillRect(2,grande?21:16,w-4,1);
+      g.fillStyle='#18131b';g.textAlign='left';
+      g.font=grande?'bold 10px Georgia,serif':'bold 7px sans-serif';
+      const tw=grande?101:w-6,lines=palabras(g,p.tit,tw);
+      const step=Math.min(grande?11:8,(grande?48:44)/lines.length);
+      lines.forEach((l,k)=>g.fillText(l,3,(grande?32:25)+k*step,tw));
+      if(grande)g.drawImage(art[4],i?200:380,i?60:500,480,320,108,25,62,44);
+      g.fillStyle=p.banda;
+      for(let j=0;j<3;j++)g.fillRect(3+j*w/3,h-5,w/3-6,1);
+      g.restore();
     });
-    ctx.restore();
+    vitrina=papel;fuente=art[4];ctx.drawImage(papel,x,MURO.y,MURO.w,MURO.h);
   }
-  /* La multitienda ficticia: fachada de verdad, con la vitrina ya rota y los televisores delante. */
   function bcd(ctx,x){
-    const w=258,y=176,h=214;
-    ctx.save();ctx.translate(x-52,y);
-    ctx.fillStyle='#140d1c';ctx.fillRect(-4,-4,w+8,h+8);
-    ctx.fillStyle='#4a3a55';ctx.fillRect(0,0,w,h);ctx.fillStyle='#6c5878';ctx.fillRect(0,0,w,3);ctx.fillStyle='#34283e';ctx.fillRect(w-8,0,8,h);
-    ctx.fillStyle='#140d1c';ctx.fillRect(8,8,w-16,46);ctx.fillStyle='#d4a82a';ctx.fillRect(11,11,w-22,40);ctx.fillStyle='#f3d160';ctx.fillRect(11,11,w-22,4);ctx.fillStyle='#9a7418';ctx.fillRect(11,46,w-22,5);
-    ctx.textAlign='center';ctx.fillStyle='#17111c';ctx.font='31px Bungee, sans-serif';ctx.fillText('BCD',64,43);
-    ctx.font='11px Bungee, sans-serif';ctx.fillText('MULTITIENDA',172,29,124);ctx.font='9px Bungee, sans-serif';ctx.fillText('TODO EN 48 CUOTAS',172,43,124);
-    ctx.fillStyle='#0c0710';ctx.fillRect(8,60,w-16,34);ctx.fillStyle='#ff6a48';ctx.font='11px Bungee, sans-serif';
-    palabras(ctx,BCD.texto,w-30,2).forEach((l,k)=>ctx.fillText(l,w/2,74+k*14,w-26));
-    // interior y repisas; despues los restos de vidrio
-    ctx.fillStyle='#140d1c';ctx.fillRect(8,100,w-16,h-108);ctx.fillStyle='#241a35';ctx.fillRect(12,104,w-24,h-116);
-    ctx.fillStyle='#3a2b4c';for(const q of [134,164])ctx.fillRect(12,q,w-24,5);
-    for(const [a,b,c,d,e] of [[26,116,20,18,'#5b4470'],[60,120,30,14,'#3f5570'],[120,113,16,21,'#70455a'],[176,118,34,16,'#4a4470'],[40,147,34,17,'#70455a'],[104,150,22,14,'#5b4470'],[150,145,18,19,'#3f5570'],[204,149,26,15,'#70455a']]){ctx.fillStyle=e;ctx.fillRect(a,b,c,d);}
-    ctx.fillStyle='#a9dcd52e';ctx.fillRect(12,104,w-24,h-116);
-    for(const t of [[[12,104],[70,104],[44,122],[30,150],[12,138]],[[w-12,104],[w-76,104],[w-58,128],[w-34,132],[w-12,170]],[[12,h-12],[12,h-46],[28,h-30],[50,h-12]],[[w-12,h-12],[w-12,h-38],[w-34,h-26],[w-58,h-12]]]){
-      ctx.beginPath();t.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle='#b9e6e24d';ctx.fill();ctx.strokeStyle='#d9f7f4b0';ctx.lineWidth=1.5;ctx.stroke();}
-    ctx.restore();
+    ctx.save();ctx.translate(x+70,0);
+    ctx.fillStyle='#120f1c';ctx.fillRect(-134,273,268,24);
+    ctx.textAlign='center';ctx.fillStyle='#ffb75e';ctx.font='bold 12px monospace';
+    ctx.fillText(BCD.texto,0,289,258);ctx.restore();
   }
   /* ---------- R14 · objetos que se rompen (M01–M05, B01) ----------
      Decorado OPCIONAL: ninguno bloquea una puerta ni es obligatorio para avanzar. Los ID son fijos (y los de
@@ -459,46 +480,39 @@ const Alameda=(()=>{
     for(const q of r.deco.b){const sx=Math.round(q.x-r.cam);if(sx>-60&&sx<1020)dibujaBotin(ctx,q,sx);}
   }
   function back(ctx,r,art){
-    const center=r.cam+480;
     ctx.save();
-    // Un plano lejano por hito. El siguiente entra desde la derecha y
-    // vuelve a salir por el mismo punto si el jugador retrocede.
-    for(let i=0;i<views.length;i++){
-      const [start,tile]=views[i],end=views[i+1]?.[0]??length;
-      const x=Math.round(480+(start-center)*1.12);
-      const right=Math.round(480+(end-center)*1.12);
-      if(x>=960||right<=0)continue;
-      const img=tile===-2?art[5]:tile===-1?art[0]:art[4];
-      const sx=tile<0?0:(tile%2)*768+3,sy=tile<0?0:Math.floor(tile/2)*512+3;
-      const w=tile<0?img.width:762,h=tile===-2?621:tile===-1?img.height:506;
-      const t=Math.min(1,Math.max(0,(center-start)/(end-start)));
-      const ratio=tile===3 ? .5 : t;
-      ctx.save();
-      ctx.beginPath();ctx.rect(x,0,right-x,540);ctx.clip();
-      ctx.drawImage(img,sx+w*.22*ratio,sy,w*.78,h,0,0,960,540);
-      ctx.restore();
-    }
-    // El pavimento se mueve uno a uno con los pies y une los seis fondos.
     const origin=Math.round(r.cam);
+    for(let i=0;i<views.length;i++){
+      const [start,,,slot,sy,h]=views[i],end=views[i+1]?.[0]??length;
+      const x=start-origin,w=end-start;
+      if(x>=960||x+w<=0)continue;
+      const img=art[slot];
+      // Los locales y la vía se desplazan exactamente igual. Solo los hitos
+      // lejanos tienen profundidad, acotada para no cruzar el poste de corte.
+      const ancho=Math.min(start===5480?1090:1200,w),extra=w-ancho;
+      const offset=extra?Math.round(extra*Math.min(1,Math.max(0,-x/(w-960)))):0;
+      ctx.drawImage(img,0,sy,img.width,h,x+offset,0,ancho,394);
+    }
+    // El pavimento se mueve uno a uno con los pies y une los ocho fondos.
     for(let n=Math.floor(origin/480);n*480<origin+960;n++){
       ctx.save();
       ctx.translate(n*480-origin+(n%2?480:0),0);
       if(n%2)ctx.scale(-1,1);
-      ctx.drawImage(art[4],38,397,450,112,0,394,480,146);
+      ctx.drawImage(art[5],0,1500,480,146,0,394,480,146);
       ctx.restore();
     }
     ctx.fillStyle='#362039';ctx.fillRect(0,392,960,4);
     ctx.fillStyle='#dc906e';ctx.fillRect(0,396,960,2);
-    for(const [start,,title] of views){
-      const x=Math.round(480+(start-center)*1.12);
-      if(start && x>-120 && x<1080)divider(ctx,x,title);
+    for(const [start,,calle] of views){
+      const x=start-origin;
+      if(calle&&x>-120&&x<1080)poste(ctx,x,calle);
     }
-    // R13: objetos del paisaje (parallax de los fondos): el letrero de BCD y el muro de portadas
-    // (BCD va pegada al suelo, uno a uno con los pies: los televisores estan delante de SU vitrina)
-    for(const [wx,fn,k] of [[BCD.x,bcd,1],[MURO.x,muro,1.12]]){
-      const sx=Math.round(480+(wx-center)*k);
-      if(sx>-460&&sx<1000)fn(ctx,sx);
+    for(const [wx,...datos] of estaciones){
+      const x=wx-origin;
+      if(x>-110&&x<1070)estacion(ctx,x,...datos);
     }
+    if(origin+960>BCD.x-64&&origin<BCD.x+204)bcd(ctx,BCD.x-origin);
+    if(origin+960>MURO.x&&origin<MURO.x+MURO.w)muro(ctx,MURO.x-origin,art);
     const shade=ctx.createLinearGradient(0,0,0,540);
     shade.addColorStop(0,'#0f082c80');shade.addColorStop(.38,'#13072710');shade.addColorStop(1,'#1508267a');
     ctx.fillStyle=shade;ctx.fillRect(0,0,960,540);
@@ -510,7 +524,7 @@ const Alameda=(()=>{
     dibujaDecorado(ctx,r);
     if(r.stairs>75){
       ctx.globalAlpha=Math.min(1,(r.stairs-75)/21);
-      ctx.drawImage(art[5],0,art[5].height/2+1,art[5].width,art[5].height/2-2,0,0,960,540);
+      ctx.drawImage(art[5],0,960,960,540,0,0,960,540);
     }
     ctx.restore();
   }
@@ -552,10 +566,10 @@ const Alameda=(()=>{
     return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'BAJA AL METRO  ▸',110];
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
-  return {id:'alameda',etapa:1,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,portadas:PORTADAS,muro:MURO,bcd:BCD,
+  return {id:'alameda',etapa:1,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
     back,front,wave,pista,aviso,avance,
     senal:{cerro:{tipo:'pulso'},plaza:{tipo:'motivo',claridad:0}},
-    assets:['ruta05','hitos05'],music:'cerro',title:'ALAMEDA',
+    assets:['alameda-oriente','alameda-comercio','alameda-centro'],music:'cerro',title:'ALAMEDA',
     aria:'Campaña de la Alameda',goal:'Avanza hasta el Metro Baquedano',
     salida:{x:480,y:345},sigue:'metro',bono:true,conserva:false,
     final:['STAGE 1 CLEAR','RUMBO AL METRO   /   EL TREN TE ESPERA','LÍNEA 1  ▸']};

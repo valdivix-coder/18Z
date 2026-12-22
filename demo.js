@@ -269,6 +269,7 @@ window.Arena = (() => {
     if(dentro&&!enMuro&&steps>titularHasta){
       const ya=vistas(),pend=Alameda.portadas.filter(x=>!ya.includes(x.id));
       const quien=(pend.length?pend:Alameda.portadas)[0];     // la primera sin ver; completo, vuelve a empezar
+      $('titular').dataset.diario=quien.id;
       $('titularCab').textContent=quien.cab;$('titularTxt').textContent=quien.tit;
       $('titular').hidden=false;titularHasta=steps+180;
       try{localStorage.setItem('18z.portadas.v1',JSON.stringify([...new Set([...ya,quien.id])]));}catch{}
@@ -336,6 +337,7 @@ window.Arena = (() => {
     }
     if(G()&&!hint&&steps<gesto.pistaHasta)hint='TOCA PARA PEGAR   ·   ↔ PATADA   ·   ↑ SALTO   ·   MANTÉN PARA CARGAR';   // un peligro siempre manda sobre la pista
     if(G()&&hint)hint=hint.replace('PALANCA','DESLIZA').replace('MUEVE LA DESLIZA','DESLIZA PARA MOVERTE').replace('TOCA ESQUIVA','↓ ESQUIVA').replace('TOCA PUÑO PARA GOLPEAR','TOCA PARA PEGAR').replace('TOCA PATADA PARA ALEJARLOS','↔ PATADA   ·   ↑ SALTO').replace('MANTÉN PUÑO','MANTÉN PARA CARGAR').replace('TOCA AGARRE PARA LANZAR','↓ AGARRA').replace('TOCA CAMBIAR','↓ TOMA').replace('PATADA EN EL AIRE','BARRE ↔ PATADA AÉREA');
+    coach.classList.toggle('paseo',route?.via==='alameda'&&!route.locked&&!route.banner&&!p.ofrece);
     if(coach.textContent!==hint)coach.textContent=hint;
     if(coach.hidden===Boolean(hint))coach.hidden=!hint;
   }
@@ -1989,7 +1991,7 @@ window.Arena = (() => {
         ctx.fillStyle=ab?'#ffdc54':'#cf2446';ctx.fillRect(311,47,346*jefe.hp/E.hp,13);
         ctx.fillStyle='#fff6db';ctx.fillRect(311+346*(E.relevo||E.furia)/E.hp-2,42,4,23);
       }else{
-      text(via.gam?.(route.cam+480)?'1–4   /   GAM':via.etapa+'–'+(n+1)+'   /   '+sector.name.toUpperCase(),484,36,18,'#fff6db','center');
+      text(via.gam?.(route.cam+480)?'1–4   /   GAM':via.etapa+'–'+(n+1)+'   /   '+(via.lugar?.(route.cam+480)??sector.name).toUpperCase(),484,36,18,'#fff6db','center');
       ctx.fillStyle='#5a4b69';ctx.fillRect(314,52,340,5);
       ctx.fillStyle='#bdff41';ctx.fillRect(314,52,340*hecho,5);
       for(const s of via.sectors){
