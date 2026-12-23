@@ -1,19 +1,19 @@
 {
  "fecha": "23 de diciembre de 2026",
- "aqui": "Gran Fonda",
- "titulo": "Tatán y el huaso en la Gran Fonda",
+ "aqui": "Alameda",
+ "titulo": "Los siete cambian de apoyo al golpear",
  "hecho": [
-  "Tatán cambia el agarre según lo que lleva.",
-  "Al batear da un paso, gira el torso y levanta el talón.",
-  "Comparamos ocho momentos del golpe con video.",
-  "El huaso camina, saluda y ataca solo en la Gran Fonda.",
-  "Si falla la descarga, se conserva el dibujo anterior."
+  "Seis trajes nuevos para acompañar a Tatán.",
+  "Tres vistas del torso y tres apoyos por luchador.",
+  "El agarre cambia al tomar el bate, el pitón o el pan.",
+  "Los brazos largos siguen un arco más amplio con el bate.",
+  "Si falta la hoja nueva, se conserva la pose anterior."
  ],
- "ahora": "Dos muestras para aprobación en arte/maestro. Queda por evaluar el cambio de apoyo en pantalla pequeña. La producción sigue en B114.",
+ "ahora": "B116 en arte/maestro. Se mantiene el alcance y el instante de contacto. El avance de campaña sigue igual.",
  "falta": {
   "cod": "El rapero del Metro y el final de la campaña.",
-  "arte": "Aprobar las dos muestras antes de extenderlas al reparto.",
-  "tel": "Probar la lectura del golpe y del saludo con ambos pulgares."
+  "arte": "Diferenciar más las manos y los tatuajes de La Mon.",
+  "tel": "Revisar el apoyo y las uniones en un celular real."
  },
- "probar": "Elige a Tatán. Prueba el bate en la Alameda y busca el saludo del huaso en la Gran Fonda."
+ "probar": "En la Alameda, golpea con el letrero. Prueba el terremoto en las ramadas y gira sin soltarlo."
 }

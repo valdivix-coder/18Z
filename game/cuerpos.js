@@ -174,5 +174,6 @@ const Cuerpos=(()=>{
     const P=i=>[x0+q[i]*e,-173+q[i+1]*e];
     return {atras:P(0),adelante:P(2),cruza:q.length>4?[P(4),P(6)]:null};
   }
-  return {DATOS,MANOS,LARGAS,plano,MANILLA,LANZA,GIRO,PICO:[89,-119],dobla,brazo,golpe,agarre,estela,equipo,marco,manos,mezcla,suave,tope};
+  const APOYO={elboris:[160,138,168],eltono:[160,155,168],lamami:[160,161,168],lamon:[160,152,168],tiaevelyn:[160,150,130],pedrito:[160,161,168],tatan:[160,165,147]};
+  return {DATOS,MANOS,APOYO,LARGAS,plano,MANILLA,LANZA,GIRO,PICO:[89,-119],dobla,brazo,golpe,agarre,estela,equipo,marco,manos,mezcla,suave,tope};
 })();
