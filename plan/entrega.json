@@ -1,19 +1,19 @@
 {
  "fecha":"23 de diciembre de 2026",
  "aqui":"Metro",
- "titulo":"Ocho zombis con identidad propia",
+ "titulo":"Un mochilazo sin soltar el celular",
  "hecho":[
-  "El huaso y la bailarina solo salen en la Gran Fonda.",
-  "El curado protege su garrafa en las seis poses.",
-  "En las ramadas, el mentón y el aplauso avisan del golpe.",
-  "En el Metro hay dos escolares y una señora con bolsas.",
-  "Los escolares miran el celular hasta recibir un golpe."
+  "El escolar conserva el teléfono en la derecha.",
+  "La izquierda lleva la mochila y da el golpe.",
+  "La muñequera roja permite seguir la mano al girar.",
+  "Si falta una vista, el juego sigue con otros rivales.",
+  "MC Zombie ya tiene el micrófono a la boca en su dibujo."
  ],
- "ahora":"B117 en arte/maestro. El jumper llega a la rodilla. MC Zombie, su parlante y las ondas ya tienen dibujos. El combate sigue pendiente.",
+ "ahora":"B118 en arte/maestro. El nuevo final del Metro está diseñado. Los dos jefes y el freno todavía no están disponibles en partida.",
  "falta":{
- "cod":"Programar el jefe del Metro y el cierre de la historia.",
- "arte":"Revisar el lote de objetos, desde el bate hasta la parrilla.",
- "tel":"Comprobar en celular si se distingue cada aviso a tiempo."
+ "cod":"Vencer al MC, llegar a la cabina y frenar en el Parque.",
+ "arte":"Verificar la cabina y el uniforme. Dibujar la ciclista.",
+ "tel":"Medir si 60 segundos bastan para vencer al conductor."
  },
- "probar":"En el Metro busca el mochilazo. En la Fonda, fíjate en el pañuelo antes del zarpazo."
+ "probar":"Golpea al escolar desde ambos lados. Sigue la muñequera y comprueba que el teléfono siga visible."
 }

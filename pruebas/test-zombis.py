@@ -68,6 +68,19 @@ with sync_playwright() as pw:
     abre = lambda pg, v, h="tatan": pg.evaluate("async a=>{if(probe('mode')!=='off')probe('exit()');await Arena.open(GRILLA.find(x=>x.id===a[0]),a[1]);probe('cancelAnimationFrame(frame)');}", [h, v])
     run = lambda pg, js: pg.evaluate("s=>probe(s)", "(()=>{cancelAnimationFrame(frame);" + js + "})()")
 
+    pg = nueva()
+    lados = pg.evaluate("""async()=>{
+      const carga=async nombre=>nombre;
+      await Zombis.trae('metro',carga);
+      const pares=Array.from({length:6},(_,i)=>[-1,1].map(f=>Zombis.pinta('escolar',i,1,f).img));
+      await Zombis.trae('metro',async nombre=>{if(nombre===pares[0][1])throw Error();return nombre;});
+      return [pares,!Zombis.pinta('escolar',5,1,1),!!Zombis.pinta('senora',0,1)];
+    }""")
+    ok(all(a.startswith("zombi-escolar-") and b.startswith("zombi-escolarDer-") and
+           (R / "assets" / (b + ".webp")).exists() for a,b in lados[0]),
+       "seis poses con vista propia de cada lado para conservar la mano", lados)
+    ok(all(lados[1:]),"si falla el segundo ángulo se omite al escolar sin perder a los demás",lados)
+    pg.close()
     pg = nueva(CON, pinta)
     L = pg.evaluate("Object.fromEntries(Object.entries(Zombis.LISTA).map(([k,z])=>[k,[z.sitios,!!z.solo]]))")
     TREN = ["metro", "combinacion", "linea2"]

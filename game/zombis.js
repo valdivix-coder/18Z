@@ -28,10 +28,12 @@ const Zombis=(()=>{
     china:{hoja:'zombi-china-01',eje:182.4,r:[[35,59,272,308],[462,56,217,311],[808,58,310,309],[63,440,228,311],[457,414,239,337],[778,499,363,252]]},
     flaite:{hoja:'zombi-flaite-01',eje:212.0,r:[[67,58,275,309],[506,56,191,311],[836,58,298,309],[106,440,206,311],[464,414,224,337],[778,478,364,273]]},
     flaita:{hoja:'zombi-flaita-01',eje:168.0,r:[[36,58,251,309],[469,57,158,310],[803,58,292,309],[68,440,195,311],[482,414,189,337],[793,478,335,273]]},
-    escolar:{hoja:'zombi-escolar-01',eje:209.9,r:[[78,58,260,309],[502,57,180,310],[828,59,315,308],[117,440,178,311],[474,415,204,336],[779,479,363,272]]},
+    escolar:{hoja:'zombi-escolar-02',eje:209.8,r:[[77,58,259,309],[502,56,179,311],[830,58,313,308],[117,441,179,309],[475,414,203,336],[796,479,329,272]]},
     escolara:{hoja:'zombi-escolara-01',eje:204.4,r:[[60,58,264,309],[499,56,185,311],[825,59,303,308],[111,440,197,310],[457,414,239,337],[784,478,352,272]]},
     senora:{hoja:'zombi-senora-01',eje:183.0,r:[[30,59,311,308],[437,56,237,311],[783,59,356,308],[65,440,234,310],[417,414,320,337],[778,478,364,273]]},
   /*FIN*/};
+  // La vista derecha viene preparada para la reflexión del lienzo. Conserva el celular en la diestra.
+  const GIRO={escolar:/*GIRO*/{hoja:'zombi-escolarDer-01',eje:186.1,r:[[45,58,276,309],[477,57,164,310],[816,58,327,309],[96,440,158,311],[471,414,212,337],[778,478,364,273]]}/*FIN_GIRO*/};
   const VISITAS=2;                                  // cuántos forasteros se cargan por etapa: cada hoja son 3,5 MB en memoria
   let turno=0,toca=false,gente=[];const vueltas={};
   // Los de la casa y dos forasteros. Cada lugar lleva SU cuenta: con una sola para todos, la campaña entera avanzaba
@@ -45,7 +47,12 @@ const Zombis=(()=>{
   // Se llama en la carga. Un dibujo que falla o tarda se omite: la pelea nunca espera por un disfraz.
   async function trae(sitio,load){
     const r=reparto(sitio,vueltas[sitio]=(vueltas[sitio]??Math.floor(Math.random()*97))+1);turno=0;toca=false;gente=[];
-    const uno=(id,casa)=>load(DATOS[id].hoja).then(img=>({id,casa,img,visto:0})).catch(()=>null);
+    // Cargar ambos ángulos juntos para no cambiar de brazo a mitad del ataque.
+    const uno=async(id,casa)=>{
+      const [img,giro]=await Promise.all([load(DATOS[id].hoja).catch(()=>null),
+        GIRO[id]?load(GIRO[id].hoja).catch(()=>null):null]);
+      return img&&(!GIRO[id]||giro)?{id,casa,img,giro,visto:0}:null;
+    };
     const lista=[...r.casa.map(id=>uno(id,true)),...r.visitas.map(id=>uno(id,false))];
     if(!lista.length)return;
     const listos=await Promise.all(lista.map(q=>Promise.race([q,new Promise(s=>setTimeout(s,4000,null))])));
@@ -63,10 +70,10 @@ const Zombis=(()=>{
     const z=c.reduce((m,q)=>q.visto<m.visto?q:m);z.visto++;return z.id;
   }
   // Qué se dibuja: la imagen, el recorte, su tamaño y su corrimiento. Las seis poses comparten escala.
-  function pinta(id,pose,z){
+  function pinta(id,pose,z,face=-1){
     const g=gente.find(q=>q.id===id);if(!g)return null;
-    const D=DATOS[id],b=D.r[pose],e=LISTA[id].alto*z/D.r[0][3];
-    return {img:g.img,box:b,w:b[2]*e,h:b[3]*e,adjust:(b[0]+b[2]/2-384*(pose%3)-D.eje)*e};
+    const giro=face>0&&g.giro,D=giro?GIRO[id]:DATOS[id],b=D.r[pose],e=LISTA[id].alto*z/D.r[0][3];
+    return {img:giro||g.img,box:b,w:b[2]*e,h:b[3]*e,adjust:(b[0]+b[2]/2-384*(pose%3)-D.eje)*e};
   }
   return {LISTA,DATOS,reparto,trae,elige,pinta,get gente(){return gente.map(({id,casa,visto})=>({id,casa,visto}));}};
 })();

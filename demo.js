@@ -1955,7 +1955,7 @@ window.Arena = (() => {
     // con algo en las manos, quieto o golpeando, los brazos se arman aparte (cuerpos.js): las dos poses comparten las piernas
     const anda=player&&!p.attack&&!p.grip&&(p.moving||p.jump>0),arma2=lleva&&!!torso&&!p.grip&&(idx===0||idx===3||anda);if(arma2)idx=3;
     const propio=a.jefe||(a.agente&&(a.dama?'seguidora':'agente'));
-    const z=hondo(a.y),traje=a.traza&&!propio&&!a.blindado?Zombis.pinta(a.traza,a.attack||a.dash?5:a.wind||a.warn||(a.alerta&&a.hurt)?4:walk%4,z):null;     // R18
+    const z=hondo(a.y),traje=a.traza&&!propio&&!a.blindado?Zombis.pinta(a.traza,a.attack||a.dash?5:a.wind||a.warn||(a.alerta&&a.hurt)?4:walk%4,z,a.face):null;     // R18
     const andando=player?p.moving&&!p.grip&&!p.jump&&!strike&&!plant:!propio&&!a.blindado&&!a.attack&&!traje;
     const marcha=andando?marchaDe(player?art[1]:art[2],player?atlas[hero.id][1]:enemyRects[a.heavy?3:0]):null,cuadro=marcha?marcha.orden[walk%marcha.orden.length]:0;
     const box=traje?traje.box:marcha?[marcha.W*cuadro,0,marcha.W,marcha.H]:(player?atlas[hero.id]:propio?Jefes.rects:enemyRects)[idx];

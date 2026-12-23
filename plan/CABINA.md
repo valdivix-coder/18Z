@@ -1,0 +1,49 @@
+# C08 · Último tren al Parque
+
+Diseño para validar antes de programar. El conductor reemplaza al guitarrista. No hay otro músico después de MC Zombie. Mantener los controles de combate, el daño, los alcances y los tiempos de personajes existentes. Cada bloque requiere revisión antes del siguiente.
+
+## 1 · Continuidad de utilería
+
+En B118 la muñequera roja del escolar identifica la izquierda que sujeta y lanza la mochila. La derecha conserva el teléfono al girar. Los dos escolares siguen distraídos hasta recibir daño individual. MC Zombie acerca la rejilla a los labios. Para cantar, usar aire y grito, reservar el gesto de mano libre para el aviso. La hoja actual aún requiere una pose de reposo con boca cerrada y micrófono bajo antes de animar los silencios.
+
+## 2 · MC Zombie y el paso a la cabina
+
+* Seguir el ciclo de la ficha C08. La música baja al oír «¡Última rima antes del Parque!». Solo vocalizar durante esa entrada y las ondas. Separar golpe de bajo, acople y silencio. Mantener visible un carril de escape sin sonido.
+* Al salir de Toesca y terminar C07, iniciar un tramo de túnel extensible antes del punto de frenada. En game/metro.js separar la distancia visual acumulada del avance lógico hacia meta.start. Mantener velocidad, puertas cerradas y desplazamiento continuo de luces. No dejar llegar a falta <= 0. El bloqueo abordo por sí solo detiene el tren. Conservar R03 fuera de este encuentro.
+* Al derrotar al rapero se corta el parlante. El tren sigue acelerado. Se oye la radio «Central a conductor… ¿me copia?». Los pasajeros se apartan y queda libre el paso. Caminar hacia el frente del coche con los controles normales. Una flecha CABINA guía los últimos pasos. Sin confirmación, reloj ni bono de etapa. Probar retroceso, pausa, fin de oleada y carga sin reaparecer rivales.
+* En los vagones mantener luz blanca habitual. Ensayar una caída suave de 240 ms cada 9–14 s, sin negro total, sin superponer C07, avisos ni cuenta regresiva. Omitir con movimiento reducido. Dos pasajeros se aferran a pasamanos, un tercero huye al fondo tras el acople. Sin colisiones ni solapamiento con ataques.
+
+## 3 · El conductor
+
+Antes de dibujar, documentar en arte/entregas referencias públicas fechadas de cabina de Línea 2 y uniforme de conducción del Metro de Santiago. Comparar cuello, prendas, credencial, parabrisas, asiento y pupitre. Sin marcas ni caras reconocibles. Reservar el primer plano para pelear en el umbral y mostrar las vías en fuga tras el cristal. Evitar ensanchar la cabina hasta convertirla en otro vagón.
+
+El conductor está encorvado sobre el tablero. El tren cruza una luz de servicio. La mano suelta el mando y el conductor se vuelve. Una sola ventana sobre el costado libre del parabrisas.
+
+> ¡El conductor se convirtió! ¡Vamos sin frenos!
+> Véncelo en 60 segundos y frena el tren.
+
+Cerrar al confirmar o a los 4 s. Consumir la entrada. Mostrar 60 antes del primer paso controlable. No descontar durante la ventana, pausa, suspensión, reaparición ni cuando el juego pierde foco. Descartar el delta acumulado al volver. Usar el reloj de simulación existente. No usar temporizadores de pared.
+
+* Prototipo para medir con los siete luchadores. Solo un rival, sin refuerzos. Salud inicial de prueba 300. Reusar daño y alcance del pesado. Alternar manotazo y embestida recta. Levanta el brazo durante 0,8 s antes del primero y se agacha 1 s antes de la segunda. Fijar el carril al avisar. Tras fallar queda expuesto 1,4 s. Bajo media vida alternar el orden y conservar los avisos. No bloquear el camino de esquiva.
+* Cuenta visible en segundos redondeados hacia arriba. A 15 s encender el contorno del visor y añadir pulso de radio. Últimos 5 s con cifra y tono por segundo. Sin destellos. El golpe válido del último paso tiene prioridad sobre el vencimiento.
+* Objetivo de prueba con cada personaje, con y sin asistencia. Juego competente sin armas en 35–45 s. Dos fallos recuperables en menos de 60 s. Esperar sin actuar no basta. Si queda fuera, ajustar solo la salud nueva y repetir. No declarar balance hasta medir con personas en celular.
+* Al vencer, congelar el reloj y retirar amenazas. Si se agota antes, el letrero del Parque pasa de largo. «Nos pasamos de estación». Reintentar desde la cabina con los valores de entrada, sin sumar puntos repetidos ni volver a luchar con el MC. Mantener esta instantánea en memoria. Recarga completa según C08, sin inventar nuevos datos persistentes.
+
+## 4 · FRENAR y salir
+
+Tras vencer, liberar los dedos activos. El botón principal se convierte en FRENAR, mínimo 56 × 56 px CSS, respeta mano dominante y zona segura. También aceptar una pulsación nueva de la acción principal de teclado o mando. Sin segunda cuenta atrás. No usar el toque que dio el golpe final. En el primer pulso válido bloquear repeticiones y soltar el tramo extensible para entrar en la curva de frenado existente. Aplicar una sola vez el sonido de freno, la inercia de correas y la caída de frecuencia del motor. La estación entra por las ventanas. Verificar velocidad cero y andén alineado antes de abrir.
+
+Salir caminando al andén. Solo entonces cerrar la etapa con una postal y un bono. Recompensa propuesta en la postal, «Salvaste el último tren». La radio reproduce RE · LA · FA y una pasajera reconoce el motivo. «¡Esa canción viene de la Gran Fonda!». El mismo motivo aparece a distancia al salir a las ramadas. Sin inventario ni llave adicional.
+
+Probar toques simultáneos, pulsación retenida, teclado, ambos lados, pausa en cada estado, recarga de un guardado anterior en parque y salida sin audio. Verificar que la transición a Ramadas ocurre exactamente una vez. Cubrir a 30, 60 y 120 Hz.
+
+## 5 · Reparto solicitado para el siguiente lote
+
+| Lugar | Zombis comunes |
+| --- | --- |
+| Alameda | Oficinista, obrero y ciclista con casco arrastrando la bicicleta |
+| Metro, combinación y Línea 2 | Escolar, escolar con jumper, señora con bolsas y oficinista |
+| Ramadas | Flaite hombre, flaite mujer y curado con garrafa |
+| Gran Fonda Gran | Curado con garrafa, huaso y bailarina de cueca |
+
+Esta tabla sustituye el reparto mixto para el próximo lote. Conservar los jefes y encuentros especiales. Separar el reparto de historia de las visitas rotativas probadas en R18. Añadir pruebas de exclusividad en partida real sin quitar las de rotación. La bicicleta rueda por contacto con el suelo, una rueda ladeada arrastra y el casco se mantiene puesto en las seis poses.

@@ -30,7 +30,7 @@ CORTO = {"Cinco arranques fríos y cinco calientes en iPhone": "Arranques en iPh
  "Póster antes de 1,5 s, medido en aparato": "Póster en 1,5 s", "Pelea en menos de 3 s, medido en aparato": "Pelea en 3 s",
  "60 fps en gama media, 30 en modo reducido": "60 cuadros por segundo", "Errores al volver de segundo plano, en aparato": "Volver de segundo plano",
  "Las tres armas en los siete cuerpos": "Armas en siete cuerpos", "Al omitir el diálogo solo Lucía ataca": "Duelo con La Vieja Lucía",
- "Victoria y final oscuro con registros separados": "Victoria y final", "Jefe final del Metro: el rapero zombi": "Jefe del Metro"}
+ "Victoria y final oscuro con registros separados": "Victoria y final", "Metro: MC Zombie, conductor y frenada": "Jefe del Metro"}
 COL = {"cod": A, "arte": F, "tel": O}
 
 def ruta(d):

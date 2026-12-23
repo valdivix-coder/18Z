@@ -85,7 +85,7 @@ def revisar(ruta):
 
 
 def integrar(cid, ruta=None):
-    if cid not in fichas():
+    if cid not in fichas() and cid != "escolarDer":
         return [f"«{cid}» no está en LISTA de game/zombis.js. Están: {', '.join(fichas())}"]
     ruta = ruta or os.path.join(ENTREGAS, cid + ".png")
     if not os.path.exists(ruta):
@@ -101,6 +101,14 @@ def integrar(cid, ruta=None):
     eje = round(sum(x + w / 2 - 384 * (i % 3) for i, (x, y, w, h) in enumerate(cajas[:4])) / 4, 1)
     D = datos(); D[cid] = "{hoja:'zombi-%s-%02d',eje:%s,r:%s}" % (cid, n, eje, json.dumps(cajas, separators=(",", ":")))
     s = open(JS, encoding="utf-8").read()
+    if cid == "escolarDer":
+        # El segundo ángulo se exporta aparte para no sortear otro rival.
+        s = open(JS, encoding="utf-8").read()
+        s, cambios = re.subn(r"/\*GIRO\*/.*?/\*FIN_GIRO\*/", lambda _: "/*GIRO*/" + D[cid] + "/*FIN_GIRO*/", s)
+        if cambios != 1:
+            raise ValueError("Falta el registro GIRO de escolar")
+        open(JS, "w", encoding="utf-8").write(s)
+        return []
     cuerpo = "".join(f"\n    {k}:{v}," for k, v in D.items())
     s = re.sub(r"/\*DATOS\*/.*?/\*FIN\*/", lambda _: "/*DATOS*/" + cuerpo + "\n  /*FIN*/", s, flags=re.S)
     open(JS, "w", encoding="utf-8").write(s)
@@ -117,7 +125,7 @@ def main(a):
     if a[:1] == ["todo"]:
         mal = 0
         for f in sorted(os.listdir(ENTREGAS)) if os.path.isdir(ENTREGAS) else []:
-            if f.endswith(".png") and f[:-4] in fichas():
+            if f.endswith(".png") and (f[:-4] in fichas() or f == "escolarDer.png"):
                 r = revisar(os.path.join(ENTREGAS, f)); mal += bool(r)
                 print("CORREGIR  " if r else "CUMPLE    ", "zombis/" + f, *("\n    - " + x for x in r))
         return 1 if mal else 0

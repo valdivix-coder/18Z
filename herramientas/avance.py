@@ -81,7 +81,7 @@ PLAN = [
    ("Línea 2 hasta Parque O'Higgins", 1, "test-metro"),
    ("Puertas solo con el tren detenido", 1, "test-metro"),
    ("Apagón con esquiva y salida libre", 1, "test-metro"),
-   ("Jefe final del Metro: el rapero zombi", 0, ""),
+   ("Metro: MC Zombie, conductor y frenada", 0, ""),
  ]),
  ("Etapa D · Ramadas", [
    ("Tatán jugable", 1, "test-poderes"), ("La Tía Evelyn jugable", 1, "test-poderes"),
@@ -184,7 +184,7 @@ def dibuja(destino):
     texto(737, 1403, "LO QUE FALTA", 34, celeste, "t")
     d.line((694, 1388, 694, 1593), fill=pista, width=3)
     for x, lineas in [(70, ["Metro con nueva señalética,", "más profundidad y aro de", "agarre translúcido."]),
-                      (737, ["El rapero zombi del Metro.", "Victoria y final oscuro.", f"{por_medir} mediciones en móviles."])]:
+                      (737, ["MC Zombie y la cabina.", "Victoria y final oscuro.", f"{por_medir} mediciones en móviles."])]:
         for j, linea in enumerate(lineas):
             texto(x, 1469+j*50, linea, 34, HUESO, "r")
     d.line((68, 1630, 1372, 1630), fill=pista, width=3)
