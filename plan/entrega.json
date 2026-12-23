@@ -1,19 +1,19 @@
 {
- "fecha": "22 de diciembre de 2026",
- "aqui": "Metro",
- "titulo": "El encargo, al día con el Metro nuevo",
+ "fecha": "23 de diciembre de 2026",
+ "aqui": "Gran Fonda",
+ "titulo": "Tatán y el huaso en la Gran Fonda",
  "hecho": [
-  "Codex rehízo el Metro: viaje, combinación a pie y sonido real.",
-  "El agarre ya no tapa al rival.",
-  "El encargo descuenta lo que ya está resuelto.",
-  "La Gran Fonda y las ramadas pasan a ser lo primero en escenarios.",
-  "Fotos nuevas de cómo está hoy cada lugar."
+  "Tatán cambia el agarre según lo que lleva.",
+  "Al batear da un paso, gira el torso y levanta el talón.",
+  "Comparamos ocho momentos del golpe con video.",
+  "El huaso camina, saluda y ataca solo en la Gran Fonda.",
+  "Si falla la descarga, se conserva el dibujo anterior."
  ],
- "ahora": "El juego va en B114. Los dibujos nuevos los hace el modelo de ilustración, partiendo por dos muestras: Tatán con las armas y el huaso.",
+ "ahora": "Dos muestras para aprobación en arte/maestro. Queda por evaluar el cambio de apoyo en pantalla pequeña. La producción sigue en B114.",
  "falta": {
-  "cod": "El rapero zombi del Metro, y la victoria con el final.",
-  "arte": "Fichas frenadas por arte. Los dibujos nuevos van en el encargo.",
-  "tel": "Mediciones en iPhone y Android de gama media."
+  "cod": "El rapero del Metro y el final de la campaña.",
+  "arte": "Aprobar las dos muestras antes de extenderlas al reparto.",
+  "tel": "Probar la lectura del golpe y del saludo con ambos pulgares."
  },
- "probar": "Pruébalo: entra al Metro, baja en Los Héroes y sube a pie a la Línea 2."
+ "probar": "Elige a Tatán. Prueba el bate en la Alameda y busca el saludo del huaso en la Gran Fonda."
 }

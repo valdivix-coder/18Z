@@ -13,9 +13,11 @@ const Armas=(()=>{
      Un vaso transparente a la espalda: granadina, pipeño y la bola de helado de piña flotando. `nivel`, de 1 a 0: lo que queda; baja
      la superficie, el helado baja con ella y en el vidrio queda la marca rosada de hasta donde estuvo lleno. `ola`: cuanto se
      inclina el liquido (al caminar se atrasa respecto del cuerpo). Origen: el centro. Mide 46 × 64, de los hombros a la cintura. */
-  function tanque(g,nivel=1,ola=0,t=0){
-    const N=Math.max(0,Math.min(1,nivel)),vaso_=()=>{g.moveTo(-23,-28);g.lineTo(23,-28);g.lineTo(18.5,26);g.quadraticCurveTo(18,31,12,31);g.lineTo(-12,31);g.quadraticCurveTo(-18,31,-18.5,26);g.closePath();};
-    traza(g,6.6,T,()=>{g.moveTo(8,-30);g.lineTo(13,-49);g.lineTo(20,-51);});traza(g,3.6,'#ff5a7a',()=>{g.moveTo(8,-30);g.lineTo(13,-49);g.lineTo(20,-51);});        // la bombilla
+  function tanque(g,nivel=1,ola=0,t=0,piezas=null){
+    const N=Math.max(0,Math.min(1,nivel));let vaso_=()=>{g.moveTo(-23,-28);g.lineTo(23,-28);g.lineTo(18.5,26);g.quadraticCurveTo(18,31,12,31);g.lineTo(-12,31);g.quadraticCurveTo(-18,31,-18.5,26);g.closePath();};
+    if(piezas)vaso_=()=>g.rect(-18,-21,36,49);
+    else{traza(g,6.6,T,()=>{g.moveTo(8,-30);g.lineTo(13,-49);g.lineTo(20,-51);});traza(g,3.6,'#ff5a7a',()=>{g.moveTo(8,-30);g.lineTo(13,-49);g.lineTo(20,-51);});        // la bombilla
+    }
     pinta(g,'#e6f4ee',vaso_,3);
     g.save();g.beginPath();vaso_();g.clip();
     const lleno=-20,y=28-(28-lleno)*N,s=(x)=>y+x*ola+Math.sin(x*.28+t*7)*Math.min(1.1,Math.abs(ola)*9);
@@ -30,6 +32,7 @@ const Armas=(()=>{
     g.fillStyle='#7d1f2a';for(let i=1;i<4;i++)g.fillRect(14.5,lleno+(48*i)/4-1,6,1.8);                                        // medida
     g.fillStyle='#ffffff9c';g.beginPath();g.moveTo(-19,-24);g.lineTo(-13.5,-24);g.lineTo(-12,24);g.lineTo(-15.6,24);g.fill();
     g.restore();
+    if(piezas){g.drawImage(piezas,580,0,202,180,-46,-54,105,92);return;}
     pinta(g,grad(g,0,-36,0,-26,'#ffe7a0','#d9992f','#8f5a14'),()=>{g.moveTo(-25,-27);g.lineTo(-22,-34);g.lineTo(22,-34);g.lineTo(25,-27);g.closePath();},2.6);                       // tapa
     pinta(g,grad(g,0,24,0,34,'#ffe7a0','#d9992f','#8f5a14'),()=>{g.moveTo(-20,25);g.lineTo(20,25);g.lineTo(18,34);g.lineTo(-18,34);g.closePath();},2.6);                              // base
     pinta(g,'#d9992f',()=>{g.rect(5,33,9,5);},2);                                                                             // por aqui sale la manguera

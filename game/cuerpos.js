@@ -45,7 +45,7 @@ const Cuerpos=(()=>{
   /* Se prueban todas las direcciones de la mano, con el codo a un lado y al otro, y gana la postura mas comoda: puño atravesado,
      muñeca poco doblada, codo abajo y atras, brazo sin estirar. `corto`: el brazo que apunta hacia quien mira se ve mas corto (1 = de lado).
      `lado`: hacia donde prefiere abrirse el codo (positivo, atras; negativo, adelante): asi los antebrazos no se cruzan. Una vuelta gruesa de 6° y otra fina alrededor de la mejor. */
-  function dobla(D,U,S,H,eje=null,fuerza=1,corto=1,lado=.055){
+  function dobla(D,U,S,H,eje=null,fuerza=1,corto=1,lado=.055,carga=false){
     const pal=D.largo[2]*U,[a0,b0]=D.largo.map(v=>v*U*corto),max=a0+b0;let B=null;
     const prueba=phi=>{
       const px=Math.cos(phi)*pal,py=Math.sin(phi)*pal;let x=H[0]-px-S[0],y=H[1]-py-S[1],d=Math.hypot(x,y)||1e-3;const falta=Math.max(0,d/(max*1.098)-1),f=tope(d/(max*.998),1,1.1),a=a0*f,b=b0*f;
@@ -54,7 +54,9 @@ const Cuerpos=(()=>{
       const c=eje===null?0:Math.PI/2-Math.abs(Math.PI/2-Math.abs(dif(phi,eje+Math.PI/2)));
       for(const t of [base+q,base-q]){
         const E=[S[0]+Math.cos(t)*a,S[1]+Math.sin(t)*a],W=[S[0]+x,S[1]+y],al=Math.atan2(W[1]-E[1],W[0]-E[0]),m=dif(phi,al),g=Math.max(0,Math.abs(m)-GIRO);
-        const J=160*g*g+.4*m*m+2.4*fuerza*c*c+300*falta*falta+18*(f-1)+junto*junto+.045*(S[1]+y/2-E[1])+lado*(E[0]-S[0]-x/2)+.16*Math.max(0,S[1]+9-E[1]);      // el codo no sube al hombro: ahi taparia la cara
+        // Mientras se planta el pie, recoge el codo por debajo del hombro.
+        const recoge=carga?Math.max(0,S[1]+14-E[1]):0;
+        const J=.035*recoge*recoge+160*g*g+.4*m*m+2.4*fuerza*c*c+300*falta*falta+18*(f-1)+junto*junto+.045*(S[1]+y/2-E[1])+lado*(E[0]-S[0]-x/2)+.16*Math.max(0,S[1]+9-E[1]);      // el codo no sube al hombro: ahi taparia la cara
         if(!B||J<B.J)B={J,S,E,W,H:[W[0]+px,W[1]+py],phi,f:f*corto,estira:f,muneca:m,cierra:c};
       }
     };
@@ -67,6 +69,22 @@ const Cuerpos=(()=>{
     const {S,E,W,f,phi}=B,[ux,vx,mx]=D.ox,[ro,rm]=D.grueso;
     const pon=(r,P,a,o,e)=>{g.save();g.translate(P[0],P[1]);g.rotate(a);g.scale(U*e,U);g.drawImage(img,...r,-o,-r[3]/2,r[2],r[3]);g.restore();};
     const nudo=(P,r)=>{g.fillStyle='#140d1c';g.beginPath();g.arc(P[0],P[1],r*U+.8,0,7);g.fill();};
+    if(B.piezas){
+      // Cada manga va de articulación a articulación. La mano pivota en el centro del mango.
+      const tela=(n,A,Z,ini,fin)=>{
+        g.save();g.translate(...A);g.rotate(Math.atan2(Z[1]-A[1],Z[0]-A[0]));
+        const k=Math.hypot(Z[0]-A[0],Z[1]-A[1])/(fin-ini);
+        g.drawImage(B.piezas,n*112,416,112,56,-ini*k,-25*U,112*k,50*U);g.restore();
+      };
+      if(que!=='mano'){
+        nudo(E,ro);tela(cerca?2:0,S,E,24,88);tela(cerca?3:1,E,W,20,88);
+      }
+      if(que!=='brazo'){
+        g.save();g.translate(...B.H);g.rotate(phi);g.scale(U,U);
+        g.drawImage(B.piezas,448+64*B.agarre,416,64,64,-39,-31,64,64);g.restore();
+      }
+      return;
+    }
     if(que!=='mano'){nudo(E,ro);nudo(W,rm);pon(D.alto,S,Math.atan2(E[1]-S[1],E[0]-S[0]),ux,f);pon(cerca?D.cerca:D.bajo,E,Math.atan2(W[1]-E[1],W[0]-E[0]),vx,f);}
     if(que!=='brazo')pon(D.mano,W,phi,mx,1);                       // el puño, siempre encima: es lo que se tiene que ver
   }
@@ -90,15 +108,17 @@ const Cuerpos=(()=>{
   };
   // `t`: pasos desde que se pulso; `m`: sus tiempos (preparar, activo, recuperar). Sin `t`, la guardia.
   // El daño cae en el paso `wind`: ahi la punta esta tocando.
-  function golpe(id,t,m){
-    const L=LARGAS[id],q=(g,d,gira=0,px=0,cuerpo=0,v=0)=>({g,d,gira,px,cuerpo,v,s:L.s,c:L.c,a:Math.atan2(d[1],d[0]),k:Math.max(.12,Math.hypot(d[0],d[1])),ancho:1+.16*d[2]}),P=L.peso;
+  // Adaptación del bate al traje con paso y pivote. Se conserva el punto exacto de contacto.
+  const bateConPaso={...LARGAS.bate,guardia:{g:[-12,12],d:hacia(-2.16,-.3)},carga:{g:[-14,6],d:hacia(-2.36,-.35)},sale:{g:[40,7],f:-1.1}};
+  function golpe(id,t,m,paso=false){
+    const L=paso&&id==="bate"?bateConPaso:LARGAS[id],q=(g,d,gira=0,px=0,cuerpo=0,v=0)=>({g,d,gira,px,cuerpo,v,s:L.s,c:L.c,a:Math.atan2(d[1],d[0]),k:Math.max(.12,Math.hypot(d[0],d[1])),ancho:1+.16*d[2]}),P=L.peso;
     const G=(a,b,k,cae=0)=>[mezcla(a[0],b[0],k),mezcla(a[1],b[1],k)+cae*Math.sin(Math.PI*k)];
     if(!(t>=0))return q(L.guardia.g,L.guardia.d);
     const ini=m.wind*.42,fin=m.wind+m.active;
     if(t<ini){const k=suave(t/ini);return q(G(L.guardia.g,L.carga.g,k),junta(L.guardia.d,L.carga.d,k),-.12*k,-3*k,-.05*P*k);}
     if(t<=m.wind){                                  // la cadera parte primero, la punta al final: el latigazo
       const x=(t-ini)/(m.wind-ini),f=mezcla(BAJA,TOCA,x**2.3);
-      return q(G(L.carga.g,L.toca.g,x**1.2,7),junta(L.carga.d,plano(f),suave(x/.34)),mezcla(-.12,1,suave(x*1.3)),mezcla(-3,5,suave(x*1.5)),mezcla(-.05,.05,suave(x*1.2))*P,1);
+      return q(G(L.carga.g,L.toca.g,x**(L===bateConPaso?1.08:1.2),L===bateConPaso?11:7),junta(L.carga.d,plano(f),suave(x/.34)),mezcla(-.12,1,suave(x*1.3)),mezcla(-3,5,suave(x*1.5)),mezcla(-.05,.05,suave(x*1.2))*P,1);
     }
     if(t<fin){const x=(t-m.wind)/m.active,k=(1-Math.exp(-2.6*x))/(1-Math.exp(-2.6));return q(G(L.toca.g,L.sale.g,k,3),plano(mezcla(TOCA,L.sale.f,k)),1,5,mezcla(.05,.01,k)*P,1-x);}
     const r=tope((t-fin)/m.recover,0,1),k=suave((r-.16)/.84);
@@ -108,9 +128,9 @@ const Cuerpos=(()=>{
   const agarre=q=>{const x=q.d[0]*q.s/2,y=q.d[1]*q.s/2;return {cerca:[q.g[0]+x,q.g[1]+y],lejos:[q.g[0]-x,q.g[1]-y]};};
 
   // La estela: el barrido real de la punta en los ultimos tres pasos, con su perspectiva. Se dibuja por detras del arma.
-  function estela(g,id,t,m){
-    const L=LARGAS[id],q0=t>=0&&t<=m.wind+m.active?golpe(id,t,m):null;if(!q0||!q0.v)return;
-    const P=(u,r)=>{const q=golpe(id,Math.max(m.wind*.42,u),m);return [q.g[0]+q.px+q.d[0]*(r-q.c),q.g[1]+q.d[1]*(r-q.c)];},N=14;
+  function estela(g,id,t,m,paso=false){
+    const L=LARGAS[id],q0=t>=0&&t<=m.wind+m.active?golpe(id,t,m,paso):null;if(!q0||!q0.v)return;
+    const P=(u,r)=>{const q=golpe(id,Math.max(m.wind*.42,u),m,paso);return [q.g[0]+q.px+q.d[0]*(r-q.c),q.g[1]+q.d[1]*(r-q.c)];},N=14;
     for(let i=0;i<N;i++){
       const u0=t-2.6+2.6*i/N,u1=t-2.6+2.6*(i+1)/N;if(u1<=m.wind*.42)continue;
       const [a,b]=[P(u0,L.filo[1]),P(u1,L.filo[1])],[c,d]=[P(u1,L.filo[0]),P(u0,L.filo[0])];

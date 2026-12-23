@@ -175,6 +175,32 @@ def talle(t, yT, eje, k):
     return np.clip(o, 0, 255).astype(np.uint8)
 
 
+def piezas(h, destino):
+    """Empaqueta las cinco hojas de dirección de arte. No sustituye el atlas de respaldo."""
+    import hoja
+    base = R / "arte/entregas" / h
+    at = Image.new("RGBA", (960, 532))
+    # Cada celda conserva su pivote. No recortar por transparencia.
+    def fila(archivo, columnas, filas, tam, y, x=0):
+        origen = hoja.carga(base / archivo)
+        w, alto = origen.width // columnas, origen.height // filas
+        for i in range(filas * columnas):
+            u, v = i % columnas * w, i // columnas * alto
+            q = np.array(origen.crop((u, v, u+w, v+alto)))
+            m = hoja.figura(q)
+            if archivo.endswith("mochila.png"):
+                m &= ~((q[:, :, 1] > 145) & (q[:, :, 0] < 90) & (q[:, :, 2] < 90))
+            pieza = Image.fromarray(q)
+            pieza.putalpha(Image.fromarray(m))
+            at.paste(pieza.resize(tam, Image.LANCZOS), (x+i*tam[0], y))
+    fila("torsos.png", 3, 1, (192, 180), 0)
+    fila("bateo-piernas.png", 3, 1, (320, 228), 184)
+    fila("brazos.png", 2, 2, (112, 56), 416)
+    fila("agarres.png", 4, 2, (64, 64), 416, 448)
+    fila("../objetos/mochila.png", 1, 1, (202, 180), 0, 580)
+    at.save(destino, quality=95, method=6)
+
+
 def main(ver=None):
     A = atlas(); datos = {}; L = []; js = R / "game/cuerpos.js"; fuente = js.read_text(encoding="utf-8")
     for h, m in MARCAS.items():
@@ -200,4 +226,9 @@ def main(ver=None):
 
 
 if __name__ == "__main__":
-    main(sys.argv[2] if len(sys.argv) > 2 else None)
+    if sys.argv[1:2] == ["--piezas"]:
+        # python3 herramientas/cuerpo.py --piezas tatan 01
+        h, version = sys.argv[2:]
+        piezas(h, R / f"assets/piezas-{h}-{version}.webp")
+    else:
+        main(sys.argv[2] if len(sys.argv) > 2 else None)

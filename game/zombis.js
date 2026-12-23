@@ -22,7 +22,9 @@ const Zombis=(()=>{
     escolara:    {nom:'Escolar (mujer)',   sitios:TREN,       papel:['walk','runner'],alto:156},
     senora:      {nom:'Señora con bolsas', sitios:TREN,       papel:['heavy','walk'], alto:154}
   };
-  const DATOS={/*DATOS*//*FIN*/};
+  const DATOS={/*DATOS*/
+    huaso:{hoja:'zombi-huaso-01',eje:181.9,r:[[36,54,291,308],[468,51,200,311],[798,55,303,306],[66,426,229,320],[447,424,225,322],[776,461,361,282]]},
+  /*FIN*/};
   const VISITAS=2;                                  // cuántos forasteros se cargan por etapa: cada hoja son 3,5 MB en memoria
   let turno=0,toca=false,gente=[];const vueltas={};
   // Los de la casa y dos forasteros. Cada lugar lleva SU cuenta: con una sola para todos, la campaña entera avanzaba
