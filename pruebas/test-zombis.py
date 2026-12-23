@@ -104,6 +104,31 @@ with sync_playwright() as pw:
     ok(not pg.fallos, "sin errores", pg.fallos[:3])
     pasajero = [(abre(pg, "metro"), run(pg, "foes=[];levantarPasajero({x:645,y:392});return foes[0].traza"))[1], (abre(pg, "linea2"), run(pg, "foes=[];embestidaDeApagon();return foes[0].traza"))[1]]
     ok(all(z in ("escolar", "escolara", "senora") for z in pasajero), "el pasajero que se levanta y el del apagón también son del Metro", pasajero)
+    # Cada escolar presta atención únicamente después de recibir daño.
+    abre(pg, "metro")
+    for quien in ("escolar","escolara"):
+        r=run(pg,NACE+"""const ruta=route,anterior=via;route=null;via=Alameda;wave=1;reserve=[];assisted=false;p.x=450;p.y=421;
+          const [a,b]=foes;foes=[a,b];for(const e of foes)Object.assign(e,{traza:'%s',x:515,y:421,face:-1,cool:0});
+          b.y=385;b.x=680;const hp=p.hp;let amenaza=false;
+          for(let i=0;i<180;i++){tick();amenaza ||= foes.some(e=>e.wind||e.attack||e.warn||e.dash);}
+          const antes=[!amenaza,p.hp===hp,a.x<450,b.y===385];
+          // Un último escolar debe volver a pasar al alcance de ambos extremos del suelo.
+          foes=[a];let arriba=false,abajo=false;
+          for(let i=0;i<1900;i++){
+            tick();
+            if(Math.abs(a.x-p.x)<60){
+              arriba ||= close(a,{y:381});
+              abajo ||= close(a,{y:467});
+            }
+          }
+          foes=[a,b];a.y=p.y;
+          a.x=p.x+64;damage(a,5,1,'hit');let avisa=false;
+          for(let i=0;i<80;i++){tick();avisa ||= a.wind>0;}
+          const uno=[avisa,p.hp<hp,!b.alerta];
+          b.x=p.x+65;b.y=p.y;damage(b,5,1,'hit');const dos=[b.hp===27,!!b.alerta];
+          route=ruta;via=anterior;levantarPasajero({x:645,y:392});embestidaDeApagon();
+          return [...antes,arriba,abajo,...uno,...dos,foes.at(-2).traza==="senora",foes.at(-1).traza==="senora",foes.at(-1).warn===52];"""%quien)
+        ok(all(r),quien+": sin persecución ni carga hasta el primer impacto, reacción individual y apagón independiente",r)
     pg.context.close()
 
     # ---------- 4 · hoy, sin dibujos: igual que antes. Y un dibujo roto o eterno no detiene la pelea ----------

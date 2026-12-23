@@ -694,11 +694,20 @@ window.Arena = (() => {
     }
     impact(e.x,e.y-10,'#ffcc60',4);
   }
+  const escolar=id=>id==='escolar'||id==='escolara';
+  const enCelular=e=>escolar(e.traza)&&!e.alerta;
+  function recibe(e,n){
+    e.hp-=n;
+    if(n>0&&enCelular(e)){
+      e.alerta=true;
+      e.face=Math.sign(p.x-e.x)||e.face;
+    }
+  }
   function damage(e,n,dir,kind){
     if(e.hp<=0 || e===p.grip?.e) return;
     if(e.jefe){golpeJefe(e,n,dir,kind);return;}
     // El corredor esquiva puños altos hasta perder impulso por patada, especial o carga fallida.
-    if(e.runner && !assisted && kind==='hit' && !e.exposed && !e.rest){
+    if(e.runner && !assisted && kind==='hit' && !enCelular(e) && !e.exposed && !e.rest){
       e.slipUntil=steps+12;p.evadeUntil=steps+48;
       A.fx('swish',e.x);
       return;
@@ -716,7 +725,7 @@ window.Arena = (() => {
       if(e.paco)e.abre=PACO.abre;else e.guard0=false;       // a Paco Zombie el escudo se le abre un rato, no se le rompe
       if(!assisted){p.breakUntil=steps+40;A.fx('break',e.x);}
     }
-    e.hp-=n;
+    recibe(e,n);
     if(e.paco&&pacoRecibe(e,n,dir))return;
     e.hurt=kind==='kick'?.39:.25; e.wind=e.attack=e.warn=e.dash=0; e.cool=.55;
     if(e.esc){e.esc=null;e.guard0=false;}      // R16: golpearlo interrumpe el empujon; romper la guardia ya no se recupera
@@ -1005,7 +1014,7 @@ window.Arena = (() => {
     const lista=Equipo.objetivos(p.eq,p,foes,hondo(p.y));
     for(const e of lista){
       if(e.jefe){golpeJefe(e,T.dano,p.face,'item');continue;}
-      e.hp-=T.dano;
+      recibe(e,T.dano);
       e.x=capped(e.x+p.face*T.empuje,36,924);
       p.chain=steps-p.lastContact<=72?p.chain+1:1;p.lastContact=steps;p.best=Math.max(p.best||0,p.chain);
       if(!route)score+=25;
@@ -1362,8 +1371,10 @@ window.Arena = (() => {
   // R03: el rival nace DENTRO del vagon, en su asiento, y no por una puerta. Se
   // anuncia con aviso, sonido y un destello en el asiento, y tarda un segundo
   // en ponerse de pie (cool) antes de poder pegar.
+  // Los dos eventos obligatorios necesitan un adulto, al margen del turno de las oleadas.
+  const pasajeraDeEvento=()=>Zombis.gente.some(z=>z.id==='senora')?'senora':null;
   function levantarPasajero(q){
-    foes.push({x:q.x,y:q.y,face:Math.sign(p.x-q.x)||1,pasajero:true,traza:Zombis.elige('walk'),runner:false,heavy:false,guard:false,
+    foes.push({x:q.x,y:q.y,face:Math.sign(p.x-q.x)||1,pasajero:true,traza:pasajeraDeEvento(),runner:false,heavy:false,guard:false,
       hp:36,cool:1,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0});
     notice('¡UN PASAJERO SE LEVANTA!',120);
     Firma.sound('wave');A.voice(11,q.x,.8,.5);
@@ -1374,8 +1385,10 @@ window.Arena = (() => {
   // aviso dura 52 pasos (64 con asistencia, mas que los 36/47 normales) y sirve
   // salir del carril, esquivar o saltar; con la esquiva en recarga queda el salto.
   function embestidaDeApagon(){
+    // El apagón exige una carga inmediata. Una escolar distraída no puede iniciarla.
     const lado=p.x<480?1:-1;
-    foes.push({x:capped(p.x+lado*225,60,900),y:p.y,face:-lado,runner:true,heavy:false,guard:false,apagon:true,traza:Zombis.elige('runner'),
+    const traza=pasajeraDeEvento();
+    foes.push({x:capped(p.x+lado*225,60,900),y:p.y,face:-lado,runner:true,heavy:false,guard:false,apagon:true,traza,
       hp:32,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:assisted?64:52,rest:0,push:0,landed:false});
   }
   function resolveRoute(){
@@ -1546,6 +1559,17 @@ window.Arena = (() => {
       e.hurt=Math.max(0,e.hurt-dt);e.cool-=dt;e.attack=Math.max(0,e.attack-dt);
       if(e.hurt){e.x=capped(e.x+e.push*dt,36,924);e.push*=.86;}
       if(e.hurt||e.attack) continue;
+      if(enCelular(e)){
+        // Cruza sin seguir al jugador. Al llegar al extremo vuelve al área alcanzable.
+        // Al doblar cambia de carril sin buscar al jugador. Los dos recorridos
+        // pasan al alcance de toda la franja jugable, incluso en la última oleada.
+        if(e.x<=80&&e.face<0){e.face=1;e.carril=408;}
+        if(e.x>=880&&e.face>0){e.face=-1;e.carril=440;}
+        if(e.carril)e.y+=capped(e.carril-e.y,-39*dt,39*dt);
+        e.x+=e.face*(e.runner?86:60)*dt;
+        e.stride+=dt;
+        continue;
+      }
       const gap=p.x-e.x;
       if(e.runner && runCharge(e,gap))continue;
       if(e.paco&&pacoTick(e,gap))continue;
@@ -1931,7 +1955,7 @@ window.Arena = (() => {
     // con algo en las manos, quieto o golpeando, los brazos se arman aparte (cuerpos.js): las dos poses comparten las piernas
     const anda=player&&!p.attack&&!p.grip&&(p.moving||p.jump>0),arma2=lleva&&!!torso&&!p.grip&&(idx===0||idx===3||anda);if(arma2)idx=3;
     const propio=a.jefe||(a.agente&&(a.dama?'seguidora':'agente'));
-    const z=hondo(a.y),traje=a.traza&&!propio&&!a.blindado?Zombis.pinta(a.traza,a.attack||a.dash?5:a.wind||a.warn?4:walk%4,z):null;     // R18
+    const z=hondo(a.y),traje=a.traza&&!propio&&!a.blindado?Zombis.pinta(a.traza,a.attack||a.dash?5:a.wind||a.warn||(a.alerta&&a.hurt)?4:walk%4,z):null;     // R18
     const andando=player?p.moving&&!p.grip&&!p.jump&&!strike&&!plant:!propio&&!a.blindado&&!a.attack&&!traje;
     const marcha=andando?marchaDe(player?art[1]:art[2],player?atlas[hero.id][1]:enemyRects[a.heavy?3:0]):null,cuadro=marcha?marcha.orden[walk%marcha.orden.length]:0;
     const box=traje?traje.box:marcha?[marcha.W*cuadro,0,marcha.W,marcha.H]:(player?atlas[hero.id]:propio?Jefes.rects:enemyRects)[idx];
@@ -1975,7 +1999,7 @@ window.Arena = (() => {
       ctx.restore();
     }
     if(a.paco&&(a.warn||a.rest))text(a.rest?'¡AHORA!':'¡CARGA!',0,-h-10,20,a.rest?'#beff3d':'#ffb952','center');
-    if(a.runner&&!a.wind){
+    if(a.runner&&!a.wind&&!enCelular(a)){
       text(a.rest?'¡AHORA!':a.warn?'¡ESQUIVA!':steps<a.slipUntil?'ESQUIVA':a.exposed||assisted?'»':'» PATADA',0,-h-10,17,a.rest?'#beff3d':'#ffb952','center');
     }
     if(a.wind)text('!',a.guard&&!assisted?32:0,-h-3,28,'#ffda44','center');

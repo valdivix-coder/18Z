@@ -33,7 +33,7 @@ Tienen que reconocerse **por la silueta, en negro y a 2 cm de alto**. Haz esa pr
 
 **Flaite (mujer).** Tomate alto muy apretado, aros grandes, polerón corto con capucha, calzas, uñas larguísimas de colores. *Aviso:* aplaude una vez frente a la cara. *Ataque:* arañazo con las dos manos.
 
-**Escolares.** De tercero o cuarto medio, con cuerpo y estatura de 17 años, no de niños chicos. Uniforme completo y holgado. *Él:* pantalón gris, camisa afuera, corbata suelta, mochila colgando de un hombro. *Ella:* jumper azul marino a la rodilla, blusa, calcetas azules, chaleco amarrado a la cintura, mochila con llaveros. *Aviso de ambos:* levantan la vista del celular. *Ataque de él:* mochilazo. *Ataque de ella:* se lanza con los brazos adelante y el celular aún en la mano.
+**Escolares.** De tercero o cuarto medio, con cuerpo y estatura de 17 años, no de niños chicos. Uniforme completo y holgado. *Él:* pantalón gris, camisa afuera, corbata suelta, mochila colgando de un hombro. *Ella:* jumper azul marino a la rodilla, blusa, calcetas azules, chaleco amarrado a la cintura, mochila con llaveros. Mientras nadie les haga daño avanzan mirando el celular, sin perseguir ni atacar. Cada uno reacciona por separado al primer impacto. El apagón de Línea 2 usa un adulto. *Aviso de ambos:* levantan la vista del celular. *Ataque de él:* mochilazo. *Ataque de ella:* se lanza con los brazos adelante y el celular aún en la mano.
 
 **Señora con bolsas.** Bajita y ancha, chaleco tejido, falda, pantis caídas, bolsas de feria llenas en ambas manos: se asoman el apio y una marraqueta. Las bolsas son su defensa. *Aviso:* las echa hacia atrás para tomar vuelo. *Ataque:* bolsazo. Es la más temida del Metro.
 
@@ -86,9 +86,9 @@ Cuando estén los ocho, úsalos en las noticias: hoy salen los mismos dos zombis
 
 ---
 
-## El jefe del Metro: MC Sin Pulso
+## El jefe del Metro: MC Zombie
 
-Un rapero que cantaba en los vagones con su parlante. Lo mordieron a mitad de una canción y no paró. Sigue en el tren, torturando pasajeros con sus rimas. El nombre es una propuesta: lo decide Simón. Es inventado; que no se parezca a ningún rapero real, ni en la cara, ni en el nombre, ni en las letras.
+Un rapero que cantaba en los vagones con su parlante. Lo mordieron a mitad de una canción y no paró. Sigue en el tren, torturando pasajeros con sus rimas. Nombre confirmado por Simón. Es inventado; que no se parezca a ningún rapero real, ni en la cara, ni en el nombre, ni en las letras.
 
 **Dónde sale.** Línea 2, entre Toesca y Parque O'Higgins. Ahí el juego ya tiene un apagón. Vuelve la luz y está él, al fondo del vagón, junto al parlante. El tren llega y espera con las puertas cerradas hasta que lo vences.
 
@@ -112,7 +112,7 @@ Un rapero que cantaba en los vagones con su parlante. Lo mordieron a mitad de un
 - «Subí en Los Héroes buscando un aplauso. / Me mordió un guardia y seguí, por si acaso».
 - Al caer: «Síganme… en mis redes…».
 
-**Cómo se ve.** Alto y flaco, 200 unidades: más que Tatán, menos que los jefes de la Fonda. Polerón enorme con capucha, jockey, pantalón ancho, micrófono con el cable enrollado en el brazo. La mandíbula se le descuelga de tanto rimar. Su compañero es el **parlante**: con ruedas, luces de colores, un parche de cinta y un tarro para las monedas pegado encima.
+**Cómo se ve.** Alto y flaco, 200 unidades: más que Tatán, menos que los jefes de la Fonda. Polerón enorme con capucha, jockey, pantalón ancho, micrófono inalámbrico tomado desde arriba, base en alto y rejilla hacia abajo a la altura de la boca. La mano libre marca el ritmo. En el acople el micrófono cae al suelo. La mandíbula se le descuelga de tanto rimar. Su compañero es el **parlante**: con ruedas, luces de colores, un parche de cinta y un tarro para las monedas pegado encima.
 
 | Archivo en `arte/entregas/zombis/` | Contenido |
 |---|---|

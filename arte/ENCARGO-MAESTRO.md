@@ -120,7 +120,7 @@ Manos, torsos, brazos y mochila están especificados en [ENCARGO-3.md](ENCARGO-3
 | Lugar | Zombis propios | Jefe |
 |---|---|---|
 | Alameda | Oficinista y obrero, los de hoy | Paco Zombie, en el [encargo nº 2](ENCARGO-2.md) |
-| Metro | Escolar hombre, escolar mujer, señora con bolsas | **MC Sin Pulso**, el rapero y su parlante |
+| Metro | Escolar hombre, escolar mujer, señora con bolsas | **MC Zombie**, el rapero y su parlante |
 | Ramadas | Flaite hombre, flaite mujer | No tiene |
 | Gran Fonda | **Huaso y china, que no salen de ahí**, y el curado con garrafa | El Emperador y La Vieja Lucía |
 

@@ -1,19 +1,19 @@
 {
- "fecha": "23 de diciembre de 2026",
- "aqui": "Alameda",
- "titulo": "Los siete cambian de apoyo al golpear",
- "hecho": [
-  "Seis trajes nuevos para acompañar a Tatán.",
-  "Tres vistas del torso y tres apoyos por luchador.",
-  "El agarre cambia al tomar el bate, el pitón o el pan.",
-  "Los brazos largos siguen un arco más amplio con el bate.",
-  "Si falta la hoja nueva, se conserva la pose anterior."
+ "fecha":"23 de diciembre de 2026",
+ "aqui":"Metro",
+ "titulo":"Ocho zombis con identidad propia",
+ "hecho":[
+  "El huaso y la bailarina solo salen en la Gran Fonda.",
+  "El curado protege su garrafa en las seis poses.",
+  "En las ramadas, el mentón y el aplauso avisan del golpe.",
+  "En el Metro hay dos escolares y una señora con bolsas.",
+  "Los escolares miran el celular hasta recibir un golpe."
  ],
- "ahora": "B116 en arte/maestro. Se mantiene el alcance y el instante de contacto. El avance de campaña sigue igual.",
- "falta": {
-  "cod": "El rapero del Metro y el final de la campaña.",
-  "arte": "Diferenciar más las manos y los tatuajes de La Mon.",
-  "tel": "Revisar el apoyo y las uniones en un celular real."
+ "ahora":"B117 en arte/maestro. El jumper llega a la rodilla. MC Zombie, su parlante y las ondas ya tienen dibujos. El combate sigue pendiente.",
+ "falta":{
+ "cod":"Programar el jefe del Metro y el cierre de la historia.",
+ "arte":"Revisar el lote de objetos, desde el bate hasta la parrilla.",
+ "tel":"Comprobar en celular si se distingue cada aviso a tiempo."
  },
- "probar": "En la Alameda, golpea con el letrero. Prueba el terremoto en las ramadas y gira sin soltarlo."
+ "probar":"En el Metro busca el mochilazo. En la Fonda, fíjate en el pañuelo antes del zarpazo."
 }
