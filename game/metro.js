@@ -127,9 +127,9 @@ function fondoDetenido(pintar){
       f={c,g};fondosMetro.set(r,f);
       c.addEventListener('contextlost',()=>fondosMetro.delete(r));
     }
-    if(f.cam!==r.cam||f.nivel!==r.nivel||f.lean!==r.lean||f.reducido!==r.reducido){
+    if(f.rodado!==r.rodado||f.cam!==r.cam||f.nivel!==r.nivel||f.lean!==r.lean||f.reducido!==r.reducido){
       pintar(f.g,r);
-      f.cam=r.cam;f.nivel=r.nivel;f.lean=r.lean;f.reducido=r.reducido;
+      f.rodado=r.rodado;f.cam=r.cam;f.nivel=r.nivel;f.lean=r.lean;f.reducido=r.reducido;
     }
     ctx.drawImage(f.c,0,0);
   };
@@ -356,7 +356,7 @@ const trenDe=cfg=>{
     const i=stop<0?last:stop, name=sectors[i].name.replace(' · L2','');
     const phase=Math.round(cam*(r.reducido?1:5));
     b(0,0,960,540,'#111326');
-    if(l2)ciudad(cam);
+    if(l2)ciudad(cam+(r.rodado||0));
     else{
       grad(0,100,960,240,['#080b18','#26293a','#090919']);
       for(let x=-(phase%106);x<960;x+=106){
@@ -550,7 +550,7 @@ const trenDe=cfg=>{
   }
   return {id:cfg.id,etapa:cfg.etapa,sectors,get,length,load,save,create,travel,visible,
     avance,wave,pista,aviso,pasajero,penumbra,back:fondoDetenido(back),front,
-    assets:[],music:'tunel',title:cfg.title,aria:cfg.aria,goal:cfg.goal,salida:cfg.salida,
+    assets:cfg.id==='linea2'?['rapero-01','parlante-01','ondas-01','conductor-01','cabina-01']:[],music:'tunel',title:cfg.title,aria:cfg.aria,goal:cfg.goal,salida:cfg.salida,
     senal:cfg.senal,sigue:cfg.sigue,bono:cfg.bono,conserva:cfg.conserva,final:cfg.final};
 };
 
@@ -603,7 +603,7 @@ const Linea2=trenDe({
   // R04: la etapa 2 paga su victoria al bajar y desde ahi se continua a las Ramadas (etapa 3).
   sigue:'ramadas',bono:true,conserva:false,
   senal:{parque:{tipo:'motivo',claridad:.6,texto:'RE · LA · FA   /   LA SEÑAL CRECE EN PARQUE O’HIGGINS'}},
-  final:['STAGE 2 CLEAR','PARQUE O’HIGGINS   /   LAS RAMADAS TE ESPERAN','RAMADAS  ▸']
+  final:['STAGE 2 CLEAR','¡DETUVISTE EL TREN!   /   PARQUE O’HIGGINS','RAMADAS  ▸']
 });
 
 // 18Z · Combinación de Los Héroes: el pasillo lateral de la Línea 1 a la Línea 2.

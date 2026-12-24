@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="es-CL">
 <meta charset="utf-8">
+<script>
+/* Solo para vistas de prueba. La campaña del mismo navegador queda fuera de esta sesión. */
+const laboratorio18=(()=>{
+  const h=location.hostname;
+  if(!/^(localhost|127\.0\.0\.1|18-[a-z0-9-]+-neuralia1\.vercel\.app)$/.test(h)||
+     new URLSearchParams(location.search).get('niveles')!=='1')return null;
+  const memoria=new Map();
+  Object.defineProperty(window,'localStorage',{value:{
+    getItem:k=>memoria.get(String(k))??null,setItem:(k,v)=>memoria.set(String(k),String(v)),
+    removeItem:k=>memoria.delete(String(k)),clear:()=>memoria.clear(),key:i=>[...memoria.keys()][i]??null,
+    get length(){return memoria.size;}
+  }});
+  return {punto:''};
+})();
+</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
@@ -27,9 +43,9 @@
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/icon-512.png">
-<link rel="stylesheet" href="demo.css?v=118">
-<link rel="stylesheet" href="historia.css?v=118">
-<link rel="preload" href="demo.js?v=118" as="script">
+<link rel="stylesheet" href="demo.css?v=119">
+<link rel="stylesheet" href="historia.css?v=119">
+<link rel="preload" href="demo.js?v=119" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -263,7 +279,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B118</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B119</span></div>
   <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -331,6 +347,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="coach" role="status" aria-live="polite" hidden></div>
     <div id="gestoEtiqueta" aria-hidden="true" hidden></div>
     <div id="pad"><div></div></div>
+    <button id="frenar" type="button" hidden>FRENAR</button>
     <button id="hit" aria-label="Puño, mantener para especial"><b>J</b>PUÑO</button>
     <button id="dodge" aria-label="Esquivar, barra espaciadora"><b>↕</b>ESQUIVA</button>
     <button id="jump" aria-label="Salto, tecla L"><b>L</b>SALTO</button>
@@ -402,7 +419,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=118"></script>
+<script src="identidad.js?v=119"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -1564,8 +1581,23 @@ $("closeAlbum").onclick=closeAlbum;
 document.addEventListener("keydown",e=>{if(!$("album").hidden&&e.key==="Escape"){e.preventDefault();closeAlbum();}});
 alTocar($("skip"),function(){wakeAudio(); A.pick(); toTitle();});
 alTocar($("enableAudio"),function(){wakeAudio();});
+if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
+  const menu=document.createElement('dialog');
+  menu.id='niveles';
+  for(const tipo of ['pointerdown','keydown'])menu.addEventListener(tipo,e=>e.stopPropagation());
+  menu.innerHTML='<h2>ELIGE DÓNDE PROBAR</h2><p>Sesión temporal · Tu campaña queda intacta</p><div></div><button id="volverNivel">VOLVER</button>';
+  document.body.append(menu);
+  for(const [id,label] of Object.entries({alameda:'01 · Alameda',metro:'02 · Metro L1',combinacion:'Los Héroes',linea2:'Metro L2',mc:'MC Zombie',cabina:'Cabina · 60 s',ramadas:'03 · Ramadas',fonda:'04 · Gran Fonda'})){
+    if(['mc','cabina'].includes(id)&&!Jefes.tren)continue;
+    const b=document.createElement('button');b.textContent=label;b.dataset.nivel=id;
+    b.onclick=()=>{menu.close();laboratorio18.punto=id;SEL.entrar(['mc','cabina'].includes(id)?'linea2':id);};
+    menu.querySelector('div').append(b);
+  }
+  $('volverNivel').onclick=()=>menu.close();
+  $('credits').innerHTML='<b>PRUEBAS</b><br>ELEGIR NIVEL';
+});
 $("credits").addEventListener("pointerdown",e=>e.stopPropagation());
-$("credits").addEventListener("click",()=>{if(!$("credits").disabled&&window.Arena){wakeAudio();SEL.entrar(true);}});
+$("credits").addEventListener("click",()=>{if(!$("credits").disabled&&window.Arena){wakeAudio();if(laboratorio18)$("niveles").showModal();else SEL.entrar(true);}});
 alTocar($("cta"),function(){ if(!$("cta").disabled) onTap(null); });
 alTocar($("roster"),function(){ if(!$("roster").disabled){wakeAudio();Arena.open(SEL.last);} });
 alTocar(sndBtn, function(){
@@ -1819,15 +1851,15 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=118"></script>
-<script src="game/zombis.js?v=118"></script>
-<script src="game/stages.js?v=118"></script>
-<script src="game/metro.js?v=118"></script>
-<script src="game/equipo.js?v=118"></script>
-<script src="game/armas.js?v=118"></script>
-<script src="game/cuerpos.js?v=118"></script>
-<script src="game/ramadas.js?v=118"></script>
-<script src="game/jefes.js?v=118"></script>
-<script src="game/fonda.js?v=118"></script>
-<script src="demo.js?v=118"></script>
+<script src="game/historia.js?v=119"></script>
+<script src="game/zombis.js?v=119"></script>
+<script src="game/stages.js?v=119"></script>
+<script src="game/metro.js?v=119"></script>
+<script src="game/equipo.js?v=119"></script>
+<script src="game/armas.js?v=119"></script>
+<script src="game/cuerpos.js?v=119"></script>
+<script src="game/ramadas.js?v=119"></script>
+<script src="game/jefes.js?v=119"></script>
+<script src="game/fonda.js?v=119"></script>
+<script src="demo.js?v=119"></script>
 </body></html>

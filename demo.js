@@ -518,7 +518,7 @@ window.Arena = (() => {
     if(campaign==='recibo'&&!recibo)campaign=true;
     if(campaign&&!recibo&&!viaDe(campaign))return;   // destino desconocido: no se toca nada
     via=recibo?VIAS[recibo.origen]:campaign?viaDe(campaign):Alameda;
-    route=recibo?via.create(choice.id,false):campaign?via.create(choice.id,true):null;
+    route=recibo?via.create(choice.id,false):campaign?via.create(choice.id,!laboratorio18):null;
     panel.classList.toggle('campaign',!!route);
     panel.setAttribute('aria-label',route?via.aria:'Santa Lucía');
     $('fight').setAttribute('aria-label',route?via.goal:'Combate contra tres oleadas');
