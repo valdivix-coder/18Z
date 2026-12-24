@@ -1,20 +1,20 @@
 {
  "fecha": "24 de diciembre de 2026",
  "aqui": "Metro",
- "titulo": "El jefe del Metro ya se puede retomar",
+ "titulo": "Maqueta: la cabina del Metro, de costado",
  "hecho": [
-  "Si cierras el juego en la pelea, vuelves al jefe y no a Toesca.",
-  "FRENAR y PAUSA responden aunque muevas la palanca.",
-  "Se sumó la auditoría de estabilidad sin perder arte.",
-  "Pruebas completas en verde: 42 grupos y 3.182 comprobaciones."
+  "Al perder con el conductor vuelves con 100 de salud.",
+  "El conductor y MC Zombie quedaron a escala de los luchadores.",
+  "Maqueta de la nueva escena: seis cuadros hechos en el juego.",
+  "Lámina de medidas: por qué la cabina se veía enorme."
  ],
- "ahora": "B123 en la rama arte/maestro. Queda cerrado el jefe del Metro. La versión pública sigue en B115 hasta que autorices la fusión.",
+ "ahora": "B124 en la rama arte/maestro. La escena de costado es una maqueta: se programa cuando la apruebes. La versión pública sigue en B115.",
  "falta": {
   "cod": "La victoria y el final oscuro.",
   "arte": "Nada frenado por arte. Falta comparar la cabina con fotos.",
   "tel": "Mediciones en iPhone y Android."
  },
- "probar": "Entra, elige PRUEBAS, luego Cabina, y frena el tren con la palanca tomada.",
+ "probar": "Entra, elige PRUEBAS y luego MC Zombie o Cabina para ver los nuevos tamaños.",
  "enlace": "https://18-z-git-arte-maestro-neuralia1.vercel.app/?niveles=1",
- "boton": "JUGAR B123"
+ "boton": "JUGAR B124"
 }

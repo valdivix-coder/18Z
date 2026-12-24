@@ -1,5 +1,10 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B124 · Jefes a escala y maqueta de la cabina en perfil, en arte/maestro (24 dic).** Pedido de Simón. No fusionar a main sin autorización.
+
+- **En el juego:** perder con el conductor, por golpes o por tiempo, vuelve a la cabina con 100 de salud. `dibujoTren` usa 199 en vez de 220: el conductor mide 172 y MC Zombie 184, contra 177 de los luchadores. Solo cambia el dibujo.
+- **Maqueta, sin construir:** la cabina actual se mira de frente en un juego que se mira de costado. [Secuencia](../arte/maquetas/cabina/secuencia.png), [medidas](../arte/maquetas/cabina/medidas.png) y diseño en [CABINA.md](CABINA.md). **Esperar la aprobación de Simón y su elección entre 5A y 5B antes de programarla.** `retratar.py` y `laminas.py` las rehacen con el motor real.
+
 **B123 · Pruebas pendientes y estabilidad, en arte/maestro (24 dic).** No fusionar a main sin autorización de Simón. Hecho sobre B122 sin tocar su arte ni los parámetros de combate:
 
 - **Punto de partida medido.** Las 40 suites completas sobre `2d7b020`: 39 en verde y `test-demo` cayó en «se mueve» con tres suites a la vez; sola pasó 2 de 2. El primer cuadro de la pelea tarda ~200 ms en este equipo, también en main, y con el procesador ocupado se traga la tecla de 310 ms. Correrla sola. El codo de Tatán con terremoto pasa el umbral de 10 px (`test-equipo`, 290).
