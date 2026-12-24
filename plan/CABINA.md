@@ -1,6 +1,6 @@
 # C08 · Último tren al Parque
 
-**Corte B121 · Prototipo jugable en arte/maestro.** La columna de trabajo siguiente distingue lo medido de las metas. La ficha C08 sigue abierta.
+**Corte B123 · Jugable y con reanudación en arte/maestro.** La columna de trabajo siguiente distingue lo medido de las metas. Los criterios de la ficha C08 están en `test-metro` y `test-cabina`; dificultad, tacto y lectura en teléfono quedan en A11.
 
 | Punto | Estado en la vista de desarrollo |
 | --- | --- |
@@ -9,8 +9,10 @@
 | Premio | Segundo aire suma hasta 35 de salud y libera el especial. Tras la derrota deja pasar por la derecha. |
 | Cabina | B121 usa cabina-02 con doble manómetro, radio, vía en trinchera y freno a la derecha. Interpretación de ficción pendiente de contraste fotográfico. Cartela de 3,5 s y luego 3600 pasos de combate. Conductor con 1240 de salud y resistencia fuera de la recuperación. |
 | Medición | En la simulación de puños y cambio de carril con Pedrito, 676 pasos contra el MC y 2071 contra el conductor. Quedaron 1530 pasos del reloj, unos 25,5 s. No son segundos de pared. |
-| Control | Si vence el reloj se reintenta la cabina. Al cerrar la aplicación se conserva Toesca hasta la frenada para no acreditar Parque antes de tiempo ni cambiar el formato de guardado. |
-| Validación pendiente | Reanudar directamente en el MC tras recargar sin alterar guardados previos, contrastar arte, voces, medir accesibilidad y dificultad en celular. |
+| Control | Si vence el reloj se reintenta la cabina. Al despejar Toesca el control pasa a `parque` con la marca `mc:true`: cerrar la aplicación, o perder una vida antes de los jefes, vuelve al inicio de MC Zombie. También desde la cabina, porque su instantánea vive solo en memoria. FRENAR borra la marca y guarda la llegada. Un control en `parque` sin marca, o con una marca distinta, vale como antes. |
+| Avisos | Con y sin asistencia, reaccionando 0,4 s tarde, ondas, bajo, manotazo y embestida dejan salida ilesa desde todas las posiciones probadas. Quedarse quieto duele. |
+| Dedos | FRENAR, PAUSA y VER TRANSMISIÓN responden con la otra mano en la palanca. Antes esperaban un `click` que el navegador no emite con dos dedos. |
+| Validación pendiente | Contrastar arte y uniforme, voces, y medir accesibilidad y dificultad en celular con personas. |
 
 Las secciones siguientes son especificaciones de diseño.  El conductor reemplaza al guitarrista. No hay otro músico después de MC Zombie. Mantener los controles de combate, el daño, los alcances y los tiempos de personajes existentes. Cada bloque requiere revisión antes del siguiente.
 

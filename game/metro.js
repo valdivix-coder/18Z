@@ -179,6 +179,7 @@ const trenDe=cfg=>{
     if(n&&n.version===2){
       const index=sectors.findIndex(x=>x.id===n.estacion);
       const s=index<0?null:{...n,index};delete s?.estacion;delete s?.version;
+      if(s&&!(s.mc===true&&cfg.jefes&&index===last))delete s.mc;      // C08: marca opcional; un guardado anterior no la trae y vale igual
       return s&&valido({...s},id)?{version:1,...s}:null;
     }
     // v2 manda cuando existe: solo si falta se mira v1.
@@ -219,12 +220,15 @@ const trenDe=cfg=>{
     // 1 = ya salio. Vive en la RUTA y no en el guardado: reanudar desde un control
     // crea una ruta nueva, asi que evento y puntaje (que vuelve al del control)
     // se reinician juntos. Desde el indice 2 en adelante ese tramo ya se corrio.
-    return {via:cfg.id,safe,cam:sectors[safe.index].start,x:306,
+    // C08: con `mc` se retoma al empezar los jefes, el tren andando y con la luz ya de vuelta: el punto exacto donde entra MC Zombie.
+    const c=cfg.apagon,enJefes=!!(cfg.jefes&&safe.mc&&safe.index===last);
+    const cam=enJefes?sectors[last-1].start+c.umbral*sectors[last].width+c.senal+c.emerg+c.retorno:sectors[safe.index].start;
+    return {via:cfg.id,safe,cam,x:306,ultimoTramo:enJefes,
       pasajero:cfg.pasajero?(safe.index>=cfg.pasajero.tramo?1:0):1,abordo:false,frenaOn:false,sonido:null,
       // C07 · el apagon. fase 0 pendiente, 1 señal, 2 luz de emergencia, 3 retorno, 4 hecho.
       // Vive en la ruta (como el pasajero): reanudar desde un control crea una ruta nueva.
       apagon:cfg.apagon?{fase:safe.index>=cfg.apagon.tramo?4:0,t:0,golpe:false,aviso:false}:null,
-      speed:0,doors:0,lean:0,anden:safe.index?1:0,
+      speed:enJefes?1:0,doors:0,lean:0,anden:safe.index&&!enJefes?1:0,
       locked:false,wait:0,stairs:0,banner:0,volatile:false,chain:0,killStep:-9999};
   }
   // Devuelve true cuando las puertas acaban de quedar abiertas en la
@@ -630,6 +634,7 @@ const Linea2=trenDe({
   avisoFin:'VAGÓN DESPEJADO   /   BAJA POR LA DERECHA  ▸',
   salida:{x:810,y:392},salidaManual:770,
   apagon:{tramo:2,umbral:.4,senal:60,emerg:90,retorno:30},
+  jefes:true,      // C08: MC Zombie y el conductor, antes de frenar en el Parque
   // R04: la etapa 2 paga su victoria al bajar y desde ahi se continua a las Ramadas (etapa 3).
   sigue:'ramadas',bono:true,conserva:false,
   senal:{parque:{tipo:'motivo',claridad:.6,texto:'RE · LA · FA   /   LA SEÑAL CRECE EN PARQUE O’HIGGINS'}},

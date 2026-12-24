@@ -57,6 +57,7 @@ SUITES = [
     "test-armas.py",        # R15: bate, letrero y semaforo portatiles
     "test-blindado.py",     # N4: Paco Zombie, el jefe de la Alameda (antes R16)
     "test-continuidad.py",  # R17: la Alameda entera, tres heroes, dos esquemas, postal y señal
+    "test-cabina.py",       # C08: retomar en el jefe, dos pulgares y avisos con salida
     "test-auditoria.py",    # la auditoria del 24 dic: lo que estaba roto, el robot al azar y la politica de seguridad
     "test-estabilidad.py",  # R10: 100 secuencias, 30 navegaciones y 20 interrupciones por mano
 ]

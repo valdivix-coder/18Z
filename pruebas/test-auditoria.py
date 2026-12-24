@@ -159,7 +159,7 @@ with sync_playwright() as pw:
 
     # ---------- 9 ----------
     pg = nueva(); total = poderes = 0; mal = {}
-    for n, (h, v) in enumerate([("tatan", True), ("lamami", "metro"), ("pedrito", "combinacion"), ("lamon", "linea2"), ("elboris", "ramadas"), ("tiaevelyn", "fonda"), ("eltono", "fonda"), ("eltono", False)]):
+    for n, (h, v) in enumerate([("tatan", True), ("lamami", "metro"), ("pedrito", "combinacion"), ("lamon", "linea2"), ("elboris", "ramadas"), ("tiaevelyn", "fonda"), ("eltono", "fonda"), ("falzate", "ramadas"), ("eltono", False)]):
         pg.evaluate("localStorage.clear()"); abre(pg, h, v); r = pg.evaluate("s=>probe(s)", ROBOT.replace("SEM", str(700 + n)).replace("PASOS", "5000")); total += r["s"]; poderes += r["poderes"]
         if r["mal"]: mal[h + " " + r["via"]] = r["mal"]
         pg.evaluate("probe('exit()')")

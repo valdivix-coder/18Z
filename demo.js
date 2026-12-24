@@ -249,7 +249,7 @@ window.Arena = (() => {
     if(!id)return;
     leer(id==='tele'?Historia.tele(hero):Historia.kiosco(Alameda.portadas,hero),()=>marcaVisto(id));
   }
-  $('mirar').onclick=mirar;
+  alConfirmar($('mirar'),mirar);
   function lecturaTick(){
     const id=lugarLectura(),boton=$('mirar');
     boton.hidden=!id;
@@ -614,7 +614,7 @@ window.Arena = (() => {
     preparaAtlas();      // R16: se prepara en la CARGA (una vez): en plena pelea seria un tiron
     reset();
     if(laboratorio18&&via===Linea2&&['mc','cabina'].includes(laboratorio18.punto)){
-      route.ultimoTramo=true;route.safe.index=2;route.cam=1332;route.speed=1;route.apagon.fase=4;
+      route=via.create(choice.id,false,{index:2,mc:true});
       entrarTren(laboratorio18.punto==='mc'?'mc':'intro');
     }
     if(!abreVispera())resume();
@@ -1418,8 +1418,7 @@ window.Arena = (() => {
     via.fotografiar?.(route,conEquipo);
     // `load` rechaza una partida con racha sobre 200 o puntaje sobre 99000: sin este tope, jugar demasiado bien la borraba.
     route.safe.best=tope(route.safe.best,200);route.safe.score=tope(route.safe.score,99000);
-    const base=route.desdeToesca&&!route.detenido?{...route.desdeToesca,lives:route.safe.lives,assist:route.safe.assist}:route.safe;
-    route.volatile=!via.save(hero.id,base);
+    route.volatile=!via.save(hero.id,route.safe);
   }
   // Lo que viaja con la partida al pasar de un escenario a otro. La carga va validada y solo
   // con enteros; los proyectiles en vuelo NO viajan (se desechan al dejar el nivel).
@@ -1542,9 +1541,11 @@ window.Arena = (() => {
     clearInput();$('frenar').hidden=true;
     route.tren=null;route.detenido=true;route.abordo=false;
     route.cam=Linea2.sectors[2].start-80;
+    delete route.safe.mc;                 // recien ahora la llegada es de verdad: cerrar aqui ya no devuelve a la pelea
+    Object.assign(route.safe,{score,kills,hp:p.hp,elapsed:now,best:p.best||0,assist:!!p.usedAssist});checkpoint();
     notice('¡FRENANDO!   /   PARQUE O’HIGGINS',120);
   }
-  $('frenar').onclick=frenar;
+  alConfirmar($('frenar'),frenar);      // con la otra mano en la palanca el telefono no emite `click`: hay que oir el dedo
   function pasoTren(){
     if(via!==Linea2||route.safe.index!==2||route.detenido||!route.ultimoTramo||route.apagon.fase!==4)return false;
     route.rodado=(route.rodado||0)+route.speed;
@@ -1643,8 +1644,8 @@ window.Arena = (() => {
     }
     if(++route.wait<36)return;
     route.locked=false;route.wait=0;cards=[];
-    // El formato de guardado anterior identifica parque como llegada. No acreditarla al salir de Toesca.
-    if(via===Linea2&&safe.index===1){route.ultimoTramo=true;route.desdeToesca={...safe};}
+    // C08: un guardado en `parque` a secas es de quien ya llego. Con `mc` falta vencer a los dos jefes y frenar: se retoma ahi.
+    if(via===Linea2&&safe.index===1)route.ultimoTramo=safe.mc=true;
     Object.assign(safe,{index:safe.index+1,score,kills,hp:p.hp,elapsed:now,best:p.best||0,assist:!!p.usedAssist});
     checkpoint(true);Firma.sound('wave');
     // R17: una misma señal (re-la-fa) enlaza las cuatro etapas, siempre tambien por escrito
@@ -2160,10 +2161,11 @@ window.Arena = (() => {
     if(steps<e.flash)ctx.filter='brightness(1.9)';
     Jefes.tren.figura(ctx,art[mc?4:7],e.pose,e.x,e.y,h,e.face);ctx.restore();
   }
+  const enCabina=d=>!!d&&['intro','conductor','freno'].includes(d.fase);      // la lamina de la cabina tapa todo: el vagon no se dibuja debajo
   function fondoTren(d){
     const e=d.e;
     ctx.save();
-    if(['intro','conductor','freno'].includes(d.fase)){
+    if(enCabina(d)){
       Jefes.tren.cabina(ctx,art[8],steps,REDUCE);
       if(d.fase==='intro'){
         dibujoTren({x:755,y:424,face:-1,pose:d.t<130?4:2,tren:'conductor'});
@@ -2583,7 +2585,7 @@ window.Arena = (() => {
     $('frenar').hidden=!active()||route?.tren?.fase!=='freno';
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,960,540);
-    if(route){route.reducido=REDUCE;route.paso=steps;route.tema=relojTema();via.back(ctx,route,art);dibujaBajada();}
+    if(route){route.reducido=REDUCE;route.paso=steps;route.tema=relojTema();if(!enCabina(route.tren))via.back(ctx,route,art);dibujaBajada();}
     if(route?.tren)fondoTren(route.tren);
     if(route?.duelo?.fase==='relevo'){if(relevoPag!==null)Jefes.escena(ctx,relevoPag,art[2]);coach.hidden=true;return;}
     if(route?.stairs>=96){coach.hidden=true;return;}
@@ -3060,7 +3062,7 @@ window.Arena = (() => {
   }
   $('equip').onpointerdown=e=>{if(!active())return;e.preventDefault();press('equip');};
   $('equip').onclick=e=>{if(!e.detail)press('equip');};
-  $('pause').onclick=pause;
+  alConfirmar($('pause'),pause);
   window.addEventListener('blur',pause);
   window.addEventListener("resize",()=>{if(innerHeight>innerWidth*1.02)pause();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
