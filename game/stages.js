@@ -2,7 +2,7 @@
 const Alameda=(()=>{
   const map=[
     ['moneda','La Moneda',1600,570,0,[['walk','walk','walk']]],
-    ['kiosco','El Kioskito',1400,610,1,[['walk','walk'],['walk','heavy']]],
+    ['kiosco','Centro',1400,610,1,[['walk','walk'],['walk','heavy']]],
     ['cerro','Santa Lucía',1800,800,-1,[['walk','runner','walk'],['heavy','walk','runner']]],
     ['plaza','Plaza Baquedano',2200,1170,2,[['walk','runner','walk'],['heavy','walk','runner','walk']]],
     ['metro','Metro Baquedano',1100,410,3,[['walk','runner','heavy'],['paco']]]
@@ -76,10 +76,10 @@ const Alameda=(()=>{
   const views=[
     [0,'La Moneda','',6,2,413],
     [1080,'Galería BCD','Paseo Ahumada',5,2,474],
-    [1620,'El Kioskito','San Antonio',5,483,474],
-    [2340,'Biblioteca Nacional','Mac Iver',6,420,423],
+    [1620,'Biblioteca Nacional','Mac Iver',6,420,423],
     [3300,'Santa Lucía','Santa Lucía',6,849,402],
-    [4550,'GAM','José V. Lastarria',4,2,413],
+    [4000,'El Kioskito','José V. Lastarria',5,483,474],
+    [4660,'GAM','Portugal',4,2,413],
     [5480,'Plaza Baquedano','Vicuña Mackenna',4,420,410],
     [7000,'Metro Baquedano','Providencia',4,837,414]
   ];
@@ -140,7 +140,7 @@ const Alameda=(()=>{
     {id:'planb',cab:'Revista Plan B',tit:'¿Zombis en la micro? Cede el asiento',papel:'#cfe3ea',banda:'#1f6f8b'},
     {id:'yahora',cab:'Revista ¿Y ahora?',tit:'¿Es zombi o solo te dejó en visto?',papel:'#f2d3e4',banda:'#a23b78'}
   ];
-  const MURO={x:1800,w:360,y:183,h:165};
+  const MURO={x:4150,w:360,y:183,h:165};
   const BCD={x:1280,w:150,texto:'VIRUS EN SANTIAGO · TODO VA A ESTAR BIEN'};
   function palabras(ctx,txt,ancho){
     const out=[];let linea='';
@@ -500,7 +500,7 @@ const Alameda=(()=>{
       const img=art[slot];
       // Los locales y la vía se desplazan exactamente igual. Solo los hitos
       // lejanos tienen profundidad, acotada para no cruzar el poste de corte.
-      const ancho=Math.min(start===5480?1090:1200,w),extra=w-ancho;
+      const ancho=Math.min(start===1620?w:start===5480?1090:1200,w),extra=w-ancho;
       const offset=extra?Math.round(extra*Math.min(1,Math.max(0,-x/(w-960)))):0;
       ctx.drawImage(img,0,sy,img.width,h,x+offset,0,ancho,394);
     }
@@ -566,7 +566,7 @@ const Alameda=(()=>{
   }
   function aviso(r,sector){
     // El Kioskito: 260 pasos, dos mitades, descartable sin inmovilizar. La flecha sigue hacia el oriente.
-    if(sector.id==='kiosco')return ['VENDEDOR   /   ¡OIGA! EN TODAS LAS RADIOS SUENAN TRES NOTAS  ▸',260,'VENDEDOR   /   SIGA AL ORIENTE. YO CUIDO LOS DIARIOS  ▸'];
+    if(sector.id==='cerro')return ['VENDEDOR   /   ¡OIGA! EN TODAS LAS RADIOS SUENAN TRES NOTAS  ▸',260,'VENDEDOR   /   SIGA AL ORIENTE. YO CUIDO LOS DIARIOS  ▸'];
     const next=sectors[r.safe.index];
     return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'CAYÓ PACO ZOMBIE   /   ALGO SE LE SALIÓ DEL BOLSILLO',110];
   }

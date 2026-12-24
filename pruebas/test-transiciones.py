@@ -13,7 +13,7 @@ async def main():
         await pg.evaluate("window.introSong=A.song")
         await pg.click("#cta")
         ok(await pg.evaluate("introSong!==A.song && A.cue==='elenco' && !fx.classList.contains('on') && selFx.classList.contains('on')"),"tema propio, un solo fuego")
-        for cid in ['tatan','tiaevelyn','elboris','lamami','pedrito','lamon','eltono']:
+        for cid in ['tatan','tiaevelyn','elboris','lamami','pedrito','lamon','eltono','falzate']:
             # por ID y no por posicion: la grilla va alfabetica
             await ayuda.tocar_casilla(pg,await ayuda.indice(pg,cid))
             await pg.keyboard.press("Enter")
@@ -34,7 +34,7 @@ async def main():
         ok(await pg.evaluate("!SEL.abierta && !replayBtn.hidden && fx.classList.contains('on')"),"volver a portada")
         await pg.click("#roster")
         await pg.wait_for_function("Arena.state.mode==='fight'",timeout=4500)
-        ok(await pg.evaluate("Arena.state.hero==='eltono'"),"juego rápido recuerda elección")
+        ok(await pg.evaluate("Arena.state.hero")==cid,"juego rápido recuerda elección")
         # ---------- R08 · pantalla blanca y retorno de una carga vieja (V1 a V4) ----------
         SRC = (Path(ayuda.RAIZ) / "demo.js").read_text()
         async def nuevo():

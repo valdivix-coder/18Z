@@ -93,7 +93,7 @@ with sync_playwright() as pw:
     ok(p2.evaluate("retomo.hidden"), "irse desde la pausa es a proposito: arranque de siempre")
     AHORA = p2.evaluate("Date.now()")
     for nombre, v in (("de hace una hora", dict(v=1, hero="lamon", via="fonda", lugar="x", t=AHORA - 3600e3, fin=None)), ("del futuro", dict(v=1, hero="lamon", via=None, lugar="x", t=AHORA + 9e8, fin="oculta")),
-                      ("de un luchador que no pelea", dict(v=1, hero="falzate", via=None, lugar="x", t=AHORA, fin="oculta")), ("rota", "{no"), ("de otro formato", dict(v=9, hero=1))):
+                      ("de un luchador que no pelea", dict(v=1, hero="reserva", via=None, lugar="x", t=AHORA, fin="oculta")), ("rota", "{no"), ("de otro formato", dict(v=9, hero=1))):
         p2.evaluate("v=>localStorage.setItem('18z.viva.v1',v)", v if isinstance(v, str) else json.dumps(v)); p2.reload(); p2.wait_for_selector("#title.ready"); p2.wait_for_timeout(150)
         ok(p2.evaluate("retomo.hidden && localStorage.getItem('18z.viva.v1')===null"), "una marca " + nombre + " se ignora y se limpia")
     p2.evaluate("v=>localStorage.setItem('18z.viva.v1',v)", json.dumps(dict(v=1, hero="lamami", via=None, lugar="Santa Lucía", t=p2.evaluate("Date.now()"), fin="oculta"))); p2.reload(); p2.wait_for_selector("#retomo:not([hidden])")

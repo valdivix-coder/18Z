@@ -809,7 +809,7 @@ with sync_playwright() as pw:
        'para en las tres estaciones; en destino queda con las puertas abiertas y NO baja solo', ciclos)
 
     # --- desde la portada, con los tres luchadores, hasta el anden
-    for h in ('pedrito','lamon','eltono','lamami','elboris','tatan','tiaevelyn'):
+    for h in ('pedrito','lamon','eltono','lamami','elboris','tatan','tiaevelyn','falzate'):
         L2 = dict(version=2,id=h,estacion='toesca',hp=80,lives=3,kills=60,score=9000,elapsed=200,best=9,assist=False)
         ctx,pr,fallos = abrir(None,h,{'18z.l2.v1.'+h:_json.dumps(L2)})
         pr.evaluate("()=>{window.__cortes=[];const o=Firma.cut;Firma.cut=function(...a){window.__cortes.push(a[0]||'');return o.apply(this,a)}}")
@@ -872,6 +872,7 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
         ok(fin['score']==sc+1000+5*hp and fin['w']==1 and fin['share'],
            h+': una sola victoria, bono 1000 + 5 x salud y postal disponible', [sc,hp,fin])
         ok(fin['t'].startswith('STAGE 2'),h+': la etapa 2 se completa al bajar', fin)
+        ok(pr.is_visible('#cierreFoto') and 'DETUVISTE EL TREN' in pr.inner_text('#cierreTabla').upper() and 'ramadas' in pr.inner_text('#cierreNota').lower(),h+': destino, logro y objetivo al salir')
         if h=='pedrito':
             pr.tap('#share'); pr.wait_for_selector('#bajar')
             ok('Última parada' in pr.evaluate("document.getElementById('resumenLogro').textContent"),

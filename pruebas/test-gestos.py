@@ -25,7 +25,9 @@ async def main():
         esp = await nombre_en(4)
         await pg.keyboard.press("ArrowDown")
         ok(await pg.evaluate("p1NameTxt.textContent")==esp, "abajo", esp)
-        # una ficha que hoy no pelea, sea cual sea: el reparto crece y la casilla fija dejaba de servir
+        # Las ocho fichas ya pelean. Simular una vacante solo durante este caso negativo.
+        ok(await pg.evaluate("GRILLA.length===8 && GRILLA.every(h=>h.power)"),"ocho disponibles")
+        poder = await pg.evaluate("()=>{const h=GRILLA.find(h=>h.id==='falzate'),v=h.power;h.power=false;return v}")
         await ayuda.tocar_casilla(pg, await pg.evaluate("GRILLA.findIndex(h=>!h.power)"))
         ok(await pg.evaluate("GRILLA[(GRILLA.findIndex("
                              "h=>h.nom.toUpperCase()===p1NameTxt.textContent))].power")
@@ -34,6 +36,7 @@ async def main():
         ok(await pg.evaluate("SEL.abierta && goBtn.disabled && !available.hidden"),"ficha sin combate")
         await pg.keyboard.press("Enter")
         ok(await pg.evaluate("SEL.abierta && !goBtn.disabled"),"ver jugables sin empezar partida")
+        await pg.evaluate("v=>{GRILLA.find(h=>h.id==='falzate').power=v}",poder)
         await pg.keyboard.press("Escape")
         ok(await pg.evaluate("!SEL.abierta"),"Escape cierra")
         # El foco queda donde lo dejo `salir()` —el boton de portada—, y

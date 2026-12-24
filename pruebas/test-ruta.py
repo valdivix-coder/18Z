@@ -36,14 +36,14 @@ with sync_playwright() as pw:
         """),'palacio despejado y tres televisores delante de BCD, antes del kiosco')
     ok(run("""const c=document.createElement('canvas').getContext('2d'),capas=[];
         const dibuja=c.drawImage.bind(c);
-        c.drawImage=(img,...a)=>{if(a.length===8 && a[7]===394)capas.push([art.indexOf(img),a[4],a[6]]);
+        c.drawImage=(img,...a)=>{if(a.length===8 && a[7]===394)capas.push([art.indexOf(img),a[4],a[6],a[1]]);
           dibuja(img,...a);};
         Alameda.back(c,{cam:0,stairs:0},art);
         if(capas.length!==1||capas[0][0]!==6)return false;
         for(const cam of [620,870,1070]){
           capas.length=0;Alameda.back(c,{cam,stairs:0},art);
           const tienda=capas.find(([id,x,w])=>id===5 && x+w/2===1350-cam);
-          if(!tienda||capas.some(([id,x,w])=>id===6&&x+w>tienda[1]))return false;
+          if(!tienda||capas.some(([id,x,w,sy])=>id===6&&sy===2&&x+w>tienda[1]))return false;
         }
         return true;
         """),'la vitrina se mueve con M04 sin superponerse al palacio')

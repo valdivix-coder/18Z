@@ -1,19 +1,19 @@
 {
  "fecha":"24 de diciembre de 2026",
  "aqui":"Metro",
- "titulo":"Frena el tren antes del choque",
+ "titulo":"De la señal perdida al freno",
  "hecho":[
-  "Ocho accesos de prueba sin afectar la campaña.",
-  "Paco sigue tu carril antes de iniciar la carga.",
-  "MC Zombie ataca con ondas y con el bajo.",
-  "Segundo aire recupera salud y recarga el especial.",
-  "El conductor protege el freno. Tienes 60 segundos."
+  "Falsate se suma con su rayo morado.",
+  "Nuevo retrato de Pedrito y ocho ritmos de paso.",
+  "BCD completa el reportaje con el podio vacío.",
+  "Siete portadas a elección tras Santa Lucía.",
+  "Cabina renovada y cierre al bajar en el Parque."
  ],
- "ahora":"B120 en arte/maestro. Los siete luchadores superaron ambos duelos en simulación. Falta validar la dificultad con jugadores.",
+ "ahora":"B121 en arte/maestro. La nota del carabinero guía al Metro. Al detener el tren y bajar, las luces de las ramadas indican la ruta.",
  "falta":{
  "cod":"Reanudar en el jefe tras cerrar la aplicación.",
- "arte":"Contrastar la cabina y el uniforme con fotos reales.",
- "tel":"Medir los fallos y el tiempo restante en la cabina."
+ "arte":"Contrastar cabina y uniforme con material real.",
+ "tel":"Medir lectura, dificultad y controles en teléfonos."
  },
- "probar":"Elige MC Zombie. Sigue a la derecha, vence al conductor, pulsa FRENAR y baja en Parque O’Higgins."
+ "probar":"Elige Falsate y mantén puño. Para ir directo al freno, elige Cabina y vence al conductor en 60 segundos."
 }

@@ -267,11 +267,11 @@ const Jefes=(()=>{
       // Durmientes en perspectiva: el paso se acelera al alejarse del horizonte.
       c.save();
       for(let i=0;i<12;i++){
-        const k=((i+pasos/9)%12/12)**2,w=8+42*k;
+        const k=((i+pasos/9)%12/12)**2,w=2+34*k;
         c.fillStyle='#facb9780';c.fillRect(480-w,181+k*50,2*w,1+2*k);
       }
       for(let i=0;i<10;i++){
-        c.fillStyle=(Math.floor(pasos/27)+i)%4?'#9adeda':'#f66444';c.fillRect(408+i*14,258,7,3);
+        c.fillStyle=(Math.floor(pasos/27)+i)%4?'#9adeda':'#f66444';c.fillRect(552+i*5,265,3,3);
       }
       c.restore();
     }

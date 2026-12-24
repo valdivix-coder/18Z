@@ -1,13 +1,13 @@
 # C08 · Último tren al Parque
 
-**Corte B120 · Prototipo jugable en arte/maestro.** La columna de trabajo siguiente distingue lo medido de las metas. La ficha C08 sigue abierta.
+**Corte B121 · Prototipo jugable en arte/maestro.** La columna de trabajo siguiente distingue lo medido de las metas. La ficha C08 sigue abierta.
 
 | Punto | Estado en la vista de desarrollo |
 | --- | --- |
 | Entrada | [Elegir nivel](https://18-z-git-arte-maestro-neuralia1.vercel.app/?niveles=1) en portada. Datos temporales en memoria. Abrir de nuevo para reiniciar. |
 | Después de Toesca | Espera a limpiar el vagón tras C07. MC Zombie tiene 420 de vida. El acople abre la ventana de daño completo. |
 | Premio | Segundo aire suma hasta 35 de salud y libera el especial. Tras la derrota deja pasar por la derecha. |
-| Cabina | Arte provisional de ficción. Cartela de 3,5 s y luego 3600 pasos de combate. Conductor con 1240 de salud y resistencia fuera de la recuperación. |
+| Cabina | B121 usa cabina-02 con doble manómetro, radio, vía en trinchera y freno a la derecha. Interpretación de ficción pendiente de contraste fotográfico. Cartela de 3,5 s y luego 3600 pasos de combate. Conductor con 1240 de salud y resistencia fuera de la recuperación. |
 | Medición | En la simulación de puños y cambio de carril con Pedrito, 676 pasos contra el MC y 2071 contra el conductor. Quedaron 1530 pasos del reloj, unos 25,5 s. No son segundos de pared. |
 | Control | Si vence el reloj se reintenta la cabina. Al cerrar la aplicación se conserva Toesca hasta la frenada para no acreditar Parque antes de tiempo ni cambiar el formato de guardado. |
 | Validación pendiente | Reanudar directamente en el MC tras recargar sin alterar guardados previos, contrastar arte, voces, medir accesibilidad y dificultad en celular. |
@@ -36,7 +36,7 @@ El conductor está encorvado sobre el tablero. El tren cruza una luz de servicio
 
 Cerrar al confirmar o a los 4 s. Consumir la entrada. Mostrar 60 antes del primer paso controlable. No descontar durante la ventana, pausa, suspensión, reaparición ni cuando el juego pierde foco. Descartar el delta acumulado al volver. Usar el reloj de simulación existente. No usar temporizadores de pared.
 
-* Prototipo para medir con los siete luchadores. Solo un rival, sin refuerzos. Salud de prueba en B120 de 1240. Reusar daño y alcance del pesado. Alternar manotazo y embestida recta. Levanta el brazo durante 0,8 s antes del primero y se agacha 1 s antes de la segunda. Fijar el carril al avisar. Tras fallar queda expuesto 1,4 s. Bajo media vida alternar el orden y conservar los avisos. No bloquear el camino de esquiva.
+* Prototipo para medir con los ocho luchadores. Solo un rival, sin refuerzos. Salud de prueba en B120 de 1240. Reusar daño y alcance del pesado. Alternar manotazo y embestida recta. Levanta el brazo durante 0,8 s antes del primero y se agacha 1 s antes de la segunda. Fijar el carril al avisar. Tras fallar queda expuesto 1,4 s. Bajo media vida alternar el orden y conservar los avisos. No bloquear el camino de esquiva.
 * Cuenta visible en segundos redondeados hacia arriba. A 15 s encender el contorno del visor y añadir pulso de radio. Últimos 5 s con cifra y tono por segundo. Sin destellos. El golpe válido del último paso tiene prioridad sobre el vencimiento.
 * Objetivo de prueba con cada personaje, con y sin asistencia. Juego competente sin armas en 35–45 s. Dos fallos recuperables en menos de 60 s. Esperar sin actuar no basta. Si queda fuera, ajustar solo la salud nueva y repetir. No declarar balance hasta medir con personas en celular.
 * Al vencer, congelar el reloj y retirar amenazas. Si se agota antes, el letrero del Parque pasa de largo. «Nos pasamos de estación». Reintentar desde la cabina con los valores de entrada, sin sumar puntos repetidos ni volver a luchar con el MC. Mantener esta instantánea en memoria. Recarga completa según C08, sin inventar nuevos datos persistentes.

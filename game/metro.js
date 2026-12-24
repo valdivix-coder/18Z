@@ -550,7 +550,7 @@ const trenDe=cfg=>{
   }
   return {id:cfg.id,etapa:cfg.etapa,sectors,get,length,load,save,create,travel,visible,
     avance,wave,pista,aviso,pasajero,penumbra,back:fondoDetenido(back),front,
-    assets:cfg.id==='linea2'?['rapero-01','parlante-01','ondas-01','conductor-01','cabina-01']:[],music:'tunel',title:cfg.title,aria:cfg.aria,goal:cfg.goal,salida:cfg.salida,
+    assets:cfg.id==='linea2'?['rapero-01','parlante-01','ondas-01','conductor-01','cabina-02']:[],music:'tunel',title:cfg.title,aria:cfg.aria,goal:cfg.goal,salida:cfg.salida,
     senal:cfg.senal,sigue:cfg.sigue,bono:cfg.bono,conserva:cfg.conserva,final:cfg.final};
 };
 

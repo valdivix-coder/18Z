@@ -211,7 +211,7 @@ window.Arena = (() => {
     if(mode==='off'||Historia.abierta)return false;
     deVuelta=mode==='pause'?'pause':'fight';
     cancelAnimationFrame(frame);frame=0;clearInput();mode='lectura';
-    stage.classList.add('leyendo');
+    $('mirar').hidden=true;stage.classList.add('leyendo');
     coach.hidden=true;$('equip').hidden=true;$('pause').disabled=true;
     for(const id of ['pad',...buttons])$(id).hidden=true;
     if(deVuelta==='fight')report.hidden=true;
@@ -236,23 +236,48 @@ window.Arena = (() => {
     if(!route||route.via!=='alameda'||route.safe.index!==0||route.safe.kills!==0||route.safe.score!==0||visto(hero.id).intro)return false;
     return leer(Historia.intro(),()=>marcaVisto('intro'));
   }
+  function lugarLectura(){
+    if(!active()||!route||route.via!=='alameda'||route.locked||route.stairs||foes.length||reserve.length||p.jump)return '';
+    const w=route.cam+p.x,m=Alameda.muro;
+    if(w>=1235&&w<=1500)return 'tele';
+    if(w>=m.x-120&&w<=m.x+m.w+60)return 'kiosco';
+    return '';
+  }
+  function mirar(){
+    const id=lugarLectura();
+    if(!id)return;
+    leer(id==='tele'?Historia.tele(hero):Historia.kiosco(Alameda.portadas,hero),()=>marcaVisto(id));
+  }
+  $('mirar').onclick=mirar;
   function lecturaTick(){
+    const id=lugarLectura(),boton=$('mirar');
+    boton.hidden=!id;
+    if(id&&boton.dataset.lugar!==id){
+      boton.dataset.lugar=id;
+      boton.textContent=(touch.matches?'':'E  ·  ')+(id==='tele'?'VER TRANSMISIÓN':'LEER PORTADAS');
+    }
     if(!route||route.via!=='alameda'||route.locked||route.stairs||foes.length||reserve.length||p.jump)return;
-    const w=route.cam+p.x,v=visto(hero.id),m=Alameda.muro;
-    if(!v.tele&&w>=1235&&w<=1500){leer(Historia.tele(hero),()=>marcaVisto('tele'));return;}
-    if(!v.kiosco&&w>=m.x-120&&w<=m.x+m.w+60){leer(Historia.kiosco(Alameda.portadas),()=>marcaVisto('kiosco'));return;}
+    const w=route.cam+p.x;
     if(route.safe.index===5&&!route.safe.papel&&Math.abs(w-papelX())<52&&Math.abs(p.y-PAPEL_Y)<50)
       leer(Historia.papel(hero),()=>{route.safe.papel=true;route.respiro=75;checkpoint();notice('NUEVO OBJETIVO   /   BAJA AL METRO',90);},false);
   }
   $('lectura').onclick=e=>{e.stopPropagation();wakeAudio();if(e.target.id==='lecSalta')Historia.saltar();else Historia.avanzar();};
   $('verNoticias').onclick=()=>{if(mode==='pause')leer(Historia.intro());};
-  $('verPortadas').onclick=()=>{if(mode==='pause')leer(Historia.kiosco(Alameda.portadas));};
+  $('verPortadas').onclick=()=>{if(mode==='pause')leer(Historia.kiosco(Alameda.portadas,hero));};
   // STAGE 1 CLEAR: la misma cuenta de siempre, con presentacion propia. `#stats` sigue ahi para lectores de pantalla.
   function pintaCierre(){
-    if(via!==Alameda)return;
-    const f=(a,b,c='')=>'<p class="'+c+'"><span>'+a+'</span><span>'+b+'</span></p>',plata=route.vueltoOk?Alameda.VUELTO_MAX:Alameda.vuelto(route);
+    if(via!==Alameda&&via!==Linea2)return;
+    const f=(a,b,c='')=>'<p class="'+c+'"><span>'+a+'</span><span>'+b+'</span></p>';
     report.classList.add('cierre');
     $('cierreFoto').src='assets/p-'+hero.id+'.webp';
+    if(via===Linea2){
+      $('cierreTabla').innerHTML=f('¡DETUVISTE EL TREN!','✓')+f('ESTACIÓN','PARQUE O’HIGGINS')
+        +f('ZOMBIS',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
+        +f('PUNTAJE',String(score).padStart(6,'0'),'t');
+      $('cierreNota').textContent='Sigue las luces de las ramadas…';
+      return;
+    }
+    const plata=route.vueltoOk?Alameda.VUELTO_MAX:Alameda.vuelto(route);
     $('cierreNota').textContent='Próxima parada: Parque O’Higgins';
     $('cierreTabla').innerHTML=f('ZOMBIS',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
       +f('VUELTO RESCATADO','$'+String(plata).replace(/\B(?=(\d{3})+$)/g,'.'))+f('PISTAS LEÍDAS',Math.min(11,leidas('portadas').length+leidas('tele').length+1)+' / 11')
@@ -312,6 +337,7 @@ window.Arena = (() => {
       else if(!p.usedPower)hint=(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+' 1,2 S   /   '+hero.power.toUpperCase();
     }
     if(route?.tren)hint=pistaTren(route.tren);
+    if(!$('mirar').hidden)hint='';
     if(route?.detenido&&route.doors===1&&route.banner>65)hint='¡ESA SEÑAL VIENE DE LA GRAN FONDA!';
     if(G()&&!route?.tren&&!hint&&steps<gesto.pistaHasta)hint='TOCA PARA PEGAR   ·   ↔ PATADA   ·   ↑ SALTO   ·   MANTÉN PARA CARGAR';   // un peligro siempre manda sobre la pista
     if(G()&&hint)hint=hint.replace('PALANCA','DESLIZA').replace('MUEVE LA DESLIZA','DESLIZA PARA MOVERTE').replace('TOCA ESQUIVA','↓ ESQUIVA').replace('TOCA PUÑO PARA GOLPEAR','TOCA PARA PEGAR').replace('TOCA PATADA PARA ALEJARLOS','↔ PATADA   ·   ↑ SALTO').replace('MANTÉN PUÑO','MANTÉN PARA CARGAR').replace('TOCA AGARRE PARA LANZAR','↓ AGARRA').replace('TOCA CAMBIAR','↓ TOMA').replace('PATADA EN EL AIRE','BARRE ↔ PATADA AÉREA');
@@ -337,6 +363,7 @@ window.Arena = (() => {
     destello:{damage:18,rx:135,ry:50,push:0,otra:15,vida:27},
     // D02 · La Tía Evelyn: pasa la escoba a ras de suelo. A quien alcanza de frente lo bota y lo deja `bota` segundos en el
     // piso (no a jefes): pega menos que El Toño, pero compra tiempo contra un grupo.
+    rayo:{damage:36,reach:335,width:34,push:12,vida:12},
     barrido:{damage:30,reach:205,width:45,push:26,bota:.7}
   };
   let hero, queued, held=0, fired=false, scale, lastImpact=-1, proy=[], expl=[];
@@ -491,7 +518,7 @@ window.Arena = (() => {
   function message(name,body,action,canShare=false){
     report.classList.toggle('settings',mode==='pause');report.classList.remove('cierre');
     $('relee').hidden=route?.via!=='alameda';
-    coach.hidden=true;
+    $('mirar').hidden=true;coach.hidden=true;
     A.paused=mode!=='ready';A.level();
     clearInput(); report.hidden=false;
     for(const id of ['pad',...buttons]) $(id).hidden=true;
@@ -539,7 +566,7 @@ window.Arena = (() => {
     files.push('camina-'+hero.id,'cuerpo-'+hero.id);
     // La lámina adicional nunca retrasa la entrada ni sobrevive a un cambio de héroe.
     piezas=null;
-    load('piezas-'+hero.id+'-01').then(img=>{if(run===serial)piezas=img;}).catch(()=>{});
+    if(hero.id!=='falzate')load('piezas-'+hero.id+'-01').then(img=>{if(run===serial)piezas=img;}).catch(()=>{});
     try{
       const loaded=await esperar(files,run,()=>{if(mode==='loading')$('stats').textContent='Seguimos cargando…';});
       if(run!==serial)return;
@@ -585,7 +612,7 @@ window.Arena = (() => {
     message(r.resultado.titulo,r.resultado.cuerpo,'CONTINUAR  ▸',r.resultado.share);pintaCierre();
   }
   function reset(){
-    cierraSecuencia();report.classList.remove('cierre');
+    $('mirar').hidden=true;cierraSecuencia();report.classList.remove('cierre');
     cancelAnimationFrame(frame); clearInput();
     lastImpact=-1; steps=0;
     p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0,dodge:0,dodgeCool:0,jump:0,height:0,grip:null,recover:0};
@@ -1099,7 +1126,7 @@ window.Arena = (() => {
         }
       }
     }
-    const [voz,tono]={pedrito:[5,1],lamon:[7,1],eltono:[9,1],lamami:[7,.8],elboris:[9,1.14],tatan:[5,1.17],tiaevelyn:[7,.9]}[hero.id];      // el banco trae tres voces: el tono hace las demas
+    const [voz,tono]={falzate:[9,.82],pedrito:[5,1],lamon:[7,1],eltono:[9,1],lamami:[7,.8],elboris:[9,1.14],tatan:[5,1.17],tiaevelyn:[7,.9]}[hero.id];      // el banco trae tres voces: el tono hace las demas
     A.voice(voz+(kind!=='hit'?1:0),p.x,((kind==='power'?.86:1)+Math.random()*.08)*tono,.34);
     const arma=kind==='hit'&&p.arma?armaDe(p.arma.id):null;      // R15: el puño usa el implemento
     const m=arma||moves[kind];
@@ -1759,6 +1786,7 @@ window.Arena = (() => {
   }
   // Regiones de los dos atlas. Anclar los pies y respetar la altura de cada pose.
   const atlas={
+    falzate:[[59,18,265,347],[430,16,293,349],[875,16,170,349],[41,400,302,350],[421,399,309,351],[804,400,312,350]],
     pedrito:[[51,11,278,350],[419,12,297,348],[861,11,161,351],[25,396,331,350],[416,393,327,355],[777,396,338,352]],
     lamon:[[58,16,268,350],[432,16,288,350],[880,16,160,350],[45,400,294,349],[408,401,336,349],[809,400,303,350]],
     eltono:[[56,19,272,347],[425,17,291,349],[864,19,164,346],[38,397,307,352],[424,397,304,353],[793,398,334,352]],
@@ -1892,6 +1920,7 @@ window.Arena = (() => {
   // Desplazamientos del atlas en unidades de la arena. Ancla trasera para el puño
   // y apoyo central para el paso corto, la patada y el retorno.
   const offsets={
+    falzate:[0,0,1,15,50,16],
     pedrito:[0,0,1,17,49,15],
     lamon:[0,0,-4,7,43,10],
     eltono:[0,0,-15,8,53,15],
@@ -2000,6 +2029,27 @@ window.Arena = (() => {
     ctx.restore();
   }
   // El barrido: la escoba sale de la mano, cruza el piso hasta el alcance y deja la estela con la basura que levanta.
+  function dibujaRayo(c,spec){
+    const z=hondo(c.y),fase=REDUCE?0:Math.floor(c.age/3);
+    ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir*z,z);
+    ctx.globalAlpha=Math.min(1,(spec.vida-c.age)/5);
+    ctx.lineJoin='round';ctx.lineCap='round';
+    const arco=new Path2D();
+    arco.moveTo(84,-127);
+    for(let i=1;i<=16;i++){
+      const x=84+(spec.reach-84)*i/16,y=-127+2*i+Math.sin(4*i+fase)*12;
+      arco.lineTo(x,y);
+      if(i%4===1){
+        const lado=i%8===1?-1:1;
+        arco.lineTo(x+20,y+lado*25);arco.lineTo(x+32,y+lado*19);
+        arco.lineTo(x+44,y+lado*35);arco.moveTo(x,y);
+      }
+    }
+    for(const [w,color] of [[22,'#832aff55'],[11,'#6923ef'],[6,'#d279ff'],[2,'#fffbff']]){
+      ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke(arco);
+    }
+    ctx.restore();
+  }
   function dibujaBarrido(c,spec){
     const z=hondo(c.y),t=REDUCE?.8:Math.min(1,c.age/9),u=1-(1-t)**2,a=c.age<10?1:Math.max(0,1-(c.age-10)/6),L=spec.reach,x=40+(L-52)*u;
     ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir*z,z);ctx.globalAlpha=a;
@@ -2092,11 +2142,14 @@ window.Arena = (() => {
       Jefes.tren.cabina(ctx,art[8],steps,REDUCE);
       if(d.fase==='intro'){
         dibujoTren({x:755,y:424,face:-1,pose:d.t<130?4:2,tren:'conductor'});
-        ctx.fillStyle='#100f22ed';ctx.fillRect(204,99,552,81);
-        text('¡EL CONDUCTOR SE CONVIRTIÓ!',480,132,23,'#ffcf61','center');
-        text('60 S PARA VENCERLO Y EVITAR EL CHOQUE',480,161,17,'#fff','center');
+        ctx.fillStyle='#120e24f5';ctx.fillRect(172,111,616,79);
+        ctx.strokeStyle='#caff41';ctx.lineWidth=3;ctx.strokeRect(172,111,616,79);
+        ctx.fillStyle=hero.color;ctx.fillRect(181,120,61,61);
+        ctx.drawImage(art[3],64,0,200,200,181,120,61,61);
+        text('¡EL CONDUCTOR SE CONVIRTIÓ!',255,143,21,'#caff41');
+        text('60 S PARA VENCERLO Y EVITAR EL CHOQUE',255,170,17,'#fff');
       }else if(d.fase==='freno'){
-        dibujoTren(e);text('▼',776,241,30,'#ffda57','center');
+        dibujoTren(e);text('▼',841,239,30,'#ffda57','center');
       }else if(e.pose===2||e.pose===3){
         const w=(d.carga?342:138)*e.face;
         ctx.fillStyle='#ff33298c';ctx.fillRect(e.x,e.y-27,w,54);
@@ -2133,7 +2186,10 @@ window.Arena = (() => {
     if(a.suelo){dibujaCaido(a);return;}
     const player=a===p,poseJefe=a.jefe?faseJefe():'';
     // doce cuadros por segundo y cinco por paso: el pie avanza casi lo que avanza el cuerpo. El zombi arrastra.
-    const walk=Math.floor(a.stride*(player?12:a.runner?8:5)+1e-6);
+    // Cambia el tiempo sobre cada apoyo, sin alterar el ciclo, la velocidad ni el alcance.
+    const fasePaso=a.stride*(player?12:a.runner?8:5);
+    const apoyo=player?({pedrito:.29,lamami:.22,tatan:.15,falzate:.10,elboris:.06,eltono:-.08,tiaevelyn:-.15,lamon:-.24}[hero.id]||0):0;
+    const walk=Math.floor(fasePaso+apoyo*Math.sin(fasePaso*Math.PI/2.5)+1e-6);
     const strike=p.attack && p.age>=moves[p.kind].wind;
     const plant=p.kind==='kick' && !p.hurt && !p.moving && !strike &&
       (p.attack || p.cool>moves.kick.recover-5);
@@ -2512,6 +2568,7 @@ window.Arena = (() => {
       if(c.type==='respiro'){dibujaRespiro(c,spec);continue;}
       if(c.type==='portazo'){dibujaPortazo(c,spec);continue;}
       if(c.type==='destello'){dibujaDestello(c,spec);continue;}
+      if(c.type==='rayo'){dibujaRayo(c,spec);continue;}
       if(c.type==='barrido'){dibujaBarrido(c,spec);continue;}
       ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir,1);
       ctx.globalAlpha=1-c.age/16;ctx.fillStyle=hero.color+'77';ctx.strokeStyle='#fff';ctx.lineWidth=3;
@@ -2898,7 +2955,7 @@ window.Arena = (() => {
       if(!$('retry').hidden&&!$('retry').disabled&&mode!=='loading'&&mode!=='off')$('retry').click();
     }else if(active()){
       const key=bindings[e.key.toLowerCase()];
-      if(key){if(!e.repeat)press(key);e.preventDefault();}
+      if(key){if(!e.repeat){if(key==='equip'&&lugarLectura()&&!p.ofrece)mirar();else press(key);}e.preventDefault();}
     }
   });
   document.addEventListener('keyup',e=>release(bindings[e.key.toLowerCase()],'tecla'));
@@ -2993,7 +3050,7 @@ window.Arena = (() => {
       const sig=VIAS[via.sigue];
       const semilla=semillaDeTraspaso();
       let extra;
-      try{extra=await esperar(sig.assets,run,()=>{if(vigente()){$('stats').textContent+='\nSeguimos cargando…';$('cierreNota').textContent='El tren viene en camino…';}});}
+      try{extra=await esperar(sig.assets,run,()=>{if(vigente()){$('stats').textContent+='\nSeguimos cargando…';$('cierreNota').textContent=via===Linea2?'Encendiendo las luces de las ramadas…':'El tren viene en camino…';}});}
       catch(e){
         if(e&&e.message==='plazo')retirarVencidas(sig.assets);
         if(!vigente())return;

@@ -221,7 +221,7 @@
 #stage #title #credits{left:32px;bottom:17px;height:74px;width:234px;padding:0 16px;
   font:16px/1.35 Bungee,sans-serif;letter-spacing:.04em;transition-delay:.1s;border-radius:4px}
 #title.ready #credits{pointer-events:auto}
-#arena.campaign #report:not(.settings):not(.escena){background:linear-gradient(#09062288,#0d081be6)}
+#arena.campaign #report:not(.settings):not(.escena):not(.cierre){background:linear-gradient(#09062288,#0d081be6)}
 #stage #title #credits{background:linear-gradient(#ddff80,#98ec37);color:#17101a;border:3px solid #f4ffc9;
   box-shadow:0 4px 0 #426618,0 0 24px #8cee3055;text-align:center;text-shadow:none}
 #stage #title #credits b{color:#17101a;font-size:18px}

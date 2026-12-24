@@ -52,9 +52,9 @@ const Historia=(()=>{
       <div class="h-logo">T13 <em>NOCHE</em></div>${vivo()}${hora('21:50')}
       ${gc('DESDE EL ESTUDIO','Nadie sabe qué va a pasar','El conductor no pestañea hace veinte minutos')}
       ${cinta('SEÑAL INESTABLE','SEÑAL INEST','SEÑAL','SI NOS ESTÁ VIENDO, CIERRE CON LLAVE')}</div><div class="h-nieve suave"></div>${lineas}`},
-    {id:'cadena',tipo:'tv',tele:true,html:`<div class="h-cadena">${podio()}
+    {id:'cadena',tipo:'tv',tele:true,html:`<div class="h-cadena">${fondo('moneda','h-sube')}<div class="h-espera">ENLACE PENDIENTE</div>
       <div class="h-faja">CADENA NACIONAL DE RADIO Y TELEVISIÓN</div>${hora('22:30')}
-      ${gc('','Todo va a estar bien','')}</div><div class="h-nieve suave"></div>${lineas}`},
+      ${gc('','Esperamos la señal','')}</div><div class="h-nieve suave"></div>${lineas}`},
     {id:'corte',tipo:'corte',tele:true,html:`<div class="h-barras"></div><div class="h-nieve"></div><div class="h-perdida">SEÑAL PERDIDA</div>
       <div class="h-fecha">17 SEP 2027 · SANTIAGO</div><div class="h-solo">La ciudad ya no contesta. Tú sigues en pie.</div>${lineas}`}
   ];
@@ -68,9 +68,9 @@ const Historia=(()=>{
   const contexto=(h,titulo,texto)=>`<div class="h-ctx" style="--c:${h.color}"><img src="assets/f-${h.id}.webp" alt=""><h4>${titulo}</h4><p>${texto}</p></div>`;
   const aparato=(dentro,rotulo)=>`<div class="h-fondo-mesa"></div><div class="h-tv"><div class="h-pantalla">${dentro}${lineas}</div><b>${rotulo}</b><i></i></div>`;
   const tele=h=>[
-    {id:'repite',tipo:'tele',tele:true,html:aparato(`<div class="h-cadena mini h-falla">${podio()}<div class="h-faja">CADENA NACIONAL · REPETICIÓN</div>${gc('','Todo va a estar bien','')}</div><div class="h-nieve suave"></div>`,'BCD · 48 CUOTAS')+contexto(h,'TELEVISOR · 1 DE 3','El podio lleva horas vacío. Alguien dejó el mensaje repitiéndose.')},
+    {id:'repite',tipo:'tele',tele:true,html:aparato(`<div class="h-cadena mini h-falla">${podio()}<div class="h-faja">CADENA NACIONAL · 22:31</div>${gc('','Todo va a estar bien','')}</div><div class="h-nieve suave"></div>`,'BCD · 48 CUOTAS')+contexto(h,'TELEVISOR · 1 DE 3','¿Y el presidente? Dejaron el micrófono prendido.')},
     {id:'uno',tipo:'tele',tele:true,html:aparato(`<div class="h-turno mini"><div class="h-video">${fondo('estudio')}<div class="h-silla"></div>${vivo('EN VIVO')}<div class="h-gc"><div class="b">VOLVEMOS EN CINCO MINUTOS</div></div></div>
-      <div class="h-chat"><h4>TURNO NOCHE</h4><p><b>1 persona viendo ahora</b></p><p class="c0"><b>pancho.v</b> grrhh</p><p class="c1"><b>elnico18</b> grrrr</p><p class="c2"><b>TíaRosa</b> cerebrito, mijito</p></div></div>`,'BCD · 48 CUOTAS')+contexto(h,'TELEVISOR · 2 DE 3','Dice que hay una persona viendo. Esa persona soy yo.')},
+      <div class="h-chat"><h4>TURNO NOCHE</h4><p><b>1 persona viendo ahora</b></p><p class="c0"><b>pancho.v</b> grrhh</p><p class="c1"><b>elnico18</b> grrrr</p><p class="c2"><b>TíaRosa</b> cerebrito, mijito</p></div></div>`,'BCD · 48 CUOTAS')+contexto(h,'TELEVISOR · 2 DE 3','Un espectador. Soy yo. ¿Quién está escribiendo?')},
     {id:'ajuste',tipo:'tele',tele:true,html:aparato('<div class="h-barras alta"></div><div class="h-nieve"></div><div class="h-perdida chica">SIN SEÑAL</div>','BCD · LLÉVELO SIN PIE')+contexto(h,'TELEVISOR · 3 DE 3','Debajo de la estática suenan tres notas. Se repiten. Eso no lo hace una máquina.')}
   ];
 
@@ -102,7 +102,18 @@ const Historia=(()=>{
       <h2>¿Es zombi o solo te dejó en visto?</h2>
       <div class="g"><section><h3>MARCA LO QUE TE SUENE</h3><ul><li class="x">Responde con un solo «grr»</li><li class="x">Llega a cualquier hora y con hambre</li><li>Te mira y no parpadea</li><li class="x">Dice que «no está en su mejor momento»</li></ul></section><section class="res"><p><b>1 a 2:</b> es él, no más.</p><p><b>3:</b> tómale el pulso.</p><p><b>4:</b> corre. Si te sigue, por fin le importas.</p></section></div>`
   };
-  const kiosco=portadas=>portadas.map((p,i)=>({id:p.id,tipo:'diario',html:`<div class="h-fondo-mesa"></div><article class="h-diario ${p.id}" aria-label="${p.cab}">${DIARIOS[p.id]}</article><div class="h-cuenta">PORTADA ${i+1} DE ${portadas.length}</div>`}));
+  const comentarios=[
+    'Paciencia tengo. Lo que me falta es pulso.',
+    'Llevan tres reuniones para decidir si se juntan.',
+    '¡Y yo que le guardé una de queso!',
+    'La micro frenó. Los pasajeros siguieron de largo.',
+    'Por lo menos ahora marchan todos al mismo ritmo.',
+    'Voy a probar suerte en el Metro.',
+    'Lo del visto le pasaba antes de la mordida.'
+  ];
+  const kiosco=(portadas,h)=>portadas.map((p,i)=>({id:p.id,tipo:'diario',html:
+    `<div class="h-puesto"></div><article class="h-diario ${p.id}" aria-label="${p.cab}">${DIARIOS[p.id]}</article>
+    <div class="h-pinzas"></div>`+contexto(h||{color:'#beff38',id:'pedrito'},'PORTADA '+(i+1)+' DE '+portadas.length,comentarios[i])}));
 
   /* ---------- 4 · EL PAPEL Y LA DECISIÓN ---------- */
   // Manos provisionales por personaje: piel, manga y puño. El ilustrador las reemplaza (arte/ENCARGO-2.md).
@@ -124,6 +135,9 @@ const Historia=(()=>{
         <linearGradient id="hPa" x1="0" x2="1" y2="1"><stop stop-color="#f4e9cd"/><stop offset=".55" stop-color="#e5d4ad"/><stop offset="1" stop-color="#cdb684"/></linearGradient></defs>
         <g stroke="#140c12" stroke-width="7" stroke-linejoin="round">${mano('')}${mano(ESP)}</g>
         <g transform="rotate(-2 480 210)"><path d="M232 22 470 14 734 26 742 214 730 388 480 398 226 386 220 200Z" fill="url(#hPa)" stroke="#3a2a1a" stroke-width="3" filter="url(#hRu)"/><path d="M478 18V394M224 204 740 210" stroke="#9c845380" stroke-width="3"/><path d="M481 18V394M224 207 740 213" stroke="#fff6" stroke-width="2"/>
+        <path d="M226 196L736 209M472 23L482 390" stroke="#715632" opacity=".19" stroke-width="3"/>
+        <path d="M226 199L736 212M475 23L485 390" stroke="#fff" opacity=".39" stroke-width="2"/>
+        <g transform="translate(514 337) rotate(-8)" fill="#523e36" opacity=".65"><rect x="-8" y="-19" width="116" height="28" fill="none" stroke="currentColor" stroke-width="2"/><text font-family="Bungee" font-size="15">17 SEP 2027</text></g>
         <g fill="#8f0d17" filter="url(#hTi)"><g font-family="Sangre18" font-size="58"><text x="262" y="96">Si alguien puede leer</text><text x="272" y="162">esto, vayan al</text></g><text x="256" y="262" font-family="Sangre18" font-size="78" letter-spacing="1">Parque O’Higgins…</text>
         <path d="M394 264q3 34 0 56-4 9-8 0-1-26 2-56zM566 262q2 20 0 34-3 7-6 0z"/><circle cx="664" cy="142" r="21"/><circle cx="694" cy="172" r="8"/><circle cx="634" cy="160" r="5"/><circle cx="290" cy="336" r="9"/><circle cx="312" cy="350" r="4"/></g>
         <g fill="none" stroke="#8f0d17" stroke-width="3.5" opacity=".62"><path d="M640 336q10-26 30-22t22 30M648 346q8-22 22-20t16 26M656 352q6-15 14-14t10 18M634 324q12-30 40-26t28 38"/></g></g>

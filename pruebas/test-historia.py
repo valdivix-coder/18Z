@@ -63,7 +63,7 @@ with sync_playwright() as pw:
     ok(horas == ["08:12", "13:05", "18:40", "20:15", "21:03", "21:50", "22:30"], "el día avanza de la mañana a la última transmisión", horas)
     t = "\n".join(textos).upper()
     ok(all(x in t for x in ("TURNO AM", "T13", "MEGA", "NOTICIAS", "24 HORAS", "CHV")), "están los medios que pidió Simón, con su nombre")
-    ok("EL CONGRESO VOTA: ¿CATÁSTROFE O FERIADO?" in t and "PRESIDENTE SE DIRIGIRÁ AL PAÍS" in t and "TODO VA A ESTAR BIEN" in t and "BAJO CONTROL" not in t, "el Congreso, el anuncio y el mensaje final")
+    ok("EL CONGRESO VOTA: ¿CATÁSTROFE O FERIADO?" in t and "PRESIDENTE SE DIRIGIRÁ AL PAÍS" in t and "TODO VA A ESTAR BIEN" not in t and "ESPERAMOS LA SEÑAL" in t and "BAJO CONTROL" not in t, "el Congreso, el anuncio queda abierto hasta BCD")
     ok(t.count("HIGGINS") == 1 and "HIGGINS" in textos[1].upper() and "FONDEROS" in textos[1].upper(), "el Parque O’Higgins se nombra una sola vez: por los fonderos", t.count("HIGGINS"))
     # Simón: «los titulares deben ser más cortos y precisos». Una idea por titular; el detalle, en la bajada; y nada bajo los botones.
     largos = pg.evaluate("""()=>{const d=document.createElement('div'),o=[],m=(s,n,k)=>{for(const e of d.querySelectorAll(s)){const x=e.textContent.trim();if(x.length>n||x.split(/\\s+/).length>k)o.push(x);}};
@@ -112,16 +112,19 @@ with sync_playwright() as pw:
     FOE = "foes=[{x:900,y:421,hp:60,face:-1,cool:99,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];"
     def lleva(x, extra=""): run(pg, "cancelAnimationFrame(frame);p.inv=1e9;route.locked=false;reserve=[];foes=[];route.safe.index=1;route.safe.kills=3;route.cam=%d;p.x=400;%sfor(let i=0;i<4;i++)tick();" % (x - 400, extra))
     lleva(1300, FOE); ok(modo(pg) == "fight", "con un enemigo cerca el televisor no interrumpe")
-    lleva(1300); ok(pag(pg) == "repite", "al pasar por la vitrina se abre el televisor", pag(pg))
+    lleva(1300); ok(modo(pg)=="fight" and pg.is_visible("#mirar"), "la vitrina espera aceptación")
+    pg.tap("#mirar"); ok(pag(pg) == "repite", "al aceptar en la vitrina se abre el televisor", pag(pg))
     ok("TODO VA A ESTAR BIEN" in pg.inner_text("#lecHoja").upper(), "repite el mensaje de la cadena")
     toca(pg); ok(pag(pg) == "uno", "segunda pantalla"); toca(pg); toca(pg); ok(modo(pg) == "fight", "tres pantallas y a la calle", modo(pg))
     lleva(1300); ok(modo(pg) == "fight", "no se vuelve a abrir solo")
-    lleva(1900); v = [pag(pg)]
+    lleva(1900); ok(modo(pg)=="fight" and pg.is_hidden("#mirar"),"ya no hay kiosco en el primer comercio")
+    lleva(4250,"route.safe.index=3;"); ok(modo(pg)=="fight" and pg.is_visible("#mirar"),"quiosco después del cerro, sin interrupción")
+    pg.tap("#mirar"); v = [pag(pg)]
     for _ in range(6): toca(pg); v.append(pag(pg))
     ok(v == PORTADAS, "el kiosko muestra las siete portadas en orden", v)
     toca(pg); ok(modo(pg) == "fight" and sorted(pg.evaluate("JSON.parse(localStorage['18z.portadas.v1'])")) == sorted(PORTADAS), "y las anota para la cuenta de pistas")
-    lleva(1900); ok(modo(pg) == "fight", "tampoco se repite")
-    av = pg.evaluate("Alameda.aviso({safe:{index:1}},Alameda.get('kiosco'))"); ok(av[1] == 260 and len(av) == 3, "el aviso del vendedor sigue siendo de dos mitades y no inmoviliza", av)
+    lleva(4250,"route.safe.index=3;"); ok(modo(pg) == "fight", "tampoco se repite")
+    av = pg.evaluate("Alameda.aviso({safe:{index:1}},Alameda.get('cerro'))"); ok(av[1] == 260 and len(av) == 3, "el aviso del vendedor sigue siendo de dos mitades y no inmoviliza", av)
     huella = pg.evaluate("""()=>{const m=Alameda.muro,mk=()=>{const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;return l;};
       const art=[...Array(4+Alameda.assets.length)].map(()=>{const c=document.createElement('canvas');c.width=1536;c.height=1024;return c;});
       const cuenta=cam=>{const l=mk();Alameda.back(l,{cam,stairs:0},art);const d=l.getImageData(0,160,960,180).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]>200&&d[i+2]>180)n++;return n;};

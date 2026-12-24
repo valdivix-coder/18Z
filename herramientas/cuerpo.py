@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 R = Path(__file__).resolve().parent.parent
 MARCAS = {
+    "falzate": dict(eje=142, atras=[(85,77),(67,85),(52,109),(45,125),(51,151),(68,154),(91,147),(106,128),(122,116),(121,98),(110,94),(100,98),(92,109),(85,99)], borde=[(84,75),(82,91),(82,112),(83,141)], hombro=[(85,92),(184,90)],costura=183,sisa=114,puno=(286,83),r=21),
  "elboris": dict(eje=142, atras=[(94,70),(80,74),(69,89),(55,101),(48,125),(50,146),(65,151),(82,149),(94,139),(103,128),(113,122),(126,125),(134,112),(133,98),(120,90),(107,94),(101,104),(99,88)],
    borde=[(91,73),(85,84),(86,102),(90,122),(93,139)], hombro=[(89,89),(190,86)], costura=184, sisa=112, puno=(299,84), r=21),
  "eltono": dict(eje=136, atras=[(84,72),(75,77),(70,92),(64,110),(53,118),(50,135),(54,150),(68,153),(89,147),(98,139),(107,129),(119,124),(129,112),(128,96),(112,90),(101,97),(97,107),(93,104),(91,90),(88,77)],
@@ -156,7 +157,7 @@ def sin_tatuaje(q):
 
 # Caminando, el tronco va sobre las piernas de la marcha. `y`: a que altura se unen, en el dibujo del puño y en el de la marcha.
 # Opcional: cuanto correr el tronco y su ancho, si el calce medido no basta. `usa`: que cuadro de piernas reemplaza a otro cuando en ese la mano tapa la cadera.
-CINTURA = {"elboris": (166, 169, {3: 7}), "eltono": (166, 168, {3: 7}), "lamami": (168, 171, {3: 7}), "lamon": (160, 164, {7: 3}), "tiaevelyn": (164, 167, {}), "pedrito": (166, 168, {}, -7, .8), "tatan": (166, 168, {3: 7})}
+CINTURA = {"falzate": (168,168,{3:7}), "elboris": (166, 169, {3: 7}), "eltono": (166, 168, {3: 7}), "lamami": (168, 171, {3: 7}), "lamon": (160, 164, {7: 3}), "tiaevelyn": (164, 167, {}), "pedrito": (166, 168, {}, -7, .8), "tatan": (166, 168, {3: 7})}
 
 
 def marchas(h, manos, y, usa):

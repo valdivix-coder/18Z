@@ -114,7 +114,7 @@
 
 /* contexto: quién lo mira y qué piensa */
 .h-ctx{position:absolute;left:20px;right:20px;bottom:14px;min-height:112px;background:#120e24f5;border:3px solid #caff41;border-radius:14px;padding:12px 350px 12px 130px;box-shadow:0 8px 30px #000b}
-.h-pag.papel .h-ctx{padding-right:250px}
+.h-pag.papel .h-ctx{padding-right:350px}
 .h-ctx img{position:absolute;left:12px;top:11px;width:102px;height:86px;object-fit:cover;object-position:50% 12%;border-radius:9px;background:var(--c)}
 .h-ctx h4{font:16px/1.2 Bungee,sans-serif;color:#caff41;margin-bottom:4px}.h-ctx p{font:700 25px/1.12 Barlow18,sans-serif;color:#fff6db;text-wrap:pretty}
 
@@ -200,7 +200,7 @@
 
 /* ---------- STAGE CLEAR de la Alameda ---------- */
 #cierre{display:none}
-#arena #report.cierre{display:block;text-align:left;background:linear-gradient(#0b0716c9,#0b071666 45%,#0b0716ee)}
+#arena #report.cierre{display:block;text-align:left;background:radial-gradient(ellipse at 30% 45%,#302041,#100e21 58%,#080513)}
 #arena #report.cierre[hidden]{display:none}
 #report.cierre #cierre{display:block}
 #report.cierre #stats{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -214,3 +214,20 @@
 #arena #report.cierre #share[hidden]{display:none}
 #arena #report.cierre #change{left:calc(50% - 466px);width:150px;margin:0}#arena #report.cierre #exit{left:calc(50% - 306px);width:170px;margin:0}
 #report.cierre small{display:none}
+
+/* B121 · Lectura voluntaria. La noticia cuelga del quiosco frente al jugador. */
+#arena #mirar{position:absolute;left:50%;top:113px;transform:translateX(-50%);z-index:8;min-height:62px;padding:0 25px;font:20px Bungee,sans-serif;border:3px solid #d5ff84;color:#d5ff84;background:#101026ef;box-shadow:0 5px #090917}
+.h-espera{position:absolute;top:36%;width:100%;text-align:center;letter-spacing:.08em;color:white;text-shadow:0 3px 3px black;font:40px Bungee,sans-serif}
+.h-puesto{position:absolute;inset:0;background:#122828 url(assets/vispera/quiosco-01.webp) center/100% 100%}
+.diario .h-diario{top:41px;margin-left:-418px;transform-origin:top center;transform:scale(.645);animation:none;box-shadow:0 7px 14px #020713ab}
+.h-pinzas{position:absolute;top:29px;left:50%;width:420px;margin-left:-210px}
+.h-pinzas:before,.h-pinzas:after{content:"";position:absolute;width:20px;height:29px;background:linear-gradient(90deg,#201814,#bf9b63,#362319);border:2px solid #160d07;box-shadow:0 3px 5px #0009;border-radius:4px}
+.h-pinzas:after{right:0}
+.diario .h-ctx{min-height:87px;padding:8px 350px 8px 105px}
+.diario .h-ctx img{width:76px;height:76px}
+.diario .h-ctx p{font-size:23px}
+.mercurio .h-foto{height:164px}
+.mercurio .dos p{font-size:25px}
+.mercurio .g{margin-top:18px}
+.mercurio h2{font-size:50px}
+.h-pag.papel .h-ctx p{font-size:22px}
