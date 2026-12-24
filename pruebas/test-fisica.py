@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     pg.goto(ayuda.servidor())
     pg.click("#skip")
     pg.wait_for_selector("#title.ready")
-    pg.click("#roster")
+    pg.evaluate('void Arena.open(SEL.last,false)')
     pg.wait_for_function("Arena.state.mode==='fight'")
     pg.evaluate(GUION)
 

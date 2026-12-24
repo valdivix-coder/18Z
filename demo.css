@@ -27,7 +27,7 @@
 #title #ctaGlow{box-shadow:0 0 25px #85f22970}
 #title #credits{font:15px Bungee,sans-serif;left:32px;line-height:1.12;color:white;transition-delay:.45s}
 #title #credits b{color:#b7ff50}
-#title #logoWrap{text-align:center;filter:drop-shadow(0 6px 2px #130914) drop-shadow(0 0 20px #ff811c66)}
+#title #logoWrap{text-align:center}
 #arena{position:absolute;inset:0;z-index:44;background:#100d1a;touch-action:none;isolation:isolate}
 #fight{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d0914}
 #stage.fighting #tools{right:94px;top:0;padding:10px 0}
@@ -56,7 +56,7 @@
 #stage.fighting #tools{right:94px}
 #stage.fighting #sndBtn{padding:6px}
 #stage #enableAudio{pointer-events:auto;cursor:pointer}
-#arena::before{content:"";position:absolute;inset:0;background:var(--scene) center/cover;filter:blur(9px) brightness(.48)}
+#arena::before{content:"";position:absolute;inset:0;background:var(--scene) center/100% 100%}
 #arena #pause:disabled{visibility:hidden}
 #pg-sel{font-family:Bungee,sans-serif;color:#fff}
 #stage #pg-sel .dim{background:linear-gradient(#0e0c23c9, #0f081e57 60%, #080519ee)}
@@ -91,12 +91,13 @@
 #pg-sel #goBtn:disabled{background:#211934;color:#e4ddeb;border-color:#8e829f;font-size:15px;cursor:default}
 #arena #hit,#arena #kick{width:102px;height:102px;font-size:16px;line-height:1.3}
 #arena #kick{right:140px;background:#2548b7e6}
-#arena #hit b,#arena #kick b{display:block;font-size:25px;color:#ffef96}
+#arena #hit b,#arena #kick b{font-size:25px;color:#ffef96}
 #arena .pressed{filter:brightness(1.35);transform:translateY(3px)}
 #report:not([hidden])~*{pointer-events:none}
 #stage.fighting #selBg{animation:none}
 #stage.fighting~#crt{display:none}
-#title #logoWrap{width:580px;height:345px;left:calc(50% - 290px);top:55px;filter:drop-shadow(0 9px 0 #1d0519) drop-shadow(0 0 32px #090517)}
+#title #logoWrap{width:580px;height:345px;left:calc(50% - 290px);top:55px}
+#title #logoWrap img{filter:drop-shadow(0 9px 0 #1d0519) drop-shadow(0 0 26px #090517)}      /* en la imagen, que esta quieta; no en el padre, donde se mueve el brillo */
 #title #cta{top:425px}
 #title #ctaGlow{top:428px}
 #title #roster{bottom:18px}
@@ -208,7 +209,7 @@
 #guardia{position:absolute;top:0;height:100%;filter:drop-shadow(0 4px 2px #090619);pointer-events:none}
 #cinta{position:fixed;inset:0 auto 0 -10%;width:30%;transform:translateX(-150%);pointer-events:none;z-index:500;
  background:linear-gradient(90deg,transparent,#244ea577 60%,#fff7 60% 64%,#cf214777 64% 95%,#bdff41 95%)}
-#postal{margin:auto;color:#fff6db;background:#110e21;border:2px solid #bdff41;padding:12px;max-height:96dvh;max-width:96vw;touch-action:pan-y}
+#postal{margin:auto;color:#fff6db;background:#110e21;border:2px solid #bdff41;padding:12px;max-height:96dvh;max-width:96vw}
 #postal::backdrop{background:#080519e8}
 #postal[open]{display:flex;align-items:center;gap:16px}
 #postal canvas{height: min(84dvh,620px);max-width:43vw;object-fit:contain}
@@ -267,7 +268,7 @@
  border:3px solid #9ce6f5;border-radius:50%;background:#0a4354ef;color:#e3fdff;
  font-size:13px;padding:0;line-height:1.15;text-shadow:1px 2px #110e21;touch-action:none;
  box-shadow:inset 0 0 0 4px #07152b66,0 4px #080615aa}
-#arena #dodge b{display:block;font:700 27px/1.2 system-ui}
+#arena #dodge b{font:700 27px/1.2 system-ui}
 #arena #dodge.waiting{background:#1c2134df;border-color:#8895ad}
 #arena.lefty #dodge{left:257px;right:auto}
 
@@ -276,7 +277,7 @@
  border-radius:50%;border:3px solid #fff9;font-size:13px;line-height:1.15;
  padding:0;touch-action:none;text-shadow:0 2px 2px #100d23;
  box-shadow:inset 0 0 0 4px #100d2366,0 3px #080615aa}
-#arena :is(#jump,#grab) b{display:block;font-size:22px}
+#arena :is(#jump,#grab) b{font-size:22px}
 #arena #jump{right:87px;background:#5b318bdd}
 #arena #grab{right:199px;background:#67421bcb}
 #arena #grab.available,#arena #dodge.recover{background:#fbd451;color:#180921;text-shadow:none;border-color:#fff7cb}
@@ -287,7 +288,7 @@
  border:3px solid #fff7cb;border-radius:12px;background:#ff8fb8e6;color:#2a0f1c;font-size:13px;line-height:1.1;
  padding:0 12px;touch-action:none;box-shadow:0 3px #080615aa}
 #arena #equip[hidden]{display:none}
-#arena #equip b{display:block;font-size:19px}
+#arena #equip b{font-size:19px}
 #arena.lefty #jump{right:auto;left:87px}
 #arena.lefty #grab{right:auto;left:199px}
 #arena :is(#grab,#jump).overlap:not(.available):not(:active){background:#14092860;border-color:#ffffff91;
@@ -310,7 +311,7 @@
 
 /* R12 · esquema de gestos: se esconden los controles clasicos y la superficie recibe los toques */
 #arena.gestos #pad,#arena.gestos #hit,#arena.gestos #kick,#arena.gestos #dodge,#arena.gestos #jump,#arena.gestos #grab,#arena.gestos #equip{display:none!important}
-#arena.gestos #fight{touch-action:none}
+
 #gestoEtiqueta{position:absolute;left:50%;top:66%;transform:translateX(-50%);pointer-events:none;z-index:5;
   font:700 22px 'Bungee',system-ui,sans-serif;color:#ffe597;text-shadow:0 2px 0 #12072b;letter-spacing:.06em;white-space:nowrap}
 #gestoEtiqueta[hidden]{display:none}
@@ -357,3 +358,38 @@
 #arena.frena #hit{background:#e01d3a;border-color:#fff3a9;box-shadow:0 0 0 5px #fff3a955,0 0 26px #ffda57;font-size:15px;transform:scale(1.14);transform-origin:100% 100%}
 #arena.frena.lefty #hit{transform-origin:0 100%}
 #arena.frena :is(#kick,#dodge,#jump,#grab),#arena.espera :is(#hit,#kick,#dodge,#jump,#grab,#pad){opacity:.2}
+
+/* B126 · LOS MANDOS. En el telefono, un dibujo grande y su palabra; con teclado, la letra que hay que apretar. Nunca los dos. */
+#arena .mando{overflow:visible}
+#arena .mando b,#arena .mando .ic{display:none;pointer-events:none}
+#arena .mando span{display:block;pointer-events:none}
+#arena:not(.teclado) .mando .ic:not(.otro),#arena:not(.teclado) .mando.otro .ic.otro{display:block}
+#arena:not(.teclado) .mando.otro .ic:not(.otro){display:none}
+#arena.teclado .mando b{display:block}
+.ic{margin:0 auto -1px;width:52%;height:auto;fill:#fff6db;stroke:#17101f;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round;paint-order:stroke}
+.ic .t{fill:none;stroke-width:2.6}
+.ic .v{fill:none;stroke:#fff6db;stroke-width:3}
+#arena #hit .ic,#arena #kick .ic{width:56%}
+#arena:not(.teclado) #hit span,#arena:not(.teclado) #kick span{font-size:14px;line-height:1}
+#arena:not(.teclado) :is(#dodge,#jump,#grab) span{font-size:12px;line-height:1}
+#arena #equip .ic{width:34px}
+/* La espera de la esquiva: la cuenta ocupa el lugar del dibujo, en los dos casos. */
+#arena:not(.teclado) #dodge.waiting:not(.otro) .ic{display:none}
+#arena:not(.teclado) #dodge.waiting:not(.otro) b{display:block}
+#arena #grab.available .ic,#arena #dodge.recover .ic{fill:#180921;stroke:none}
+#arena #grab.available .ic .t,#arena #dodge.recover .ic .t{stroke:#fbd451}
+#arena #grab.overlap.available .ic{fill:#ffdc59;stroke:#27152b}
+#arena #grab.overlap.available .ic .t{stroke:#27152b}
+#arena :is(#grab,#jump).overlap:not(.available):not(:active) .ic{fill:#fff6dbd0}
+
+/* Lo que no se ve no ocupa memoria: una capa escondida con `opacity` o `visibility` sigue viva; con `display`, no. */
+#pg-sel:not(.on){display:none}
+#stage.fighting>:is(#vid,#anim,#still,#fx,.atmos,#title,#album,#pg-sel,#prologo,#flash,#ring){display:none}
+#title #cta{background:linear-gradient(#ddff80,#98ec37);color:#17101a;border-color:#f4ffc9}
+#stage #title #cta{width:330px;background:linear-gradient(#ddff80,#98ec37);color:#17101a;border-color:#f4ffc9;
+  box-shadow:0 4px 0 #426618,0 0 24px #8cee3055;text-shadow:none;font-size:27px;justify-content:center}
+#stage #title :is(#credits,#roster)[hidden]{display:none}
+#stage #title #credits{background:#160f24ee;color:#fff6db;border-color:#ffcf61;box-shadow:0 4px 0 #16091c}
+#stage #title #credits b{color:#ffcf61}
+#stage #title #credits:hover{background:#2a1d44}
+#niveles #volverJuego{margin:8px 0 0 8px;padding:0 22px}

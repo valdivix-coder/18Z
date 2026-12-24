@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         body=source.replace('  return {open,prepare','window.probe=f=>eval(f); return {open,prepare')))
     p.goto(ayuda.servidor())
     p.tap('#skip')
-    p.tap('#credits')
+    p.tap('#cta')
     p.tap('#goBtn')
     p.wait_for_function("Arena.state.mode==='fight'")
     def run(code):
@@ -111,7 +111,7 @@ with sync_playwright() as pw:
     p.wait_for_selector('#title.ready')  # esta escondido mientras se pelea
     # R01: el cruce dejo un Metro guardado, asi que Campaña ofrece continuarlo
     # y la Alameda se vuelve a empezar con su accion explicita.
-    p.tap('#credits')
+    p.tap('#cta')
     ok(p.locator('#goBtn').inner_text().startswith('CONTINUAR · LÍNEA 1'),
        'tras cruzar, Campaña ofrece continuar la Línea 1')
     p.tap('#alameda')
@@ -137,7 +137,7 @@ with sync_playwright() as pw:
             ok(run('return p.hp===100 && score===route.safe.score && kills===3'),'restaurar control')
     p.reload()
     p.wait_for_selector('#title.ready')
-    p.tap('#credits')
+    p.tap('#cta')
     ok(p.locator('#goBtn').inner_text().startswith('CONTINUAR'),'continuar tras recargar')
     p.tap('#goBtn')
     p.wait_for_function("Arena.state.mode==='fight'")

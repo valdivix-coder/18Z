@@ -3,10 +3,9 @@
 <meta charset="utf-8">
 <script>
 /* Solo para vistas de prueba. La campaña del mismo navegador queda fuera de esta sesión. */
+const sitioDePruebas=/^(localhost|127\.0\.0\.1|18-?z-pruebas[a-z0-9-]*\.vercel\.app|18-[a-z0-9-]+-neuralia1\.vercel\.app)$/.test(location.hostname);
 const laboratorio18=(()=>{
-  const h=location.hostname;
-  if(!/^(localhost|127\.0\.0\.1|18-[a-z0-9-]+-neuralia1\.vercel\.app)$/.test(h)||
-     new URLSearchParams(location.search).get('niveles')!=='1')return null;
+  if(!sitioDePruebas||new URLSearchParams(location.search).get('niveles')!=='1')return null;
   const memoria=new Map();
   Object.defineProperty(window,'localStorage',{value:{
     getItem:k=>memoria.get(String(k))??null,setItem:(k,v)=>memoria.set(String(k),String(v)),
@@ -17,7 +16,9 @@ const laboratorio18=(()=>{
 })();
 </script>
 
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="game/pantalla.js?v=126"></script>
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
 <meta property="og:title" content="18-Z: Zombies en el 18">
@@ -42,9 +43,9 @@ const laboratorio18=(()=>{
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=125">
-<link rel="stylesheet" href="historia.css?v=125">
-<link rel="preload" href="demo.js?v=125" as="script">
+<link rel="stylesheet" href="demo.css?v=126">
+<link rel="stylesheet" href="historia.css?v=126">
+<link rel="preload" href="demo.js?v=126" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -58,23 +59,24 @@ const laboratorio18=(()=>{
   --bone:#ffeccd; --dim:#c2a288;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:#000;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;margin:0;background:#000;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* En cada pieza, no solo en el contenedor: hay navegadores que miran el elemento tocado (ver game/pantalla.js) */
+#stage,#stage *,#crt,#rotate,#backdrop{touch-action:none;-webkit-touch-callout:none}
+dialog,dialog *{touch-action:pan-y;-webkit-touch-callout:none}
 #safeFrame{position:fixed;visibility:hidden;pointer-events:none;width:100%;height:100%;height:100svh;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-#stage.fighting{touch-action:none;-webkit-touch-callout:none}
 body{
   font-family:"Pixelify Sans","Trebuchet MS",system-ui,sans-serif;
   color:var(--bone);-webkit-font-smoothing:none;
   -webkit-tap-highlight-color:transparent;
-  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;
 }
 img,video{max-width:100%;display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 
 #backdrop{
-  position:fixed;inset:-5%;
-  background:#0b0509 url("assets/intro-frame0.webp") center/cover no-repeat;
-  filter:blur(32px) saturate(.7) brightness(.28);
+  position:fixed;inset:0;      /* la portada en 32 x 18 puntos: ampliada sale borrosa sola. Era la lamina entera con un filtro de 32 px */
+  background:#0b0509 url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAASCAIAAAC1qksFAAAC/UlEQVR42i2U0Y4kOQ4Dg5SzemZ3D/v/v3nAAT2VKfIeqv0kwJRgUHTo33/+NYzO4KFW024iyX4F/9n72QdqcTz2qzJQEEhYmEok+XO/730svs655pLOsSQpoqTNl/T7QLnT8hwcLWrREZe5Zo/5HInC1jcdcrmrYr2OjjvssY/pSCskBX9ns7kGW5sd5x/1WzypxSiX+etUVqsWiaf536rgxupfL/3n1wjtutVc59BICICnfSdBlozG2NwR8OvwGr9G5yAJZLdky4MKaiT+/prrNUWghaMm+BLH2rZt8FO7+hqk3tsNI76Ofl1YRUC2QN/hO4RKmuEc4/nvH70faETP39d50DVznXkSmvc2yV1RcTTDL+piV8MciT6b96PWf8KfFWgsaQTPrfdD2u2TPPP76zeyrZGOsWihQDdNQBprbKQH+7jS963vZ+6dZ/XsZ99OSUhi1do2m2fOeYFa2uhTwRkdy0Jik60kB20m9fft71vPfrSRsD1iFJGnCS0utDq2rEqq/A4upYaxjiqx1aZPnpEtvd8UnrRtSRpLAqQ0T1KKDHJ9RmfmUndG17lAbfbZJ4squsHmOnrSzfpwxm03LR/BIr0Ogj/btLaRAE8NxxpQW8jxSPNuNkgVNG2EOFJcuTNQniebVlyja2Rlt4BtW0j5uFpOqa3C+34ePaDNNl2Y0XVsSpvPIiFpKabLE66xjSFiBEIEKNO6dF6vS7Tl3r2zT5p+ANCt8iEOSoW4xhr9pAXK5+to9MOlp72XLQFJ7Z69745tQSmgGX+8KQo8ZawzjCVLYiwOUk/ZVnAnCRLBC03a7SztGRkstagB2saWcGmp5WNZ2rDBwiJVSsCSxRM9VMXy1+HJndDNpqeyYFDEIqlPVtXYhQ9rW90lBfj4+fNK+Nx/hG3aWB2r9Xbv3UGTrMVrjMVPww+NjVKe9NmfuS2bbgK1FNhEgmZ3t4vSavtJYAYsGOmyLpN8eKcWf3Af2g+YEPJPlj58cFtaq9vezwJnbEmIRO3/AS+AkLEvc4tBAAAAAElFTkSuQmCC") center/100% 100% no-repeat;
 }
 #stage{
   position:fixed;left:50%;top:50%;width:960px;height:540px;will-change:width;
@@ -97,8 +99,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 
 .atmos{position:absolute;inset:0;pointer-events:none}
 .atmos.heat{
-  background:radial-gradient(ellipse 82% 60% at 50% 116%,rgba(255,126,26,.38),transparent 70%);
-  mix-blend-mode:screen;animation:heat 3.4s ease-in-out infinite alternate;
+  background:radial-gradient(ellipse 82% 60% at 50% 116%,rgba(255,126,26,.3),transparent 70%);      /* sin mezcla: ver #crt */
+  animation:heat 3.4s ease-in-out infinite alternate;
 }
 @keyframes heat{from{opacity:.36}to{opacity:1}}
 .atmos.sky{background:linear-gradient(180deg,rgba(26,8,28,.6),transparent 30%,transparent 58%,rgba(10,4,9,.78))}
@@ -107,8 +109,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #crt::before{
   content:"";position:absolute;inset:0;
   background:repeating-linear-gradient(to bottom,rgba(0,0,0,.3) 0 1px,transparent 1px 3px);
-  mix-blend-mode:multiply;opacity:.5;
+  opacity:.5;
 }
+/* NADA DE `mix-blend-mode` NI DE FILTROS SOBRE ALGO QUE SE MUEVE. Una mezcla obliga al telefono a rehacer la pantalla entera
+   en cada cuadro, y un filtro sobre un padre se recalcula cada vez que se mueve un hijo. Medido en WebKit: la portada corria a
+   4 cuadros por segundo y sin eso pasa de 20. Negro translucido multiplicado o pintado encima da exactamente lo mismo. */
 
 /* ---------- tarjeta de titulo ---------- */
 #title{position:absolute;inset:0;pointer-events:none}
@@ -128,7 +133,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   -webkit-mask:url("assets/logo.webp") center/contain no-repeat;
   mask:url("assets/logo.webp") center/contain no-repeat;
   background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.9) 48%,rgba(255,235,190,.48) 54%,transparent 62%);
-  background-size:260% 100%;background-position:180% 0;mix-blend-mode:screen;opacity:0;
+  background-size:260% 100%;background-position:180% 0;opacity:0;
 }
 #logoWrap.in #shine{animation:shine 5s ease-in-out 1.15s infinite}
 @keyframes shine{
@@ -185,7 +190,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   background:rgba(12,5,9,.78);border:3px solid rgba(255,138,30,.5);
   box-shadow:0 3px 0 rgba(0,0,0,.65),0 0 18px rgba(0,0,0,.5);
   transition:border-color .18s, background .18s, transform .09s;
-  touch-action:manipulation;
 }
 /* el dedo es mas grande que el dibujo: el area que responde se extiende
    10 px por fuera del circulo, sin cambiar lo que se ve */
@@ -202,11 +206,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #sndBtn.muted .slash{stroke:#c0707a}
 /* mientras el navegador no deja sonar, la bocina llama la atencion sola:
    es el unico camino para encender el audio y tiene que verse */
-#sndBtn.locked{animation:sndCall 1.6s ease-in-out infinite}
-@keyframes sndCall{
-  0%,100%{box-shadow:0 3px 0 rgba(0,0,0,.65),0 0 0 0 rgba(255,138,30,.6)}
-  55%{box-shadow:0 3px 0 rgba(0,0,0,.65),0 0 0 14px rgba(255,138,30,0)}
-}
+#sndBtn.locked::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:4px solid #ff8a1e;pointer-events:none;animation:sndCall 1.6s ease-out infinite}
+@keyframes sndCall{from{transform:scale(1);opacity:.7}60%,to{transform:scale(1.36);opacity:0}}      /* solo escala y opacidad: no repinta */
 #sndBtn.on{border-color:rgba(111,209,43,.8);background:rgba(16,32,10,.82);animation:none}
 #sndBtn.on .body{fill:var(--toxic)}
 #sndBtn.on .wave{stroke:var(--toxic);opacity:1;animation:waveOn 1.6s ease-in-out infinite}
@@ -278,7 +279,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B125</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B126</span></div>
   <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -307,9 +308,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="bar" aria-hidden="true"></div>
     <div id="logoWrap"><img src="assets/logo.webp" alt="Zombies en el 18"><div id="shine" aria-hidden="true"></div></div>
     <div id="ctaGlow" aria-hidden="true"></div>
-    <button id="cta" disabled>▶ PRÁCTICA · SANTA LUCÍA</button><button id="roster" disabled>JUEGO RÁPIDO</button>
+    <button id="cta" disabled>▶ JUGAR</button><button id="roster" disabled hidden></button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
-    <button id="credits" disabled><b>CAMPAÑA · 01</b><br>LA ALAMEDA</button>
+    <button id="credits" disabled hidden><b>PRUEBAS</b><br>ELEGIR NIVEL</button>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -341,17 +342,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <footer><button id="back">‹ VOLVER</button><span>★ JUGABLE</span> <span>← ↑ ↓ → &nbsp; MOVER &nbsp; · &nbsp; ENTER &nbsp; ELEGIR</span></footer>
   </section>
 
-  <section id="arena" hidden aria-label="Santa Lucía">
-    <canvas width="1280" height="720" id="fight" aria-label="Combate contra tres oleadas"></canvas>
+  <section id="arena" hidden aria-label="Combate">
+    <canvas width="1280" height="720" id="fight" aria-label="Combate"></canvas>
     <div id="coach" role="status" aria-live="polite" hidden></div>
     <div id="gestoEtiqueta" aria-hidden="true" hidden></div>
     <div id="pad"><div></div></div>
-    <button id="hit" aria-label="Puño, mantener para especial"><b>J</b>PUÑO</button>
-    <button id="dodge" aria-label="Esquivar, barra espaciadora"><b>↕</b>ESQUIVA</button>
-    <button id="jump" aria-label="Salto, tecla L"><b>L</b>SALTO</button>
-    <button id="grab" aria-label="Agarrar y lanzar, tecla I"><b>I</b>AGARRE</button>
-    <button id="equip" aria-label="Cambiar equipo, tecla E" hidden><b>E</b>CAMBIAR</button>
-    <button id="kick"><b>K</b>PATADA</button>
+    <!-- Cada mando lleva su dibujo (para el dedo) y su letra (para el teclado): se ve uno u otro, ver `.teclado` en demo.css -->
+    <button id="hit" class="mando" aria-label="Puño, mantener para especial"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 21c0-3 2-5 5-5V13c0-3 2-4 4-4s4 1 4 3c1-2 2-4 5-4s4 2 4 4c1-1 2-2 4-2s5 2 5 5v3c3 0 4 2 4 5v5c0 8-5 13-13 13h-6C13 41 7 35 7 27z"/><path class="t" d="M20 13v8M29 13v8M38 16v6M9 23h16c3 0 5 2 5 4s-2 4-5 4h-8"/></svg><svg class="ic otro" viewBox="0 0 48 48" aria-hidden="true"><path d="M19 4h10v5h-2v18h-6V9h-2z"/><path d="M8 30h32v6L24 46 8 36z"/></svg><b>J</b><span>PUÑO</span></button>
+    <button id="dodge" class="mando" aria-label="Esquivar"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l13 14h-8v14h8L24 45 11 31h8V17h-8z"/></svg><svg class="ic otro" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l17 16v9L24 15 7 30v-9z"/><path d="M24 23l17 15v8L24 32 7 46v-8z"/></svg><b>↕</b><span>ESQUIVA</span></button>
+    <button id="jump" class="mando" aria-label="Saltar"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 17H30v11H18V21H8z"/><path class="v" d="M9 41c4-4 8-5 15-5s11 1 15 5"/></svg><b>L</b><span>SALTO</span></button>
+    <button id="grab" class="mando" aria-label="Agarrar y lanzar"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 27V13c0-4 6-4 6 0v-4c0-4 6-4 6 0v1c0-4 6-4 6 0v4c0-4 6-4 6 0v16c0 9-5 14-12 14-6 0-9-2-12-7L4 27c-2-4 3-7 6-3z"/><path class="t" d="M18 13v11M24 10v14M30 14v10"/></svg><b>I</b><span>AGARRE</span></button>
+    <button id="equip" class="mando" aria-label="Cambiar equipo" hidden><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 17h22V9l14 12-14 12v-8H6z" transform="translate(0 -6)"/><path d="M42 33H20v-6L6 37l14 10v-6h22z"/></svg><b>E</b><span>CAMBIAR</span></button>
+    <button id="kick" class="mando" aria-label="Patada"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 5h15v20l11 6c3 2 4 4 4 9H13c0-9 2-14 2-21z"/><path class="t" d="M14 34h30M24 25l6-2M23 19h7"/><path class="v" d="M9 13H3M9 21H2M8 29H3"/></svg><b>K</b><span>PATADA</span></button>
     <button id="pause" aria-label="Pausar"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
     <section id="report" hidden>
       <h1 id="result" role="status"></h1><p id="stats"></p>
@@ -408,7 +410,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 
 <div id="cinta" aria-hidden="true"></div>
 <dialog id="postal" aria-labelledby="logroTitulo">
-  <canvas id="tarjeta" width="1080" height="1920" aria-label="Vista previa del resultado"></canvas>
+  <canvas id="tarjeta" width="1080" height="1" aria-label="Vista previa del resultado"></canvas>
   <div><h2 id="logroTitulo">Tu postal</h2>
     <div id="formatos"><button aria-pressed="true" id="historia">Historia 9:16</button><button aria-pressed="false" id="post">Post 4:5</button></div>
     <p id="resumenLogro"></p>
@@ -418,7 +420,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=125"></script>
+<script src="identidad.js?v=126"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -494,9 +496,11 @@ const prefs={
    · El ESCALADO si sigue al area visible de ahora, para que nunca se
      corte nada: con menos alto, el juego se ve un poco mas chico y
      centrado, pero mide lo mismo.
-   · Y si el dedo esta haciendo zoom (`visualViewport.scale` > 1) no se
-     recalcula nada: pelear contra el gesto de alguien deja la pantalla
-     dando saltos.
+   · Y con la pagina ampliada NO SE RECALCULA NADA. Antes el escenario se
+     achicaba persiguiendo el recorte: cada paso movia el area visible, eso
+     volvia a llamar aqui, y el telefono redibujaba todo una y otra vez a
+     varias veces su tamano. De volver la pagina a 1 se encarga
+     `game/pantalla.js`; al volver, el aviso de tamano trae hasta aca.
    =========================================================== */
 let baseVw=0, baseVh=0, baseHoriz=null;
 /* ===========================================================
@@ -663,25 +667,18 @@ window.MEDIDA=(()=>{
 function fit(){
   const fighting=stage.classList.contains('fighting');
   const v=fighting?window.visualViewport:null;
-  /* Con el dedo ampliando, el area visible se encoge: hay que SEGUIR
-     recolocando para que los botones no queden fuera de la pantalla
-     —eso ya estaba probado y no se toca—, pero NO se puede tomar esa
-     medida como el tamano real del aparato. Si se tomara, hacer zoom
-     cambiaria el ancho del mundo, que es justo lo que se vino a
-     arreglar. Asi que el zoom mueve el encuadre y nunca la base. */
-  const zoom=(window.visualViewport&&window.visualViewport.scale)||1;
-  const estable=zoom<=1.01;
+  if(Pantalla.ampliada && baseVw)return;
   const frame=$("safeFrame"),css=getComputedStyle(frame);
   const left=parseFloat(css.paddingLeft),right=parseFloat(css.paddingRight);
   const top=parseFloat(css.paddingTop),bottom=parseFloat(css.paddingBottom);
-  const width=v?.width||innerWidth,height=v?.height||innerHeight;
+  const zoom=v?.scale||1, width=v?v.width*zoom:innerWidth,height=v?v.height*zoom:innerHeight;
   // En teléfonos, ocultar la barra de navegación no debe agrandar el combate.
   const stable=fighting && matchMedia('(pointer:coarse)').matches?frame.getBoundingClientRect().height:height;
   const vw=width-left-right,vh=Math.min(height,stable||height)-top-bottom;
   if(vw<=0 || vh<=0)return;
   const horiz=innerWidth>=innerHeight;
   const otraPantalla = baseHoriz!==horiz || !baseVw || Math.abs(vw-baseVw)>baseVw*0.04;
-  if(!fighting && estable){
+  if(!fighting){
     if(otraPantalla){ baseHoriz=horiz; baseVw=vw; baseVh=vh; }
     else if(vh>baseVh) baseVh=vh;
   }else if(!baseVw){ baseHoriz=horiz; baseVw=vw; baseVh=vh; }
@@ -689,8 +686,8 @@ function fit(){
   const changed=logical!==STAGE_W;
   STAGE_W=logical;
   stage.style.width=logical+"px";
-  stage.style.left=((v?.offsetLeft||0)+left+vw/2)+"px";
-  stage.style.top=((v?.offsetTop||0)+top+vh/2)+"px";
+  stage.style.left=((zoom===1&&v?.offsetLeft||0)+left+vw/2)+"px";
+  stage.style.top=((zoom===1&&v?.offsetTop||0)+top+vh/2)+"px";
   stage.style.transform="translate(-50%,-50%) scale("+Math.min(vw/logical,vh/540)+")";
   $("rotate").classList.toggle("on",innerHeight>innerWidth*1.02);
   if(changed && window.FX)FX.resize();
@@ -809,7 +806,7 @@ var A = {
       // Conservar voces y TRES temas: portada, selector y la pelea. Con dos, cada ida y vuelta botaba uno y lo volvia a
       // bajar y descomprimir: un tiron al empezar y 3 MB que el navegador no devolvia nunca, vuelta tras vuelta.
       for(const key of this.cache.keys()){
-        if(this.cache.size<=3+Number(this.cache.has("voces")))break;
+        if(this.cache.size<=2+Number(this.cache.has("voces")))break;      // la que suena y la que viene: cada tema son 8 a 14 MB
         if(!["voces",name,this.cue].includes(key))this.cache.delete(key);
       }
     }
@@ -1194,7 +1191,7 @@ var A = {
     g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.07,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.5);
     o.connect(f);o2.connect(f);f.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+.52);o2.stop(t+.52);
   },
-  /* el pulso de Santa Lucia: la estatica se vuelve un latido grave */
+  /* el pulso de la Alameda: la estatica se vuelve un latido grave */
   pulso:function(){
     if(!this.live()||!this.on||!this.started)return;
     const ac=this.ctx,t=ac.currentTime+.02,o=ac.createOscillator(),g=ac.createGain();
@@ -1357,6 +1354,7 @@ var ended = false, playing = false, clock = [];
 function titleOn(on){
   $("cta").disabled=!on || !window.Arena;
   $("credits").disabled=!on; $("roster").disabled=!on; $("listen").disabled=!on;
+  if(on)SEL.atajo();
   $("title").classList.toggle("ready", on);
   $("skip").hidden=ended;
   $("studio").hidden=SEL.abierta;
@@ -1494,9 +1492,14 @@ function onTap(e){
      puede elegir ni continuar por nadie */
   if(SEL.abierta) return;
   if(!ended){ if(!blocked) toTitle(); return; }
-  if($("roster").disabled) return;
-  A.coin();
-  SEL.entrar();          /* pone su propio destello: el corte es suyo */
+  if($("cta").disabled) return;
+  /* El selector se abre al SOLTAR. Abria al apoyar, y el clic de ese mismo toque caia sobre el retrato que aparecia
+     debajo del dedo: se tocaba JUGAR y quedaba elegido otro personaje. */
+  const entra=()=>{ if($("cta").disabled||SEL.abierta) return; tragarClic(); A.coin(); SEL.entrar(true); };
+  if(e && e.pointerType){
+    const fin=ev=>{ if(ev.pointerId!==e.pointerId) return; for(const t of ["pointerup","pointercancel"]) removeEventListener(t,fin,true); if(ev.type==="pointerup") entra(); };
+    for(const t of ["pointerup","pointercancel"]) addEventListener(t,fin,true);
+  }else entra();
 }
 document.addEventListener("pointerdown", onTap);
 document.addEventListener("keydown", function(e){
@@ -1545,7 +1548,8 @@ function alTocar(el, fn){
    (el boton de la portada) y volveria a abrirla: se traga el primero que llegue en medio segundo. */
 function tragarClic(){
   var t = Date.now();
-  function h(ev){ if(Date.now() - t < 500){ ev.stopPropagation(); ev.preventDefault(); } document.removeEventListener("click", h, true); }
+  function h(ev){ if(!ev.detail && !ev.pointerType) return;      // el de un teclado o de `click()` no es el que sobra
+    if(Date.now() - t < 500){ ev.stopPropagation(); ev.preventDefault(); } document.removeEventListener("click", h, true); }
   document.addEventListener("click", h, true);
   setTimeout(function(){ document.removeEventListener("click", h, true); }, 520);
 }
@@ -1599,7 +1603,7 @@ if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
   const menu=document.createElement('dialog');
   menu.id='niveles';
   for(const tipo of ['pointerdown','keydown'])menu.addEventListener(tipo,e=>e.stopPropagation());
-  menu.innerHTML='<h2>ELIGE DÓNDE PROBAR</h2><p>Sesión temporal · Tu campaña queda intacta</p><div></div><button id="volverNivel">VOLVER</button>';
+  menu.innerHTML='<h2>ELIGE DÓNDE PROBAR</h2><p>Sesión temporal · Tu campaña queda intacta</p><div></div><button id="volverNivel">VOLVER</button><button id="volverJuego">SALIR DE PRUEBAS</button>';
   document.body.append(menu);
   for(const [id,label] of Object.entries({alameda:'01 · Alameda',metro:'02 · Metro L1',combinacion:'Los Héroes',linea2:'Metro L2',mc:'MC Zombie',cabina:'Cabina · 60 s',ramadas:'03 · Ramadas',fonda:'04 · Gran Fonda'})){
     if(['mc','cabina'].includes(id)&&!Jefes.tren)continue;
@@ -1608,12 +1612,19 @@ if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
     menu.querySelector('div').append(b);
   }
   $('volverNivel').onclick=()=>menu.close();
-  $('credits').innerHTML='<b>PRUEBAS</b><br>ELEGIR NIVEL';
+  $('volverJuego').onclick=()=>location.assign('/');
+  if(location.hash==='#elegir')menu.showModal();
 });
 $("credits").addEventListener("pointerdown",e=>e.stopPropagation());
-$("credits").addEventListener("click",()=>{if(!$("credits").disabled&&window.Arena){wakeAudio();if(laboratorio18)$("niveles").showModal();else SEL.entrar(true);}});
-alTocar($("cta"),function(){ if(!$("cta").disabled) onTap(null); });
-alTocar($("roster"),function(){ if(!$("roster").disabled){wakeAudio();Arena.open(SEL.last);} });
+/* Elegir nivel existe solo donde se prueba. Fuera del laboratorio el boton lleva a el: es otra carga de la pagina, con
+   memoria propia, para que saltar de nivel nunca toque la partida guardada. */
+$("credits").hidden=!sitioDePruebas;
+$("credits").addEventListener("click",()=>{
+  if($("credits").disabled||!window.Arena)return;
+  if(laboratorio18){wakeAudio();if(!$("niveles").open)$("niveles").showModal();}else location.assign("/?niveles=1#elegir");
+});
+alConfirmar($("cta"),function(){ if(!$("cta").disabled) onTap(null); },()=>wakeAudio());
+alConfirmar($("roster"),function(){ if(!$("roster").disabled&&!$("roster").hidden){wakeAudio();Arena.open(SEL.last,SEL.destinoDe(SEL.last));} },()=>wakeAudio());
 alTocar(sndBtn, function(){
   /* Dos caminos que no se pueden mezclar:
      1) ahora mismo NO SE OYE -> destrabar y encender.
@@ -1677,10 +1688,21 @@ var SEL = (function(){
      pero si significa aqui: es el orden de produccion. */
   let abierta=false, current=0,
       last=GRILLA.find(h=>h.power && h.id===saved)||PERSONAJES.find(h=>h.power)||GRILLA[0];
-  function quickLabel(){
-    $("roster").textContent="JUGAR · "+last.nom.toUpperCase();
+  const vias=()=>({alameda:Alameda,metro:Metro,combinacion:Combinacion,linea2:Linea2,ramadas:Ramadas,fonda:Fonda});      // funcion: los escenarios se cargan despues de este archivo
+  /* El tramo mas avanzado con partida valida de ESE heroe (C04). `true` es la Alameda; un recibo, el resultado por retomar. */
+  function destinoDe(h){
+    if(!h.power)return true;
+    if(window.Arena&&Arena.recibo&&Arena.recibo(h.id))return "recibo";
+    const V=vias();
+    return ["fonda","ramadas","linea2","combinacion","metro"].find(v=>V[v].load(h.id))||true;
   }
-  quickLabel();
+  /* «SEGUIR» sale en la portada solo si hay algo que seguir con el ultimo personaje. */
+  function atajo(){
+    if(!window.Arena)return;
+    const d=destinoDe(last), hay=d!==true||!!Alameda.load(last.id);
+    $("roster").hidden=!hay||!!laboratorio18;
+    $("roster").textContent="SEGUIR · "+last.nom.toUpperCase();
+  }
   function choose(index){
     current=index;
     const hero=GRILLA[index];
@@ -1695,8 +1717,8 @@ var SEL = (function(){
     Firma.guard(hero.id);
     $("p1NameTxt").textContent=hero.nom.toUpperCase();
     $("p1Hint").textContent=hero.power?hero.power+" · "+hero.tip:"Próximamente";
-    /* E03: el aviso va ANTES de confirmar y solo en campana; la practica no cambia. */
-    if(hero.power&&campaign&&hero.id==="eltono"){
+    /* E03: el aviso va ANTES de confirmar. */
+    if(hero.power&&hero.id==="eltono"){
       const b=document.createElement("b");b.id="p1Final";b.textContent="FINAL ALTERNATIVO";$("p1Hint").appendChild(b);
     }
     go.disabled=!hero.power;
@@ -1706,16 +1728,14 @@ var SEL = (function(){
        de la Linea 1, y no se persiste en ningun sitio: la fuente de verdad es
        el guardado. Con partida de Metro la accion principal es continuarla y la
        Alameda queda como alternativa independiente; sin ella, la ruta de siempre. */
-    const VIA={alameda:Alameda,metro:Metro,combinacion:Combinacion,linea2:Linea2,ramadas:Ramadas,fonda:Fonda};
     const NOM={metro:"LÍNEA 1",combinacion:"COMBINACIÓN",linea2:"LÍNEA 2",ramadas:"RAMADAS",fonda:"GRAN FONDA"};
-    /* C04: se elige la pata mas avanzada con partida valida de ESTE heroe. */
-    destino=!campaign?false:campaign!==true?campaign:
-      !hero.power?true:(window.Arena&&Arena.recibo&&Arena.recibo(hero.id))?"recibo":Fonda.load(hero.id)?"fonda":Ramadas.load(hero.id)?"ramadas":Linea2.load(hero.id)?"linea2":Combinacion.load(hero.id)?"combinacion":Metro.load(hero.id)?"metro":true;
+    destino=campaign===true?destinoDe(hero):campaign;
+    const VIA=vias();
     const guardada=destino==="recibo"?true:destino&&destino!==true&&VIA[destino]?!!VIA[destino].load(hero.id):false;
-    go.textContent=!campaign?"PELEAR  ▸":destino==="recibo"?"RETOMAR RESULTADO ▸":guardada&&campaign===true?"CONTINUAR · "+NOM[destino]+" ▸":
+    go.textContent=destino==="recibo"?"RETOMAR RESULTADO ▸":guardada&&campaign===true?"CONTINUAR · "+NOM[destino]+" ▸":
       ((destino===true?Alameda:VIA[destino]).load(hero.id)?"CONTINUAR ▸":"INICIAR RUTA ▸");
     $("alameda").hidden=!(campaign===true&&guardada&&hero.power);
-    if(hero.power&&destino)Arena.adelanta(hero,destino);
+    if(hero.power)Arena.adelanta(hero,destino);
   }
   function build(){
     for(const [i,hero] of GRILLA.entries()){
@@ -1737,11 +1757,11 @@ var SEL = (function(){
       name.style.transform=ratio<1?'scaleX('+ratio+')':'';
     }
   }
-  let campaign=false, destino=false;
-  function entrar(route=false){
+  let campaign=true, destino=true;
+  function entrar(route=true){
     if(abierta || !$("arena").hidden) return;
-    campaign=route;
-    pg.querySelector("h1").textContent=campaign?({metro:"LÍNEA 1",combinacion:"COMBINACIÓN",linea2:"LÍNEA 2",ramadas:"RAMADAS",fonda:"GRAN FONDA"}[campaign]||"ALAMEDA")+" · CAMPAÑA":"ELIGE TU PERSONAJE";
+    campaign=route||true;
+    pg.querySelector("h1").textContent={metro:"LÍNEA 1",combinacion:"COMBINACIÓN",linea2:"LÍNEA 2",ramadas:"RAMADAS",fonda:"GRAN FONDA"}[campaign]||"ELIGE TU PERSONAJE";
     abierta=true; Firma.cut(); A.scene("elenco"); clearClock(); titleOn(false); FX.off();
     if(A.started)A.buffer("cerro").catch(()=>{});
     if(!slots.childElementCount) build();
@@ -1754,7 +1774,7 @@ var SEL = (function(){
     Firma.stop(); if(!fight)Firma.cut();
     abierta=false; pg.classList.remove('on'); SELFX.off();
     document.activeElement?.blur();
-    if(fight){last=GRILLA[current];prefs.set("hero",last.id);quickLabel();Arena.open(last,ruta!==undefined?ruta:destino);}
+    if(fight){last=GRILLA[current];prefs.set("hero",last.id);Arena.open(last,ruta!==undefined?ruta:destino);}
     else{A.scene("cenizas");titleOn(true); FX.on(); A.goHit(); $("cta").focus({preventScroll:true});}
   }
   alTocar($("available"),()=>{
@@ -1780,21 +1800,22 @@ var SEL = (function(){
   const bg=$("selBg");
   if(bg.complete)SELFX.prepare(bg);
   else bg.onload=()=>SELFX.prepare(bg);
-  return {entrar,salir,get abierta(){return abierta;},get last(){return last;}};
+  return {entrar,salir,atajo,destinoDe,get abierta(){return abierta;},get last(){return last;}};
 })();
 
 /* Volver a la partida que se corto (ver Rastro). */
 addEventListener("DOMContentLoaded",function(){
+  if(!$("cta").disabled)SEL.atajo();      // quien vuelve ve la portada antes de que lleguen los escenarios
   const r=Rastro.pendiente, h=r&&PERSONAJES.find(x=>x.id===r.hero&&x.power), caja=$("retomo");
-  if(!h||!window.Arena){Rastro.olvida();return;}
+  if(!h||!r.via||!window.Arena){Rastro.olvida();return;}
   $("retomoTit").textContent=r.corte?"EL TELÉFONO CORTÓ EL JUEGO":"TU PARTIDA TE ESPERA";
-  $("retomoTxt").textContent=h.nom+" · "+(r.via?(r.lugar||"Campaña")+". Sigues desde tu último punto de control.":"Práctica. La pelea parte de nuevo.");
+  $("retomoTxt").textContent=h.nom+" · "+(r.lugar||"Campaña")+". Sigues desde tu último punto de control.";
   const cierra=()=>{caja.hidden=true;Rastro.olvida();};
   for(const t of ["pointerdown","pointerup","click"])caja.addEventListener(t,e=>e.stopPropagation());
   alConfirmar($("retomoSi"),()=>{
     if(caja.hidden)return;
     cierra();wakeAudio();prefs.set("hero",h.id);
-    Arena.open(h,!r.via?false:Arena.recibo(h.id)?"recibo":r.via==="alameda"?true:r.via);
+    Arena.open(h,Arena.recibo(h.id)?"recibo":r.via==="alameda"?true:r.via);
   },()=>wakeAudio());
   alConfirmar($("retomoNo"),()=>{if(caja.hidden)return;cierra();$("cta").focus({preventScroll:true});});
   caja.addEventListener("keydown",e=>{
@@ -1810,7 +1831,7 @@ document.addEventListener("click",e=>{
 },true);
 /* ---------- arranque ---------- */
 paintSnd();
-if(Rastro.pendiente || prefs.get('intro')==='seen' || navigator.connection?.saveData)toTitle(true);
+if(Rastro.pendiente || laboratorio18 || prefs.get('intro')==='seen' || navigator.connection?.saveData)toTitle(true);
 else startVideo();
 if(A.on && A.init()){
   if(A.live()) wakeAudio();
@@ -1866,16 +1887,16 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=125"></script>
-<script src="game/zombis.js?v=125"></script>
-<script src="game/stages.js?v=125"></script>
-<script src="game/metro.js?v=125"></script>
-<script src="game/equipo.js?v=125"></script>
-<script src="game/armas.js?v=125"></script>
-<script src="game/cuerpos.js?v=125"></script>
-<script src="game/ramadas.js?v=125"></script>
-<script src="game/jefes.js?v=125"></script>
-<script src="game/cabina.js?v=125"></script>
-<script src="game/fonda.js?v=125"></script>
-<script src="demo.js?v=125"></script>
+<script src="game/historia.js?v=126"></script>
+<script src="game/zombis.js?v=126"></script>
+<script src="game/stages.js?v=126"></script>
+<script src="game/metro.js?v=126"></script>
+<script src="game/equipo.js?v=126"></script>
+<script src="game/armas.js?v=126"></script>
+<script src="game/cuerpos.js?v=126"></script>
+<script src="game/ramadas.js?v=126"></script>
+<script src="game/jefes.js?v=126"></script>
+<script src="game/cabina.js?v=126"></script>
+<script src="game/fonda.js?v=126"></script>
+<script src="demo.js?v=126"></script>
 </body></html>

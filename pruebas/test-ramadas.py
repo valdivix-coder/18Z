@@ -10,7 +10,7 @@ Lo que protege, por orden:
    puertas no paga nada.
 2. Avanzar, retroceder y volver no repite oleadas.
 3. Reanudar en el tercer sector conserva la partida entera.
-4. El modo de practica queda aislado de la campaña.
+4. El banco de pruebas queda aislado de la campaña.
 5. Cumple el mismo contrato que las otras patas: demo.js no sabe cual juega.
 """
 import json
@@ -118,7 +118,7 @@ with sync_playwright() as pw:
                elapsed=200, best=9, assist=False)
     ctx, pr, fallos = abrir('pedrito', {'18z.l2.v1.pedrito': json.dumps(L2P)})
     espiar(pr)
-    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);p.inv=0;
       let n=0;while(n++<600&&!(route.safe.index>2)){foes=[];reserve=[];tick();}
       p.x=800;n=0;while(n++<600&&mode==='fight')tick();})()`)""")
@@ -139,7 +139,7 @@ with sync_playwright() as pw:
     # ---------- 4 · cuatro puertas, sin repetir, y SOLO el arco paga ----------
     ctx, pr, fallos = abrir('pedrito', {})
     espiar(pr)
-    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);route=Ramadas.create('pedrito',false,{hp:100,lives:3,kills:0,score:0});via=Ramadas;reset();mode='fight';})()`)")
     rec = pr.evaluate("""probe(`(()=>{
       cancelAnimationFrame(frame);p.inv=9999;
@@ -178,7 +178,7 @@ with sync_playwright() as pw:
 
     # ---------- 5 · avanzar, retroceder y volver no repite oleadas ----------
     ctx, pr, fallos = abrir('pedrito', {})
-    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);route=Ramadas.create('pedrito',false,{hp:100,lives:3,kills:0,score:0});via=Ramadas;reset();mode='fight';})()`)")
     vuelta = pr.evaluate("""probe(`(()=>{
       cancelAnimationFrame(frame);p.inv=9999;let n=0;
@@ -196,7 +196,7 @@ with sync_playwright() as pw:
 
     # ---------- 6 · reanudar en el tercer sector ----------
     ctx, pr, fallos = abrir('pedrito', ram('pedrito', 'feria', kills=70, score=11000, lives=2, hp=80))
-    pr.tap('#credits')
+    pr.tap('#cta')
     txt = pr.locator('#goBtn').inner_text()
     ok('CONTINUAR' in txt and 'RAMADAS' in txt.upper(), 'Campaña ofrece continuar las Ramadas', txt)
     pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
@@ -206,23 +206,23 @@ with sync_playwright() as pw:
     ok(pr.evaluate("Linea2.load('pedrito')") is None, 'y no toca otras patas')
     ctx.close()
 
-    # ---------- 7 · guardados malos y el modo de practica aislado ----------
+    # ---------- 7 · guardados malos y el banco de pruebas aislado ----------
     for malo in [ram('pedrito', 'narnia'), ram('pedrito', 'arco', lives=0), {'18z.ramadas.v1.pedrito': '{'}]:
         ctx, pr, fallos = abrir('pedrito', malo)
-        pr.tap('#credits')
+        pr.tap('#cta')
         ok(pr.locator('#goBtn').inner_text().startswith('INICIAR RUTA'),
            'un guardado de Ramadas roto no bloquea la campaña', list(malo.values())[0][:60])
         ctx.close()
 
     ctx, pr, fallos = abrir('pedrito', ram('pedrito', 'feria'))
     antes = pr.evaluate("localStorage.getItem('18z.ramadas.v1.pedrito')")
-    pr.tap('#roster'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.evaluate('void Arena.open(SEL.last,false)'); pr.wait_for_function("Arena.state.mode==='fight'")
     prac = pr.evaluate("probe('[route,via.id,wave]')")
-    ok(prac[0] is None, 'el modo de practica no abre ninguna ruta aunque haya partida de Ramadas', prac)
+    ok(prac[0] is None, 'el banco de pruebas no abre ninguna ruta aunque haya partida de Ramadas', prac)
     pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;let n=0;
       while(n++<3000&&mode==='fight'){foes.forEach(e=>{if(e.hp>0)damage(e,999,1,'kick')});tick();}})()`)""")
     ok(pr.evaluate("localStorage.getItem('18z.ramadas.v1.pedrito')") == antes,
-       'y la practica no escribe ni borra el guardado de la campaña')
+       'y no escribe ni borra el guardado de la campaña')
     ctx.close()
     # ---------- D03 · TERREMOTO CON ESPUMA DE GRANADINA ----------
     # Modulo compartido de equipo (game/equipo.js). Cono de 245 con semiancho lineal
@@ -239,7 +239,7 @@ with sync_playwright() as pw:
 
     def en_ramadas(extra=None):
         ctx, pr, fallos = abrir('pedrito', extra or {})
-        pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+        pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
         pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);route=Ramadas.create('pedrito',false,{hp:100,lives:3,kills:0,score:0});
           via=Ramadas;reset();mode='fight';p.inv=9999;foes=[];reserve=[];})()`)""")
         return ctx, pr, fallos
@@ -732,7 +732,7 @@ with sync_playwright() as pw:
         ok(g is not None and g['tipo']==esperado['tipo'] and g['v']==1,
            nombre+': el punto de control guarda el equipo', g)
         pr.reload(); pr.wait_for_selector('#title.ready')
-        pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+        pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
         # La foto restituida es EXACTA; el equipo vivo ya corre (el juego sigue entre el «continuar» y esta
         # lectura), asi que solo se exige que el tiempo haya BAJADO desde la foto —nunca subido— y que
         # no sea un equipo nuevo de fabrica.
@@ -750,7 +750,7 @@ with sync_playwright() as pw:
 
     # --- arco sin equipo: no hay carga y no se inventa una
     ctx, pr, fallos = abrir('pedrito', partida_con(None, sector='feria'))
-    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     ok(pr.evaluate("probe('p.eq')") is None, 'una partida sin equipo sigue siendo valida y arranca sin equipo')
     ctx.close()
 
@@ -760,7 +760,7 @@ with sync_playwright() as pw:
                        ('con basura en eq', 'hola'),
                        ('con eq de otra version', {'v':7,'tipo':'terremoto','pasos':10,'municion':0,'coccion':0,'espera':0})]:
         ctx, pr, fallos = abrir('pedrito', partida_con(eq, hp=64, score=12345, kills=71, lives=2))
-        pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+        pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
         r = pr.evaluate("probe('[p.eq,p.hp,Math.round(score),kills,route.safe.lives]')")
         ok(r == [None, 64, 12345, 71, 2], 'partida '+nombre+': sin equipo, pero salud, puntaje, bajas y vidas intactos', r)
         ctx.close()
@@ -769,7 +769,7 @@ with sync_playwright() as pw:
     EQ4 = {'v':1,'tipo':'bazuca','municion':4,'pasos':900,'coccion':0,'espera':0}
     ctx, pr, fallos = abrir('pedrito', partida_con(EQ4, sector='feria', score=11000, lives=3))
     pr.evaluate("()=>{window.__c=[];const o=Firma.cut;Firma.cut=function(...a){window.__c.push(a[0]||'');return o.apply(this,a)}}")
-    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);foes=[];p.inv=0;
       // gasta dos empanadas y luego muere
       p.eq.municion=2;p.eq.pasos=300;
@@ -786,7 +786,7 @@ with sync_playwright() as pw:
 
     # --- no se transfiere a otro heroe: el guardado es por personaje
     ctx, pr, fallos = abrir('lamon', {**partida_con(None, 'lamon', sector='feria'), **partida_con(EQ4, 'pedrito', sector='feria')})
-    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     ok(pr.evaluate("probe('[hero.id,p.eq]')") == ['lamon', None],
        'el equipo de Pedrito no pasa a La Mon: cada heroe lleva su propia carga')
     ctx.close()

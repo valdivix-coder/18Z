@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     if pg.evaluate("typeof crearPulgar==='function'"):
         pg.tap('#skip')
         pg.wait_for_selector('#title.ready')
-        pg.tap('#roster')
+        pg.evaluate('void Arena.open(SEL.last,false)')
         pg.wait_for_function("Arena.state.mode==='fight'")
         states=[]
         for hz in (30,60,120):

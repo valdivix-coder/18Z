@@ -22,7 +22,7 @@ async def main():
         await pg.tap("#skip")
         await pg.wait_for_selector("#title.ready")
         ok(await pg.evaluate("!document.querySelector('#cast')"),"portada sin reparto")
-        await pg.tap("#roster")
+        await pg.evaluate('void Arena.open(SEL.last,false)')
         await pg.wait_for_function("Arena.state.mode==='fight'")
         ok(await pg.evaluate("report.hidden"),"juego rápido directo")
         await pg.keyboard.down("d")

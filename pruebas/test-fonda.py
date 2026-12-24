@@ -45,7 +45,7 @@ with sync_playwright() as pw:
     def a_la_fonda(extra=None, hero='pedrito'):
         """Campaña -> continuar -> pelea ya dentro de la Fonda."""
         ctx, pr, fallos = abrir(hero, extra)
-        pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+        pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
         return ctx, pr, fallos
 
     ctx, p, fallos = abrir()
@@ -84,7 +84,7 @@ with sync_playwright() as pw:
     for nombre, lit in EQS.items():
         ctx, pr, fallos = abrir('pedrito', {})
         espiar(pr)
-        pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+        pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
         pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);route=Ramadas.create('pedrito',false,{hp:100,lives:3,kills:50,score:8000,best:11});
           via=Ramadas;reset();mode='fight';p.inv=9999;foes=[];reserve=[];
           p.eq=%s;route.safe.index=4;route.cam=4640;p.x=700;p.y=421;
@@ -192,7 +192,7 @@ with sync_playwright() as pw:
     ok('arma' in gd['consumos'] and gd['eq'] and gd['eq']['tipo']=='parrilla',
        'la eleccion queda guardada en el control (arma elegida y consumo)', gd)
     pr.reload(); pr.wait_for_selector('#title.ready')
-    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     rec = pr.evaluate('''probe(`[p.eq&&p.eq.tipo,via.recogidas(route).filter(i=>i.tipo!=="corazon").length,route.safe.consumos]`)''')
     ok(rec[0]=='parrilla' and rec[1]==0 and 'arma' in rec[2],
        'al recargar conserva el arma elegida y NO vuelve a ofrecer la eleccion (sin recompensas duplicadas)', rec)
@@ -224,17 +224,17 @@ with sync_playwright() as pw:
                          ('JSON roto', {'18z.fonda.v1.pedrito': '{'}),
                          ('vidas imposibles', fonda('pedrito', lives=0))]:
         ctx, pr, fallos = abrir('pedrito', malo)
-        pr.tap('#credits')
+        pr.tap('#cta')
         ok(not pr.locator('#goBtn').inner_text().startswith('CONTINUAR · GRAN'),
            'un guardado de la Fonda roto ('+nombre+') no bloquea la campaña', pr.locator('#goBtn').inner_text())
         ctx.close()
     ctx, pr, fallos = abrir('pedrito', fonda('pedrito', consumos=['corazon', 'basura', 7, 'corazon']))
-    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     ok(pr.evaluate("probe('route.safe.consumos')")==['corazon'],
        'los consumos desconocidos o repetidos se limpian sin tirar la partida')
     ctx.close()
     ctx, pr, fallos = abrir('pedrito', {**fonda('pedrito'), **fonda('lamon', sector='mesas', hp=70)})
-    pr.tap('#credits')
+    pr.tap('#cta')
     t1 = pr.locator('#goBtn').inner_text()
     pr.evaluate("document.querySelectorAll('#slots .slot')[GRILLA.findIndex(h=>h.id==='eltono')].click()")
     t2 = pr.locator('#goBtn').inner_text()
@@ -396,7 +396,7 @@ with sync_playwright() as pw:
     pa.evaluate("""([h,x])=>{localStorage.setItem('18z.hero',h);for(const [k,v] of Object.entries(x))localStorage.setItem(k,v);}""",
                 ['pedrito', fonda('pedrito', hp=100, consumos=['corazon', 'arma'])])
     pa.reload(); pa.wait_for_selector('#title.ready')
-    pa.tap('#credits'); pa.tap('#goBtn'); pa.wait_for_function("Arena.state.mode==='fight'")
+    pa.tap('#cta'); pa.tap('#goBtn'); pa.wait_for_function("Arena.state.mode==='fight'")
     pa.wait_for_function("A.song&&A.cue==='fonda'&&A.song.buffer&&A.live()")
     pa.evaluate("window.__ini=1")
     rl = pa.evaluate("probe('[relojTema(),((A.ctx.currentTime-A.origin)%A.song.buffer.duration+A.song.buffer.duration)%A.song.buffer.duration,steps/60]')")
@@ -414,7 +414,7 @@ with sync_playwright() as pw:
     fase1 = pa.evaluate("probe('relojTema()')")
     ok(0.5 < ((fase1 - fase0) + 24.03) % 24.03 < 2.2, 'la fase se conserva a traves de la pausa: la musica no se reinicia', [fase0, fase1])
     pa.evaluate("probe('exit()')"); pa.wait_for_selector('#title.ready')
-    pa.tap('#credits'); pa.tap('#goBtn'); pa.wait_for_function("Arena.state.mode==='fight'")
+    pa.tap('#cta'); pa.tap('#goBtn'); pa.wait_for_function("Arena.state.mode==='fight'")
     pa.wait_for_function("A.cue==='fonda'&&A.song&&A.song.buffer&&window.__ini>"+str(ini0))
     pa.wait_for_timeout(600)
     ok(pa.evaluate("window.__ini") == ini0 + 1, 'reabrir la Fonda arranca UNA sola copia del tema', [ini0, pa.evaluate("window.__ini")])
@@ -516,7 +516,7 @@ with sync_playwright() as pw:
     gd = pr.evaluate("JSON.parse(localStorage.getItem('18z.fonda.v1.pedrito')).mesas")
     ok(gd=={'puerta:0':36,'puerta:1':20}, 'al cerrar el control se guarda el estado de las mesas', gd)
     pr.reload(); pr.wait_for_selector('#title.ready')
-    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     ok(pr.evaluate("probe('route.mesas')")=={'puerta:0':36,'puerta:1':20}, 'y al continuar las mesas siguen como se dejaron', None)
     ctx.close()
 
@@ -542,23 +542,18 @@ with sync_playwright() as pw:
        'la vineta son tres lineas inventadas y el desenlace se titula «Final alternativo»')
     ctx.close()
 
-    # el aviso, en campaña y ANTES de confirmar; ausente en practica y con otros luchadores
-    def aviso(hero, via_campana):
+    # el aviso, ANTES de confirmar; ausente con otros luchadores
+    def aviso(hero):
         ctx, pr, f_ = abrir(hero, {})
-        if via_campana:
-            pr.tap('#credits')
-        else:
-            pr.tap('#cta')
+        pr.tap('#cta')
         pr.wait_for_timeout(500)
         pr.evaluate("""h=>document.querySelectorAll('#slots .slot')[GRILLA.findIndex(x=>x.id===h)].click()""", hero)
         t = pr.evaluate("document.getElementById('p1Final')?.textContent||null")
         vis = pr.evaluate("document.getElementById('pg-sel').classList.contains('on')")
         ctx.close(); return t, vis
-    t1, v1 = aviso('eltono', True)
-    ok(v1 and t1 == 'FINAL ALTERNATIVO', 'en campaña, al elegir a El Toño se avisa «Final alternativo» antes de confirmar', t1)
-    ok(aviso('lamon', True)[0] is None and aviso('pedrito', True)[0] is None, 'con otros luchadores no hay aviso')
-    t3, v3 = aviso('eltono', False)
-    ok(v3 and t3 is None, 'en practica el aviso esta ausente y la seleccion no cambia', t3)
+    t1, v1 = aviso('eltono')
+    ok(v1 and t1 == 'FINAL ALTERNATIVO', 'al elegir a El Toño se avisa «Final alternativo» antes de confirmar', t1)
+    ok(aviso('lamon')[0] is None and aviso('pedrito')[0] is None, 'con otros luchadores no hay aviso')
 
     TON = fonda('eltono', hp=100, consumos=['corazon', 'arma'])
 

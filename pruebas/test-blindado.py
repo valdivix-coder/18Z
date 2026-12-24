@@ -147,7 +147,7 @@ with sync_playwright() as pw:
     ctx, pg, fallos = nueva()
     def foto(bl):
         pg.evaluate("bl=>probe(`(()=>{cancelAnimationFrame(frame);foes=[{x:700,y:421,hp:90,face:-1,runner:false,heavy:true,guard:false,blindado:${bl},cool:5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];route.locked=true;draw();})()`)", bl)
-        return pg.locator("canvas").first.screenshot()
+        return pg.locator("#fight").screenshot()
     h = [foto("false"), foto("true")]
     ok(h[0] != h[1] and len(h[0]) > 1000, "se dibuja distinto del pesado común (casco, visor, uniforme)")
     ok(not fallos, "dibujo: sin errores", fallos[:2])

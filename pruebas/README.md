@@ -48,6 +48,9 @@ suite declarada no está en el disco, **falla** en vez de saltársela.
 | `test-poderes.py` | El poder de cada luchador que se suma | C01 «Respiro»: 18 a ambos lados dentro de 155, corta golpe, embestida y empujón, 1,5 s sin atacar, sin curar ni empujar; no contamina a los demás |
 | `test-cortes.py` | Que nada saque de la pelea sin querer, y que un corte no se lleve la partida | El gesto «atrás» en plena pelea dejaba la página en blanco y al volver aparecía la portada. Mata la página de verdad y exige que la siguiente ofrezca seguir |
 | `test-cabina.py` | C08: del MC Zombie al freno | Cerrar en la pelea vuelve al inicio del jefe y no a Toesca, los guardados antiguos valen, la llegada se acredita al frenar; se camina a la palanca, apretar más seguido la baja antes y el tren se detiene justo en el andén; los jefes quedan tendidos; piso y durmientes comparten punto de fuga; FRENAR, PAUSA y la lectura responden con la otra mano en la palanca; cada aviso deja salida a quien reacciona 0,4 s tarde, con y sin asistencia. Por partes: `guardado`, `dedos`, `freno`, `avisos` |
+| `test-pantalla.py` | La página no se amplía | Sin defensas, dos dedos SÍ la amplían (control). Con cada defensa sola —código, CSS, etiqueta— no se amplía en ninguna de seis pantallas; el navegador no recibe el segundo toque de una seguidilla; si algo la amplía igual, vuelve sola o se pausa y avisa; y ningún toque rápido de menú se pierde ni se duplica. Por partes: `codigo`, `css`, `etiqueta`, `resto` |
+| `test-mandos.py` | Dibujos con el dedo, letras con el teclado | Ninguna letra ni nombre de tecla en el teléfono, ambas manos, tres tamaños; el toque en un hueco va al mando más cercano; doce golpes rápidos con la palanca tomada llegan los doce; JUGAR no elige a otro personaje |
+| `test-memoria.py` | Lo que cerraba el juego en el teléfono | Copias de lienzo a lienzo por carga (≤ 40; eran 2.000) y por cuadro, ocho luchadores y seis escenarios; y en WebKit, menos de 1.000 MB jugando la campaña seguida. Sin WebKit lo dice y no lo da por medido. Por partes: `copias`, `orden`, `webkit` |
 | `test-auditoria.py` | La auditoría del 24 de diciembre | Reintentar repite lo pedido; un fallo al preparar tiene salida; toda partida guardada se puede volver a abrir; los atajos del navegador no pegan; el sonido del tren reintenta; el Metro en marcha se compone con láminas iguales al dibujo directo; los fondos se adelantan al elegir; el juego entero corre bajo la política de seguridad de `vercel.json`; un robot juega al azar los seis escenarios y la práctica |
 | `test-estabilidad.py` | R10: la matriz de estabilidad repetida por mano | 100 secuencias de dedos (pad, ataque, final normal, perdido en el elemento, cancelado o solo por la cuenta de dedos, y siempre la dirección opuesta al estar libre), 30 navegaciones con UNA sola pantalla activa y 20 interrupciones (oculta, foco, giro, pagehide) con la entrada soltada, pausa, reloj quieto y un solo bucle; la barra del navegador NO pausa. Semilla fija. No certifica teléfonos |
 | `chk-matriz.py` | Que la matriz I, N, V y S no se pierda | Lee las suites y exige cada caso (I1–I5, N1–N4, V1–V5, S1–S4), las repeticiones de R10, el barrido de 30/60/120 Hz y que A11 (`plan/A11-HARDWARE.md`) siga separada y sin emulación |
@@ -82,3 +85,9 @@ las dos direcciones.
 buena, rómpela a propósito y comprueba que cae.
 
 R11 se verifica en `test-pulgar.py`. La fábrica solo se obtiene por inyección en el arnés hasta integrar R12. Comprueba coordenadas CSS, fronteras, ambas manos, independencia de dueños, salida y reinicio.
+
+## WebKit, el motor del iPhone
+
+`webkit.py` abre el juego en WebKitGTK (`sudo apt-get install webkit2gtk-driver xvfb`). Existe porque el cierre de B126 —1.600 MB al
+empezar una pelea— no se veía en Chromium, que gastaba 360 con el mismo código. No es un iPhone: no reproduce sus gestos ni su límite
+de memoria, y cualquier medida suya sirve para comparar versiones, no para certificar un teléfono.

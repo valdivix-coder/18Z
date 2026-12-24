@@ -1,5 +1,14 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B126 · Estabilidad: el zoom, el blanco y el cierre, en arte/maestro (24 dic).** Pedido de Simón: no podía probar porque la página se ampliaba sola, quedaba en blanco y se cerraba. Diagnóstico con medidas en [ESTABILIDAD.md](ESTABILIDAD.md). No fusionar a main sin autorización.
+
+- **La causa grande era memoria**, y solo se ve en WebKit: 1.600 MB al empezar cada pelea; hoy 580. `sudo apt-get install webkit2gtk-driver xvfb` y `python3 pruebas/test-memoria.py webkit` la miden en un minuto. Correrla ante cualquier cambio que prepare dibujos en la carga.
+- **Un solo guardián del gesto:** `game/pantalla.js`. Se carga primero. En la arena le quita al navegador todo toque; un control nuevo de menú tiene que ser `button`, `a`, `label`, `input` o vivir dentro de `[role=dialog]`, o no recibirá su clic. Los mandos de pelea van en `MANDO` y escuchan el puntero.
+- **La práctica de Santa Lucía se retiró** (pedido de Simón): botón, lámina `cerro-01.webp`, textos y marca de retomar. Queda un banco de pruebas mudo, `Arena.open(h,false)`, solo en localhost, porque 14 suites miden ahí los golpes.
+- **Portada.** JUGAR abre el selector; SEGUIR aparece solo si el último personaje tiene partida. El selector se abre al soltar: al apoyar, el clic del mismo toque caía en el retrato de abajo y elegía a otro.
+- **Mandos.** Dibujo y palabra con el dedo; la letra solo con teclado (`.teclado`). Un toque en el hueco va al mando más cercano (`masCercano`), a no más de 34 unidades del borde, 70 en la palanca.
+- **Dónde se prueba e instala:** proyecto de Vercel aparte, `18-z-pruebas`, público, publicado a mano desde esta rama. Producción (`18-z`) no se tocó.
+
 **B125 · La punta del tren, en arte/maestro (24 dic).** Pedido de Simón: jefes muertos en el piso, rieles acostados, pantalla que se abre, freno a pulso y llegada exacta al Parque. Etapas, medidas y dónde se prueba cada una, en [CABINA.md](CABINA.md). No fusionar a main sin autorización.
 
 - **Trampas.** `via.back` del Metro dibuja contando con el borde del lienzo: con la vista abierta hay que recortarlo a 960, o la cordillera se pinta sobre el andén. Todo lo que se dibuja en el mundo va antes del `setTransform` que devuelve el marcador a su sitio. Al terminar, `route.cam` salta a la estación y `route.rodado` descuenta lo mismo, para que la ciudad no salte.

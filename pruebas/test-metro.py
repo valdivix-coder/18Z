@@ -527,7 +527,7 @@ with sync_playwright() as pw:
     ctx,pr,fallos = abrir(GUARDADO)
     ok(pr.evaluate("Metro.load('pedrito')?.score===4850"),
        'control del Metro valido antes de abrir el selector')
-    pr.tap('#credits')
+    pr.tap('#cta')
     texto = pr.locator('#goBtn').inner_text()
     ok('CONTINUAR' in texto and 'LÍNEA 1' in texto,
        'Campaña ofrece continuar el Metro', texto)
@@ -546,7 +546,7 @@ with sync_playwright() as pw:
 
     # La alternativa: la Alameda se inicia aparte y NO toca el guardado del Metro.
     ctx,pr,fallos = abrir(GUARDADO)
-    pr.tap('#credits'); pr.tap('#alameda')
+    pr.tap('#cta'); pr.tap('#alameda')
     pr.wait_for_function("Arena.state.mode==='fight'")
     alt = pr.evaluate("probe('[route.via,route.safe.index,route.safe.lives,kills]')")
     ok(alt==['alameda',0,3,0],'ALAMEDA abre la Alameda desde cero', alt)
@@ -556,7 +556,7 @@ with sync_playwright() as pw:
 
     # Sin guardado de Metro: la ruta de siempre, y sin boton alternativo.
     ctx,pr,fallos = abrir(None)
-    pr.tap('#credits')
+    pr.tap('#cta')
     ok(pr.locator('#goBtn').inner_text().startswith('INICIAR RUTA')
        and not pr.locator('#alameda').is_visible(),
        'sin Metro guardado se respeta la ruta actual (INICIAR RUTA)')
@@ -565,7 +565,7 @@ with sync_playwright() as pw:
     # Una clave rota no bloquea la Alameda.
     for roto in ['{','{"version":1,"id":"pedrito","index":9}']:
         ctx,pr,fallos = abrir(roto)
-        pr.tap('#credits')
+        pr.tap('#cta')
         ok(pr.locator('#goBtn').inner_text().startswith('INICIAR RUTA'),
            'una clave rota no bloquea la Alameda', roto)
         pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
@@ -574,7 +574,7 @@ with sync_playwright() as pw:
 
     # Primera estacion con cero combates del Metro: ya es una partida valida.
     ctx,pr,fallos = abrir(dict(GUARDADO,index=0,kills=23,score=3210,elapsed=60))
-    pr.tap('#credits'); pr.tap('#goBtn')
+    pr.tap('#cta'); pr.tap('#goBtn')
     pr.wait_for_function("Arena.state.mode==='fight'")
     primera = estado(pr)
     ok(primera[:6]==['pedrito',0,63,2,23,3210],'primera estacion, cero combates del Metro', primera)
@@ -582,7 +582,7 @@ with sync_playwright() as pw:
 
     # Doble toque: una sola partida.
     ctx,pr,fallos = abrir(GUARDADO)
-    pr.tap('#credits')
+    pr.tap('#cta')
     pr.evaluate("document.getElementById('goBtn').click();document.getElementById('goBtn').click()")
     pr.wait_for_function("Arena.state.mode==='fight'")
     ok(pr.evaluate("probe('[route.via,serial]')")[0]=='metro' and not fallos,
@@ -591,7 +591,7 @@ with sync_playwright() as pw:
 
     # Alternar con La Mon (sin guardado) y volver: el destino se decide por heroe.
     ctx,pr,fallos = abrir(GUARDADO)
-    pr.tap('#credits')
+    pr.tap('#cta')
     pr.evaluate("document.querySelectorAll('#slots .slot')[GRILLA.findIndex(h=>h.id==='lamon')].click()")
     t_mon = pr.locator('#goBtn').inner_text()
     ok(t_mon.startswith('INICIAR RUTA') and not pr.locator('#alameda').is_visible(),
@@ -614,7 +614,7 @@ with sync_playwright() as pw:
           route.safe.lives=2;message('STAGE 1 CLEAR','x',via.final[2],true);})()`)""")
     # sin Metro previo: un toque y la semilla queda guardada antes de pelear
     ctx,pr,fallos = abrir(None)
-    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     despejar_alameda(pr)
     pr.tap('#retry'); pr.wait_for_function("Arena.state.mode==='ready'||Arena.state.mode==='fight'")
     sem = pr.evaluate("(()=>{const m=Metro.load('pedrito');return m&&[m.kills,m.lives,m.index]})()")
@@ -622,7 +622,7 @@ with sync_playwright() as pw:
     ctx.close()
     # con Metro previo: pide confirmar; un doble toque NO reemplaza; PORTADA conserva ambas
     ctx,pr,fallos = abrir(GUARDADO)
-    pr.tap('#credits'); pr.tap('#alameda'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#alameda'); pr.wait_for_function("Arena.state.mode==='fight'")
     despejar_alameda(pr)
     pr.evaluate("document.getElementById('retry').click();document.getElementById('retry').click()")
     pr.wait_for_timeout(200)
@@ -634,7 +634,7 @@ with sync_playwright() as pw:
     ctx.close()
     # y confirmando de verdad (pasado el plazo) si reemplaza
     ctx,pr,fallos = abrir(GUARDADO)
-    pr.tap('#credits'); pr.tap('#alameda'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#alameda'); pr.wait_for_function("Arena.state.mode==='fight'")
     despejar_alameda(pr)
     pr.evaluate("document.getElementById('retry').click()"); pr.wait_for_timeout(900)
     pr.evaluate("document.getElementById('retry').click()")
@@ -644,7 +644,7 @@ with sync_playwright() as pw:
     ctx.close()
     # sin almacenamiento: la sesion sigue en memoria y lo dice
     ctx,pr,fallos = abrir(GUARDADO)
-    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     pr.evaluate("()=>{Storage.prototype.setItem=function(){throw Error('denegado')}}")
     pr.evaluate("probe('checkpoint()')")
     ok(pr.evaluate("probe('route.volatile')") is True,'sin almacenamiento se marca SIN GUARDADO LOCAL')
@@ -662,7 +662,7 @@ with sync_playwright() as pw:
     def a_los_heroes():
         ctx,pg,fallos = abrir(HEROES_V1)
         pg.evaluate(ESPIA)
-        pg.tap('#credits'); pg.tap('#goBtn'); pg.wait_for_function("Arena.state.mode==='fight'")
+        pg.tap('#cta'); pg.tap('#goBtn'); pg.wait_for_function("Arena.state.mode==='fight'")
         return ctx,pg,fallos
     def cruzar_vagon(pg):
         pg.evaluate("s=>probe(s)","(()=>{"+LIMPIAR%(20000,'false')+"})()")
@@ -720,7 +720,7 @@ with sync_playwright() as pw:
     # el pasillo libre: punto de control, recargar y seguir sin repetir la pelea
     ok(pr.evaluate("Combinacion.load('pedrito')?.index")==1,'al vencerlos queda un punto de control de combinacion')
     pr.reload(); pr.wait_for_selector('#title.ready')
-    pr.tap('#credits')
+    pr.tap('#cta')
     txt = pr.locator('#goBtn').inner_text()
     ok('CONTINUAR' in txt and 'COMBINACI' in txt.upper(),'tras recargar en el pasillo, Campaña ofrece continuar la combinacion', txt)
     pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
@@ -813,7 +813,7 @@ with sync_playwright() as pw:
         L2 = dict(version=2,id=h,estacion='toesca',hp=80,lives=3,kills=60,score=9000,elapsed=200,best=9,assist=False)
         ctx,pr,fallos = abrir(None,h,{'18z.l2.v1.'+h:_json.dumps(L2)})
         pr.evaluate("()=>{window.__cortes=[];const o=Firma.cut;Firma.cut=function(...a){window.__cortes.push(a[0]||'');return o.apply(this,a)}}")
-        pr.tap('#credits')
+        pr.tap('#cta')
         t = pr.locator('#goBtn').inner_text()
         ok('CONTINUAR' in t and 'LÍNEA 2' in t, h+': Campaña ofrece continuar la Linea 2', t)
         pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
@@ -892,7 +892,7 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
     # --- morir en Toesca: vidas correctas y reintento en Toesca
     L2 = dict(version=2,id='pedrito',estacion='toesca',hp=80,lives=3,kills=60,score=9000,elapsed=200,best=9,assist=False)
     ctx,pr,fallos = abrir(None,'pedrito',{'18z.l2.v1.pedrito':_json.dumps(L2)})
-    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     vidas=[]
     for i in range(3):
         pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=0;p.hp=0;tick();})()`)")
@@ -909,7 +909,7 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
     # --- del pasillo a la L2, y los sonidos del tren
     ctx,pr,fallos = abrir(None,'pedrito',{'18z.comb.v1.pedrito':_json.dumps(
         dict(version=1,id='pedrito',index=1,hp=90,lives=2,kills=45,score=7000,elapsed=150,best=8,assist=False))})
-    pr.tap('#credits')
+    pr.tap('#cta')
     ok('COMBINACI' in pr.locator('#goBtn').inner_text().upper(),'con combinacion guardada Campaña la ofrece')
     pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;press('right');let n=0;while(n++<1500&&mode==='fight')tick();release('right');})()`)")
@@ -950,7 +950,7 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
                elapsed=200,best=9,assist=False)
     def l2_toesca(extra_ctx=None, asistido=False):
         ctx,pg,fallos = abrir(None,'pedrito',{'18z.l2.v1.pedrito':_json.dumps(dict(L2T,assist=asistido))})
-        pg.tap('#credits'); pg.tap('#goBtn'); pg.wait_for_function("Arena.state.mode==='fight'")
+        pg.tap('#cta'); pg.tap('#goBtn'); pg.wait_for_function("Arena.state.mode==='fight'")
         # vencer a Toesca y viajar hasta justo ANTES del umbral
         pg.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;let n=0;
           if(%s)assisted=true;
@@ -1080,7 +1080,7 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
                elapsed=200,best=9,assist=False)
     ctx,pr,fallos = abrir(None,'pedrito',{'18z.l2.v1.pedrito':_json.dumps(L2P)})
     pr.evaluate("()=>{window.__cortes=[];const o=Firma.cut;Firma.cut=function(...a){window.__cortes.push(a[0]||'');return o.apply(this,a)}}")
-    pr.tap('#credits'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
+    pr.tap('#cta'); pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);p.inv=0;
       let n=0; while(n++<600&&!(route.safe.index>2)){foes=[];reserve=[];tick();}
       // un corredor en plena carga justo cuando se empieza a bajar

@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     def jugar(ancho, alto, lefty, esquema="gestos"):
         ctx, pg, fallos = abrir(b, ancho, alto)
         pg.evaluate("SEL.last=GRILLA.find(h=>h.id==='pedrito')")
-        pg.tap("#roster"); pg.wait_for_function("Arena.state.mode==='fight'")
+        pg.evaluate('void Arena.open(SEL.last,false)'); pg.wait_for_function("Arena.state.mode==='fight'")
         pg.evaluate("l=>{leftHand.checked=l;arena.classList.toggle('lefty',l)}", lefty)
         pg.evaluate("probe('p.inv=9999;cancelAnimationFrame(frame)')")
         if esquema == "gestos":
@@ -300,7 +300,7 @@ with sync_playwright() as pw:
         pg.keyboard.down("j"); paso(pg, 3); ok(est(pg)["attack"] > 0 or "hit" in est(pg)["keys"], f"el teclado sigue funcionando ({mano})"); pg.keyboard.up("j")
         # la preferencia sobrevive a recargar
         pg.evaluate("probe('pause()')"); pg.tap("#esqGestos"); pg.reload(); pg.wait_for_selector("#title.ready")
-        pg.evaluate("SEL.last=GRILLA.find(h=>h.id==='pedrito')"); pg.tap("#roster"); pg.wait_for_function("Arena.state.mode==='fight'")
+        pg.evaluate("SEL.last=GRILLA.find(h=>h.id==='pedrito')"); pg.evaluate('void Arena.open(SEL.last,false)'); pg.wait_for_function("Arena.state.mode==='fight'")
         ok(pg.evaluate("probe('G_()')") == "gestos", f"la preferencia elegida se conserva al recargar ({mano})")
         # escritura imposible: vale la sesion
         pg.evaluate("probe('pause()')"); pg.evaluate("()=>{Storage.prototype.setItem=()=>{throw new Error('lleno')}}")

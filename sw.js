@@ -35,8 +35,8 @@
      demas. Como los scripts llevan `?v=` en la URL, un archivo de otra
      version ni siquiera puede encontrarse.
    =================================================================== */
-var BUILD = "125";
-var SELLO = "578e7c69574d";   /* huella del armazon, ver herramientas/sellar.py */
+var BUILD = "126";
+var SELLO = "717618195473";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar
@@ -47,6 +47,7 @@ var ARMAZON = [
   "demo.css?v=" + BUILD,
   "historia.css?v=" + BUILD,
   "identidad.js?v=" + BUILD,
+  "game/pantalla.js?v=" + BUILD,
   "game/historia.js?v=" + BUILD,
   "game/zombis.js?v=" + BUILD,
   "game/stages.js?v=" + BUILD,

@@ -1,21 +1,21 @@
 {
  "fecha": "24 de diciembre de 2026",
- "aqui": "Metro",
- "titulo": "Frena el tren con tus propias manos",
+ "aqui": "En teléfono",
+ "titulo": "Hallada y corregida la causa del cierre",
  "hecho": [
-  "Los jefes vencidos quedan muertos en el piso.",
-  "Cabina de costado y rieles apoyados en el suelo.",
-  "Aprieta muchas veces FRENAR y la palanca cede.",
-  "El tren se detiene justo en Parque O’Higgins.",
-  "Frenada y puertas con el sonido de un NS-16 real."
+  "Causa hallada: cada pelea pedía 1.600 MB de golpe.",
+  "Ahora usa 580 MB, con los mismos dibujos.",
+  "La pantalla no se amplía con ningún gesto.",
+  "Botones con dibujos en el celular, sin letras.",
+  "Se retiró la práctica de Santa Lucía."
  ],
- "ahora": "B125 en la rama arte/maestro. La escena final del Metro se juega completa. La versión pública sigue en B115.",
+ "ahora": "B126 en la rama arte/maestro, con enlace propio para instalar. La versión pública sigue en B115.",
  "falta": {
   "cod": "La victoria y el final oscuro.",
   "arte": "Nada frenado por arte. Falta comparar los letreros con fotos.",
-  "tel": "Mediciones en iPhone y Android."
+  "tel": "Que Simón confirme en su teléfono. Mediciones en iPhone y Android."
  },
- "probar": "Entra, elige PRUEBAS y luego Cabina. Vence al conductor y frena.",
- "enlace": "https://18-z-git-arte-maestro-neuralia1.vercel.app/?niveles=1",
- "boton": "JUGAR B125"
+ "probar": "Instálala y juega el Metro completo. Si se cierra, toca tres veces NEURALIA en la portada y manda esa pantalla.",
+ "enlace": "https://18-z-pruebas.vercel.app/",
+ "boton": "INSTALAR B126"
 }

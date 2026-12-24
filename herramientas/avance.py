@@ -54,7 +54,7 @@ PLAN = [
    ("Perspectiva por profundidad en la arena", 1, "test-combate"),
    ("El sonido arranca con el primer gesto, sea cual sea", 1, "test-audio"),
  ]),
- ("Etapa A · Ajustar Santa Lucía y el arranque", [
+ ("Etapa A · El arranque y el teléfono", [
    ("Palanca y los dos ataques a la vez, sin solaparse", 1, "test-inicio"),
    ("Mantener pulsado tiene contrapartida", 1, "test-combate"),
    ("Instrumentación de reloj, pausa y daño", 1, "test-medicion"),

@@ -4,7 +4,7 @@
 @font-face{font-family:Barlow18;font-weight:800;src:url(assets/vispera/barlow-condensed-latin-800-normal.woff2);font-display:swap}
 @font-face{font-family:Sangre18;src:url(assets/vispera/covered-by-your-grace-latin-400-normal.woff2);font-display:block}
 @font-face{font-family:Titular18;font-weight:900;src:url(assets/vispera/playfair-display-latin-900-normal.woff2);font-display:swap}
-#lectura{position:absolute;inset:0;z-index:40;overflow:hidden;background:#07060c;color:#fff;font:700 22px/1.2 Barlow18,"Arial Narrow",sans-serif;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#lectura{position:absolute;inset:0;z-index:40;overflow:hidden;background:#07060c;color:#fff;font:700 22px/1.2 Barlow18,"Arial Narrow",sans-serif;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none}
 #arena #lectura{pointer-events:auto}      /* gana a `#report~*`: tambien se lee desde la pausa */
 #lectura[hidden]{display:none}
 :where(#lectura *){box-sizing:border-box;margin:0}

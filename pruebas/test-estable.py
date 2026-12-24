@@ -50,7 +50,7 @@ async def main():
         await pg.wait_for_timeout(900)
         await pg.tap("#skip")
         await pg.wait_for_selector("#title.ready")
-        await pg.tap("#roster")
+        await pg.evaluate('void Arena.open(SEL.last,false)')
         await pg.wait_for_function("Arena.state.mode==='fight'")
         await pg.wait_for_timeout(500)
 
@@ -98,15 +98,9 @@ async def main():
            "una ventana de verdad distinta si vuelve a medir el mundo",
            {"antes": antes["mundo"], "ahora": otra["mundo"]})
 
-        # EL ZOOM CON DOS DEDOS. Aqui hay dos cosas que parecen una y
-        # no lo son, y confundirlas rompio una prueba que ya existia:
-        #   · el ENCUADRE si tiene que seguir al area visible mientras
-        #     se amplia, o los botones quedan fuera de la pantalla
-        #     (`test-inicio` lo fija desde antes y no se toca);
-        #   · el ANCHO DEL MUNDO no puede moverse, porque entonces
-        #     ampliar con los dedos cambiaria la partida.
-        # Se comprueba lo segundo: con el zoom puesto, ni siquiera un
-        # cambio brusco de ventana mueve el mundo.
+        # LA PAGINA AMPLIADA (B126). Antes el encuadre seguia al recorte: cada paso movia el area visible, eso volvia a
+        # llamar al ajuste, y el telefono redibujaba todo una y otra vez hasta quedarse sin memoria. Ahora, ampliada, no se
+        # recalcula nada; de volverla a 1 se encarga game/pantalla.js (test-pantalla).
         await pg.evaluate("""(()=>{
           const vv=window.visualViewport;
           Object.defineProperty(vv,'scale',{configurable:true,get:()=>2});
@@ -116,13 +110,13 @@ async def main():
         await pg.wait_for_timeout(260)
         con_zoom = await medir(pg)
         ok(con_zoom["mundo"] == antes_zoom["mundo"],
-           "con el dedo ampliando, el ancho del mundo no se mueve",
+           "con la pagina ampliada, el mundo no se mueve",
            {"antes": antes_zoom["mundo"], "con zoom": con_zoom["mundo"]})
         await pg.evaluate("delete window.visualViewport.scale; fit();")
         await pg.wait_for_timeout(200)
         suelto = await medir(pg)
         ok(suelto["mundo"] != con_zoom["mundo"],
-           "y al soltar vuelve a medir la ventana de verdad",
+           "y al volver a su tamano mide la ventana de verdad",
            {"con zoom": con_zoom["mundo"], "suelto": suelto["mundo"]})
 
         ok(not errores, "sin errores de JavaScript", errores[:2])

@@ -301,6 +301,7 @@ window.Arena = (() => {
       if(!(route.banner>0))notice(g.k==='peso'?'VUELTO RESCATADO   /   +$'+g.v:g.k==='pan'?'UNA MARRAQUETA   /   +'+g.v+' DE VIDA':'BOTIQUÍN   /   +'+g.v+' DE VIDA',70);
     }
   }
+  const rotulo=(id,t)=>{const e=$(id).querySelector('span');if(e.textContent!==t)e.textContent=t;};
   function guidance(){
     let hint='';
     if(!active() || next)hint='';
@@ -336,7 +337,7 @@ window.Arena = (() => {
     else if(p.arma&&!p.eq)hint=(touch.matches?'TOCA PUÑO':'J')+'   /   '+armaDe(p.arma.id).nombre+' · '+p.arma.usos+(p.arma.usos===1?' USO':' USOS')+(p.ofrece?'   /   '+(touch.matches?'TOCA CAMBIAR':'E')+' CAMBIA':'');
     else if(p.eq)hint=(Equipo.TIPOS[p.eq.tipo].uso==='pulsar'?(p.eq.municion?(touch.matches?'TOCA PUÑO':'J')+'   /   '+(p.eq.tipo==='bazuca'?'LANZA EMPANADA':'LANZA CHORIPÁN'):'COCINANDO   /   ESPERA EL SIGUIENTE'):(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+'   /   '+Equipo.TIPOS[p.eq.tipo].nombre)+(p.ofrece?'   /   E CAMBIA':'');
     else if(!p.usedGrab && canGrab())hint=touch.matches?'TOCA AGARRE PARA LANZAR':'I   /   AGARRA Y LANZA';
-    else if(!route && steps<105 && !p.attacks)hint='SANTA LUCÍA   /   RESISTE 3 OLEADAS';
+    else if(!route && steps<105 && !p.attacks)hint='RESISTE 3 OLEADAS';
     else if(wave===1 && steps<600){
       if(!p.stride && !p.attacks && steps<180)hint=touch.matches?'MUEVE LA PALANCA':'MUÉVETE CON WASD O FLECHAS';
       else if(held>6)hint='SIGUE PULSANDO PARA CARGAR';
@@ -547,14 +548,17 @@ window.Arena = (() => {
     if(action)$('retry').focus({preventScroll:true});
   }
   // los cuatro primeros tienen puesto fijo en `art`; la marcha viaja al final y se guarda aparte (via.assets empieza en 4)
-  const assetsFor=h=>['cerro-01','combate-'+h.id,'zombi-01','f-'+h.id];
+  const assetsFor=h=>['emblema','combate-'+h.id,'zombi-01','f-'+h.id];      // el primero solo guarda el puesto
+  /* BANCO DE PRUEBAS. La practica de Santa Lucia se retiro (B126). Las suites siguen midiendo golpes, poderes y equipo en una
+     arena sin escenario, tres oleadas y sin guardado: `open(heroe,false)`. Solo existe en la maquina de desarrollo. */
+  const BANCO=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   let pasos=null,torso=null,piezas=null;      // la hoja de la marcha y el cuerpo sin brazos (cuerpos.js)
   /* Los dibujos descargados se QUEDAN, a proposito. Se probo soltarlos al cambiar de luchador y el navegador los volvia a
      descomprimir guardando las dos copias: 650 MB tras diez vueltas contra 285 estables. Medido con un navegador suelto. */
   const suyos=h=>[...assetsFor(h),'camina-'+h.id,'cuerpo-'+h.id];
   function peso(){let t=0;for(const n of listas){const i=nacidas.get(n)?.deref();if(i)t+=i.naturalWidth*i.naturalHeight*4;}return Math.round(t/1048576);}
   let latido=0;
-  function deja(){latido=performance.now();Rastro.late({hero:hero.id,via:route?route.via:null,lugar:route?via.sectors[Math.min(via.visible(route),via.sectors.length-1)].name:'Santa Lucía',mb:peso()});}
+  function deja(){latido=performance.now();Rastro.late({hero:hero.id,via:route?route.via:null,lugar:route?via.sectors[Math.min(via.visible(route),via.sectors.length-1)].name:'',mb:peso()});}
   function prepare(h){Promise.all(suyos(h).map(load)).catch(()=>{});}
   /* Mientras se elige luchador se adelanta el escenario al que va a entrar. Antes se pedia recien al tocar «iniciar»: con señal
      de celular eran 10 s de espera. Primero el luchador; despues los fondos. Con ahorro de datos no se adelanta nada. */
@@ -564,8 +568,9 @@ window.Arena = (() => {
     Promise.all(suyos(h).map(load)).then(()=>Promise.all(v.assets.map(load)))
       .then(()=>{if(v===Alameda&&campaign===true&&!visto(h.id).intro)Historia.precarga();}).catch(()=>{});
   }
-  async function open(choice=SEL.last,campaign=false){
+  async function open(choice=SEL.last,campaign=true){
     if(mode!=='off'||!choice.power) return;
+    if(!campaign&&!BANCO)campaign=true;
     const pedido=performance.now();
     pideDesde=0;
     // R08 · V5: «RETOMAR RESULTADO». Sin recibo valido se cae a la campaña de siempre.
@@ -576,15 +581,15 @@ window.Arena = (() => {
     via=recibo?VIAS[recibo.origen]:campaign?viaDe(campaign):Alameda;
     route=recibo?via.create(choice.id,false):campaign?via.create(choice.id,!laboratorio18):null;
     panel.classList.toggle('campaign',!!route);
-    panel.setAttribute('aria-label',route?via.aria:'Santa Lucía');
+    panel.setAttribute('aria-label',route?via.aria:'Banco de pruebas');
     $('fight').setAttribute('aria-label',route?via.goal:'Combate contra tres oleadas');
     if(via===Metro||via===Linea2)A.rodar(0,true);
-    Firma.cut(); hero=choice; A.wave=1; A.paused=true; A.scene(route?via.music:"cerro");
+    Firma.cut(); hero=choice; A.wave=1; A.paused=true; A.scene(via.music);
     const run=++serial;
     mode='loading'; clearClock(); titleOn(false); FX.off(); vid.pause();
     $('studio').hidden=true; stage.classList.add('fighting'); fit();
     panel.hidden=false; A.coin();
-    message(route?via.title:'SANTA LUCÍA','Preparando la pelea…');
+    message(route?via.title:'BANCO DE PRUEBAS','Preparando la pelea…');
     if(route?.via==='alameda'){
       if(!visto(hero.id).intro)Historia.precarga();
       if(!route.safe.papel)new Image().src=Historia.imagenNota(hero);
@@ -611,13 +616,12 @@ window.Arena = (() => {
       return;
     }
     if(run!==serial) return;
-    await Zombis.trae(recibo?'':route?route.via:'practica',load);      // R18: los zombis propios del lugar; si no hay o fallan, los de siempre
+    await Zombis.trae(recibo?'':route?route.via:'banco',load);      // R18: los zombis propios del lugar; si no hay o fallan, los de siempre
     if(run!==serial) return;
     try{
     scale=window.innerWidth<1000?1:4/3;
     $('fight').width=960*scale; $('fight').height=540*scale;
-    panel.style.setProperty('--scene','url('+art[0].src+')');
-    $('fight').style.backgroundImage='linear-gradient(#12072b22,#14092633),url('+art[0].src+')';
+    ambiente();
     if(recibo){retomarResultado(recibo);repite=null;return;}
     preparaAtlas();      // R16: se prepara en la CARGA (una vez): en plena pelea seria un tiron
     reset();
@@ -629,6 +633,15 @@ window.Arena = (() => {
     }catch(err){falloDeBucle('arranque',err);return;}      // sin memoria para un lienzo, el telefono lanza AQUI: que haya salida y no una carga eterna
     if(window.MEDIDA) MEDIDA.pelea(performance.now()-pedido);
     if(document.hidden || innerHeight>innerWidth*1.02)pause();
+  }
+  /* LO QUE SE VE A LOS COSTADOS en pantallas anchas. Era la lamina de Santa Lucia a pantalla completa con `filter:blur`, la
+     capa mas cara de todas. Ahora es el propio escenario reducido a 24 x 14 puntos y agrandado: sale borroso solo, pesa
+     medio kilobyte y no necesita filtro. */
+  function ambiente(){
+    const c=document.createElement('canvas');c.width=24;c.height=14;const g=c.getContext('2d');
+    g.fillStyle='#17102a';g.fillRect(0,0,24,14);
+    const img=route&&art[4];if(img){const h=Math.min(img.naturalHeight,img.naturalWidth*14/24);g.drawImage(img,0,0,h*24/14,h,0,0,24,14);g.fillStyle='#0d0914a6';g.fillRect(0,0,24,14);}
+    panel.style.setProperty('--scene','url('+c.toDataURL('image/png')+')');c.width=0;
   }
   // Restaura el resumen de un cierre ya pagado: ni se recalcula ni se concede otro bono.
   function retomarResultado(r){
@@ -1862,7 +1875,7 @@ window.Arena = (() => {
       const win=!!p.hp;
       if(win)score+=p.hp*5;
       Firma.cut(win?'win':'loss');
-      message(win?'¡SANTA LUCÍA RESISTE!':'TE ATRAPARON',(p.usedAssist?'CON ASISTENCIA':'NORMAL')+'   ·   '+kills+' ZOMBIES   ·   '+score+' PTS   ·   '+Math.ceil(now)+' S'+(p.best>1?'\nMEJOR RACHA · '+p.best+' IMPACTOS':''),'OTRA VEZ',true);
+      message(win?'¡RESISTISTE!':'TE ATRAPARON',(p.usedAssist?'CON ASISTENCIA':'NORMAL')+'   ·   '+kills+' ZOMBIES   ·   '+score+' PTS   ·   '+Math.ceil(now)+' S'+(p.best>1?'\nMEJOR RACHA · '+p.best+' IMPACTOS':''),'OTRA VEZ',true);
     }else if(!foes.length && !reserve.length){
       if(!next){next=now+1.3;p.hp=Math.min(100,p.hp+14);}
       if(now>=next)spawn();
@@ -1938,7 +1951,8 @@ window.Arena = (() => {
   const marchaDe=(img,caja)=>marchas.get(img)?.[caja.join()]||null;
   const lee=(img,c,H=c[3])=>{
     const t=document.createElement('canvas');t.width=c[2];t.height=H;const q=t.getContext('2d',{willReadFrequently:true});
-    q.drawImage(img,...c,0,0,c[2],H);return {t,w:c[2],H,d:q.getImageData(0,0,c[2],H).data};
+    q.drawImage(img,...c,0,0,c[2],H);const d=q.getImageData(0,0,c[2],H).data;
+    t.width=t.height=0;return {w:c[2],H,d};                          // el lienzo de trabajo se devuelve ya: Safari tarda en hacerlo solo
   };
   const lleno=(m,x,y)=>m.d[(y*m.w+x)*4+3]>120;
   const caraDe=(m,dir)=>{                                           // hasta donde llega la cara, hacia donde mira
@@ -1956,36 +1970,54 @@ window.Arena = (() => {
     }
     return h.length?Math.round(h.sort((x,y)=>x-y)[h.length>>1]):0;
   }
-  function cierra(g,m,x0,k,cadera){                                  // k: cuanto se acercan las piernas al eje
+  /* SE ESCRIBE EN LOS PIXELES, y no con `drawImage`. Antes cada fila de cada pierna era un `drawImage` de lienzo a lienzo:
+     unas 2.000 por carga. Chromium lo absorbe, pero WebKit —el motor del iPhone— guarda una copia del lienzo por cada uno
+     hasta que termina: el juego saltaba de 440 MB a 1,6 GB al empezar la pelea y el telefono cerraba la pagina a los pocos
+     segundos. Ahora la hoja se arma en memoria y se entrega UNA vez. */
+  function calca(D,m,sx,sy,w,h,x,y){                                 // copia un trozo de `m` a la hoja D, con su transparencia
+    const O=D.data,I=m.d;
+    if(x<0){w+=x;sx-=x;x=0;}
+    w=Math.min(w,m.w-sx,D.width-x);
+    for(let f=0;f<h;f++){
+      let i=((sy+f)*m.w+sx)*4,o=((y+f)*D.width+x)*4;
+      for(let n=0;n<w;n++,i+=4,o+=4){
+        const a=I[i+3],b=O[o+3];
+        if(!a)continue;
+        if(a===255||!b){O[o]=I[i];O[o+1]=I[i+1];O[o+2]=I[i+2];O[o+3]=a;continue;}
+        const r=b*(255-a)/255,t=a+r;
+        for(let q=0;q<3;q++)O[o+q]=(I[i+q]*a+O[o+q]*r)/t;
+        O[o+3]=t;
+      }
+    }
+  }
+  function cierra(D,m,x0,k,cadera){                                  // k: cuanto se acercan las piernas al eje
     const eje=ejeDe(m),corte=k&&eje?Math.floor(m.H*cadera):m.H;
-    g.drawImage(m.t,0,0,m.w,corte,x0,0,m.w,corte);
+    calca(D,m,0,0,m.w,corte,x0,0);
     if(corte===m.H)return;
     const izq=eje-suelas(m,0,eje),der=suelas(m,eje,m.w)-eje;
     for(const lado of [0,1])for(let y=corte;y<m.H;y++){
       const s=Math.round((lado?-der:izq)*k*Math.min(1,(y-corte)/(m.H*.93-corte)));
-      if(lado)g.drawImage(m.t,eje,y,m.w-eje,1,x0+eje+s,y,m.w-eje,1);else g.drawImage(m.t,0,y,eje+1,1,x0+s,y,eje+1,1);
+      if(lado)calca(D,m,eje,y,m.w-eje,1,x0+eje+s,y);else calca(D,m,0,y,eje+1,1,x0+s,y);
     }
   }
+  function entrega(D){const hoja=document.createElement('canvas');hoja.width=D.width;hoja.height=D.height;hoja.getContext('2d').putImageData(D,0,0);return hoja;}
   function guardaMarcha(img,caja,m){const t=marchas.get(img)||{};marchas.set(img,t);t[caja.join()]=m;}
   // El zombi: paso, cerrado, mas cerrado y rodilla.
   function armaMarcha(img,paso,rodilla,dir,cadera){
-    const a=lee(img,paso),b=lee(img,rodilla,a.H),W=a.w+60,H=a.H,hoja=document.createElement('canvas');hoja.width=W*4;hoja.height=H;
-    const g=hoja.getContext('2d'),xb=30+caraDe(a,dir)-caraDe(b,dir);
+    const a=lee(img,paso),b=lee(img,rodilla,a.H),W=a.w+60,H=a.H,xb=30+caraDe(a,dir)-caraDe(b,dir);
     if(!ejeDe(a))return;
-    [0,.3,.6].forEach((k,i)=>cierra(g,a,W*i+30,k,cadera));
-    g.drawImage(b.t,W*3+xb,0);
-    for(const m of [a,b])m.t.width=0;
-    guardaMarcha(img,paso,{hoja,W,H,dx:0,ref:paso,orden:ARRASTRE,sube:SUBE,pie:((ejeDe(a)+30)*2+xb+suelas(b))/3-W/2});
+    const D=new ImageData(W*4,H);
+    [0,.3,.6].forEach((k,i)=>cierra(D,a,W*i+30,k,cadera));
+    calca(D,b,0,0,b.w,H,W*3+xb,0);
+    guardaMarcha(img,paso,{hoja:entrega(D),W,H,dx:0,ref:paso,orden:ARRASTRE,sube:SUBE,pie:((ejeDe(a)+30)*2+xb+suelas(b))/3-W/2});
   }
   // Quien pelea: contacto, contacto que se cierra, apoyo y cruce de una pierna, y lo mismo con la otra.
   const LADO=384,SUELO=[366,750],ZANCADA=[0,1,2,3,5,4,5,6,7,1];
   function dibujaMarcha(img,caja,quieta){
-    const W=LADO,H=354,hoja=document.createElement('canvas');hoja.width=W*8;hoja.height=H;
-    const g=hoja.getContext('2d'),celda=i=>lee(img,[LADO*(i%3),SUELO[i/3|0]-H,LADO,H]),c=[0,1,2,3,4,5].map(celda);
-    [[0,0],[0,.3],[1,0],[2,0],[3,0],[3,.3],[4,0],[5,0]].forEach(([i,k],n)=>cierra(g,c[i],W*n,k,.55));
+    const W=LADO,H=354,D=new ImageData(W*8,H),celda=i=>lee(img,[LADO*(i%3),SUELO[i/3|0]-H,LADO,H]),c=[0,1,2,3,4,5].map(celda);
+    [[0,0],[0,.3],[1,0],[2,0],[3,0],[3,.3],[4,0],[5,0]].forEach(([i,k],n)=>cierra(D,c[i],W*n,k,.55));
     const q=lee(art[1],quieta),dx=(caraDe(q,1)-q.w/2)*H/q.H-(caraDe(c[0],1)-W/2);     // la cara, donde la tiene al estar quieto
-    for(const m of [...c,q])m.t.width=0;                             // los lienzos de trabajo se devuelven ya: Safari tarda en hacerlo solo
-    guardaMarcha(art[1],caja,{hoja,W,H,dx,ref:quieta,orden:ZANCADA,sube:null,pie:c.reduce((s,m)=>s+suelas(m),0)/6-W/2+dx});
+    guardaMarcha(art[1],caja,{hoja:entrega(D),W,H,dx,ref:quieta,orden:ZANCADA,sube:null,pie:c.reduce((s,m)=>s+suelas(m),0)/6-W/2+dx});
   }
   // Los rivales que nacen de otro dibujo se arman en la CARGA: dentro de la pelea serian un tiron.
   function preparaAtlas(){
@@ -2052,7 +2084,6 @@ window.Arena = (() => {
     }
     let mx=0,my=m.H*.3;
     for(let y=Math.floor(m.H*.17);y<m.H*.42;y++)for(let x=m.w-1;x>mx;x--)if(lleno(m,x,y)){mx=x;my=y;break;}
-    m.t.width=0;
     return {cima:[cx,y0],cinta:[n?sx/n:cx,m.H*.53,n?q.map(t=>(t[1]-t[0])/2).sort((u,v)=>u-v)[n>>1]:40],mano:[mx,my]};
   }
   function preparaAnclas(){
@@ -2070,15 +2101,20 @@ window.Arena = (() => {
     g.translate(cx,cy);g.rotate(Math.max(-.22,Math.min(.22,(hx-cx)/(95*u))));g.scale(u,u);Armas.delantal(g,p.face,Math.max(15,Math.min(27,ancho/u*.95)),corto,vuelo);
   }
   // La ropa se dibuja aparte, recortada a la silueta: nada puede quedar flotando fuera del cuerpo.
-  let sastre=null;
+  // Los dos lienzos de trabajo solo CRECEN. Antes se les daba tamano en cada cuadro, y eso es pedir memoria nueva 120 veces por
+  // segundo: el iPhone tarda en devolver la vieja. Se limpian y se usa el trozo que hace falta.
+  let sastre=null,forro=null;
   function viste(img,box,w,h,adjust,f){
-    sastre??=document.createElement('canvas');
-    const K=2,g=sastre.getContext('2d');sastre.width=Math.ceil(w*K);sastre.height=Math.ceil(h*K);
-    g.drawImage(img,...box,0,0,w*K,h*K);g.globalCompositeOperation='source-in';
-    const q=viste.capa??=document.createElement('canvas'),r=q.getContext('2d');q.width=sastre.width;q.height=sastre.height;
-    r.setTransform(K,0,0,K,(w/2-adjust)*K,(h-4)*K);f(r);
-    g.drawImage(q,0,0);
-    ctx.drawImage(sastre,-w/2+adjust,-h+4,w,h);
+    const K=2,W=Math.ceil(w*K),H=Math.ceil(h*K);
+    sastre??=document.createElement('canvas');forro??=document.createElement('canvas');
+    if(sastre.width<W||sastre.height<H||forro.width<W){
+      sastre.width=forro.width=Math.max(sastre.width,W,360);sastre.height=forro.height=Math.max(sastre.height,H,420);
+    }
+    const g=sastre.getContext('2d'),r=forro.getContext('2d');
+    g.clearRect(0,0,sastre.width,sastre.height);g.drawImage(img,...box,0,0,w*K,h*K);
+    r.save();r.clearRect(0,0,forro.width,forro.height);r.setTransform(K,0,0,K,(w/2-adjust)*K,(h-4)*K);f(r);r.restore();
+    g.globalCompositeOperation='source-in';g.drawImage(forro,0,0);g.globalCompositeOperation='source-over';
+    ctx.drawImage(sastre,0,0,W,H,-w/2+adjust,-h+4,w,h);
   }
   function dibujaCorona(q,idx,cuadro,w,h,box,adjust){
     if(hero.id!=='tatan')return;
@@ -2791,7 +2827,7 @@ window.Arena = (() => {
     }
     const frena=enMando()||(!!route?.tren?.tira&&route.tren.fase==='freno');
     panel.classList.toggle('espera',route?.tren?.fase==='llega');
-    if(panel.classList.contains('frena')!==frena){panel.classList.toggle('frena',frena);$('hit').lastChild.textContent=frena?'FRENAR':'PUÑO';$('hit').setAttribute('aria-label',frena?'Frenar, tocar muchas veces':'Puño, mantener para especial');}
+    if(panel.classList.contains('frena')!==frena){panel.classList.toggle('frena',frena);$('hit').classList.toggle('otro',frena);rotulo('hit',frena?'FRENAR':'PUÑO');$('hit').setAttribute('aria-label',frena?'Frenar, tocar muchas veces':'Puño, mantener para especial');}
     guidance();
     const dodge=$('dodge');
     // Deja ver las piernas detrás de la segunda fila sin mover su área táctil.
@@ -2807,11 +2843,11 @@ window.Arena = (() => {
     $('grab').classList.toggle('available',!!canGrab());
     dodge.classList.toggle('recover',!!p.recover);
     const remaining=p.recover?0:p.dodgeCool?Math.ceil(p.dodgeCool/6)/10:0;
-    if(dodge.dataset.wait!==String(remaining)||dodge.lastChild.textContent!==(p.recover?'LEVANTA':'ESQUIVA')){
-      dodge.dataset.wait=remaining;
-      dodge.lastChild.textContent=p.recover?'LEVANTA':'ESQUIVA';
+    if(dodge.dataset.wait!==String(remaining)||dodge.classList.contains('otro')!==!!p.recover){
+      dodge.dataset.wait=remaining;dodge.classList.toggle('otro',!!p.recover);
+      rotulo('dodge',p.recover?'LEVANTA':'ESQUIVA');
       dodge.classList.toggle('waiting',!!remaining);
-      dodge.firstChild.textContent=remaining?remaining.toFixed(1).replace('.',','):'↕';
+      dodge.querySelector('b').textContent=remaining?remaining.toFixed(1).replace('.',','):'↕';
     }
     ctx.fillStyle='#120d20da';ctx.fillRect(14,12,244,65);
     ctx.drawImage(art[3],64,0,200,200,17,14,60,60);
@@ -3094,11 +3130,7 @@ window.Arena = (() => {
     else if(mode==='pause'){cierraSecuencia();exit();}
     else guardaAtras();                                          // resultado, escena o carga: se queda donde esta
   });
-  // Y en el canto mismo se le quita el gesto al navegador. Solo sobre los controles: el resto de los botones usa su clic.
-  panel.addEventListener('touchstart',e=>{
-    const x=e.changedTouches[0]?.clientX;
-    if(active()&&(x<32||x>innerWidth-32)&&e.cancelable&&!e.target.closest('#pause,#report button,label,input,a'))e.preventDefault();
-  },{passive:false});
+  // En el canto mismo, y en toda la pantalla, el gesto se le quita al navegador en game/pantalla.js.
   function falloDeBucle(fase,err){
     if(mode==='error'||mode==='off')return;
     cancelAnimationFrame(frame);frame=0;
@@ -3173,10 +3205,36 @@ window.Arena = (() => {
     el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>finalizar(e.pointerId);
     el.onclick=e=>{if(!e.detail){press(name,'clic');release(name,'clic');}};
   }
+  /* EL DEDO NO ES UN PUNTO. Entre un boton y otro quedan unos 15 px que no son de nadie, y un pulgar apurado cae ahi. Un toque
+     en el aire se le entrega al mando mas cercano, si esta a menos de medio boton de su borde. La palanca alcanza mas lejos,
+     porque se busca sin mirar. Nunca le quita un toque a otro: solo recoge los que no eran de ninguno. */
+  const ALCANCE={pad:70,hit:34,kick:34,dodge:34,jump:34,grab:34};
+  function masCercano(x,y){
+    const k=stage.getBoundingClientRect().height/540;let mejor=null,d=1e9;
+    for(const [id,m] of Object.entries(ALCANCE)){
+      const el=$(id);if(el.hidden)continue;
+      const r=el.getBoundingClientRect();if(!r.width)continue;
+      const q=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)-r.width/2;
+      if(q<m*k&&q<d){d=q;mejor=id;}
+    }
+    return mejor;
+  }
+  panel.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'||!active()||G()||route?.stairs||e.target.closest('button,#pad'))return;
+    const id=masCercano(e.clientX,e.clientY);
+    if(id)$(id).onpointerdown(e);
+  });
+  // Las letras J, K, L, I y E solo se muestran a quien esta usando un teclado.
+  const conTeclado=v=>panel.classList.toggle('teclado',v);
+  conTeclado(!touch.matches);
+  document.addEventListener('keydown',e=>{if(bindings[e.key.toLowerCase()])conTeclado(true);},true);
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')conTeclado(false);},true);
   $('equip').onpointerdown=e=>{if(!active())return;e.preventDefault();press('equip');};
   $('equip').onclick=e=>{if(!e.detail)press('equip');};
   alConfirmar($('pause'),pause);
   window.addEventListener('blur',pause);
+  // Ultima red de game/pantalla.js: la pagina quedo ampliada y el telefono no la deja volver sola.
+  window.addEventListener('pantalla-ampliada',()=>{pause();if(mode==='pause')$('stats').textContent='LA PANTALLA SE AMPLIÓ\nJunta dos dedos sobre ella para devolverla a su tamaño, y sigue.';});
   window.addEventListener("resize",()=>{if(innerHeight>innerWidth*1.02)pause();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
   $('exit').onclick=()=>{cierraSecuencia();exit();};
@@ -3240,7 +3298,7 @@ window.Arena = (() => {
         else Recibo.borrar(hero.id,cierre);
       }
       if(!route.volatile&&previa.sigue&&previa.conserva)previa.save(hero.id,null);
-      A.scene(via.music);
+      A.scene(via.music);ambiente();
       panel.setAttribute('aria-label',via.aria);
       $('fight').setAttribute('aria-label',via.goal);
       try{preparaAtlas();reset();resume();}catch(err){falloDeBucle('arranque',err);}      // el destino ya quedo guardado

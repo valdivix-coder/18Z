@@ -32,7 +32,7 @@ async def main():
             ok(await pg.evaluate("SEL.abierta && !!A.song && arena.hidden"),"vuelta al selector")
         await pg.click("#back")
         ok(await pg.evaluate("!SEL.abierta && !replayBtn.hidden && fx.classList.contains('on')"),"volver a portada")
-        await pg.click("#roster")
+        await pg.evaluate('void Arena.open(SEL.last,false)')
         await pg.wait_for_function("Arena.state.mode==='fight'",timeout=4500)
         ok(await pg.evaluate("Arena.state.hero")==cid,"juego rápido recuerda elección")
         # ---------- R08 · pantalla blanca y retorno de una carga vieja (V1 a V4) ----------
@@ -58,7 +58,7 @@ async def main():
             await r.continue_()
         await pg2.route("**/assets/zombi-01.webp*", colgada)
         await pg2.evaluate("SEL.last=GRILLA.find(h=>h.id==='pedrito')")
-        await pg2.tap("#roster")
+        await pg2.evaluate('void Arena.open(SEL.last,false)')
         await pg2.wait_for_function("Arena.state.mode==='loading'")
         await pg2.wait_for_timeout(3600)
         ok("Seguimos cargando" in await pg2.evaluate("stats.textContent"), "V1 a los 3 s visibles avisa «Seguimos cargando»")
@@ -83,7 +83,7 @@ async def main():
         suelta = asyncio.Event(); pedidas = []
         await pg2.route("**/assets/zombi-01.webp*", colgada)
         await pg2.evaluate("SEL.last=GRILLA.find(h=>h.id==='pedrito')")
-        await pg2.tap("#roster"); await pg2.wait_for_function("Arena.state.mode==='loading'")
+        await pg2.evaluate('void Arena.open(SEL.last,false)'); await pg2.wait_for_function("Arena.state.mode==='loading'")
         await pg2.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))}")
         await pg2.wait_for_timeout(4500)
         ok("Seguimos" not in await pg2.evaluate("stats.textContent"), "V1 con la pagina oculta el plazo no corre")
@@ -149,7 +149,7 @@ async def main():
         suelta = asyncio.Event(); pedidas = []
         await pg2.route("**/assets/zombi-01.webp*", colgada)
         await pg2.evaluate("SEL.last=GRILLA.find(h=>h.id==='pedrito')")
-        await pg2.tap("#roster"); await pg2.wait_for_function("Arena.state.mode==='loading'")
+        await pg2.evaluate('void Arena.open(SEL.last,false)'); await pg2.wait_for_function("Arena.state.mode==='loading'")
         await pg2.evaluate("()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))}")
         suelta.set(); await pg2.wait_for_function("Arena.state.mode==='pause'")
         ok(await pg2.evaluate("!report.hidden && !retry.hidden"), "V4 si la carga termina con la app oculta queda en pausa con acción visible")

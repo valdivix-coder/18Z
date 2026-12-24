@@ -2,6 +2,22 @@
 
 **Demo 05.4 · B78 · dfa3a34 · revisión de diseño, sin parches.** Leer solo la sección de la [ficha activa](FICHAS.md) y el protocolo común. El primer tramo es La Moneda. Mantener el mismo personaje y punto de control siempre que sigan siendo válidos.
 
+## Auditoría del 24 de diciembre (B126): «hace zoom solo, queda en blanco y se cierra»
+
+Simón, en su teléfono, en el Metro, a los cinco segundos y casi siempre. Eran **dos fallas que se empujaban**.
+
+| Causa | Qué se midió | Qué se hizo |
+|---|---|---|
+| **Golpe de memoria al empezar cada pelea.** La hoja de la caminata inclinaba las piernas fila por fila: unas 2.000 copias de lienzo a lienzo por carga | En **WebKitGTK 2.52**, el motor del iPhone: de 440 a **1.220–1.660 MB** en dos segundos, en todos los escenarios. En Chromium, 360 con el mismo código: por eso ninguna suite lo vio | `calca` y `entrega` (`demo.js`) arman la hoja en los píxeles y la escriben una vez. Mismo dibujo: 0 píxeles con más de 3 niveles de diferencia en los ocho luchadores. **580 MB** al entrar al Metro y 700 de máximo con los seis escenarios seguidos |
+| **La página se ampliaba.** Los golpes seguidos del botón se leen como «doble toque: ampliar»; en la portada bastaban dos dedos (hasta 5×) | Reproducido en Chromium con dos dedos en la portada. Sobrevivía a recargar. El doble toque no se puede reproducir en este equipo | `game/pantalla.js`: cuatro defensas que alcanzan cada una sola |
+| **El juego perseguía el zoom.** `fit()` achicaba el escenario al recorte visible | Con zoom 5×, el escenario bajaba de 844 a 169 px y se rehacía en cada movimiento | Con la página ampliada no se recalcula nada |
+| Filtros y mezclas de pantalla completa | La portada corría a 4–6 cuadros por segundo en WebKit; los filtros guardan copias de toda la pantalla y crecen con el zoom | Fuera `mix-blend-mode` y los desenfoques (32 y 9 px): el fondo de los costados es el escenario en 24 × 14 puntos. Lo escondido va con `display:none` |
+| Temas en memoria | 8 a 14 MB cada uno | La que suena y la que viene, no tres |
+
+**Regla nueva: nada de `drawImage` de lienzo a lienzo dentro de un bucle de filas o de píxeles.** `test-memoria` cuenta las copias (≤ 40 por carga) y, si el equipo tiene WebKit, mide la memoria (`pruebas/webkit.py`).
+
+**Qué no se sabe.** WebKitGTK no es Safari ni un iPhone: mismo motor, otra capa gráfica. Que esto era lo que cerraba *ese* teléfono se deduce de que coincide en momento, lugar y frecuencia; lo confirma el teléfono de Simón. Tres toques en el rótulo Neuralia siguen contando los cortes.
+
 ## Auditoría del 22 de diciembre (B104): «se va a blanco y vuelve la portada»
 
 | Causa revisada | Qué se midió | Resultado |
@@ -10,7 +26,7 @@
 | **El sistema mata la página** | `chrome://crash` en plena pelea | No se puede impedir ni oír. Corregido el efecto: la siguiente carga ofrece SEGUIR desde el último control y anota el corte |
 | Fuga de memoria | Diez vueltas por 4 luchadores y 4 tramos, navegador sin herramientas, memoria privada del proceso | **No hay fuga.** Estable en ~320 MB en B103 y ~285 en B104 |
 | Intro de respaldo (iPhone en ahorro de batería) | 60 cuadros de 960 × 540 | Hasta 124 MB que nunca se soltaban. Corregido |
-| Música | Portada, selector y pelea con sitio para dos temas | Se bajaba y descomprimía en cada ida y vuelta. Ahora caben tres |
+| Música | Portada, selector y pelea con sitio para dos temas | Se bajaba y descomprimía en cada ida y vuelta. Cupieron tres hasta B126; ahora dos, ver arriba |
 
 **Dos trampas de medición.** (1) Playwright guarda copia de todo lo que se descarga: hace ver una fuga de red que no existe. Medir con un Chromium suelto. (2) Soltar los dibujos al cambiar de luchador PARECE ahorro y duplica el gasto (650 MB): el navegador vuelve a descomprimirlos. No reintentar.
 
@@ -72,7 +88,7 @@ Se examinaron rutas de código y regresiones existentes. Los mecanismos son comp
 
 | Origen | Únicas salidas normales permitidas |
 |---|---|
-| Portada | Selector de campaña o práctica, juego rápido, álbum o repetir introducción por acción propia |
+| Portada | Selector de campaña, seguir la partida guardada, álbum o repetir introducción por acción propia |
 | Selector | Elegir ficha sin salir. VOLVER o Escape deliberado a portada. Confirmar héroe habilitado a carga de su destino |
 | Carga | Primer cuadro válido a pelea o pausa si perdió foco. Fallo a recuperación. Salir o cambiar explícitamente invalida la solicitud. Enter de repetición y SEGUIR carecen de efecto |
 | Pelea | Pausa, vida, resultado o recuperación. Cambiar y portada solo desde un panel visible que los ofrezca |

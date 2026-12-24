@@ -152,8 +152,8 @@ const Firma=(()=>{
 
 // El reto local es 0. Solo los cierres reales de campaña pueden enviar 1–4.
 const Postal=(()=>{
-  const stages=['Santa Lucía','Alameda','Metro','Parque O’Higgins','Gran Fonda Gran'];
-  const badges=['El cerro resiste','Rumbo al Metro','Última parada','La ramada resiste','Santiago resiste'];
+  const stages=['Santiago','Alameda','Metro','Parque O’Higgins','Gran Fonda Gran'];
+  const badges=['Santiago resiste','Rumbo al Metro','Última parada','La ramada resiste','Santiago resiste'];
   // El reconocimiento de la Alameda va en primera persona: es lo que se comparte.
   const logro=d=>!d.win?'Volveré por más':d.stage===1?'Sobreviví a la Alameda':badges[d.stage];
   let data,version=0,url,file,busy=false;
@@ -175,7 +175,7 @@ const Postal=(()=>{
     for(const id of ['historia','post'])$(id).setAttribute('aria-pressed',String((id==='historia')===story));
     $('estadoLogro').textContent='Preparando imagen…';
     try{
-      const [logo,heroArt,bg]=await Promise.all([asset('logo'),asset('p-'+hero.id),asset(stage===1?'alameda-oriente':stage?'sel-bg':'cerro-01'),document.fonts.load('52px Bungee')]);
+      const [logo,heroArt,bg]=await Promise.all([asset('logo'),asset('p-'+hero.id),asset(stage===1?'alameda-oriente':'sel-bg'),document.fonts.load('52px Bungee')]);
       if(v!==version)return;
       const w=h*bg.width/bg.height;
       if(stage===1)g.drawImage(bg,420,837,414,414,(1080-w)/2,0,w,h);

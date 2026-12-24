@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     # choque golpea de frente—, asi que atarlas al lugar que ocupa cada
     # uno en la grilla las rompia en cuanto el orden paso a alfabetico.
     for i, cid in enumerate(['pedrito', 'lamon', 'eltono', 'lamami', 'elboris', 'tatan', 'tiaevelyn']):
-        pg.evaluate('c=>Arena.open(GRILLA.find(h=>h.id===c))', cid)
+        pg.evaluate('c=>Arena.open(GRILLA.find(h=>h.id===c),false)', cid)
         for sign in [1,-1]:
             hp=run(f"p.x=480;p.face={sign};"+"""
               foes=[100,-90,400].map(d=>({x:p.x+p.face*d,y:p.y,hp:100}));
@@ -213,7 +213,7 @@ with sync_playwright() as pw:
     #  3. y a la profundidad de REFERENCIA (421) el alcance es exactamente
     #     el de la tabla del plan —121 y 155—, que es lo que deja intacta
     #     la calibracion del encadenado.
-    pg.evaluate('c=>Arena.open(GRILLA.find(h=>h.id===c))', 'pedrito')
+    pg.evaluate('c=>Arena.open(GRILLA.find(h=>h.id===c),false)', 'pedrito')
     alto = pg.evaluate("""s=>probe(s)""", """(()=>{
       reset();mode='fight';
       // Se dibuja SOLO el heroe sobre un lienzo limpio. Con `draw()`

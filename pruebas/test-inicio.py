@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     page.tap('#skip')
     page.wait_for_selector('#title.ready')
     page.wait_for_timeout(800)
-    targets('roster','cta','listen','sndBtn')
+    targets('cta','listen','sndBtn')
     shot('inicio')
     page.tap('#cta')
     # por ID y no por posicion: la grilla va alfabetica
@@ -58,8 +58,12 @@ with sync_playwright() as pw:
     ok(page.evaluate("Arena.state.assisted && arena.classList.contains('lefty')"),'preferencias aplicadas')
     page.reload()
     page.wait_for_selector('#title.ready')
-    ok(page.evaluate("vid.paused && roster.textContent.includes('LA MON')"),'vuelta directa con el personaje guardado')
-    page.tap('#roster')
+    page.wait_for_function("!roster.hidden")
+    ok(page.evaluate("vid.paused && roster.textContent==='SEGUIR · LA MON'"),'vuelta directa con el personaje guardado')
+    targets('roster','cta','listen')
+    page.tap('#roster');page.wait_for_function("Arena.state.mode==='fight'")
+    ok(page.evaluate("Arena.state.hero==='lamon'&&Arena.state.sector===0"),'SEGUIR entra de un toque a su campaña');page.tap('#pause');page.tap('#exit')
+    page.evaluate('void Arena.open(SEL.last,false)')
     page.wait_for_function("Arena.state.mode==='fight'")
     ok(page.evaluate("Arena.state.hero==='lamon' && Arena.state.assisted && arena.classList.contains('lefty')"),'un toque y preferencias conservadas')
     for w,h in [(844,390),(1280,720),(1366,768),(640,360)]:
@@ -73,18 +77,18 @@ with sync_playwright() as pw:
     ok(page.evaluate("dodge.getBoundingClientRect().left>kick.getBoundingClientRect().right"),'esquiva táctil zurda separada')
     page.wait_for_function('Arena.state.dodge===0')
     session=page.context.new_cdp_session(page)
-    # El zoom cambia el área visible sin cambiar innerWidth ni causar window.resize.
+    # La pagina no se amplia (game/pantalla.js): aunque alguien pida 1,75, los botones quedan donde estaban y enteros a la vista.
     for factor in (1.75,1.25,1):
         session.send('Emulation.setPageScaleFactor',{'pageScaleFactor':factor})
         page.wait_for_timeout(140)
         ok(page.evaluate("""factor=>{
           const v=visualViewport;
-          return Math.abs(v.scale-factor)<.02 && [stage,fight,pad,hit,kick,dodge,grab,jump,pause,sndBtn].every(el=>{
+          return Math.abs(v.scale-1)<.02 && [stage,fight,pad,hit,kick,dodge,grab,jump,pause,sndBtn].every(el=>{
             const r=el.getBoundingClientRect();
             return r.width>0 && r.left>=v.offsetLeft-1 && r.top>=v.offsetTop-1 &&
                    r.right<=v.offsetLeft+v.width+1 && r.bottom<=v.offsetTop+v.height+1;
           });
-        }""",factor),'combate completo con zoom',factor)
+        }""",factor),'combate completo aunque se pida ampliar',factor)
     page.evaluate("safeFrame.style.padding='7px 40px 15px 26px';fit()")
     ok(page.evaluate("""()=>{const r=stage.getBoundingClientRect();
       return r.left>=25 && r.right<=innerWidth-39 && r.top>=6 && r.bottom<=innerHeight-14}"""),'zona segura asimétrica')
@@ -122,7 +126,7 @@ with sync_playwright() as pw:
             body=SRC.replace('  return {open,prepare','window.probe=f=>eval(f); return {open,prepare')))
         pg.goto(ayuda.servidor());pg.tap('#skip');pg.wait_for_selector('#title.ready')
         pg.evaluate("localStorage.setItem('18z.hero','pedrito')");pg.reload();pg.wait_for_selector('#title.ready')
-        pg.tap('#credits');pg.tap('#goBtn');pg.wait_for_function("Arena.state.mode==='fight'")
+        pg.tap('#cta');pg.tap('#goBtn');pg.wait_for_function("Arena.state.mode==='fight'")
         pg.evaluate("l=>{arena.classList.toggle('lefty',l)}",lefty)
         pg.evaluate("probe('p.inv=9999')")
         ses=ctx.new_cdp_session(pg)

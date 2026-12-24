@@ -133,7 +133,7 @@ with sync_playwright() as pw:
         pg.evaluate("SEL.entrar(%s)" % campaña); pg.wait_for_timeout(1800); m = pg.evaluate("Arena.state.mode"); pg.context.close(); return m, [x for x in L if x.startswith("alameda-")]
     m, L = pedidos(); ok(m == "off" and len(L) == 3, "eligiendo luchador ya bajan los tres fondos de la Alameda", [m, L])
     m, L = pedidos("Object.defineProperty(navigator,'connection',{value:{saveData:true}})"); ok(not L, "con ahorro de datos no se adelanta nada", L)
-    m, L = pedidos(campaña="false"); ok(not L, "para la práctica tampoco", L)
+    m, L = pedidos(campaña="'fonda'"); ok(not L, "y para otro tramo se adelantan los suyos, no los de la Alameda", L)
 
     # ---------- 8 ----------
     SEGURA = ayuda.servidor(historia=True, politica=True)

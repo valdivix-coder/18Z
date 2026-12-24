@@ -19,7 +19,7 @@ b64 = lambda r: base64.b64encode(open(os.path.join(RAIZ, r), "rb").read()).decod
 def paradas():
     P = avance.PLAN
     base = (P[0][1] + P[1][1])
-    orden = [("Base y demo", base)] + [(n, t) for (_, t), n in zip(P[2:], ["Santa Lucía", "Alameda", "Metro", "Ramadas", "Gran Fonda"])]
+    orden = [("Base y demo", base)] + [(n, t) for (_, t), n in zip(P[2:], ["En teléfono", "Alameda", "Metro", "Ramadas", "Gran Fonda"])]
     return orden
 
 def canal(t):

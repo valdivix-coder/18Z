@@ -46,6 +46,9 @@ SUITES = [
     "test-medicion.py",     # A02, reloj, respuesta y daño sin telemetría
     "test-fisica.py",       # el mundo es el mismo a 30, 60 y 120 Hz
     "test-estable.py",      # el juego no cambia de tamano solo
+    "test-pantalla.py",     # ningun gesto amplia la pagina, y cada defensa alcanza sola
+    "test-mandos.py",       # dibujos con el dedo, letras con el teclado, y el toque al mas cercano
+    "test-memoria.py",      # el golpe de memoria que cerraba el juego en el telefono, y WebKit si esta
     "test-guardia.py",      # la pose de combate parece un cuerpo, no un pendulo
     "test-sw.py",           # una version entera o ninguna
     "test-inicio.py",       # primera partida y reingreso táctil

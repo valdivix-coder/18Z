@@ -52,9 +52,9 @@ with sync_playwright() as pw:
     pelea(pg, "pedrito", "false")
     r = pg.evaluate("""()=>{const t=(el,x)=>{const o=new Touch({identifier:1,target:el,clientX:x,clientY:200});const e=new TouchEvent('touchstart',{changedTouches:[o],touches:[o],bubbles:true,cancelable:true});el.dispatchEvent(e);return e.defaultPrevented;};
       return [t(pad,10),t(fight,5),t(fight,innerWidth-5),t(fight,300),t(document.getElementById('pause'),innerWidth-10)]}""")
-    ok(r == [True, True, True, False, False], "en los cantos se le quita el gesto al navegador; al centro y en Pausa, no", r)
+    ok(r == [True, True, True, True, False], "peleando, el navegador no recibe ningun toque —ni en los cantos ni al centro—; el boton de Pausa si, que vive de su clic", r)
     pg.evaluate("probe('pause()')"); r = pg.evaluate("""()=>{const o=new Touch({identifier:1,target:fight,clientX:5,clientY:200});const e=new TouchEvent('touchstart',{changedTouches:[o],touches:[o],bubbles:true,cancelable:true});fight.dispatchEvent(e);return e.defaultPrevented}""")
-    ok(r is False, "en pausa el telefono recupera sus gestos", r)
+    ok(r is True, "y en pausa el lienzo tampoco se lo entrega: ahi tambien se podia ampliar", r)
     ctx.close()
 
     # ---------- 2 · la pagina muere en plena pelea ----------
@@ -96,8 +96,9 @@ with sync_playwright() as pw:
                       ("de un luchador que no pelea", dict(v=1, hero="reserva", via=None, lugar="x", t=AHORA, fin="oculta")), ("rota", "{no"), ("de otro formato", dict(v=9, hero=1))):
         p2.evaluate("v=>localStorage.setItem('18z.viva.v1',v)", v if isinstance(v, str) else json.dumps(v)); p2.reload(); p2.wait_for_selector("#title.ready"); p2.wait_for_timeout(150)
         ok(p2.evaluate("retomo.hidden && localStorage.getItem('18z.viva.v1')===null"), "una marca " + nombre + " se ignora y se limpia")
-    p2.evaluate("v=>localStorage.setItem('18z.viva.v1',v)", json.dumps(dict(v=1, hero="lamami", via=None, lugar="Santa Lucía", t=p2.evaluate("Date.now()"), fin="oculta"))); p2.reload(); p2.wait_for_selector("#retomo:not([hidden])")
-    ok("Práctica" in p2.inner_text("#retomoTxt"), "la practica lo dice claro: parte de nuevo", p2.inner_text("#retomoTxt"))
+    p2.evaluate("v=>localStorage.setItem('18z.viva.v1',v)", json.dumps(dict(v=1, hero="lamami", via=None, lugar="Santa Lucía", t=p2.evaluate("Date.now()"), fin="oculta"))); p2.reload(); p2.wait_for_selector("#title.ready"); p2.wait_for_timeout(200)
+    ok(p2.evaluate("retomo.hidden && localStorage.getItem('18z.viva.v1')===null"), "una marca de la practica, que ya no existe, no ofrece nada: la portada queda libre")
+    p2.evaluate("v=>localStorage.setItem('18z.viva.v1',v)", json.dumps(dict(v=1, hero="lamami", via="alameda", lugar="Alameda", t=p2.evaluate("Date.now()"), fin="oculta"))); p2.reload(); p2.wait_for_selector("#retomo:not([hidden])")
     p2.keyboard.press("Enter"); p2.wait_for_function("Arena.state.mode==='fight'")
     ok(p2.evaluate("Arena.state.hero") == "lamami", "Enter tambien sigue")
     ctx.close()
@@ -115,7 +116,7 @@ with sync_playwright() as pw:
     pg.evaluate("Arena.open(GRILLA.find(x=>x.id==='eltono'),false)"); pg.wait_for_function("Arena.state.mode==='fight'")
     ok(n == 2 and len([x for x in pedidos if "eltono" in x and x.startswith(("combate", "camina"))]) == 2, "volver a un luchador no baja ni descomprime sus dibujos otra vez", n)
     r = pg.evaluate("""async()=>{A.init();for(const c of ['cenizas','elenco','cerro'])await A.buffer(c);const tres=[...A.cache.keys()];await A.buffer('fonda');return [['cenizas','elenco','cerro'].every(x=>tres.includes(x)),A.cache.size]}""")
-    ok(r[0] and r[1] <= 4, "portada, selector y pelea conviven en memoria; no se acumulan mas", r)
+    ok(not r[0] and r[1] <= 3, "en memoria quedan la que suena, la que viene y las voces: ni un tema mas", r)
     ctx.close()
     ok(not fallos, "sin errores de JavaScript", fallos[:3])
     b.close()

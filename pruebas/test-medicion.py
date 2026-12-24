@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     pg.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',body=source))
     pg.goto(ayuda.servidor())
     pg.click('#skip')
-    pg.click('#roster')
+    pg.evaluate('void Arena.open(SEL.last,false)')
     pg.wait_for_function("Arena.state.mode==='fight'")
     pg.keyboard.press('j')
     pg.wait_for_function('readStats().events.some(e=>e.type==="pose")')
