@@ -1,19 +1,19 @@
 {
- "fecha":"23 de diciembre de 2026",
+ "fecha":"24 de diciembre de 2026",
  "aqui":"Metro",
- "titulo":"Un mochilazo sin soltar el celular",
+ "titulo":"Frena el tren antes del choque",
  "hecho":[
-  "El escolar conserva el teléfono en la derecha.",
-  "La izquierda lleva la mochila y da el golpe.",
-  "La muñequera roja permite seguir la mano al girar.",
-  "Si falta una vista, el juego sigue con otros rivales.",
-  "MC Zombie ya tiene el micrófono a la boca en su dibujo."
+  "Ocho accesos de prueba sin afectar la campaña.",
+  "Paco sigue tu carril antes de iniciar la carga.",
+  "MC Zombie ataca con ondas y con el bajo.",
+  "Segundo aire recupera salud y recarga el especial.",
+  "El conductor protege el freno. Tienes 60 segundos."
  ],
- "ahora":"B118 en arte/maestro. El nuevo final del Metro está diseñado. Los dos jefes y el freno todavía no están disponibles en partida.",
+ "ahora":"B120 en arte/maestro. Los siete luchadores superaron ambos duelos en simulación. Falta validar la dificultad con jugadores.",
  "falta":{
- "cod":"Vencer al MC, llegar a la cabina y frenar en el Parque.",
- "arte":"Verificar la cabina y el uniforme. Dibujar la ciclista.",
- "tel":"Medir si 60 segundos bastan para vencer al conductor."
+ "cod":"Reanudar en el jefe tras cerrar la aplicación.",
+ "arte":"Contrastar la cabina y el uniforme con fotos reales.",
+ "tel":"Medir los fallos y el tiempo restante en la cabina."
  },
- "probar":"Golpea al escolar desde ambos lados. Sigue la muñequera y comprueba que el teléfono siga visible."
+ "probar":"Elige MC Zombie. Sigue a la derecha, vence al conductor, pulsa FRENAR y baja en Parque O’Higgins."
 }

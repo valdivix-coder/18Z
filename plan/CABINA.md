@@ -1,6 +1,18 @@
 # C08 · Último tren al Parque
 
-Diseño para validar antes de programar. El conductor reemplaza al guitarrista. No hay otro músico después de MC Zombie. Mantener los controles de combate, el daño, los alcances y los tiempos de personajes existentes. Cada bloque requiere revisión antes del siguiente.
+**Corte B120 · Prototipo jugable en arte/maestro.** La columna de trabajo siguiente distingue lo medido de las metas. La ficha C08 sigue abierta.
+
+| Punto | Estado en la vista de desarrollo |
+| --- | --- |
+| Entrada | [Elegir nivel](https://18-z-git-arte-maestro-neuralia1.vercel.app/?niveles=1) en portada. Datos temporales en memoria. Abrir de nuevo para reiniciar. |
+| Después de Toesca | Espera a limpiar el vagón tras C07. MC Zombie tiene 420 de vida. El acople abre la ventana de daño completo. |
+| Premio | Segundo aire suma hasta 35 de salud y libera el especial. Tras la derrota deja pasar por la derecha. |
+| Cabina | Arte provisional de ficción. Cartela de 3,5 s y luego 3600 pasos de combate. Conductor con 1240 de salud y resistencia fuera de la recuperación. |
+| Medición | En la simulación de puños y cambio de carril con Pedrito, 676 pasos contra el MC y 2071 contra el conductor. Quedaron 1530 pasos del reloj, unos 25,5 s. No son segundos de pared. |
+| Control | Si vence el reloj se reintenta la cabina. Al cerrar la aplicación se conserva Toesca hasta la frenada para no acreditar Parque antes de tiempo ni cambiar el formato de guardado. |
+| Validación pendiente | Reanudar directamente en el MC tras recargar sin alterar guardados previos, contrastar arte, voces, medir accesibilidad y dificultad en celular. |
+
+Las secciones siguientes son especificaciones de diseño.  El conductor reemplaza al guitarrista. No hay otro músico después de MC Zombie. Mantener los controles de combate, el daño, los alcances y los tiempos de personajes existentes. Cada bloque requiere revisión antes del siguiente.
 
 ## 1 · Continuidad de utilería
 
@@ -19,12 +31,12 @@ Antes de dibujar, documentar en arte/entregas referencias públicas fechadas de 
 
 El conductor está encorvado sobre el tablero. El tren cruza una luz de servicio. La mano suelta el mando y el conductor se vuelve. Una sola ventana sobre el costado libre del parabrisas.
 
-> ¡El conductor se convirtió! ¡Vamos sin frenos!
+> ¡El conductor se convirtió!
 > Véncelo en 60 segundos y frena el tren.
 
 Cerrar al confirmar o a los 4 s. Consumir la entrada. Mostrar 60 antes del primer paso controlable. No descontar durante la ventana, pausa, suspensión, reaparición ni cuando el juego pierde foco. Descartar el delta acumulado al volver. Usar el reloj de simulación existente. No usar temporizadores de pared.
 
-* Prototipo para medir con los siete luchadores. Solo un rival, sin refuerzos. Salud inicial de prueba 300. Reusar daño y alcance del pesado. Alternar manotazo y embestida recta. Levanta el brazo durante 0,8 s antes del primero y se agacha 1 s antes de la segunda. Fijar el carril al avisar. Tras fallar queda expuesto 1,4 s. Bajo media vida alternar el orden y conservar los avisos. No bloquear el camino de esquiva.
+* Prototipo para medir con los siete luchadores. Solo un rival, sin refuerzos. Salud de prueba en B120 de 1240. Reusar daño y alcance del pesado. Alternar manotazo y embestida recta. Levanta el brazo durante 0,8 s antes del primero y se agacha 1 s antes de la segunda. Fijar el carril al avisar. Tras fallar queda expuesto 1,4 s. Bajo media vida alternar el orden y conservar los avisos. No bloquear el camino de esquiva.
 * Cuenta visible en segundos redondeados hacia arriba. A 15 s encender el contorno del visor y añadir pulso de radio. Últimos 5 s con cifra y tono por segundo. Sin destellos. El golpe válido del último paso tiene prioridad sobre el vencimiento.
 * Objetivo de prueba con cada personaje, con y sin asistencia. Juego competente sin armas en 35–45 s. Dos fallos recuperables en menos de 60 s. Esperar sin actuar no basta. Si queda fuera, ajustar solo la salud nueva y repetir. No declarar balance hasta medir con personas en celular.
 * Al vencer, congelar el reloj y retirar amenazas. Si se agota antes, el letrero del Parque pasa de largo. «Nos pasamos de estación». Reintentar desde la cabina con los valores de entrada, sin sumar puntos repetidos ni volver a luchar con el MC. Mantener esta instantánea en memoria. Recarga completa según C08, sin inventar nuevos datos persistentes.
@@ -33,11 +45,19 @@ Cerrar al confirmar o a los 4 s. Consumir la entrada. Mostrar 60 antes del prime
 
 Tras vencer, liberar los dedos activos. El botón principal se convierte en FRENAR, mínimo 56 × 56 px CSS, respeta mano dominante y zona segura. También aceptar una pulsación nueva de la acción principal de teclado o mando. Sin segunda cuenta atrás. No usar el toque que dio el golpe final. En el primer pulso válido bloquear repeticiones y soltar el tramo extensible para entrar en la curva de frenado existente. Aplicar una sola vez el sonido de freno, la inercia de correas y la caída de frecuencia del motor. La estación entra por las ventanas. Verificar velocidad cero y andén alineado antes de abrir.
 
-Salir caminando al andén. Solo entonces cerrar la etapa con una postal y un bono. Recompensa propuesta en la postal, «Salvaste el último tren». La radio reproduce RE · LA · FA y una pasajera reconoce el motivo. «¡Esa canción viene de la Gran Fonda!». El mismo motivo aparece a distancia al salir a las ramadas. Sin inventario ni llave adicional.
+Salir caminando al andén. Solo entonces cerrar la etapa con una postal y un bono. Recompensa propuesta en la postal, «¡Detuviste el tren!». La radio reproduce RE · LA · FA y una pasajera reconoce el motivo. «¡Esa canción viene de la Gran Fonda!». El mismo motivo aparece a distancia al salir a las ramadas. Sin inventario ni llave adicional.
 
 Probar toques simultáneos, pulsación retenida, teclado, ambos lados, pausa en cada estado, recarga de un guardado anterior en parque y salida sin audio. Verificar que la transición a Ramadas ocurre exactamente una vez. Cubrir a 30, 60 y 120 Hz.
 
-## 5 · Reparto solicitado para el siguiente lote
+## 5 · Propuesta para Ramadas, pendiente de aprobación
+
+Una vendedora que viajaba en el primer coche te reconoce a la salida. «¡Tú frenaste el tren! Toma, pa’ abrirte paso». Te entrega la Corchera, una escopeta de cotillón con un fuelle, boca ancha, corchos grandes y papel picado. Ensayar la silueta como accesorio de feria, sin armas reales, sangre adicional ni marcas. Evitar que el conductor simplemente lleve una escopeta.
+
+- Solo en el primer encuentro del parque para el prototipo. Tres cargas al inicio. Al caer el tercer enemigo común desde la última recarga aparece una bolsa de dos corchos. Capacidad máxima de cinco. Sin munición infinita por refuerzos de jefes.
+- Un toque de puño dispara en abanico. Empuja a tres enemigos como máximo. Ninguna carga implica volver a puños. No ocultar saltos ni dañarse al disparar. Conservar el gesto de cambio para empanada, choripán y terremoto.
+- Comparar el primer encuentro con y sin corchera. Solo probar más resistencia en una variante marcada por un delantal grueso. Si se requieren disparos para continuar, descartar el aumento. No tocar daños, guardados o munición de las armas actuales sin autorización.
+
+## 6 · Reparto solicitado para el siguiente lote
 
 | Lugar | Zombis comunes |
 | --- | --- |
