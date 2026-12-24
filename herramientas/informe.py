@@ -89,7 +89,7 @@ footer{{background:{T};color:{H};padding:11px 34px;display:flex;justify-content:
 <div class="cols"><section><h2>Qué se hizo</h2><ul>{li(d["hecho"])}</ul></section>
 <section><h2>En qué estamos</h2><div class="kpi"><b>{pct} %</b><span>{h} de {n} tareas del plan cerradas.<br>{avance.SUITES} grupos de pruebas automáticas.</span></div><p>{e(d["ahora"])}</p></section>
 <section><h2>Qué falta: {n-h} tareas</h2><table class="falta"><tr><td style="color:{A}">{cuenta["cod"]}</td><td>{e(d["falta"]["cod"])}</td></tr><tr><td style="color:{F}">{cuenta["arte"]}</td><td>{e(d["falta"]["arte"])}</td></tr><tr><td style="color:#b87b00">{cuenta["tel"]}</td><td>{e(d["falta"]["tel"])}</td></tr></table></section></div></main>
-<footer><span>{e(d["probar"])}</span><a href="https://18-z.vercel.app">18-z.vercel.app</a></footer>'''
+<footer><span>{e(d["probar"])}</span><a href="{e(d.get("enlace","https://18-z.vercel.app"))}">{e(d.get("boton","18-z.vercel.app"))}</a></footer>'''
 
 def main():
     from playwright.sync_api import sync_playwright

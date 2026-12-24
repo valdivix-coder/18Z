@@ -27,7 +27,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 | Base y demo | 6/6 y 10/10 | Ocho fichas. Siete jugables; Falsate en reserva |
 | A · Dispositivos | 5/11 | A06–A11 requieren iPhone y Android reales, incluida la vuelta de segundo plano |
 | B · Alameda | 9/9 | Cinco sectores, nueve oleadas, 24 bajas, Paco Zombie y bajada al Metro. R13–R17 cerradas; historia nueva en B106 (plan/vispera/PLAN.md) |
-| C · Metro | 7/8 | Ambas líneas, combinación, apagón, La Mami y El Boris. Falta C08, el jefe final que pidió Simón el 22 dic: el rapero zombi |
+| C · Metro | 8/8 | Ambas líneas, combinación, apagón, La Mami, El Boris y el jefe final: MC Zombie, el conductor y la frenada |
 | D · Ramadas | 7/7 | Fiesta, equipo, Tatán, La Tía Evelyn y las armas en los siete cuerpos |
 | E · Gran Fonda Gran | 5/6 | Banda, mesas, desenlace alternativo y los dos duelos. E06 cubre el cierre normal |
 

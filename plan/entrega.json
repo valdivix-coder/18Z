@@ -1,19 +1,20 @@
 {
- "fecha":"24 de diciembre de 2026",
- "aqui":"Metro",
- "titulo":"De la señal perdida al freno",
- "hecho":[
-  "Falsate se suma con su rayo morado.",
-  "Nuevo retrato de Pedrito y ocho ritmos de paso.",
-  "BCD completa el reportaje con el podio vacío.",
-  "Siete portadas a elección tras Santa Lucía.",
-  "Cabina renovada y cierre al bajar en el Parque."
+ "fecha": "24 de diciembre de 2026",
+ "aqui": "Metro",
+ "titulo": "El jefe del Metro ya se puede retomar",
+ "hecho": [
+  "Si cierras el juego en la pelea, vuelves al jefe y no a Toesca.",
+  "FRENAR y PAUSA responden aunque muevas la palanca.",
+  "Se sumó la auditoría de estabilidad sin perder arte.",
+  "Pruebas completas de B122 y nuevas para la cabina."
  ],
- "ahora":"B121 en arte/maestro. La nota del carabinero guía al Metro. Al detener el tren y bajar, las luces de las ramadas indican la ruta.",
- "falta":{
- "cod":"Reanudar en el jefe tras cerrar la aplicación.",
- "arte":"Contrastar cabina y uniforme con material real.",
- "tel":"Medir lectura, dificultad y controles en teléfonos."
+ "ahora": "B123 en la rama arte/maestro. Queda cerrado el jefe del Metro. La versión pública sigue en B115 hasta que autorices la fusión.",
+ "falta": {
+  "cod": "La victoria y el final oscuro.",
+  "arte": "Nada frenado por arte. Falta comparar la cabina con fotos.",
+  "tel": "Mediciones en iPhone y Android."
  },
- "probar":"Elige Falsate y mantén puño. Para ir directo al freno, elige Cabina y vence al conductor en 60 segundos."
+ "probar": "Entra, elige PRUEBAS, luego Cabina, y frena el tren con la palanca tomada.",
+ "enlace": "https://18-z-git-arte-maestro-neuralia1.vercel.app/?niveles=1",
+ "boton": "JUGAR B123"
 }

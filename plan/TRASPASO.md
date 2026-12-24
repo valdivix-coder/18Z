@@ -1,5 +1,16 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B123 · Pruebas pendientes y estabilidad, en arte/maestro (24 dic).** No fusionar a main sin autorización de Simón. Hecho sobre B122 sin tocar su arte ni los parámetros de combate:
+
+- **Punto de partida medido.** Las 40 suites completas sobre `2d7b020`: 39 en verde y `test-demo` cayó en «se mueve» con tres suites a la vez; sola pasó 2 de 2. El primer cuadro de la pelea tarda ~200 ms en este equipo, también en main, y con el procesador ocupado se traga la tecla de 310 ms. Correrla sola. El codo de Tatán con terremoto pasa el umbral de 10 px (`test-equipo`, 290).
+- **Traído de main** con `cherry-pick` (`f5183e9`, `0ed9e98`), no con una fusión: la auditoría general de abajo. Chocaban `open`, `checkpoint`, REINTENTAR y `precarga`; quedaron las dos partes. Las dos ramas usaron el número B115 para cosas distintas.
+- **Retomar en el jefe (C08).** Marca `mc:true` en el control de Línea 2, ver la tabla de `CABINA.md`. `create` la convierte en el punto exacto donde entra MC Zombie. FRENAR la borra y guarda la llegada.
+- **Dos pulgares.** FRENAR, PAUSA y VER TRANSMISIÓN usaban `click`, que el navegador no emite si otro dedo sigue apoyado. Ahora `alConfirmar`. Un botón nuevo que se use peleando va con `alConfirmar` o `pointerdown`, nunca con `onclick` solo.
+- **Cabina.** No se dibuja el vagón que la lámina tapa (`enCabina`).
+- **Suite `test-cabina`**: 88 comprobaciones y 12 mutaciones, todas caen. Un robot al azar jugó los dos jefes con los ocho luchadores sin errores.
+- **Decisión abierta para Simón.** Perder una vida ante el conductor devuelve la salud con que se entró a la cabina; en el resto del juego se vuelve con 100. Está así en `CABINA.md` para el reloj vencido y no se cambió.
+- **NO hecho:** teléfono real (A11), dificultad con personas, cotejo de cabina y uniforme con fotos.
+
 **B122 · Corte de arte para Claude.** [Leer primero el encargo](../arte/RELEVO-CLAUDE-B122.md). Ocho pares de manos y marcha con peso. Pruebas enfocadas aprobadas. Regresión completa pendiente. Mantener fuera de main.
 
 **B121 · arte/maestro.** [Probar niveles](https://18-z-git-arte-maestro-neuralia1.vercel.app/?niveles=1) · [Seis capturas](../arte/entregas/b121.webp). En Alameda despeja el sector y acércate a BCD. Elige ver la transmisión. Tras el cerro, antes del GAM, acepta leer el quiosco. La nota obligatoria mantiene el texto y el guardado. Falsate (id interno falzate) usa rayo al mantener puño, con alcance de 335 a profundidad de referencia. La marcha reparte el apoyo dentro del ciclo común. El retrato y miniatura de Pedrito proceden de su arte anterior. La cabina y el retrato son interpretaciones sin cotejo fotográfico reciente. Verifica el nuevo resumen tras bajar en Parque O’Higgins.
