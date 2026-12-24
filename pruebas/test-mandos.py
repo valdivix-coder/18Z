@@ -64,6 +64,14 @@ with sync_playwright() as pw:
         pg.keyboard.press("k"); r = {i: pg.evaluate(VISTA, i) for i in M}; ok([r[i]["letra"] for i in M] == ["J", "K", "↕", "L", "I"] and not any(v["dibujos"] for v in r.values()), f"{w}: con un teclado conectado vuelven las letras", r)
         pg.touchscreen.tap(w * .5, h * .5); r = pg.evaluate(VISTA, "hit"); ok(r["dibujos"] == 1 and not r["letra"], f"{w}: y al primer toque, los dibujos", r)
         ok(not fallos, f"{w}: sin errores", fallos[:3]); ctx.close()
+    # pausar y tocar otra cosa de inmediato: el segundo toque tambien cuenta (PAUSA se apaga al tocarla y su clic no llega nunca)
+    ctx = b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True); pg = ctx.new_page(); pg.goto(ayuda.servidor()); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready"); mal = []
+    for k in range(6):
+        pg.evaluate("void Arena.open(GRILLA[0],false)"); pg.wait_for_function("Arena.state.mode==='fight'"); pg.touchscreen.tap(430, 200) if k % 2 else None      # con y sin un toque justo antes
+        c1 = pg.locator("#pause").bounding_box(); pg.touchscreen.tap(c1["x"] + 20, c1["y"] + 20); c2 = pg.locator("#exit").bounding_box(); pg.touchscreen.tap(c2["x"] + c2["width"] / 2, c2["y"] + c2["height"] / 2); pg.wait_for_timeout(120)
+        if pg.evaluate("Arena.state.mode") != "off": mal.append([k, pg.evaluate("Arena.state.mode")]); pg.wait_for_timeout(600); pg.evaluate("$('exit').click()")
+        pg.wait_for_timeout(120 if k < 3 else 500)
+    ok(not mal, "pausar y salir de inmediato: los dos toques cuentan, seis de seis", mal); ctx.close()
     # las indicaciones tampoco nombran teclas en el telefono: se leen todas las del codigo que tienen version para dedo
     ctx = b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True); pg = ctx.new_page()
     pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=SRC.replace("  return {open,prepare", "window.probe=f=>eval(f); return {open,prepare")))

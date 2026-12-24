@@ -1548,10 +1548,17 @@ function alTocar(el, fn){
    (el boton de la portada) y volveria a abrirla: se traga el primero que llegue en medio segundo. */
 function tragarClic(){
   var t = Date.now();
-  function h(ev){ if(!ev.detail && !ev.pointerType) return;      // el de un teclado o de `click()` no es el que sobra
-    if(Date.now() - t < 500){ ev.stopPropagation(); ev.preventDefault(); } document.removeEventListener("click", h, true); }
+  function suelta(){ document.removeEventListener("click", h, true); document.removeEventListener("pointerdown", suelta, true); }
+  function h(ev){
+    if(!ev.detail && !ev.pointerType) return;      // el de un teclado o de `click()` no es el que sobra
+    if(Date.now() - t < 500){ ev.stopPropagation(); ev.preventDefault(); }
+    suelta();
+  }
   document.addEventListener("click", h, true);
-  setTimeout(function(){ document.removeEventListener("click", h, true); }, 520);
+  /* Un contacto nuevo trae SU clic, y ese vale. A veces el que sobraba no llega nunca —el boton quedo apagado al
+     tocarlo, como PAUSA— y la trampa se comia el toque siguiente: pausar y salir rapido no hacia nada. */
+  document.addEventListener("pointerdown", suelta, true);
+  setTimeout(suelta, 520);
 }
 function alConfirmar(el, fn, alApoyar){
   var dueno = null, x0 = 0, y0 = 0, ultimo = 0;

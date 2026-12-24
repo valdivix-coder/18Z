@@ -36,7 +36,7 @@
      version ni siquiera puede encontrarse.
    =================================================================== */
 var BUILD = "126";
-var SELLO = "717618195473";   /* huella del armazon, ver herramientas/sellar.py */
+var SELLO = "88cbb799b128";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar
