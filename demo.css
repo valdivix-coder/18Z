@@ -187,6 +187,8 @@
 #stage #tools button::after{inset:-4px}
 #stage #tools #enableAudio{font-size:16px}
 #stage.fighting #enableAudio{display:none}
+/* En dos renglones: en uno, un telefono 16:9 lo montaba sobre la S del logo. */
+#stage:not(:has(#pg-sel.on)) #enableAudio{white-space:normal;width:152px;text-align:right;line-height:1.25}
 #title #cta{top:383px;height:74px}
 #title #ctaGlow{top:398px}
 #title #logoWrap{top:48px;height:322px}

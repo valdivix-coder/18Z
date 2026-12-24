@@ -114,16 +114,17 @@ function tallerMetro(c){
 const fondosMetro=new WeakMap();
 function fondoDetenido(pintar){
   return function(ctx,r){
-    const tren=r.via!=='combinacion';
-    if(!r.locked||r.stairs||ctx.canvas.width!==960||ctx.canvas.height!==540||
+    const tren=r.via!=='combinacion',W=ctx.canvas.width,H=ctx.canvas.height;
+    if(!r.locked||r.stairs||
        (tren&&(r.speed||r.doors!==1||r.anden!==1||penumbraActiva(r)))){
       pintar(ctx,r);return;
     }
     let f=fondosMetro.get(r);
-    if(!f){
-      const c=document.createElement('canvas');c.width=960;c.height=540;
+    if(!f||f.c.width!==W||f.c.height!==H){
+      const c=document.createElement('canvas');c.width=W;c.height=H;
       const g=c.getContext('2d');
       if(!g){pintar(ctx,r);return;}
+      g.setTransform(W/960,0,0,H/540,0,0);
       f={c,g};fondosMetro.set(r,f);
       c.addEventListener('contextlost',()=>fondosMetro.delete(r));
     }
@@ -131,7 +132,7 @@ function fondoDetenido(pintar){
       pintar(f.g,r);
       f.cam=r.cam;f.nivel=r.nivel;f.lean=r.lean;f.reducido=r.reducido;
     }
-    ctx.drawImage(f.c,0,0);
+    ctx.drawImage(f.c,0,0,960,540);
   };
   function penumbraActiva(r){return r.apagon?.fase>0&&r.apagon.fase<4;}
 }
@@ -348,12 +349,31 @@ const trenDe=cfg=>{
     return [next?'PUERTAS CERRADAS   /   PRÓXIMA: '+next.name.toUpperCase()+'  ▸'
                 :cfg.avisoFin,130];
   }
+  /* EL VAGÓN EN DOS LÁMINAS. En marcha solo cambia lo que pasa por las ventanas; el coche es siempre el mismo dibujo, y rehacerlo
+     sesenta veces por segundo hacía del Metro el escenario más pesado del juego, justo cuando más se mira. Las láminas se rehacen
+     solo si cambia algo suyo: puertas, estación, inclinación de las correas o tamaño. Van dos porque el reflejo del túnel cae ENTRE
+     el piso y los asientos. Viven con la partida y se sueltan con ella. */
+  const laminas=new WeakMap();
+  const correas=r=>r.reducido?0:Math.round((r.lean||0)*2.4)/100;       // centésimas de radián: medio píxel en la punta
+  function lamina(ctx,r,cual,clave,pinta){
+    const W=ctx.canvas.width,H=ctx.canvas.height;
+    let L=laminas.get(r);if(!L)laminas.set(r,L={});
+    let f=L[cual];
+    if(!f||f.c.width!==W||f.c.height!==H){
+      const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+      if(!g){ctx.save();pinta(ctx);ctx.restore();return;}
+      g.setTransform(W/960,0,0,H/540,0,0);f=L[cual]={c,g,clave:null};
+      c.addEventListener('contextlost',()=>laminas.delete(r));
+    }
+    if(f.clave!==clave){f.g.clearRect(0,0,960,540);f.g.save();pinta(f.g);f.g.restore();f.clave=clave;}
+    ctx.drawImage(f.c,0,0,960,540);
+  }
   function back(ctx,r){
     ctx.save();
-    const {b,grad,line,label,pane,pole,glow,badge,ciudad,afiche,baldosas,maleta}=tallerMetro(ctx);
-    const l2=cfg.id==='linea2',n=l2?2:1,cam=r.cam;
+    const {b,grad,line,label,glow,ciudad,afiche,baldosas,maleta}=tallerMetro(ctx);
+    const l2=cfg.id==='linea2',cam=r.cam;
     const stop=sectors.findIndex(s=>s.start>=cam);
-    const i=stop<0?last:stop, name=sectors[i].name.replace(' · L2','');
+    const i=stop<0?last:stop;
     const phase=Math.round(cam*(r.reducido?1:5));
     b(0,0,960,540,'#111326');
     if(l2)ciudad(cam);
@@ -413,7 +433,42 @@ const trenDe=cfg=>{
       }
       ctx.restore();
     }
-    // Carrocería y asientos. La puerta se recoge detrás de la pared.
+    lamina(ctx,r,'casco','',casco);
+    if(!l2&&!r.reducido){
+      ctx.save();ctx.globalAlpha=(1-r.anden)*.42;
+      for(let x=-(phase%454);x<1080;x+=454)glow(x+61,392,147,'#84d8ff');
+      ctx.restore();
+    }
+    lamina(ctx,r,'coche',[r.doors,i,correas(r)].join(),g=>coche(g,r,i));
+    const pen=penumbra(r,!!r.reducido);
+    if(pen>0){
+      ctx.fillStyle='rgba(6,3,16,'+pen+')';ctx.fillRect(0,0,960,381);       // pared, ventanas, techo
+      ctx.fillStyle='rgba(6,3,16,'+(pen*.4)+')';ctx.fillRect(0,381,960,159); // el suelo se conserva
+      // luz de emergencia: ambar fijo en el techo, sin pulso ni blanco
+      ctx.globalAlpha=Math.min(1,pen*1.5);ctx.fillStyle=cfg.color;
+      for(let x=52;x<960;x+=152)ctx.fillRect(x+3,14,52,4);
+      ctx.globalAlpha=1;
+    }
+    // Al bajar, el vagón se apaga y queda el andén: es la misma idea que
+    // la escalera de la Alameda, dicha con la luz en vez de con una lámina.
+    if(r.stairs>75){
+      ctx.globalAlpha=Math.min(1,(r.stairs-75)/21);
+      grad(0,0,960,540,['#2b2436','#120d1f']);
+      ctx.fillStyle=cfg.color;ctx.fillRect(0,196,960,46);
+      ctx.fillStyle='#fff6db';ctx.font='26px Bungee, sans-serif';ctx.textAlign='center';
+      ctx.fillText(cfg.andenFin,480,230);
+      ctx.fillStyle='#ffcf61';ctx.fillRect(0,420,960,9);
+      ctx.globalAlpha=1;
+    }
+    const sombra=ctx.createLinearGradient(0,0,0,540);
+    sombra.addColorStop(0,'#0d0722aa');sombra.addColorStop(.42,'#12072710');
+    sombra.addColorStop(1,'#15082688');
+    ctx.fillStyle=sombra;ctx.fillRect(0,0,960,540);
+    ctx.restore();
+  }
+  // Carrocería y piso: lo que va detrás del reflejo del túnel. No cambia nunca.
+  function casco(ctx){
+    const {b,grad,line,glow}=tallerMetro(ctx);
     grad(0,0,960,119,['#14162a','#71728a','#393951','#d0ccca','#827f90']);
     for(let y=16;y<67;y+=9)b(0,y,960,2,'#22223b');
     for(const x of PUERTAS){
@@ -430,11 +485,11 @@ const trenDe=cfg=>{
         b(x-w/2,386+j*5,w,2,j<5?'#fee8ba2e':'#e1d9f414');
       }
     }
-    if(!l2&&!r.reducido){
-      ctx.save();ctx.globalAlpha=(1-r.anden)*.42;
-      for(let x=-(phase%454);x<1080;x+=454)glow(x+61,392,147,'#84d8ff');
-      ctx.restore();
-    }
+  }
+  // Asientos, puertas, letrero y lo que quedó tirado. La puerta se recoge detrás de la pared.
+  function coche(ctx,r,i){
+    const {b,grad,line,label,pane,pole,glow,badge}=tallerMetro(ctx);
+    const l2=cfg.id==='linea2',n=l2?2:1,name=sectors[i].name.replace(' · L2',''),giro=correas(r);
     for(const x of [315,645,-15,975]){
       for(const d of [-93,77])b(x+d,118,16,263,'#9b99a2');
       grad(x-93,264,186,117,['#c3bdba','#6b667b','#292937']);
@@ -449,7 +504,7 @@ const trenDe=cfg=>{
       }
       for(const d of [-86,86])pole(x+d,85,296);
       for(let k=-1;k<=1;k++){
-        ctx.save();ctx.translate(x+k*51,91);ctx.rotate(r.reducido?0:-(r.lean||0)*.024);
+        ctx.save();ctx.translate(x+k*51,91);ctx.rotate(-giro);
         b(-3,0,6,29,'#2d2335');line(0,26,-11,49,'#b82036',5);line(0,26,11,49,'#b82036',5);
         b(-12,47,24,5,'#ff4c51');ctx.restore();
       }
@@ -501,31 +556,6 @@ const trenDe=cfg=>{
       const a=j*1.9,x=687+11*Math.cos(a),y=194+11*Math.sin(a);
       line(687,194,x,y,'#e2edff99',1);line(x,y,x+Math.cos(a+.47)*(19+j*3),y+Math.sin(a+.47)*24,'#e2edff70',1);
     }
-    const pen=penumbra(r,!!r.reducido);
-    if(pen>0){
-      ctx.fillStyle='rgba(6,3,16,'+pen+')';ctx.fillRect(0,0,960,381);       // pared, ventanas, techo
-      ctx.fillStyle='rgba(6,3,16,'+(pen*.4)+')';ctx.fillRect(0,381,960,159); // el suelo se conserva
-      // luz de emergencia: ambar fijo en el techo, sin pulso ni blanco
-      ctx.globalAlpha=Math.min(1,pen*1.5);ctx.fillStyle=cfg.color;
-      for(let x=52;x<960;x+=152)ctx.fillRect(x+3,14,52,4);
-      ctx.globalAlpha=1;
-    }
-    // Al bajar, el vagón se apaga y queda el andén: es la misma idea que
-    // la escalera de la Alameda, dicha con la luz en vez de con una lámina.
-    if(r.stairs>75){
-      ctx.globalAlpha=Math.min(1,(r.stairs-75)/21);
-      grad(0,0,960,540,['#2b2436','#120d1f']);
-      ctx.fillStyle=cfg.color;ctx.fillRect(0,196,960,46);
-      ctx.fillStyle='#fff6db';ctx.font='26px Bungee, sans-serif';ctx.textAlign='center';
-      ctx.fillText(cfg.andenFin,480,230);
-      ctx.fillStyle='#ffcf61';ctx.fillRect(0,420,960,9);
-      ctx.globalAlpha=1;
-    }
-    const sombra=ctx.createLinearGradient(0,0,0,540);
-    sombra.addColorStop(0,'#0d0722aa');sombra.addColorStop(.42,'#12072710');
-    sombra.addColorStop(1,'#15082688');
-    ctx.fillStyle=sombra;ctx.fillRect(0,0,960,540);
-    ctx.restore();
   }
   function front(ctx,r){
     ctx.save();

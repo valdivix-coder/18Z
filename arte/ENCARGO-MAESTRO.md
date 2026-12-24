@@ -14,7 +14,7 @@ Para el modelo que toma la dirección de arte de **Zombies en el 18**. Puedes ve
 
 Hazlo en ese orden. Parte con **dos muestras**: Tatán tomando las armas y el huaso completo. Con las dos aprobadas por Simón, sigue un lote a la vez. Cada lote sirve por sí solo, aunque el siguiente no llegue.
 
-## Dónde está el juego hoy (B114)
+## Dónde está el juego hoy (B115)
 
 | Parte | Estado |
 |---|---|
@@ -197,7 +197,8 @@ Dibuja a **4 píxeles por unidad**, fondo transparente, contorno oscuro y luz de
 **Lo que no se puede romper en el Metro:**
 
 - Las tres puertas van en x = 150, 480 y 810: por ahí suben los zombis.
-- El fondo detenido se dibuja **una vez** y se reutiliza. Eso lo hizo unas 50 a 80 veces más liviano en Chromium. `test-metro` lo vigila.
+- El vagón se dibuja **una vez** y se reutiliza, detenido y en marcha (`lamina` en `game/metro.js`). Si agregas algo que cambia, súmalo a su `clave` o quedará congelado. `test-metro` y `test-auditoria` lo vigilan.
+- Las imágenes salen de `assets/`. Pedir algo a otro dominio está bloqueado en `vercel.json`.
 - La escalera sube 216 unidades y se puede devolver. No cambies esa cuenta.
 - El sonido exige mantener el crédito de `assets/metro-credito.txt`.
 - El tramo a oscuras entre Toesca y Parque O'Higgins es la entrada del jefe: ver [ENCARGO-ZOMBIS.md](ENCARGO-ZOMBIS.md).
@@ -273,7 +274,7 @@ Mira noticieros chilenos de verdad: jerarquía de textos, posición del reloj, r
 Tomas la dirección de arte de «Zombies en el 18» (18Z), un juego de peleas arcade chileno para celular.
 Repositorio: https://github.com/valdivix-coder/18Z (rama main). Se juega en https://18-z.vercel.app
 
-El juego va en la versión B114. Trae lo último de main antes de empezar.
+El juego va en la versión B115. Trae lo último de main antes de empezar.
 
 Lee completos arte/ENCARGO-MAESTRO.md y arte/ENCARGO-ZOMBIS.md, y sigue ese orden. Tu ventaja es que
 puedes ver fotos y videos: úsalos. Mide contra referencias reales, no inventes de memoria.

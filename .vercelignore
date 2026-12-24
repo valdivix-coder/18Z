@@ -1,2 +1,16 @@
-arte/
-plan/
+# Lo que el juego no usa. El repositorio es público, pero no hay por qué servirlo desde el dominio del juego.
+# test-auditoria comprueba que aquí no caiga nada que el juego pida.
+/.github
+/arte
+/herramientas
+/plan
+/pruebas
+/reserva
+/vistas
+/*.md
+/*.pdf
+/*.xlsx
+/avance.png
+/informe-*
+/produccion-*
+/juego-fase1-historico.html

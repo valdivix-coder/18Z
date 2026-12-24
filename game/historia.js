@@ -163,6 +163,7 @@ const Historia=(()=>{
   function termina(saltado){const f=estado.alFin;cerrar();f?.(saltado);}
   function cerrar(){if(!caja)return;estado=null;caja.hidden=true;caja.classList.remove('cambia');caja.querySelector('#lecHoja').innerHTML='';}
   // Adelanta los fondos mientras carga la pelea: así ningún canal aparece en negro.
-  function precarga(){for(const n of ['calle','ramadas','congreso','moneda','plaza','estudio','podio']){const i=new Image();i.src=V+n+'.webp';}document.fonts?.load?.('800 20px Barlow18').catch(()=>{});}
+  let adelantado=false;
+  function precarga(){if(adelantado)return;adelantado=true;for(const n of ['calle','ramadas','congreso','moneda','plaza','estudio','podio']){const i=new Image();i.src=V+n+'.webp';}document.fonts?.load?.('800 20px Barlow18').catch(()=>{});}
   return {intro,tele,kiosco,papel,abrir,avanzar,saltar,cerrar,precarga,get abierta(){return !!estado;},get pagina(){return estado?estado.paginas[estado.i].id:null;},get indice(){return estado?estado.i:-1;}};
 })();

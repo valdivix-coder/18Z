@@ -8,7 +8,7 @@ otro proyecto esto ya costo caro: una suite imprimia "HAY FALLAS" y salia
 con codigo 0, asi que la regresion la contaba en verde. `chk-arnes.py`
 vigila justamente eso.
 """
-import shutil, glob, http.server, os, socket, socketserver, sys, threading
+import json, re, shutil, glob, http.server, os, socket, socketserver, sys, threading
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JUEGO = os.path.join(RAIZ, "inicio.html")
@@ -65,6 +65,14 @@ class _H(http.server.SimpleHTTPRequestHandler):
         # una prueba de texto falla por el motivo equivocado
         return "text/html; charset=utf-8" if t == "text/html" else t
     historia = False
+    reglas = ()                       # las cabeceras de vercel.json, cuando se piden: el juego se prueba BAJO su politica real
+    def end_headers(self):
+        ruta = self.path.split("?")[0]
+        for fuente, pares in self.reglas:
+            if re.fullmatch(fuente, ruta):
+                for k, v in pares:
+                    if k.lower() != "content-type": self.send_header(k, v)
+        super().end_headers()
     def do_GET(self):
         if not self.historia and self.path.split("?")[0] in ("/", "/inicio.html"):
             with open(JUEGO, "rb") as f:
@@ -84,11 +92,15 @@ class _H(http.server.SimpleHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True
 
-def servidor(historia=False):
+def _reglas():
+    with open(os.path.join(RAIZ, "vercel.json"), encoding="utf-8") as f:
+        return [(h["source"], [(c["key"], c["value"]) for c in h["headers"]]) for h in json.load(f)["headers"]]
+
+def servidor(historia=False, politica=False):
     """Levanta el juego en un puerto libre. Uno por proceso, asi que las
     suites no se estorban entre si al correr en serie o en paralelo."""
     s = socket.socket(); s.bind(("127.0.0.1", 0)); puerto = s.getsockname()[1]; s.close()
-    srv = socketserver.TCPServer(("127.0.0.1", puerto), type("_Hs", (_H,), {"historia": historia}))
+    srv = socketserver.TCPServer(("127.0.0.1", puerto), type("_Hs", (_H,), {"historia": historia, "reglas": _reglas() if politica else ()}))
     srv.allow_reuse_address = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{puerto}/inicio.html"

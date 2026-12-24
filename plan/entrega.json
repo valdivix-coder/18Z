@@ -1,19 +1,19 @@
 {
- "fecha": "22 de diciembre de 2026",
+ "fecha": "24 de diciembre de 2026",
  "aqui": "Metro",
- "titulo": "El encargo, al día con el Metro nuevo",
+ "titulo": "Revisión general: más estable, rápido y seguro",
  "hecho": [
-  "Codex rehízo el Metro: viaje, combinación a pie y sonido real.",
-  "El agarre ya no tapa al rival.",
-  "El encargo descuenta lo que ya está resuelto.",
-  "La Gran Fonda y las ramadas pasan a ser lo primero en escenarios.",
-  "Fotos nuevas de cómo está hoy cada lugar."
+  "Cinco errores encontrados y corregidos, cada uno con su prueba.",
+  "El Metro en marcha dibuja casi cinco veces menos por cuadro.",
+  "Los fondos bajan mientras eliges luchador.",
+  "El servidor bloquea contenido de otros sitios.",
+  "Un robot jugó al azar los seis escenarios sin romper nada."
  ],
- "ahora": "El juego va en B114. Los dibujos nuevos los hace el modelo de ilustración, partiendo por dos muestras: Tatán con las armas y el huaso.",
+ "ahora": "El juego va en B115, con 41 grupos de pruebas en verde. Lo que un computador no puede decir es cómo se siente en un teléfono.",
  "falta": {
   "cod": "El rapero zombi del Metro, y la victoria con el final.",
   "arte": "Fichas frenadas por arte. Los dibujos nuevos van en el encargo.",
   "tel": "Mediciones en iPhone y Android de gama media."
  },
- "probar": "Pruébalo: entra al Metro, baja en Los Héroes y sube a pie a la Línea 2."
+ "probar": "Pruébalo en tu teléfono: elige la campaña y recorre el Metro."
 }
