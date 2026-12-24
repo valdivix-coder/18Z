@@ -87,8 +87,8 @@ with sync_playwright() as pw:
         ante_lucia(pg, "lamon", extra="p.hp=0;")
         r = run(pg, "const v=route.safe.lives;golpeJefe(foes[0],9,1,'hit');freeze=0;tick();tick();return [mode,!!route.fin,p.hp,route.safe.lives===v,route.safe.bono];")
         ok(r == ["fight", True, 1, True, 1005], "si los dos caen en el mismo paso, la victoria vale y no cuesta una vida", r)
-        r = run(pg, "p.inv=0;const h=p.hp;for(const k of [1,2,3])golpeJefe({x:0,y:0,hp:0,jefe:'lucia'},9,1,'hit');caeLucia;for(let i=0;i<40;i++)tick();return [p.hp===h,score];")
-        ok(r == [True, 15255], "nada de lo que sobre de ese paso hiere ni vuelve a pagar", r)
+        r = run(pg, "const v=route.safe.lives,s=score;golpeJefe({x:0,y:0,hp:0,jefe:'lucia'},9,1,'hit');adjudica('victoria');const uno=score;p.hp=0;resolveRoute();const q=[mode,route.safe.lives===v];p.hp=1;for(let i=0;i<40;i++)tick();return [s,uno,score,route.safe.score,...q,Finales.leer('lamon').victoria.n];")
+        ok(r == [15255, 15255, 15255, 15255, "fight", True, 1], "nada de lo que sobre de ese paso quita una vida ni vuelve a pagar", r)
         # el tope del guardado tambien rige aqui
         ante_lucia(pg, "tatan", extra="score=98900;")
         r = run(pg, GOLPE + "return [score,route.safe.bono,Fonda.load('tatan')?.score,Finales.leer('tatan').victoria?.ult.score];")

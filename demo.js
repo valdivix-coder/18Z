@@ -3430,9 +3430,9 @@ window.Arena = (() => {
     }finally{if(pasando===run)pasando=false;}
   }
   $('share').onclick=()=>{
-    // Victoria solo con un cierre de verdad: el de una etapa (`bono`), el de la Fonda o el banco. Todo lo demas es postal de intento.
-    if(mode==='result')Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,
-      win:p.hp>0&&!route?.alterno&&(!route||(route.cleared&&(via.bono||route.final?.tipo==='victoria'))),vuelto:!!route?.vueltoOk});
+    // Solo se ofrece donde hay algo que contar (`canShare`): un cierre con victoria, el final alternativo o una derrota. Las dos ultimas, de intento.
+    if(mode==='result'&&!$('share').hidden)Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,
+      win:p.hp>0&&!route?.alterno,vuelto:!!route?.vueltoOk});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
   return {open,prepare,adelanta,peso,recibo:h=>Recibo.pendiente(h),final:finalDe,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
