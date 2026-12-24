@@ -150,6 +150,7 @@ window.Arena = (() => {
   const VIAS={alameda:Alameda,metro:Metro,combinacion:Combinacion,linea2:Linea2,ramadas:Ramadas,fonda:Fonda};
   const viaDe=c=>c===true?Alameda:Object.hasOwn(VIAS,c)?VIAS[c]:null;
   let pasando=false;
+  let repite=null;      // lo que se pidio abrir y todavia no abre: REINTENTAR lo repite tal cual (un recibo no es una campaña nueva)
   /* ---------- R08 · V5 · recibo de traspaso ----------
      Alameda, Linea 2 y Ramadas liberan su guardado al mostrar el resultado, y el destino solo se escribe
      al pulsar continuar: cerrar en medio dejaba a la persona sin puente. Antes de liberar se persiste por
@@ -547,6 +548,14 @@ window.Arena = (() => {
   let latido=0;
   function deja(){latido=performance.now();Rastro.late({hero:hero.id,via:route?route.via:null,lugar:route?via.sectors[Math.min(via.visible(route),via.sectors.length-1)].name:'Santa Lucía',mb:peso()});}
   function prepare(h){Promise.all(suyos(h).map(load)).catch(()=>{});}
+  /* Mientras se elige luchador se adelanta el escenario al que va a entrar. Antes se pedia recien al tocar «iniciar»: con señal
+     de celular eran 10 s de espera. Primero el luchador; despues los fondos. Con ahorro de datos no se adelanta nada. */
+  function adelanta(h,campaign){
+    const r=campaign==='recibo'?Recibo.pendiente(h.id):null,v=r?VIAS[r.origen]:campaign?viaDe(campaign):null;
+    if(!v||navigator.connection?.saveData)return;
+    Promise.all(suyos(h).map(load)).then(()=>Promise.all(v.assets.map(load)))
+      .then(()=>{if(v===Alameda&&campaign===true&&!visto(h.id).intro)Historia.precarga();}).catch(()=>{});
+  }
   async function open(choice=SEL.last,campaign=false){
     if(mode!=='off'||!choice.power) return;
     const pedido=performance.now();
@@ -555,6 +564,7 @@ window.Arena = (() => {
     const recibo=campaign==='recibo'?Recibo.pendiente(choice.id):null;
     if(campaign==='recibo'&&!recibo)campaign=true;
     if(campaign&&!recibo&&!viaDe(campaign))return;   // destino desconocido: no se toca nada
+    repite=recibo?'recibo':null;
     via=recibo?VIAS[recibo.origen]:campaign?viaDe(campaign):Alameda;
     route=recibo?via.create(choice.id,false):campaign?via.create(choice.id,!laboratorio18):null;
     panel.classList.toggle('campaign',!!route);
@@ -595,11 +605,12 @@ window.Arena = (() => {
     if(run!==serial) return;
     await Zombis.trae(recibo?'':route?route.via:'practica',load);      // R18: los zombis propios del lugar; si no hay o fallan, los de siempre
     if(run!==serial) return;
+    try{
     scale=window.innerWidth<1000?1:4/3;
     $('fight').width=960*scale; $('fight').height=540*scale;
     panel.style.setProperty('--scene','url('+art[0].src+')');
     $('fight').style.backgroundImage='linear-gradient(#12072b22,#14092633),url('+art[0].src+')';
-    if(recibo){retomarResultado(recibo);return;}
+    if(recibo){retomarResultado(recibo);repite=null;return;}
     preparaAtlas();      // R16: se prepara en la CARGA (una vez): en plena pelea seria un tiron
     reset();
     if(laboratorio18&&via===Linea2&&['mc','cabina'].includes(laboratorio18.punto)){
@@ -607,6 +618,7 @@ window.Arena = (() => {
       entrarTren(laboratorio18.punto==='mc'?'mc':'intro');
     }
     if(!abreVispera())resume();
+    }catch(err){falloDeBucle('arranque',err);return;}      // sin memoria para un lienzo, el telefono lanza AQUI: que haya salida y no una carga eterna
     if(window.MEDIDA) MEDIDA.pelea(performance.now()-pedido);
     if(document.hidden || innerHeight>innerWidth*1.02)pause();
   }
@@ -1404,13 +1416,16 @@ window.Arena = (() => {
     if(conEquipo&&route.tomadas)route.safe.eq=Equipo.guardable(p.eq);
     if(conEquipo&&armaDe('bate')){if(p.arma)route.safe.arma={id:p.arma.id,usos:p.arma.usos};else delete route.safe.arma;}   // R15: ID y durabilidad, solo en un sector despejado
     via.fotografiar?.(route,conEquipo);
+    // `load` rechaza una partida con racha sobre 200 o puntaje sobre 99000: sin este tope, jugar demasiado bien la borraba.
+    route.safe.best=tope(route.safe.best,200);route.safe.score=tope(route.safe.score,99000);
     const base=route.desdeToesca&&!route.detenido?{...route.desdeToesca,lives:route.safe.lives,assist:route.safe.assist}:route.safe;
     route.volatile=!via.save(hero.id,base);
   }
   // Lo que viaja con la partida al pasar de un escenario a otro. La carga va validada y solo
   // con enteros; los proyectiles en vuelo NO viajan (se desechan al dejar el nivel).
+  const tope=(v,n)=>Math.min(n,v||0);
   function semillaDeTraspaso(){
-    return {hp:p.hp,lives:route.safe.lives,kills,score,elapsed:now,best:p.best||0,assist:!!p.usedAssist,
+    return {hp:p.hp,lives:route.safe.lives,kills,score:tope(score,99000),elapsed:now,best:tope(p.best,200),assist:!!p.usedAssist,
       eq:Equipo.guardable(p.eq)};
   }
   // R01: si ese heroe ya tiene una partida de la Linea 1, el traspaso no la pisa
@@ -2993,12 +3008,13 @@ window.Arena = (() => {
     }else if(e.key==='Enter' && !e.repeat && !report.hidden && !e.target.closest('button,input')){
       // R07: solo con una accion visible Y habilitada, y nunca durante la carga (ahi retry esta oculto)
       if(!$('retry').hidden&&!$('retry').disabled&&mode!=='loading'&&mode!=='off')$('retry').click();
-    }else if(active()){
+    }else if(active()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){      // Ctrl+L o Cmd+D son del navegador
       const key=bindings[e.key.toLowerCase()];
       if(key){if(!e.repeat){if(key==='equip'&&lugarLectura()&&!p.ofrece)mirar();else press(key);}e.preventDefault();}
     }
   });
-  document.addEventListener('keyup',e=>release(bindings[e.key.toLowerCase()],'tecla'));
+  // Con Cmd apretado, macOS nunca avisa que se solto la otra tecla: quedaba caminando sola.
+  document.addEventListener('keyup',e=>{if(e.key==='Meta')for(const n of [...origen.keys()])release(n,'tecla');else release(bindings[e.key.toLowerCase()],'tecla');});
   function move(e){
     if(stick!==e.pointerId)return;
     const r=pad.getBoundingClientRect();
@@ -3056,7 +3072,7 @@ window.Arena = (() => {
     wakeAudio();
     if(mode==='escena'){if(++relevoPag<Jefes.RELEVO.length)paginaRelevo();else cierraRelevo();return;}
     if(secuencia!==null){if(++secuencia<datosAlterno().paginas.length)paginaAlterna();else finAlterno();return;}
-    if(mode==='error'){mode='off';open(hero,route?route.via:false);return;}
+    if(mode==='error'){mode='off';open(hero,repite||(route?route.via:false));return;}
     if(mode==='life'&&route?.tren){
       const q=route.reintento;
       reset();route.speed=1;
@@ -3112,13 +3128,12 @@ window.Arena = (() => {
       A.scene(via.music);
       panel.setAttribute('aria-label',via.aria);
       $('fight').setAttribute('aria-label',via.goal);
-      preparaAtlas();
-      reset();resume();
+      try{preparaAtlas();reset();resume();}catch(err){falloDeBucle('arranque',err);}      // el destino ya quedo guardado
     }finally{if(pasando===run)pasando=false;}
   }
   $('share').onclick=()=>{
     if(mode==='result'&&(via.bono||route?.alterno))Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:!route?.alterno&&p.hp>0,vuelto:!!route?.vueltoOk});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
-  return {open,prepare,peso,recibo:h=>Recibo.pendiente(h),get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
+  return {open,prepare,adelanta,peso,recibo:h=>Recibo.pendiente(h),get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
 })();

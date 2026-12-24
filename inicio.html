@@ -38,11 +38,10 @@ const laboratorio18=(()=>{
 <meta name="theme-color" content="#120a10">
 <!-- mientras la pagina se vuelve a cargar, el navegador pinta su fondo por omision: que sea oscuro y no un fogonazo blanco -->
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Sobrevive al apocalipsis en Santiago con tres luchadores. Un arcade chileno de Neuralia.">
+<meta name="description" content="Sobrevive al apocalipsis en Santiago con ocho luchadores. Un arcade chileno de Neuralia.">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/icon-512.png">
 <link rel="stylesheet" href="demo.css?v=122">
 <link rel="stylesheet" href="historia.css?v=122">
 <link rel="preload" href="demo.js?v=122" as="script">
@@ -329,7 +328,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <img id="selBg" src="assets/sel-bg.webp" alt="" aria-hidden="true">
     <canvas id="selFx" width="960" height="540" aria-hidden="true"></canvas>
     <div class="dim" aria-hidden="true"></div>
-    <header><img alt="18Z" src="assets/icon-512.png"><h1>ELIGE TU PERSONAJE</h1></header>
+    <header><img alt="18Z" src="assets/emblema.webp"><h1>ELIGE TU PERSONAJE</h1></header>
     <div id="slots" role="group" aria-label="Personajes"></div>
     <section id="choice" aria-live="polite">
       <div id="p1Box"><div id="sello" aria-hidden="true">18</div><img id="p1Sprite" alt=""><canvas id="guardia" hidden aria-hidden="true"></canvas></div>
@@ -823,8 +822,9 @@ var A = {
     const ctx=this.ctx;
     if(!this.on||this.paused||!this.live())speed=0;
     if((speed>0||preparar)&&this.on&&ctx&&!this.cargaRiel){
+      // Si falla, se vuelve a pedir en 15 s: antes un corte dejaba el tren sin su sonido hasta cerrar el juego.
       this.cargaRiel=fetch('assets/riel.mp3').then(r=>r.arrayBuffer())
-        .then(a=>ctx.decodeAudioData(a)).then(b=>{this.riel=b;}).catch(()=>{});
+        .then(a=>ctx.decodeAudioData(a)).then(b=>{this.riel=b;}).catch(()=>{setTimeout(()=>{this.cargaRiel=null;},15000);});
     }
     // Si la muestra llega tarde, el siguiente paso de simulación cruza
     // el respaldo con la marcha real, incluso a velocidad constante.
@@ -1702,6 +1702,7 @@ var SEL = (function(){
     go.textContent=!campaign?"PELEAR  ▸":destino==="recibo"?"RETOMAR RESULTADO ▸":guardada&&campaign===true?"CONTINUAR · "+NOM[destino]+" ▸":
       ((destino===true?Alameda:VIA[destino]).load(hero.id)?"CONTINUAR ▸":"INICIAR RUTA ▸");
     $("alameda").hidden=!(campaign===true&&guardada&&hero.power);
+    if(hero.power&&destino)Arena.adelanta(hero,destino);
   }
   function build(){
     for(const [i,hero] of GRILLA.entries()){
