@@ -40,6 +40,7 @@ SUITES = [
     "test-fonda.py",        # etapa 4: la Gran Fonda, el receptor de la carga y la parada explicita
     "test-jefe.py",         # E04: el Emperador y su relevo al 50 %
     "test-lucia.py",        # E05: La Vieja Lucia, el segundo duelo
+    "test-final.py",        # E06: la victoria, el final alternativo y sus registros
     "test-marcha.py",       # caminar: seis cuadros por zancada, sin pasar por la guardia
     "test-poderes.py",      # C01 en adelante: el poder de cada luchador nuevo
     "test-cortes.py",       # el gesto «atras», la pagina que muere y la memoria que se devuelve

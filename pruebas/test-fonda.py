@@ -59,7 +59,7 @@ with sync_playwright() as pw:
        'solo caminante, pesado y corredor')
     ok(p.evaluate("Fonda.etapa===4 && Fonda.bono===false && Fonda.sigue===null && Fonda.conserva===true"
                   " && Fonda.music==='fonda' && Fonda.provisional===true && Fonda.interior===true"),
-       'etapa 4, interior, aspecto provisional, sin bono hasta que haya jefe y con el control conservado')
+       'etapa 4, interior, aspecto provisional, sin bono de parte (la victoria la paga el duelo) y con el control conservado')
     libre = p.evaluate("""(()=>{let min=999;
       for(const s of Fonda.sectors)for(let x=s.start;x<s.start+s.width;x+=10)min=Math.min(min,Fonda.corredorLibre(s,x));
       return min;})()""")
@@ -198,7 +198,7 @@ with sync_playwright() as pw:
        'al recargar conserva el arma elegida y NO vuelve a ofrecer la eleccion (sin recompensas duplicadas)', rec)
     ctx.close()
 
-    # --- la parada explicita: sin victoria, sin bono, sin postal; el control se conserva
+    # --- E06: vencida Lucia, el cierre: victoria, bono y postal; el control se suelta (el detalle vive en test-final)
     ctx, pr, fallos = a_la_fonda(fonda('pedrito', hp=100, consumos=['corazon','arma']))
     espiar(pr)
     sc = pr.evaluate("probe('Math.round(score)')")
@@ -206,17 +206,16 @@ with sync_playwright() as pw:
     pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);foes=[];p.inv=9999;route.cam=6040;p.x=700;   // junto a la grieta
       let n=0;while(n++<30&&!foes.some(e=>e.jefe))tick();foes[0].hp=301;golpeJefe(foes[0],99,1,'hit');freeze=0;tick();cierraRelevo();cancelAnimationFrame(frame);foes[0].hp=1;golpeJefe(foes[0],9,1,'hit');freeze=0;
       p.inv=9999;p.x=700;n=0;while(n++<600&&mode==='fight')tick();})()`)""")
-    pr.wait_for_function("Arena.state.mode==='result'")
+    pr.wait_for_function("Arena.state.mode==='lectura'"); pr.evaluate("Historia.saltar()")
     fin = pr.evaluate("""()=>({t:document.getElementById('result').textContent,share:!document.getElementById('share').hidden,
       w:window.__c.filter(x=>x==='win').length,score:Math.round(Number(probe('score'))),btn:document.getElementById('retry').textContent})""")
-    ok('FIN DE LA PRUEBA' in fin['t'].upper() and fin['score']==sc and not fin['share'] and fin['w']==0,
-       'hasta que exista el cierre (E06) se detiene como prueba: sin victoria, sin bono y sin postal final', fin)
-    ok(pr.evaluate("Fonda.load('pedrito')?.index")==4,'y el control sigue guardado en la grieta')
-    pr.tap('#retry'); pr.wait_for_function("Arena.state.mode==='fight'")
-    vuelta = pr.evaluate("probe('[route.via,route.safe.index,route.safe.consumos]')")
-    ok(vuelta[0]=='fonda' and vuelta[1]==4 and sorted(vuelta[2])==['arma','corazon'],
-       '«otra vez» vuelve al control de la grieta, con los consumos marcados', vuelta)
-    ok(not fallos,'sin errores en la parada explicita', fallos)
+    ok(fin['t']=='¡SANTIAGO RESISTE!' and 1000<fin['score']-sc<=1500 and fin['share'] and fin['w']==1,
+       'vencer a la ultima jefa cierra el juego: victoria, bono una vez y postal', fin)
+    ok(pr.evaluate("Fonda.load('pedrito')") is None and pr.evaluate("Finales.leer('pedrito').victoria.n")==1,'el control se suelta y la victoria queda en el historial')
+    pr.wait_for_timeout(650); pr.tap('#retry'); pr.wait_for_function("Arena.state.mode==='fight'")
+    vuelta = pr.evaluate("probe('[route.via,route.safe.index,score]')")
+    ok(vuelta==['alameda',0,0], '«jugar de nuevo» empieza otra campaña en la Alameda', vuelta)
+    ok(not fallos,'sin errores en el cierre', fallos)
     ctx.close()
 
     # ---------- 5 · guardados: viejos, rotos y cambio de heroe ----------
@@ -563,6 +562,7 @@ with sync_playwright() as pw:
         sc = pr.evaluate("probe('Math.round(score)')")
         pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);foes=[];p.inv=9999;route.cam=6040;p.x=700;
           let n=0;while(n++<600&&mode==='fight'){tick();const j=foes.find(e=>e.jefe);if(j&&!esLucia()){j.hp=301;golpeJefe(j,99,1,'hit');freeze=0;tick();cierraRelevo();cancelAnimationFrame(frame);foes[0].hp=1;golpeJefe(foes[0],9,1,'hit');freeze=0;p.inv=9999;p.x=700;}}})()`)""")
+        if hero!='eltono': pr.wait_for_function("Arena.state.mode==='lectura'"); pr.evaluate("Historia.saltar()")
         pr.wait_for_function("Arena.state.mode==='result'")
         return ctx, pr, f_, sc
 
@@ -585,15 +585,15 @@ with sync_playwright() as pw:
     pr.tap('#retry')
     fin1 = vista(pr); stats1 = pr.evaluate("document.getElementById('stats').textContent")
     ok(fin1['h']=='FINAL ALTERNATIVO' and 'SE HA UNIDO AL LADO OSCURO' in fin1['t'] and 'SIN VICTORIA NI BONO' in fin1['t']
-       and not fin1['omitir'] and not fin1['vineta'] and fin1['share'] and fin1['retry']=='OTRA VEZ',
+       and not fin1['omitir'] and not fin1['vineta'] and fin1['share'] and fin1['retry']=='JUGAR DE NUEVO',
        'termina en UN desenlace alternativo: derrota narrativa, sin victoria ni bono, con postal de intento', fin1)
     sc_fin = pr.evaluate("probe('Math.round(score)')")
     ok(sc_fin==sc and fin1['w']==0, 'ni bono ni victoria: el puntaje no sube y no suena el cierre de victoria', [sc, sc_fin, fin1['w']])
     jefes = pr.evaluate("probe('[foes.length,reserve.length,foes.filter(e=>e.boss||e.jefe).length,!!route.jefe,!!route.boss]')")
     ok(jefes==[0,0,0,False,False], 'cero jefes: no se creo ninguno', jefes)
-    gd = pr.evaluate("JSON.parse(localStorage.getItem('18z.fonda.v1.eltono'))")
-    ok(gd['desenlace']=='alterno' and gd['sector']=='grieta' and gd['id']=='eltono',
-       'el desenlace queda registrado una vez y el control sigue en la grieta', gd)
+    gd = pr.evaluate("[localStorage.getItem('18z.fonda.v1.eltono'),Finales.leer('eltono')]")
+    ok(gd[0] is None and gd[1]['alterno']['n']==1 and 'victoria' not in gd[1],
+       'el desenlace queda registrado una vez, aparte de las victorias, y la partida terminada se suelta', gd)
     pr.tap('#share'); pr.wait_for_selector('#postal[open]')
     res = pr.evaluate("document.getElementById('resumenLogro').textContent")
     ok(res.startswith('Nuevo intento'), 'la postal es de intento, no de victoria', res)
@@ -608,18 +608,18 @@ with sync_playwright() as pw:
     ok(fin2['h']==fin1['h'] and fin2['t'].split('\n')[0]==fin1['t'].split('\n')[0] and fin2['share'] and not fin2['omitir'] and not fin2['vineta']
        and fin2['w']==0 and pr.evaluate("probe('Math.round(score)')")==sc,
        'omitir lleva al MISMO desenlace, sin bono ni victoria', [fin1, fin2])
-    ok(pr.evaluate("JSON.parse(localStorage.getItem('18z.fonda.v1.eltono')).desenlace")=='alterno'
+    ok(pr.evaluate("Finales.leer('eltono').alterno.n")==1 and pr.evaluate("Fonda.load('eltono')") is None
        and pr.evaluate("probe('[foes.length,reserve.length]')")==[0,0],
        'y tambien queda UN registro y cero jefes')
     ok(not f2, 'sin errores al omitir', f2)
     ctx.close()
 
-    # el resto del reparto sigue su ruta normal (los dos duelos y la parada de prueba)
+    # el resto del reparto sigue su ruta normal (los dos duelos y la victoria)
     ctx, pr, f3, sc = a_la_grieta(fonda('lamon', hp=100, consumos=['corazon', 'arma']), 'lamon')
     v = vista(pr)
-    ok('FIN DE LA PRUEBA' in v['h'].upper() and not v['omitir'] and not v['vineta'] and not v['share'] and v['w']==0,
+    ok(v['h']=='¡SANTIAGO RESISTE!' and not v['omitir'] and not v['vineta'] and v['share'] and v['w']==1,
        'La Mon en la misma grieta sigue la ruta normal: sin secuencia alternativa', v)
-    ok(pr.evaluate("JSON.parse(localStorage.getItem('18z.fonda.v1.lamon')).desenlace")is None, 'y su control no lleva desenlace alternativo')
+    ok(pr.evaluate("[Finales.leer('lamon').alterno||null,Finales.leer('lamon').victoria.n]")==[None,1], 'y su historial no lleva desenlace alternativo')
     ctx.close()
 
     # cambiar de luchador conserva el control anterior y no transfiere nada
@@ -632,8 +632,8 @@ with sync_playwright() as pw:
     pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     rl = pr.evaluate("probe('[route.via,route.safe.id,route.safe.index,route.safe.hp,route.safe.desenlace||null,route.alterno||false]')")
     ok(rl==['fonda','lamon',2,70,None,False], 'La Mon reanuda en SUS mesas, con su salud y sin rastro del final del Toño', rl)
-    ton = pr.evaluate("(()=>{const t=Fonda.load('eltono');return t&&[t.id,t.index,t.desenlace]})()")
-    ok(ton==['eltono',4,'alterno'], 'el control del Toño sigue intacto en la grieta', ton)
+    ton = pr.evaluate("[Finales.leer('eltono').alterno.n,Finales.leer('lamon').alterno||null]")
+    ok(ton==[1,None], 'el final del Toño queda en SU historial', ton)
     ok(not f4, 'sin errores al cambiar de luchador', f4)
     ctx.close()
 
@@ -647,7 +647,7 @@ with sync_playwright() as pw:
       return Fonda.load('pedrito').desenlace===undefined;}""")
     ok(des, 'un valor de desenlace desconocido se descarta sin tirar la partida')
     sem = p.evaluate("[Fonda.create('lamon',false,{desenlace:'basura',hp:55}).safe,Fonda.create('lamon',false,{desenlace:'alterno'}).safe.desenlace]")
-    ok(sem[0].get('desenlace') is None and sem[0]['hp']==55 and sem[1]=='alterno', 'tambien la semilla del traspaso valida el desenlace', sem)
+    ok(sem[0].get('desenlace') is None and sem[0]['hp']==55 and sem[1] is None, 'tambien la semilla del traspaso valida el desenlace: el alternativo es solo del Toño', sem)
     ctx.close()
     b.close()
 ayuda.resumen("test-fonda")

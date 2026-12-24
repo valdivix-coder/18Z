@@ -95,7 +95,12 @@ PLAN = [
    ("Salida especial del Toño", 1, "test-fonda"),
    ("Relevo del Emperador al 50 %", 1, "test-jefe"),
    ("Al omitir el diálogo solo Lucía ataca", 1, "test-lucia"),
-   ("Victoria y final oscuro con registros separados", 0, ""),
+   ("Victoria y final oscuro con registros separados", 1, "test-final"),
+ ]),
+ # Pedidos de Simón del 24 de diciembre. Diseño en plan/REFUERZOS.md.
+ ("Etapa F · Refuerzos", [
+   ("Saco de lingotes de cobre", 0, ""), ("El Sensual Spider-Man baja a ayudar", 0, ""),
+   ("Papito Corazón jugable", 0, ""), ("El Profe Artés jugable", 0, ""),
  ]),
 ]
 
@@ -163,14 +168,14 @@ def dibuja(destino):
     texto(1351, 721, "AVANCE", 24, claro, "b", "rm")
     d.line((85, 768, 1351, 768), fill=pista, width=2)
     filas = ["Base técnica", "Demo inicial", "Arranque y móviles", "La Alameda",
-             "Metro", "Ramadas", "Gran Fonda Gran"]
+             "Metro", "Ramadas", "Gran Fonda Gran", "Refuerzos"]
     for i, (nombre, (_, ts)) in enumerate(zip(filas, PLAN, strict=True)):
         h, n = sum(t[1] for t in ts), len(ts)
         p = h/n
         color = LIMA if p == 1 else ORO if h else claro
-        y = 819 + i*77
+        y = 815 + i*69
         if i >= 2:
-            texto(87, y, "ABCDE"[i-2], 30, color, "t")
+            texto(87, y, "ABCDEF"[i-2], 30, color, "t")
         texto(145, y, nombre, 32)
         x, w = 536, 425
         d.rectangle((x, y-10, x+w, y+10), fill=pista)
@@ -183,8 +188,8 @@ def dibuja(destino):
     texto(70, 1403, "AHORA  /  " + tag, 34, LIMA, "t")
     texto(737, 1403, "LO QUE FALTA", 34, celeste, "t")
     d.line((694, 1388, 694, 1593), fill=pista, width=3)
-    for x, lineas in [(70, ["Cabina de costado y freno", "a pulso en el Metro.", "Ocho luchadores jugables."]),
-                      (737, ["Arte de Ramadas y Fonda.", "Victoria y final oscuro.", f"{por_medir} mediciones en móviles."])]:
+    for x, lineas in [(70, ["El juego ya tiene final:", "siete victorias y uno oscuro.", "Ocho luchadores jugables."]),
+                      (737, ["Lingotes y Spider-Man.", "Papito Corazón y el Profe.", f"{por_medir} mediciones en móviles."])]:
         for j, linea in enumerate(lineas):
             texto(x, 1469+j*50, linea, 34, HUESO, "r")
     d.line((68, 1630, 1372, 1630), fill=pista, width=3)

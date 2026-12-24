@@ -194,6 +194,15 @@
 .yahora ul{list-style:none;padding:0}.yahora li{position:relative;padding:4px 0 4px 40px;font:700 25px/1.08 Barlow18,sans-serif}.yahora li:before{content:"";position:absolute;left:2px;top:4px;width:24px;height:24px;border:3px solid #e8327f;border-radius:5px}.yahora li.x:after{content:"✗";position:absolute;left:4px;top:-7px;font:900 34px/1 sans-serif;color:#a3125a}
 .yahora .res{background:#a3125a;color:#fff;transform:rotate(1deg)}.yahora .res p{font:700 26px/1.08 Barlow18,sans-serif;margin-bottom:9px}.yahora .res b{color:#ffd400}
 
+/* ---------- 5 · el cierre: el pañuelo, y la madrugada que aclara ---------- */
+.h-z.baila{animation:hBaila 1.5s infinite alternate ease-in-out;transform-origin:50% 100%}.h-z.baila.tarde{animation-delay:-.75s}
+@keyframes hBaila{from{transform:translateX(-22px) rotate(-4deg)}to{transform:translateX(22px) rotate(4deg)}}
+.h-panuelo{position:absolute;left:-14px;top:8%;width:52px;height:52px;transform-origin:44px 48px;animation:hPanuelo .75s infinite alternate ease-in-out}
+.h-panuelo:before{content:"";position:absolute;inset:0;background:#fffbe9;border-radius:46% 12% 60% 20%;clip-path:polygon(92% 100%,100% 60%,96% 26%,80% 8%,66% 16%,48% 2%,30% 14%,6% 10%,14% 34%,8% 52%,36% 62%,64% 80%)}
+@keyframes hPanuelo{from{transform:rotate(-34deg)}to{transform:rotate(38deg)}}
+.h-alba{position:absolute;inset:0;background:linear-gradient(180deg,#ffcf6159,#ff8a3a2e 46%,#120c1ed0)}
+.h-pag.amanece .h-dice p{font-size:38px;max-width:360px}
+
 /* movimiento reducido: todo quieto, sin estática ni destellos */
 #lectura.quieto *,#lectura.quieto *:before,#lectura.quieto *:after{animation:none!important}
 #lectura.quieto .h-z i+i{opacity:0}#lectura.quieto #lecEstatica{display:none}#lectura.quieto .h-cinta span{padding-left:26px}

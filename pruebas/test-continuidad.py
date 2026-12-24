@@ -164,8 +164,8 @@ with sync_playwright() as pw:
     ok("TERCERA NOTA" in s["fonda"]["grieta"]["texto"], "en la fonda, medianoche: la banda se corta en la tercera nota (la cuarta es de E06)")
     html = (R / "inicio.html").read_text()
     ok(re.search(r"corte:function\(\)\{[^}]*this\.motivo3\(1\)", html) and "this.mudo?.02" in html, "el corte toca las tres notas y calla la musica")
-    # ---------- 5 · la parada antes de los jefes sigue en pie ----------
-    ok(pg.evaluate("probe('[via.id,via.bono||false,via.final[0]]')") == ["fonda", False, "FIN DE LA PRUEBA"], "la fonda sigue deteniendose antes de los jefes, sin victoria ni postal")
+    # ---------- 5 · llegar a la fonda no es ganarla ----------
+    ok(pg.evaluate("probe('[via.id,via.bono||false,via.sigue,Object.keys(Finales.leer(hero.id)).join()]')") == ["fonda", False, None, "v"], "la fonda es la ultima parada, y llegar a ella no concede la victoria")
     ok(not fallos, "todo el recorrido sin errores de pagina", fallos[:3])
     b.close()
 

@@ -208,14 +208,14 @@ window.Arena = (() => {
   const leidas=k=>{try{const v=JSON.parse(localStorage.getItem('18z.'+k+'.v1'));return Array.isArray(v)?v.filter(x=>typeof x==='string'):[];}catch{return [];}};
   const anota=(k,id)=>{try{localStorage.setItem('18z.'+k+'.v1',JSON.stringify([...new Set([...leidas(k),id])]));}catch{}};
   let deVuelta='fight';
-  function leer(paginas,alFin,saltable=true){
+  function leer(paginas,alFin,saltable=true,destino=null){
     if(mode==='off'||Historia.abierta)return false;
-    deVuelta=mode==='pause'?'pause':'fight';
+    deVuelta=destino||(mode==='pause'?'pause':'fight');
     cancelAnimationFrame(frame);frame=0;clearInput();mode='lectura';
     $('mirar').hidden=true;stage.classList.add('leyendo');
     coach.hidden=true;$('equip').hidden=true;$('pause').disabled=true;
     for(const id of ['pad',...buttons])$(id).hidden=true;
-    if(deVuelta==='fight')report.hidden=true;
+    if(deVuelta!=='pause')report.hidden=true;
     A.paused=true;A.level();
     Historia.abrir($('lectura'),paginas,{saltable,alVer:p=>{
       if(p.tele)A.estatica(p.id==='corte'?1.1:.42);else A.fx(p.tipo==='diario'?'swish':'sweep');
@@ -229,6 +229,7 @@ window.Arena = (() => {
   function cierraLectura(){
     stage.classList.remove('leyendo');
     if(deVuelta==='pause'){mode='pause';$('retry').focus({preventScroll:true});return;}
+    if(deVuelta==='final'){muestraFinal();return;}
     debt=0;resume();
     if(document.hidden||innerHeight>innerWidth*1.02)pause();
   }
@@ -274,10 +275,18 @@ window.Arena = (() => {
   $('verPortadas').onclick=()=>{if(mode==='pause')leer(Historia.kiosco(Alameda.portadas,hero));};
   // STAGE 1 CLEAR: la misma cuenta de siempre, con presentacion propia. `#stats` sigue ahi para lectores de pantalla.
   function pintaCierre(){
-    if(via!==Alameda&&via!==Linea2)return;
+    if(via!==Alameda&&via!==Linea2&&!route.final)return;
     const f=(a,b,c='')=>'<p class="'+c+'"><span>'+a+'</span><span>'+b+'</span></p>';
     report.classList.add('cierre');
     $('cierreFoto').src='assets/p-'+hero.id+'.webp';
+    if(route.final){
+      const con=GRILLA.filter(h=>h.power&&h.id!=='eltono'),van=con.filter(h=>Finales.leer(h.id).victoria).length;
+      $('cierreTabla').innerHTML=f('ZOMBIS',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
+        +f('BONO POR SALUD',route.final.bono)+f('GANASTE CON',van+' / '+con.length)
+        +f('PUNTAJE',String(score).padStart(6,'0'),'t');
+      $('cierreNota').textContent=!Finales.leer('eltono').alterno?'Dicen que El Toño tiene otro final…':van<con.length?'Falta ganar con '+(con.length-van)+' más':'Ganaste con todos. ¡Viva el 18!';
+      return;
+    }
     if(via===Linea2){
       $('cierreTabla').innerHTML=f('¡DETUVISTE EL TREN!','✓')+f('ESTACIÓN','PARQUE O’HIGGINS')
         +f('ZOMBIS',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
@@ -576,10 +585,14 @@ window.Arena = (() => {
     // R08 · V5: «RETOMAR RESULTADO». Sin recibo valido se cae a la campaña de siempre.
     const recibo=campaign==='recibo'?Recibo.pendiente(choice.id):null;
     if(campaign==='recibo'&&!recibo)campaign=true;
-    if(campaign&&!recibo&&!viaDe(campaign))return;   // destino desconocido: no se toca nada
-    repite=recibo?'recibo':null;
-    via=recibo?VIAS[recibo.origen]:campaign?viaDe(campaign):Alameda;
-    route=recibo?via.create(choice.id,false):campaign?via.create(choice.id,!laboratorio18):null;
+    // E06: una campaña terminada no vuelve a la pelea, venga de donde venga el pedido: abre su final.
+    if(campaign==='fonda'&&!laboratorio18&&Fonda.load(choice.id)?.desenlace)campaign='final';
+    const final=campaign==='final'?finalDe(choice.id):null;
+    if(campaign==='final'&&!final)campaign=true;
+    if(campaign&&!recibo&&!final&&!viaDe(campaign))return;   // destino desconocido: no se toca nada
+    repite=recibo?'recibo':final?'final':null;
+    via=recibo?VIAS[recibo.origen]:final?Fonda:campaign?viaDe(campaign):Alameda;
+    route=recibo||final?via.create(choice.id,false):campaign?via.create(choice.id,!laboratorio18):null;
     panel.classList.toggle('campaign',!!route);
     panel.setAttribute('aria-label',route?via.aria:'Banco de pruebas');
     $('fight').setAttribute('aria-label',route?via.goal:'Combate contra tres oleadas');
@@ -623,11 +636,19 @@ window.Arena = (() => {
     $('fight').width=960*scale; $('fight').height=540*scale;
     ambiente();
     if(recibo){retomarResultado(recibo);repite=null;return;}
+    if(final){Historia.precarga();retomaFinal(final);repite=null;return;}
     preparaAtlas();      // R16: se prepara en la CARGA (una vez): en plena pelea seria un tiron
     reset();
     if(laboratorio18&&via===Linea2&&['mc','cabina'].includes(laboratorio18.punto)){
       route=via.create(choice.id,false,{index:2,mc:true});
       entrarTren(laboratorio18.punto==='mc'?'mc':'intro');
+    }
+    // «Final» de PRUEBAS: la ultima jefa, a punto de caer. El Toño aparece junto a la grieta, que es el suyo.
+    if(laboratorio18&&via===Fonda&&laboratorio18.punto==='final'){
+      route=via.create(choice.id,false,{index:4,score:12000,kills:96,elapsed:900,consumos:['corazon','arma']});reset();
+      route.cam=Fonda.length-960;p.x=choice.id==='eltono'?420:330;route.banner=0;
+      if(choice.id!=='eltono'){entraLucia();foes[0].hp=60;route.duelo.espera=Jefes.LUCIA.entrada;}
+      draw();
     }
     if(!abreVispera())resume();
     }catch(err){falloDeBucle('arranque',err);return;}      // sin memoria para un lienzo, el telefono lanza AQUI: que haya salida y no una carga eterna
@@ -674,7 +695,7 @@ window.Arena = (() => {
     draw();
   }
   function resume(){
-    for(const id of ['pad',...buttons]) $(id).hidden=false;
+    for(const id of ['pad',...buttons]) $(id).hidden=!!route?.fin;      // en la fiesta no hay nada que apretar
     document.activeElement?.blur();
     A.paused=false;A.level();
     assisted=$('assist').checked;
@@ -693,7 +714,7 @@ window.Arena = (() => {
     Rastro.borra();
 
     panel.hidden=true; stage.classList.remove('fighting'); fit(); $('studio').hidden=false;
-    const campaign=route?(route.via==='alameda'?true:route.via):false;route=null;
+    const campaign=route?(route.via==='alameda'||route.final?true:route.via):false;route=null;      // tras un final, la campaña empieza en la Alameda
     if(change){SEL.entrar(campaign);return;}
     Firma.cut(); titleOn(true); FX.on(); $('replayBtn').style.display='';
     document.activeElement?.blur();
@@ -873,11 +894,70 @@ window.Arena = (() => {
     route.locked=true;route.banner=0;wave=0;
     foes=[{jefe:L.id,x:700,y:424,hp:L.hp,face:-1,runner:false,heavy:true,guard:false,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];
   }
-  // Cero de salud: se limpia todo. El cierre con victoria es E06; aqui no se adjudica nada.
+  /* ---------- E06 · la victoria y los dos finales ----------
+     Lucia en cero es el UNICO hecho que concede la victoria, y se concede en ese mismo paso: si el telefono se apaga
+     durante la fiesta o los noticieros, la partida ya esta ganada y al volver se retoma el final, no la pelea.
+     El guardado con `desenlace` es el puente; el historial (game/finales.js) es lo que queda. Los une `finId`. */
   function caeLucia(){
-    route.duelo.fase='hecho';route.duelo.vencida=true;route.locked=false;route.banner=0;
+    const j=foes.find(e=>e.jefe);
+    route.duelo.fase='hecho';route.duelo.vencida=true;route.locked=false;
+    for(const o of foes)if(o!==j)bursts.push({x:o.x,y:o.y-70,color:'#fff6db',life:.2});
     foes=[];reserve=[];proy=[];expl=[];cards=[];
-    A.fx('thunder',660);Firma.sound('wave');
+    cancelCharge();clearInput();
+    if(!p.hp)p.hp=1;                                         // los dos cayeron en el mismo paso: manda la jefa en cero
+    Object.assign(p,{grip:null,attack:0,cool:0,dodge:0,recover:0,hurt:0,inv:1,moving:false});      // `inv`: nada de lo que falte de este paso puede herir
+    adjudica('victoria');
+    route.jefa={x:capped(j.x,190,790),y:capped(j.y,404,452),dir:j.face};
+    route.fin={t:0};
+    for(const id of ['pad',...buttons])$(id).hidden=true;
+    A.fx('thunder',660);
+  }
+  // Una sola vez por partida. Puntaje, bono, desenlace e identificador van en la MISMA escritura.
+  function adjudica(tipo){
+    const s=route.safe;
+    if(!s.desenlace){
+      const antes=tope(score,99000);
+      score=tipo==='victoria'?tope(antes+Fonda.premio(p.hp),99000):antes;
+      Object.assign(s,{score,kills,hp:p.hp,elapsed:now,best:p.best||0,assist:!!p.usedAssist,desenlace:tipo,finId:Recibo.nuevoId()});
+      s.bono=score-antes;
+      checkpoint();
+    }
+    Finales.anota(hero.id,tipo,s.finId,fotoFinal(s));
+  }
+  const fotoFinal=s=>({score:tope(s.score,99000),bono:Number.isInteger(s.bono)?s.bono:0,kills:s.kills,hp:s.hp,best:tope(s.best,200),etapa:via?.etapa||4,assist:!!s.assist,elapsed:s.elapsed});
+  // Lo que hay que mostrar: la campaña terminada que falta mirar o, si no hay, el ultimo final de ese luchador.
+  function finalDe(h){
+    const s=Fonda.load(h);
+    if(s?.desenlace)Finales.anota(h,s.desenlace,s.finId,{...fotoFinal(s),etapa:4});      // cerro entre las dos escrituras: el mismo id no suma
+    const r=Finales.leer(h),tipo=s?.desenlace||Finales.visto(h);
+    return tipo?{tipo,...(r[tipo]?.ult||{...fotoFinal(s),etapa:4})}:null;
+  }
+  /* La fiesta: la jefa queda en el piso, suena la cuarta nota, la grieta se cierra y se baila. En pasos, para que la pausa la detenga. */
+  const FIESTA=190;
+  function celebra(){
+    const f=route.fin;f.t++;steps++;p.inv=0;p.arma=null;delete p.eq;p.rota=null;      // las manos libres, para el pañuelo
+    for(const b of bursts)b.life-=dt;bursts=bursts.filter(b=>b.life>0);
+    if(p.jump){const t=1-(--p.jump)/flight;p.height=p.jump?4*lift*t*(1-t):0;return void(f.t--);}
+    if(f.t===24){Firma.cut('win');A.coin();}
+    if(f.t>40&&!REDUCE&&f.t%48===0)p.face*=-1;                // la vuelta de la cueca
+    if(f.t>=FIESTA)leer(Historia.final(hero),null,true,'final');
+  }
+  // El resultado. Desde aqui el guardado de la Fonda ya no hace falta: si el final quedo anotado, se suelta.
+  function sueltaFinal(){const s=Fonda.load(hero.id);if(s?.desenlace&&Finales.leer(hero.id)[s.desenlace]?.id===s.finId)Fonda.save(hero.id,null);}
+  function muestraFinal(){
+    cancelAnimationFrame(frame);frame=0;mode='result';route.cleared=true;route.vistoEn=performance.now();
+    route.final??=finalDe(hero.id);sueltaFinal();
+    message(via.final[0],via.final[1]+'\n'+kills+' ZOMBIES   ·   '+Math.ceil(now)+' S   ·   '+(p.usedAssist?'ASISTIDO':'NORMAL')+'\n'
+      +(score-route.final.bono)+' + '+route.final.bono+' BONO   =   '+score+' PTS',via.final[2],true);pintaCierre();
+  }
+  // «VER MI FINAL»: los mismos noticieros (o la vineta del Toño) y el mismo resultado, sin pelea y sin otro bono.
+  function retomaFinal(d){
+    reset();cancelAnimationFrame(frame);
+    Object.assign(p,{hp:d.hp||1,best:d.best,usedAssist:d.assist,x:480});
+    score=d.score;kills=d.kills;now=d.elapsed;route.fin={t:FIESTA};route.final=d;route.cleared=true;
+    mode='result';try{draw();}catch{}
+    if(d.tipo==='victoria'){leer(Historia.final(hero),null,true,'final');return;}
+    route.alterno=true;resumenAlterno=resumenDe(0);secuencia=0;paginaAlterna();
   }
   function luciaTick(e){
     const L=Jefes.LUCIA,d=route.duelo;
@@ -1455,7 +1535,7 @@ window.Arena = (() => {
   let pideDesde=0;
   function confirmado(){
     const otro=VIAS[via.sigue]?.load(hero.id);
-    if(!otro)return true;
+    if(!otro||otro.desenlace)return true;      // una campaña terminada no es una partida que se pierda: su final ya esta en el historial
     const t=performance.now();
     if(pideDesde&&t-pideDesde>700){pideDesde=0;return true;}
     if(!pideDesde){
@@ -1655,6 +1735,7 @@ window.Arena = (() => {
     return {aire:'¡BUSCA EL CARRIL VERDE!',rima:'¡ONDAS!   /   AL CARRIL LIBRE',carga:'¡BAJO!   /   ALÉJATE O SALTA',bajo:'¡SALTA!',acople:'¡ACOPLE!   /   ATACA AHORA',respiro:'PREPARA EL SIGUIENTE ATAQUE'}[Jefes.tren.fase(d.t)];
   }
   function resolveRoute(){
+    if(route.fin)return;                                    // E06: ya gano; lo que falte del paso no quita vidas
     const safe=route.safe;
     if(!p.hp){
       safe.lives--;safe.hp=100;safe.assist=!!p.usedAssist;
@@ -1664,6 +1745,7 @@ window.Arena = (() => {
         message('¡ARRIBA!','Vidas restantes · '+safe.lives+'   /   '+safe.score+' pts en el control','CONTINUAR');
       }else{
         via.save(hero.id,null);
+        Finales.anota(hero.id,'derrota',Recibo.nuevoId(),{...fotoFinal({score,kills,hp:0,best:p.best||0,elapsed:now,assist:p.usedAssist}),lugar:via.sectors[Math.min(via.visible(route),via.sectors.length-1)].name});
         mode='result';Firma.cut('loss');
         message('TE ATRAPARON',score+' PTS   /   '+kills+' ZOMBIES   /   '+Math.ceil(now)+' S','OTRA VEZ',true);
       }
@@ -1722,6 +1804,8 @@ window.Arena = (() => {
     if(senal?.texto)notice(txt,Math.max(dur,240),senal.texto);else notice(txt,dur,segunda);
     if(senal)({pulso:()=>A.pulso(),motivo:()=>A.motivo3(senal.claridad),corte:()=>A.corte()})[senal.tipo]();
   }
+  const resumenDe=bonus=>kills+' ZOMBIES   ·   '+Math.ceil(now)+' S   ·   '+(p.usedAssist?'ASISTIDO':'NORMAL')+'\n'+
+    (bonus?(score-bonus)+' + '+bonus+' BONO   =   '+score+' PTS':score+' PTS');
   function descend(){
     const t=++route.stairs/96;
     const meta=via.salida;
@@ -1743,8 +1827,7 @@ window.Arena = (() => {
     const bonus=via.bono?1000+5*p.hp:0;
     score+=bonus;
     if(via.bono)Firma.cut('win');else Firma.sound('wave');
-    const resumen=kills+' ZOMBIES   ·   '+Math.ceil(now)+' S   ·   '+(p.usedAssist?'ASISTIDO':'NORMAL')+'\n'+
-      (bonus?(score-bonus)+' + '+bonus+' BONO   =   '+score+' PTS':score+' PTS')+
+    const resumen=resumenDe(bonus)+
       ((route.vueltoOk=!!via.vueltoCompleto?.(route))?'\nVUELTO RESCATADO   ·   $1.600':'');
     // R08 · V5: antes de liberar el control se persiste el recibo (solo en campaña con destino y sin final alternativo).
     // Si la escritura falla se CONSERVA el control previo: es el puente que queda.
@@ -1758,7 +1841,7 @@ window.Arena = (() => {
     if(liberar)via.save(hero.id,null);   // un escenario que CONSERVA su control (Metro, combinacion, Fonda) no lo borra al terminar
     if(alterno){
       // E03: la secuencia se puede ver o omitir; en los dos casos hay UN desenlace y ningun jefe.
-      route.alterno=true;route.safe.desenlace='alterno';checkpoint();resumenAlterno=resumen;
+      route.alterno=true;adjudica('alterno');route.final=finalDe(hero.id);resumenAlterno=resumen;
       secuencia=0;paginaAlterna();return;
     }
     message(via.final[0],via.final[1]+'\n'+resumen,via.final[2]||'OTRA VEZ',!!via.bono);pintaCierre();
@@ -1775,12 +1858,13 @@ window.Arena = (() => {
   function finAlterno(){
     const A_=datosAlterno();
     secuencia=null;$('omitir').hidden=true;$('vineta').setAttribute('hidden','');
-    Firma.sound('wave');
-    message(A_.titulo,A_.cuerpo+'\n'+resumenAlterno,'OTRA VEZ',true);   // postal de intento: no es victoria
+    Firma.sound('wave');route.vistoEn=performance.now();sueltaFinal();
+    message(A_.titulo,A_.cuerpo+'\n'+resumenAlterno,'JUGAR DE NUEVO',true);   // postal de intento: no es victoria
   }
   function cierraSecuencia(){limpiaRelevo();secuencia=null;$('omitir').hidden=true;$('vineta').setAttribute('hidden','');}
   function tick(){
     if(route?.stairs){descend();return;}
+    if(route?.fin){celebra();return;}
     if(route?.tren||route?.vista)moverVista();
     if(route?.vista&&!route.tren&&route.vista.enc===0&&route.vista.z===1)route.vista=null;
     if(['intro','llega'].includes(route?.tren?.fase)||route?.tren?.tira){steps++;advanceEffects();for(const b of bursts)b.life-=dt;bursts=bursts.filter(b=>b.life>0);pasoTren();return;}
@@ -2278,7 +2362,32 @@ window.Arena = (() => {
     // la cabeza y los hombros, sobre la mesa de los mandos
     ctx.save();ctx.beginPath();[[0,60],[240,60],[240,270],[190,276],[112,310],[0,330]].forEach(([u,v],i)=>i?ctx.lineTo(Cabina.X0+u,v):ctx.moveTo(Cabina.X0+u,v));ctx.clip();conductorEn(x,y,4,1,.1);ctx.restore();
   }
+  // La jefa cae de espaldas: gira sobre los pies en 22 pasos y el piso, en escorzo, la aplasta. La sarten queda a su lado.
+  function dibujaJefa(){
+    const q=route.jefa,k=REDUCE?1:capped(route.fin.t/22,0,1),e=k*k,z=hondo(q.y),R=Jefes.rects[1],h=236*z,w=R[2]*h/R[3];
+    ctx.save();ctx.translate(Math.round(q.x),Math.round(q.y));
+    ctx.fillStyle='#120c1e99';ctx.beginPath();ctx.ellipse(q.dir*-h*.45*e,2,60*z+h*.3*e,9*z+5*e,0,0,7);ctx.fill();
+    ctx.scale(-q.dir,1-.42*e);ctx.translate(0,-w*.2*e);ctx.rotate(e*Math.PI/2);
+    ctx.drawImage(Jefes.atlas('lucia',art[2]),...R,-w/2,-h+4,w,h);ctx.restore();
+    if(k===1){ctx.save();ctx.translate(q.x+q.dir*70*z,q.y+16*z);ctx.scale(.5*z,.3*z);ctx.rotate(.5);Jefes.sarten(ctx);ctx.restore();}
+  }
+  // Papel picado con los colores del 18. Es una funcion de los pasos: dos cuadros del mismo paso son iguales.
+  function dibujaFiesta(){
+    const t=route.fin.t-24;if(t<0)return;
+    const C=['#fff6db','#cf2446','#3a66d8','#ffcf61','#caff41'];
+    ctx.save();
+    for(let i=0;i<(REDUCE?26:70);i++){
+      const s=n=>{const v=Math.sin((i+1)*n)*43758.5453;return v-Math.floor(v);},cae=REDUCE?s(7.7)*500:-60-s(7.7)*420+t*(2.6+s(3.1)*2.2);
+      if(cae<-20||cae>520)continue;
+      ctx.save();ctx.translate(s(12.9)*960+(REDUCE?0:Math.sin(t*.06+i)*14),cae);ctx.rotate(i+(REDUCE?0:t*.05*(i%2?1:-1)));
+      ctx.fillStyle=C[i%5];ctx.fillRect(-6,-4,12,8);ctx.restore();
+    }
+    ctx.restore();
+    const u=REDUCE?1:capped((t-8)/14,0,1);
+    if(u>0){ctx.save();ctx.translate(480,222);ctx.rotate(-.03);ctx.scale(2-u,2-u);ctx.globalAlpha=u;text('¡SANTIAGO RESISTE!',0,0,50,'#caff41','center');ctx.restore();}
+  }
   function dibujaCuerpos(){
+    if(route.jefa)dibujaJefa();
     if(via!==Linea2||!route.caidos)return;
     for(const q of route.caidos)Cabina.cuerpo(ctx,vence(),q,steps-q.t,hondo(q.y),REDUCE);
   }
@@ -2456,7 +2565,19 @@ window.Arena = (() => {
     if(player)dibujaCorona(!!marcha,idx,cuadro,w,h,box,adjust);
     if(!player&&a.blindado&&!a.fase2)dibujaEscudo(a,box,w,h,adjust);
     if(porta&&puños)conEquipoDelante(porta,puños,art[1],box,w,h,adjust,larga,idx);
+    if(player&&route?.fin&&!p.jump)dibujaPanuelo(h/box[3],box,-w/2+adjust,-h+4);
     ctx.restore();
+  }
+  // El pañuelo de la cueca, en el puño de adelante. Medido en el dibujo quieto de cada luchador, en pixeles de su atlas.
+  const PUNO={pedrito:[243,84],lamon:[234,92],eltono:[246,106],tatan:[244,110],lamami:[247,109],elboris:[241,92],tiaevelyn:[229,100],falzate:[246,102]};
+  function dibujaPanuelo(e,box,x0,y0){
+    const [u,v]=PUNO[hero.id];
+    const t=REDUCE?5:route.fin.t,a=Math.sin(t*.21)*.7+.25,o=Math.cos(t*.21)*9;      // la tela se queda atras del gesto
+    ctx.save();ctx.translate(x0+(u-box[0])*e,y0+(v-box[1])*e);ctx.rotate(a);
+    ctx.beginPath();ctx.moveTo(-3,3);ctx.bezierCurveTo(-12,-14,-20-o,-26,-17-o,-45);ctx.bezierCurveTo(-8-o,-38,2-o,-54,11-o,-46);
+    ctx.bezierCurveTo(18-o,-40,22-o,-44,28-o,-35);ctx.bezierCurveTo(20-o,-24,12,-14,4,3);ctx.closePath();
+    ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#120e23';ctx.stroke();ctx.fillStyle='#fffbe9';ctx.fill();
+    ctx.lineWidth=2;ctx.strokeStyle='#cfc3a4';ctx.beginPath();ctx.moveTo(-1,-5);ctx.quadraticCurveTo(-7-o*.6,-22,-7-o,-36);ctx.moveTo(1,-6);ctx.quadraticCurveTo(8-o*.6,-20,14-o,-35);ctx.stroke();ctx.restore();
   }
   /* ---------- LAS ARMAS EN EL CUERPO ----------
      Dos casos. `armado`: quieto, golpeando, rociando o lanzando; el torso va sin brazos y las dos manos van a las empuñaduras.
@@ -2815,6 +2936,7 @@ window.Arena = (() => {
     }
     if(mundo){if(route.tren?.fase!=='paso'&&!(route.tren?.fase==='intro'&&route.tren.t<12))mandos(route.tren);Cabina.bajos(ctx,M);}
     if(route&&!route.tren)via.front(ctx,route);
+    if(route?.jefa)dibujaFiesta();
     if(M)ctx.setTransform(scale,0,0,scale,0,0);      // el marcador no se mueve con la cámara
     if(mode==='ready')return;
     if(route?.tren?.fase==='intro'&&route.tren.t>40){
@@ -3252,14 +3374,17 @@ window.Arena = (() => {
       if(q){score=q.score;kills=q.kills;p.hp=100;p.best=q.best;now=q.now;}      // perder con el conductor, por golpes o por tiempo, devuelve la salud entera
       entrarTren(q?'intro':'mc');resume();return;
     }
+    if(mode==='result'&&route?.final){                          // la campaña termino: otra empieza desde la calle
+      if(performance.now()-route.vistoEn<600)return;           // el toque que cerro el ultimo noticiero no puede empezar otra partida
+      sueltaFinal();cierraSecuencia();mode='off';open(hero,true);return;
+    }
     if(mode==='life'||mode==='result'){
       if(route?.cleared&&via.sigue){
         if(pasando||!confirmado())return;
         traspaso();      // asincrono: carga el arte de destino ANTES de dejar esta escena
         return;
       }
-      // Un escenario que conserva su control y no continua a otro (la Fonda) vuelve a el con «otra vez».
-      else if(route)route=via.create(hero.id,mode==='life'||(route.cleared&&via.conserva&&!via.sigue));
+      else if(route)route=via.create(hero.id,mode==='life');
       reset();
     }
 
@@ -3305,8 +3430,10 @@ window.Arena = (() => {
     }finally{if(pasando===run)pasando=false;}
   }
   $('share').onclick=()=>{
-    if(mode==='result'&&(via.bono||route?.alterno))Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,win:!route?.alterno&&p.hp>0,vuelto:!!route?.vueltoOk});
+    // Victoria solo con un cierre de verdad: el de una etapa (`bono`), el de la Fonda o el banco. Todo lo demas es postal de intento.
+    if(mode==='result')Postal.open({stage:route?via.etapa:0,hero,score,kills,combo:p.best||0,seconds:Math.ceil(now),assist:p.usedAssist,
+      win:p.hp>0&&!route?.alterno&&(!route||(route.cleared&&(via.bono||route.final?.tipo==='victoria'))),vuelto:!!route?.vueltoOk});
   };
   if($('title').classList.contains('ready')) $('cta').disabled=false;
-  return {open,prepare,adelanta,peso,recibo:h=>Recibo.pendiente(h),get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
+  return {open,prepare,adelanta,peso,recibo:h=>Recibo.pendiente(h),final:finalDe,get state(){return {sector:route?.safe.index,camera:route?.cam,lives:route?.safe.lives,locked:route?.locked,steps,assisted,attacks:p?.attacks||0,mode,wave,kills,score,jump:p?.jump,height:p?.height,grabbing:!!p?.grip,recover:p?.recover,dodge:p?.dodge,dodgeCool:p?.dodgeCool,hero:hero?.id,attack:p?.kind,charge:held/60,cooldown:(p?.magic||0)/60,hp:p?.hp,x:p?.x,y:p?.y};}};
 })();

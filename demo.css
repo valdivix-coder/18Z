@@ -393,3 +393,9 @@
 #stage #title #credits b{color:#ffcf61}
 #stage #title #credits:hover{background:#2a1d44}
 #niveles #volverJuego{margin:8px 0 0 8px;padding:0 22px}
+
+/* E06 · quien ya termino: cinta en la grilla y acceso a su final, sobre el retrato */
+#slots .slot[data-final]:after{content:attr(data-final);position:absolute;z-index:2;top:12px;right:-31px;width:116px;transform:rotate(38deg);background:#caff41;color:#14210a;font:13px/20px Bungee,sans-serif;text-align:center;box-shadow:0 2px 0 #0009}
+#slots .slot[data-final="OSCURO"]:after{background:#ff8a3a;color:#1d0a04}
+#pg-sel #verFinal{position:absolute;z-index:4;top:30px;left:0;min-height:62px;min-width:118px;padding:0 14px;border:2px solid #caff41;border-radius:4px;background:#101026f2;color:#caff41;font:17px Bungee,sans-serif;box-shadow:0 4px #090917}
+#pg-sel #verFinal[hidden]{display:none}

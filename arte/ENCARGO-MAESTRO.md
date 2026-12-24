@@ -24,7 +24,7 @@ Hazlo en ese orden. Parte con **dos muestras**: Tatán tomando las armas y el hu
 | Zombis por lugar | El código está listo desde B111. **Todavía no hay ningún dibujo nuevo** |
 | Manos y armas | Sin cambios desde B110. Sigue siendo lo primero |
 | Gran Fonda y ramadas | Fondos provisionales. Lo más débil del juego |
-| Jefe del Metro y final | Sin programar (fichas C08 y E06) |
+| Jefe del Metro y final | Programados (C08 en B123, E06 en B127). El final usa arte existente: falta el definitivo |
 
 Varios modelos trabajan aquí. **Antes de cada sesión** trae lo último de `main` a tu rama y lee el primer párrafo de `plan/TRASPASO.md`. Si alguien avanzó, manda lo que esté en `main` y no esta tabla.
 
@@ -245,7 +245,7 @@ Mira noticieros chilenos de verdad: jerarquía de textos, posición del reloj, r
 
 **La intro** (`assets/intro.mp4` y `apertura.mp4`) es buena. Revisa que el paso de la intro al primer noticiero no se sienta como otro juego: comparte color, grano o sonido. Cualquier video nuevo pesa menos de 3 MB y tiene su cuadro fijo de respaldo.
 
-**El final no existe todavía** (ficha E06). Propón a Simón tres finales de una frase, de humor chileno, que cierren lo que empezó el podio vacío. Con el que elija, haz cinco pantallas en guion gráfico antes de dibujar la definitiva.
+**El final ya se juega** (E06, B127) con fondos que ya existían y un texto que Simón debe confirmar. Propón a Simón tres finales de una frase, de humor chileno, que cierren lo que empezó el podio vacío. Con el que elija, haz cinco pantallas en guion gráfico antes de dibujar la definitiva.
 
 **Listo cuando** alguien ve las ocho pantallas sin leer y cuenta en orden qué pasó ese día.
 

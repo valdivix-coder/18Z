@@ -83,10 +83,12 @@ with sync_playwright() as pw:
     ok(t.count("HIGGINS") == 1 and "HIGGINS" in textos[1].upper() and "FONDEROS" in textos[1].upper(), "el Parque O’Higgins se nombra una sola vez: por los fonderos", t.count("HIGGINS"))
     # Simón: «los titulares deben ser más cortos y precisos». Una idea por titular; el detalle, en la bajada; y nada bajo los botones.
     largos = pg.evaluate("""()=>{const d=document.createElement('div'),o=[],m=(s,n,k)=>{for(const e of d.querySelectorAll(s)){const x=e.textContent.trim();if(x.length>n||x.split(/\\s+/).length>k)o.push(x);}};
-      d.innerHTML=[...Historia.intro(),...Historia.kiosco(Alameda.portadas)].map(p=>p.html).join('');m('.h-gc .b,h2',44,8);m('.h-gc .c',52,9);
+      d.innerHTML=[...Historia.intro(),...Historia.final(GRILLA[0]),...Historia.kiosco(Alameda.portadas)].map(p=>p.html).join('');m('.h-gc .b,h2',44,8);m('.h-gc .c',52,9);
       for(const e of d.querySelectorAll('.h-cinta span'))for(const x of e.textContent.split('•'))if(x.trim().length>50)o.push(x.trim());
       for(const p of Alameda.portadas)if(p.tit.length>44)o.push(p.tit);return o;}""")
     ok(not largos, "titulares de hasta 8 palabras y 44 letras, bajadas de hasta 9, y cintillos cortos", largos)
+    f = pg.evaluate("Historia.final(GRILLA[0]).map(p=>p.html).join('')").upper()
+    ok(f.count("FICTICIA DE 18Z") == 3 and all(x in f for x in ("LA SEÑAL ERA LA BANDA", "EL PODIO SIGUE VACÍO", "FUE FERIADO", "LA CIUDAD VOLVIÓ A CONTESTAR")), "el cierre contesta lo que abrió la víspera, con las emisiones rotuladas")
     ok(t.count("FICTICIA DE 18Z") >= 6, "las emisiones se rotulan como ficticias", t.count("FICTICIA DE 18Z"))
     toca(pg); pg.wait_for_function("Arena.state.mode==='fight'")
     ok(pg.is_hidden("#lectura") and pg.is_visible("#pad") and pg.evaluate("JSON.parse(localStorage['18z.visto.v1.pedrito']).intro") == 1, "al terminar se pelea y queda marcada para ese personaje")
@@ -195,7 +197,7 @@ with sync_playwright() as pw:
     for w, h in ((640, 360), (844, 390), (932, 430)):
         ctx, pg, fallos = nueva(w, h, reducido=True); abrir(pg, "lamon")
         mal = {}
-        for lista, n in ((None, 8), ("tele(hero)", 3), ("kiosco(Alameda.portadas)", 7), ("papel(hero),null,false", 2)):
+        for lista, n in ((None, 8), ("tele(hero)", 3), ("kiosco(Alameda.portadas)", 7), ("papel(hero),null,false", 2), ("final(hero)", 4)):
             if lista: pg.evaluate("Historia.cerrar()"); pg.evaluate("s=>probe(s)", ("mode='fight';" + LEER.replace("%s)", "%s") + ");0") % lista)
             for i in range(n):
                 m = pg.evaluate(TAPA)

@@ -5,7 +5,7 @@
  · 850 de salud; ronda sacos, seguidoras, fuego; bajo 340 la ronda siguiente invierte sacos y fuego (341 / 339);
  · tres sacos con sombra, hasta dos seguidoras, fuego con 66 pasos de aviso y 132 de recuperacion;
  · en TODO aviso queda un carril libre y da tiempo de llegar, tambien con asistencia y tras una pausa;
- · vencerla no adjudica nada todavia (E06). No hay telefono ni persona aqui: es un navegador de escritorio.
+ · vencerla lleva a la victoria (E06; el cierre se mide en test-final). No hay telefono ni persona aqui: es un navegador de escritorio.
 """
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -109,8 +109,8 @@ with sync_playwright() as pw:
     for h in ("pedrito", "lamon"):
         relevo(h); r = run("$('omitir').click();cancelAnimationFrame(frame);p.hp=100;" + BOT)
         ok(r[:2] == ["hecho", True] and r[2] > 0 and 12 < r[3] < 150, h + ": un guion que lee los avisos la vence, ni al instante ni eterno", r)
-    r = run("window.__w=[];const o=Firma.cut;Firma.cut=function(x){window.__w.push(x)};const s=score;p.x=600;press('right');for(let i=0;i<900&&mode==='fight';i++)tick();release('right');Firma.cut=o;return [mode,$('result').textContent,$('share').hidden,score-s,window.__w.length,foes.length];")
-    ok(r == ["result", "FIN DE LA PRUEBA", True, 0, 0, 0], "vencerla todavia no adjudica victoria, bono ni postal: eso es E06", r)
+    r = run("window.__w=[];const o=Firma.cut;Firma.cut=function(x){window.__w.push(x)};const s=route.safe.bono,x=p.x;press('right');for(let i=0;i<900&&mode==='fight';i++)tick();release('right');Firma.cut=o;return [mode,Historia.pagina,s===1000+5*p.hp,p.x===x,window.__w.join(),foes.length];")
+    ok(r == ["lectura", "senal", True, True, "win", 0], "vencerla jugando concede la victoria y lleva a los noticieros del cierre", r)
     ok(not fallos, "sin errores de pagina", fallos[:3])
     b.close()
 

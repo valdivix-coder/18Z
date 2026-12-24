@@ -1,5 +1,18 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B127 · El final, en arte/maestro (24 dic).** Ficha E06. El juego se puede terminar: Lucía cae, suena la cuarta nota, cuatro noticieros cierran la historia y queda el resultado con postal. No fusionar a main sin autorización.
+
+- **Un solo sitio paga la victoria:** `adjudica()` en `demo.js`, llamado por `caeLucia()` en el mismo paso en que ella llega a cero. Escribe puntaje, bono, `desenlace` y `finId` juntos. Todo lo que viene después (fiesta, noticieros, resultado) solo muestra.
+- **Dos guardados con papeles distintos.** El de la Fonda con `desenlace` es una campaña terminada cuyo final falta mirar; se borra al mostrarlo. `game/finales.js` es el historial y no se borra. Un `desenlace` que no corresponde al luchador se descarta.
+- **`Arena.open(h,'final')`** muestra el final sin pelea ni bono. Pedir `'fonda'` con un final pendiente también cae ahí.
+- **Trampa.** La fiesta corre en `tick()` (`route.fin`), antes que todo lo demás: lo que se agregue al bucle no corre durante la fiesta. `PUNO` guarda el puño de cada luchador para el pañuelo: un luchador nuevo necesita su par.
+- **Corregido de paso.** Perder en el Metro, la combinación o las ramadas mostraba MI POSTAL y no hacía nada.
+- **Final elegido por mí, a confirmar por Simón:** la señal era la banda; el Congreso votó feriado; el podio sigue vacío y nadie lo echó de menos. El arte es el que ya existía.
+- **Zona de pruebas:** «Final · última jefa» deja a Lucía a punto de caer. Con El Toño, junto a la grieta.
+- **Plan ampliado:** bloque F con cuatro pedidos nuevos, en [REFUERZOS.md](REFUERZOS.md). Dominio evaluado en [DOMINIO.md](DOMINIO.md).
+- REGRESION_AQUI
+- **NO hecho:** teléfono real, oír la cuarta nota en un parlante, jugarlo de punta a punta con una persona.
+
 **B126 · Estabilidad: el zoom, el blanco y el cierre, en arte/maestro (24 dic).** Pedido de Simón: no podía probar porque la página se ampliaba sola, quedaba en blanco y se cerraba. Diagnóstico con medidas en [ESTABILIDAD.md](ESTABILIDAD.md). No fusionar a main sin autorización.
 
 - **La causa grande era memoria**, y solo se ve en WebKit: 1.600 MB al empezar cada pelea; hoy 580. `sudo apt-get install webkit2gtk-driver xvfb` y `python3 pruebas/test-memoria.py webkit` la miden en un minuto. Correrla ante cualquier cambio que prepare dibujos en la carga.
@@ -131,7 +144,7 @@ Este archivo no manda sobre nada: el código, las pruebas y `plan/FICHAS.md` man
 - **E01 (B75)** banda de cueca y parejas al compás del reloj musical (6/8, 1,5 s por compás, bucle de 24 s, motivo re-la-fa-mi). `demo.js` pasa `route.tema` desde el reloj del audio o, sin audio, desde pasos fijos.
 - **E02 (B76)** mesas rompibles (36 de daño por mesa, intacta→dañada→rota, solo decorado). Estado en `safe.mesas`.
 - **E03 (B78)** salida especial del Toño: aviso «Final alternativo» en el selector, `Fonda.duelo(id)` evalúa el ID exacto antes de crear ningún jefe, viñeta de tres frases que se puede omitir, sin bono ni victoria, postal de intento, un registro `safe.desenlace`.
-- Pendiente de la etapa: **E06** victoria y final oscuro con registros separados. Hoy los luchadores distintos del Toño se detienen en la grieta como «prueba» (sin jefe).
+- E06 quedó cerrada en B127: ver arriba.
 
 **Plan B78 de estabilidad (R06–R10), todo en `main` salvo R10 que se publica con este archivo**
 - **R06 (B79)** soltar siempre: reserva del dueño del contacto *después* de confirmar la captura, finales también en el documento, ratón sin botón, cuenta de dedos en `touchend`, acciones con varias fuentes (tecla y dedo), `clearInput` borra el pedido de equipo. Pruebas I1–I5 en `pruebas/test-inicio.py`.

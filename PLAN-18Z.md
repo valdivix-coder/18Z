@@ -1,6 +1,6 @@
 # 18Z · Plan maestro de desarrollo
 
-**Próximo trabajo · R12.** R11 se cerró en B83 con el movimiento libre probado en el arnés. Conectar el clasificador de ataques, los eventos de la superficie, la ayuda visual y la elección Gestos/Botones según GESTOS.md. La fábrica permanece interna hasta esa integración. R06–R10 ya estaban cerradas en el remoto B82.
+**Próximo trabajo · F01, el saco de lingotes de cobre.** El juego ya se puede terminar (E06, B127). Quedan los refuerzos pedidos por Simón ([diseño](plan/REFUERZOS.md)) y las mediciones en teléfono. Lo que diga `python3 herramientas/relevo.py` manda sobre este párrafo.
 
 [Auditoría y casos de fallo](plan/ESTABILIDAD.md) · [Esquema gestual](plan/GESTOS.md) · [Historia y Alameda interactiva](plan/HISTORIA.md) · [Fichas](plan/FICHAS.md) · [Instrucción para el modelo ejecutor](plan/PROMPT.txt)
 
@@ -20,7 +20,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 
 ## Corte auditado · Demo 05.4 · B78 · dfa3a34
 
-**44 de 56 tareas acreditadas, 78,6 %.** Quedan 12 tareas del tablero. Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
+**51 de 61 tareas acreditadas, 83,6 %** (corte B127). Quedan 10: seis mediciones en teléfono y los cuatro refuerzos pedidos por Simón el 24 de diciembre, que subieron el total de 57 a 61. Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
 
 | Bloque | Avance | Lo que hay y lo pendiente |
 |---|---:|---|
@@ -29,7 +29,8 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 | B · Alameda | 9/9 | Cinco sectores, nueve oleadas, 24 bajas, Paco Zombie y bajada al Metro. R13–R17 cerradas; historia nueva en B106 (plan/vispera/PLAN.md) |
 | C · Metro | 8/8 | Ambas líneas, combinación, apagón, La Mami, El Boris y el jefe final: MC Zombie, el conductor y la frenada |
 | D · Ramadas | 7/7 | Fiesta, equipo, Tatán, La Tía Evelyn y las armas en los siete cuerpos |
-| E · Gran Fonda Gran | 5/6 | Banda, mesas, desenlace alternativo y los dos duelos. E06 cubre el cierre normal |
+| E · Gran Fonda Gran | 6/6 | Banda, mesas, los dos duelos, la victoria y el final alternativo |
+| F · Refuerzos | 0/4 | Lingotes de cobre, el Sensual Spider-Man, Papito Corazón y el Profe Artés. Diseño en [REFUERZOS.md](plan/REFUERZOS.md) |
 
 **Base comprobada.** En la revisión de partida, las 23 suites locales existentes aprobaron 1.324 comprobaciones con Chromium. No se reprodujo en el teléfono del usuario. Las condiciones de fallo del análisis estático se convierten en pruebas nuevas antes de modificar el producto. Hasta entonces no atribuir una causa única ni comunicar que los incidentes se resolvieron.
 
@@ -43,6 +44,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 | 4 · R13, R14 | La señal del 17 de septiembre, el kiosco y la primera prueba con cajas, bolsas y teles. R13 es independiente de R11–R12 una vez cerrado R10 |
 | 5 · R15, R16, R17 | Armas improvisadas, blindado opcional, continuidad y postal. Exigir recorrido completo con y sin exploración |
 | 6 · E04, E05, E06 | Continuar los jefes y desenlaces. Si falta arte para una integración, tomar la primera ficha independiente con requisitos satisfechos. E06 exige además D06 |
+| 7 · F01, F02 | Los lingotes primero: usan el equipo que ya existe. Después Spider-Man, con maqueta aprobada antes de programar. F03 y F04 esperan dibujos y pueden encargarse desde ya |
 
 En paralelo pueden verificarse A06–A11 y prepararse C01, C02, D01, D02 y D06 según recursos y dependencias. Falsate sigue como octava ficha. Si reaparece un incidente crítico, reabrir el caso correspondiente antes de ampliar la campaña. No confundir una prueba automatizada aprobada con la validación de la versión instalada.
 
@@ -65,10 +67,10 @@ En paralelo pueden verificarse A06–A11 y prepararse C01, C02, D01, D02 y D06 s
 
 ### La Gran Fonda Gran
 
-- Interior provisional con puerta, pista, mesas, escenario y grieta. Grupos de 4, 4, 3 y 3, reserva y máximo tres enemigos activos. Control previo a la grieta por ID de sector. Corazón +30 hasta 100, elección de arma y consumos únicos. La grieta todavía no concede victoria.
+- Interior provisional con puerta, pista, mesas, escenario y grieta. Grupos de 4, 4, 3 y 3, reserva y máximo tres enemigos activos. Control previo a la grieta por ID de sector. Corazón +30 hasta 100, elección de arma y consumos únicos.
 - E01. Doce parejas y banda de pandero, guitarra y acordeón detrás del corredor. Tema `fonda` en 6/8, 1,5 s por compás, 16 compases y 24 s de bucle. Acentos en corcheas 0 y 3. Motivo re–la–fa–mi en compases 0, 4, 8 y 12. `route.tema` sigue el reloj musical o pasos fijos si no está disponible. Pausa conserva fase. Movimiento reducido mantiene pose fija.
 - E02. Ocho mesas, dos por sector fuera del corredor. `via.golpeMesa` opcional, daño acumulado de 18 para marcar y 36 para romper, un impacto por ataque. Sin puntos, bajas ni bloqueo de oleada. Corredor libre mínimo 70, 86 con mesas rotas. `safe.mesas` guarda por ID conocido valores de 1 a 36 en `fotografiar` desde `checkpoint`.
-- E03. Solo `eltono` en campaña muestra «FINAL ALTERNATIVO» antes de confirmar. `Fonda.duelo` decide antes de crear rivales. Ver u omitir las tres frases produce un registro de derrota en `safe.desenlace`, cero jefes, sin victoria ni bono, postal «Nuevo intento». Conservar el control en la grieta al cambiar de luchador. Los demás se detienen allí hasta E04.
+- E03. Solo `eltono` en campaña muestra «FINAL ALTERNATIVO» antes de confirmar. `Fonda.duelo` decide antes de crear rivales. Ver u omitir las tres frases produce un registro de derrota en `safe.desenlace`, cero jefes, sin victoria ni bono, postal «Nuevo intento». El final queda en su historial, aparte de las victorias.
 - En cualquier etapa comprobar entrada, salida y reanudación desde portada. La canción del álbum, la mera presencia de una ficha o una función interna no acreditan el recorrido.
 
 ## Cómo mantener el conteo

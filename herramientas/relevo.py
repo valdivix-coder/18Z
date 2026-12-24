@@ -14,7 +14,7 @@ else:
 RAIZ = Path(__file__).resolve().parents[1]
 FICHAS = RAIZ / "plan/FICHAS.md"
 CANALES = ("código", "arte", "dispositivo")
-BLOQUES = ("BASE", "DEMO", "A", "B", "C", "D", "E")
+BLOQUES = ("BASE", "DEMO", "A", "B", "C", "D", "E", "F")
 
 
 @dataclass(frozen=True)
@@ -46,8 +46,8 @@ def suites():
 def leer(texto, plan=PLAN):
     """El orden define prioridad en cada canal. El estado puntuable viene de PLAN."""
     pruebas = suites()
-    exigir(tuple(len(ts) for _, ts in plan) == (6, 10, 11, 9, 8, 7, 6),
-           "Cambió el alcance de 57 tareas. Revisar denominador, IDs y fichas.")
+    exigir(tuple(len(ts) for _, ts in plan) == (6, 10, 11, 9, 8, 7, 6, 4),
+           "Cambió el alcance de 61 tareas. Revisar denominador, IDs y fichas.")
     tareas = {f"{letra}{n:02d}": tarea
               for letra, (_, ts) in zip(BLOQUES, plan, strict=True)
               for n, tarea in enumerate(ts, 1)}

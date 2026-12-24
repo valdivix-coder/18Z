@@ -1,6 +1,6 @@
 # 18Z · Fichas de ejecución
 
-La primera línea de cada ficha indica canal, requisitos y suites de partida. Un guion significa que no hay dependencia. El orden fija la prioridad dentro del canal. Los identificadores R describen correcciones necesarias fuera del porcentaje. A, C, D y E remiten a la posición exacta de cada tarea en el tablero. No cambiar el título de una sin actualizar el otro.
+La primera línea de cada ficha indica canal, requisitos y suites de partida. Un guion significa que no hay dependencia. El orden fija la prioridad dentro del canal. Los identificadores R describen correcciones necesarias fuera del porcentaje. A, C, D, E y F remiten a la posición exacta de cada tarea en el tablero. No cambiar el título de una sin actualizar el otro.
 
 En cada ficha, convierte «Aceptar» en comprobaciones observables antes de implementar. Si una ficha tiene varios pasos, hazlos en orden y conserva un punto de retorno tras cada prueba. No marques avances parciales. Todas heredan las reglas de CALIDAD.md.
 
@@ -294,11 +294,13 @@ código | E04 | test-transiciones test-combate test-audio test-fisica test-lucia
 **Aceptar.** Comparar al primer paso jugable la escena completa, omisión al inicio, al medio, al final y doble toque. Mismo estado, salud y audio, sin agente residual. Con pausa, reanudación y asistencia se percibe el aviso. A 341 y 339 comprobar ambos patrones.
 
 ## E06 · Victoria y final oscuro con registros separados
-código | E05 D06 | test-ruta test-inicio test-transiciones test-audio test-sw
+código | E05 D06 | test-final test-ruta test-inicio test-transiciones test-audio test-sw
 
 **Archivos.** Parte, persistencia, `identidad.js` y pruebas de fonda. **Pasos.** Solo llegar a cero de salud de la última jefa adjudica victoria. Cerrar una vez, separar historial de victoria, derrota y desenlace alternativo. Mostrar postal de intento o victoria según el registro. Conservar «Mi postal» y descarga local sin envío automático.
 
 **Aceptar.** Siete recorridos, seis victorias posibles y un final alternativo. Derrota ordinaria sin victoria. Repetir, recargar y pulsar dos veces sin duplicar premio. Verificar ambas dimensiones de PNG y que el nombre, lugar, modo y puntaje concuerdan. Probar con y sin soporte de compartir.
+
+**Cierre (B127).** `test-final`, con ocho luchadores: siete victorias y el final alternativo del Toño. La victoria se concede y se guarda en el paso en que Lucía llega a cero (`adjudica`), antes de la fiesta: cortar en la fiesta, en los noticieros o en el resultado la retoma sin otro bono. Tres cuentas aparte por luchador en `game/finales.js` (`18z.finales.v1.`), unidas por `finId`; repetir el mismo cierre no suma. Decisiones propias: la partida terminada se suelta y «OTRA VEZ» pasó a «JUGAR DE NUEVO», que empieza en la Alameda; el final visto queda en el selector como VER FINAL; si los dos caen en el mismo paso vale la victoria. De paso: perder en el Metro o las ramadas mostraba MI POSTAL y el botón no hacía nada; ahora da la postal de intento.
 
 ## C01 · La Mami jugable
 arte | - | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes
@@ -390,3 +392,31 @@ dispositivo | A06 A07 | test-inicio test-audio test-estable test-gestos
 **Archivos.** Registros y capturas de ambos equipos. **Pasos.** Salir 30 segundos y volver desde portada, carga de puño y frenada del tren. Repetir en ambos teléfonos.
 
 **Aceptar.** Seis vueltas con cero errores, combate en pausa al volver, entrada soltada, sin audio duplicado ni salto de reloj. Se conserva el encuadre y el estado del control. Anotar cualquier pérdida aunque el panel no arroje excepción. Añadir la matriz física de [ESTABILIDAD · R10](ESTABILIDAD.md). Si se habilita un esquema después de medir, repetir la matriz en ese esquema antes de acreditarlo.
+
+## F01 · Saco de lingotes de cobre
+código | D07 R14 | test-equipo test-decorado test-combate test-ruta test-fisica
+
+**Archivos.** `game/equipo.js` (tipo nuevo), `game/armas.js` (saco y lingote), `game/stages.js` (dónde aparece), `demo.js` y pruebas de equipo. Diseño en [REFUERZOS.md](REFUERZOS.md). **Pasos.** Un ladrillo de cobre brilla en la calle. Al tomarlo se vuelve un saco al hombro con ocho lingotes. Puño lanza uno, en arco corto y pesado, que bota al primero y rebota hacia el segundo. Sin lingotes, vuelve el puño.
+
+**Aceptar.** Los ocho luchadores en ambas direcciones, manos sobre el saco y rostro libre. Un lingote por pulsación, daño una vez por blanco, rebote a uno solo. Pausa y guardado conservan la cuenta. No existe fuera de la Alameda salvo que se lleve puesto. El rótulo del saco es el que Simón apruebe.
+
+## F02 · El Sensual Spider-Man baja a ayudar
+código | R14 R15 | test-ruta test-combate test-fisica test-transiciones test-audio test-memoria
+
+**Archivos.** Módulo nuevo `game/arana.js`, `game/stages.js` (postes, reja, quiosco y estatua), `demo.js` y su suite propia. Diseño, movimientos y fuentes en [REFUERZOS.md](REFUERZOS.md). **Pasos.** (1) Maqueta de seis movimientos que Simón aprueba antes de programar. (2) El aviso cae del cielo en un lugar al azar de la Alameda. (3) Baja de cabeza por un hilo, pelea bailando y usa lo que haya cerca. (4) En Plaza Baquedano sube a la estatua y se queda mirando.
+
+**Aceptar.** El lugar cambia entre partidas y no al recargar. Una visita por partida. Nunca golpea a quien juega, no abre una puerta con rivales vivos ni toca a Paco Zombie. La oleada se puede ganar igual sin él. Movimiento reducido, pausa y guardado. Humor de baile, sin primeros planos del cuerpo.
+
+## F03 · Papito Corazón jugable
+arte | - | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
+
+**Archivos.** Reparto, atlas, marcha, agarres, nota, poder y voz según la lista de alta de [REFUERZOS.md](REFUERZOS.md). La grilla pasa de 4 × 2 a 5 × 2. **Pasos.** Pedir retrato, hoja de seis poses, marcha y agarre de la nota al ilustrador. Poder propuesto «Flechazo»: un corazón enamora al primero que toca y ese zombi pelea para ti 4 s.
+
+**Aceptar.** Matriz de alta completa y campaña de punta a punta. La grilla de diez se toca con el pulgar en 640 × 360. El enamorado vuelve a su bando, no golpea a quien juega y cuenta una baja. Los poderes de los otros ocho no cambian.
+
+## F04 · El Profe Artés jugable
+arte | F03 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
+
+**Archivos.** Mismo proceso de alta. **Pasos.** Confirmar con Simón si era una de las fichas del elenco antiguo ([lámina](elenco-retirado.webp)). Poder propuesto «Paro general»: todos los zombis a la vista se detienen 2 s, sin daño.
+
+**Aceptar.** Matriz de alta completa. El paro no detiene a un jefe más de medio segundo, no corta un golpe ya lanzado ni alarga la recarga. La nota del cierre cuenta nueve victorias posibles.

@@ -18,7 +18,7 @@ const laboratorio18=(()=>{
 
 <!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="game/pantalla.js?v=126"></script>
+<script src="game/pantalla.js?v=127"></script>
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
 <meta property="og:title" content="18-Z: Zombies en el 18">
@@ -43,9 +43,9 @@ const laboratorio18=(()=>{
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=126">
-<link rel="stylesheet" href="historia.css?v=126">
-<link rel="preload" href="demo.js?v=126" as="script">
+<link rel="stylesheet" href="demo.css?v=127">
+<link rel="stylesheet" href="historia.css?v=127">
+<link rel="preload" href="demo.js?v=127" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -279,7 +279,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B126</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B127</span></div>
   <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -333,6 +333,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="slots" role="group" aria-label="Personajes"></div>
     <section id="choice" aria-live="polite">
       <div id="p1Box"><div id="sello" aria-hidden="true">18</div><img id="p1Sprite" alt=""><canvas id="guardia" hidden aria-hidden="true"></canvas></div>
+      <button id="verFinal" type="button" hidden>VER FINAL</button>
       <div id="p1Name"><span id="p1NameTxt"></span></div>
       <div id="p1Hint"></div>
       <button id="goBtn" type="button"></button>
@@ -420,7 +421,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=126"></script>
+<script src="identidad.js?v=127"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -1612,10 +1613,10 @@ if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
   for(const tipo of ['pointerdown','keydown'])menu.addEventListener(tipo,e=>e.stopPropagation());
   menu.innerHTML='<h2>ELIGE DÓNDE PROBAR</h2><p>Sesión temporal · Tu campaña queda intacta</p><div></div><button id="volverNivel">VOLVER</button><button id="volverJuego">SALIR DE PRUEBAS</button>';
   document.body.append(menu);
-  for(const [id,label] of Object.entries({alameda:'01 · Alameda',metro:'02 · Metro L1',combinacion:'Los Héroes',linea2:'Metro L2',mc:'MC Zombie',cabina:'Cabina · 60 s',ramadas:'03 · Ramadas',fonda:'04 · Gran Fonda'})){
+  for(const [id,label] of Object.entries({alameda:'01 · Alameda',metro:'02 · Metro L1',combinacion:'Los Héroes',linea2:'Metro L2',mc:'MC Zombie',cabina:'Cabina · 60 s',ramadas:'03 · Ramadas',fonda:'04 · Gran Fonda',final:'Final · última jefa'})){
     if(['mc','cabina'].includes(id)&&!Jefes.tren)continue;
     const b=document.createElement('button');b.textContent=label;b.dataset.nivel=id;
-    b.onclick=()=>{menu.close();laboratorio18.punto=id;SEL.entrar(['mc','cabina'].includes(id)?'linea2':id);};
+    b.onclick=()=>{menu.close();laboratorio18.punto=id;SEL.entrar({mc:'linea2',cabina:'linea2',final:'fonda'}[id]||id);};
     menu.querySelector('div').append(b);
   }
   $('volverNivel').onclick=()=>menu.close();
@@ -1700,6 +1701,7 @@ var SEL = (function(){
   function destinoDe(h){
     if(!h.power)return true;
     if(window.Arena&&Arena.recibo&&Arena.recibo(h.id))return "recibo";
+    if(Fonda.load(h.id)?.desenlace)return "final";      // E06: gano (o se fue al lado oscuro) y todavia no ve su final
     const V=vias();
     return ["fonda","ramadas","linea2","combinacion","metro"].find(v=>V[v].load(h.id))||true;
   }
@@ -1738,10 +1740,11 @@ var SEL = (function(){
     const NOM={metro:"LÍNEA 1",combinacion:"COMBINACIÓN",linea2:"LÍNEA 2",ramadas:"RAMADAS",fonda:"GRAN FONDA"};
     destino=campaign===true?destinoDe(hero):campaign;
     const VIA=vias();
-    const guardada=destino==="recibo"?true:destino&&destino!==true&&VIA[destino]?!!VIA[destino].load(hero.id):false;
-    go.textContent=destino==="recibo"?"RETOMAR RESULTADO ▸":guardada&&campaign===true?"CONTINUAR · "+NOM[destino]+" ▸":
+    const guardada=destino==="recibo"||destino==="final"?true:destino&&destino!==true&&VIA[destino]?!!VIA[destino].load(hero.id):false;
+    go.textContent=destino==="recibo"?"RETOMAR RESULTADO ▸":destino==="final"?"VER MI FINAL ▸":guardada&&campaign===true?"CONTINUAR · "+NOM[destino]+" ▸":
       ((destino===true?Alameda:VIA[destino]).load(hero.id)?"CONTINUAR ▸":"INICIAR RUTA ▸");
     $("alameda").hidden=!(campaign===true&&guardada&&hero.power);
+    $("verFinal").hidden=!(campaign===true&&destino!=="final"&&hero.power&&Finales.visto(hero.id));
     if(hero.power)Arena.adelanta(hero,destino);
   }
   function build(){
@@ -1764,6 +1767,14 @@ var SEL = (function(){
       name.style.transform=ratio<1?'scaleX('+ratio+')':'';
     }
   }
+  /* Quien ya termino la campaña lleva su cinta en la grilla. */
+  function cintas(){
+    for(const [i,el] of Array.from(slots.children).entries()){
+      const h=GRILLA[i], v=h.power?Finales.visto(h.id):null;
+      if(v)el.dataset.final=v==="victoria"?"GANÓ":"OSCURO";else delete el.dataset.final;
+      el.setAttribute("aria-label",h.nom+(h.power?", jugable":", ficha")+(v==="victoria"?", ya ganó":v?", ya vio su final":""));
+    }
+  }
   let campaign=true, destino=true;
   function entrar(route=true){
     if(abierta || !$("arena").hidden) return;
@@ -1772,7 +1783,7 @@ var SEL = (function(){
     abierta=true; Firma.cut(); A.scene("elenco"); clearClock(); titleOn(false); FX.off();
     if(A.started)A.buffer("cerro").catch(()=>{});
     if(!slots.childElementCount) build();
-    pg.classList.add('on'); SELFX.on();
+    cintas(); pg.classList.add('on'); SELFX.on();
     choose(GRILLA.indexOf(last)); fitLabels();
     slots.children[current].focus({preventScroll:true});
   }
@@ -1789,6 +1800,7 @@ var SEL = (function(){
   });
   alConfirmar(go,()=>{if(!go.disabled){wakeAudio(); salir(true);}},()=>wakeAudio());
   alConfirmar($("alameda"),()=>{if(!$("alameda").hidden){wakeAudio(); salir(true,true);}},()=>wakeAudio());
+  alConfirmar($("verFinal"),()=>{if(!$("verFinal").hidden){wakeAudio(); salir(true,"final");}},()=>wakeAudio());
   alConfirmar($("back"),()=>salir());
   document.addEventListener("keydown",e=>{
     if(!abierta || e.defaultPrevented) return;
@@ -1894,16 +1906,17 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=126"></script>
-<script src="game/zombis.js?v=126"></script>
-<script src="game/stages.js?v=126"></script>
-<script src="game/metro.js?v=126"></script>
-<script src="game/equipo.js?v=126"></script>
-<script src="game/armas.js?v=126"></script>
-<script src="game/cuerpos.js?v=126"></script>
-<script src="game/ramadas.js?v=126"></script>
-<script src="game/jefes.js?v=126"></script>
-<script src="game/cabina.js?v=126"></script>
-<script src="game/fonda.js?v=126"></script>
-<script src="demo.js?v=126"></script>
+<script src="game/historia.js?v=127"></script>
+<script src="game/zombis.js?v=127"></script>
+<script src="game/stages.js?v=127"></script>
+<script src="game/metro.js?v=127"></script>
+<script src="game/equipo.js?v=127"></script>
+<script src="game/armas.js?v=127"></script>
+<script src="game/cuerpos.js?v=127"></script>
+<script src="game/ramadas.js?v=127"></script>
+<script src="game/jefes.js?v=127"></script>
+<script src="game/cabina.js?v=127"></script>
+<script src="game/fonda.js?v=127"></script>
+<script src="game/finales.js?v=127"></script>
+<script src="demo.js?v=127"></script>
 </body></html>

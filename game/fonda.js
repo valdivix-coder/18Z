@@ -8,8 +8,9 @@
 // a la vez), un corredor libre de 70 unidades entre las mesas, un CONTROL previo a la
 // grieta, un corazón que suma 30 (hasta 100), una elección de arma y el duelo con el Emperador
 // hasta su relevo al 50 % (E04) y el de La Vieja Lucía (E05); reglas y dibujo en game/jefes.js.
-// Lo que NO hace todavía: el cierre con victoria (E06). Vencida Lucía se detiene EXPLÍCITAMENTE
-// como prueba: sin victoria, sin bono y sin postal final.
+// El cierre (E06): Lucía en cero adjudica la victoria en `demo.js` (`adjudica`) y suena la cuarta nota; la grieta
+// se cierra. A la grieta solo entra El Toño, que tiene el final alternativo. Un guardado con `desenlace` es una
+// campaña YA terminada cuyo final falta mirar: al mostrarlo se borra y queda en `game/finales.js`.
 const Fonda=(()=>{
   const ANCHO=1400,PUERTA=750,CORREDOR=70,SUELO=86;     // 467 − 381
   const map=[
@@ -53,6 +54,11 @@ const Fonda=(()=>{
       for(const id of IDS_MESA){const d=m[id];if(Number.isInteger(d)&&d>=1&&d<=MESA_VIDA)out[id]=d;}
     return out;
   };
+  // Los dos finales posibles y su identificador. Cualquier otra cosa se descarta sin tirar la partida.
+  const limpiarDesenlace=s=>{
+    if(!['victoria','alterno'].includes(s.desenlace)||(s.desenlace==='alterno')!==(s.id===ALTERNO.id)){delete s.desenlace;delete s.finId;}
+    else if(typeof s.finId!=='string'||!s.finId||s.finId.length>40)s.finId='previo';
+  };
   const key='18z.fonda.v1.';
   const memory=new Map();
   const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
@@ -80,7 +86,7 @@ const Fonda=(()=>{
       s.eq=Equipo.sanear(s.eq);
       s.consumos=limpiarConsumos(s.consumos);
       s.mesas=limpiarMesas(s.mesas);
-      if(s.desenlace!=='alterno')delete s.desenlace;
+      limpiarDesenlace(s);
       return s;
     }catch{return null;}
   }
@@ -100,7 +106,7 @@ const Fonda=(()=>{
     safe.eq=Equipo.sanear(safe.eq);                 // la carga que llega del arco, validada
     safe.consumos=limpiarConsumos(safe.consumos);
     safe.mesas=limpiarMesas(safe.mesas);
-    if(safe.desenlace!=='alterno')delete safe.desenlace;
+    limpiarDesenlace(safe);
     const world=sectors[Math.min(safe.index,last)].start+230;
     const cam=Math.max(0,world-390);
     return {via:'fonda',safe,mesas:{...safe.mesas},cam,x:world-cam,locked:false,wait:0,stairs:0,banner:0,
@@ -140,8 +146,8 @@ const Fonda=(()=>{
     player.x=world-r.cam;
     const s=sectors[r.safe.index];
     if(s&&s.waves.length&&world>=s.gate){r.locked=true;return true;}
-    // Vencida Lucia (o con El Toño) la grieta es el FINAL PROVISIONAL: el cierre con victoria es E06.
-    if(r.safe.index>=last&&world>=SALIDA&&(r.duelo?r.duelo.fase==='hecho':duelo(r.safe.id)==='alterno'))r.stairs=1;
+    // A la grieta solo entra El Toño: para los demas el juego termina cuando cae Lucia.
+    if(r.safe.index>=last&&world>=SALIDA&&!r.duelo&&duelo(r.safe.id)==='alterno')r.stairs=1;
     return false;
   }
   const visible=r=>{
@@ -156,9 +162,9 @@ const Fonda=(()=>{
       at:steps+[0,36,94,135][i],y:[408,450,390,429][i]}));
   }
   function pista(r,tactil){
-    if(r.stairs)return 'LA GRIETA   /   AQUÍ TERMINA LA PRUEBA';
+    if(r.stairs)return 'LA GRIETA   /   ALGUIEN TE LLAMA';
     const c=r.safe.consumos||[];
-    if(r.duelo?.fase==='hecho')return 'LA FONDA QUEDÓ EN SILENCIO   /   A LA GRIETA  ▸';
+    if(r.duelo?.fase==='hecho')return 'SUENA LA CUARTA NOTA';
     if(r.safe.index>=last){
       if(!c.includes('corazon')||!c.includes('arma'))return 'TOMA EL CORAZÓN Y ELIGE UN ARMA   /   LUEGO, A LA GRIETA  ▸';
       return 'AL FONDO, LA GRIETA  ▸';
@@ -173,6 +179,7 @@ const Fonda=(()=>{
   // Recogidas de la grieta: un corazon (+30) y una ELECCION entre tres armas. Lo consumido
   // se marca en el control y no vuelve: ni el corazon ni la eleccion se pueden cobrar dos veces.
   function recogidas(r){
+    if(r.fin)return [];                               // terminado el juego no queda nada que tomar
     const c=r.safe.consumos||[],g=sectors[last].start,L=[];
     if(!c.includes('corazon'))L.push({id:'corazon',tipo:'corazon',x:g+380,y:425,consume:'corazon'});
     if(!c.includes('arma'))for(const [t,dx,y] of [['terremoto',560,405],['parrilla',720,445],['bazuca',880,425]])
@@ -330,12 +337,12 @@ const Fonda=(()=>{
     ctx.fillStyle='#8a5530';ctx.fillRect(0,381,960,4);
     for(let v=-(Math.round(cam)%80);v<960;v+=80){ctx.fillStyle='#00000040';ctx.fillRect(v,385,2,155);}
     for(let y=420;y<540;y+=34){ctx.fillStyle='#00000024';ctx.fillRect(0,y,960,2);}
-    // la grieta: una rotura brillante que atraviesa el piso al final
-    const gx=X_GRIETA-cam;
-    if(gx>-120&&gx<1080){
-      ctx.fillStyle='#050308';ctx.beginPath();ctx.moveTo(gx-10,381);
-      for(let i=0;i<=10;i++)ctx.lineTo(gx+(i%2?22:-22)+Math.sin(i)*8,381+i*16);
-      for(let i=10;i>=0;i--)ctx.lineTo(gx+(i%2?34:6)+Math.sin(i)*8,381+i*16);
+    // la grieta: una rotura brillante que atraviesa el piso al final. Al sonar la cuarta nota se cierra.
+    const gx=X_GRIETA-cam,abre=!r.fin?1:quieto?+(r.fin.t<24):Math.max(0,1-Math.max(0,r.fin.t-24)/70);
+    if(gx>-120&&gx<1080&&abre>0){
+      ctx.fillStyle='#050308';ctx.beginPath();ctx.moveTo(gx-10*abre,381);
+      for(let i=0;i<=10;i++)ctx.lineTo(gx+((i%2?22:-22)+Math.sin(i)*8)*abre,381+i*16);
+      for(let i=10;i>=0;i--)ctx.lineTo(gx+((i%2?34:6)+Math.sin(i)*8)*abre,381+i*16);
       ctx.closePath();ctx.fill();
       ctx.strokeStyle='#ff8a3a';ctx.lineWidth=3;ctx.stroke();
     }
@@ -343,7 +350,7 @@ const Fonda=(()=>{
       ctx.globalAlpha=Math.min(1,(r.stairs-75)/21);
       luz(ctx,0,0,960,540,'#050308','#2a0c08');
       ctx.fillStyle='#ff8a3a';ctx.font='24px Bungee, sans-serif';ctx.textAlign='center';
-      ctx.fillText('FIN DE LA PRUEBA',480,270);ctx.globalAlpha=1;
+      ctx.fillText('EL LADO OSCURO',480,270);ctx.globalAlpha=1;
     }
     const sombra=ctx.createLinearGradient(0,0,0,540);
     sombra.addColorStop(0,'#0d072244');sombra.addColorStop(.5,'#12072708');sombra.addColorStop(1,'#15082660');
@@ -370,8 +377,8 @@ const Fonda=(()=>{
     duelo,reta,alterno:ALTERNO,
     pulso,banda:{x:ESCENARIO_X,base:BASE_ESCENARIO,miembros:MIEMBROS,parejas:PAREJAS,compas:COMPAS,corchea:CORCHEA,bucle:BUCLE,motivo:MOTIVO},
     salida:{x:660,y:392},
-    // Falta el cierre (E06): la prueba termina en la grieta SIN victoria, bono ni postal, y su control se conserva.
-    sigue:null,bono:false,conserva:true,
+    // `bono` es del parte de llegar a un arco. Aqui no hay arco: la victoria se gana en el duelo y la paga `adjudica`.
+    sigue:null,bono:false,conserva:true,premio:hp=>1000+5*hp,
     senal:{grieta:{tipo:'corte',texto:'MEDIANOCHE   /   LA BANDA SE CORTA EN LA TERCERA NOTA'}},
-    final:['FIN DE LA PRUEBA','LUCÍA CAYÓ   /   EL CIERRE DE LA HISTORIA LLEGA DESPUÉS\nSIN VICTORIA NI POSTAL','OTRA VEZ']};
+    final:['¡SANTIAGO RESISTE!','LA GRAN FONDA GRAN SIGUE ABIERTA','JUGAR DE NUEVO']};
 })();

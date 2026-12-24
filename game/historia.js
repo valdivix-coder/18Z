@@ -12,9 +12,9 @@ const Historia=(()=>{
   const fondo=(n,extra='')=>`<div class="h-esc ${extra}" style="background-image:url(${V}${n}.webp)"></div>`;
   // Zombi animado con los dos cuadros de paso del juego. x: desde el centro del lienzo; base: dónde pisa.
   // d: cuánto camina, t: en cuántos segundos. tipo 'o' es el del casco. ataca: usa la pose de ataque, quieto.
-  const zombi=(x,base,alto,d=0,t=16,{tipo='p',traza='',ataca=false,filtro='',clase=''}={})=>{
+  const zombi=(x,base,alto,d=0,t=16,{tipo='p',traza='',ataca=false,filtro='',clase='',lleva=''}={})=>{
     const e=alto/480,f=tipo==='o'?512:0,cuadro=sx=>`<i style="background-size:${1536*e}px auto;background-position:${-sx*e}px ${-(f+8)*e}px"></i>`;
-    return `<div data-traza="${traza}" class="h-z ${ataca?'ataca':''} ${clase}" style="left:calc(50% + ${x}px);top:${base-alto}px;width:${(ataca?536:480)*e}px;height:${alto}px;--d:${d}px;--t:${t}s;${filtro?`filter:${filtro};`:''}"><div${(ataca?x<0:d>0)?' class="vuelta"':''}>${ataca?cuadro(1000):cuadro(0)+cuadro(512)}</div></div>`;
+    return `<div data-traza="${traza}" class="h-z ${ataca?'ataca':''} ${clase}" style="left:calc(50% + ${x}px);top:${base-alto}px;width:${(ataca?536:480)*e}px;height:${alto}px;--d:${d}px;--t:${t}s;${filtro?`filter:${filtro};`:''}"><div${(ataca?x<0:d>0)?' class="vuelta"':''}>${ataca?cuadro(1000):cuadro(0)+cuadro(512)}${lleva}</div></div>`;
   };
   const cinta=(...t)=>`<div class="h-cinta"><span>${t.join(' &nbsp;•&nbsp; ')} &nbsp;•&nbsp; EMISIÓN FICTICIA DE 18Z</span></div>`;
   const hora=h=>`<div class="h-hora">${h}</div>`;
@@ -145,6 +145,28 @@ const Historia=(()=>{
     ];
   };
 
+  /* ---------- 5 · EL CIERRE (E06) ----------
+     Contesta, en orden, lo que dejó abierto la víspera: quién tocaba las tres notas, qué votó el Congreso, qué pasó con
+     el podio vacío y si queda alguien en la ciudad. La última página es el reverso de «La ciudad ya no contesta». */
+  const panuelo=t=>`<b class="h-panuelo" style="animation-delay:-${t}s"></b>`;
+  const final=h=>[
+    {id:'senal',tipo:'tv',tele:true,html:`<div class="h-t13">${fondo('ramadas','h-lento')}${zombi(-300,398,232,0,0,{ataca:true,clase:'baila',lleva:panuelo(0)})}${zombi(40,402,236,0,0,{ataca:true,tipo:'o',clase:'baila tarde',lleva:panuelo(.4)})}
+      <div class="h-logo">T13 <em>MADRUGADA</em></div>${vivo()}${hora('00:18')}
+      ${gc('PARQUE O’HIGGINS','La señal era la banda','Tocó tres notas toda la noche. Faltaba una')}
+      ${cinta('ZOMBIS SUELTAN EL BRAZO Y SACAN EL PAÑUELO','FONDEROS CONFIRMAN QUE QUEDA CARNE','TERREMOTO BAJA A DOS LUCAS')}</div>${lineas}`},
+    {id:'acuerdo',tipo:'tv',tele:true,html:`<div class="h-mega">${fondo('congreso','h-lento')}
+      <div class="h-tablero"><h4>VOTACIÓN FINAL</h4><p><span>FERIADO</span><b>84</b></p><p><span>BAILANDO</span><b>71</b></p><p><span>CATÁSTROFE</span><b>0</b></p></div>
+      <div class="h-logo"><span>MEGA</span><em>NOTICIAS</em></div>${vivo('SESIÓN ESPECIAL')}${hora('00:40')}
+      ${gc('QUINCE HORAS DE SESIÓN','El Congreso ya votó: fue feriado','Los mordidos votaron. Nadie notó la diferencia')}
+      ${cinta('LA CATÁSTROFE QUEDA PARA EL LUNES','COMISIÓN CELEBRA HABER TERMINADO','SENADOR RECUPERA EL BRAZO, NO LA PALABRA')}</div>${lineas}`},
+    {id:'vacio',tipo:'tv',tele:true,html:`<div class="h-24">${fondo('podio','h-sube h-lento')}${zombi(-330,398,188,170,17,{tipo:'o',traza:'senora'})}
+      <div class="h-logo">24 HORAS</div>${vivo('LA MONEDA')}${hora('01:05')}
+      ${gc('CADENA NACIONAL','El podio sigue vacío','Nadie lo ha echado de menos')}
+      ${cinta('EL MICRÓFONO SIGUE PRENDIDO','SE OFRECE PODIO, POCO USO','VUELVE LA LUZ EN SEIS COMUNAS')}</div>${lineas}`},
+    {id:'amanece',tipo:'amanece',tele:true,cierra:'VER MI RESULTADO  ▸',html:`${fondo('moneda','h-sube')}<div class="h-alba"></div><div class="h-halo" style="--c:${h.color}"></div><img class="h-retrato" src="assets/p-${h.id}.webp" alt="${h.nom}">
+      <div class="h-dice"><p>La ciudad volvió a contestar.</p><small>Y tú sigues en pie.</small><div>18 SEP 2027<b>SANTIAGO</b></div></div>`}
+  ];
+
   /* ---------- EL LECTOR: una página a la vez, un toque por página ---------- */
   let caja=null,estado=null;
   const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -179,7 +201,7 @@ const Historia=(()=>{
     }
     caja.classList.remove('cambia');
     if(p.tele){void caja.offsetWidth;caja.classList.add('cambia');}       // la estática vuelve a empezar en cada canal
-    caja.querySelector('#lecSigue').textContent=i<estado.paginas.length-1?'TOCA PARA SEGUIR  ▸':p.tipo==='decision'?'¡VAMOS!  ▸':'A LA CALLE  ▸';
+    caja.querySelector('#lecSigue').textContent=i<estado.paginas.length-1?'TOCA PARA SEGUIR  ▸':p.cierra||(p.tipo==='decision'?'¡VAMOS!  ▸':'A LA CALLE  ▸');
     estado.alVer?.(p,i);
   }
   // Un toque avanza UNA página: lo que llegue antes de 350 ms es el mismo dedo y no cuenta.
@@ -194,5 +216,5 @@ const Historia=(()=>{
   // Adelanta los fondos mientras carga la pelea: así ningún canal aparece en negro.
   let adelantado=false;
   function precarga(){if(adelantado)return;adelantado=true;for(const n of ['calle','ramadas','congreso','moneda','plaza','estudio','podio']){const i=new Image();i.src=V+n+'.webp';}document.fonts?.load?.('800 20px Barlow18').catch(()=>{});}
-  return {intro,tele,kiosco,papel,imagenNota,abrir,avanzar,saltar,cerrar,precarga,get abierta(){return !!estado;},get pagina(){return estado?estado.paginas[estado.i].id:null;},get indice(){return estado?estado.i:-1;}};
+  return {intro,tele,kiosco,papel,final,imagenNota,abrir,avanzar,saltar,cerrar,precarga,get abierta(){return !!estado;},get pagina(){return estado?estado.paginas[estado.i].id:null;},get indice(){return estado?estado.i:-1;}};
 })();
