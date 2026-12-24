@@ -4,6 +4,7 @@
 
 - **Trampas.** `via.back` del Metro dibuja contando con el borde del lienzo: con la vista abierta hay que recortarlo a 960, o la cordillera se pinta sobre el andén. Todo lo que se dibuja en el mundo va antes del `setTransform` que devuelve el marcador a su sitio. Al terminar, `route.cam` salta a la estación y `route.rodado` descuenta lo mismo, para que la ciudad no salte.
 - **Tamaños de dedo.** FRENAR es el mismo botón de puño (`#arena.frena`); el botón `#frenar` ya no existe.
+- **Regresión completa:** 42 de 42 suites, 3208 comprobaciones. `test-cabina` creció a 112; 10 mutaciones nuevas, todas caen (una sobrevivió primero: el andén podía resbalar respecto de los rieles). Un robot al azar entró a la cabina y frenó sin romper nada.
 - **NO hecho:** teléfono real, escuchar los sonidos (solo se midieron), comparar la señalética con fotos.
 
 **B124 · Jefes a escala y maqueta de la cabina en perfil, en arte/maestro (24 dic).** Pedido de Simón. No fusionar a main sin autorización.
