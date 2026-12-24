@@ -10,7 +10,7 @@
 - **Final elegido por mí, a confirmar por Simón:** la señal era la banda; el Congreso votó feriado; el podio sigue vacío y nadie lo echó de menos. El arte es el que ya existía.
 - **Zona de pruebas:** «Final · última jefa» deja a Lucía a punto de caer. Con El Toño, junto a la grieta.
 - **Plan ampliado:** bloque F con cuatro pedidos nuevos, en [REFUERZOS.md](REFUERZOS.md). Dominio evaluado en [DOMINIO.md](DOMINIO.md).
-- REGRESION_AQUI
+- **Regresión completa:** 46 de 46 suites, 3643 comprobaciones, sobre `ecfdb7c`. Después solo cambiaron el alto del retrato con dos acciones (ALAMEDA quedaba bajo el borde) y las columnas del menú de pruebas; se repitieron las nueve suites que miran esas pantallas, en verde. 17 mutaciones de `test-final`, todas caen.
 - **NO hecho:** teléfono real, oír la cuarta nota en un parlante, jugarlo de punta a punta con una persona.
 
 **B126 · Estabilidad: el zoom, el blanco y el cierre, en arte/maestro (24 dic).** Pedido de Simón: no podía probar porque la página se ampliaba sola, quedaba en blanco y se cerraba. Diagnóstico con medidas en [ESTABILIDAD.md](ESTABILIDAD.md). No fusionar a main sin autorización.
