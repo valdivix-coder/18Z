@@ -116,32 +116,29 @@ const Historia=(()=>{
     <div class="h-pinzas"></div>`+contexto(h||{color:'#beff38',id:'pedrito'},'PORTADA '+(i+1)+' DE '+portadas.length,comentarios[i])}));
 
   /* ---------- 4 · EL PAPEL Y LA DECISIÓN ---------- */
-  // Manos provisionales por personaje: piel, manga y puño. El ilustrador las reemplaza (arte/ENCARGO-2.md).
-  const MANOS={
-    pedrito:['#d99a70','#24222c','#24222c'],lamon:['#eab087','','',1],eltono:['#e7a672','#2350a8','#ffffff'],tatan:['#dfa274','#25232b','#a9d3ff'],
-    lamami:['#efb48c','#253a86','#253a86'],elboris:['#dc9f75','#8fcdf6','#a9dcfb'],tiaevelyn:['#ecb088','#a6e02a','#a6e02a'],falzate:['#c98a5a','','']
-  };
+  // Cada ilustración ya contiene los dos agarres y sus sombras. Las letras
+  // siguen siendo texto y comparten el movimiento de la hoja.
+  const imagenNota=h=>V+'nota-'+h.id+'.webp';
   const papel=h=>{
-    const [piel,manga,puno,tinta]=MANOS[h.id]||MANOS.eltono,mano=e=>`<g transform="${e}">
-      <path d="M60 560 150 396q26-40 72-46l78 30v180Z" fill="${piel}"/></g>`,
-      dedos=e=>`<g transform="${e}"><path d="M150 396q22-66 88-84 58-20 88-10 20 10 8 28-24 14-54 20-12 34-42 52l-66 28Z" fill="${piel}"/><path d="M302 303q24-3 27 9t-20 16q-14 0-14-10t7-15z" fill="#fff6" stroke-width="4"/><path d="M212 340q16-14 34-16" fill="none" stroke-width="4"/>
-      ${manga?`<path d="M20 560 116 404 226 462 170 560Z" fill="${puno}"/><path d="M-20 560 90 424l108 56-48 80Z" fill="${manga}"/>`:`<path d="M20 560 116 404 226 462 170 560Z" fill="${piel}" stroke="none"/><path d="M20 560 116 404M170 560l56-98" fill="none"/>`}
-      ${tinta?'<g stroke="none" opacity=".85"><circle cx="120" cy="468" r="17" fill="#a5273a"/><circle cx="120" cy="468" r="7" fill="#e8c35a"/><path d="M96 494q22 8 40-4-4 22-22 22t-18-18zM146 450q18-12 28 2-12 12-28-2z" fill="#2c5c4a"/></g>':''}</g>`;
-    const ESP='translate(960 0) scale(-1 1)';
     return [
       {id:'papel',tipo:'papel',html:`<div class="h-metro borroso"></div><svg class="h-papel" viewBox="0 0 960 540" role="img" aria-label="Papel escrito con sangre: Si alguien puede leer esto, vayan al Parque O’Higgins…"><defs>
-        <filter id="hRu" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
         <filter id="hTi"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
-        <linearGradient id="hPa" x1="0" x2="1" y2="1"><stop stop-color="#f4e9cd"/><stop offset=".55" stop-color="#e5d4ad"/><stop offset="1" stop-color="#cdb684"/></linearGradient></defs>
-        <g stroke="#140c12" stroke-width="7" stroke-linejoin="round">${mano('')}${mano(ESP)}</g>
-        <g transform="rotate(-2 480 210)"><path d="M232 22 470 14 734 26 742 214 730 388 480 398 226 386 220 200Z" fill="url(#hPa)" stroke="#3a2a1a" stroke-width="3" filter="url(#hRu)"/><path d="M478 18V394M224 204 740 210" stroke="#9c845380" stroke-width="3"/><path d="M481 18V394M224 207 740 213" stroke="#fff6" stroke-width="2"/>
-        <path d="M226 196L736 209M472 23L482 390" stroke="#715632" opacity=".19" stroke-width="3"/>
-        <path d="M226 199L736 212M475 23L485 390" stroke="#fff" opacity=".39" stroke-width="2"/>
-        <g transform="translate(514 337) rotate(-8)" fill="#523e36" opacity=".65"><rect x="-8" y="-19" width="116" height="28" fill="none" stroke="currentColor" stroke-width="2"/><text font-family="Bungee" font-size="15">17 SEP 2027</text></g>
-        <g fill="#8f0d17" filter="url(#hTi)"><g font-family="Sangre18" font-size="58"><text x="262" y="96">Si alguien puede leer</text><text x="272" y="162">esto, vayan al</text></g><text x="256" y="262" font-family="Sangre18" font-size="78" letter-spacing="1">Parque O’Higgins…</text>
-        <path d="M394 264q3 34 0 56-4 9-8 0-1-26 2-56zM566 262q2 20 0 34-3 7-6 0z"/><circle cx="664" cy="142" r="21"/><circle cx="694" cy="172" r="8"/><circle cx="634" cy="160" r="5"/><circle cx="290" cy="336" r="9"/><circle cx="312" cy="350" r="4"/></g>
-        <g fill="none" stroke="#8f0d17" stroke-width="3.5" opacity=".62"><path d="M640 336q10-26 30-22t22 30M648 346q8-22 22-20t16 26M656 352q6-15 14-14t10 18M634 324q12-30 40-26t28 38"/></g></g>
-        <g stroke="#140c12" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${dedos('')}${dedos(ESP)}</g></svg>`
+        </defs>
+        <g class="h-pulso">
+          <rect x="235" y="40" width="490" height="271" fill="#f4e6c5"/>
+          <image href="${imagenNota(h)}" x="64" y="-7" width="832" height="520"/>
+          <g transform="rotate(-1 480 174)" fill="#87121b" font-family="Sangre18" filter="url(#hTi)">
+            <text x="252" y="96" font-size="57">Si alguien puede leer</text>
+            <text x="272" y="158" font-size="56">esto, vayan al</text>
+            <text x="480" text-anchor="middle" y="216" font-size="63">Parque O’Higgins…</text>
+            <path d="M407 211q3 26 0 42-5 9-7 0l2-42zM554 214q2 19 0 29-3 7-6 0z"/>
+            <circle cx="652" cy="135" r="15"/><circle cx="679" cy="156" r="5"/><circle cx="628" cy="154" r="4"/>
+          </g>
+          <g transform="translate(452 295) rotate(-6)" fill="#523e36" opacity=".72">
+            <rect x="-8" y="-19" width="116" height="28" fill="none" stroke="#523e36" stroke-width="2"/>
+            <text font-family="Bungee" font-size="15">17 SEP 2027</text>
+          </g>
+        </g></svg>`
         +contexto(h,'UN PAPEL EN EL BOLSILLO','Al parecer el carabinero lo escribió con sus últimas fuerzas, antes de convertirse en zombi.')},
       {id:'decision',tipo:'decision',html:`<div class="h-metro"></div><div class="h-halo" style="--c:${h.color}"></div><img class="h-retrato" src="assets/p-${h.id}.webp" alt="${h.nom}">
         <div class="h-dice"><p>«Si queda alguien, está en el Parque O’Higgins.»</p><small>Por la calle no se llega. Pero el Metro todavía tiene luz.</small><div>NUEVO OBJETIVO<b>BAJA AL METRO</b></div></div>`}
@@ -196,5 +193,5 @@ const Historia=(()=>{
   function cerrar(){if(!caja)return;estado=null;caja.hidden=true;caja.classList.remove('cambia');caja.querySelector('#lecHoja').innerHTML='';}
   // Adelanta los fondos mientras carga la pelea: así ningún canal aparece en negro.
   function precarga(){for(const n of ['calle','ramadas','congreso','moneda','plaza','estudio','podio']){const i=new Image();i.src=V+n+'.webp';}document.fonts?.load?.('800 20px Barlow18').catch(()=>{});}
-  return {intro,tele,kiosco,papel,abrir,avanzar,saltar,cerrar,precarga,get abierta(){return !!estado;},get pagina(){return estado?estado.paginas[estado.i].id:null;},get indice(){return estado?estado.i:-1;}};
+  return {intro,tele,kiosco,papel,imagenNota,abrir,avanzar,saltar,cerrar,precarga,get abierta(){return !!estado;},get pagina(){return estado?estado.paginas[estado.i].id:null;},get indice(){return estado?estado.i:-1;}};
 })();

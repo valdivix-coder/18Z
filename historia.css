@@ -231,3 +231,7 @@
 .mercurio .g{margin-top:18px}
 .mercurio h2{font-size:50px}
 .h-pag.papel .h-ctx p{font-size:22px}
+
+/* Respiración compartida por manos, papel y escritura. La caja de lectura permanece fija. */
+.h-pulso{transform-origin:480px 350px;animation:leerNota 4.8s ease-in-out infinite}
+@keyframes leerNota{0%,100%{transform:rotate(-.35deg)}50%{transform:translateY(3px) rotate(.35deg)}}

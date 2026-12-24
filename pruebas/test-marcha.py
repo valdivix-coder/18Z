@@ -25,6 +25,18 @@ with sync_playwright() as pw:
     for h in pg.evaluate("PERSONAJES.filter(x=>x.power).map(x=>x.id)"):
         pg.evaluate("async h=>{if(probe('mode')!=='off')probe('exit()');await Arena.open(GRILLA.find(x=>x.id===h),false);}", h)
         run("reset();mode='fight';foes=[];reserve=[];next=1e9;p.inv=0;p.x=200;0")
+        r=run("""const orig=ctx.drawImage,huellas=[];
+          ctx.drawImage=function(img,...args){
+            if(img===marchaDe(art[1],atlas[hero.id][1]).hoja){
+              const m=ctx.getTransform();huellas.push([(m.d*4+m.f)/scale,(m.c*(-173)+m.e)/scale]);
+            }
+            return orig.call(this,img,...args);
+          };
+          try{p.moving=true;for(let i=0;i<50;i++){p.stride=i/60;sprite(p);}}
+          finally{ctx.drawImage=orig;p.stride=0;p.moving=false;}
+          const rango=i=>Math.max(...huellas.map(v=>v[i]))-Math.min(...huellas.map(v=>v[i]));
+          return [huellas.length,rango(0),rango(1)]""")
+        ok(r[0]==50 and r[1]<.01 and 1<r[2]<6,f"{h}: balance de hombros con la base de apoyo fija",r)
         r = run(MIRA + "foes=[{x:900,y:381,hp:36,face:-1,cool:9,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];const q=pinta(2).filter(v=>v[0]==='marcha'||v[0]==='atlas');press('right');const m=pinta(60).filter(v=>v[0]==='marcha'||v[0]==='atlas');release('right');const f=pinta(2).filter(v=>v[0]==='marcha'||v[0]==='atlas');press('hit');const g=pinta(9).filter(v=>v[0]==='marcha'||v[0]==='atlas');release('hit');return {q,m,f,g,W:marchaDe(art[1],atlas[hero.id][1]).W,g0:atlas[hero.id][0]};" + FIN)
         ok(all(v[0] == "atlas" and v[1:5] == r["g0"] for v in r["q"] + r["f"]), f"{h}: quieto, y al detenerse, esta en guardia", [r["q"], r["f"]])
         ok(len(r["m"]) == 60 and all(v[0] == "marcha" for v in r["m"]), f"{h}: caminando nunca pasa por la guardia", {v[0] for v in r["m"]})

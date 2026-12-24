@@ -1,5 +1,7 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B122 · Corte de arte para Claude.** [Leer primero el encargo](../arte/RELEVO-CLAUDE-B122.md). Ocho pares de manos y marcha con peso. Pruebas enfocadas aprobadas. Regresión completa pendiente. Mantener fuera de main.
+
 **B121 · arte/maestro.** [Probar niveles](https://18-z-git-arte-maestro-neuralia1.vercel.app/?niveles=1) · [Seis capturas](../arte/entregas/b121.webp). En Alameda despeja el sector y acércate a BCD. Elige ver la transmisión. Tras el cerro, antes del GAM, acepta leer el quiosco. La nota obligatoria mantiene el texto y el guardado. Falsate (id interno falzate) usa rayo al mantener puño, con alcance de 335 a profundidad de referencia. La marcha reparte el apoyo dentro del ciclo común. El retrato y miniatura de Pedrito proceden de su arte anterior. La cabina y el retrato son interpretaciones sin cotejo fotográfico reciente. Verifica el nuevo resumen tras bajar en Parque O’Higgins.
 
 Regresión en Chromium, 38 de 40 suites en la corrida completa. Transiciones pasó 115 al comparar la última selección real, y Fonda 129 al repetir sin concurrencia. En conjunto 3046 comprobaciones. Vigilar el reloj de audio de Fonda, que quedó fijo en una muestra de 700 ms. No se cambió el umbral. C08 sigue abierta. Priorizar reanudación al cerrar la app y validación física de lectura, controles y duración del duelo en ambos sistemas. No mezclar con main.

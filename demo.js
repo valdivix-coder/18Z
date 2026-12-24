@@ -262,6 +262,13 @@ window.Arena = (() => {
       leer(Historia.papel(hero),()=>{route.safe.papel=true;route.respiro=75;checkpoint();notice('NUEVO OBJETIVO   /   BAJA AL METRO',90);},false);
   }
   $('lectura').onclick=e=>{e.stopPropagation();wakeAudio();if(e.target.id==='lecSalta')Historia.saltar();else Historia.avanzar();};
+  // Solo en el selector temporal. Previsualizar la nota nunca concede la pista.
+  if(laboratorio18){
+    const boton=document.createElement('button');
+    boton.id='verNota';boton.type='button';boton.textContent='VER NOTA';
+    boton.onclick=()=>{if(mode==='pause')leer(Historia.papel(hero).slice(0,1),null,false);};
+    $('relee').append(boton);
+  }
   $('verNoticias').onclick=()=>{if(mode==='pause')leer(Historia.intro());};
   $('verPortadas').onclick=()=>{if(mode==='pause')leer(Historia.kiosco(Alameda.portadas,hero));};
   // STAGE 1 CLEAR: la misma cuenta de siempre, con presentacion propia. `#stats` sigue ahi para lectores de pantalla.
@@ -560,7 +567,10 @@ window.Arena = (() => {
     $('studio').hidden=true; stage.classList.add('fighting'); fit();
     panel.hidden=false; A.coin();
     message(route?via.title:'SANTA LUCÍA','Preparando la pelea…');
-    if(route?.via==='alameda'&&!visto(hero.id).intro)Historia.precarga();
+    if(route?.via==='alameda'){
+      if(!visto(hero.id).intro)Historia.precarga();
+      if(!route.safe.papel)new Image().src=Historia.imagenNota(hero);
+    }
     const files=assetsFor(hero);
     if(route)files.push(...via.assets);
     files.push('camina-'+hero.id,'cuerpo-'+hero.id);
@@ -2175,6 +2185,19 @@ window.Arena = (() => {
     }
     ctx.restore();
   }
+  // Apoyo modifica la duración relativa de cada dibujo. La carga flexiona
+  // las rodillas y el adelanto desplaza los hombros respecto al pie plantado.
+  // Los tres últimos valores son píxeles a la profundidad de referencia.
+  const PASOS={
+    pedrito:   {apoyo:.29,carga:1.4,adelanto:3.2,balance:1.1},
+    lamami:    {apoyo:.22,carga:1.8,adelanto:1.4,balance:1.6},
+    tatan:     {apoyo:.15,carga:1.5,adelanto:2.8,balance:1.2},
+    falzate:   {apoyo:.10,carga:2.9,adelanto:3.6,balance:2.1},
+    elboris:   {apoyo:.06,carga:2.5,adelanto:2.4,balance:1.8},
+    eltono:    {apoyo:-.08,carga:1.6,adelanto:1.2,balance:1.3},
+    tiaevelyn: {apoyo:-.15,carga:1.3,adelanto:2.1,balance:1.4},
+    lamon:     {apoyo:-.24,carga:2.1,adelanto:1.1,balance:2.2}
+  };
   function sprite(a){
     if(a.tren){dibujoTren(a);return;}
     if(a===p&&!enCapa&&(p.eq||p.arma)&&parpadea()){
@@ -2188,8 +2211,10 @@ window.Arena = (() => {
     // doce cuadros por segundo y cinco por paso: el pie avanza casi lo que avanza el cuerpo. El zombi arrastra.
     // Cambia el tiempo sobre cada apoyo, sin alterar el ciclo, la velocidad ni el alcance.
     const fasePaso=a.stride*(player?12:a.runner?8:5);
-    const apoyo=player?({pedrito:.29,lamami:.22,tatan:.15,falzate:.10,elboris:.06,eltono:-.08,tiaevelyn:-.15,lamon:-.24}[hero.id]||0):0;
-    const walk=Math.floor(fasePaso+apoyo*Math.sin(fasePaso*Math.PI/2.5)+1e-6);
+    const perfil=player?PASOS[hero.id]:null;
+    const avance=fasePaso+(perfil?perfil.apoyo*Math.sin(fasePaso*Math.PI/2.5):0);
+    const walk=Math.floor(avance+1e-6);
+    const fase=avance*Math.PI/5;
     const strike=p.attack && p.age>=moves[p.kind].wind;
     const plant=p.kind==='kick' && !p.hurt && !p.moving && !strike &&
       (p.attack || p.cool>moves.kick.recover-5);
@@ -2275,7 +2300,17 @@ window.Arena = (() => {
       ctx.fill();ctx.restore();
     }
     if(player && !p.jump && !p.grip && !p.moving && !p.attack && !REDUCE)ctx.translate(0,Math.round(Math.sin(now*4)*1.5));
-    if(arma2){armado(larga,h,anda?p.jump?0:cuadroPaso(walk):-1,walk);ctx.restore();return;}
+    if(player&&marcha&&!p.attack&&!REDUCE){
+      // El peso baja justo después del contacto. El eje pasa por la suela
+      // (y=4), de modo que el apoyo no patina al transferir el peso.
+      const libre=arma2?.35:1;  // Al cargar peso, los brazos estabilizan el tronco.
+      const carga=libre*perfil.carga*(1+Math.cos(2*fase-1.1))*.5;
+      const hombros=perfil.adelanto+libre*perfil.balance*Math.sin(fase-.5);
+      ctx.translate(0,4);
+      ctx.transform(1,0,-hombros/177,1-carga/177,0,0);
+      ctx.translate(0,-4);
+    }
+    if(arma2){armado(larga,h,anda?p.jump?0:cuadroPaso(walk):-1,anda&&!p.jump?fase:0);ctx.restore();return;}
     const porta=lleva?anclaDe(false,idx,0,w,h,box,adjust):null;
     const puños=porta?Cuerpos.manos(hero.id,false,idx,h/box[3]/porta.u,(-w/2+adjust)/porta.u):null;
     if(porta&&puños)conEquipoAtras(porta,puños,larga,idx);
@@ -2303,10 +2338,10 @@ window.Arena = (() => {
   }
   const cuadroPaso=walk=>{const o=marchaDe(art[1],atlas[hero.id][1]).orden;return o[walk%o.length];};
   // `n`: el cuadro de piernas de la marcha, o -1 si esta plantado.
-  function armado(larga,h,n,walk){
+  function armado(larga,h,n,fase){
     const D=Cuerpos.DATOS[hero.id],u=h/177,g=ctx,box=atlas[hero.id][3],anda=n>=0,e=177/box[3];
     g.save();g.scale(u,u);
-    let M,respira=REDUCE||p.attack||anda?0:Math.sin(now*4-.7);const fase=anda&&!p.jump?walk*Math.PI/5:0;
+    let M,respira=REDUCE||p.attack||anda?0:Math.sin(now*4-.7);
     if(anda){                                     // piernas de la marcha, sin el brazo que traian; encima, el tronco propio, calzado en la cintura
       const m=marchaDe(art[1],atlas[hero.id][1]),k=D.usa[n],em=177/m.H,xm=(-m.W/2+m.dx)*em,[fx,fy]=Cuerpos.MANOS[hero.id].m[k],corte=D.une[1];
       g.save();g.beginPath();g.rect(xm,-173+corte*em,m.W*em,(m.H-corte)*em);g.clip();
@@ -2329,12 +2364,17 @@ window.Arena = (() => {
       if(t<0){q.g=[q.g[0]-(anda?1:0),q.g[1]+respira*.6+(REDUCE||!anda?0:Math.cos(fase*2)*1.6)];const b=respira*.03+(REDUCE||!anda?0:Math.sin(fase*2-.8)*.035);q.a+=b;q.d=[Math.cos(q.a)*q.k,Math.sin(q.a)*q.k,q.d[2]];}      // en guardia la punta oscila: el peso se atrasa un poco
       Object.assign(q,Cuerpos.agarre(q));q.eje=[q.a,q.a];if(Cuerpos.LARGAS[larga].una){q.lejos=Cuerpos.LARGAS[larga].libre;q.eje=[q.a,null];}}
     else{q=Cuerpos.equipo(p.eq.tipo,{usa:p.eq.activo&&!anda,n:anda?Infinity:desdeTiro(),t:now,quieto:REDUCE});if(p.eq.tipo==='terremoto')q=acerca('terremoto',q);
-      if(anda&&!REDUCE&&p.eq.tipo!=='parrilla'){const y=Math.cos(fase*2)*1.3;for(const k of ['cerca','lejos','lanza','tubo'])if(q[k])q[k]=[q[k][0],q[k][1]+y];}}
+      if(anda&&!REDUCE&&p.eq.tipo!=='parrilla'){const y=Math.cos(fase*2-(q.tubo?1.1:0))*(q.tubo?.9:.35);for(const k of ['cerca','lejos','lanza','tubo'])if(q[k])q[k]=[q[k][0],q[k][1]+y];}}
     if(piezas&&q.tubo){
       // Alinea los dos puños con el cañón elevado. El retroceso sigue siendo el de equipo().
       for(const k of ['tubo','lejos','cerca'])q[k][1]-=9;
     }
-    if(anda){q.cuerpo=p.jump?-.03:.035;q.px=0;}
+    if(anda){
+      // La cintura acompaña al pie opuesto. El agarre se resuelve después,
+      // en el mismo sistema de coordenadas que el arma.
+      q.cuerpo=p.jump?-.03:.035+(REDUCE?0:.006*Math.sin(fase-.75));
+      q.px=0;
+    }
     const px=q.px||0,gira=q.gira||0;
     const batea=piezas&&larga&&!Cuerpos.LARGAS[larga].una;
     if(batea&&!anda){

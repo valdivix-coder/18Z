@@ -46,8 +46,24 @@ with sync_playwright() as pw:
         pg.wait_for_timeout(380); pg.tap(sel, position={"x": 200, "y": 150} if sel == "#lecHoja" else None)
     LEER = "leer(Historia.%s)"
 
+    ctx, pg, fallos = nueva()
+    pg.goto(URL+"?niveles=1"); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready")
+    abrir(pg);pg.keyboard.press("Escape");pg.wait_for_function("Arena.state.mode==='fight'")
+    pg.tap("#pause");antes=run(pg,"return JSON.stringify(route.safe)")
+    pg.tap("#verNota")
+    ok(pag(pg)=="papel" and pg.is_visible(".h-papel image"),"laboratorio muestra las manos desde pausa")
+    toca(pg)
+    ok(modo(pg)=="pause" and run(pg,"return JSON.stringify(route.safe)")==antes and not fallos,"la vista previa no concede la nota ni cambia el control",fallos)
+    ctx.close()
     # ---------- 1 · la secuencia y el juego detenido ----------
     ctx, pg, fallos = nueva()
+    notas=pg.evaluate("""async()=>Promise.all(GRILLA.map(async h=>{
+      const d=document.createElement('div');d.innerHTML=Historia.papel(h)[0].html;
+      const src=d.querySelector('.h-papel image').getAttribute('href');
+      const im=new Image();im.src=src;await im.decode();
+      return [src.endsWith('/nota-'+h.id+'.webp'),im.naturalWidth,im.naturalHeight]
+    }))""")
+    ok(notas==[[True,793,496]]*8,"ocho agarres completos, cada nota con el arte de su lector",notas)
     abrir(pg)
     ok(pag(pg) == "turno" and modo(pg) == "lectura", "una campaña nueva abre con el primer noticiero, no con la pelea", [pag(pg), modo(pg)])
     s0 = run(pg, "return [steps,now,p.hp]"); pg.wait_for_timeout(700)
@@ -99,6 +115,7 @@ with sync_playwright() as pw:
     abrir(pg, "eltono", "false"); ok(modo(pg) == "fight" and pg.evaluate("localStorage['18z.visto.v1.eltono']||null") is None, "la práctica no lleva introducción ni la marca")
     pg.evaluate("probe('exit()')"); pg.evaluate("Alameda.save('eltono',{version:1,id:'eltono',index:2,hp:80,lives:3,kills:7,score:900,elapsed:40,best:2,assist:false})")
     abrir(pg, "eltono"); ok(modo(pg) == "fight" and run(pg, "return kills") == 7, "continuar una partida guardada tampoco")
+    ok(pg.locator("#verNota").count()==0,"la vista previa queda fuera de la campaña")
     # desde la pausa se puede releer, y vuelve a la pausa
     pg.evaluate("probe('pause()')"); pg.tap("#verNoticias"); ok(pag(pg) == "turno", "la pausa ofrece ver los noticieros otra vez")
     g = pg.evaluate("localStorage['18z.run.v1.eltono']"); pg.tap("#lecSalta")
