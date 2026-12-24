@@ -9,6 +9,7 @@
 - **Cabina.** No se dibuja el vagón que la lámina tapa (`enCabina`).
 - **Suite `test-cabina`**: 88 comprobaciones y 12 mutaciones, todas caen. Un robot al azar jugó los dos jefes con los ocho luchadores sin errores.
 - **Decisión abierta para Simón.** Perder una vida ante el conductor devuelve la salud con que se entró a la cabina; en el resto del juego se vuelve con 100. Está así en `CABINA.md` para el reloj vencido y no se cambió.
+- **Regresión completa de B123:** 42 de 42 suites, 3182 comprobaciones, a la primera (tres a la vez y las sensibles al reloj de a una). La nota y FRENAR se miraron en 640×360 y 844×390, con ambas manos y con movimiento reducido, en Chromium.
 - **NO hecho:** teléfono real (A11), dificultad con personas, cotejo de cabina y uniforme con fotos.
 
 **B122 · Corte de arte para Claude.** [Leer primero el encargo](../arte/RELEVO-CLAUDE-B122.md). Ocho pares de manos y marcha con peso. Pruebas enfocadas aprobadas. Regresión completa pendiente. Mantener fuera de main.

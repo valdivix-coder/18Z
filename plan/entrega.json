@@ -6,7 +6,7 @@
   "Si cierras el juego en la pelea, vuelves al jefe y no a Toesca.",
   "FRENAR y PAUSA responden aunque muevas la palanca.",
   "Se sumó la auditoría de estabilidad sin perder arte.",
-  "Pruebas completas de B122 y nuevas para la cabina."
+  "Pruebas completas en verde: 42 grupos y 3.182 comprobaciones."
  ],
  "ahora": "B123 en la rama arte/maestro. Queda cerrado el jefe del Metro. La versión pública sigue en B115 hasta que autorices la fusión.",
  "falta": {
