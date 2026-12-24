@@ -3,6 +3,7 @@
 **B124 · Jefes a escala y maqueta de la cabina en perfil, en arte/maestro (24 dic).** Pedido de Simón. No fusionar a main sin autorización.
 
 - **En el juego:** perder con el conductor, por golpes o por tiempo, vuelve a la cabina con 100 de salud. `dibujoTren` usa 199 en vez de 220: el conductor mide 172 y MC Zombie 184, contra 177 de los luchadores. Solo cambia el dibujo.
+- **Regresión completa:** 42 de 42 suites, 3185 comprobaciones. `test-cabina` (91) mide la salud al volver y la altura de los dos jefes.
 - **Maqueta, sin construir:** la cabina actual se mira de frente en un juego que se mira de costado. [Secuencia](../arte/maquetas/cabina/secuencia.png), [medidas](../arte/maquetas/cabina/medidas.png) y diseño en [CABINA.md](CABINA.md). **Esperar la aprobación de Simón y su elección entre 5A y 5B antes de programarla.** `retratar.py` y `laminas.py` las rehacen con el motor real.
 
 **B123 · Pruebas pendientes y estabilidad, en arte/maestro (24 dic).** No fusionar a main sin autorización de Simón. Hecho sobre B122 sin tocar su arte ni los parámetros de combate:
