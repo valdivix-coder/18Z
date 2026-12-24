@@ -1477,7 +1477,7 @@ window.Arena = (() => {
     const d=route.tren={fase,t:0,n:0,reloj:Jefes.tren.limite};
     if(fase==='intro'){
       Object.assign(p,{x:228,y:424,face:1});
-      route.reintento={score,kills,hp:p.hp,best:p.best,now};
+      route.reintento={score,kills,best:p.best,now};
     }else{
       d.fase='entrada';d.e=rivalTren('mc');foes.push(d.e);
       Firma.sound('last');
@@ -2156,7 +2156,7 @@ window.Arena = (() => {
   let capa=null,enCapa=false;
   const parpadea=()=>p.inv>0&&Math.floor(now*14)%2;
   function dibujoTren(e){
-    const h=220*hondo(e.y),mc=e.tren==='mc';
+    const h=199*hondo(e.y),mc=e.tren==='mc';      // de pie miden 184 y 172: los luchadores, 177. Es solo el dibujo; alcances y franjas no dependen de esto
     ctx.save();ctx.fillStyle='#0e0a20aa';ctx.beginPath();ctx.ellipse(e.x,e.y-3,65,10,0,0,Math.PI*2);ctx.fill();
     if(steps<e.flash)ctx.filter='brightness(1.9)';
     Jefes.tren.figura(ctx,art[mc?4:7],e.pose,e.x,e.y,h,e.face);ctx.restore();
@@ -3078,7 +3078,7 @@ window.Arena = (() => {
     if(mode==='life'&&route?.tren){
       const q=route.reintento;
       reset();route.speed=1;
-      if(q){score=q.score;kills=q.kills;p.hp=q.hp;p.best=q.best;now=q.now;}
+      if(q){score=q.score;kills=q.kills;p.hp=100;p.best=q.best;now=q.now;}      // perder con el conductor, por golpes o por tiempo, devuelve la salud entera
       entrarTren(q?'intro':'mc');resume();return;
     }
     if(mode==='life'||mode==='result'){

@@ -11,10 +11,22 @@
 | Medición | En la simulación de puños y cambio de carril con Pedrito, 676 pasos contra el MC y 2071 contra el conductor. Quedaron 1530 pasos del reloj, unos 25,5 s. No son segundos de pared. |
 | Control | Si vence el reloj se reintenta la cabina. Al despejar Toesca el control pasa a `parque` con la marca `mc:true`: cerrar la aplicación, o perder una vida antes de los jefes, vuelve al inicio de MC Zombie. También desde la cabina, porque su instantánea vive solo en memoria. FRENAR borra la marca y guarda la llegada. Un control en `parque` sin marca, o con una marca distinta, vale como antes. |
 | Avisos | Con y sin asistencia, reaccionando 0,4 s tarde, ondas, bajo, manotazo y embestida dejan salida ilesa desde todas las posiciones probadas. Quedarse quieto duele. |
+| Salud y tamaño (B124) | Perder con el conductor, por golpes o por tiempo, vuelve a la cabina con 100. De pie, el conductor baja de 190 a 172 unidades y MC Zombie de 202 a 184; los luchadores miden 177. Solo cambia el dibujo. |
 | Dedos | FRENAR, PAUSA y VER TRANSMISIÓN responden con la otra mano en la palanca. Antes esperaban un `click` que el navegador no emite con dos dedos. |
 | Validación pendiente | Contrastar arte y uniforme, voces, y medir accesibilidad y dificultad en celular con personas. |
 
 Las secciones siguientes son especificaciones de diseño.  El conductor reemplaza al guitarrista. No hay otro músico después de MC Zombie. Mantener los controles de combate, el daño, los alcances y los tiempos de personajes existentes. Cada bloque requiere revisión antes del siguiente.
+
+## Rediseño en perfil, PENDIENTE DE APROBACIÓN (24 dic)
+
+Observación de Simón: el Metro se ve de costado, de la cola a la punta, pero la cabina actual se ve de frente y mide 960 unidades. A la escala del juego (177 unidades = 1,72 m, 103 por metro) son 9,3 m para un coche de unos 2,5 m de ancho. [Secuencia](../arte/maquetas/cabina/secuencia.png) y [medidas](../arte/maquetas/cabina/medidas.png), retratadas dentro del motor con `arte/maquetas/cabina/retratar.py`; el dibujo de la cabina está en `perfil.js`. Nada de esto está todavía en el juego.
+
+1. Cae MC Zombie. La cámara sigue a la persona hacia la punta: tabique, cabina de 184 unidades (1,8 m, estimado) y vía por delante. El conductor está echado sobre el tablero y el tren acelera.
+2. Al alcanzar la palanca, el puño pasa a decir FRENAR. Al tocarlo, el conductor despierta y empuja a quien juega de vuelta al vagón.
+3. Pelea en el vagón, de 36 a 706, con la cabina a la vista. Mismos 60 s, salud, alcances y avisos.
+4. Vencido, queda sentado en el vagón. Se entra a la cabina y se toca FRENAR. Opción A, todo de perfil. Opción B, la palanca en primer plano con el arte actual (`cabina-02`), que ahí sí corresponde: es lo que ve quien conduce.
+
+Al construirlo: el tabique es el límite derecho de la pelea y hay que comprobar que toda embestida (342 unidades) deja salida; FRENAR vive en el botón principal y no acepta el toque que dio el último golpe; reanudar sigue entrando por MC Zombie.
 
 ## 1 · Continuidad de utilería
 

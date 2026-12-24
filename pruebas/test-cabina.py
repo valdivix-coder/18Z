@@ -131,6 +131,12 @@ with sync_playwright() as pw:
     r = run(pg, ESCENA % "false" + """const f=Jefes.tren.figura,v=[];Jefes.tren.figura=(...a)=>{if(a[1]===art[6])v.push(a[2]);return f(...a);};const d=pone('mc',{x:200,y:395,inv:99});
       while(d.t<144){tick();draw();}Jefes.tren.figura=f;return [v.length,v.every((q,i)=>!i||q>=v[i-1]),new Set(v).size]""")
     ok(r[0] == 180 and r[1] and r[2] == 6, "la onda crece y nunca vuelve atrás: se lee en cada cuadro, sin parpadeo", r)
+    for como, fin in (("por golpes", "p.hp=0;resolveRoute()"), ("por tiempo", "route.tren.reloj=1;tick()")):
+        run(pg, PARA + "route.safe.lives=3;p.hp=31;score=9300;kills=61;entrarTren('intro');for(let i=0;i<212;i++)tick();p.hp=p.hp&&23;p.inv=9;" + fin + ";return 0"); m = pg.evaluate("Arena.state.mode"); pg.evaluate("$('retry').click()")
+        r = run(pg, PARA + "return [p.hp,route.tren.fase,route.tren.reloj,score,kills]"); ok(m == "life" and r == [100, "intro", 3600, 9300, 61], "perder con el conductor " + como + " vuelve a la cabina con 100 de salud y los puntos de la entrada", [m, r])
+    r = run(pg, PARA + """const v={},f=Jefes.tren.figura;for(const [n,y] of [['mc',356],['conductor',367]]){const c=document.createElement('canvas');c.width=c.height=384;const g=c.getContext('2d');g.drawImage(art[n==='mc'?4:7],0,0,384,384,0,0,384,384);const d=g.getImageData(0,0,384,384).data;let a=384,z=0;for(let i=3;i<d.length;i+=4)if(d[i]>40){const q=(i>>2)/384|0;a=Math.min(a,q);z=Math.max(z,q);}
+      let h=0;Jefes.tren.figura=(...k)=>{h=k[5];};dibujoTren({tren:n,x:400,y:421,pose:0,face:1});v[n]=Math.round((z-a+1)*h/384);}Jefes.tren.figura=f;return v""")
+    ok(165 <= r["conductor"] <= 177 < r["mc"] <= 186, "a la misma escala que los luchadores (177): el conductor no los pasa y el MC apenas", r)
     r = run(pg, PARA + """const b=via.back;let n=0;via.back=(...a)=>{n++;return b(...a)};const v={};for(const q of ['mc','conductor']){entrarTren(q==='mc'?'mc':'intro');n=0;draw();v[q]=n;}via.back=b;return v""")
     ok(r == {"mc": 1, "conductor": 0}, "en la cabina no se dibuja el vagón que queda tapado", r)
     ok(not pg.fallos, "sin errores", pg.fallos[:2]); pg.context.close(); b.close()
