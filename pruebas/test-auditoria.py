@@ -41,7 +41,7 @@ ROBOT = r"""(()=>{cancelAnimationFrame(frame);let sem=SEM;const az=()=>{sem=(sem
     try{tick();if(s%45===0&&mode==='fight')draw();}catch(e){dice('error: '+e.message,s);break;}
     if(['x','y','hp','cool','hurt','inv','stride','height'].some(k=>!Number.isFinite(p[k])))dice('número roto',s);
     if(!Number.isInteger(p.hp)||p.hp<0||p.hp>100)dice('salud',p.hp);
-    if(mode==='fight'&&!route?.stairs&&(p.x<0||p.x>960||p.y<379||p.y>469))dice('jugador fuera',[p.x,p.y]);
+    if(mode==='fight'&&!route?.stairs&&(p.x<0||p.x>(route?.vista?Cabina.MANDO+17:960)||p.y<379||p.y>469))dice('jugador fuera',[p.x,p.y]);
     if(!Number.isInteger(score)||score<s0)dice('puntaje',[s0,score]);
     if(cards.some(c=>c.age>90))dice('un poder que no termina',cards.length);
     if(foes.length>4||cards.length>8||proy.length>8||expl.length>8||bursts.length>120)dice('se acumula',[foes.length,cards.length,proy.length,expl.length,bursts.length]);
