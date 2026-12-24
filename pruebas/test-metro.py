@@ -819,9 +819,43 @@ with sync_playwright() as pw:
         pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
         ini = pr.evaluate("probe('[route.via,route.safe.index,Math.round(route.cam),hero.id]')")
         ok(ini==['linea2',1,840,h],h+': reanuda en Toesca', ini)
-        # vencer a Toesca y llegar a Parque
-        pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;let n=0;
-          while(n++<30000 && !(route.safe.index>2)){foes=[];reserve=[];tick();}})()`)""")
+        # Limpiar Toesca como antes. A partir del MC se usan las entradas de juego.
+        viaje=pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;
+const recorrido=[],salud=[],tiempos={},inicio=steps;
+let n=0,mal=0,fin=null;
+while(n++<12000 && route.safe.index<=2 && mode==='fight'){
+ const d=route.tren;
+ if(route.doors>0&&route.speed>0)mal++;
+ if(!d){foes=[];reserve=[];}
+ else{
+  if(recorrido.at(-1)!==d.fase){recorrido.push(d.fase);salud.push(p.hp);tiempos[d.fase]=steps-inicio;}
+  if(d.fase==='entrada')p.inv=0;
+  if(d.fase==='freno'){
+    fin=d.reloj;
+    if(route.doors!==0||route.speed<=0)mal++;
+    press('hit');release('hit');
+  }else if(d.fase==='paso'&&!foes.length){press('right');}
+  else if(d.fase!=='intro'){
+    const e=foes.find(o=>!o.tren)||d.e;
+    const gap=e.x-p.x;
+    for(const a of ['left','right','down','up'])release(a);
+    if(Math.abs(gap)>80||gap*p.face<0)press(gap>0?'right':'left');
+    const esquivar=d.fase==='conductor'&&e.pose===2&&d.t>=66;
+    const objetivo=esquivar?(e.y>=424?383:465):e.y;
+    if(Math.abs(objetivo-p.y)>5)press(objetivo>p.y?'down':'up');
+    if(!esquivar&&Math.abs(gap)<112&&gap*p.face>=0&&!p.cool){press('hit');release('hit');}
+  }
+ }
+ tick();
+}
+return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,kills};
+
+        })()`)""")
+        ok(viaje['recorrido']==['entrada','mc','paso','intro','conductor','freno'] and viaje['mal']==0
+           and viaje['index']==3 and viaje['kills']==62 and viaje['mode']=='fight' and viaje['hp']>0,
+           h+': ambos jefes por controles, sin abrir en marcha y dos bajas exactas',viaje)
+        ok(0<viaje['fin']<3600 and viaje['tiempos']['freno']-viaje['tiempos']['conductor']>
+           viaje['tiempos']['paso']-viaje['tiempos']['mc'],h+': el conductor cuesta más tiempo que el MC y es vencible',viaje)
         # destino: sin oleada infinita, puertas abiertas, NADA concedido por esperar dentro
         sc = pr.evaluate("probe('Math.round(score)')")
         pr.evaluate("""probe(`(()=>{p.x=306;for(let i=0;i<900;i++){foes=[];reserve=[];tick();}})()`)""")
@@ -848,7 +882,7 @@ with sync_playwright() as pw:
             pr.tap('#retry')
             pr.wait_for_function("Arena.state.mode==='fight'")
             nuevo = pr.evaluate("probe('[route.via,route.safe.index,Math.round(score),kills,route.stairs]')")
-            ok(nuevo[0]=='ramadas' and nuevo[1]==0 and nuevo[2]==fin['score'] and nuevo[3]==60 and nuevo[4]==0 and not fallos,
+            ok(nuevo[0]=='ramadas' and nuevo[1]==0 and nuevo[2]==fin['score'] and nuevo[3]==viaje['kills']==62 and nuevo[4]==0 and not fallos,
                'el boton de continuacion lleva a las Ramadas con la partida puesta y sin repetir el bono', [nuevo,fin['score']])
             ok(pr.evaluate("window.__cortes.filter(x=>x==='win').length")==1,'y no vuelve a sonar la victoria')
         ctx.close()
@@ -1067,5 +1101,42 @@ with sync_playwright() as pw:
     ok(pr.evaluate("window.__cortes.filter(x=>x==='win').length")==1 and not fallos,
        'una sola victoria y ningun error tras tocar dos veces la postal y el boton', [pr.evaluate("window.__cortes"),fallos])
     ctx.close()
+    # La sesión de desarrollo no toca el almacenamiento de campaña.
+    dev=b.new_context(viewport={"width":844,"height":390},is_mobile=True,has_touch=True)
+    pg=dev.new_page()
+    pg.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',
+        body=source.replace('  return {open,prepare','window.probe=f=>eval(f); return {open,prepare')))
+    url=ayuda.servidor()
+    pg.goto(url)
+    pg.evaluate("localStorage.setItem('18z.l2.v1.pedrito','original')")
+    pg.goto(url+'?niveles=1')
+    pg.evaluate("ended||toTitle()")
+    pg.wait_for_selector('#title.ready')
+    pg.tap('#credits')
+    ok(pg.locator('[data-nivel]').count()==8,'el selector de pruebas ofrece ocho entradas')
+    pg.tap('[data-nivel="cabina"]')
+    pg.tap('#goBtn')
+    pg.wait_for_function("Arena.state.mode==='fight'")
+    def cab(js):
+        return pg.evaluate("s=>probe(s)","(()=>{cancelAnimationFrame(frame);"+js+"})()")
+    r=cab("""const d=route.tren;while(d.fase==='intro')tick();
+      const ini=d.reloj;pause();const a=d.reloj;resume();cancelAnimationFrame(frame);
+      p.inv=999;for(let i=0;i<3599;i++)tick();
+      const fin=d.reloj;tick();return [ini,a,fin,mode,route.doors,route.speed];""")
+    ok(r==[3600,3600,1,'life',0,1],'60 s exactos, pausa, sin puertas al expirar',r)
+    pg.tap('#retry')
+    r=cab("""const d=route.tren;while(d.fase==='intro')tick();
+      const inicio=[d.reloj,d.e.hp,score,kills];
+      d.reloj=1;d.e.hp=1;press('hit');damage(d.e,18,1,'hit');freeze=0;tick();
+      for(let i=0;i<30;i++)tick();draw();
+      return [...inicio,d.fase,route.speed,route.doors,!$('frenar').hidden];""")
+    ok(r==[3600,1240,0,0,'freno',1,0,True],'reintenta desde cabina, golpe final válido y pulsación mantenida no frena',r)
+    pg.tap('#frenar')
+    r=cab("""frenar();let avisos=0;const fx=A.fx.bind(A);A.fx=(tipo,...args)=>{if(tipo==='freno')avisos++;fx(tipo,...args);};
+      for(let i=0;i<180;i++)tick();return [route.speed,route.doors,route.safe.index,avisos,route.stairs];""")
+    ok(r==[0,1,3,1,0],'una frenada y apertura en Parque, nunca descenso automático',r)
+    pg.goto(url)
+    ok(pg.evaluate("!document.getElementById('niveles')&&localStorage.getItem('18z.l2.v1.pedrito')==='original'"),'la prueba no deja selector ni altera la campaña normal')
+    dev.close()
     b.close()
 ayuda.resumen("test-metro")

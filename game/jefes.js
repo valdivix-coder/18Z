@@ -251,5 +251,30 @@ const Jefes=(()=>{
     });
     ctx.restore();
   }
-  return {LUCIA,carrilDe,ordenDe,DURA,momento,libreDe,sacos,sarten,dibujaSaco,dibujaCarriles,EMPERADOR,RELEVO,fase,golpe,preparar,atlas,rects,escena};
+  // C08 · El reloj del duelo corre en pasos de combate, nunca en tiempo de pared.
+  const tren={
+    mc:420, conductor:1240, limite:3600,
+    fase(t){return t<54?'aire':t<144?'rima':t<192?'carga':t<204?'bajo':t<330?'acople':'respiro';},
+    onda(d){return d.origen+d.dir*(d.t-54)*11;},
+    golpe(e,n){return e.exp?n:Math.max(1,Math.round(n/(e.tren==='mc'?2:3)));},
+    figura(c,img,i,x,y,h,dir=-1){
+      c.save();c.translate(x,y);c.scale(-dir,1);
+      c.drawImage(img,i%3*384,Math.floor(i/3)*384,384,384,-h/2,-h*489/512,h,h);c.restore();
+    },
+    cabina(c,img,pasos,quieto){
+      c.drawImage(img,0,0,960,540);
+      if(quieto)return;
+      // Durmientes en perspectiva: el paso se acelera al alejarse del horizonte.
+      c.save();
+      for(let i=0;i<12;i++){
+        const k=((i+pasos/9)%12/12)**2,w=8+42*k;
+        c.fillStyle='#facb9780';c.fillRect(480-w,181+k*50,2*w,1+2*k);
+      }
+      for(let i=0;i<10;i++){
+        c.fillStyle=(Math.floor(pasos/27)+i)%4?'#9adeda':'#f66444';c.fillRect(408+i*14,258,7,3);
+      }
+      c.restore();
+    }
+  };
+  return {tren,LUCIA,carrilDe,ordenDe,DURA,momento,libreDe,sacos,sarten,dibujaSaco,dibujaCarriles,EMPERADOR,RELEVO,fase,golpe,preparar,atlas,rects,escena};
 })();
