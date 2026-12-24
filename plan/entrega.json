@@ -1,21 +1,21 @@
 {
  "fecha": "24 de diciembre de 2026",
- "aqui": "En teléfono",
- "titulo": "Hallada y corregida la causa del cierre",
+ "aqui": "Refuerzos",
+ "titulo": "El juego ya tiene final",
  "hecho": [
-  "Causa hallada: cada pelea pedía 1.600 MB de golpe.",
-  "Ahora usa 580 MB, con los mismos dibujos.",
-  "La pantalla no se amplía con ningún gesto.",
-  "Botones con dibujos en el celular, sin letras.",
-  "Se retiró la práctica de Santa Lucía."
+  "Vencer a la última jefa cierra el juego.",
+  "Cuatro noticieros cuentan qué pasó.",
+  "Siete victorias posibles y el final oscuro del Toño.",
+  "El bono se paga una sola vez, aunque se cierre.",
+  "Postal de victoria o de intento."
  ],
- "ahora": "B126 en la rama arte/maestro, con enlace propio para instalar. La versión pública sigue en B115.",
+ "ahora": "B127 en la rama arte/maestro, en el enlace de pruebas. La versión pública sigue en B115.",
  "falta": {
-  "cod": "La victoria y el final oscuro.",
-  "arte": "Nada frenado por arte. Falta comparar los letreros con fotos.",
-  "tel": "Que Simón confirme en su teléfono. Mediciones en iPhone y Android."
+  "cod": "Lingotes de cobre y Spider-Man, ya en el plan.",
+  "arte": "Papito Corazón y el Profe Artés.",
+  "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "Instálala y juega el Metro completo. Si se cierra, toca tres veces NEURALIA en la portada y manda esa pantalla.",
+ "probar": "Toca PRUEBAS y elige «Final · última jefa». La jefa está a punto de caer. Prueba también con El Toño.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "INSTALAR B126"
+ "boton": "ABRIR B127"
 }

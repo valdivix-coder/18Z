@@ -90,7 +90,7 @@ sistema. Nada de esto se nota desde el escritorio, así que lo vigila `chk-icono
 
 - El plan registra 29 de 55 tareas cerradas (52,7 %). Se conservan las 55 tareas de B58. La fase B completa sus nueve objetivos funcionales. La campaña termina en los torniquetes. Los recursos visuales de los movimientos usan las poses disponibles.
 - Para regenerar la lámina, ejecutar `python3 herramientas/avance.py informe-05-3.png` con Pillow y DejaVu Sans. La voz usa el mismo modelo de Piper que el informe anterior.
-- Quedan seis validaciones en dispositivos físicos y veinte tareas entre el Metro, las ramadas y la Gran Fonda Gran. Para medir en el teléfono, toca tres veces la firma de Neuralia en la portada. Ver [el protocolo](plan/CALIDAD.md).
+- Quedan seis validaciones en dispositivos físicos y cuatro refuerzos: lingotes de cobre, el Sensual Spider-Man, Papito Corazón y el Profe Artés ([diseño](plan/REFUERZOS.md)). Para medir en el teléfono, toca tres veces la firma de Neuralia en la portada. Ver [el protocolo](plan/CALIDAD.md).
 
 ## Histórico 05.2 · B58
 

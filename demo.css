@@ -399,3 +399,7 @@
 #slots .slot[data-final="OSCURO"]:after{background:#ff8a3a;color:#1d0a04}
 #pg-sel #verFinal{position:absolute;z-index:4;top:30px;left:0;min-height:62px;min-width:118px;padding:0 14px;border:2px solid #caff41;border-radius:4px;background:#101026f2;color:#caff41;font:17px Bungee,sans-serif;box-shadow:0 4px #090917}
 #pg-sel #verFinal[hidden]{display:none}
+#pg-sel #choice.dos #p1Box{height:186px}
+/* nueve destinos de PRUEBAS: de a tres, para que VOLVER quepa en 640 x 360 */
+#niveles div{grid-template-columns:repeat(3,1fr)}
+#niveles button{padding:0 4px;font-size:13px}

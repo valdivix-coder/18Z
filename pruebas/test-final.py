@@ -245,6 +245,11 @@ with sync_playwright() as pw:
         r = pg.evaluate("probe('[route.via,route.safe.lives,score,kills,p.hp,!!route.fin,$(\"pad\").hidden]')")
         ok(r == ["alameda", 3, 0, 0, 100, False, False], "JUGAR DE NUEVO empieza una campaña limpia en la Alameda, con los mandos puestos", r)
         ok(pg.evaluate(REG, "pedrito") == [1, 0, 0], "sin borrar la victoria")
+        # con dos acciones, las dos caben enteras (la segunda quedaba bajo el borde)
+        pg.evaluate("probe('exit()')"); pg.evaluate("Metro.save('tatan',{version:1,id:'tatan',index:1,hp:50,lives:2,kills:1,score:9,elapsed:1,best:0,assist:false})")
+        pg.evaluate("SEL.entrar(true);document.querySelectorAll('#slots .slot')[GRILLA.findIndex(h=>h.id==='tatan')].click()")
+        r = pg.evaluate("[goBtn,alameda].map(e=>{const r=e.getBoundingClientRect();return [e.hidden,r.height>=44,r.bottom<=innerHeight]}).concat([[alameda.getBoundingClientRect().top>=goBtn.getBoundingClientRect().bottom]])")
+        ok(r == [[False, True, True], [False, True, True], [True]], "CONTINUAR y ALAMEDA caben enteros, sin taparse", r); pg.evaluate("SEL.salir()")
         # CAMBIAR despues de un final lleva a la campaña entera, no a la Fonda
         abre(pg, "pedrito", "'final'"); run(pg, LEE); pg.tap("#change"); pg.wait_for_selector("#pg-sel.on")
         r = pg.evaluate("[document.querySelector('#pg-sel h1').textContent,verFinal.hidden,goBtn.textContent]")
@@ -266,6 +271,8 @@ with sync_playwright() as pw:
         ok(not fallos, "menus: sin errores", fallos[:3]); ctx.close()
         # la zona de pruebas
         ctx, pg, fallos = nueva(url=ayuda.servidor() + "?niveles=1#elegir")
+        r = pg.evaluate("(()=>{const m=document.getElementById('niveles');if(!m.open)m.showModal();return [...m.querySelectorAll('button')].map(b=>b.getBoundingClientRect()).every(r=>r.bottom<=m.getBoundingClientRect().bottom&&r.height>=36);})()")
+        ok(r, "los nueve destinos y sus dos salidas caben en la ventana", r)
         for h, modo in (("pedrito", "lucia"), ("eltono", None)):
             pg.evaluate("document.querySelector('[data-nivel=final]').click()"); pg.wait_for_selector("#pg-sel.on")
             pg.evaluate("h=>document.querySelectorAll('#slots .slot')[GRILLA.findIndex(x=>x.id===h)].click()", h); pg.tap("#goBtn"); pg.wait_for_function(MODO + "==='fight'")

@@ -19,16 +19,17 @@ b64 = lambda r: base64.b64encode(open(os.path.join(RAIZ, r), "rb").read()).decod
 def paradas():
     P = avance.PLAN
     base = (P[0][1] + P[1][1])
-    orden = [("Base y demo", base)] + [(n, t) for (_, t), n in zip(P[2:], ["En teléfono", "Alameda", "Metro", "Ramadas", "Gran Fonda"])]
+    orden = [("Base y demo", base)] + [(n, t) for (_, t), n in zip(P[2:], ["En teléfono", "Alameda", "Metro", "Ramadas", "Gran Fonda", "Refuerzos"], strict=True)]
     return orden
 
 def canal(t):
     if t[2] == "Simón": return "tel"
     return "arte" if t[0].endswith("jugable") else "cod"
 
-CORTO = {"Cinco arranques fríos y cinco calientes en iPhone": "Arranques en iPhone", "Lo mismo en un Android de gama media": "Arranques en Android",
+CORTO = {"Cinco arranques fríos y cinco calientes en iPhone": "Arranque iPhone", "Lo mismo en un Android de gama media": "Arranque Android",
  "Póster antes de 1,5 s, medido en aparato": "Póster en 1,5 s", "Pelea en menos de 3 s, medido en aparato": "Pelea en 3 s",
- "60 fps en gama media, 30 en modo reducido": "60 cuadros por segundo", "Errores al volver de segundo plano, en aparato": "Volver de segundo plano",
+ "60 fps en gama media, 30 en modo reducido": "60 cuadros/seg.", "Errores al volver de segundo plano, en aparato": "Volver a la app",
+ "Saco de lingotes de cobre": "Lingotes de cobre", "El Sensual Spider-Man baja a ayudar": "Spider-Man", "Papito Corazón jugable": "Papito Corazón", "El Profe Artés jugable": "El Profe Artés",
  "Las tres armas en los siete cuerpos": "Armas en siete cuerpos", "Al omitir el diálogo solo Lucía ataca": "Duelo con La Vieja Lucía",
  "Victoria y final oscuro con registros separados": "Victoria y final", "Metro: MC Zombie, conductor y frenada": "Jefe del Metro"}
 COL = {"cod": A, "arte": F, "tel": O}

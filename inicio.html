@@ -1744,6 +1744,7 @@ var SEL = (function(){
     go.textContent=destino==="recibo"?"RETOMAR RESULTADO ▸":destino==="final"?"VER MI FINAL ▸":guardada&&campaign===true?"CONTINUAR · "+NOM[destino]+" ▸":
       ((destino===true?Alameda:VIA[destino]).load(hero.id)?"CONTINUAR ▸":"INICIAR RUTA ▸");
     $("alameda").hidden=!(campaign===true&&guardada&&hero.power);
+    $("choice").classList.toggle("dos",!$("alameda").hidden);      // con dos acciones el retrato se achica: antes la segunda quedaba fuera de la pantalla
     $("verFinal").hidden=!(campaign===true&&destino!=="final"&&hero.power&&Finales.visto(hero.id));
     if(hero.power)Arena.adelanta(hero,destino);
   }
