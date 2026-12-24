@@ -1,10 +1,16 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B125 · La punta del tren, en arte/maestro (24 dic).** Pedido de Simón: jefes muertos en el piso, rieles acostados, pantalla que se abre, freno a pulso y llegada exacta al Parque. Etapas, medidas y dónde se prueba cada una, en [CABINA.md](CABINA.md). No fusionar a main sin autorización.
+
+- **Trampas.** `via.back` del Metro dibuja contando con el borde del lienzo: con la vista abierta hay que recortarlo a 960, o la cordillera se pinta sobre el andén. Todo lo que se dibuja en el mundo va antes del `setTransform` que devuelve el marcador a su sitio. Al terminar, `route.cam` salta a la estación y `route.rodado` descuenta lo mismo, para que la ciudad no salte.
+- **Tamaños de dedo.** FRENAR es el mismo botón de puño (`#arena.frena`); el botón `#frenar` ya no existe.
+- **NO hecho:** teléfono real, escuchar los sonidos (solo se midieron), comparar la señalética con fotos.
+
 **B124 · Jefes a escala y maqueta de la cabina en perfil, en arte/maestro (24 dic).** Pedido de Simón. No fusionar a main sin autorización.
 
 - **En el juego:** perder con el conductor, por golpes o por tiempo, vuelve a la cabina con 100 de salud. `dibujoTren` usa 199 en vez de 220: el conductor mide 172 y MC Zombie 184, contra 177 de los luchadores. Solo cambia el dibujo.
 - **Regresión completa:** 42 de 42 suites, 3185 comprobaciones. `test-cabina` (91) mide la salud al volver y la altura de los dos jefes.
-- **Maqueta, sin construir:** la cabina actual se mira de frente en un juego que se mira de costado. [Secuencia](../arte/maquetas/cabina/secuencia.png), [medidas](../arte/maquetas/cabina/medidas.png) y diseño en [CABINA.md](CABINA.md). **Esperar la aprobación de Simón y su elección entre 5A y 5B antes de programarla.** `retratar.py` y `laminas.py` las rehacen con el motor real.
+- **Maqueta, sin construir:** la cabina actual se mira de frente en un juego que se mira de costado. [Secuencia](../arte/maquetas/cabina/secuencia.png), [medidas](../arte/maquetas/cabina/medidas.png) y diseño en [CABINA.md](CABINA.md). Aprobada y construida en B125. `retratar.py` y `laminas.py` las rehacen con el motor real.
 
 **B123 · Pruebas pendientes y estabilidad, en arte/maestro (24 dic).** No fusionar a main sin autorización de Simón. Hecho sobre B122 sin tocar su arte ni los parámetros de combate:
 

@@ -387,8 +387,10 @@ window.Arena = (() => {
   const close = (a,b)=>Math.abs(a.y-b.y)<33;
   const active = ()=>mode==='fight';
   const clamp = actor=>{
-    actor.x=capped(actor.x,50,910);
-    actor.y=capped(actor.y,381,467);
+    // Solo quien juega cruza a la cabina, y solo cuando el paso está libre. En la puerta se pasa por el medio.
+    const punta=actor===p&&(route?.detenido||['paso','freno'].includes(route?.tren?.fase));
+    actor.x=capped(actor.x,50,punta?Cabina.MANDO:910);
+    actor.y=punta&&actor.x>930?capped(actor.y,406,446):capped(actor.y,381,467);
   };
   /* =====================================================================
      PERSPECTIVA POR PROFUNDIDAD
@@ -458,8 +460,14 @@ window.Arena = (() => {
   }
   function press(name,src='tecla'){
     if(!active()||route?.stairs)return;
-    if(route?.tren?.fase==='freno'){if(name==='hit')frenar();return;}
-    if(route?.tren?.fase==='intro')return;
+    if(route?.tren){
+      const d=route.tren;
+      if(d.fase==='intro'||d.fase==='llega')return;
+      if(d.tira||enMando()){                       // con la mano en la palanca, el botón principal es FRENAR
+        if(name!=='hit'){if(d.tira)return;}
+        else{if(d.fase==='paso')entrarTren('intro');else jala(d);if(src!=='clic')d.dedo=src;return;}
+      }
+    }
     if(name==='equip'){cambiarEquipo();return;}
     let fuentes=origen.get(name);if(!fuentes)origen.set(name,fuentes=new Set());
     fuentes.add(src);
@@ -679,7 +687,7 @@ window.Arena = (() => {
   }
   function pause(){
     if(!active()) return;
-    $('frenar').hidden=true;cancelAnimationFrame(frame); mode='pause';
+    cancelAnimationFrame(frame); mode='pause';
     const how=G()?'Desliza a un lado para moverte · Toca para pegar · ↔ patada · ↑ salto · ↓ esquiva, toma o agarra · Mantén para cargar':touch.matches?'Salto + Patada · Agarre de cerca · Esquiva para levantarte':'WASD · J puño · K patada · L salto · I agarre · Espacio esquiva';
     message('PAUSA',hero.nom+'  /  '+(route?via.sectors[via.visible(route)].name+' · '+route.safe.lives+' vidas':'Oleada '+wave+' de 3')+'  /  '+score+' pts\n'+how+'\nMantén '+(touch.matches?'puño':'J')+' 1,2 s para '+hero.power+' · '+hero.tip,'SEGUIR');
   }
@@ -1357,7 +1365,7 @@ window.Arena = (() => {
   const caido=()=>route?.via==='alameda'&&(route.papelX!=null||route.safe.index===5)&&!route.stairs?[{x:papelX()-route.cam+62,y:PAPEL_Y-22,suelo:true}]:[];
   function dibujaCaido(a){
     ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));
-    ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(-6,2,112,13,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(-6,-9,112,15,0,0,Math.PI*2);ctx.fill();
     const c=enemyRects[3],h=190,w=c[2]*h/c[3];
     ctx.save();ctx.translate(98,6);ctx.scale(1,.46);ctx.rotate(-Math.PI/2+.12);ctx.drawImage(atlasBlindado(),...c,0,-h,w,h);ctx.restore();
     ctx.restore();
@@ -1470,24 +1478,37 @@ window.Arena = (() => {
       hp:32,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:assisted?64:52,rest:0,push:0,landed:false});
   }
   // En el tramo extendido las luces avanzan sin invadir la zona de frenado.
+  // Nunca uno encima del otro: el segundo cae al lado libre mas cercano.
+  const caeJefe=e=>{
+    const L=route.caidos??=[],o=L[0];let x=capped(e.x,150,820);
+    if(o&&Math.abs(x-o.x)<200)x=o.x+(x>=o.x&&o.x<=620||o.x<350?200:-200);
+    L.push({tipo:e.tren,x,y:capped(e.y,404,452),dir:e.face,t:steps});
+  };
   function entrarTren(fase){
     clearInput();foes=[];reserve=[];proy=[];cards=[];next=freeze=0;
     Object.assign(p,{attack:0,jump:0,height:0,hurt:0,grip:null,dodge:0,cool:0,inv:0});
     route.banner=0;
-    const d=route.tren={fase,t:0,n:0,reloj:Jefes.tren.limite};
+    const v=route.tren?.v??1,d=route.tren={fase,t:0,n:0,reloj:Jefes.tren.limite,v};
     if(fase==='intro'){
-      Object.assign(p,{x:228,y:424,face:1});
-      route.reintento={score,kills,best:p.best,now};
+      Object.assign(p,{x:Cabina.MANDO,y:426,face:1});route.caidos=(route.caidos||[]).filter(q=>q.tipo==='mc');
+      route.reintento={score,kills,best:p.best,now};A.fx('charge',p.x);
     }else{
-      d.fase='entrada';d.e=rivalTren('mc');foes.push(d.e);
+      d.fase='entrada';d.e=rivalTren('mc');foes.push(d.e);route.caidos=[];
       Firma.sound('last');
     }
   }
   function rivalTren(tipo){
-    const x=p.x>510?202:755;
+    const x=tipo==='conductor'?860:p.x>510?202:755;
     return {tren:tipo,hp:Jefes.tren[tipo],x,y:424,face:p.x<x?-1:1,heavy:true,
       pose:0,stride:0,wind:0,warn:0,dash:0,rest:0,hurt:0,attack:0,cool:0,push:0};
   }
+  // La mano en la palanca: quieto frente al tablero, con el paso despejado.
+  const enMando=()=>!!route?.tren&&['paso','freno'].includes(route.tren.fase)&&!foes.length&&p.x>=Cabina.MANDO-34&&!p.jump&&(route.tren.fase==='freno'||route.tren.t>=60);
+  function jala(d){
+    if(!d.tira){d.tira=true;d.freno=Cabina.freno.nuevo();clearInput();Object.assign(p,{x:Cabina.MANDO,y:426,face:1,attack:0,cool:0,moving:false});}
+    Cabina.freno.aprieta(d.freno);d.golpe=steps;haptico();
+  }
+  const haptico=()=>{try{if(touch.matches&&!REDUCE)navigator.vibrate?.(12);}catch{}};
   function mcTick(d,e){
     const t=d.t,f=Jefes.tren.fase(t);
     if(t===0){d.libre=Jefes.libreDe(p.y,d.n++);d.origen=e.x;d.dir=e.face=Math.sign(p.x-e.x)||-1;d.toco=false;A.fx('charge',e.x);}
@@ -1536,52 +1557,87 @@ window.Arena = (() => {
     if(t===d.fin){e.pose=4;e.exp=true;}
     if(++d.t>=d.fin+84){d.t=0;d.fin=d.aviso=undefined;}
   }
-  function frenar(){
-    if(!active()||route?.tren?.fase!=='freno')return;
-    clearInput();$('frenar').hidden=true;
-    route.tren=null;route.detenido=true;route.abordo=false;
-    route.cam=Linea2.sectors[2].start-80;
+  // La palanca llegó abajo: desde aquí el tren frena solo y la llegada es un hecho.
+  function frenar(d){
+    clearInput();d.fase='llega';d.t=0;route.llega=Cabina.falta(0);
     delete route.safe.mc;                 // recien ahora la llegada es de verdad: cerrar aqui ya no devuelve a la pelea
     Object.assign(route.safe,{score,kills,hp:p.hp,elapsed:now,best:p.best||0,assist:!!p.usedAssist});checkpoint();
-    notice('¡FRENANDO!   /   PARQUE O’HIGGINS',120);
+    A.fx('frenazo',p.x);
   }
-  alConfirmar($('frenar'),frenar);      // con la otra mano en la palanca el telefono no emite `click`: hay que oir el dedo
+  // La cámara de la punta: sigue a quien juega hacia la cabina, muestra la pelea y se abre para frenar. En pasos, no en cuadros.
+  function moverVista(){
+    const d=route.tren,V=route.vista??={enc:0,z:1};let enc=0,z=1;
+    if(d?.fase==='paso')enc=capped(p.x-470,0,420);
+    else if(d?.fase==='intro')enc=d.t<46?420:210;
+    else if(d?.fase==='conductor'){const a=Math.min(p.x,d.e.x);enc=capped((p.x+d.e.x)/2-430,0,Math.min(210,Math.max(0,a-90)));}
+    else if(d?.fase==='freno'||d?.fase==='llega'){z=.62;enc=capped(p.x-130,0,330);}
+    else if(route.detenido)enc=capped(p.x-640,0,420);                          // de vuelta al vagon sin perder a quien juega
+    const k=REDUCE?.35:d?.fase==='intro'&&d.t<46?.2:.055;
+    V.enc+=(enc-V.enc)*k;V.z+=(z-V.z)*k;
+    if(Math.abs(enc-V.enc)<.4)V.enc=enc;if(Math.abs(z-V.z)<.002)V.z=z;
+  }
   function pasoTren(){
     if(via!==Linea2||route.safe.index!==2||route.detenido||!route.ultimoTramo||route.apagon.fase!==4)return false;
-    route.rodado=(route.rodado||0)+route.speed;
-    A.rodar(route.speed*.45);
     if(!route.tren){
+      route.rodado=(route.rodado||0)+route.speed;A.rodar(route.speed*.45);
       if(!foes.length&&!reserve.length)entrarTren('mc');
       return true;
     }
-    const d=route.tren,e=d.e;
+    const d=route.tren,e=d.e,V=Cabina.V;
+    // Sin nadie en los mandos el tren se dispara; la palanca lo va sujetando y la frenada lo lleva a cero.
+    const meta=d.fase==='freno'?V.loca-(V.loca-V.frena)*(d.freno?.q||0):['paso','intro','conductor'].includes(d.fase)?V.loca:V.crucero;
+    if(d.fase!=='llega')d.v+=(meta-d.v)*.02;
+    if(d.fase!=='llega'||d.t<Cabina.LLEGADA){route.rodado=(route.rodado||0)+d.v;route.suelo=(route.suelo||0)+d.v*Cabina.PASO;}
+    A.rodar(Math.min(1,d.fase==='mc'||d.fase==='entrada'?.45:d.v*.6));
     if(d.fase==='entrada'){
       e.pose=Math.floor(d.t/15)%2;
       if(++d.t===100){d.fase='mc';d.t=0;}
     }else if(d.fase==='mc'){
       if(e.hp<=0){
-        d.fase='paso';d.t=0;e.pose=5;
+        d.fase='paso';d.t=0;caeJefe(e);
         p.hp=Math.min(100,p.hp+35);p.magic=0;A.fx('power',p.x);
       }else mcTick(d,e);
-    }else if(d.fase==='paso'){
-      if(++d.t>=150&&p.x>=800&&(dx>.1||keys.has('right'))&&foes.length===0)entrarTren('intro');
-    }else if(d.fase==='intro'){
-      if(++d.t>=210){
-        clearInput();d.fase='conductor';d.t=0;d.e=rivalTren('conductor');foes.push(d.e);Firma.sound('last');
+    }else if(d.fase==='paso')d.t++;
+    else if(d.fase==='intro'){
+      const t=++d.t,u=capped((t-14)/34,0,1);
+      if(t===12){A.fx('kick',p.x);A.voice(12,Cabina.X0+90,.92,.5);impact(p.x+30,p.y-100,'#ffde82',2);}
+      p.x=Cabina.MANDO+(610-Cabina.MANDO)*(1-(1-u)**1.7);p.height=u>0&&u<1?58*4*u*(1-u):0;p.face=1;      // vuela de espaldas: una parábola, y cae de pie
+      if(t===48)A.fx('boot',p.x);
+      if(t>=210){
+        p.height=0;freeze=0;clearInput();d.fase='conductor';d.t=0;d.e=rivalTren('conductor');foes.push(d.e);Firma.sound('last');
       }
     }else if(d.fase==='conductor'){
-      if(e.hp<=0){d.fase='freno';e.pose=5;clearInput();bursts=[];A.fx('break',e.x);}
+      if(e.hp<=0){d.fase='freno';d.t=0;d.freno=null;caeJefe(e);clearInput();bursts=[];A.fx('break',e.x);}
       else if(--d.reloj<=0){
         mode='life';clearInput();message('NOS PASAMOS DE ESTACIÓN','El tren siguió de largo. Vuelve a la cabina.','REINTENTAR');
       }else conductorTick(d,e);
+    }else if(d.fase==='freno'){
+      d.t++;
+      if(d.tira){
+        if(assisted&&d.dedo&&controls.has('hit')&&d.t%9===0)jala(d);      // con asistencia basta mantener apretado
+        if(Cabina.freno.paso(d.freno))A.fx('palanca',p.x);
+        p.x=Cabina.MANDO+16-44*d.freno.q;
+        if(d.freno.q>=1)frenar(d);
+      }
+    }else if(d.fase==='llega'){
+      const t=++d.t,N=Cabina.LLEGADA;
+      d.v=V.frena*Math.max(0,1-t/N);route.llega=Cabina.falta(t);
+      if(t===N)A.fx('drag',p.x);
+      if(t>=N+34){                               // detenido en su lugar: se abre la puerta con el contrato de siempre
+        const lejos=Linea2.sectors[2].start-route.cam;
+        route.tren=null;route.detenido=true;route.abordo=false;route.speed=0;route.anden=1;route.llega=null;route.frenaOn=true;
+        route.cam+=lejos;route.rodado-=lejos;A.rodar(0);
+      }
     }
     return true;
   }
   function pistaTren(d){
+    const boton=G()?'TOCA LA PANTALLA':touch.matches?'TOCA FRENAR':'PULSA J';
     if(d.fase==='entrada')return 'MC ZOMBIE   /   «¡ÚLTIMA RIMA ANTES DEL PARQUE!»';
-    if(d.fase==='paso')return foes.length?'DESPEJA EL PASILLO':d.t<105?'¡SEGUNDO AIRE!   ·   SALUD Y ESPECIAL LISTO':'CENTRAL A CONDUCTOR…   /   VE A LA CABINA  ▸';
+    if(d.fase==='paso')return foes.length?'DESPEJA EL PASILLO':enMando()?'EL TREN VA DESBOCADO   /   '+boton:d.t<105?'¡SEGUNDO AIRE!   ·   SALUD Y ESPECIAL LISTO':'CENTRAL A CONDUCTOR…   /   VE A LA CABINA  ▸';
     if(d.fase==='intro')return '';
-    if(d.fase==='freno')return touch.matches?'¡AHORA!   /   TOCA FRENAR':'¡AHORA!   /   PULSA FRENAR O J';
+    if(d.fase==='freno')return d.tira?(assisted?'¡MANTÉN FRENAR!':d.freno.q<.06&&d.t>0?'¡'+boton+' MUCHAS VECES!':steps-d.golpe>40?'¡NO AFLOJES!   /   MÁS RÁPIDO, MÁS FUERZA':'¡DALE, DALE!   /   LA PALANCA CEDE'):enMando()?'¡LA PALANCA!   /   '+boton:'NADIE CONDUCE   /   ENTRA A LA CABINA  ▸';
+    if(d.fase==='llega')return d.t<Cabina.LLEGADA?'¡ESTÁ FRENANDO!':'PARQUE O’HIGGINS';
     if(d.fase==='conductor')return d.e.exp?'¡AHORA!   /   ESTÁ EXPUESTO':d.e.pose===2?'¡SAL DE LA FRANJA!':'EVITA EL CHOQUE   /   VENCE AL CONDUCTOR';
     return {aire:'¡BUSCA EL CARRIL VERDE!',rima:'¡ONDAS!   /   AL CARRIL LIBRE',carga:'¡BAJO!   /   ALÉJATE O SALTA',bajo:'¡SALTA!',acople:'¡ACOPLE!   /   ATACA AHORA',respiro:'PREPARA EL SIGUIENTE ATAQUE'}[Jefes.tren.fase(d.t)];
   }
@@ -1712,7 +1768,9 @@ window.Arena = (() => {
   function cierraSecuencia(){limpiaRelevo();secuencia=null;$('omitir').hidden=true;$('vineta').setAttribute('hidden','');}
   function tick(){
     if(route?.stairs){descend();return;}
-    if(route?.tren?.fase==='intro'||route?.tren?.fase==='freno'){steps++;pasoTren();return;}
+    if(route?.tren||route?.vista)moverVista();
+    if(route?.vista&&!route.tren&&route.vista.enc===0&&route.vista.z===1)route.vista=null;
+    if(['intro','llega'].includes(route?.tren?.fase)||route?.tren?.tira){steps++;advanceEffects();for(const b of bursts)b.life-=dt;bursts=bursts.filter(b=>b.life>0);pasoTren();return;}
     if(freeze>0){freeze--;return;}
     now+=dt;steps++;reinforce();
     gestoTick();recogeBotin();lecturaTick();if(!active())return;
@@ -2161,29 +2219,52 @@ window.Arena = (() => {
     if(steps<e.flash)ctx.filter='brightness(1.9)';
     Jefes.tren.figura(ctx,art[mc?4:7],e.pose,e.x,e.y,h,e.face);ctx.restore();
   }
-  const enCabina=d=>!!d&&['intro','conductor','freno'].includes(d.fase);      // la lamina de la cabina tapa todo: el vagon no se dibuja debajo
+  const vence=()=>({conductor:art[7],mc:art[4],tendidos:art[8]});
+  // La cámara de la punta del tren. Sin ella, el lienzo de siempre. `arr` sube al abrirse, para mostrar techo, ruedas y vía.
+  function marcoTren(){
+    const V=route?.vista;if(!V||via!==Linea2)return null;
+    const arr=-150*(1-V.z)/.38;
+    return {izq:V.enc,der:V.enc+960/V.z,arr,aba:arr+540/V.z,z:V.z,cam:route.cam+(route.rodado||0),px:route.suelo||0,
+      anden:route.detenido?0:route.llega??null,nombre:'Parque O’Higgins',alarma:!!route.tren,brilla:enMando()||!!route.tren?.tira};
+  }
+  const punta=M=>!!M&&M.der>940;
+  function mandos(d){
+    const f=d?.freno;
+    Cabina.tablero(ctx,{q:route.detenido?1:f?.q||0,v:d?.v||0,brilla:enMando()||(!!d?.tira&&d.fase==='freno'),tiembla:d?.tira&&d.fase==='freno'&&!REDUCE&&steps-d.golpe<7?Math.sin(steps*2.1)*.05:0});
+  }
+  function conductorEn(x,y,pose,dir,giro=0){
+    ctx.save();ctx.translate(x,y);if(!giro){ctx.fillStyle='#0e0a20aa';ctx.beginPath();ctx.ellipse(0,-3,58,9,0,0,Math.PI*2);ctx.fill();}
+    ctx.rotate(giro);Jefes.tren.figura(ctx,art[7],pose,0,0,199*hondo(y),dir);ctx.restore();
+  }
+  function echado(d){
+    const x=Cabina.X0+92+(REDUCE?0:Math.sin(steps*.21)*.8),y=424;
+    conductorEn(x,y,4,1,.1);mandos(d);
+    // la cabeza y los hombros, sobre la mesa de los mandos
+    ctx.save();ctx.beginPath();[[0,60],[240,60],[240,270],[190,276],[112,310],[0,330]].forEach(([u,v],i)=>i?ctx.lineTo(Cabina.X0+u,v):ctx.moveTo(Cabina.X0+u,v));ctx.clip();conductorEn(x,y,4,1,.1);ctx.restore();
+  }
+  function dibujaCuerpos(){
+    if(via!==Linea2||!route.caidos)return;
+    for(const q of route.caidos)Cabina.cuerpo(ctx,vence(),q,steps-q.t,hondo(q.y),REDUCE);
+  }
   function fondoTren(d){
     const e=d.e;
     ctx.save();
-    if(enCabina(d)){
-      Jefes.tren.cabina(ctx,art[8],steps,REDUCE);
-      if(d.fase==='intro'){
-        dibujoTren({x:755,y:424,face:-1,pose:d.t<130?4:2,tren:'conductor'});
-        ctx.fillStyle='#120e24f5';ctx.fillRect(172,111,616,79);
-        ctx.strokeStyle='#caff41';ctx.lineWidth=3;ctx.strokeRect(172,111,616,79);
-        ctx.fillStyle=hero.color;ctx.fillRect(181,120,61,61);
-        ctx.drawImage(art[3],64,0,200,200,181,120,61,61);
-        text('¡EL CONDUCTOR SE CONVIRTIÓ!',255,143,21,'#caff41');
-        text('60 S PARA VENCERLO Y EVITAR EL CHOQUE',255,170,17,'#fff');
-      }else if(d.fase==='freno'){
-        dibujoTren(e);text('▼',841,239,30,'#ffda57','center');
-      }else if(e.pose===2||e.pose===3){
+    if(d.fase==='paso'){
+      if(punta(marcoTren()))echado(d);
+      if(!enMando())text('CABINA  ▸',Math.min(880,(route.vista?.enc||0)+760),188,24,'#ccff58','center');
+    }else if(d.fase==='intro'){
+      const t=d.t;
+      if(t<12)echado(d);
+      else if(t<46)conductorEn(Cabina.X0+74,426,3,-1);
+      else{const u=capped((t-46)/100,0,1);conductorEn(Cabina.X0+74+(860-Cabina.X0-74)*u,426-2*u,u<1?Math.floor(t/13)%2:t<190?2:0,-1);}
+    }else if(d.fase==='freno'||d.fase==='llega'){
+      if(d.fase==='freno'&&!d.tira&&!enMando()&&(REDUCE||steps%40<26))text('▼',Cabina.PALANCA,222,38,'#ffda57','center');
+    }else if(d.fase==='conductor'){
+      if(e.pose===2||e.pose===3){
         const w=(d.carga?342:138)*e.face;
         ctx.fillStyle='#ff33298c';ctx.fillRect(e.x,e.y-27,w,54);
         ctx.strokeStyle='#ffdf7d';ctx.lineWidth=3;ctx.strokeRect(e.x,e.y-27,w,54);
       }
-    }else if(d.fase==='paso'){
-      dibujoTren(e);text('CABINA  ▸',844,188,24,'#ccff58','center');
     }else{
       const f=d.fase==='mc'?Jefes.tren.fase(d.t):'entrada';
       if(f==='aire'||f==='rima'){
@@ -2238,7 +2319,7 @@ window.Arena = (() => {
     const usa=player&&!p.moving&&!p.hurt&&(p.eq?.activo||steps<p.tiro);      // rociar o disparar: el brazo se estira
     const larga=player&&!p.eq?p.arma?.id||(p.rota&&p.kind==='hit'&&p.mv&&steps-p.rota.desde<14?p.rota.id:null):null;
     const lleva=player&&!!(p.eq||(larga&&armaDe(larga)));
-    let idx=player?(p.grip||(usa&&!p.attack&&!p.jump)?3:p.jump&&!strike?1:strike?({power:5,kick:4,hit:3})[p.kind]:plant?2:p.moving?[1,2][walk%2]:0)
+    let idx=player?(route?.tren?.tira||p.grip||(usa&&!p.attack&&!p.jump)?3:p.jump&&!strike?1:strike?({power:5,kick:4,hit:3})[p.kind]:plant?2:p.moving?[1,2][walk%2]:0)
       :(a.heavy&&!a.jefe?3:0)+(a.attack||(a.jefe&&['carga','aire','fuego'].includes(poseJefe))?2:walk%2);
     // con algo en las manos, quieto o golpeando, los brazos se arman aparte (cuerpos.js): las dos poses comparten las piernas
     const anda=player&&!p.attack&&!p.grip&&(p.moving||p.jump>0),arma2=lleva&&!!torso&&!p.grip&&(idx===0||idx===3||anda);if(arma2)idx=3;
@@ -2582,10 +2663,18 @@ window.Arena = (() => {
     return steps/60;
   }
   function draw(){
-    $('frenar').hidden=!active()||route?.tren?.fase!=='freno';
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,960,540);
-    if(route){route.reducido=REDUCE;route.paso=steps;route.tema=relojTema();if(!enCabina(route.tren))via.back(ctx,route,art);dibujaBajada();}
+    const M=marcoTren(),mundo=punta(M)||M?.z<1;
+    if(M){ctx.scale(M.z,M.z);ctx.translate(-M.izq,-M.arr);}
+    if(route){
+      route.reducido=REDUCE;route.paso=steps;route.tema=relojTema();
+      if(mundo){Cabina.exterior(ctx,M);ctx.save();ctx.beginPath();ctx.rect(0,0,960,540);ctx.clip();}      // el vagon dibuja contando con el borde del lienzo
+      via.back(ctx,route,art);
+      if(mundo)ctx.restore();
+      if(mundo){Cabina.perfil(ctx,M);if(p.x<Cabina.X0-30&&route.tren?.fase!=='intro')Cabina.butaca(ctx);}
+      dibujaBajada();dibujaCuerpos();
+    }
     if(route?.tren)fondoTren(route.tren);
     if(route?.duelo?.fase==='relevo'){if(relevoPag!==null)Jefes.escena(ctx,relevoPag,art[2]);coach.hidden=true;return;}
     if(route?.stairs>=96){coach.hidden=true;return;}
@@ -2688,8 +2777,21 @@ window.Arena = (() => {
       }
       ctx.restore();
     }
+    if(mundo){if(route.tren?.fase!=='paso'&&!(route.tren?.fase==='intro'&&route.tren.t<12))mandos(route.tren);Cabina.bajos(ctx,M);}
     if(route&&!route.tren)via.front(ctx,route);
+    if(M)ctx.setTransform(scale,0,0,scale,0,0);      // el marcador no se mueve con la cámara
     if(mode==='ready')return;
+    if(route?.tren?.fase==='intro'&&route.tren.t>40){
+      ctx.fillStyle='#120e24f5';ctx.fillRect(172,111,616,79);
+      ctx.strokeStyle='#caff41';ctx.lineWidth=3;ctx.strokeRect(172,111,616,79);
+      ctx.fillStyle=hero.color;ctx.fillRect(181,120,61,61);
+      ctx.drawImage(art[3],64,0,200,200,181,120,61,61);
+      text('¡EL CONDUCTOR SE CONVIRTIÓ!',255,143,21,'#caff41');
+      text('60 S PARA VENCERLO Y FRENAR EL TREN',255,170,17,'#fff');
+    }
+    const frena=enMando()||(!!route?.tren?.tira&&route.tren.fase==='freno');
+    panel.classList.toggle('espera',route?.tren?.fase==='llega');
+    if(panel.classList.contains('frena')!==frena){panel.classList.toggle('frena',frena);$('hit').lastChild.textContent=frena?'FRENAR':'PUÑO';$('hit').setAttribute('aria-label',frena?'Frenar, tocar muchas veces':'Puño, mantener para especial');}
     guidance();
     const dodge=$('dodge');
     // Deja ver las piernas detrás de la segunda fila sin mover su área táctil.
@@ -2699,7 +2801,7 @@ window.Arena = (() => {
       // combate mantiene sus 960 unidades centradas en pantallas anchas.
       const margen=(STAGE_W-960)/2;
       const center=left?x-margen:960-x+margen;
-      const near=a=>Math.abs(a.x-center)<102;
+      const near=a=>Math.abs((M?(a.x-M.izq)*M.z:a.x)-center)<102;
       $(id).classList.toggle('overlap',near(p)||foes.some(near));
     }
     $('grab').classList.toggle('available',!!canGrab());
@@ -2722,7 +2824,18 @@ window.Arena = (() => {
       const sector=via.sectors[n];
       ctx.fillStyle='#110e21dd';ctx.fillRect(294,12,381,61);
       const hecho=via.avance(route,p),jefe=route.duelo?.fase==='pelea'?foes.find(e=>e.jefe):null,paco=foes.find(e=>e.paco);
-      if(route.tren?.e&&route.tren.e.hp>0){
+      if(['freno','llega'].includes(route.tren?.fase)){
+        // Arriba, cuánto cede la palanca. Abajo, el tren acercándose al Parque.
+        const d=route.tren,q=d.freno?.q||0,ya=d.fase==='llega',u=ya?.62+.38*(1-Cabina.falta(d.t)/Cabina.TRAMO):Math.min(.62,.3+.32*(1-Math.exp(-(d.t)/420)));
+        text(ya?'FRENANDO':'FRENO',308,33,15,'#ffedbc');
+        ctx.fillStyle='#0c0a18';ctx.fillRect(402,19,262,17);ctx.fillStyle='#3b3354';ctx.fillRect(404,21,258,13);
+        ctx.fillStyle=q>=1?'#c5ff48':q>.5?'#ffd84a':'#ff7a45';ctx.fillRect(404,21,258*q,13);
+        ctx.fillStyle='#0c0a18';for(let k=1;k<4;k++)ctx.fillRect(403+64.5*k,21,2,13);
+        ctx.fillStyle='#ffd100';ctx.fillRect(318,51,330,5);
+        for(const x of [318,648]){ctx.fillStyle='#ffd100';ctx.beginPath();ctx.arc(x,53.5,7,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,53.5,3.6,0,7);ctx.fill();}
+        const tx=318+330*u;ctx.fillStyle='#fff6db';ctx.beginPath();ctx.roundRect(tx-15,46,30,14,[3,8,8,3]);ctx.fill();ctx.fillStyle='#19142b';for(let k=0;k<3;k++)ctx.fillRect(tx-11+k*7,49,5,5);
+        ctx.font='700 11px '+LETRA;ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText('Toesca',308,70);ctx.textAlign='right';ctx.fillText('Parque O’Higgins',662,70);ctx.textAlign='left';
+      }else if(route.tren?.e&&route.tren.e.hp>0){
         const {e,reloj}=route.tren,mc=e.tren==='mc';
         text(mc?'MC ZOMBIE':'CONDUCTOR    ·    '+Math.ceil(reloj/60)+' S',484,36,19,!mc&&reloj<=900?'#ff8062':'#ffedbc','center');
         ctx.fillStyle='#522235';ctx.fillRect(311,47,346,13);
@@ -3077,7 +3190,7 @@ window.Arena = (() => {
     if(mode==='error'){mode='off';open(hero,repite||(route?route.via:false));return;}
     if(mode==='life'&&route?.tren){
       const q=route.reintento;
-      reset();route.speed=1;
+      reset();route.speed=1;route.vista=null;
       if(q){score=q.score;kills=q.kills;p.hp=100;p.best=q.best;now=q.now;}      // perder con el conductor, por golpes o por tiempo, devuelve la salud entera
       entrarTren(q?'intro':'mc');resume();return;
     }

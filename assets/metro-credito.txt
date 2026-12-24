@@ -5,3 +5,13 @@ https://creativecommons.org/licenses/by/4.0/
 Adaptación para assets/riel.mp3: extractos de la pista sonora (12, 24, 30,
 41.8 y 46.5 s), mezcla mono, filtros, normalización, fundidos y compresión MP3.
 En el juego se añaden síntesis, cambios de velocidad y repetición.
+
+Adaptación para assets/metro-52.mp3: la frenada larga estira el corte de
+frenado de la misma grabación y baja su tono; el aire y el aviso de las puertas
+también salen de ella. La hoja que corre y los topes son síntesis.
+El trinquete de la palanca es «metalLatch», de Kenney (kenney.nl), CC0 1.0.
+
+18Z · Letra de la señalética
+En el iPhone se usa Helvetica Neue, que ya viene en el sistema. En los demás,
+assets/metro18.woff2: recorte de Liberation Sans Bold, SIL Open Font License 1.1.
+https://github.com/liberationfonts/liberation-fonts

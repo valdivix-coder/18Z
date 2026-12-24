@@ -42,9 +42,9 @@ const laboratorio18=(()=>{
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=124">
-<link rel="stylesheet" href="historia.css?v=124">
-<link rel="preload" href="demo.js?v=124" as="script">
+<link rel="stylesheet" href="demo.css?v=125">
+<link rel="stylesheet" href="historia.css?v=125">
+<link rel="preload" href="demo.js?v=125" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -278,7 +278,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B124</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B125</span></div>
   <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -346,7 +346,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="coach" role="status" aria-live="polite" hidden></div>
     <div id="gestoEtiqueta" aria-hidden="true" hidden></div>
     <div id="pad"><div></div></div>
-    <button id="frenar" type="button" hidden>FRENAR</button>
     <button id="hit" aria-label="Puño, mantener para especial"><b>J</b>PUÑO</button>
     <button id="dodge" aria-label="Esquivar, barra espaciadora"><b>↕</b>ESQUIVA</button>
     <button id="jump" aria-label="Salto, tecla L"><b>L</b>SALTO</button>
@@ -419,7 +418,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=124"></script>
+<script src="identidad.js?v=125"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -823,6 +822,7 @@ var A = {
     if(!this.on||this.paused||!this.live())speed=0;
     if((speed>0||preparar)&&this.on&&ctx&&!this.cargaRiel){
       // Si falla, se vuelve a pedir en 15 s: antes un corte dejaba el tren sin su sonido hasta cerrar el juego.
+      if(!this.metro)fetch('assets/metro-52.mp3').then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{this.metro=b;}).catch(()=>{});
       this.cargaRiel=fetch('assets/riel.mp3').then(r=>r.arrayBuffer())
         .then(a=>ctx.decodeAudioData(a)).then(b=>{this.riel=b;}).catch(()=>{setTimeout(()=>{this.cargaRiel=null;},15000);});
     }
@@ -849,8 +849,12 @@ var A = {
     m.src.playbackRate.setTargetAtTime((m.real?1:.16)*(.52+.48*speed),ctx.currentTime,.07);
     m.g.gain.setTargetAtTime(speed*(m.real?.27:.022),ctx.currentTime,.055);
   },
+  toca:function(buffer,out,t,desde,dura,nivel){
+    const s=this.ctx.createBufferSource(),g=this.ctx.createGain();s.buffer=buffer;g.gain.value=nivel;s.connect(g);g.connect(out);s.start(t,desde,dura);
+    if(dura>2){this.largo=s;s.onended=()=>{if(this.largo===s)this.largo=null;};}      // la frenada larga se corta si se pausa o se sale
+  },
   level:function(){
-    if(this.paused)this.rodar(0);
+    if(this.paused){this.rodar(0);if(this.largo){try{this.largo.stop();}catch{}this.largo=null;}}
     if(!this.track)return;
     this.track.gain.cancelScheduledValues(this.ctx.currentTime);
     const v=!$("album").hidden?.72:this.fighting?(this.paused?.085:.215+this.wave*.048):this.cue==="elenco"?.51:.67;
@@ -864,6 +868,7 @@ var A = {
   scene:function(name,restart=false){
     if(name===this.cue&&!restart)return;
     this.rodar(0);
+    if(this.largo){try{this.largo.stop();}catch{}this.largo=null;}
     this.cue=name;
     this.fighting=$("album").hidden && !["cenizas","elenco"].includes(name);
     const epoch=++this.serial;
@@ -950,7 +955,15 @@ var A = {
     };
     if(kind==="kick"||kind==="punch"||kind==="hurt")this.duck();
     switch(kind){
+      // C08 · assets/metro-52.mp3, hecho con el NS-16 real (herramientas/metro_sonido.py). Sin él, la síntesis de más abajo.
+      case 'frenazo': case 'palanca': {
+        if(this.metro){this.toca(this.metro,out,t,...(kind==='frenazo'?[0,6.38,.62]:[9.1,.25,.8]));break;}
+        if(kind==='palanca'){layer(1,2600,700,.2,.07);layer(0,320,150,.16,.09);}
+        else{layer(1,3400,1500,.1,5.6,.3);layer(0,2900,1900,.03,5.5,.4);layer(0,2130,1390,.03,5.5,.4);layer(1,900,300,.2,.7,.02,5.6);}
+        break;
+      }
       case 'arranque': case 'freno': case 'abre': case 'cierra': {
+        if(this.metro&&(kind==='abre'||kind==='cierra')){this.toca(this.metro,out,t,...(kind==='abre'?[6.48,1.04,.6]:[7.62,1.38,.5]));break;}
         // Un chasquido neumático marca el contacto, incluso sin red.
         const [offset,dur]=({arranque:[5.35,2],freno:[3,1],abre:[4,.7],cierra:[4.7,.65]})[kind];
         if(this.riel){
@@ -1853,15 +1866,16 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=124"></script>
-<script src="game/zombis.js?v=124"></script>
-<script src="game/stages.js?v=124"></script>
-<script src="game/metro.js?v=124"></script>
-<script src="game/equipo.js?v=124"></script>
-<script src="game/armas.js?v=124"></script>
-<script src="game/cuerpos.js?v=124"></script>
-<script src="game/ramadas.js?v=124"></script>
-<script src="game/jefes.js?v=124"></script>
-<script src="game/fonda.js?v=124"></script>
-<script src="demo.js?v=124"></script>
+<script src="game/historia.js?v=125"></script>
+<script src="game/zombis.js?v=125"></script>
+<script src="game/stages.js?v=125"></script>
+<script src="game/metro.js?v=125"></script>
+<script src="game/equipo.js?v=125"></script>
+<script src="game/armas.js?v=125"></script>
+<script src="game/cuerpos.js?v=125"></script>
+<script src="game/ramadas.js?v=125"></script>
+<script src="game/jefes.js?v=125"></script>
+<script src="game/cabina.js?v=125"></script>
+<script src="game/fonda.js?v=125"></script>
+<script src="demo.js?v=125"></script>
 </body></html>

@@ -260,20 +260,6 @@ const Jefes=(()=>{
     figura(c,img,i,x,y,h,dir=-1){
       c.save();c.translate(x,y);c.scale(-dir,1);
       c.drawImage(img,i%3*384,Math.floor(i/3)*384,384,384,-h/2,-h*489/512,h,h);c.restore();
-    },
-    cabina(c,img,pasos,quieto){
-      c.drawImage(img,0,0,960,540);
-      if(quieto)return;
-      // Durmientes en perspectiva: el paso se acelera al alejarse del horizonte.
-      c.save();
-      for(let i=0;i<12;i++){
-        const k=((i+pasos/9)%12/12)**2,w=2+34*k;
-        c.fillStyle='#facb9780';c.fillRect(480-w,181+k*50,2*w,1+2*k);
-      }
-      for(let i=0;i<10;i++){
-        c.fillStyle=(Math.floor(pasos/27)+i)%4?'#9adeda':'#f66444';c.fillRect(552+i*5,265,3,3);
-      }
-      c.restore();
     }
   };
   return {tren,LUCIA,carrilDe,ordenDe,DURA,momento,libreDe,sacos,sarten,dibujaSaco,dibujaCarriles,EMPERADOR,RELEVO,fase,golpe,preparar,atlas,rects,escena};

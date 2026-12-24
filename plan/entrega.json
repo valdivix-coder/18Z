@@ -1,20 +1,21 @@
 {
  "fecha": "24 de diciembre de 2026",
  "aqui": "Metro",
- "titulo": "Maqueta: la cabina del Metro, de costado",
+ "titulo": "Frena el tren con tus propias manos",
  "hecho": [
-  "Al perder con el conductor vuelves con 100 de salud.",
-  "El conductor y MC Zombie quedaron a escala de los luchadores.",
-  "Maqueta de la nueva escena: seis cuadros hechos en el juego.",
-  "Lámina de medidas: por qué la cabina se veía enorme."
+  "Los jefes vencidos quedan muertos en el piso.",
+  "Cabina de costado y rieles apoyados en el suelo.",
+  "Aprieta muchas veces FRENAR y la palanca cede.",
+  "El tren se detiene justo en Parque O’Higgins.",
+  "Frenada y puertas con el sonido de un NS-16 real."
  ],
- "ahora": "B124 en la rama arte/maestro. La escena de costado es una maqueta: se programa cuando la apruebes. La versión pública sigue en B115.",
+ "ahora": "B125 en la rama arte/maestro. La escena final del Metro se juega completa. La versión pública sigue en B115.",
  "falta": {
   "cod": "La victoria y el final oscuro.",
-  "arte": "Nada frenado por arte. Falta comparar la cabina con fotos.",
+  "arte": "Nada frenado por arte. Falta comparar los letreros con fotos.",
   "tel": "Mediciones en iPhone y Android."
  },
- "probar": "Entra, elige PRUEBAS y luego MC Zombie o Cabina para ver los nuevos tamaños.",
+ "probar": "Entra, elige PRUEBAS y luego Cabina. Vence al conductor y frena.",
  "enlace": "https://18-z-git-arte-maestro-neuralia1.vercel.app/?niveles=1",
- "boton": "JUGAR B124"
+ "boton": "JUGAR B125"
 }

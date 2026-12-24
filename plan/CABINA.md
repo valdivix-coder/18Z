@@ -1,13 +1,13 @@
 # C08 · Último tren al Parque
 
-**Corte B123 · Jugable y con reanudación en arte/maestro.** La columna de trabajo siguiente distingue lo medido de las metas. Los criterios de la ficha C08 están en `test-metro` y `test-cabina`; dificultad, tacto y lectura en teléfono quedan en A11.
+**Corte B125 · Jugable, con la cabina de costado y freno a pulso, en arte/maestro.** La columna de trabajo siguiente distingue lo medido de las metas. Los criterios de la ficha C08 están en `test-metro` y `test-cabina`; dificultad, tacto y lectura en teléfono quedan en A11.
 
 | Punto | Estado en la vista de desarrollo |
 | --- | --- |
 | Entrada | [Elegir nivel](https://18-z-git-arte-maestro-neuralia1.vercel.app/?niveles=1) en portada. Datos temporales en memoria. Abrir de nuevo para reiniciar. |
 | Después de Toesca | Espera a limpiar el vagón tras C07. MC Zombie tiene 420 de vida. El acople abre la ventana de daño completo. |
 | Premio | Segundo aire suma hasta 35 de salud y libera el especial. Tras la derrota deja pasar por la derecha. |
-| Cabina | B121 usa cabina-02 con doble manómetro, radio, vía en trinchera y freno a la derecha. Interpretación de ficción pendiente de contraste fotográfico. Cartela de 3,5 s y luego 3600 pasos de combate. Conductor con 1240 de salud y resistencia fuera de la recuperación. |
+| Cabina | De costado, ver la tabla de más abajo. Antes de los 60 s hay 3,5 s en que el conductor despierta y empuja. Conductor con 1240 de salud y resistencia fuera de la recuperación. `assets/cabina-02.webp`, la vista de frente, ya no se carga; se conserva. |
 | Medición | En la simulación de puños y cambio de carril con Pedrito, 676 pasos contra el MC y 2071 contra el conductor. Quedaron 1530 pasos del reloj, unos 25,5 s. No son segundos de pared. |
 | Control | Si vence el reloj se reintenta la cabina. Al despejar Toesca el control pasa a `parque` con la marca `mc:true`: cerrar la aplicación, o perder una vida antes de los jefes, vuelve al inicio de MC Zombie. También desde la cabina, porque su instantánea vive solo en memoria. FRENAR borra la marca y guarda la llegada. Un control en `parque` sin marca, o con una marca distinta, vale como antes. |
 | Avisos | Con y sin asistencia, reaccionando 0,4 s tarde, ondas, bajo, manotazo y embestida dejan salida ilesa desde todas las posiciones probadas. Quedarse quieto duele. |
@@ -17,16 +17,23 @@
 
 Las secciones siguientes son especificaciones de diseño.  El conductor reemplaza al guitarrista. No hay otro músico después de MC Zombie. Mantener los controles de combate, el daño, los alcances y los tiempos de personajes existentes. Cada bloque requiere revisión antes del siguiente.
 
-## Rediseño en perfil, PENDIENTE DE APROBACIÓN (24 dic)
+## La punta del tren · B125, construida
 
-Observación de Simón: el Metro se ve de costado, de la cola a la punta, pero la cabina actual se ve de frente y mide 960 unidades. A la escala del juego (177 unidades = 1,72 m, 103 por metro) son 9,3 m para un coche de unos 2,5 m de ancho. [Secuencia](../arte/maquetas/cabina/secuencia.png) y [medidas](../arte/maquetas/cabina/medidas.png), retratadas dentro del motor con `arte/maquetas/cabina/retratar.py`; el dibujo de la cabina está en `perfil.js`. Nada de esto está todavía en el juego.
+**Objetivo (Simón, 24 dic).** Vencer al conductor, entrar a la cabina y frenar el tren a pulso, viéndolo llegar y detenerse justo en Parque O’Higgins, todo mirado de costado. El dibujo y las reglas puras están en `game/cabina.js`; la secuencia, en `pasoTren` y `moverVista` (demo.js). La [maqueta](../arte/maquetas/cabina/secuencia.png) y las [medidas](../arte/maquetas/cabina/medidas.png) quedan como antecedente.
 
-1. Cae MC Zombie. La cámara sigue a la persona hacia la punta: tabique, cabina de 184 unidades (1,8 m, estimado) y vía por delante. El conductor está echado sobre el tablero y el tren acelera.
-2. Al alcanzar la palanca, el puño pasa a decir FRENAR. Al tocarlo, el conductor despierta y empuja a quien juega de vuelta al vagón.
-3. Pelea en el vagón, de 36 a 706, con la cabina a la vista. Mismos 60 s, salud, alcances y avisos.
-4. Vencido, queda sentado en el vagón. Se entra a la cabina y se toca FRENAR. Opción A, todo de perfil. Opción B, la palanca en primer plano con el arte actual (`cabina-02`), que ahí sí corresponde: es lo que ve quien conduce.
+| Etapa | Cómo quedó | Se comprueba en |
+| --- | --- | --- |
+| 1 · Jefes caídos | Paco, MC Zombie y el conductor quedan muertos en el piso, con los ojos cerrados y sin encimarse. `herramientas/caidos.py` hace `assets/caidos-01.webp`; viven en `route.caidos` | `test-cabina` freno, `test-blindado` |
+| 2 · Cabina y vía | 184 unidades de fondo. El riel está 113 bajo el piso; durmientes, piso de la cabina y piso del vagón comparten el punto de fuga (480, −376). Ruedas de neumático, pista, riel y barras guía | `test-cabina` freno |
+| 3 · Freno a pulso | Fase `freno`: la vista se abre a 0,62. Se camina a la palanca; cada golpe suma fuerza y la fuerza se va sola (`Cabina.freno`). Cuatro topes que no se pierden. No hay derrota. A 6 golpes por segundo tarda unos 4 s; con asistencia basta mantener | `test-cabina` freno y dedos |
+| 4 · Llegada | Fase `llega`: 340 pasos de frenado parejo. La distancia es `falta(t)`, una parábola que termina en cero con el andén en su lugar. El andén que llega y el detenido son el mismo dibujo (`anden2`) | `test-cabina` freno, `test-metro` |
+| 5 · Sonido | `assets/metro-52.mp3` desde la grabación real del NS-16: `herramientas/metro_sonido.py`. Créditos en `assets/metro-credito.txt` | `test-cabina` freno |
 
-Al construirlo: el tabique es el límite derecho de la pelea y hay que comprobar que toda embestida (342 unidades) deja salida; FRENAR vive en el botón principal y no acepta el toque que dio el último golpe; reanudar sigue entrando por MC Zombie.
+La pelea sigue en el vagón con los límites de siempre (50 a 910): no cambió ningún parámetro de combate. Solo quien juega puede pasar a la cabina, y solo con el paso libre (`clamp`).
+
+**Señalética.** Metro adoptó Helvetica Neue en 2026 según la prensa; el iPhone la trae y los demás usan un recorte de Liberation Sans. La estación tiene andenes laterales, dos vías y va en terraplén en medio de la autopista. **El letrero (fondo, medidas, ubicación) es una interpretación:** esta red no deja abrir fotos. Falta compararlo con fotos de la estación.
+
+**Sonidos descartados.** `series-ai/jam-ready-assets` trae frenos y puertas de tren, pero su licencia prohíbe usarlos fuera de su plataforma hasta 2028. No usar.
 
 ## 1 · Continuidad de utilería
 

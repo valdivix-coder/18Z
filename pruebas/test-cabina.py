@@ -3,11 +3,13 @@
 test-metro recorre los dos duelos con los ocho luchadores. Aqui va lo demas que pide la ficha:
  1 · cerrar la aplicacion en la pelea vuelve al INICIO DEL JEFE, no a Toesca; un guardado antiguo en `parque` sigue valiendo;
  2 · la llegada se acredita recien al frenar, una vez, con un solo bono;
+ 3 · el freno: caminar a la palanca, apretar muchas veces, mas rapido es mas fuerza, y el anden queda justo en su sitio;
  3 · FRENAR, PAUSA y la lectura responden con la otra mano en la palanca, en las dos manos y en los dos esquemas;
  4 · todo aviso deja una salida, con y sin asistencia, a quien reacciona 0,4 s tarde; y quedarse quieto si duele;
- 5 · la pausa congela el ciclo, y cada aviso tambien se lee.
+ 5 · la pausa congela el ciclo, y cada aviso tambien se lee;
+ 6 · los tres jefes quedan tendidos en el piso, y la via se dibuja acostada: una sola perspectiva con el piso del vagon.
 Los dedos son sinteticos: no reemplaza un telefono.
-Por partes, para trabajar: `python3 test-cabina.py guardado`, `dedos` o `avisos`. Sin nada, todo."""
+Por partes, para trabajar: `python3 test-cabina.py guardado`, `dedos`, `freno` o `avisos`. Sin nada, todo."""
 import json, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -20,6 +22,7 @@ CLAVE = "18z.l2.v1."
 BASE = {"version": 2, "hp": 64, "lives": 2, "kills": 60, "score": 9100, "elapsed": 210.5, "best": 14, "assist": False}
 TARDE = 24          # pasos: 0,4 s antes de mover un dedo
 
+JALA = "for(let i=0;i<900&&route.tren.fase==='freno';i++){if(i%8===0){press('hit');release('hit');}tick();}"      # apretar 7,5 veces por segundo
 PARTE = sys.argv[1] if len(sys.argv) > 1 else ""
 toca = lambda n: PARTE in ("", n)
 
@@ -60,7 +63,7 @@ with sync_playwright() as pw:
             run(pg, PARA + "route.tren.e.hp=0;route.tren.fase='mc';tick();entrarTren('intro');for(let i=0;i<260;i++)tick();return 0")
             s = lee(pg, h); ok(s.get("mc") is True and s["score"] == 9100, h + ": desde la cabina, el guardado sigue siendo el del jefe", s); pg.evaluate("probe('exit()')")
         pg.reload(); portada(pg); guarda(pg, "lamon", estacion="parque", mc=True); abre(pg, "lamon")
-        run(pg, PARA + "tick();foes=[];entrarTren('intro');for(let i=0;i<211;i++)tick();route.tren.e.hp=0;freeze=0;tick();score=9500;kills=62;press('hit');release('hit');return 0")
+        run(pg, PARA + "tick();foes=[];entrarTren('intro');for(let i=0;i<211;i++)tick();route.tren.e.hp=0;freeze=0;tick();score=9500;kills=62;p.x=Cabina.MANDO;" + JALA + "return 0")
         s = lee(pg, "lamon"); ok("mc" not in s and s["estacion"] == "parque" and s["kills"] == 62 and s["score"] == 9500, "al frenar la llegada queda guardada y la marca se va", s)
         pg.reload(); portada(pg); abre(pg, "lamon"); r = run(pg, PARA + "for(let i=0;i<120;i++)tick();" + DONDE)
         ok(r[0] is None and r[2:4] == [62, 9500] and r[6] == 1, "cerrar después de frenar vuelve al Parque, sin repetir jefes", r)
@@ -80,6 +83,7 @@ with sync_playwright() as pw:
             c = "q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width,r.height,r.left,r.top,r.right,r.bottom]}"
             palanca = pg.evaluate(c, "#pad") if pg.is_visible("#pad") else [PAL[0], PAL[1]]
             x, y = palanca[0] + 18, palanca[1]; q = pg.evaluate(c, sel)
+            if sel == "#fight": q[0] = pg.viewport_size["width"] - PAL[0]      # con gestos: el lado de la accion, no el borde entre zonas
             dedo(cdp, "touchStart", (1, x, y)); pg.wait_for_timeout(70); dedo(cdp, "touchStart", (1, x, y), (2, q[0], q[1])); pg.wait_for_timeout(50)
             dedo(cdp, "touchEnd", (2, q[0], q[1])); pg.wait_for_timeout(120); return q, lambda: (dedo(cdp, "touchEnd"), pg.wait_for_timeout(80))
         for ancho, alto in ((844, 390), (640, 360)):
@@ -91,14 +95,57 @@ with sync_playwright() as pw:
                     pg.evaluate("z=>{$('leftHand').checked=z}", zurda); guarda(pg, "pedrito", estacion="parque", mc=True); abre(pg, "pedrito")
                     run(pg, "p.inv=9999;foes=[];entrarTren('intro');route.tren.t=209;return 0"); pg.wait_for_function("probe('route.tren.fase')==='conductor'")
                     run(pg, "p.inv=9999;return 0"); q, suelta = con_palanca(pg, cdp, "#pause"); m = pg.evaluate("Arena.state.mode"); suelta(); ok(m == "pause", quien + ": PAUSA responde con la palanca tomada", m)
-                    pg.wait_for_timeout(560); pg.tap("#retry"); pg.wait_for_function("Arena.state.mode==='fight'"); run(pg, "p.inv=9999;route.tren.e.hp=0;return 0"); pg.wait_for_selector("#frenar:not([hidden])")
-                    q, suelta = con_palanca(pg, cdp, "#frenar"); r = run(pg, "return [!!route.detenido,route.tren??null]"); suelta()
-                    ok(r == [True, None], quien + ": FRENAR responde con la palanca tomada", r)
-                    ok(min(q[2], q[3]) >= 56 and q[4] >= 0 and q[5] >= 0 and q[6] <= ancho and q[7] <= alto, quien + ": FRENAR mide al menos 56 px y cabe entero", q)
+                    pg.wait_for_timeout(560); pg.tap("#retry"); pg.wait_for_function("Arena.state.mode==='fight'"); run(pg, "p.inv=9999;route.tren.e.hp=0;return 0"); pg.wait_for_function("probe('route.tren.fase')==='freno'")
+                    run(pg, "p.x=Cabina.MANDO;p.y=426;return 0"); pg.wait_for_selector("#arena.frena"); pg.wait_for_timeout(120)
+                    q, suelta = con_palanca(pg, cdp, "#fight" if gestos else "#hit"); r = run(pg, "return [!!route.tren.tira,route.tren.freno?.golpes]"); suelta()
+                    ok(r == [True, 1], quien + ": FRENAR responde con la palanca tomada, un golpe por toque", r)
+                    if not gestos: ok(min(q[2], q[3]) >= 56 and q[4] >= 0 and q[5] >= 0 and q[6] <= ancho and q[7] <= alto, quien + ": FRENAR mide al menos 56 px y cabe entero", q)
                     ok(not pg.fallos, quien + ": sin errores", pg.fallos[:2]); pg.context.close()
         pg = nueva(); cdp = pg.context.new_cdp_session(pg); abre(pg, "lamami", True); pg.wait_for_function("Arena.state.mode==='fight'")
         run(pg, "foes=[];reserve=[];route.locked=false;route.safe.index=1;route.cam=1000;p.x=350;return 0"); pg.wait_for_selector("#mirar:not([hidden])")
         q, suelta = con_palanca(pg, cdp, "#mirar"); r = pg.evaluate("[Historia.abierta,Historia.pagina]"); suelta(); ok(r == [True, "repite"], "la transmisión se abre con la palanca tomada y no se salta la primera página", r); pg.context.close()
+
+    # ---------- 3 y 6 · el freno, la llegada y los caidos ----------
+    if toca("freno"):
+        pg = nueva()
+        r = pg.evaluate("""()=>{const v={};for(const cada of [0,60,20,10,6]){const d=Cabina.freno.nuevo();let n=0,pierde=0,tope=0;for(;n<3600&&d.q<1;n++){if(cada&&n%cada===0)Cabina.freno.aprieta(d);Cabina.freno.paso(d);if(d.tope<tope||d.q<d.tope/4-1e-9)pierde++;tope=d.tope;}v[cada]=[d.q>=1?n/60:null,pierde];}return v}""")
+        ok(r["0"][0] is None and r["20"][0] > r["10"][0] > r["6"][0] and 2 < r["6"][0] < 4 and r["20"][0] < 14, "mientras más seguido se aprieta, antes baja la palanca; sin apretar no baja", r)
+        ok(all(x[1] == 0 for x in r.values()), "lo ganado en cada tope no se pierde al descansar", r)
+        for h in ("pedrito", "lamon", "falzate"):
+            guarda(pg, h, estacion="parque", mc=True, hp=100); abre(pg, h)
+            r = run(pg, PARA + """tick();route.tren.e.x=420;route.tren.e.hp=0;const fuera=[],avisos=[],fx=A.fx;A.fx=(k,...a)=>{avisos.push(k);return fx.call(A,k,...a)};
+              const mira=()=>{const V=route.vista;if(!V)return;const x=(p.x-V.enc)*V.z;if(x<30||x>930)fuera.push([route.tren?.fase,Math.round(p.x),Math.round(x)]);},paso=()=>{tick();mira();};
+              route.tren.fase='mc';paso();const cae=route.caidos.length;for(let i=0;i<70;i++)paso();
+              press('right');for(let i=0;i<500&&!enMando();i++)paso();release('right');const aqui=[p.x>=Cabina.MANDO-34,p.y];press('hit');release('hit');
+              let alto=0,atras=p.x;while(route.tren.fase==='intro'){paso();alto=Math.max(alto,p.height);}atras-=p.x;
+              route.tren.e.x=430;p.inv=99;route.tren.e.hp=0;freeze=0;paso();for(let i=0;i<60;i++)paso();
+              const pinta=()=>{const s=[],f=ctx.drawImage;ctx.drawImage=function(im,...a){if(im===art[8])s.push('tendido');if(im===art[7])s.push('de pie');return f.call(this,im,...a)};draw();ctx.drawImage=f;return s;};const muertos=pinta();
+              const zoom=route.vista.z,golpeA=score;press('right');for(let i=0;i<600&&!enMando();i++)paso();release('right');const s0=route.suelo;
+              """ + JALA.replace("tick()", "paso()") + """const jalado=route.suelo-s0,v=[route.tren.v],puertas=[],s1=route.suelo;let ult=route.tren.v,sube=0;
+              while(route.tren){paso();if(route.tren){if(route.tren.v>ult+1e-9)sube++;ult=route.tren.v;}puertas.push(route.doors);}
+              const recorre=route.suelo-s1,fin=[route.cam===Linea2.sectors[2].start,route.speed,route.doors,route.detenido];
+              for(let i=0;i<60;i++)paso();const abierta=route.doors,baja0=route.stairs;for(let i=0;i<120;i++)paso();const espera=route.stairs;press('left');for(let i=0;i<400&&!route.stairs;i++)paso();release('left');
+              A.fx=fx;return {cae,aqui,alto,atras,muertos,zoom,jalado,sube,ult,recorre,tramo:Cabina.TRAMO,puertas:Math.max(...puertas),fin,abierta,espera,x:p.x,sale:route.stairs>0,cuerpos:route.caidos.map(q=>[q.tipo,q.x]),fuera:fuera.slice(0,4),n:avisos.filter(k=>k==='frenazo').length,topes:avisos.filter(k=>k==='palanca').length};""")
+            ok(r["cae"] == 1 and r["aqui"][0] and 406 <= r["aqui"][1] <= 446 and r["alto"] > 40 and r["atras"] > 380, h + ": camina a la cabina, toca la palanca y el conductor lo devuelve volando al vagón", r)
+            ok(r["muertos"] == ["tendido", "tendido"] and [q[0] for q in r["cuerpos"]] == ["mc", "conductor"] and abs(r["cuerpos"][0][1] - r["cuerpos"][1][1]) >= 190, h + ": MC Zombie y el conductor quedan muertos en el piso, sin encimarse, hasta bajar", [r["muertos"], r["cuerpos"]])
+            ok(r["zoom"] < .7 and not r["fuera"], h + ": la pantalla se abre y quien juega nunca sale de ella", [r["zoom"], r["fuera"]])
+            ok(r["jalado"] > 2000 and r["sube"] == 0 and r["ult"] < .01 and abs(r["recorre"] - r["tramo"]) < 12, h + ": la vía avanza mientras se jala y la frenada termina justo en el andén", [r["jalado"], r["sube"], r["ult"], r["recorre"], r["tramo"]])
+            ok(r["puertas"] == 0 and r["fin"] == [True, 0, 0, True] and r["abierta"] == 1 and r["espera"] == 0 and r["sale"], h + ": puertas cerradas hasta parar, se abren solas y se baja caminando a la puerta", r)
+            ok(r["n"] == 1 and r["topes"] == 4, h + ": un solo frenazo y los cuatro topes de la palanca", [r["n"], r["topes"]]); pg.evaluate("probe('exit()')")
+        r = pg.evaluate("""()=>{const l=()=>{const c=document.createElement('canvas');c.width=960;c.height=540;return c.getContext('2d',{willReadFrequently:true})},g=l(),h=l(),b=Linea2.create('tatan',false);Object.assign(b,{safe:{...b.safe,index:2},cam:1620,speed:0,doors:0,anden:1});b.apagon.fase=4;
+          Linea2.back(g,{...b,llega:0});Linea2.back(h,{...b});const A=g.getImageData(0,0,960,540).data,B=h.getImageData(0,0,960,540).data;let m=0;for(let i=0;i<A.length;i++)m=Math.max(m,Math.abs(A[i]-B[i]));return m}""")
+        ok(r == 0, "el andén que llega y el andén detenido son el mismo dibujo: no salta al parar", r)
+        r = pg.evaluate("""()=>{const [u,v]=[480,-376],corte=(a,b,ref)=>{const y1=ref,y2=ref+120,x1=a,x2=Cabina.hacia(a,y2,ref),X1=b,X2=Cabina.hacia(b,y2,ref);const m1=(x2-x1)/(y2-y1),m2=(X2-X1)/(y2-y1),y=y1+(X1-x1)/(m1-m2);return [Math.round(x1+m1*(y-y1)),Math.round(y)]};
+          return [corte(0,900,381),corte(1300,1700,494),Math.abs(Cabina.hacia(900,540,381)-(900+(900-480)*.21))<.6]}""")
+        ok(r == [[480, -376], [480, -376], True], "piso del vagón y durmientes van al mismo punto de fuga", r)
+        guarda(pg, "tatan", estacion="parque", mc=True, hp=100); abre(pg, "tatan"); LISTO = PARA + "tick();entrarTren('intro');while(route.tren.fase==='intro')tick();route.tren.e.hp=0;freeze=0;tick();p.x=Cabina.MANDO;"
+        r = run(pg, LISTO + "press('hit','p9');controls.set('hit',9);for(let i=0;i<300;i++)tick();const sin=route.tren.freno.q;assisted=true;for(let i=0;i<500&&route.tren.fase==='freno';i++)tick();controls.delete('hit');return [sin,route.tren.fase]")
+        ok(r[0] < .1 and r[1] == "llega", "con asistencia basta mantener apretado; sin ella hay que apretar", r)
+        r = run(pg, "cancelAnimationFrame(frame);for(let i=0;i<50;i++)tick();const a=[route.tren.t,route.suelo,route.llega];pause();for(let i=0;i<4;i++)loop(performance.now()+i*200);const b=[route.tren.t,route.suelo,route.llega];resume();cancelAnimationFrame(frame);tick();return [a,b,route.tren.t]")
+        ok(r[0] == r[1] and r[2] == r[0][0] + 1, "la pausa congela la frenada", r)
+        r = pg.evaluate("""async()=>{A.on=true;A.init();await A.ctx.resume();A.rodar(0,true);for(let i=0;i<80&&!A.metro;i++)await new Promise(r=>setTimeout(r,50));const d=A.metro?.getChannelData(0),sr=A.metro?.sampleRate,rms=(a,b)=>{let s=0;for(let i=a*sr|0;i<b*sr;i++)s+=d[i]*d[i];return Math.sqrt(s/((b-a)*sr))};return [A.metro?.duration,rms(1,5),rms(6.5,7.4),rms(7.7,8.9),rms(9.1,9.2)]}""")
+        ok(r[0] and r[0] > 9.3 and min(r[1:]) > .01, "la frenada, las dos puertas y el trinquete traen sonido de verdad", r)
+        ok(not pg.fallos, "sin errores", pg.fallos[:2]); pg.context.close()
 
     if not toca("avisos"): b.close(); ayuda.resumen("test-cabina"); sys.exit(0)
 
@@ -137,7 +184,5 @@ with sync_playwright() as pw:
     r = run(pg, PARA + """const v={},f=Jefes.tren.figura;for(const [n,y] of [['mc',356],['conductor',367]]){const c=document.createElement('canvas');c.width=c.height=384;const g=c.getContext('2d');g.drawImage(art[n==='mc'?4:7],0,0,384,384,0,0,384,384);const d=g.getImageData(0,0,384,384).data;let a=384,z=0;for(let i=3;i<d.length;i+=4)if(d[i]>40){const q=(i>>2)/384|0;a=Math.min(a,q);z=Math.max(z,q);}
       let h=0;Jefes.tren.figura=(...k)=>{h=k[5];};dibujoTren({tren:n,x:400,y:421,pose:0,face:1});v[n]=Math.round((z-a+1)*h/384);}Jefes.tren.figura=f;return v""")
     ok(165 <= r["conductor"] <= 177 < r["mc"] <= 186, "a la misma escala que los luchadores (177): el conductor no los pasa y el MC apenas", r)
-    r = run(pg, PARA + """const b=via.back;let n=0;via.back=(...a)=>{n++;return b(...a)};const v={};for(const q of ['mc','conductor']){entrarTren(q==='mc'?'mc':'intro');n=0;draw();v[q]=n;}via.back=b;return v""")
-    ok(r == {"mc": 1, "conductor": 0}, "en la cabina no se dibuja el vagón que queda tapado", r)
     ok(not pg.fallos, "sin errores", pg.fallos[:2]); pg.context.close(); b.close()
 ayuda.resumen("test-cabina")

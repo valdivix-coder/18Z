@@ -14,6 +14,9 @@
 // entero para ganar cuatro píxeles de verosimilitud.
 // B102 · Un único paisaje se desplaza tras TODAS las ventanillas.
 // Las mismas coordenadas de vía gobiernan fluorescentes y reflejos.
+// La letra de los letreros: Metro usa Helvetica Neue. El iPhone la trae; a los demás les va un recorte libre y de la misma familia.
+const LETRA="'Helvetica Neue',Helvetica,Metro18,Arial,sans-serif";
+if(typeof document!=='undefined')document.fonts?.load?.('700 20px Metro18').catch(()=>{});
 function tallerMetro(c){
   const b=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
   function grad(x,y,w,h,colors,horizontal=false){
@@ -24,7 +27,7 @@ function tallerMetro(c){
     c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
   }
   function label(s,x,y,size,col,max=300){
-    c.font='bold '+size+'px Arial,sans-serif';c.textAlign='center';c.fillStyle=col;c.fillText(s,x,y,max);
+    c.font='700 '+size+'px '+LETRA;c.textAlign='center';c.fillStyle=col;c.fillText(s,x,y,max);
   }
   function pane(x,y,w,h,r,col){
     c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();
@@ -106,7 +109,30 @@ function tallerMetro(c){
     }
     b(0,275,960,4,'#9993ad');
   }
-  return {b,grad,line,label,pane,pole,glow,badge,ciudad,afiche,baldosas,maleta};
+  // El andén de la Línea 2, del otro lado del tren. `off` es dónde cae el inicio de sus módulos: detenido, cero. Se dibuja solo lo que
+  // está entre `xa` y `xb`, y entre los extremos del andén cuando se ven (`ini` y `fin`, medidos desde `off`).
+  function anden2(off,xa,xb,nombre,ini=-1e9,fin=1e9){
+    const A=Math.max(xa,off+ini),B=Math.min(xb,off+fin);if(B<=A)return;
+    c.save();c.beginPath();c.rect(A,60,B-A,322);c.clip();
+    grad(A,300,B-A,82,['#5d5870','#b9adA4']);                                   // el piso del andén
+    for(let k=Math.floor((A-off)/330);off+k*330<B;k++){
+      const x=off+k*330,m=((k%3)+3)%3;
+      b(x+12,112,306,196,'#2b3049');b(x+12,112,306,3,'#626a92');for(let j=0;j<3;j++){b(x+18+j*101,118,95,182,'#3d4668');line(x+30+j*101,126,x+80+j*101,292,'#8ea0d014',16);}     // mampara
+      if(nombre==='Toesca'){line(x+14,124,x+150,300,'#4d6ea6',14);line(x+136,300,x+290,124,'#6a8cc4',14);}      // sus diagonales azules
+      line(x+20,300,x+20,214,'#1d2134',4);line(x+20,232,x+312,232,'#1d2134',4);
+      b(x,96,330,18,'#1b1c2c');b(x,96,330,4,'#8b8da5');b(x+96,112,138,6,'#fff3cf');glow(x+165,116,96,'#fff0c040');      // cubierta y luz
+      grad(x-9,100,20,236,['#1f2133','#7d8099','#2a2c42'],true);
+      // el letrero: fondo oscuro, nombre en blanco, el número en su círculo y la franja del color de la línea
+      b(x+34,148,262,44,'#0d0f1a');b(x+36,150,258,36,'#1a1e2e');b(x+36,186,258,5,'#ffd100');
+      c.fillStyle='#ffd100';c.beginPath();c.arc(x+58,168,13,0,7);c.fill();label('2',x+58,175,20,'#14141c');
+      c.font='700 24px '+LETRA;c.textAlign='left';c.fillStyle='#fff';c.fillText(nombre,x+80,176.5,208);
+      if(m===1){b(x+88,206,156,26,'#0d0f1a');b(x+90,208,152,22,'#1a1e2e');label('Hospital El Pino →',x+166,224,15,'#fff',140);}
+      else afiche(x+233,204,m===2);
+      b(x+66,262,132,5,'#a9a7b5');b(x+66,267,132,7,'#3a3850');b(x+74,274,6,38,'#24233a');b(x+184,274,6,38,'#24233a');if(m===1)maleta(x+262,336);
+    }
+    baldosas(A,352,B-A);b(A,372,B-A,9,'#e9e2cf');c.restore();
+  }
+  return {b,grad,line,label,pane,pole,glow,badge,ciudad,afiche,baldosas,maleta,anden2};
 }
 // En combate, la cámara queda inmóvil hasta despejar el andén. Solo se
 // memoriza el fondo, nunca los actores, los avisos ni las zonas de impacto.
@@ -240,7 +266,7 @@ const trenDe=cfg=>{
       // esperar dentro del tren no concede nada. Sin ella (Linea 1) se baja solo.
       if(cfg.salidaManual){
         r.speed=0;r.doors=1;r.anden=1;r.locked=false;
-        if(player&&player.x>=cfg.salidaManual&&!r.stairs)r.stairs=1;
+        if(player&&player.x>=cfg.salidaManual&&player.x<=cfg.salidaManual+100&&!r.stairs)r.stairs=1;      // frente a la puerta abierta: desde la cabina hay que caminar
         return false;
       }
       r.stairs=r.stairs||1;return false;
@@ -337,7 +363,7 @@ const trenDe=cfg=>{
   }
   function pista(r,tactil){
     if(r.stairs)return cfg.pistaFin;
-    if(r.safe&&r.safe.index>last)return 'BAJA POR LA PUERTA DE LA DERECHA  ▸';
+    if(r.safe&&r.safe.index>last)return r.detenido?'LA PUERTA ESTÁ ABIERTA   /   BAJA AL ANDÉN':'BAJA POR LA PUERTA DE LA DERECHA  ▸';
     if(r.apagon&&r.apagon.fase===1)return 'FALLA ELÉCTRICA   /   PREPÁRATE';
     if(r.apagon&&(r.apagon.fase===2||r.apagon.fase===3)&&r.speed>.1)
       return tactil?'SAL DEL CARRIL ↕   /   ESQUIVA O SALTA':'SAL DEL CARRIL ↕   /   ESPACIO ESQUIVA · L SALTA';
@@ -351,7 +377,7 @@ const trenDe=cfg=>{
     // Y aquí se dice en voz alta lo que el contrato garantiza: el tren no
     // arranca hasta que las hojas están cerradas.
     return [next?'PUERTAS CERRADAS   /   PRÓXIMA: '+next.name.toUpperCase()+'  ▸'
-                :cfg.avisoFin,130];
+                :r.detenido?'LA PUERTA ESTÁ ABIERTA   /   BAJA AL ANDÉN':cfg.avisoFin,130];
   }
   /* EL VAGÓN EN DOS LÁMINAS. En marcha solo cambia lo que pasa por las ventanas; el coche es siempre el mismo dibujo, y rehacerlo
      sesenta veces por segundo hacía del Metro el escenario más pesado del juego, justo cuando más se mira. Las láminas se rehacen
@@ -374,7 +400,7 @@ const trenDe=cfg=>{
   }
   function back(ctx,r){
     ctx.save();
-    const {b,grad,line,label,glow,ciudad,afiche,baldosas,maleta}=tallerMetro(ctx);
+    const {b,grad,line,label,glow,ciudad,afiche,baldosas,maleta,anden2}=tallerMetro(ctx);
     const l2=cfg.id==='linea2',cam=r.cam;
     const stop=sectors.findIndex(s=>s.start>=cam);
     const i=stop<0?last:stop;
@@ -401,31 +427,26 @@ const trenDe=cfg=>{
         glow(x+292,213,50,'#d5532955');b(x+284,210,16,5,'#fb7f46');
       }
     }
-    if(r.anden>0){
+    if(l2&&(r.llega!=null||r.anden>0)){
+      // Al llegar frenando, el andén entra por la derecha y se detiene en su lugar; en las otras paradas aparece y se va con el tren.
+      const p=r.llega==null&&i>0&&cam-sectors[i-1].start<sectors[i].start-cam?sectors[i-1]:sectors[i];
+      ctx.save();ctx.globalAlpha=r.llega==null?r.anden:1;
+      anden2(r.llega??Math.round((p.start-cam)*4),0,960,p.name.replace(' · L2',''),...(i===last?Cabina.ANDEN:[]));ctx.restore();
+    }else if(r.anden>0){
       ctx.save();ctx.globalAlpha=r.anden;
-      if(!l2){
-        grad(0,100,960,242,['#746275','#ead6b6','#84748a']);
-        for(let y=118;y<330;y+=27)b(0,y,960,2,'#45304744');
-      }
+      grad(0,100,960,242,['#746275','#ead6b6','#84748a']);
+      for(let y=118;y<330;y+=27)b(0,y,960,2,'#45304744');
       // La estación anterior sigue visible unos metros tras el cierre.
       const plataforma=i>0&&cam-sectors[i-1].start<sectors[i].start-cam?sectors[i-1]:sectors[i];
       const viaje=Math.round((plataforma.start-cam)*4);
       const shift=(viaje%330+330)%330;
       for(let x=shift-330;x<960;x+=330){
-        if(l2){
-          line(x-24,123,x+131,300,'#263961',14);line(x+116,300,x+255,123,'#38567f',14);
-        }else for(let j=0;j<6;j++)b(x+j*55,100,1,227,'#47364744');
+        for(let j=0;j<6;j++)b(x+j*55,100,1,227,'#47364744');
         b(x,154,330,35,cfg.color);
-        label(plataforma.name.replace(' · L2',''),x+150,178,20,l2?'#192237':'#fff',141);
+        label(plataforma.name,x+150,178,20,'#fff',141);
         b(x+38,100,24,235,'#191827');b(x+43,100,4,235,'#535368');
-        if(l2){
-          b(x+65,112,247,12,'#22375a');b(x+91,119,94,4,'#fff1c7');
-          line(x+75,300,x+75,210,'#29314b',5);line(x+75,215,x+304,215,'#454862',4);
-          for(let k=0;k<9;k++)b(x+80+26*k,215,3,88,'#30344a');
-        }else{
-          b(x+64,108,268,12,'#413548');b(x+93,118,161,5,'#ffefb8');
-          b(x+62,290,268,12,'#7a3143');
-        }
+        b(x+64,108,268,12,'#413548');b(x+93,118,161,5,'#ffefb8');
+        b(x+62,290,268,12,'#7a3143');
         const modulo=((x-viaje)/330+300)%3;
         if(modulo!==1)afiche(x+234,197,modulo===2);
         b(x+87,234,126,4,'#7e7986');b(x+87,238,126,7,'#332f44');b(x+93,245,6,64,'#312b40');b(x+201,245,6,64,'#312b40');
@@ -584,7 +605,7 @@ const trenDe=cfg=>{
   }
   return {id:cfg.id,etapa:cfg.etapa,sectors,get,length,load,save,create,travel,visible,
     avance,wave,pista,aviso,pasajero,penumbra,back:fondoDetenido(back),front,
-    assets:cfg.id==='linea2'?['rapero-01','parlante-01','ondas-01','conductor-01','cabina-02']:[],music:'tunel',title:cfg.title,aria:cfg.aria,goal:cfg.goal,salida:cfg.salida,
+    assets:cfg.id==='linea2'?['rapero-01','parlante-01','ondas-01','conductor-01','caidos-01']:[],music:'tunel',title:cfg.title,aria:cfg.aria,goal:cfg.goal,salida:cfg.salida,
     senal:cfg.senal,sigue:cfg.sigue,bono:cfg.bono,conserva:cfg.conserva,final:cfg.final};
 };
 

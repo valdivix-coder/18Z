@@ -1,3 +1,4 @@
+@font-face{font-family:Metro18;src:url(assets/metro18.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:Bungee;src:url(assets/bungee.ttf);font-display:swap}
 @font-face{font-family:"Pixelify Sans";src:url(assets/pixel.ttf);font-display:swap}
 [hidden]{display:none!important}
@@ -352,4 +353,7 @@
 #niveles button{position:static;background:#2c2549;border:1px solid #77639d;color:white;border-radius:7px;font:14px Bungee,sans-serif;min-height:40px;cursor:pointer}
 #niveles button:is(:focus,:hover){background:#bcff41;color:#181522}
 #niveles #volverNivel{margin-top:8px;padding:0 22px}
-#arena #frenar{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);min-width:240px;height:88px;border:4px solid #fff3a9;background:#be1d38;color:white;font:32px Bungee,sans-serif;z-index:22;touch-action:manipulation}
+/* C08 · con la mano en la palanca, el puño es FRENAR y lo demás se aparta. */
+#arena.frena #hit{background:#e01d3a;border-color:#fff3a9;box-shadow:0 0 0 5px #fff3a955,0 0 26px #ffda57;font-size:15px;transform:scale(1.14);transform-origin:100% 100%}
+#arena.frena.lefty #hit{transform-origin:0 100%}
+#arena.frena :is(#kick,#dodge,#jump,#grab),#arena.espera :is(#hit,#kick,#dodge,#jump,#grab,#pad){opacity:.2}

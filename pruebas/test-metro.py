@@ -832,9 +832,10 @@ while(n++<12000 && route.safe.index<=2 && mode==='fight'){
   if(d.fase==='entrada')p.inv=0;
   if(d.fase==='freno'){
     fin=d.reloj;
-    if(route.doors!==0||route.speed<=0)mal++;
-    press('hit');release('hit');
-  }else if(d.fase==='paso'&&!foes.length){press('right');}
+    if(route.doors!==0||d.v<=0)mal++;
+    if(d.tira||enMando()){release('right');if(n%8===0){press('hit');release('hit');}}else press('right');
+  }else if(d.fase==='paso'&&!foes.length){if(enMando()){release('right');press('hit');release('hit');}else press('right');}
+  else if(d.fase==='llega'){if(route.doors!==0)mal++;}
   else if(d.fase!=='intro'){
     const e=foes.find(o=>!o.tren)||d.e;
     const gap=e.x-p.x;
@@ -851,7 +852,7 @@ while(n++<12000 && route.safe.index<=2 && mode==='fight'){
 return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,kills};
 
         })()`)""")
-        ok(viaje['recorrido']==['entrada','mc','paso','intro','conductor','freno'] and viaje['mal']==0
+        ok(viaje['recorrido']==['entrada','mc','paso','intro','conductor','freno','llega'] and viaje['mal']==0
            and viaje['index']==3 and viaje['kills']==62 and viaje['mode']=='fight' and viaje['hp']>0,
            h+': ambos jefes por controles, sin abrir en marcha y dos bajas exactas',viaje)
         ok(0<viaje['fin']<3600 and viaje['tiempos']['freno']-viaje['tiempos']['conductor']>
@@ -1130,11 +1131,13 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
       const inicio=[d.reloj,d.e.hp,score,kills];
       d.reloj=1;d.e.hp=1;press('hit');damage(d.e,18,1,'hit');freeze=0;tick();
       for(let i=0;i<30;i++)tick();draw();
-      return [...inicio,d.fase,route.speed,route.doors,!$('frenar').hidden];""")
-    ok(r==[3600,1240,0,0,'freno',1,0,True],'reintenta desde cabina, golpe final válido y pulsación mantenida no frena',r)
-    pg.tap('#frenar')
-    r=cab("""frenar();let avisos=0;const fx=A.fx.bind(A);A.fx=(tipo,...args)=>{if(tipo==='freno')avisos++;fx(tipo,...args);};
-      for(let i=0;i<180;i++)tick();return [route.speed,route.doors,route.safe.index,avisos,route.stairs];""")
+      const quieto=[d.fase,d.v>1,route.doors,!!d.tira];release('hit');
+      press('right');for(let i=0;i<400&&!enMando();i++)tick();release('right');for(let i=0;i<20;i++)tick();draw();
+      return [...inicio,...quieto,enMando(),!!d.tira,$('hit').lastChild.textContent];""")
+    ok(r==[3600,1240,0,0,'freno',True,0,False,True,False,'FRENAR'],'reintenta desde cabina; el golpe final no frena: hay que caminar a la palanca',r)
+    r=cab("""let avisos=0;const fx=A.fx.bind(A);A.fx=(tipo,...args)=>{if(tipo==='freno'||tipo==='frenazo')avisos++;fx(tipo,...args);};
+      const d=route.tren;for(let i=0;i<900&&d.fase==='freno';i++){if(i%8===0){press('hit');release('hit');}tick();}
+      for(let i=0;i<520;i++)tick();return [route.speed,route.doors,route.safe.index,avisos,route.stairs];""")
     ok(r==[0,1,3,1,0],'una frenada y apertura en Parque, nunca descenso automático',r)
     pg.goto(url)
     ok(pg.evaluate("!document.getElementById('niveles')&&localStorage.getItem('18z.l2.v1.pedrito')==='original'"),'la prueba no deja selector ni altera la campaña normal')
