@@ -7,6 +7,8 @@
 - **La práctica de Santa Lucía se retiró** (pedido de Simón): botón, lámina `cerro-01.webp`, textos y marca de retomar. Queda un banco de pruebas mudo, `Arena.open(h,false)`, solo en localhost, porque 14 suites miden ahí los golpes.
 - **Portada.** JUGAR abre el selector; SEGUIR aparece solo si el último personaje tiene partida. El selector se abre al soltar: al apoyar, el clic del mismo toque caía en el retrato de abajo y elegía a otro.
 - **Mandos.** Dibujo y palabra con el dedo; la letra solo con teclado (`.teclado`). Un toque en el hueco va al mando más cercano (`masCercano`), a no más de 34 unidades del borde, 70 en la palanca.
+- **Regresión completa:** 45 de 45 suites, 3499 comprobaciones (tres a la vez y las sensibles de a una); después solo cambiaron un comentario y las pruebas nuevas, que se volvieron a correr. 16 mutaciones: caen 15; la otra quita un `tragarClic` que `alConfirmar` ya hace. Un robot al azar jugó 44 s en cada escenario sobre WebKit, sin errores y con la memoria estable.
+- **NO hecho:** teléfono real. El doble toque no se pudo reproducir aquí (este Chromium lo trae apagado y WebKitGTK no lo tiene): se comprueba que el navegador nunca recibe el gesto.
 - **Dónde se prueba e instala:** proyecto de Vercel aparte, `18-z-pruebas`, público, publicado a mano desde esta rama. Producción (`18-z`) no se tocó.
 
 **B125 · La punta del tren, en arte/maestro (24 dic).** Pedido de Simón: jefes muertos en el piso, rieles acostados, pantalla que se abre, freno a pulso y llegada exacta al Parque. Etapas, medidas y dónde se prueba cada una, en [CABINA.md](CABINA.md). No fusionar a main sin autorización.

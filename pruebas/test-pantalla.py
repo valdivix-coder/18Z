@@ -93,6 +93,9 @@ with sync_playwright() as pw:
         if not toca(parte): continue
         for lugar, ir in LUGARES:
             pg = abre(b, **k); ir(pg)
+            if parte == "css":      # hay navegadores que miran el elemento tocado y no a su padre: cada pieza tiene que decirlo
+                r = pg.evaluate("""[...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length&&!e.closest('dialog,svg')&&getComputedStyle(e).pointerEvents!=='none'&&getComputedStyle(e).touchAction!=='none').map(e=>e.id||e.className||e.tagName)""")
+                ok(not r, f"{nombre} · {lugar}: ninguna pieza a la vista deja el gesto libre", r[:5])
             for g, a, c, s in GESTOS:
                 r = pinza(pg, a, c, s); ok(r[1] == 1, f"{nombre} · {lugar} · {g}: no se amplia", r)
             ok(not pg.fallos, f"{nombre} · {lugar}: sin errores", pg.fallos[:2]); pg.context.close()
@@ -143,6 +146,10 @@ with sync_playwright() as pw:
         for i in (1, 2, 5, 6, 3, 0):
             q = pg.locator("#slots .slot").nth(i).bounding_box(); pg.t("touchStart", (q["x"] + q["width"] / 2, q["y"] + q["height"] / 2)); pg.wait_for_timeout(20); pg.t("touchEnd"); pg.wait_for_timeout(50)
             vistos.append(pg.evaluate("[...slots.children].findIndex(e=>e.getAttribute('aria-pressed')==='true')"))
+        r = pg.evaluate("""()=>{const q=[];const f=e=>q.push([e.detail,e.pointerType]);document.addEventListener('click',f,true);const T=[new Touch({identifier:0,target:slots.children[1],clientX:9,clientY:9})];
+          for(let i=0;i<2;i++){slots.children[1].dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:T,changedTouches:T}));slots.children[1].dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:T}))}
+          document.removeEventListener('click',f,true);return q}""")
+        ok(r and all(x == [1, "touch"] for x in r), "el clic que repone el guardian es igual al de un dedo", r)
         ok(vistos == [1, 2, 5, 6, 3, 0], "seis retratos tocados en medio segundo: los seis responden", vistos); pg.context.close()
         pg = abre(b); pausa(pg)
         def rapido(sel, n):

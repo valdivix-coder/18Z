@@ -2101,8 +2101,8 @@ window.Arena = (() => {
     g.translate(cx,cy);g.rotate(Math.max(-.22,Math.min(.22,(hx-cx)/(95*u))));g.scale(u,u);Armas.delantal(g,p.face,Math.max(15,Math.min(27,ancho/u*.95)),corto,vuelo);
   }
   // La ropa se dibuja aparte, recortada a la silueta: nada puede quedar flotando fuera del cuerpo.
-  // Los dos lienzos de trabajo solo CRECEN. Antes se les daba tamano en cada cuadro, y eso es pedir memoria nueva 120 veces por
-  // segundo: el iPhone tarda en devolver la vieja. Se limpian y se usa el trozo que hace falta.
+  // Los dos lienzos de trabajo solo CRECEN. Antes se les daba tamano en cada cuadro de una patada, un poder o un agarre con
+  // equipo, y eso es pedir memoria nueva cada vez: el iPhone tarda en devolver la vieja. Se limpian y se usa el trozo que hace falta.
   let sastre=null,forro=null;
   function viste(img,box,w,h,adjust,f){
     const K=2,W=Math.ceil(w*K),H=Math.ceil(h*K);

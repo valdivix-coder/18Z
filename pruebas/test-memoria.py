@@ -42,9 +42,11 @@ if toca("copias") or toca("orden"):
         for f in ("mc", "intro"):
             carga("pedrito", "linea2"); pg.evaluate("f=>probe('entrarTren(\"'+f+'\")')", f); toma(); s0 = pg.evaluate("Arena.state.steps"); pg.wait_for_function("s=>Arena.state.steps>s+60", arg=s0)
             d = pg.evaluate("Arena.state.steps") - s0; n, mb = toma(); ok(n / d <= 6, f"en el tren ({f}) tampoco", [n, d]); sale()
-        for t in ("terremoto", "parrilla", "bazuca"):      # la ropa del equipo pasa por dos lienzos de trabajo
-            carga("pedrito", "metro"); pg.evaluate("t=>probe('p.eq=Equipo.nuevo(\"'+t+'\")')", t); pg.wait_for_timeout(120); toma(); pg.evaluate("window.medidas=0"); s0 = pg.evaluate("Arena.state.steps"); pg.wait_for_function("s=>Arena.state.steps>s+60", arg=s0)
-            d = pg.evaluate("Arena.state.steps") - s0; m = pg.evaluate("medidas"); n, mb = toma(); ok(n / d <= 12, f"ni con {t} en la mano", [n, d]); ok(m <= 4, f"con {t}, los lienzos no cambian de tamano en cada cuadro (eran cuatro medidas por cuadro; una lamina nueva son dos, una vez)", [m, d]); sale()
+        # la ropa del equipo pasa por dos lienzos de trabajo, y solo al patear o usar el poder: se dibujan 30 cuadros de cada uno
+        for t in ("terremoto", "parrilla", "bazuca"):
+            carga("pedrito", "metro"); pg.wait_for_timeout(150)
+            r = pg.evaluate("""t=>probe(`(()=>{cancelAnimationFrame(frame);p.eq=Equipo.nuevo('${t}');const o=[];for(const k of ['kick','power']){Object.assign(p,{attack:8,kind:k,age:k==='kick'?8:4});draw();K.n=0;medidas=0;for(let i=0;i<30;i++)draw();o.push([K.n/30,medidas])}return o})()`)""", t)
+            ok(all(n <= 12 for n, _ in r), f"ni pateando o con el poder con {t}: pocas copias por cuadro", r); ok(all(m == 0 for _, m in r), f"con {t}, ningun lienzo cambia de tamano al patear (eran cuatro medidas por cuadro)", r); sale()
         # la hoja nueva se arma en los pixeles y tiene que seguir siendo una caminata: ocho cuadros llenos y las piernas de verdad se cierran
         carga("pedrito", "metro")
         r = pg.evaluate("""probe(`(()=>{const m=marchaDe(art[1],atlas[hero.id][1]),W=m.W,g=m.hoja.getContext('2d'),q=[];for(let n=0;n<8;n++){const d=g.getImageData(W*n,0,W,m.H).data;let lleno=0,x0=W,x1=0;
