@@ -621,6 +621,7 @@ window.Arena = (() => {
     files.push('camina-'+hero.id,'cuerpo-'+hero.id);
     // La lámina adicional nunca retrasa la entrada ni sobrevive a un cambio de héroe.
     piezas=null;
+    if(!Armas.energia)load('energia-01').then(img=>{Armas.energia=img;}).catch(()=>{});      // B133: sin su dibujo se ve el corazon de siempre
     if(via===Alameda&&!Armas.cobre)load('cobre-02').then(img=>{Armas.cobre=img;}).catch(()=>{});      // F02: sin su dibujo no hay casco en la vereda, pero la pelea parte igual
     for(const q in Aliados.REGLA){                            // F03 y F04: quien viene a ayudar en este escenario. Si su dibujo no llega, no viene
       const f=Aliados.REGLA[q].archivo;
@@ -700,7 +701,7 @@ window.Arena = (() => {
     cancelAnimationFrame(frame); clearInput();
     lastImpact=-1; steps=0;
     p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0,dodge:0,dodgeCool:0,jump:0,height:0,grip:null,recover:0};
-    foes=[]; cards=[]; bursts=[]; proy=[]; expl=[]; score=kills=wave=now=next=freeze=debt=0;
+    foes=[]; restos=[]; cards=[]; bursts=[]; proy=[]; expl=[]; score=kills=wave=now=next=freeze=debt=0;
     mode='ready';
     if(route){
       const safe=route.safe;
@@ -709,7 +710,7 @@ window.Arena = (() => {
       const eq=Equipo.restaurar(safe.eq);
       if(eq)p.eq=eq;
       if(safe.arma&&armaDe(safe.arma.id))p.arma={id:safe.arma.id,usos:safe.arma.usos};
-      score=safe.score;kills=safe.kills;now=safe.elapsed;
+      score=safe.score;kills=safe.kills;now=safe.elapsed;guardaCompleto();
       if(safe.index)notice('PUNTO DE CONTROL   /   AVANZA  ▸',100);
     }else spawn();
     draw();
@@ -1083,11 +1084,52 @@ window.Arena = (() => {
     resume();
   }
   function limpiaRelevo(){relevoPag=null;report.classList.remove('escena');$('omitir').hidden=true;}
+  /* ---------- B133 · LOS CAIDOS ----------
+     Un rival vencido ya no se borra de golpe: cae hacia donde iba el golpe, queda tendido un momento y se desvanece. Es solo dibujo: sale de `foes`
+     en el mismo paso de siempre, asi que ni las oleadas, ni las puertas, ni los puntos se enteran. Paco, los del tren y la Fonda ya tienen su caida.
+     Dentro de un vagon el suelo viaja con quien juega: ahi la posicion es de pantalla; afuera, del mundo. */
+  const CAIDO={baja:11,queda:60,va:24,tope:6};
+  let restos=[];
+  const piso=()=>route&&via!==Metro&&via!==Linea2?route.cam:0;
+  function yace(e){
+    if(e.paco||e.jefe||e.tren)return;
+    restos.push({cuerpo:true,x:piso()+e.x,y:e.y,face:e.face,dir:Math.sign(e.push)||-e.face||1,push:e.push||0,heavy:e.heavy,blindado:e.blindado,agente:e.agente,dama:e.dama,traza:e.traza,stride:0,attack:0,desde:steps});
+    if(restos.length>CAIDO.tope)restos.shift();
+  }
+  function caidosTick(){
+    if(!restos.length)return;
+    const c=piso();
+    for(const q of restos)if(steps-q.desde<CAIDO.baja+6){q.x=capped(q.x+q.push*dt,c+36,c+924);q.push*=.86;}
+    restos=restos.filter(q=>steps-q.desde<CAIDO.baja+CAIDO.queda+CAIDO.va&&q.x-c>-160&&q.x-c<1120);
+  }
+  /* ---------- B133 · LA ENERGIA ----------
+     Los jefes sueltan un COMPLETO, que llena la vida. Con 60 o menos, el ultimo de una pelea suelta una SOPAIPILLA (+30), una por tramo; y el conductor,
+     que aguanta mucho, deja dos por el camino. Con la vida llena nada se gasta: se queda en el suelo. */
+  const ENERGIA={completo:100,sopaipilla:30,poca:60};
+  function suelta(tipo,x,y){
+    if(!route)return;
+    (route.sueltas??=[]).push({id:tipo+'-'+steps+'-'+route.sueltas.length,tipo,vida:ENERGIA[tipo],x:Math.round(piso()+capped(x,70,890)),y:capped(y,400,452)});
+  }
+  const enPiso=()=>{
+    const a=via.recogidas?.(route)||[],b=route.sueltas;
+    if(!b?.length)return a;
+    const c=route.cam-piso();return [...b.map(q=>({...q,x:q.x+c})),...a];
+  };
+  function alivio(e){
+    if(!route||p.hp>ENERGIA.poca||p.hp<=0||e.paco||e.tren||e.agente)return;
+    const tramo=e.refuerzoMC?'mc':via.id+route.safe.index;
+    if(route.alivio===tramo||reserve.length||foes.some(o=>o!==e&&o.hp>0&&!o.tren))return;
+    route.alivio=tramo;suelta('sopaipilla',e.x,e.y);
+  }
   function bajaDe(e){
+    alivio(e);
     if(e.refuerzoMC)return;
     if(e.agente)return;                                       // refuerzos que el jefe vuelve a llamar: no suman puntos ni bajas
     kills++;
-    if(e.paco&&route)route.papelX=Math.round(Math.min(7560,Math.max(7110,route.cam+e.x)));      // cae y deja el papel ahi mismo
+    if(e.paco&&route){
+      route.papelX=Math.round(Math.min(7560,Math.max(7110,route.cam+e.x)));route.papelT=steps;route.papelDe=e.y;      // cae y deja el papel ahi mismo
+      suelta('completo',papelX()-route.cam-150,436);
+    }
     if(route){
       route.chain=steps-route.killStep<=180?Math.min(10,route.chain+1):0;
       route.killStep=steps;
@@ -1116,6 +1158,13 @@ window.Arena = (() => {
   const nombreOferta=it=>it.urbano?armaDe(it.tipo).nombre:Equipo.TIPOS[it.tipo].nombre;
   function tomar(it){
     if(it.urbano){tomarArma(it);return;}
+    if(it.vida){
+      route.sueltas=route.sueltas.filter(q=>q.id!==it.id);p.hp=Math.min(100,p.hp+it.vida);
+      A.fx('power',p.x);bursts.push({x:p.x,y:p.y-90,color:'#b5f644',life:.24});
+      notice(it.tipo==='completo'?'¡COMPLETO!   /   VIDA LLENA':'UNA SOPAIPILLA   /   +'+it.vida+' DE VIDA',90);
+      if(via===Alameda&&route.safe.index===5&&it.tipo==='completo'){route.safe.comio=true;route.safe.hp=p.hp;checkpoint(true);}      // no se cobra dos veces al recargar
+      return;
+    }
     route.tomadas.add(it.id);
     if(it.tipo==='corazon'){                 // el corazon: +30, sin pasar de 100
       p.hp=Math.min(100,p.hp+30);
@@ -1133,11 +1182,12 @@ window.Arena = (() => {
     const previa=p.ofrece;p.ofrece=null;
     if(!route||p.jump)return;
     const mundoX=route.cam+p.x;
-    for(const it of via.recogidas?.(route)||[]){
+    for(const it of enPiso()){
+      if(it.vida&&p.hp>=100)continue;
       if(Math.abs(it.x-mundoX)<34&&Math.abs(it.y-p.y)<30){
         // El corazon se toma siempre; un arma sin equipo tambien, salvo que sea una ELECCION (`elige`),
         // que solo se ofrece: tomar la primera que se roza dejaria sin elegir.
-        if(it.tipo==='corazon'||(!p.eq&&!p.arma&&!it.elige))tomar(it);else p.ofrece=it;
+        if(it.vida||it.tipo==='corazon'||(!p.eq&&!p.arma&&!it.elige))tomar(it);else p.ofrece=it;
         return;
       }
     }
@@ -1529,12 +1579,16 @@ window.Arena = (() => {
     return empujonDe(e,gap);
   }
   // Lo que queda en el suelo: el cuerpo y el papel. Se dibuja con los actores para respetar quien pasa por delante.
+  // B133: al recargar con Paco vencido, su completo sigue ahi mientras no se haya comido.
+  const guardaCompleto=()=>{if(route?.via==='alameda'&&route.safe.index===5&&!route.safe.comio&&!route.sueltas)suelta('completo',papelX()-route.cam-150,436);};
   const caido=()=>route?.via==='alameda'&&(route.papelX!=null||route.safe.index===5)&&!route.stairs?[{x:papelX()-route.cam+62,y:PAPEL_Y-22,suelo:true}]:[];
   function dibujaCaido(a){
-    ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));
-    ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(-6,-9,112,15,0,0,Math.PI*2);ctx.fill();
-    const c=enemyRects[3],h=190,w=c[2]*h/c[3];
-    ctx.save();ctx.translate(98,6);ctx.scale(1,.46);ctx.rotate(-Math.PI/2+.12);ctx.drawImage(atlasBlindado(),...c,0,-h,w,h);ctx.restore();
+    // B133: antes aparecia ya tendido. Ahora se desploma en 26 pasos desde donde estaba peleando; al recargar, ya esta en el suelo.
+    const t=route.papelT!=null&&!REDUCE?capped((steps-route.papelT)/26,0,1):1,k=t*t,de=route.papelDe??a.y;
+    ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y+(de-a.y)*(1-k)));
+    ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(-6,-9,60+52*k,10+5*k,0,0,Math.PI*2);ctx.fill();
+    const c=enemyRects[3],h=190+22*(1-k),w=c[2]*h/c[3];
+    ctx.save();ctx.translate(98*k,6*k);ctx.scale(1,1-.54*k);ctx.rotate((-Math.PI/2+.12)*k);ctx.drawImage(atlasBlindado(),...c,0,-h,w,h);ctx.restore();
     ctx.restore();
     if(route.safe.papel)return;
     const x=papelX()-route.cam,b=REDUCE?0:Math.sin(now*5);
@@ -1652,7 +1706,7 @@ window.Arena = (() => {
     L.push({tipo:e.tren,x,y:capped(e.y,404,452),dir:e.face,t:steps});
   };
   function entrarTren(fase){
-    clearInput();foes=[];reserve=[];proy=[];cards=[];next=freeze=0;
+    clearInput();foes=[];restos=[];reserve=[];proy=[];cards=[];next=freeze=0;
     Object.assign(p,{attack:0,jump:0,height:0,hurt:0,grip:null,dodge:0,cool:0,inv:0});
     route.banner=0;
     const v=route.tren?.v??1,d=route.tren={fase,t:0,n:0,reloj:Jefes.tren.limite,v};
@@ -1702,6 +1756,7 @@ window.Arena = (() => {
   }
   function conductorTick(d,e){
     const t=d.t;
+    if(e.hp<=Jefes.tren.conductor*(2-(d.dio||0))/3&&(d.dio||0)<2){d.dio=(d.dio||0)+1;suelta('sopaipilla',p.x+(p.x>480?-150:150),p.y);}      // a dos tercios y a un tercio
     if(t<55){
       e.exp=false;e.face=Math.sign(p.x-e.x)||e.face;
       e.pose=Math.floor(t/13)%2;
@@ -1762,7 +1817,7 @@ window.Arena = (() => {
     }else if(d.fase==='mc'){
       if(e.hp<=0){
         d.fase='paso';d.t=0;caeJefe(e);
-        p.hp=Math.min(100,p.hp+35);p.magic=0;A.fx('power',p.x);
+        p.magic=0;A.fx('power',p.x);suelta('completo',capped(p.x+150,300,640),p.y);      // queda camino a la cabina
       }else mcTick(d,e);
     }else if(d.fase==='paso')d.t++;
     else if(d.fase==='intro'){
@@ -1774,7 +1829,7 @@ window.Arena = (() => {
         p.height=0;freeze=0;clearInput();d.fase='conductor';d.t=0;d.e=rivalTren('conductor');foes.push(d.e);Firma.sound('last');
       }
     }else if(d.fase==='conductor'){
-      if(e.hp<=0){d.fase='freno';d.t=0;d.freno=null;caeJefe(e);clearInput();bursts=[];A.fx('break',e.x);}
+      if(e.hp<=0){d.fase='freno';d.t=0;d.freno=null;caeJefe(e);suelta('completo',Cabina.MANDO-170,430);clearInput();bursts=[];A.fx('break',e.x);}
       else if(--d.reloj<=0){
         mode='life';clearInput();message('NOS PASAMOS DE ESTACIÓN','El tren siguió de largo. Vuelve a la cabina.','REINTENTAR');
       }else conductorTick(d,e);
@@ -1801,7 +1856,7 @@ window.Arena = (() => {
   function pistaTren(d){
     const boton=G()?'TOCA LA PANTALLA':touch.matches?'TOCA FRENAR':'PULSA J';
     if(d.fase==='entrada')return 'MC ZOMBIE   /   «¡ÚLTIMA RIMA ANTES DEL PARQUE!»';
-    if(d.fase==='paso')return foes.length?'DESPEJA EL PASILLO':enMando()?'EL TREN VA DESBOCADO   /   '+boton:d.t<105?'¡SEGUNDO AIRE!   ·   SALUD Y ESPECIAL LISTO':'CENTRAL A CONDUCTOR…   /   VE A LA CABINA  ▸';
+    if(d.fase==='paso')return foes.length?'DESPEJA EL PASILLO':enMando()?'EL TREN VA DESBOCADO   /   '+boton:route.sueltas?.some(q=>q.tipo==='completo')&&p.hp<100?'TOMA EL COMPLETO   /   TE LLENA LA VIDA':d.t<105?'¡SEGUNDO AIRE!   ·   ESPECIAL LISTO':'CENTRAL A CONDUCTOR…   /   VE A LA CABINA  ▸';
     if(d.fase==='intro')return '';
     if(d.fase==='freno')return d.tira?(assisted?'¡MANTÉN FRENAR!':d.freno.q<.06&&d.t>0?'¡'+boton+' MUCHAS VECES!':steps-d.golpe>40?'¡NO AFLOJES!   /   MÁS RÁPIDO, MÁS FUERZA':'¡DALE, DALE!   /   LA PALANCA CEDE'):enMando()?'¡LA PALANCA!   /   '+boton:'NADIE CONDUCE   /   ENTRA A LA CABINA  ▸';
     if(d.fase==='llega')return d.t<Cabina.LLEGADA?'¡ESTÁ FRENANDO!':'PARQUE O’HIGGINS';
@@ -1983,7 +2038,7 @@ window.Arena = (() => {
     proyTick();
     aliadoTick();
     advanceEffects();
-    foes=foes.filter(e=>e.hp>0);
+    foes=foes.filter(e=>e.hp>0||(yace(e),false));caidosTick();
     for(const e of foes){
       if(e===p.grip?.e||e.tren)continue;
       if(e.jefe){esLucia()?luciaTick(e):jefeTick(e);continue;}
@@ -2567,14 +2622,15 @@ window.Arena = (() => {
     const anda=player&&!p.attack&&!p.grip&&(p.moving||p.jump>0),arma2=lleva&&!!torso&&!p.grip&&(idx===0||idx===3||anda);if(arma2)idx=3;
     const propio=a.jefe||(a.agente&&(a.dama?'seguidora':'agente'));
     const z=hondo(a.y),traje=a.traza&&!propio&&!a.blindado?Zombis.pinta(a.traza,a.attack||a.dash?5:a.wind||a.warn||(a.alerta&&a.hurt)?4:walk%4,z,a.face):null;     // R18
-    const andando=player?p.moving&&!p.grip&&!p.jump&&!strike&&!plant:!propio&&!a.blindado&&!a.attack&&!traje;
+    const andando=player?p.moving&&!p.grip&&!p.jump&&!strike&&!plant:!propio&&!a.blindado&&!a.attack&&!traje&&!a.cuerpo;
     const marcha=andando?marchaDe(player?art[1]:art[2],player?atlas[hero.id][1]:enemyRects[a.heavy?3:0]):null,cuadro=marcha?marcha.orden[walk%marcha.orden.length]:0;
     const box=traje?traje.box:marcha?[marcha.W*cuadro,0,marcha.W,marcha.H]:(player?atlas[hero.id]:propio?Jefes.rects:enemyRects)[idx];
     const h=traje?traje.h:(player?177:a.jefe?236:a.paco?212:a.agente?182:a.heavy?169:162)*z;
     const w=traje?traje.w:box[2]*h/box[3];
     ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y));
     /* la sombra encoge con el cuerpo: es la misma mancha vista de mas lejos */
-    ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(marcha?marcha.pie*(player?a.face:-a.face)*w/box[2]:0,-3,(60-(player?p.height*.25:0))*z,8*z,0,0,Math.PI*2);ctx.fill();
+    const tendido=a.cuerpo?REDUCE?1:Math.min(1,(steps-a.desde)/CAIDO.baja)**2:0,seva=a.cuerpo?capped((CAIDO.baja+CAIDO.queda+CAIDO.va-steps+a.desde)/CAIDO.va,0,1):1;
+    ctx.globalAlpha=seva;ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(marcha?marcha.pie*(player?a.face:-a.face)*w/box[2]:tendido*a.dir*70*z||0,-3,(60+34*tendido-(player?p.height*.25:0))*z,8*z,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
     if(player&&p.jump)ctx.translate(0,-Math.round(p.height*z));
     if(player&&p.recover&&p.hurt&&!REDUCE)ctx.rotate(-p.face*.65*p.hurt/.23);
     if(a===p.grip?.e){
@@ -2591,7 +2647,7 @@ window.Arena = (() => {
       }
     }
     const zp=hondo(p.y);
-    if(!player && a!==p.grip?.e && close(p,a) && Math.abs(a.x-p.x)<=moves.kick.range*zp){
+    if(!player && !a.cuerpo && a!==p.grip?.e && close(p,a) && Math.abs(a.x-p.x)<=moves.kick.range*zp){
       ctx.strokeStyle=Math.abs(a.x-p.x)<=moves.hit.range*zp?'#caff41':'#84d9ff';
       ctx.lineWidth=3;ctx.stroke();
       if(Math.abs(a.x-p.x)<=moves.hit.range*zp){
@@ -2619,7 +2675,10 @@ window.Arena = (() => {
     if(steps<a.slipUntil && !REDUCE)ctx.rotate(.22);
     if(a.warn||a.dash)ctx.rotate(a.dash?-.26:-.14);
     if(!player&&a.baila>0&&!REDUCE){const m=Math.sin(a.baila*.165);ctx.transform(1,0,.2*m,1-.03*Math.abs(m),0,0);}      // baila sin querer
-    if(!player&&steps<a.botado){             // barrido: cae de espaldas, se queda y se levanta
+    if(a.cuerpo){                            // vencido: cae de espaldas, queda tendido y se desvanece
+      const t=steps-a.desde-CAIDO.baja,rebote=REDUCE||t<0||t>9?0:Math.sin(t/9*Math.PI)*6;
+      ctx.translate(0,-rebote-15*z*tendido);ctx.scale(1,1-.4*tendido);ctx.rotate(1.5*tendido*(-a.dir*a.face||1));ctx.globalAlpha=seva;      // aplastado: se ve acostado en la vereda, no dibujado en el aire
+    }else if(!player&&steps<a.botado){       // barrido: cae de espaldas, se queda y se levanta
       const q=a.botado-steps,k=Math.min(1,(42-q)/7,q/9);ctx.rotate(1.32*Math.max(0,k)*(-a.haciaDonde*a.face||1));
     }else if(a.hurt&&!REDUCE)ctx.rotate((player?-1:1)*.16*Math.min(1,a.hurt*7));
     if(player&&!enCapa&&parpadea())ctx.globalAlpha=.64;
@@ -2862,7 +2921,7 @@ window.Arena = (() => {
   // Recogidas en el piso y espuma: se dibujan ANTES de las franjas de aviso y de los
   // cuerpos, asi nunca tapan un rostro ni el aviso de un ataque.
   function dibujarEquipo(){
-    const lista=route?via.recogidas?.(route):null;
+    const lista=route?enPiso():null;
     if(lista)for(const it of lista){
       const sx=it.x-route.cam;
       if(sx<-40||sx>1000)continue;
@@ -2871,7 +2930,8 @@ window.Arena = (() => {
       ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-2,30*z,7*z,0,0,Math.PI*2);ctx.fill();
       ctx.lineWidth=3;ctx.strokeStyle='#ffe28a';ctx.globalAlpha=REDUCE?.8:.55+.3*Math.sin(now*4+it.x);ctx.beginPath();ctx.ellipse(0,-2,38*z,10*z,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
       ctx.translate(0,-18*z+bob);ctx.scale(z,z);
-      if(it.tipo==='corazon'){
+      if(it.vida&&Armas.energia)Armas.comida(ctx,it.tipo);
+      else if(it.vida||it.tipo==='corazon'){
         ctx.fillStyle='#e0245a';ctx.beginPath();ctx.moveTo(0,10);ctx.bezierCurveTo(-22,-8,-12,-22,0,-9);ctx.bezierCurveTo(12,-22,22,-8,0,10);ctx.fill();
         ctx.lineWidth=2;ctx.strokeStyle='#ffffffcc';ctx.stroke();
       }else{
@@ -3004,7 +3064,10 @@ window.Arena = (() => {
       if(route.doorX==null){ctx.beginPath();ctx.rect(0,0,960,358);ctx.clip();}
       ctx.translate(p.x,p.y+(route.doorX==null?178*t:0));ctx.scale(1-.32*t,1-.32*t);ctx.translate(-p.x,-p.y);
       ctx.globalAlpha=Math.min(1,(96-route.stairs)/21);sprite(p);ctx.restore();
-    }else for(const actor of [...caido(),...foes,p,...Aliados.cuerpos(route?.aliado)].sort((a,b)=>a.y-b.y)) actor.aliado?Aliados.dibuja(ctx,actor,hondo(actor.y),now,REDUCE):sprite(actor);
+    }else{
+      for(const q of [...restos].sort((a,b)=>a.y-b.y))sprite({...q,x:q.x-piso()});      // los tendidos van debajo de todos los que siguen en pie
+      for(const actor of [...caido(),...foes,p,...Aliados.cuerpos(route?.aliado)].sort((a,b)=>a.y-b.y)) actor.aliado?Aliados.dibuja(ctx,actor,hondo(actor.y),now,REDUCE):sprite(actor);
+    }
     if(route?.duelo?.fase==='pelea')dibujaDueloEncima();
     dibujaChorro();
     // La empanada sale de la boca del tubo; el choripan viaja en la MANO hasta que el brazo lo suelta (Cuerpos.LANZA). Desde ahi cada

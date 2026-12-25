@@ -30,7 +30,7 @@ const Alameda=(()=>{
         &&integer(s.score,0,10000)&&integer(s.best,0,200)&&typeof s.assist==='boolean'
         &&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<86400
         &&(s.kills===[0,3,7,13,20,24][s.index]||(s.index===5&&s.kills===23))){      // 23: controles de antes de Paco Zombie
-        const r={...s};if(r.papel!==true)delete r.papel;
+        const r={...s};if(r.papel!==true)delete r.papel;if(r.comio!==true)delete r.comio;
         if(!Number.isInteger(r.visita)||!Aliados.valida(r.visita,VISITA.plazas))delete r.visita;      // F03: el tramo sorteado; sin el, se sortea de nuevo
         if(r.cobre!==true)delete r.cobre;                       // F02: el casco ya se tomo
         if(r.eq!==undefined){const e=Equipo.sanear(r.eq);if(e?.tipo==='cobre')r.eq=e;else delete r.eq;}      // en la Alameda no hay otro equipo

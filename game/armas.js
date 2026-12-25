@@ -211,7 +211,10 @@ const Armas=(()=>{
   /* ---------- CODELKO: el casco de minero y sus lingotes ----------
      Vienen pintados en `assets/cobre-02.webp` (arte/maquetas/refuerzos/figuras.py juego): celdas de 156 x 90 a 2,5 puntos por
      unidad: el casco, el casco con la marca invertida y un lingote. `demo.js` deja la hoja en `Armas.cobre`. */
-  const hoja={cobre:null};
+  const hoja={cobre:null,energia:null};
+  // B133 · lo que devuelve la vida: el completo de los jefes y la sopaipilla. Celdas de `assets/energia-01.webp`: [x, y, ancho, alto, borde izquierdo, altura], a 3 px por unidad.
+  const COMIDA={completo:[0,0,240,126,-40,30,1.05],sopaipilla:[240,24,132,102,-22,26,1.05]};
+  function comida(g,tipo){const [x,y,w,h,x0,y1,k]=COMIDA[tipo];g.drawImage(hoja.energia,x,y,w,h,x0*k,-y1*k+12,w/3*k,h/3*k);}
   // Origen: el centro del ala. `dir`: hacia donde mira quien lo lleva; si el dibujo esta dado vuelta usa la celda invertida.
   function casco(g,dir=1,k=1){
     if(!hoja.cobre)return;
@@ -236,5 +239,5 @@ const Armas=(()=>{
     else if(tipo==='parrilla'){for(const [x,y,a] of [[-11,-10,-.18],[12,-9,.16],[0,-24,-.05]]){g.save();g.translate(x,y);g.rotate(a);g.scale(1.12,1.12);choripan(g);g.restore();}}
     else{g.save();g.translate(0,-15);g.rotate(-.12);empanada(g,1.4);g.restore();}
   }
-  return {tanque,arnes,correa,mangueraBombero,lanza,UNION,MANGO,ALTO,delantal,tambor,manilla,tubo,fogonazo,chorro,charco,rastro,estallido,empanada,choripan,longaniza,vaso,casco,lingote,recogida,set cobre(i){hoja.cobre=i;},get cobre(){return hoja.cobre;},BOCA,PUNOS,PICO,REJA};
+  return {tanque,arnes,correa,mangueraBombero,lanza,UNION,MANGO,ALTO,delantal,tambor,manilla,tubo,fogonazo,chorro,charco,rastro,estallido,empanada,choripan,longaniza,vaso,casco,lingote,recogida,comida,set energia(i){hoja.energia=i;},get energia(){return hoja.energia;},set cobre(i){hoja.cobre=i;},get cobre(){return hoja.cobre;},BOCA,PUNOS,PICO,REJA};
 })();
