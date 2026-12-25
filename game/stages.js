@@ -204,7 +204,7 @@ const Alameda=(()=>{
      lo paso no lo vuelve a ver pelear. Despues queda arriba del monumento hasta que se baja al Metro. */
   const VISITA={quien:'bailarin',plazas:[1,2,3],espera:70};
   const postes=r=>views.filter(q=>q[2]).map(([x])=>({x:x-r.cam,y:398})).filter(q=>q.x>150&&q.x<810);      // los de las esquinas
-  const yaBailo=r=>r.safe.visita>0&&!r.aliado&&(r.visitado||r.safe.index>r.safe.visita);
+  const yaBailo=r=>r.safe?.visita>0&&!r.aliado&&(r.visitado||r.safe.index>r.safe.visita);
   /* ---------- F02 · el casco de minero ----------
      Uno por partida, en la vereda entre la Biblioteca y el Santa Lucia. Quien lo toma se lo pone y tira lingotes. Perder una vida
      antes del siguiente control lo devuelve; un control despejado anota que ya se tomo. Sin su dibujo no aparece. */
