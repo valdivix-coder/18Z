@@ -1108,7 +1108,9 @@ window.Arena = (() => {
   const ENERGIA={completo:100,sopaipilla:30,poca:60};
   function suelta(tipo,x,y){
     if(!route)return;
-    (route.sueltas??=[]).push({id:tipo+'-'+steps+'-'+route.sueltas.length,tipo,vida:ENERGIA[tipo],x:Math.round(piso()+capped(x,70,890)),y:capped(y,400,452)});
+    const l=route.sueltas??=[],c=piso();let u=Math.round(c+capped(x,70,890));
+    for(let i=0;i<8&&l.some(q=>Math.abs(q.x-u)<72);i++)u=u-c>817?Math.round(c+120+i*20):u+72;      // nunca una encima de otra
+    l.push({id:tipo+'-'+steps+'-'+l.length,tipo,vida:ENERGIA[tipo],x:u,y:capped(y,400,452)});
   }
   const enPiso=()=>{
     const a=via.recogidas?.(route)||[],b=route.sueltas;
@@ -3557,7 +3559,7 @@ window.Arena = (() => {
     if(mode==='error'){mode='off';open(hero,repite||(route?route.via:false));return;}
     if(mode==='life'&&route?.tren){
       const q=route.reintento;
-      reset();route.speed=1;route.vista=null;
+      reset();route.speed=1;route.vista=null;route.sueltas=null;
       if(q){score=q.score;kills=q.kills;p.hp=100;p.best=q.best;now=q.now;}      // perder con el conductor, por golpes o por tiempo, devuelve la salud entera
       entrarTren(q?'intro':'mc');resume();return;
     }

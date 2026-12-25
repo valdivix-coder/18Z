@@ -34,14 +34,14 @@ const Zombis=(()=>{
   /*FIN*/};
   // La vista derecha viene preparada para la reflexión del lienzo. Conserva el celular en la diestra.
   const GIRO={escolar:/*GIRO*/{hoja:'zombi-escolarDer-01',eje:186.1,r:[[45,58,276,309],[477,57,164,310],[816,58,327,309],[96,440,158,311],[471,414,212,337],[778,478,364,273]]}/*FIN_GIRO*/};
-  const VISITAS=2;                                  // cuántos forasteros se cargan por etapa: cada hoja son 3,5 MB en memoria
+  const VISITAS=2,SIN_CASA=3;                       // cuántos forasteros se cargan por etapa: cada hoja son 3,5 MB en memoria. Donde nadie vive (la Alameda), tres
   let turno=0,toca=false,gente=[];const vueltas={};
   // Los de la casa y dos forasteros. Cada lugar lleva SU cuenta: con una sola para todos, la campaña entera avanzaba
   // justo una vuelta y en cada etapa salían siempre los mismos dos. Parte al azar para que cambie de un día a otro.
   function reparto(sitio,n){
     const hay=Object.keys(DATOS).filter(id=>LISTA[id]),casa=hay.filter(id=>LISTA[id].sitios.includes(sitio));
     const fuera=hay.filter(id=>!LISTA[id].solo&&!casa.includes(id)),v=[];
-    for(let i=0;i<Math.min(VISITAS,fuera.length);i++)v.push(fuera[(n+i)%fuera.length]);
+    for(let i=0;i<Math.min(casa.length?VISITAS:SIN_CASA,fuera.length);i++)v.push(fuera[(n+i)%fuera.length]);
     return {casa,visitas:v};
   }
   // Se llama en la carga. Un dibujo que falla o tarda se omite: la pelea nunca espera por un disfraz.
@@ -62,8 +62,9 @@ const Zombis=(()=>{
   // Si a la visita no le calza el papel de ese turno, espera al siguiente: si no, en la Fonda solo entraba la señora.
   function elige(rol){
     const k=turno++%6,pueden=casa=>gente.filter(z=>z.casa===casa&&LISTA[z.id].papel.includes(rol));
-    if(k===3)return null;
-    if(k===4)toca=true;
+    if(!gente.some(z=>z.casa))toca=k%2===1;          // B133: por la Alameda pasa todo Santiago. Uno de los de siempre y uno distinto, por turnos
+    else if(k===3)return null;
+    else if(k===4)toca=true;
     const v=toca?pueden(false):[],c=v.length?v:pueden(true);
     if(v.length)toca=false;
     if(!c.length)return null;
