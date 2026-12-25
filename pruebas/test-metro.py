@@ -1115,7 +1115,7 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
     pg.evaluate("ended||toTitle()")
     pg.wait_for_selector('#title.ready')
     pg.tap('#credits')
-    ok(pg.locator('[data-nivel]').count()==9,'el selector de pruebas ofrece nueve entradas')
+    ok(pg.locator('[data-nivel]').count()==10,'el selector de pruebas ofrece diez entradas')
     pg.tap('[data-nivel="cabina"]')
     pg.tap('#goBtn')
     pg.wait_for_function("Arena.state.mode==='fight'")

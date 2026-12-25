@@ -10,7 +10,7 @@
 - **Pruebas de siempre, sin ladrillo.** `test-ruta` y `test-continuidad` comparan el puntaje golpe a golpe con B78; un arma nueva en el camino lo cambia. Ahí se apaga con `Armas.cobre=null`. La etapa con saco se juega en `test-saco`.
 - **PRUEBAS → «Saco CODELKO»** deja a pasos del ladrillo.
 - **Decidido por mí, sin confirmar:** los números de daño, el lugar, uno por partida. No pude abrir el logo real desde aquí para comparar.
-- **Regresión completa:** REGRESION. Veinte mutaciones de `test-saco`, todas caen (dos sobrevivieron primero y corrigieron la prueba: el espejo y la carga al bajar). **NO hecho:** teléfono real, oír el metal en un parlante.
+- **Regresión completa:** 47 de 47 suites, 3764 comprobaciones, sobre `3ba8253`. `test-metro` cayó primero porque contaba nueve destinos en PRUEBAS; ahora son diez, y se repitió entero en verde. Veinte mutaciones de `test-saco`, todas caen (dos sobrevivieron primero y corrigieron la prueba: el espejo y la carga al bajar). **NO hecho:** teléfono real, oír el metal en un parlante.
 
 **B129 · Cuatro luchadores en pausa, en arte/maestro (25 dic).** Pedido de Simón: detener a El Papito, La Abuela, La Camilita y La Fiera con sus poderes, y mostrar en el selector solo su nombre. No fusionar a main sin autorización.
 
