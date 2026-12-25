@@ -127,7 +127,7 @@ const Ramadas=(()=>{
      Todo lo pintado sale de `arte/maquetas/ramadas/armar.py`: art[4] es el cielo y art[5] la hoja de piezas. Aquí se decide dónde va cada cosa y
      qué se mueve. Con movimiento reducido el humo, las brasas y los volantines quedan quietos.
      PIEZAS: [x, y, ancho, alto] en la hoja; borde izquierdo y altura sobre su apoyo, en unidades; y px por unidad. */
-  /*piezas*/const PIEZAS={"arbol0":[0,0,325,557,-122.1,392.0,1.4],"arbol1":[327,0,360,557,-128.6,392.0,1.4],"poste":[689,0,80,535,-25.0,328.5,1.6],"arco":[771,0,656,509,-205.0,312.0,1.6],"porton":[1429,0,598,377,-186.9,232.0,1.6],"ramada-cocina":[0,559,480,358,-150.0,218.0,1.6],"ramada-barra":[482,559,480,358,-150.0,218.0,1.6],"ramada-volantin":[964,559,480,358,-150.0,218.0,1.6],"rueda":[1446,559,316,347,-131.7,285.2,1.2],"metro":[0,919,502,270,-156.9,162.9,1.6],"suelo":[514,919,1249,206,0.0,0.0,1.3],"bosque":[10,1191,1249,203,0.0,156.2,1.3],"reja":[1270,1191,269,172,-84.0,104.0,1.6],"vol0":[1541,1191,73,147,-22.8,22.9,1.6],"vol1":[1616,1191,73,147,-22.8,22.9,1.6],"vol2":[1691,1191,73,147,-22.8,22.9,1.6],"vol3":[1766,1191,73,147,-22.8,22.9,1.6],"parrilla":[1841,1191,175,115,-54.5,68.2,1.6],"banca":[0,1396,172,98,-54.0,60.4,1.6],"humo":[174,1396,96,96,-48.0,48.0,1.0],"charco":[272,1396,311,77,-155.0,38.0,1.0],"charcofrio":[585,1396,311,77,-155.0,38.0,1.0],"guirnalda":[908,1396,513,61,0.0,-3.0,1.6],"foco":[1432,1396,58,58,-14.5,14.5,2.0],"pasto":[10,1496,1537,37,0.0,16.0,1.6]};/*fin*/
+  /*piezas*/const PIEZAS={"arbol0":[0,0,325,557,-122.1,392.0,1.4],"arbol1":[327,0,360,557,-128.6,392.0,1.4],"poste":[689,0,80,535,-25.0,328.5,1.6],"arco":[771,0,656,509,-205.0,312.0,1.6],"porton":[1429,0,598,377,-186.9,232.0,1.6],"ramada-cocina":[0,559,480,358,-150.0,218.0,1.6],"ramada-barra":[482,559,480,358,-150.0,218.0,1.6],"ramada-volantin":[964,559,480,358,-150.0,218.0,1.6],"rueda":[1446,559,316,347,-131.7,285.2,1.2],"metro":[0,919,502,270,-156.9,162.9,1.6],"suelo":[514,919,1249,206,0.0,0.0,1.3],"bosque":[10,1191,1249,203,0.0,156.2,1.3],"reja":[1429,379,269,172,-84.0,104.0,1.6],"vol0":[1764,559,73,147,-22.8,22.9,1.6],"vol1":[1774,919,73,147,-22.8,22.9,1.6],"vol2":[1700,379,73,147,-22.8,22.9,1.6],"vol3":[1839,559,73,147,-22.8,22.9,1.6],"parrilla":[1764,708,175,115,-54.5,68.2,1.6],"banca":[1849,919,172,98,-54.0,60.4,1.6],"humo":[1774,1068,96,96,-48.0,48.0,1.0],"charco":[1270,1191,311,77,-155.0,38.0,1.0],"charcofrio":[1270,1270,311,77,-155.0,38.0,1.0],"guirnalda":[514,1127,513,61,0.0,-3.0,1.6],"foco":[1775,379,58,58,-14.5,14.5,2.0],"pasto":[10,1396,1537,37,0.0,16.0,1.6]};/*fin*/
   const BASE=386;          // donde se apoyan los puestos: el fondo de la tierra
   // [pieza, x en el parque, 1 si va invertida]. De atrás hacia adelante. El porton y el arco dicen dónde se está sin leer el marcador.
   const PUESTOS=[
@@ -139,16 +139,17 @@ const Ramadas=(()=>{
   const POSTES=[1130,1800,2430,2870,3270,3690,4110,4540,5010];
   const ENREDADOS=[[2700,2],[3010,0],[3120,3],[3480,1],[3560,2],[3930,0],[4330,3]];
   const alea=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);};
-  function pinta(ctx,hoja,n,x,y,k=1,inv=0){
-    const q=PIEZAS[n];if(!q||!hoja)return;
+  // `tabla`: la Gran Fonda usa estas mismas dos funciones con sus hojas.
+  function pinta(ctx,hoja,n,x,y,k=1,inv=0,tabla=PIEZAS){
+    const q=tabla[n];if(!q||!hoja)return;
     const [sx,sy,w,h,x0,y1,e]=q,a=w/e*k,b=h/e*k;
     if(inv){ctx.save();ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(hoja,sx,sy,w,h,x0*k,y-y1*k,a,b);ctx.restore();}
     else ctx.drawImage(hoja,sx,sy,w,h,x+x0*k,y-y1*k,a,b);
   }
   // Una franja que se repite cada `ancho` unidades. `corre`: cuánto avanzó.
-  function franja(ctx,hoja,n,corre,y,ancho){
+  function franja(ctx,hoja,n,corre,y,ancho,tabla=PIEZAS){
     const o=Math.round(corre*2)/2;
-    for(let x=-(((o%ancho)+ancho)%ancho);x<960;x+=ancho)pinta(ctx,hoja,n,x,y);
+    for(let x=-(((o%ancho)+ancho)%ancho);x<960;x+=ancho)pinta(ctx,hoja,n,x,y,1,0,tabla);
   }
   const visto=(n,x)=>{const q=PIEZAS[n];return !!q&&x+q[2]/q[6]+60>0&&x-q[2]/q[6]-60<960;};
   function humo(ctx,hoja,x,y,t,seed){                       // cinco bocanadas que suben, crecen y se deshacen
@@ -247,7 +248,7 @@ const Ramadas=(()=>{
     }
     ctx.restore();
   }
-  return {id:'ramadas',etapa:3,puestos:PUESTOS,piezas:PIEZAS,sectors,get,length,load,save,create,travel,visible,
+  return {id:'ramadas',etapa:3,puestos:PUESTOS,piezas:PIEZAS,pinta,franja,sectors,get,length,load,save,create,travel,visible,
     avance,wave,pista,aviso,recogidas,visita:VISITA,back,front,
     assets:['ramadas-cielo','ramadas-01'],music:'ramadas',title:'RAMADAS',aria:'Ramadas del Parque O’Higgins',
     goal:'Cruza las cuatro puertas hasta el arco de la Gran Fonda Gran',

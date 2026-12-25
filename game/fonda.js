@@ -1,6 +1,6 @@
 // 18Z · La Gran Fonda Gran: entrada a la etapa 4 (R05). Escenario de INTERIOR.
 //
-// ASPECTO PROVISIONAL (sin arte final): todo se dibuja con módulos locales. Mismo tipo
+// El salón y su gente salen de dos hojas que pinta `arte/maquetas/ramadas/armar.py fonda` (B132). Mismo tipo
 // de escenario que la Alameda y las Ramadas —la cámara sigue al jugador— y mismo
 // contrato con `demo.js`, que no sabe cuál está jugando.
 //
@@ -191,40 +191,15 @@ const Fonda=(()=>{
   function consumir(r,it){
     r.safe.consumos=limpiarConsumos([...(r.safe.consumos||[]),it.consume]);
   }
-  /* ---------- aspecto provisional: un salon de fiesta ---------- */
-  function luz(ctx,x,y,w,h,a,b){
-    const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);
-    ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
-  }
+  /* ---------- el salón pintado (B132) ----------
+     Dos hojas que pinta `arte/maquetas/ramadas/armar.py fonda`: art[4] es el salón (muro, piso, barra, escenario, mesas) y art[5], la gente por cuadros.
+     Tablas: [x, y, ancho, alto] en la hoja; borde izquierdo y altura sobre su apoyo, en unidades; y px por unidad. */
+  /*piezas*/const PIEZAS={"muro":[10,0,1249,512,0.0,394.0,1.3],"puerta":[1270,0,429,477,-134.0,292.0,1.6],"barra":[0,514,691,446,-216.0,276.2,1.6],"escenario":[693,514,805,420,-61.6,259.5,1.6],"suelo":[10,962,1249,206,0.0,0.0,1.3],"cartel":[1500,514,454,168,-141.9,107.4,1.6],"farol0":[1701,0,136,143,-45.3,4.0,1.5],"farol1":[1500,684,136,143,-45.3,4.0,1.5],"farol2":[1839,0,136,143,-45.3,4.0,1.5],"farol3":[1701,145,136,143,-45.3,4.0,1.5],"mesa0":[1638,684,243,138,-75.8,80.1,1.6],"mesa1":[1701,290,242,132,-75.8,76.4,1.6],"fardo":[1500,829,178,108,-55.8,65.6,1.6],"mesa2":[1701,424,250,77,-78.9,45.8,1.6],"charco":[1680,829,311,77,-155.0,38.0,1.0],"guirnalda":[1280,962,513,61,0.0,-3.0,1.6],"foco":[1956,514,58,58,-14.5,14.5,2.0]};/*fin*/
+  /*gente*/const GENTE={"huaso0.5":[0,0,113,242,-29.4,131.2,1.8],"huaso1.5":[115,0,113,242,-29.4,131.2,1.8],"china0.2":[230,0,112,241,-33.3,131.2,1.8],"china1.2":[344,0,112,241,-33.3,131.2,1.8],"huaso0.0":[458,0,124,239,-29.4,128.9,1.8],"huaso1.0":[584,0,124,239,-29.4,128.9,1.8],"china0.3":[710,0,115,238,-31.6,128.9,1.8],"china1.3":[827,0,115,238,-31.6,128.9,1.8],"huaso0.4":[944,0,115,235,-29.4,127.3,1.8],"huaso1.4":[1061,0,115,235,-29.4,127.3,1.8],"china0.1":[1178,0,114,234,-33.3,127.3,1.8],"china1.1":[1294,0,114,234,-33.3,127.3,1.8],"huaso0.1":[1410,0,121,230,-27.7,124.5,1.8],"huaso1.1":[1533,0,121,230,-27.7,124.5,1.8],"china0.4":[1656,0,125,230,-32.2,124.5,1.8],"china1.4":[1783,0,125,230,-32.2,124.5,1.8],"pandero.2":[1910,0,100,222,-27.7,119.5,1.8],"guitarra.2":[0,244,124,222,-38.3,120.0,1.8],"guitarra.3":[126,244,124,222,-38.3,120.0,1.8],"huaso0.2":[252,244,107,221,-28.3,119.5,1.8],"huaso1.2":[361,244,107,221,-28.3,119.5,1.8],"guitarra.0":[470,244,124,221,-38.3,119.5,1.8],"guitarra.1":[596,244,124,221,-38.3,119.5,1.8],"acordeon.0":[722,244,100,221,-24.9,119.5,1.8],"acordeon.1":[824,244,105,221,-26.1,119.5,1.8],"acordeon.2":[931,244,111,221,-26.6,119.5,1.8],"acordeon.4":[1044,244,124,221,-27.7,119.5,1.8],"huaso0.3":[1170,244,115,220,-29.9,118.4,1.8],"huaso1.3":[1287,244,115,220,-29.9,118.4,1.8],"pandero.0":[1404,244,105,220,-28.3,119.5,1.8],"pandero.1":[1511,244,104,220,-28.3,118.9,1.8],"acordeon.3":[1617,244,117,220,-27.2,118.9,1.8],"china0.0":[1736,244,115,218,-31.6,117.8,1.8],"china1.0":[1853,244,115,218,-31.6,117.8,1.8],"china0.5":[0,468,125,217,-32.2,117.3,1.8],"china1.5":[127,468,125,217,-32.2,117.3,1.8]};/*fin*/
+  const {pinta,franja}=Ramadas,BASE=386;
+  const PUESTOS=[['puerta',210],['fardo',560],['fardo',1240,1],['fardo',1580],['cartel',2160],['fardo',2640,1],['barra',sectors[2].start+700],['fardo',sectors[3].start+190],['fardo',GRIETA+210,1]];
+  const FAROLES=[0,1,2,0,3,1,0,2];
   const alea=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);};
-  function farol(ctx,x,y,col){
-    ctx.strokeStyle='#0d0a18';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,y);ctx.stroke();
-    ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y+10,11,14,0,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(x,y+10,38,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  }
-  function mesa(ctx,x,y,w,est=0){
-    if(est===2){mesaRota(ctx,x,y,w);return;}
-    ctx.fillStyle='#1d1022';ctx.fillRect(x,y+34,w,8);
-    ctx.fillStyle='#7a4a2a';ctx.fillRect(x-6,y+14,w+12,20);
-    ctx.fillStyle='#a8683a';ctx.fillRect(x-6,y+14,w+12,5);
-    ctx.fillStyle='#fff6db';ctx.fillRect(x+10,y+8,w*.4,8);ctx.fillStyle='#cf2446';ctx.fillRect(x+w*.55,y+6,12,10);
-    ctx.fillStyle='#2a1a20';ctx.fillRect(x+6,y+42,6,14);ctx.fillRect(x+w-12,y+42,6,14);
-    if(est===1){                                   // dañada: grieta en el tablero, mantel caido y una pata corrida
-      ctx.strokeStyle='#1a0d08';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+w*.45,y+14);ctx.lineTo(x+w*.5,y+22);
-      ctx.lineTo(x+w*.42,y+28);ctx.lineTo(x+w*.5,y+34);ctx.stroke();
-      ctx.fillStyle='#cf2446';ctx.fillRect(x+w*.55,y+14,12,16);
-      ctx.fillStyle='#d9c9a0';ctx.fillRect(x+w*.12,y+8,12,3);
-    }
-  }
-  // Rota: el tablero partido en dos tablones en el suelo, y las astillas quietas (cosmeticas).
-  function mesaRota(ctx,x,y,w){
-    ctx.fillStyle='#1d1022';ctx.fillRect(x,y+36,w,6);
-    ctx.fillStyle='#7a4a2a';
-    ctx.save();ctx.translate(x+w*.28,y+30);ctx.rotate(-.22);ctx.fillRect(-w*.26,0,w*.5,12);ctx.restore();
-    ctx.save();ctx.translate(x+w*.74,y+32);ctx.rotate(.3);ctx.fillRect(-w*.24,0,w*.46,12);ctx.restore();
-    ctx.fillStyle='#a8683a';for(let k=0;k<7;k++)ctx.fillRect(x+6+k*(w-14)/6,y+38+(k%3)*2,6,3);
-    ctx.fillStyle='#2a1a20';ctx.fillRect(x+w*.4,y+30,5,10);ctx.fillRect(x+w*.58,y+36,10,4);
-  }
   /* ---------- E01 · la banda y las parejas, al compas del RELOJ MUSICAL ----------
      El tema `fonda` es un 6/8 de 1,5 s por compas (partitura.py: «fonda»: 1.5) y 16 compases:
      un bucle de 24 s. La corchea dura 0,25 s; los acentos caen en las corcheas 0 y 3; y el
@@ -243,100 +218,56 @@ const Fonda=(()=>{
     return {t,compas,corchea,frac:b-corchea,fase:(t%COMPAS)/COMPAS,
       acento:corchea===0||corchea===3,fuerte:corchea===0,motivo};
   }
-  const NEGRO='#07040c';
-  function silueta(ctx,x,y,col){            // cabeza y torso a contraluz, con el filo de la luz
-    ctx.fillStyle=NEGRO;ctx.beginPath();ctx.arc(x,y-46,13,0,Math.PI*2);ctx.fill();
-    ctx.fillRect(x-17,y-32,34,48);ctx.fillRect(x-14,y+16,10,26);ctx.fillRect(x+4,y+16,10,26);
-    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-46,13,Math.PI*1.1,Math.PI*1.9);ctx.stroke();
+  // Tres músicos sobre la tarima. Cada cuadro sale del pulso: el pandero golpea en los acentos, la guitarra rasguea abajo y arriba en cada
+  // corchea y el fuelle se abre y se cierra una vez por compás. Quietos, cada uno queda en una pose que deja ver su instrumento.
+  function banda(ctx,gente,ex,p,quieto){
+    const sube=quieto?0:p.acento?1-p.frac:0,rasga=quieto?1:p.corchea%2?1-p.frac:p.frac,abre=quieto?.5:.5+.5*Math.sin(p.fase*Math.PI*2),y=BASE_ESCENARIO;
+    ctx.fillStyle='#1206147a';for(const x of [90,190,290]){ctx.beginPath();ctx.ellipse(ex+x,y+1,34,5,0,0,Math.PI*2);ctx.fill();}
+    pinta(ctx,gente,'pandero.'+Math.round(sube*2),ex+90,y+sube*1.5,1,0,GENTE);
+    pinta(ctx,gente,'guitarra.'+Math.round(rasga*3),ex+190,y,1,0,GENTE);
+    pinta(ctx,gente,'acordeon.'+Math.round(abre*4),ex+290,y,1,0,GENTE);
   }
-  function banda(ctx,ex,p,quieto){
-    const y=BASE_ESCENARIO-52;
-    const sube=quieto?0:(p.acento?1-p.frac:0);     // el golpe de cada acento, que se apaga en la corchea
-    // pandero: brazo arriba y abajo, y los cascabeles destellan en el acento
-    let x=ex+90;silueta(ctx,x,y,'#ffcf61');
-    const cy=y-4-sube*12;
-    ctx.fillStyle='#d9a45a';ctx.beginPath();ctx.arc(x+26,cy,15,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#cf2446';ctx.lineWidth=3;ctx.stroke();
-    ctx.fillStyle=NEGRO;ctx.beginPath();ctx.arc(x+26,cy,8,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=sube>.3?'#fff6db':'#8f6a3a';
-    for(let k=0;k<6;k++){const a=k*Math.PI/3;ctx.fillRect(x+26+Math.cos(a)*15-1.5,cy+Math.sin(a)*15-1.5,3,3);}
-    // guitarra: cuerpo de madera y mano que rasguea abajo/arriba en cada corchea
-    x=ex+190;silueta(ctx,x,y,'#ffcf61');
-    ctx.fillStyle='#b8743a';ctx.beginPath();ctx.ellipse(x+4,y+4,18,14,-.35,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.ellipse(x-10,y-4,11,9,-.35,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=NEGRO;ctx.beginPath();ctx.arc(x+4,y+4,5,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#5a361e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-16,y-8);ctx.lineTo(x-46,y-30);ctx.stroke();
-    const rasga=quieto?0:(p.corchea%2?-1:1)*(1-p.frac);
-    ctx.strokeStyle=NEGRO;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(x+14,y-22);ctx.lineTo(x+22,y+4+rasga*9);ctx.stroke();
-    // acordeon: el fuelle se abre y se cierra una vez por compas
-    x=ex+290;silueta(ctx,x,y,'#ffcf61');
-    const abre=quieto?.5:.5+.5*Math.sin(p.fase*Math.PI*2);
-    const w=18+abre*22;
-    ctx.fillStyle='#cf2446';ctx.fillRect(x-30-w/2,y-12,16,34);ctx.fillRect(x+14+w/2,y-12,16,34);
-    ctx.fillStyle='#fff6db';for(let k=0;k<5;k++)ctx.fillRect(x-28-w/2,y-8+k*6,6,3);
-    ctx.fillStyle='#e8d3a0';
-    for(let k=0;k<4;k++){const fx=x-14-w/2+k*(28+w)/4;ctx.fillRect(fx,y-10+(k%2)*2,3+0,30-(k%2)*4);}
-    // las cuatro luces del motivo (re, la, fa, mi): se encienden en su corchea, una por nota
-    for(let j=0;j<4;j++){
-      ctx.fillStyle=p.motivo===j?'#ffcf61':'#6a4658';
-      ctx.beginPath();ctx.arc(ex+130+j*40,186,6,0,Math.PI*2);ctx.fill();
-      if(p.motivo===j){ctx.globalAlpha=.25;ctx.beginPath();ctx.arc(ex+130+j*40,186,15,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
-    }
+  // Las cuatro luces del motivo (re, la, fa, mi): cada una se enciende en su corchea.
+  function luces(ctx,hoja,ex,p){
+    for(let j=0;j<4;j++){ctx.globalAlpha=p.motivo===j?1:.28;pinta(ctx,hoja,'foco',ex+130+j*40,184,p.motivo===j?1.7:1);}
+    ctx.globalAlpha=1;
   }
-  function pareja(ctx,x,k,p,quieto){
-    const bal=quieto?0:Math.sin(p.fase*Math.PI*2+k)*6,hop=quieto||!p.acento?0:-3*(1-p.frac);
-    const y=378+hop,c1=['#cf2446','#2a4fb0','#8bd34a','#ffcf61'][k%4],c2=['#fff6db','#ffd9a8','#e8d3a0'][k%3];
-    ctx.fillStyle='#00000040';ctx.beginPath();ctx.ellipse(x,373,32,4,0,0,Math.PI*2);ctx.fill();   // sin pisar el piso de combate (y>=381)
-    for(const [dx,col,falda] of [[-15+bal*.5,c1,0],[15-bal*.5,c2,1]]){
-      const cx=x+dx;
-      ctx.fillStyle='#2a1a20';ctx.fillRect(cx-6,y-14,5,14);ctx.fillRect(cx+1,y-14,5,14);
-      ctx.fillStyle=col;
-      if(falda){ctx.beginPath();ctx.moveTo(cx-6,y-40);ctx.lineTo(cx+6,y-40);ctx.lineTo(cx+12+bal,y-12);ctx.lineTo(cx-12+bal,y-12);ctx.fill();}
-      else ctx.fillRect(cx-7,y-42,14,30);
-      ctx.fillStyle='#e0a878';ctx.beginPath();ctx.arc(cx,y-50,7,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle=falda?'#2a1a20':'#8f4a2a';ctx.fillRect(cx-7,y-58,14,5);
-    }
-    // el panuelo: el gesto de la cueca, siempre arriba y a la vista
-    const ang=quieto?-.6:Math.sin(p.fase*Math.PI*4+k)*.7;
-    ctx.save();ctx.translate(x+22,y-46);ctx.rotate(ang);ctx.fillStyle='#fff6db';ctx.fillRect(-1,-14,10,10);ctx.restore();
+  // Una pareja de cueca, frente a frente. El pañuelo nunca baja.
+  function pareja(ctx,gente,x,k,p,quieto){
+    const n=quieto?1:Math.floor(((p.fase+k*.29)%1)*6),salto=quieto||!p.acento?0:-2.5*(1-p.frac),va=quieto?0:Math.sin(p.fase*Math.PI*2+k)*7,c=k%2;
+    ctx.fillStyle='#12061466';ctx.beginPath();ctx.ellipse(x,374,62,5,0,0,Math.PI*2);ctx.fill();      // sin pisar el piso de combate (y>=381)
+    pinta(ctx,gente,'china'+(1-c)+'.'+(n+2)%6,x+31+va*.5,375+salto,1,1,GENTE);
+    pinta(ctx,gente,'huaso'+c+'.'+n,x-31-va*.5,375+salto,1,0,GENTE);
   }
-  function back(ctx,r){
-    const cam=r.cam,quieto=!!r.reducido,p=pulso(quieto?0:(typeof r.tema==='number'?r.tema:0));
+  function back(ctx,r,art=[]){
+    const cam=r.cam,quieto=!!r.reducido,p=pulso(quieto?0:(typeof r.tema==='number'?r.tema:0)),hoja=art[4],gente=art[5];
+    const cerca=(x,m)=>x>-m&&x<960+m;
     ctx.save();
-    luz(ctx,0,0,960,394,'#2a1430','#5a2a2a');                               // pared de madera, luz calida
-    for(let x=-(Math.round(cam*.6)%120);x<960;x+=120){ctx.fillStyle='#00000030';ctx.fillRect(x,40,3,340);}   // tablones
-    ctx.fillStyle='#160c1e';ctx.fillRect(0,0,960,40);                       // viga del techo
-    for(let k=0;k<40;k++){
-      const wx=k*210+60,sx=wx-cam*.9;
-      if(sx<-40||sx>1000)continue;
-      farol(ctx,sx,46+alea(k)*38,['#ffcf61','#cf2446','#ffd9a8','#8bd34a'][k%4]);
+    ctx.fillStyle='#3a1d24';ctx.fillRect(0,0,960,540);
+    franja(ctx,hoja,'muro',cam,394,960,PIEZAS);
+    franja(ctx,hoja,'suelo',cam,381,960,PIEZAS);
+    for(let k=0;k<30;k++){const sx=k*240-cam;if(cerca(sx,220))pinta(ctx,hoja,'charco',sx,408,1.2,0,PIEZAS);}      // la luz de cada poste cae en las tablas
+    for(let k=0;k<34;k++){                                                   // faroles de papel, colgados de la viga; pasan por detrás de los letreros
+      const sx=k*236+90-cam*1.08;if(!cerca(sx,60))continue;
+      const y=54+alea(k)*34;ctx.strokeStyle='#0d0a18';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(sx,0);ctx.lineTo(sx,y);ctx.stroke();
+      pinta(ctx,hoja,'farol'+FAROLES[k%8],sx,y,1,0,PIEZAS);
     }
-    // banderas de Chile cada tanto, colgadas de la viga
-    for(let k=0;k<12;k++){
-      const sx=k*640+300-cam*.9;if(sx<-60||sx>1020)continue;
-      ctx.fillStyle='#fff6db';ctx.fillRect(sx,70,60,20);ctx.fillStyle='#cf2446';ctx.fillRect(sx,90,60,20);
-      ctx.fillStyle='#2a4fb0';ctx.fillRect(sx,70,24,20);
+    for(const [n,wx,inv] of PUESTOS){
+      const sx=wx-cam;if(!cerca(sx,260))continue;
+      if(n!=='cartel'&&n!=='puerta'){ctx.fillStyle='#12061480';ctx.beginPath();ctx.ellipse(sx,BASE+1,PIEZAS[n]?PIEZAS[n][2]/PIEZAS[n][6]*.47:0,6,0,0,Math.PI*2);ctx.fill();}
+      pinta(ctx,hoja,n,sx,n==='cartel'?250:BASE,1,inv,PIEZAS);
     }
-    // el escenario de la banda, frente al cual se pelea en el cuarto sector
-    const ex=sectors[3].start+640-cam;
-    if(ex>-420&&ex<1000){
-      ctx.fillStyle='#120a1a';ctx.fillRect(ex,196,380,100);
-      ctx.fillStyle='#8f4a2a';ctx.fillRect(ex-8,290,396,18);
-      ctx.fillStyle='#cf2446';ctx.fillRect(ex,150,380,22);                // el letrero, sobre el escenario: la banda no lo tapa
-      ctx.fillStyle='#fff6db';ctx.font='700 14px Bungee, sans-serif';ctx.textAlign='center';ctx.fillText('GRAN FONDA GRAN',ex+190,167);
-      banda(ctx,ex,p,quieto);          // la banda, a contraluz y al compas
-    }
+    const ex=ESCENARIO_X-cam;                                                // el escenario de la banda, frente al cual se pelea en el cuarto sector
+    if(ex>-460&&ex<1030){pinta(ctx,hoja,'escenario',ex,BASE,1,0,PIEZAS);luces(ctx,hoja,ex,p);banda(ctx,gente,ex,p,quieto);}
     // las parejas bailan DETRAS de las mesas: se dibujan antes y el mobiliario las tapa en parte
-    PAREJAS.forEach((wx,k)=>{const sx=wx-cam;if(sx>-80&&sx<1040)pareja(ctx,sx,k,p,quieto);});
-    // las mesas RESERVADAS (E02: aun sin romper), pegadas al fondo y fuera del corredor
+    PAREJAS.forEach((wx,k)=>{const sx=wx-cam;if(cerca(sx,110))pareja(ctx,gente,sx,k,p,quieto);});
+    // las mesas RESERVADAS (E02), pegadas al fondo y fuera del corredor
     for(const s of sectors)for(const q of s.reservas||[]){
-      const sx=q.x-cam;if(sx>-160&&sx<1040)mesa(ctx,sx,328,q.w,estadoMesa(r.mesas?.[q.id]));
+      const sx=q.x+q.w/2-cam;if(!cerca(sx,110))continue;
+      ctx.fillStyle='#12061480';ctx.beginPath();ctx.ellipse(sx,BASE+1,76,5,0,0,Math.PI*2);ctx.fill();
+      pinta(ctx,hoja,'mesa'+estadoMesa(r.mesas?.[q.id]),sx,BASE+1,1,0,PIEZAS);
     }
-    // piso de duela
-    luz(ctx,0,381,960,159,'#6a3d22','#2e1812');
-    ctx.fillStyle='#8a5530';ctx.fillRect(0,381,960,4);
-    for(let v=-(Math.round(cam)%80);v<960;v+=80){ctx.fillStyle='#00000040';ctx.fillRect(v,385,2,155);}
-    for(let y=420;y<540;y+=34){ctx.fillStyle='#00000024';ctx.fillRect(0,y,960,2);}
+    franja(ctx,hoja,'guirnalda',cam*1.05,2,320,PIEZAS);
     // la grieta: una rotura brillante que atraviesa el piso al final. Al sonar la cuarta nota se cierra.
     const gx=X_GRIETA-cam,abre=!r.fin?1:quieto?+(r.fin.t<24):Math.max(0,1-Math.max(0,r.fin.t-24)/70);
     if(gx>-120&&gx<1080&&abre>0){
@@ -348,12 +279,12 @@ const Fonda=(()=>{
     }
     if(r.stairs>75){
       ctx.globalAlpha=Math.min(1,(r.stairs-75)/21);
-      luz(ctx,0,0,960,540,'#050308','#2a0c08');
+      const g=ctx.createLinearGradient(0,0,0,540);g.addColorStop(0,'#050308');g.addColorStop(1,'#2a0c08');ctx.fillStyle=g;ctx.fillRect(0,0,960,540);
       ctx.fillStyle='#ff8a3a';ctx.font='24px Bungee, sans-serif';ctx.textAlign='center';
       ctx.fillText('EL LADO OSCURO',480,270);ctx.globalAlpha=1;
     }
     const sombra=ctx.createLinearGradient(0,0,0,540);
-    sombra.addColorStop(0,'#0d072244');sombra.addColorStop(.5,'#12072708');sombra.addColorStop(1,'#15082660');
+    sombra.addColorStop(0,'#0d072266');sombra.addColorStop(.42,'#12072718');sombra.addColorStop(.7,'#12072722');sombra.addColorStop(1,'#1508267a');
     ctx.fillStyle=sombra;ctx.fillRect(0,0,960,540);
     ctx.restore();
   }
@@ -369,9 +300,9 @@ const Fonda=(()=>{
     }
     ctx.restore();
   }
-  return {id:'fonda',etapa:4,provisional:true,interior:true,corredor:CORREDOR,corredorLibre,
+  return {id:'fonda',etapa:4,puestos:PUESTOS,piezas:PIEZAS,gente:GENTE,interior:true,corredor:CORREDOR,corredorLibre,
     sectors,get,length,load,save,create,travel,visible,avance,wave,pista,aviso,recogidas,consumir,back,front,
-    assets:[],music:'fonda',title:'GRAN FONDA',aria:'La Gran Fonda Gran',
+    assets:['fonda-01','fonda-gente'],music:'fonda',title:'GRAN FONDA',aria:'La Gran Fonda Gran',
     goal:'Despeja la pista hasta la grieta',
     golpeMesa,fotografiar,estadoMesa,MESA_VIDA,mesasIds:IDS_MESA,
     duelo,reta,alterno:ALTERNO,

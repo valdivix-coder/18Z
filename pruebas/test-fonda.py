@@ -1,6 +1,6 @@
 """La Gran Fonda Gran: entrada a la etapa 4 (R05).
 
-Escenario de interior de aspecto PROVISIONAL. Cuatro grupos de 4, 4, 3 y 3 con
+Escenario de interior; desde B132 se prueba con sus dibujos de verdad. Cuatro grupos de 4, 4, 3 y 3 con
 reserva y como maximo tres activos a la vez; un corredor libre de 70 unidades; control
 previo a la grieta; un corazon que suma 30 (hasta 100) y una eleccion de arma antes del
 duelo. Mientras no haya jefe, se detiene EXPLICITAMENTE como prueba: sin victoria, sin
@@ -21,6 +21,8 @@ SRC = (Path(ayuda.RAIZ) / 'demo.js').read_text()
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=['--no-sandbox'])
 
+    ARTE = """async()=>{const trae=n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='assets/'+n+'.webp';});window.ART=[,,,,await trae('fonda-01'),await trae('fonda-gente')];}"""
+
     def abrir(hero='pedrito', extra=None):
         ctx = b.new_context(viewport=dict(width=844, height=390), has_touch=True, is_mobile=True)
         pg = ctx.new_page(); pg.set_default_timeout(12000)
@@ -32,6 +34,7 @@ with sync_playwright() as pw:
         pg.evaluate("""([h,x])=>{localStorage.setItem('18z.hero',h);
           for(const [k,v] of Object.entries(x||{}))localStorage.setItem(k,v);}""", [hero, extra])
         pg.reload(); pg.wait_for_selector('#title.ready')
+        pg.evaluate(ARTE)
         return ctx, pg, fallos
 
     def fonda(h='pedrito', sector='grieta', **kw):
@@ -58,8 +61,8 @@ with sync_playwright() as pw:
     ok(p.evaluate("Fonda.sectors.every(s=>s.waves.every(w=>w.every(r=>['walk','heavy','runner'].includes(r))))"),
        'solo caminante, pesado y corredor')
     ok(p.evaluate("Fonda.etapa===4 && Fonda.bono===false && Fonda.sigue===null && Fonda.conserva===true"
-                  " && Fonda.music==='fonda' && Fonda.provisional===true && Fonda.interior===true"),
-       'etapa 4, interior, aspecto provisional, sin bono de parte (la victoria la paga el duelo) y con el control conservado')
+                  " && Fonda.music==='fonda' && !Fonda.provisional && Fonda.assets.join()==='fonda-01,fonda-gente' && Fonda.interior===true"),
+       'etapa 4, interior, pintada, sin bono de parte (la victoria la paga el duelo) y con el control conservado')
     libre = p.evaluate("""(()=>{let min=999;
       for(const s of Fonda.sectors)for(let x=s.start;x<s.start+s.width;x+=10)min=Math.min(min,Fonda.corredorLibre(s,x));
       return min;})()""")
@@ -283,15 +286,15 @@ with sync_playwright() as pw:
        'al continuar con el corazon consumido, no hay corazon y la salud no cambia', rec2)
     ctx.close()
 
-    # ---------- 6 · aspecto provisional, por capas ----------
+    # ---------- 6 · el salon pintado ----------
     ctx, p, fallos = abrir()
     capas = p.evaluate("""(()=>{
       const mk=()=>{const l=document.createElement('canvas').getContext('2d');l.canvas.width=960;l.canvas.height=540;return l;};
       const out={huecos:[],frenteCentro:0};
       for(const cam of [0,1400,2800,4200,5600]){
         const r=Object.assign(Fonda.create('pedrito',false),{cam});
-        const l=mk();Fonda.back(l,r,[]);
-        for(const y of [60,200,340,430,510]){
+        const l=mk();Fonda.back(l,r,ART);
+        for(const y of [60,200,340,384,430,510]){
           const f=l.getImageData(0,y,960,1).data;
           for(let i=3;i<f.length;i+=4)if(f[i]!==255){out.huecos.push([cam,y]);break;}
         }
@@ -303,6 +306,24 @@ with sync_playwright() as pw:
       return out;})()""")
     ok(capas['huecos']==[],'el interior se dibuja entero, sin agujeros', capas['huecos'])
     ok(capas['frenteCentro']==0,'delante de la zona de combate no hay nada', capas)
+    hoja = p.evaluate("""(()=>{const P=Fonda.piezas,G=Fonda.gente,o={mb:(ART[4].width*ART[4].height+ART[5].width*ART[5].height)*4/1048576,lado:Math.max(ART[4].width,ART[4].height,ART[5].width,ART[5].height)};
+      const fuera=(T,I)=>Object.entries(T).filter(([n,[x,y,w,h]])=>x<0||y<0||x+w>I.width||y+h>I.height).map(q=>q[0]);
+      const pisan=T=>{const L=Object.entries(T),m=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i][1],b=L[j][1];if(a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3])m.push(L[i][0]+'/'+L[j][0]);}return m;};
+      o.fuera=[...fuera(P,ART[4]),...fuera(G,ART[5])];o.pisan=[...pisan(P),...pisan(G),...pisan(Ramadas.piezas)];
+      o.faltan=[...new Set(Fonda.puestos.map(q=>q[0])),'mesa0','mesa1','mesa2','escenario','muro','suelo','foco','charco','guirnalda','farol0','farol1','farol2','farol3'].filter(n=>!P[n]);
+      o.cuadros=['huaso0','huaso1','china0','china1','pandero','guitarra','acordeon'].map(n=>Object.keys(G).filter(k=>k.startsWith(n+'.')).length);
+      o.bajo=[...Fonda.puestos.map(q=>[q[0],386]),['escenario',386],['mesa0',387],['mesa1',387],['mesa2',387]].filter(([n])=>n!=='cartel').map(([n,y])=>[n,y-P[n][5]+P[n][3]/P[n][6]]).filter(q=>q[1]>393.5);return o;})()""")
+    ok(hoja['fuera']==[] and hoja['pisan']==[] and hoja['faltan']==[], 'cada pieza esta en su hoja, ninguna pisa a otra y no falta ninguna', hoja)
+    ok(hoja['cuadros']==[6,6,6,6,3,4,5], 'seis cuadros por cada bailarin de cueca, tres del pandero, cuatro de la guitarra y cinco del acordeon', hoja['cuadros'])
+    ok(hoja['mb']<19 and hoja['lado']<=2048, 'cabe en un telefono: menos memoria que las laminas de la Alameda', hoja)
+    ok(hoja['bajo']==[], 'ningun mueble pasa de los 11 de fondo que se le reservaron: el corredor de 70 queda libre', hoja['bajo'])
+    lugar = p.evaluate("""(()=>{const foto=(cam,sin)=>{const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;const P=Fonda.piezas,g=P[sin];if(sin)delete P[sin];
+        Fonda.back(l,Object.assign(Fonda.create('pedrito',false),{cam,tema:0}),ART);if(sin)P[sin]=g;return l.getImageData(0,110,960,270).data;};
+      const o={};for(const [n,cam] of [['puerta',0],['cartel',1700],['barra',3080],['escenario',4500]]){const a=foto(cam),b=foto(cam,n);let c=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>30)c++;o[n]=c;}
+      let m=0;for(let cam=0;cam<=Fonda.length-960;cam+=90){const l=document.createElement('canvas').getContext('2d');l.canvas.width=960;l.canvas.height=540;let n=0;const d=l.drawImage;l.drawImage=function(...a){n++;return d.apply(this,a);};Fonda.back(l,Object.assign(Fonda.create('pedrito',false),{cam,tema:3}),ART);m=Math.max(m,n);}
+      o.dibujos=m;return o;})()""")
+    ok(min(lugar['puerta'],lugar['cartel'],lugar['barra'],lugar['escenario'])>8000, 'cada sector se reconoce sin leer el marcador: la puerta, el letrero de la cueca, la barra y el escenario', lugar)
+    ok(lugar['dibujos']<=60, 'el salon pide pocos dibujos por cuadro', lugar)
     ctx.close()
 
     # ---------- 7 · E01: la banda y las parejas, al compas del reloj musical ----------
@@ -329,7 +350,7 @@ with sync_playwright() as pw:
         return p.evaluate("""([t,cam,red,usar])=>{const ex=Fonda.banda.x;
           const r=Object.assign(Fonda.create('pedrito',false),{cam:ex+cam,reducido:red});if(usar)r.tema=t;
           const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
-          Fonda.back(l,r,[]);
+          Fonda.back(l,r,ART);
           const d=l.getImageData(0,0,960,540).data;let h=0;const alto=[];
           for(let i=0;i<d.length;i+=4){h=(h*31+d[i]*3+d[i+1]*7+d[i+2]*11)>>>0;}
           return {h,piso:Array.from(d.slice(381*960*4)).reduce((a,v,i)=>(a*31+v)>>>0,0),
@@ -347,30 +368,24 @@ with sync_playwright() as pw:
     ok(len(mudas) == 1, 'sin reloj (sin audio y antes del primer paso) se dibuja una pose fija, sin error')
     red = {tomar(t, reducido=True)['h'] for t in ts[:48]}
     ok(len(red) == 1, 'modo reducido: la pose queda quieta en cualquier momento del tema')
-    # identificables: cada instrumento deja su color en su sitio, tambien en reducido
-    col = p.evaluate("""red=>{const ex=Fonda.banda.x;
-      const r=Object.assign(Fonda.create('pedrito',false),{cam:ex-300,reducido:red,tema:.01});
-      const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
-      Fonda.back(l,r,[]);
-      const n=(x0,x1,rgb)=>{const d=l.getImageData(300+x0,200,x1-x0,110).data;let c=0;
-        for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-rgb[0])+Math.abs(d[i+1]-rgb[1])+Math.abs(d[i+2]-rgb[2])<60)c++;return c;};
-      return {pandero:n(60,140,[217,164,90]),guitarra:n(150,240,[184,116,58]),acordeon:n(240,350,[232,211,160]),
-              acordeonRojo:n(240,350,[207,36,70])};}""", False)
-    ok(col['pandero'] > 40 and col['guitarra'] > 60 and col['acordeon'] > 15 and col['acordeonRojo'] > 100,
-       'se identifican el pandero, la guitarra y el acordeon por su forma y color', col)
-    col_r = p.evaluate("""()=>{const ex=Fonda.banda.x;
-      const r=Object.assign(Fonda.create('pedrito',false),{cam:ex-300,reducido:true,tema:3});
-      const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
-      Fonda.back(l,r,[]);
-      const d=l.getImageData(360,200,80,110).data;let c=0;
-      for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-217)+Math.abs(d[i+1]-164)+Math.abs(d[i+2]-90)<60)c++;return c;}""")
-    ok(col_r > 40, 'en modo reducido siguen legibles los instrumentos (el pandero se ve entero)', col_r)
+    # identificables: cada instrumento se ve en su sitio y con su color, tambien en reducido
+    def instrumentos(red):
+        return p.evaluate("""red=>{const ex=Fonda.banda.x;
+          const r=Object.assign(Fonda.create('pedrito',false),{cam:ex-300,reducido:red,tema:.01});
+          const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
+          Fonda.back(l,r,ART);
+          const n=(x0,x1,f)=>{const d=l.getImageData(300+x0,205,x1-x0,60).data;let c=0;for(let i=0;i<d.length;i+=4)if(f(d[i],d[i+1],d[i+2]))c++;return c;};
+          const cuero=(R,G,B)=>R>150&&G>.68*R&&G<.92*R&&B>.42*R&&B<.78*R,madera=(R,G,B)=>R>110&&G>.4*R&&G<.72*R&&B<.42*R,rojo=(R,G,B)=>R>110&&G<.45*R&&B<.5*R;
+          return {pandero:n(68,104,cuero),guitarra:n(175,222,madera),fuelle:n(268,312,cuero),lados:n(262,318,rojo)};}""", red)
+    for red in (False, True):
+        col = instrumentos(red); ok(col['pandero'] > 250 and col['guitarra'] > 220 and col['fuelle'] > 60 and col['lados'] > 300,
+           'se identifican el pandero, la guitarra y el acordeon por su forma y color' + (' (movimiento reducido)' if red else ''), col)
     # cada integrante se mueve por su cuenta; las parejas tambien cuando el escenario no esta a la vista
     def region(t, x0, x1, y0=200, y1=310, cam=-300):
         return p.evaluate("""([t,cam,x0,x1,y0,y1])=>{const ex=Fonda.banda.x;
           const r=Object.assign(Fonda.create('pedrito',false),{cam:ex+cam,tema:t});
           const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
-          Fonda.back(l,r,[]);const d=l.getImageData(x0,y0,x1-x0,y1-y0).data;let h=0;
+          Fonda.back(l,r,ART);const d=l.getImageData(x0,y0,x1-x0,y1-y0).data;let h=0;
           for(let i=0;i<d.length;i++)h=(h*31+d[i])>>>0;return h;}""", [t, cam, x0, x1, y0, y1])
     ok(region(.01, 350, 450, 215) != region(.2, 350, 450, 215), 'el pandero se mueve con el acento', None)
     ok(region(.01, 450, 535, 215) != region(.26, 450, 535, 215), 'la guitarra rasguea corchea a corchea', None)
@@ -524,12 +539,12 @@ with sync_playwright() as pw:
     hs = p.evaluate("""(()=>{const q=Fonda.sectors[0].reservas[0],out=[];
       for(const d of [0,20,36]){const r=Object.assign(Fonda.create('pedrito',false),{cam:q.x-300,tema:0});r.mesas[q.id]=d;
         const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
-        Fonda.back(l,r,[]);const px=l.getImageData(290,335,150,55).data;let h=0;for(let i=0;i<px.length;i++)h=(h*31+px[i])>>>0;
-        let tab=0;for(let i=0;i<px.length;i+=4)if(Math.abs(px[i]-0xa8)+Math.abs(px[i+1]-0x68)+Math.abs(px[i+2]-0x3a)<40)tab++;
+        Fonda.back(l,r,ART);const px=l.getImageData(290,335,150,55).data;let h=0;for(let i=0;i<px.length;i++)h=(h*31+px[i])>>>0;
+        let tab=0;for(let i=0;i<px.length;i+=4)if(px[i]>120&&px[i+1]<.55*px[i]&&px[i+2]<.55*px[i]&&i/4/150<30)tab++;      // los cuadros rojos del mantel, a la altura del tablero
         out.push([h,tab]);}
       return out;})()""")
     ok(len({h[0] for h in hs})==3, 'intacta, dañada y rota se dibujan distinto', hs)
-    ok(hs[2][1] < hs[0][1] + 400, 'la mesa rota deja de ser un tablero entero (cosmetico: ya no sostiene nada)', hs)
+    ok(hs[2][1] < hs[0][1] * .7, 'la mesa rota deja de ser un tablero entero (cosmetico: ya no sostiene nada)', hs)
     ctx.close()
 
     # ---------- 9 · E03: la salida especial del Toño ----------
