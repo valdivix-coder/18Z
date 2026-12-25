@@ -1,5 +1,15 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B136 · La combinación de Los Héroes, pintada (25 dic).** Con esto el Metro queda cerrado: no le quedan fondos provisionales. [Cómo se ve](../arte/maquetas/metro/combinacion.webp).
+
+- **Cuatro zonas que se tocan** (`ZONAS` en `game/andenes.js`, dibujadas por `Andenes.combinacion`): el andén de la Línea 1 con la estatua y el tren abierto; la escalera con tres jinetes de bronce que suben con ella; la mezanina con el plano de la red, la máquina de tarjetas y el puesto de completos; y el andén de la Línea 2, al aire, con la ciudad detrás. La franja amarilla con el «2» es la misma que se ve desde el tren.
+- **Se pinta** con `python3 arte/maquetas/ramadas/armar.py combinacion carpeta` (`arte/maquetas/metro/combinacion.py`, un minuto y medio). Dos hojas, 206 KB entre las dos.
+- **La escalera no cambió de medida:** 24 peldaños de 24 × 9, 216 en total. `test-publico` comprueba en el dibujo que cada peldaño está a la altura en que se camina.
+- **Los letreros** los escribe el código y quedaron debajo del marcador; antes los tapaba.
+- **Sin las hojas** se dibuja la combinación de antes.
+- **Memoria** (WebKit, una sesión con los seis escenarios): Metro 808 MB y Fonda 858, bajo el límite de 1.000. Viene subiendo (780 en B132, 815 en B134): antes de sumar otro escenario conviene buscar qué queda retenido entre uno y otro.
+- **Decidido por mí, sin confirmar:** los jinetes, el puesto de completos y los carteles.
+
 **B135 · El que baila, mejorado, y los diarios con su choque (25 dic).** Correcciones de Simón después de jugar la B134, que además autorizó publicar: **la B134 está en `main`** (`b8fc366`) y es la versión pública. Antes se comprobó que 42 partidas guardadas en B131 se abren iguales.
 
 - **Los diarios** llevan artículo en singular y nombre en plural, a propósito: El Mercurios, La Terceras, La Cuartas, La Segundas, El Siglos. **Los canales no se cambian** (T13, MEGA, 24 HORAS, SHV). `test-historia` compara el muro del quiosco con la portada.
@@ -9,7 +19,7 @@
 - **Más grande** (`talla` 1,14): de 148 a 169 unidades, contra 177 de un luchador. Sigue siendo el más bajo.
 - **La regla no cambia:** pega, pero nunca remata (`MINIMO`). Con más tiempo ayuda más.
 - **La hoja** es `bailarin-02.webp`; `python3 arte/maquetas/refuerzos/aliados.py juego bailarin` pinta solo esa, un minuto y medio. `acomoda` busca el hueco más bajo para cada recorte: sin eso pasaba de los 7 MB abiertos que se fijaron para ella.
-- **11 mutaciones,** todas caen. **NO hecho:** teléfono real.
+- **11 mutaciones,** todas caen. **Regresión completa:** 50 de 50 suites, 3950 comprobaciones, sobre `ef29c4d`. **NO hecho:** teléfono real.
 
 **B134 · El Metro: nueve andenes distintos y gente que huye (25 dic).** Pedido de Simón: «que cada estación sea distinta» y «público de fondo, gente con miedo, que salga corriendo de repente». [Los nueve andenes](../arte/maquetas/metro/nueve-andenes.webp).
 

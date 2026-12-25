@@ -1,24 +1,21 @@
 {
  "fecha": "25 de diciembre de 2026",
  "aqui": "Metro",
- "titulo": "El que baila, mejorado",
+ "titulo": "Metro cerrado y bailarín mejorado",
  "hecho": [
-  "El que baila: mortales hacia atrás.",
-  "Gira tomado de un poste de verdad.",
-  "Se queda de 30 a 45 segundos, y es más grande.",
-  "Diarios: La Terceras, La Cuartas, El Siglos."
+  "El que baila: mortales, poste y más tiempo.",
+  "Los Héroes: andén, escalera y combinación.",
+  "Diarios: La Terceras, La Cuartas, El Siglos.",
+  "La B134 ya es la versión pública."
  ],
- "ahora": "B135 en el enlace de pruebas. La pública está en B134.",
+ "ahora": "B136 en el enlace de pruebas. La pública está en B134.",
  "falta": {
   "cod": "",
-  "arte": "Metro: pintar la combinación de Los Héroes.",
+  "arte": "",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "En PRUEBAS, elige «El que baila»: llega en la primera pelea.",
+ "probar": "En PRUEBAS, elige «El que baila» y después LOS HÉROES.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B135",
- "pausa": "El Papito, La Abuela, La Camilita y La Fiera.",
- "fondo": [
-  "Metro"
- ]
+ "boton": "JUGAR B136",
+ "pausa": "El Papito, La Abuela, La Camilita y La Fiera."
 }

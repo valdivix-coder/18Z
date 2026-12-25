@@ -6,7 +6,7 @@
 
 Capturas de la partida en Chromium con pantalla táctil emulada de 844 × 390. Se fijó la cámara desde la prueba, con Pedrito y sin enemigos, para revisar el escenario. El juego dibuja las capas en Canvas. Los acabados de arquitectura y el mapa esquemático son provisionales.
 
-> **B134:** los andenes están pintados, uno por uno, y hay gente que huye. [Lámina](../../arte/maquetas/metro/nueve-andenes.webp) · [cómo está hecho](../TRASPASO.md). Las capturas de abajo son de B114.
+> **B134 y B136:** los andenes y la combinación de Los Héroes están pintados, y hay gente que huye. [Lámina](../../arte/maquetas/metro/nueve-andenes.webp) · [cómo está hecho](../TRASPASO.md). Las capturas de abajo son de B114.
 
 ## Cómo probar el viaje
 
