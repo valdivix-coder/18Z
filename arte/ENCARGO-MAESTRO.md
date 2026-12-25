@@ -168,6 +168,8 @@ Dibuja a **4 píxeles por unidad**, fondo transparente, contorno oscuro y luz de
 
 ### Primero, la Gran Fonda y las ramadas
 
+**El encargo detallado, con medidas y texto para pegar, está en [ENCARGO-FONDOS.md](ENCARGO-FONDOS.md).**
+
 ![Ramadas y Gran Fonda](referencias/estado-b114/ramadas-fonda.webp)
 
 | Escenario | Archivo | Qué se ve hoy | Qué tiene que ser |

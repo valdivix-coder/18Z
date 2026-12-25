@@ -19,7 +19,7 @@ b64 = lambda r: base64.b64encode(open(os.path.join(RAIZ, r), "rb").read()).decod
 def paradas():
     P = avance.PLAN
     base = (P[0][1] + P[1][1])
-    orden = [("Base y demo", base)] + [(n, t) for (_, t), n in zip(P[2:], ["En teléfono", "Alameda", "Metro", "Ramadas", "Gran Fonda", "Alameda +"], strict=True)]
+    orden = [("Base y demo", base)] + [(n, t) for (_, t), n in zip(P[2:], ["En teléfono", "Alameda", "Metro", "Ramadas", "Gran Fonda", "Refuerzos"], strict=True)]
     return orden
 
 def canal(t):
@@ -55,7 +55,7 @@ def ruta(d):
             c = COL[canal(q)]
             s.append(f'<circle cx="{x-14}" cy="{y-4}" r="4.5" fill="none" stroke="{c}" stroke-width="2.6"/><text x="{x-4}" y="{y}" font-size="12.6" fill="{T}">{e(CORTO.get(q[0], q[0].replace(" jugable", "")+(" jugable" if "jugable" in q[0] else "")))}</text>')
             y += 21
-        if h == len(t): s.append(f'<text x="{x-19}" y="{Y+86}" font-size="12.6" fill="#5a5168">Tramo cerrado</text>')
+        if h == len(t): s.append(f'<text x="{x-19}" y="{Y+86}" font-size="12.6" fill="{F if n in d.get("fondo", []) else "#5a5168"}">{"Fondo provisional" if n in d.get("fondo", []) else "Tramo cerrado"}</text>')
         if aqui:
             m = x + paso * h / len(t)
             s.append(f'<path d="M{m} {Y-13}l-9 -14h18z" fill="{F}"/><rect x="{m-112}" y="{Y-56}" width="124" height="29" rx="4" fill="{F}"/><text x="{m-50}" y="{Y-37}" text-anchor="middle" class="bg" font-size="13" fill="#fff">ESTAMOS AQUÍ</text>')
@@ -71,6 +71,7 @@ def pagina():
     pct = f"{100*h/n:.0f}"
     # Un canal sin pendientes no se dibuja. `pausa`: lo que Simón sacó de la cuenta, dicho aparte para que el porcentaje no engañe.
     filas = "".join(f'<tr><td style="color:{t}">{cuenta[c]}</td><td>{e(d["falta"][c])}</td></tr>' for c, t in (("cod", A), ("arte", F), ("tel", "#b87b00")) if cuenta[c])
+    if d.get("fondo"): filas += f'<tr><td style="color:{F}">+</td><td>{e(d["falta"]["arte"])}</td></tr>'      # no está en las tareas contadas: se dice igual
     pausa = f'<p style="margin-top:7px;font-size:12px;color:#5a5168"><b>En pausa, fuera de la cuenta:</b> {e(d["pausa"])}</p>' if d.get("pausa") else ""
     arte = f'<span><i style="border-color:{F}"></i>Falta arte</span>' if cuenta["arte"] else ""
     return f'''<!doctype html><meta charset="utf-8"><style>

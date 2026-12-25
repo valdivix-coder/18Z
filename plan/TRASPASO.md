@@ -6,13 +6,14 @@
 - **Tirar no arma brazos.** Se probó con `armado` y quedaba tieso; ahora usa la guardia y el puño estirado de cada uno (`TIRO`, `enPuño`). Se planta 12 pasos (`tirando()`), como al pegar.
 - **`game/aliados.js` decide, `demo.js` toca el juego.** El módulo recibe un `mundo` y llama a `golpea`. Sus golpes no pasan por `damage`: ni racha, ni puntaje, ni bajas, y dejan a cada rival con al menos `MINIMO`. Un aliado nuevo es una entrada de `REGLA`, sus cuadros y un `VISITA` en su escenario.
 - **Dos estados nuevos de los rivales:** `baila` (cuenta pasos) y `huye` (se renueva mientras suena el bombo). Los dos se resuelven antes que cualquier ataque en el bucle de rivales.
+- **Salto de la pública, B115 a B131, medido:** 42 partidas guardadas por el propio B115 (siete luchadores, seis etapas) se abren iguales en B131 y el teléfono baja la versión entera. La nueva entra al **cerrar y volver a abrir** el juego, no al recargar.
 - **`visita` es opcional en un escenario** (`via.visita?.`): ni el Metro ni la Fonda la tienen. `test-metro` lo exigía y cayó en la primera regresión.
 - **`safe.visita`** guarda el tramo sorteado; quien ya lo pasó no lo repite, porque se compara con `safe.index`. No hay otra marca.
 - **Los cuadros se pintan** con `python3 arte/maquetas/refuerzos/aliados.py juego` (unos dos minutos), que también escribe `game/cuadros.js`. No editar ese archivo a mano.
 - **Pruebas de siempre, sin ayuda:** `test-ruta` y `test-continuidad` apagan el casco y la visita dentro del mismo guion que juega; apagarlos antes no sirve, porque el dibujo puede llegar después.
 - **PRUEBAS** trae «Casco minero», «El que baila» y «Chinchineros»: llegan en la primera pelea.
 - **Decidido por mí, sin confirmar:** que nunca rematen, los números, los tramos, y quitarle al traje la malla de rombos.
-- **Regresión completa:** REGRESION. 24 mutaciones, todas caen (dos sobrevivieron primero y sumaron pruebas). **NO hecho:** teléfono real, oír los sonidos nuevos.
+- **Regresión completa:** 48 de 48 suites, 3841 comprobaciones, sobre `8a11500`. Antes cayeron dos y eran fallos del juego, no de las pruebas: `test-metro` (la visita obligatoria) y `test-ruta` (el fondo pedía partida guardada). 24 mutaciones, todas caen (dos sobrevivieron primero y sumaron pruebas). **NO hecho:** teléfono real, oír los sonidos nuevos.
 
 **B130 · El saco de CODELKO y las armas de 30 segundos, en arte/maestro (25 dic).** Ficha F02, fase 2 de [REFUERZOS.md](REFUERZOS.md). No fusionar a main sin autorización.
 

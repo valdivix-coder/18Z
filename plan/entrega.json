@@ -1,6 +1,6 @@
 {
  "fecha": "25 de diciembre de 2026",
- "aqui": "Refuerzos",
+ "aqui": "Ramadas",
  "titulo": "Casco minero, el que baila y chinchineros",
  "hecho": [
   "Casco de minero: se lo ponen y tiran lingotes.",
@@ -8,14 +8,18 @@
   "Los chinchineros espantan zombis en las Ramadas.",
   "Las cuatro armas duran 30 segundos."
  ],
- "ahora": "ESTADO",
+ "ahora": "B131 publicada para todos. Las partidas guardadas en B115 siguen.",
  "falta": {
   "cod": "",
-  "arte": "Fondos de Ramadas y Gran Fonda.",
+  "arte": "Fondos de Ramadas y Gran Fonda, fuera de la cuenta.",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "En PRUEBAS: «Casco minero», «El que baila» y «Chinchineros».",
+ "probar": "Cierra el juego y ábrelo de nuevo. Para ir directo a lo nuevo: 18-z-pruebas.vercel.app, botón PRUEBAS.",
  "enlace": "https://18-z.vercel.app/",
  "boton": "ABRIR B131",
- "pausa": "El Papito, La Abuela, La Camilita y La Fiera."
+ "pausa": "El Papito, La Abuela, La Camilita y La Fiera.",
+ "fondo": [
+  "Ramadas",
+  "Gran Fonda"
+ ]
 }
