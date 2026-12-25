@@ -7,7 +7,7 @@
 - **La banda y la cueca** son cuadros elegidos con el mismo `pulso()` de siempre: no hay reloj nuevo. La grieta, el duelo y los finales no cambian.
 - **Memoria** (`soloDe` en `demo.js`): al entrar a un escenario se sueltan las láminas de los demás. Medido en WebKit, la Fonda sola suma 26 MB estables; en una sesión con los seis escenarios llega a 780 MB (B131: 714) y el Metro sigue cerca, con 737. Las idas y vueltas se estabilizan.
 - **Decidido por mí, sin confirmar:** que sea de noche, los letreros «TERREMOTOS» y «SE BAILA CUECA», y que en la Fonda sigan bailando parejas vivas, como ya estaba escrito.
-- **Regresión completa:** REGRESION. 14 mutaciones del dibujo, todas caen; dos comprobaciones estaban mal hechas y se corrigieron. **NO hecho:** teléfono real. **Solo en el enlace de pruebas:** la pública sigue en B131 hasta que Simón autorice.
+- **Regresión completa:** 48 de 48 suites, 3861 comprobaciones, sobre `9729b2c`. 14 mutaciones del dibujo, todas caen; dos comprobaciones estaban mal hechas y se corrigieron. **NO hecho:** teléfono real. **Solo en el enlace de pruebas:** la pública sigue en B131 hasta que Simón autorice.
 
 **B131 · El casco de minero, el que baila y los chinchineros (25 dic).** Pedidos de Simón: casco en vez de saco, chinchineros en las Ramadas y no en la Alameda, seguir hasta terminar lo estratégico y publicar si todo cumple. Fichas F02 a F04 cerradas. Lo que sigue, en [ESTRATEGIA.md](ESTRATEGIA.md).
 
