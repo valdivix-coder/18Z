@@ -9,6 +9,7 @@
 - **Sin las hojas** se dibuja la combinación de antes.
 - **Memoria** (WebKit, una sesión con los seis escenarios): Metro 808 MB y Fonda 858, bajo el límite de 1.000. Viene subiendo (780 en B132, 815 en B134): antes de sumar otro escenario conviene buscar qué queda retenido entre uno y otro.
 - **Decidido por mí, sin confirmar:** los jinetes, el puesto de completos y los carteles.
+- **4 mutaciones,** todas caen. **Regresión completa:** 50 de 50 suites, 3956 comprobaciones, sobre `20d80d1`. **NO hecho:** teléfono real. **B135 y B136, solo en el enlace de pruebas:** la pública está en B134.
 
 **B135 · El que baila, mejorado, y los diarios con su choque (25 dic).** Correcciones de Simón después de jugar la B134, que además autorizó publicar: **la B134 está en `main`** (`b8fc366`) y es la versión pública. Antes se comprobó que 42 partidas guardadas en B131 se abren iguales.
 
