@@ -6,6 +6,7 @@
 - **Tirar no arma brazos.** Se probó con `armado` y quedaba tieso; ahora usa la guardia y el puño estirado de cada uno (`TIRO`, `enPuño`). Se planta 12 pasos (`tirando()`), como al pegar.
 - **`game/aliados.js` decide, `demo.js` toca el juego.** El módulo recibe un `mundo` y llama a `golpea`. Sus golpes no pasan por `damage`: ni racha, ni puntaje, ni bajas, y dejan a cada rival con al menos `MINIMO`. Un aliado nuevo es una entrada de `REGLA`, sus cuadros y un `VISITA` en su escenario.
 - **Dos estados nuevos de los rivales:** `baila` (cuenta pasos) y `huye` (se renueva mientras suena el bombo). Los dos se resuelven antes que cualquier ataque en el bucle de rivales.
+- **Publicada en `main` el 25 de diciembre** (`8354bfe`), con autorización de Simón. [La pública](https://18-z.vercel.app) y [la de pruebas](https://18-z-pruebas.vercel.app) entregan la misma huella, `5762b0d09ae6`. Empujar `main` publica solo. Esa autorización fue para esta entrega: la próxima se pide de nuevo.
 - **Salto de la pública, B115 a B131, medido:** 42 partidas guardadas por el propio B115 (siete luchadores, seis etapas) se abren iguales en B131 y el teléfono baja la versión entera. La nueva entra al **cerrar y volver a abrir** el juego, no al recargar.
 - **`visita` es opcional en un escenario** (`via.visita?.`): ni el Metro ni la Fonda la tienen. `test-metro` lo exigía y cayó en la primera regresión.
 - **`safe.visita`** guarda el tramo sorteado; quien ya lo pasó no lo repite, porque se compara con `safe.index`. No hay otra marca.
