@@ -1,22 +1,22 @@
 {
  "fecha": "25 de diciembre de 2026",
  "aqui": "Metro",
- "titulo": "Alameda cerrada y Metro con vida",
+ "titulo": "El que baila, mejorado",
  "hecho": [
-  "Alameda cerrada: caen, quedan y se van.",
-  "Los jefes sueltan un completo: vida llena.",
-  "Metro: nueve estaciones, todas distintas.",
-  "Gente con miedo que de repente corre."
+  "El que baila: mortales hacia atrás.",
+  "Gira tomado de un poste de verdad.",
+  "Se queda de 30 a 45 segundos, y es más grande.",
+  "Diarios: La Terceras, La Cuartas, El Siglos."
  ],
- "ahora": "B134 en el enlace de pruebas. La pública sigue en B131 hasta que la autorices.",
+ "ahora": "B135 en el enlace de pruebas. La pública está en B134.",
  "falta": {
   "cod": "",
   "arte": "Metro: pintar la combinación de Los Héroes.",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "En PRUEBAS, elige el METRO y mira por las puertas en cada parada.",
+ "probar": "En PRUEBAS, elige «El que baila»: llega en la primera pelea.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B134",
+ "boton": "JUGAR B135",
  "pausa": "El Papito, La Abuela, La Camilita y La Fiera.",
  "fondo": [
   "Metro"

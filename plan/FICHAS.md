@@ -418,7 +418,7 @@ código | F02 | test-aliados test-ruta test-combate test-fisica test-transicione
 
 **Aceptar.** Mide 148 contra 177 de los luchadores. No tiene nombre: ningún texto ni archivo del juego lo nombra, y el traje no lleva araña, telaraña ni logo. El lugar cambia entre partidas y no al recargar. Una visita por partida. Nunca golpea a quien juega, no abre una puerta con rivales vivos ni toca a Paco Zombie. La oleada se puede ganar igual sin él. Movimiento reducido, pausa y guardado.
 
-**Cierre (B131).** `test-aliados`: los tres tramos, sus cuatro movimientos, lo que no toca, el sorteo guardado, la etapa entera con visita en cada tramo. Decisión propia: nunca remata. Quince mutaciones entre F03 y F04, todas caen. **Falta** verlo en un teléfono real.
+**Cierre (B131).** `test-aliados`: los tres tramos, sus cuatro movimientos, lo que no toca, el sorteo guardado, la etapa entera con visita en cada tramo. Decisión propia: nunca remata. Quince mutaciones entre F03 y F04, todas caen. **Falta** verlo en un teléfono real. **B135:** mortales hacia atrás, poste propio, 30 a 45 segundos y un poco más grande, a pedido de Simón.
 
 ## F04 · Los chinchineros espantan a los zombis en las Ramadas
 código | F03 | test-aliados test-ramadas test-combate test-fisica test-audio test-memoria

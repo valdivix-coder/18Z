@@ -29,7 +29,7 @@ Después de la última oleada del kiosco reutilizar `game/stages.js`, aviso de v
 | La Tercera | «Chile resiste. Una radio sigue al aire en el Parque O’Higgins» |
 | La Cuarta | «¡Se levantó el finao y pidió otra empaná!» |
 | La Segunda | «Última hora. La Alameda avanza a paso de muerto» |
-| El Siglo | «¡Los zombis unidos jamás serán vencidos!» |
+| El Siglos | «¡Los zombis unidos jamás serán vencidos!» |
 | Revista Plan B | «Qué hacer en un apocalipsis zombi si te pilló en la micro» |
 | Revista ¿Y ahora? | «Cómo saber si tu pololo es zombi o solo te dejó en visto» |
 

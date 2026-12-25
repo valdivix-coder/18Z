@@ -1,5 +1,16 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B135 · El que baila, mejorado, y los diarios con su choque (25 dic).** Correcciones de Simón después de jugar la B134, que además autorizó publicar: **la B134 está en `main`** (`b8fc366`) y es la versión pública. Antes se comprobó que 42 partidas guardadas en B131 se abren iguales.
+
+- **Los diarios** llevan artículo en singular y nombre en plural, a propósito: El Mercurios, La Terceras, La Cuartas, La Segundas, El Siglos. **Los canales no se cambian** (T13, MEGA, 24 HORAS, SHV). `test-historia` compara el muro del quiosco con la portada.
+- **Mortal hacia atrás** (`mortal` en `game/aliados.js`): se pone de espaldas al rival, gira y le cae encima; si está lejos encadena dos. Sin rivales los hace igual, para la calle. Son ocho cuadros pintados con el giro ya puesto; el juego solo pone la altura.
+- **El poste** ya no es la soga. Usa el de la esquina si hay uno a mano; si no, le cae uno con su disco PARE, se clava y queda ahí hasta que se va o la pelea se mueve. En las ocho vistas las dos manos caen sobre el fierro, y el poste se ordena con él para que pase por detrás y por delante.
+- **Se queda** 45 segundos si hay rivales y 30 aunque la pelea termine antes (`dura`, `minimo`). La puerta se abre igual: no la frena.
+- **Más grande** (`talla` 1,14): de 148 a 169 unidades, contra 177 de un luchador. Sigue siendo el más bajo.
+- **La regla no cambia:** pega, pero nunca remata (`MINIMO`). Con más tiempo ayuda más.
+- **La hoja** es `bailarin-02.webp`; `python3 arte/maquetas/refuerzos/aliados.py juego bailarin` pinta solo esa, un minuto y medio. `acomoda` busca el hueco más bajo para cada recorte: sin eso pasaba de los 7 MB abiertos que se fijaron para ella.
+- **11 mutaciones,** todas caen. **NO hecho:** teléfono real.
+
 **B134 · El Metro: nueve andenes distintos y gente que huye (25 dic).** Pedido de Simón: «que cada estación sea distinta» y «público de fondo, gente con miedo, que salga corriendo de repente». [Los nueve andenes](../arte/maquetas/metro/nueve-andenes.webp).
 
 - **Cada andén es una franja** de 990 × 282 que se repite (`game/andenes.js`). Lo propio de cada estación cae en las tres puertas (x = 150, 480 y 810) y en las ventanas: Baquedano, la escalera a la plaza; U. Católica, la librería derrumbada; Santa Lucía, azulejos, helechos y pileta; U. de Chile, el mural de caras; La Moneda, mármol, cuadros y alfombra; Los Héroes, la estatua y la escalera mecánica trabada. En la Línea 2: hormigón y carros, diagonales azules y barricada de sillas, y el Parque O'Higgins con su anticuchero. En la Línea 2 lo transparente deja ver la ciudad.
@@ -11,7 +22,7 @@
 - **Lo que le falta al Metro:** la combinación de Los Héroes. Su pasillo y su escalera siguen con el dibujo anterior y no calzan con el andén nuevo.
 - **Decidido por mí, sin confirmar:** qué lleva cada estación. Traté de confirmar en la red las obras reales de cada una y no pude: el mural y los azulejos se inspiran en lo que recuerdo de U. de Chile y Santa Lucía, y no copian ninguna obra. Los carteles («No muerdas, pregunta», «Prueba de anatomía suspendida por anatomía») también son míos.
 - **26 mutaciones:** caen 25; la otra (tiritar con movimiento reducido) no cambia nada, porque ahí el reloj de cada persona no corre.
-- **Regresión completa:** 50 de 50 suites, 3942 comprobaciones, sobre `f09dd19`. **NO hecho:** teléfono real. **Solo en el enlace de pruebas:** la pública sigue en B131 hasta que Simón autorice.
+- **Regresión completa:** 50 de 50 suites, 3942 comprobaciones, sobre `f09dd19`. **NO hecho:** teléfono real. **Publicada en `main` el 25 de diciembre,** con autorización de Simón.
 
 **B133 · La Alameda, cerrada (25 dic).** Pedidos de Simón: que los jefes suelten energía («es difícil pasar el jefe del conductor porque se gasta muy rápido»), que los vencidos caigan y después desaparezcan, y cerrar la primera etapa.
 

@@ -63,8 +63,9 @@ Unidades del juego, con el contorno incluido. Un luchador mide 177.
 |---|---|
 | El Mercurio | El Mercurios |
 | La Tercera | La Terceras |
-| La Segunda | Las Segundas |
-| La Cuarta | Las Cuartas |
+| La Segunda | La Segundas |
+| La Cuarta | La Cuartas |
+| El Siglo | El Siglos |
 | CHV | SHV |
 | Turno | Sin cambio |
 
@@ -100,15 +101,16 @@ Unidades del juego, con el contorno incluido. Un luchador mide 177.
 
 ![Quienes ayudan](../arte/maquetas/refuerzos/aliados.webp)
 
-**Cómo es.** Bajito, 148 contra 177. Traje casero rojo y azul, apretado, con costuras y zapatillas. Sin nombre, logo, araña ni telaraña; se le quitó la malla de rombos del pecho porque de lejos parecía otra cosa. 31 cuadros pintados.
+**Cómo es.** Bajito, 169 contra 177 (148 hasta B134; Simón lo pidió un poco más grande). Traje casero rojo y azul, apretado, con costuras y zapatillas. Sin nombre, logo, araña ni telaraña; se le quitó la malla de rombos del pecho porque de lejos parecía otra cosa. 39 cuadros pintados y su poste.
 
-**La escena.** En la última oleada de un tramo sorteado —Biblioteca, Santa Lucía o la plaza— cae una soga y baja él. Pelea bailando unos veinte segundos, posa y vuelve a subir. Después queda bailando arriba del monumento de Plaza Baquedano.
+**La escena.** En la última oleada de un tramo sorteado —Biblioteca, Santa Lucía o la plaza— cae una soga y baja él. Pelea bailando entre 30 y 45 segundos, posa y vuelve a subir. Después queda bailando arriba del monumento de Plaza Baquedano.
 
 | Movimiento | Qué hace |
 |---|---|
 | Caderazo | Bota a uno o dos que tenga al lado |
 | Baile | Hasta tres zombis lo imitan, bailan sin querer y se caen |
-| Vuelta en el poste | Barre a los que lo rodean. Si no hay poste cerca, usa su soga |
+| Vuelta en el poste | Barre a los que lo rodean, con las dos manos en el fierro. Si no hay poste de esquina cerca, le cae uno con su disco PARE |
+| Mortal hacia atrás | Baila, se da vuelta en el aire y cae sobre el que tiene detrás. A veces, dos seguidos |
 | Voltereta | Cae encima del que está más lejos |
 
 ## Reglas de quienes ayudan
@@ -125,7 +127,7 @@ Unidades del juego, con el contorno incluido. Un luchador mide 177.
 
 ## Lo que falta que decida Simón
 
-1. Si T13, MEGA, 24 HORAS y EL SIGLO también cambian de nombre. Hoy siguen iguales.
+1. Resuelto el 25 de diciembre: los canales (T13, MEGA, 24 HORAS, SHV) quedan como están y El Siglo pasa a El Siglos.
 2. Los números de daño, alcance y duración son míos. Se ajustan jugando.
 
 ## Rehacer las láminas
