@@ -7,7 +7,9 @@
 - **Cada hoja es una función** (`DIARIOS[id]()`), porque dibuja zombis con `figura()` a partir de `Zombis.DATOS`.
 - **Trampa.** Había reglas viejas de `.mercurio` más abajo en `historia.css` que ganaban a las nuevas. Y medir antes de que carguen las letras miente: la prueba espera `document.fonts.ready`, y `precarga()` pide ahora las tres familias.
 - **Interpretado por mí, sin confirmar:** CHV pasó a SHV. T13, MEGA, 24 HORAS, TURNO, EL SIGLO, PLAN B e ¿Y AHORA? quedan igual. La portada del cómic es un homenaje dibujado aquí, rotulado; no copia la original. Conviene pedir permiso a Mythica Ediciones antes de publicarlo.
+- **Regresión completa:** 46 de 46 suites, 3654 comprobaciones, sobre `b1c5454`. Nueve mutaciones, todas caen.
 - **NO hecho:** leerlo en un teléfono real.
+- **Láminas de la segunda vuelta (25 dic, no es juego):** Simón pidió que las maquetas tuvieran el estilo del juego. `pintor.py` y `figuras.py` reemplazan a `figuras.js`: volúmenes iluminados y pintados por tramos. Trampas: el relieve de la tela no va en caras ni metal (`rel=0`), y las piernas de los altos necesitan `pata`, o quedan flotando. Plan de referencia rehecho en [REFUERZOS.md](REFUERZOS.md); encargo de los cuatro luchadores en `arte/ENCARGO-4.md`.
 
 **B127 · El final, en arte/maestro (24 dic).** Ficha E06. El juego se puede terminar: Lucía cae, suena la cuarta nota, cuatro noticieros cierran la historia y queda el resultado con postal. No fusionar a main sin autorización.
 

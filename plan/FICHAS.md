@@ -405,14 +405,14 @@ código | R13 | test-historia test-ruta test-pantalla test-sw
 ## F02 · Saco de lingotes de CODELKO
 código | D07 R14 | test-equipo test-decorado test-combate test-ruta test-fisica
 
-**Archivos.** `game/equipo.js` (tipo nuevo), `game/armas.js` (saco y lingote), `game/cuerpos.js` (manos), `game/stages.js` (dónde aparece), `demo.js` y pruebas de equipo. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 2. **Pasos.** Un ladrillo de cobre brilla en la calle. Al tomarlo se vuelve un saco que va adelante: una mano sujeta el borde y la otra saca y tira. Las cuatro armas pasan de 20 a 30 segundos.
+**Archivos.** `game/equipo.js` (tipo nuevo), `game/armas.js` (saco y lingote), `game/cuerpos.js` (manos), `game/stages.js` (dónde aparece), `demo.js` y pruebas de equipo. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 2. **Pasos.** Un ladrillo de cobre brilla en la calle. Al tomarlo se vuelve un saco que va adelante: una mano lo sostiene por abajo y la otra saca y tira. Las cuatro armas pasan de 20 a 30 segundos. Tareas en orden en el plan.
 
-**Aceptar.** Los ocho luchadores en ambas direcciones: mano de adelante siempre en el borde, rostro libre y «CODELKO» legible, nunca al revés. Un lingote por pulsación, daño una vez por blanco, rebote a uno solo. Pausa y guardado conservan la cuenta. Un guardado antiguo con 20 segundos sigue valiendo.
+**Aceptar.** Los ocho luchadores en ambas direcciones: palma de adelante siempre bajo el saco, rostro libre y «CODELKO» legible, nunca al revés. Logo de un solo naranjo. Un lingote por pulsación, daño una vez por blanco, rebote a uno solo. Pausa y guardado conservan la cuenta. Un guardado antiguo con 20 segundos sigue valiendo.
 
 ## F03 · El bailarín de rojo y azul baja a ayudar
 código | F02 | test-ruta test-combate test-fisica test-transiciones test-audio test-memoria
 
-**Archivos.** Módulo nuevo `game/aliados.js`, `game/stages.js` (postes, reja, quiosco y estatua), `demo.js` y su suite propia. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 3. **Pasos.** (1) Simón aprueba la [lámina](../arte/maquetas/refuerzos/bailarin.webp). (2) El aviso cae del cielo en un lugar al azar de la Alameda. (3) Baja de cabeza por un hilo, pelea bailando y usa lo que haya cerca. (4) En Plaza Baquedano sube a la estatua y se queda mirando.
+**Archivos.** Módulo nuevo `game/aliados.js`, `game/stages.js` (postes, reja, quiosco y estatua), `demo.js` y su suite propia. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 3. **Pasos.** (1) Simón aprueba la [lámina](../arte/maquetas/refuerzos/bailarin.webp) y se pintan sus 46 cuadros. (2) El aviso cae del cielo en un lugar al azar de la Alameda. (3) Baja de cabeza por un hilo, pelea bailando y usa lo que haya cerca. (4) En Plaza Baquedano sube a la estatua y se queda mirando.
 
 **Aceptar.** Mide 148 contra 177 de los luchadores. No tiene nombre: ningún texto, archivo del juego ni postal lo nombra, y el traje no lleva araña, telaraña ni logo. El lugar cambia entre partidas y no al recargar. Una visita por partida. Nunca golpea a quien juega, no abre una puerta con rivales vivos ni toca a Paco Zombie. La oleada se puede ganar igual sin él. Movimiento reducido, pausa y guardado.
 
@@ -426,27 +426,27 @@ código | F03 | test-ruta test-combate test-fisica test-audio test-memoria
 ## F05 · El Papito jugable
 arte | - | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
 
-**Archivos.** Reparto, atlas, marcha, agarres, nota, poder y voz según la lista de alta de [REFUERZOS.md](REFUERZOS.md). La grilla pasa de 4 × 2 a 6 × 2 con los cuatro nuevos. **Pasos.** Pedir retrato, hoja de seis poses, marcha y agarre de la nota al ilustrador. Poder «Pañales sucios»: tira uno en arco y deja una nube donde cae.
+**Archivos.** Reparto, atlas, marcha, agarres, nota, poder y voz según la lista de alta de [REFUERZOS.md](REFUERZOS.md). La grilla pasa de 4 × 2 a 6 × 2 con los cuatro nuevos. **Pasos.** Entregar [ENCARGO-4.md](../arte/ENCARGO-4.md) al ilustrador; el pañal ya está pintado y mide 30. Poder «Pañales sucios»: tira uno en arco y deja una nube donde cae.
 
 **Aceptar.** Matriz de alta completa y campaña de punta a punta. La grilla de doce se toca con el pulgar en 640 × 360. La nube dura 2 s, no alcanza a quien juega y no se acumula. Los poderes de los otros ocho no cambian.
 
 ## F06 · La Fiera jugable
 arte | F05 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
 
-**Archivos.** Mismo proceso de alta, más el cacareo. **Pasos.** Poder «La gallina»: tira una gallina blanca que vuela, picotea tres veces al primero y vuelve. Cacarea cada vez.
+**Archivos.** Mismo proceso de alta, más el cacareo. **Pasos.** Poder «La gallina»: tira una gallina blanca, ya pintada, de 56 de alto, que vuela, picotea tres veces al primero y vuelve. Cacarea cada vez.
 
 **Aceptar.** Matriz de alta completa. Un cacareo por lanzamiento y ninguno sin sonido activado; el globo «¡COCOROCÓ!» lo dice por escrito. Tres picotazos como máximo, a un solo blanco.
 
 ## F07 · La Abuela jugable
 arte | F06 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
 
-**Archivos.** Mismo proceso de alta. **Pasos.** Poder «Plumas rosadas»: cinco plumas en abanico cubren los tres carriles y hacen cosquillas.
+**Archivos.** Mismo proceso de alta. **Pasos.** Poder «Plumas rosadas»: cinco plumas de 36, ya pintadas, en abanico cubren los tres carriles y hacen cosquillas.
 
 **Aceptar.** Matriz de alta completa. Una pluma por zombi. Las cosquillas cortan un ataque en preparación, no uno ya lanzado.
 
 ## F08 · La Camilita jugable
 arte | F07 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
 
-**Archivos.** Mismo proceso de alta. Estaba en la lista de la fase 1 (`juego-fase1-historico.html`), sin dibujo conservado. **Pasos.** Poder «Guaguas»: tira dos que se ríen, abrazan la cara del zombi y vuelven gateando.
+**Archivos.** Mismo proceso de alta. Estaba en la lista de la fase 1 (`juego-fase1-historico.html`), sin dibujo conservado. **Pasos.** Poder «Guaguas»: tira dos, envueltas y de 46, ya pintadas, que se ríen, abrazan la cara del zombi y vuelven gateando.
 
 **Aceptar.** Matriz de alta completa. El abrazado camina a ciegas 2,5 s y no ataca. Las guaguas nunca reciben daño y siempre vuelven. La nota del cierre cuenta once victorias posibles.

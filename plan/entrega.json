@@ -1,20 +1,20 @@
 {
  "fecha": "25 de diciembre de 2026",
  "aqui": "Alameda +",
- "titulo": "Diarios y noticieros listos",
+ "titulo": "Diarios listos y plan actualizado",
  "hecho": [
-  "Ocho portadas rehechas, con los nombres que pediste.",
-  "Quien juega comenta cada portada y cada noticia, abajo.",
-  "Zombies en La Moneda ya está en El Kioskito.",
-  "Plan de la Alameda en cinco fases."
+  "Ocho portadas rehechas y comentadas, en la B128.",
+  "Láminas nuevas con el estilo del juego y a escala.",
+  "Logo de CODELKO todo en naranjo.",
+  "Plan de referencia con tus instrucciones, punto por punto."
  ],
- "ahora": "B128 en el enlace de pruebas. El final sigue en pausa. La versión pública sigue en B115.",
+ "ahora": "B128 en el enlace de pruebas. Sigue el saco de CODELKO. La versión pública sigue en B115.",
  "falta": {
   "cod": "Saco de CODELKO, bailarín y chinchineros.",
   "arte": "El Papito, La Fiera, La Abuela y La Camilita.",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "Lee las portadas en El Kioskito. Mira las láminas del saco y del bailarín y dime qué cambiar.",
+ "probar": "Lee las portadas en El Kioskito y mira las cuatro láminas. Con tu visto bueno parte el saco.",
  "enlace": "https://18-z-pruebas.vercel.app/",
  "boton": "ABRIR B128"
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Láminas de los refuerzos (plan/REFUERZOS.md) sobre los fondos reales del juego. No cambia el juego.
-Uso: python3 retratar.py saco|bailarin|poderes [salida.webp]"""
+Uso: python3 retratar.py saco|bailarin|poderes|reparto [salida.webp]"""
 import base64, io, os, sys
-AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(os.path.join(AQUI, "../../..")); sys.path.insert(0, RAIZ + "/pruebas")
+AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); RAIZ = os.path.abspath(os.path.join(AQUI, "../../..")); sys.path.insert(0, RAIZ + "/pruebas")
 from playwright.sync_api import sync_playwright
 import ayuda
 SRC = open(RAIZ + "/demo.js", encoding="utf-8").read()
@@ -13,55 +13,84 @@ cambia("  return {open,prepare", "window.probe=f=>eval(f);return {open,prepare")
 # El saco se prueba con los brazos de verdad del motor: un equipo mas en `armado`.
 cambia("q=Cuerpos.equipo(p.eq.tipo,{", "q=(p.eq.tipo==='cobre'?Fig.manosSaco:Cuerpos.equipo)(p.eq.tipo,{")
 cambia("    }else if(p.eq.tipo==='bazuca'){\n      tronco();", """    }else if(p.eq.tipo==='cobre'){
-      const pon=f=>{g.save();g.translate(...R(q.saco));g.scale(.94,.94);f();g.restore();};
-      tronco();mano(lejos,false,'brazo');pon(()=>Fig.sacoAtras(g,8));if(q.dentro)mano(cerca,true);
-      pon(()=>Fig.sacoFrente(g,p.face));mano(lejos,false,'mano');
-      if(!q.dentro){if(q.lleva){g.save();g.translate(...cerca.H);g.rotate(cerca.phi+1.2);Fig.lingote(g,.7);g.restore();}mano(cerca,true);}
+      cerca.agarre=q.lleva?6:1;lejos.agarre=7;lejos.phi=.1;const [sx,sy]=R(q.saco);
+      tronco();mano(lejos,false);if(q.dentro)mano(cerca,true);
+      Fig.sp(g,'saco',sx,sy,{s:.92,dir:p.face});
+      if(!q.dentro){if(q.lleva)Fig.sp(g,'lingote',cerca.H[0]+Math.cos(cerca.phi)*7,cerca.H[1]+Math.sin(cerca.phi)*7,{s:.95,g:cerca.phi+1.4});mano(cerca,true);}
     }else if(p.eq.tipo==='bazuca'){
       tronco();""")
 def z(x, y, face, heavy=False, extra=""): return "{x:%d,y:%d,hp:60,face:%d,runner:false,heavy:%s,guard:false,cool:9,wind:0,hurt:0,stride:.1,attack:0,dash:0,warn:0,rest:0,push:0%s}" % (x, y, face, str(heavy).lower(), extra)
 CAE = lambda d: ",botado:20,haciaDonde:%d" % d
 AL = "true"
 def P(titulo, bajada, encuadre, encima="", cam=2000, via=AL, foes=(), px=-400, py=402, cara=1, heroe="pedrito", saco=None, ancho=1): return locals()
+sp = lambda n, x, y, **k: "F.sp(x,'%s',%s,%s,{%s});" % (n, x, y, ",".join(f"{a}:{b}" for a, b in k.items()))
 L = {
- "saco": ("SACO DE CODELKO · PARA VALIDAR", 3, [
-  P("1 · LO SUJETA", "Una mano en el borde, la otra adentro", (300, 195, 2.05), px=430, py=428, saco=99),
+ "saco": ("SACO DE CODELKO · SEGUNDA VUELTA", 3, [
+  P("1 · LO SUJETA POR ABAJO", "Una mano al fondo, la otra adentro", (300, 195, 2.05), px=430, py=428, saco=99),
   P("2 · SACA UNO", "Sale con un lingote y toma impulso", (300, 195, 2.05), px=430, py=428, saco=4),
-  P("3 · LO TIRA", "Lo suelta y vuelve a buscar otro", (300, 195, 2.05), "x.save();x.translate(527,286);F.lingote(x,.7,.5);x.restore();", px=430, py=428, saco=7),
-  P("AL OTRO LADO SE LEE IGUAL", "El nombre nunca queda al revés", (330, 150, 1.45), "for(const [a,b,g,o] of [[445,300,.3,.4],[395,290,-.2,.7]]){x.save();x.globalAlpha=o;x.translate(a,b);F.lingote(x,.7,g);x.restore();}F.golpe(x,352,318,26);", cam=2450, px=560, py=428, cara=-1, heroe="lamon", saco=8, foes=[z(300, 440, 1, extra=CAE(-1))]),
-  P("EN LA CALLE", "Dura 30 segundos y trae 8 lingotes", (285, 90, 1), "for(const [a,b,g,o] of [[505,292,-.5,.35],[560,278,.1,.65]]){x.save();x.globalAlpha=o;x.translate(a,b);F.lingote(x,.7,g);x.restore();}F.golpe(x,652,318,36);x.save();x.translate(622,300);F.lingote(x,.8,.7);x.restore();", cam=2450, px=400, py=428, heroe="tatan", saco=8, foes=[z(700, 442, -1, extra=CAE(1))]),
-  P("EL LOGO", "Un signo peso con barra de hueso", None),
+  P("3 · LO TIRA", "Lo suelta y vuelve a buscar otro", (300, 195, 2.05), sp("lingote", 526, 290, g=.4), px=430, py=428, saco=7),
+  P("AL OTRO LADO SE LEE IGUAL", "El nombre nunca queda al revés", (330, 150, 1.45), sp("lingote", 440, 302, g=-.3, o=.4) + sp("lingote", 392, 290, g=.2) + "F.golpe(x,352,300,26);", cam=2450, px=560, py=428, cara=-1, heroe="lamon", saco=8, foes=[z(300, 440, 1, extra=CAE(-1))]),
+  P("EN LA CALLE", "Dura 30 segundos y trae 8 lingotes", (285, 90, 1), sp("lingote", 520, 300, g=-.5, o=.4) + sp("lingote", 572, 284, g=.1, o=.7) + "F.golpe(x,652,318,34);" + sp("lingote", 622, 300, g=.7), cam=2450, px=400, py=428, heroe="tatan", saco=8, foes=[z(700, 442, -1, extra=CAE(1))]),
+  P("EL LOGO, TODO NARANJO", "El signo del cobre, con peso y huesos", None),
  ]),
- "bailarin": ("EL BAILARÍN · PARA VALIDAR", 3, [
-  P("DE FRENTE", "Bajito, traje casero apretado, sin logo", (270, 210, 1.9), "F.pon(x,407,428,1,x=>F.bailarin(x,F.POSES.frente));", cam=2050),
-  P("DE PERFIL", "Aquí es donde más se nota", (270, 210, 1.9), "F.pon(x,407,428,1,x=>F.bailarin(x,F.POSES.perfil));", cam=2050),
-  P("DE ESPALDA", "Nivelado: sin brillos ni volumen exagerado", (270, 210, 1.9), "F.pon(x,407,428,1,x=>F.bailarin(x,F.POSES.espalda));", cam=2050),
-  P("CADERAZO", "Su golpe de siempre, ahora de perfil", (270, 90, 1), "F.golpe(x,600,360,34);F.pon(x,560,428,1,x=>F.bailarin(x,F.POSES.caderazo));", cam=2050, px=330, foes=[z(712, 444, -1, extra=CAE(1))]),
-  P("VUELTA EN EL POSTE", "Gira y barre a los que lo rodean", (215, 90, 1), "x.save();x.strokeStyle='#ffdc54';x.lineWidth=7;x.lineCap='round';for(const [r,a] of [[150,.9],[128,.5]]){x.globalAlpha=a;x.beginPath();x.ellipse(480,276,r,r*.26,0,.35,2.9);x.stroke();}x.restore();F.pon(x,480,392,1,x=>F.bailarin(x,F.POSES.poste),0);", cam=2880, px=190, foes=[z(330, 444, 1, extra=CAE(-1)), z(690, 446, -1, True)]),
-  P("PARADO DE MANOS", "Los zombis se quedan mirando arriba", (190, 0, 1), "F.pon(x,478,146,.86,x=>F.bailarin(x,F.POSES.manos),0);x.font='34px Bungee';x.textAlign='center';x.lineWidth=7;x.strokeStyle='#120a18';x.fillStyle='#ffdc54';for(const [a,b] of [[330,256],[620,250]]){x.strokeText('?',a,b);x.fillText('?',a,b);}", cam=4000, px=-300, foes=[z(330, 446, 1), z(620, 450, -1, True)]),
+ "bailarin": ("EL BAILARÍN · SEGUNDA VUELTA", 3, [
+  P("DE FRENTE", "Traje apretado con costuras y zapatillas", (292, 224, 1.98), sp("frente", 415, 428, sombra=44), cam=2050),
+  P("DE PERFIL", "Aquí es donde más se nota", (292, 224, 1.98), sp("perfil", 418, 428, sombra=44), cam=2050),
+  P("DE ESPALDA", "El cierre a la vista, volumen nivelado", (292, 224, 1.98), sp("espalda", 418, 428, sombra=44), cam=2050),
+  P("CADERAZO", "De perfil, empuja a los de atrás", (270, 90, 1), "F.golpe(x,606,362,30);" + sp("caderazo", 556, 430, sombra=44), cam=2050, px=330, foes=[z(712, 444, -1, extra=CAE(1))]),
+  P("VUELTA EN EL POSTE", "Gira y barre a los que lo rodean", (215, 90, 1), "x.save();x.strokeStyle='#ffdc54';x.lineWidth=6;x.lineCap='round';for(const [r,a] of [[150,.9],[128,.5]]){x.globalAlpha=a;x.beginPath();x.ellipse(480,300,r,r*.26,0,.35,2.9);x.stroke();}x.restore();" + sp("poste", 482, 392), cam=2880, px=190, foes=[z(330, 444, 1, extra=CAE(-1)), z(690, 446, -1, True)]),
+  P("PARADO DE MANOS", "Los zombis se quedan mirando arriba", (190, 0, 1), sp("manos", 478, 151, s=.92) + "x.font='34px Bungee';x.textAlign='center';x.lineWidth=7;x.strokeStyle='#120a18';x.fillStyle='#ffdc54';for(const [a,b] of [[330,256],[620,250]]){x.strokeText('?',a,b);x.fillText('?',a,b);}", cam=4000, px=-300, foes=[z(330, 446, 1), z(620, 450, -1, True)]),
  ]),
- "poderes": ("PODERES NUEVOS Y CHINCHINEROS", 3, [
-  P("EL PAPITO", "Tira pañales sucios que dejan una nube", (300, 130, 1.25), "for(const [a,b,g,o] of [[380,330,-.3,.35],[455,286,.2,.65]]){x.save();x.globalAlpha=o;x.translate(a,b);x.rotate(g);F.panal(x);x.restore();}F.golpe(x,566,318,34);x.save();x.translate(556,312);x.rotate(.5);x.scale(1.15,1.15);F.panal(x);x.restore();", cam=2050, foes=[z(625, 446, -1)]),
-  P("LA FIERA", "Tira una gallina blanca que cacarea", (300, 130, 1.25), "x.save();x.globalAlpha=.4;x.translate(385,330);x.rotate(-.3);F.gallina(x,.3);x.restore();x.save();x.translate(505,300);x.rotate(-.12);x.scale(1.25,1.25);F.gallina(x,.6);x.restore();F.globo(x,455,196,'¡COCOROCÓ!',24);", cam=2050, foes=[z(620, 446, -1, True)]),
-  P("LA ABUELA", "Tira plumas rosadas en abanico", (300, 130, 1.25), "for(const [a,b,g] of [[385,250,-.34],[430,300,-.05],[395,352,.26],[500,232,-.2],[540,330,.16]]){x.save();x.translate(a,b);x.rotate(g);F.pluma(x);x.restore();}", cam=2050, foes=[z(630, 446, -1)]),
-  P("LA CAMILITA", "Tira guaguas: abrazan al zombi y vuelven", (300, 130, 1.25), "x.save();x.globalAlpha=.45;x.translate(390,312);x.rotate(-.5);F.guagua(x);x.restore();x.save();x.translate(480,280);x.rotate(.25);F.guagua(x);x.restore();x.save();x.translate(594,306);x.rotate(-.1);x.scale(-1,1);F.guagua(x);x.restore();", cam=2050, foes=[z(625, 446, -1)]),
-  P("CHINCHINEROS", "En Paseo Ahumada: los zombis se alejan", (205, 90, 1), "F.ondas(x,545,428,[215,172,130]);x.font='30px sans-serif';x.fillStyle='#ffdc54';for(const [a,b,t] of [[442,250,'♪'],[476,212,'♫'],[668,300,'♪']])x.fillText(t,a,b);F.pon(x,535,422,.96,x=>F.chinchinero(x,1,1));F.pon(x,645,440,.58,x=>F.chinchinero(x,1,0));", cam=900, px=320, foes=[z(238, 446, -1), z(745, 446, 1, True)]),
-  P("DE CERCA", "Bombo, platillos y cordel al zapato", (430, 225, 1.75), "F.pon(x,535,422,.96,x=>F.chinchinero(x,1,1));F.pon(x,645,440,.58,x=>F.chinchinero(x,1,0));", cam=900),
+ "poderes": ("LOS PODERES, A ESCALA · SEGUNDA VUELTA", 3, [
+  P("EL PAPITO", "Pañales sucios: chicos y hediondos", (262, 160, 1.22), sp("papito", 345, 440, sombra=42) + sp("panal", 440, 318, g=-.3, o=.55) + sp("panal", 500, 300, g=.2) + "F.olor(x,500,300);F.golpe(x,572,318,26);" + sp("panal", 560, 316, g=.5) + "F.olor(x,560,312);", cam=2050, foes=[z(630, 446, -1)]),
+  P("LA FIERA", "La gallina cacarea cada vez", (262, 160, 1.22), sp("fiera", 345, 440, sombra=42) + sp("gallina2", 438, 322, g=-.1, o=.5) + sp("gallina", 520, 300, g=-.08) + "F.globo(x,505,222,'¡COCOROCÓ!',22);", cam=2050, foes=[z(635, 446, -1, True)]),
+  P("LA ABUELA", "Plumas de su boa, en abanico", (262, 160, 1.22), sp("abuela", 340, 440, sombra=42) + sp("pluma", 446, 290, g=-.35) + sp("pluma", 462, 322, g=-.05) + sp("pluma", 446, 356, g=.3) + sp("pluma", 520, 268, g=-.25) + sp("pluma", 552, 322, g=.05) + sp("pluma", 520, 372, g=.22), cam=2050, foes=[z(632, 446, -1)]),
+  P("LA CAMILITA", "Guaguas chiquititas y bien envueltas", (262, 160, 1.22), sp("camilita", 342, 440, sombra=42) + sp("guagua", 388, 316, g=.15) + sp("guagua", 462, 292, g=.9, o=.55) + sp("guagua", 545, 300, g=1.7), cam=2050, foes=[z(632, 446, -1)]),
+  P("CHINCHINEROS", "En Paseo Ahumada: los zombis se alejan", (205, 90, 1), "F.ondas(x,545,428,[215,172,130]);" + sp("padre", 520, 426, s=.98, sombra=42) + sp("hijo", 640, 440, s=.62, sombra=46) + "x.font='30px sans-serif';x.fillStyle='#ffdc54';for(const [a,b,t] of [[442,214,'♪'],[590,206,'♫'],[690,290,'♪']])x.fillText(t,a,b);", cam=900, px=320, foes=[z(238, 446, -1), z(745, 446, 1, True)]),
+  P("DE CERCA", "Padre e hijo, con bombo y platillos", (415, 215, 1.75), sp("padre", 520, 424, s=.98, sombra=42) + sp("hijo", 645, 438, s=.62, sombra=46), cam=900),
  ]),
 }
+def piezas(nombres):
+    """Pinta solo lo que la lámina usa, en paralelo."""
+    from multiprocessing import Pool
+    import figuras
+    with Pool(4) as po: ims = po.map(figuras.pieza, nombres)
+    o = {}
+    for n, i in zip(nombres, ims):
+        f = io.BytesIO(); i.save(f, "PNG"); x0, _, _, y1 = figuras.donde(n); o[n] = ["data:image/png;base64," + base64.b64encode(f.getvalue()).decode(), x0, y1, 2.5]
+    return o
+def reparto():
+    """Los cuatro de cerca, con la muestra de su poder."""
+    from multiprocessing import Pool
+    from PIL import Image, ImageFilter
+    import figuras
+    q = [("papito", "EL PAPITO", "Traje de campaña y camisa abierta. Encantador, hasta que hay que cambiar un pañal.", "panal"), ("fiera", "LA FIERA", "Pelo negro, animal print y argollas. No le aguanta nada a nadie.", "gallina"), ("abuela", "LA ABUELA", "Plumas rosadas y lentes. Corre con los brazos hacia atrás.", "pluma"), ("camilita", "LA CAMILITA", "Blazer, jeans y aro en la nariz. Tranquila hasta que tira una.", "guagua")]
+    with Pool(4) as po: A = po.starmap(figuras.pieza, [(a, 4.6, 2) for a, *_ in q]); B = po.starmap(figuras.pieza, [(d, 4.6, 2) for *_, d in q])
+    o = []
+    for (n, t, b, p), i, j in zip(q, A, B):
+        c = Image.new("RGB", (520, 880), (60, 44, 92)); d = Image.new("L", (520, 880), 0); from PIL import ImageDraw; ImageDraw.Draw(d).ellipse([30, 90, 490, 780], fill=150); c.paste((150, 92, 142), (0, 0), d.filter(ImageFilter.GaussianBlur(70)))
+        ImageDraw.Draw(c).ellipse([110, 804, 410, 850], fill=(34, 24, 54)); x0, y0, x1, y1 = figuras.donde(n); c.paste(i, (int(248 + x0 * 4.6), int(826 - y1 * 4.6)), i); c.paste(j, (505 - j.width, 850 - j.height), j)
+        f = io.BytesIO(); c.save(f, "PNG"); o.append((t, b, "data:image/png;base64," + base64.b64encode(f.getvalue()).decode()))
+    return o
+def marca():
+    """El logo a tamaño grande y el saco al lado."""
+    from PIL import Image
+    import figuras
+    c = Image.new("RGB", (1040, 880), (235, 223, 194)); m = figuras.logo(390); c.paste((226, 100, 8), (36, 240), m); s = figuras.pieza("saco", 6.4, 2); c.paste(s, (1040 - s.width - 30, 880 - s.height - 190), s)
+    f = io.BytesIO(); c.save(f, "PNG"); return "data:image/png;base64," + base64.b64encode(f.getvalue()).decode()
 def main():
-    cual = sys.argv[1]; sal = sys.argv[2] if len(sys.argv) > 2 else os.path.join(AQUI, cual + ".webp"); titulo, cols, paneles = L[cual]; fotos = []
+    cual = sys.argv[1]; sal = sys.argv[2] if len(sys.argv) > 2 else os.path.join(AQUI, cual + ".webp"); titulo, cols, paneles = L.get(cual) or ("LOS CUATRO QUE VIENEN", 4, []); fotos = reparto() if cual == "reparto" else []
+    import re; usa = sorted(set(re.findall(r"F\.sp\(x,'(\w+)'", ''.join(q['encima'] for q in paneles))) | ({'saco', 'lingote'} if cual == 'saco' else set())); D = piezas(usa)
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=ayuda.chromium_path()); pg = b.new_context(viewport={"width": 1280, "height": 720}).new_page(); fallos = []
         pg.on("pageerror", lambda e: fallos.append(str(e)))
         pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=SRC))
-        pg.goto(ayuda.servidor()); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready"); pg.add_script_tag(path=AQUI + "/figuras.js")
+        pg.goto(ayuda.servidor()); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready"); pg.evaluate("async d=>{window.PIEZAS_18Z={};await Promise.all(Object.entries(d).map(([n,[s,x0,y1,e]])=>new Promise(k=>{const i=new Image();i.onload=k;i.src=s;PIEZAS_18Z[n]={img:i,x0,y1,e};})));}", D); pg.add_script_tag(path=AQUI + "/escena.js")
         pg.evaluate("window.F=window.Fig=Fig;Equipo.TIPOS.cobre={nombre:'COBRE',pasos:1800,uso:'pulsar',inicial:8,max:8,coccion:0,espera:30,colores:{centro:'#d06a2e',borde:'#5a230a',mochila:'#c9a878',letra:'#ffbf7e'}};0")
         abierto = None
         for q in paneles:
             if q["encuadre"] is None:
-                js = {"EL LOGO": "x.fillStyle='#f3e2bd';x.fillRect(0,0,1040,880);x.translate(520,350);x.scale(7.6,7.6);F.logo(x,1);"}.get(q["titulo"], "x.fillStyle='#241c40';x.fillRect(0,0,1040,880);x.font='46px Bungee,sans-serif';x.textAlign='center';x.fillStyle='#8f86b8';x.fillText('DESPUÉS',520,455);")
-                foto = pg.evaluate("(()=>{const c=document.createElement('canvas');c.width=1040;c.height=880;const x=c.getContext('2d');%sreturn c.toDataURL('image/png');})()" % js)
+                foto = marca()
             else:
                 if abierto != (q["heroe"], q["via"]):
                     if abierto: pg.evaluate("probe('exit()')")
@@ -77,7 +106,7 @@ def main():
         h = f"""<!doctype html><meta charset=utf-8><style>@font-face{{font-family:Bungee;src:url(data:font/ttf;base64,{letra})}}*{{margin:0;box-sizing:border-box}}body{{width:1500px;background:#120e23;color:#fff6db;padding:26px;font:600 21px/1.25 Inter,"DejaVu Sans",sans-serif}}
         main{{display:grid;grid-template-columns:repeat({cols},1fr);gap:20px}}figure{{background:#1d1735;border:3px solid #3c3658;border-radius:10px;overflow:hidden}}img{{display:block;width:100%}}figcaption{{padding:11px 15px 14px}}b{{display:block;font:400 24px/1.2 Bungee;color:#c5ff41;margin-bottom:3px}}
         header{{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 18px}}h1{{font:400 34px Bungee}}</style><header><h1>{titulo}</h1><span>Dibujo provisional. Todavía no está en el juego.</span></header><main>{cel}</main>"""
-        w = b.new_page(viewport={"width": 1500, "height": 900}, device_scale_factor=1.4); w.set_content(h, wait_until="load"); w.evaluate("document.fonts.ready"); w.wait_for_timeout(300); foto = w.screenshot(full_page=True); b.close()
+        w = b.new_page(viewport={"width": 1500, "height": 400}, device_scale_factor=1.4); w.set_content(h, wait_until="load"); w.evaluate("document.fonts.ready"); w.wait_for_timeout(300); foto = w.screenshot(full_page=True); b.close()
         from PIL import Image
         Image.open(io.BytesIO(foto)).convert("RGB").save(sal, quality=90, method=6); print(sal, fallos or "sin errores")
 if __name__ == "__main__": main()
