@@ -10,7 +10,8 @@
 - **Memoria** (WebKit, una sesión con los seis escenarios): Metro 778 MB y Fonda 815, bajo el límite de 1.000. En B132 eran 737 y 780.
 - **Lo que le falta al Metro:** la combinación de Los Héroes. Su pasillo y su escalera siguen con el dibujo anterior y no calzan con el andén nuevo.
 - **Decidido por mí, sin confirmar:** qué lleva cada estación. Traté de confirmar en la red las obras reales de cada una y no pude: el mural y los azulejos se inspiran en lo que recuerdo de U. de Chile y Santa Lucía, y no copian ninguna obra. Los carteles («No muerdas, pregunta», «Prueba de anatomía suspendida por anatomía») también son míos.
-- **26 mutaciones:** caen 25; la otra (tiritar con movimiento reducido) no cambia nada, porque ahí el reloj de cada persona no corre. **NO hecho:** teléfono real.
+- **26 mutaciones:** caen 25; la otra (tiritar con movimiento reducido) no cambia nada, porque ahí el reloj de cada persona no corre.
+- **Regresión completa:** 50 de 50 suites, 3942 comprobaciones, sobre `f09dd19`. **NO hecho:** teléfono real. **Solo en el enlace de pruebas:** la pública sigue en B131 hasta que Simón autorice.
 
 **B133 · La Alameda, cerrada (25 dic).** Pedidos de Simón: que los jefes suelten energía («es difícil pasar el jefe del conductor porque se gasta muy rápido»), que los vencidos caigan y después desaparezcan, y cerrar la primera etapa.
 
@@ -22,7 +23,8 @@
 - **La comida se pinta** con `python3 arte/maquetas/ramadas/energia.py carpeta`. Sin su hoja se ve el corazón de antes.
 - **Trampa de la prueba:** los escolares miran el celular, y eso cambia la pelea. Para comparar dos partidas hay que fijar también `Zombis.elige`, no solo el azar.
 - **Decidido por mí, sin confirmar:** completo y sopaipilla en vez de corazones, y los números. No se tocó la fuerza ni la vida de ningún jefe.
-- **29 mutaciones:** caen 28; la otra (gastar azar al caer) no cambia nada, porque la pelea no usa azar. **NO hecho:** teléfono real.
+- **29 mutaciones:** caen 28; la otra (gastar azar al caer) no cambia nada, porque la pelea no usa azar.
+- **Regresión completa:** 49 de 49 suites, 3894 comprobaciones, sobre `3deaee9`. Antes cayeron `test-combate` y `test-fisica`: el reparto nuevo ponía un escolar donde la prueba esperaba un zombi que ataca. Se corrigió el juego (menos escolares) y las dos pruebas fijan ahora el reparto. **NO hecho:** teléfono real.
 
 **B132 · Las Ramadas y la Gran Fonda, pintadas (25 dic).** Simón no tiene al ilustrador hasta el fin de semana o el lunes y pidió avanzar con lo que se pueda desde aquí, y **terminar siempre con el enlace para jugar la última versión**. Los dos lugares se pintaron con volúmenes, como el casco. [Antes y ahora](../arte/maquetas/ramadas/antes-ahora.webp).
 

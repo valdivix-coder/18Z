@@ -57,7 +57,7 @@ def ruta(d):
             y += 21
         if h == len(t): s.append(f'<text x="{x-19}" y="{Y+86}" font-size="12.6" fill="{F if n in d.get("fondo", []) else "#5a5168"}">{"Fondo provisional" if n in d.get("fondo", []) else "Tramo cerrado"}</text>')
         if aqui:
-            m = x + paso * h / len(t)
+            m = x if n in d.get("fondo", []) else x + paso * h / len(t)      # con el fondo a medias se sigue en esa parada, no en la que viene
             s.append(f'<path d="M{m} {Y-13}l-9 -14h18z" fill="{F}"/><rect x="{m-112}" y="{Y-56}" width="124" height="29" rx="4" fill="{F}"/><text x="{m-50}" y="{Y-37}" text-anchor="middle" class="bg" font-size="13" fill="#fff">ESTAMOS AQUÍ</text>')
     s.append(f'<path d="M{fin} {Y+22}V{Y-44}" stroke="{T}" stroke-width="5"/><path d="M{fin+2} {Y-44}h52l-12 13 12 13h-52z" fill="{O}" stroke="{T}" stroke-width="3"/><text x="{fin-19}" y="{Y+46}" class="bg" font-size="14.5">Final</text><text x="{fin-19}" y="{Y+64}" font-size="12" fill="#5a5168">Lanzamiento</text>')
     return f'<svg viewBox="40 24 1040 322" width="100%">{"".join(s)}</svg>'

@@ -17,5 +17,8 @@
  "probar": "En PRUEBAS, elige el METRO y mira por las puertas en cada parada.",
  "enlace": "https://18-z-pruebas.vercel.app/",
  "boton": "JUGAR B134",
- "pausa": "El Papito, La Abuela, La Camilita y La Fiera."
+ "pausa": "El Papito, La Abuela, La Camilita y La Fiera.",
+ "fondo": [
+  "Metro"
+ ]
 }
