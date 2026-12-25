@@ -100,15 +100,15 @@ const Historia=(()=>{
       <main>${foto('vispera/plaza','50% 62%','1040px auto','',figura(OBRERO,2,176,'right:22px;bottom:-26px')+figura(OFICINISTA,1,140,'right:236px;bottom:-14px'))}<h2>Chile resiste. El Gobierno evalúa evaluarlo</h2></main>
       <div class="g"><p><b>9</b><span>horas de debate en el Congreso</span></p><p><b>3</b><span>comités de crisis, todos en crisis</span></p><p><b>0</b><span>decisiones tomadas</span></p><p><b>1</b><span>ministro dio una idea. Era zombi</span></p></div>
       <footer><b>Vecinos se organizan</b> Con ollas, turnos y un grupo de WhatsApp que ya se peleó. <i>Pág. 6</i></footer>`,
-    cuarta:()=>`<header><h1>Las Cuartas</h1><span>VIERNES 17 · SEP 2027<br>${E}</span></header>
+    cuarta:()=>`<header><h1>La Cuartas</h1><span>VIERNES 17 · SEP 2027<br>${E}</span></header>
       <h2>¡Se levantó el finao y pidió otra <em>empaná!</em></h2>
       <main><div class="caja">${figura(OBRERO,0,206,'left:30px;bottom:-22px','muerto')}<b>¡Y CON PEBRE!</b></div><section><h3>El muerto cerró el velorio con cueca</h3><p>«Lo echábamos de menos, pero no tanto», contó la viuda. El finao se comió la de pino y siguió con el primo.</p><div class="dos"><div><b>HORÓSCOPO</b>Virgo: hoy te falta un brazo, pero te sobra actitud.</div><div><b>LA POLLA</b>Salió el 17. Nadie fue a cobrar.</div></div></section></main>
       <footer>SUBE LA OLLA: AHORA SIRVE PARA COCINAR Y PARA PEGARLES</footer>`,
-    segunda:()=>`<header><h1>Las Segundas</h1><span>VIERNES 17 DE SEPTIEMBRE DE 2027<br>${E}</span></header>
+    segunda:()=>`<header><h1>La Segundas</h1><span>VIERNES 17 DE SEPTIEMBRE DE 2027<br>${E}</span></header>
       <main><section><h3>ÚLTIMA HORA</h3><h2>La Alameda avanza a paso de muerto</h2>
       <p><b>Transporte</b> La micro pasa llena, pero nadie baja. Ni respira.</p><p><b>Economía</b> Dólar sube, pulso baja. Expertos culpan a los dos.</p><p><b>Política</b> Subsecretario renuncia por razones familiares: se los comió.</p></section>
       <aside>${foto('vispera/calle','44% 40%','900px auto','',figura(OBRERO,0,164,'left:20px;bottom:28px')+figura('escolar',1,148,'left:160px;bottom:32px')+figura(OFICINISTA,1,168,'right:20px;bottom:26px')+'<small>Centro de Santiago, hoy, 8:12. Todos con el pie derecho.</small>')}</aside></main>`,
-    siglo:()=>`<header><h1>EL SIGLO</h1><span>VIERNES ${F}<br>${E}</span></header>
+    siglo:()=>`<header><h1>EL SIGLOS</h1><span>VIERNES ${F}<br>${E}</span></header>
       <main><h2>¡Los zombis unidos jamás serán vencidos!</h2><div class="masa">${figura(OFICINISTA,2,206,'right:-14px;bottom:-22px')+figura(OBRERO,2,226,'right:118px;bottom:-34px')}</div></main>
       <div class="g"><section><h3>El pliego de los no muertos</h3><ul><li>Jornada de 40 horas, arrastrando un solo pie</li><li>Fuero desde la primera mordida</li><li>Cerebro digno para todos y todas</li></ul></section><section><h3>Patronal responde</h3><p>«Si no respiran, no hacen horas extras.» El gremio llamó a marchar. Llevan tres días marchando y no hay cómo pararlos.</p></section></div>`,
     planb:()=>`<main><section><h1>PLAN B</h1><small>LA REVISTA PARA CUANDO FALLA EL A</small><h2>¿Zombis en la micro? Cede el asiento</h2><h3>Guía para llegar vivo a la casa</h3>${figura('senora',4,186,'right:-6px;bottom:-22px')}</section>

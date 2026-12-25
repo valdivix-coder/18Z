@@ -3,7 +3,8 @@
 Lo que se vigila:
  · cada uno en su escenario, una visita por partida, en un tramo sorteado que no cambia al recargar;
  · nunca golpean a quien juega, nunca rematan, no tocan puntaje, racha ni cuenta de zombies, ni a Paco Zombie;
- · el que baila llega por una soga, usa todos sus movimientos y se va; los que lo imitan no atacan y al final se caen;
+ · el que baila llega por una soga, se queda entre 30 y 45 segundos, usa todos sus movimientos y se va;
+ · hace mortales hacia atras, y al girar tiene las dos manos en un poste que se ve: nunca gira tomado del aire; los que lo imitan no atacan y al final se caen;
  · mientras suena el bombo los rivales retroceden y no empiezan golpes, sin salirse de la pantalla;
  · la oleada se gana igual sin ellos, y la etapa entera se completa con ellos;
  · el que baila no tiene nombre, en ningun texto ni archivo del juego.
@@ -27,14 +28,21 @@ const pelea=(via2,tramo,lista,x=480)=>{cancelAnimationFrame(frame);clearInput();
 
 # ---------- las hojas ----------
 C = json.loads(re.search(r"const CUADROS=(.*);", (R / "game/cuadros.js").read_text(encoding="utf-8")).group(1))
-for hoja, n, tope in (("bailarin", 31, 320_000), ("chinchineros", 28, 320_000)):
-    f = R / f"assets/{hoja}-01.webp"; im = Image.open(f).convert("RGBA")
+for hoja, ver, n, tope in (("bailarin", "02", 40, 320_000), ("chinchineros", "01", 28, 320_000)):
+    f = R / f"assets/{hoja}-{ver}.webp"; im = Image.open(f).convert("RGBA")
     ok(len(C[hoja]) == n and f.stat().st_size < tope and im.size[0] * im.size[1] * 4 < 7 << 20, f"{hoja}: {n} cuadros en una hoja de menos de 7 MB en memoria", (len(C[hoja]), im.size, f.stat().st_size))
     ok(all(x >= 0 and y >= 0 and x + w <= im.size[0] and y + h <= im.size[1] and im.crop((x, y, x + w, y + h)).getbbox() == (0, 0, w, h) for x, y, w, h, *_ in C[hoja].values()), hoja + ": cada recorte cae justo en su dibujo", C[hoja])
 pie = lambda q: q[5] - q[3] / 2
 b = C["bailarin"]; alto = max(b[f"baile{i}"][5] for i in range(8))
-ok(all(-7 < pie(q) < 3 for k, q in b.items() if not k.startswith(("poste", "cuerda", "bola"))) and all(-7 < pie(q) < 5 for q in C["chinchineros"].values()), "los pies pisan el suelo en todos los cuadros", {k: pie(q) for k, q in {**b, **C["chinchineros"]}.items()})
-ok(140 < alto < 160, "el que baila es bajito: 148 contra 177", alto)
+ok(all(-7 < pie(q) < 3 for k, q in b.items() if not k.startswith(("poste", "cuerda", "bola", "mortal"))) and all(-7 < pie(q) < 5 for q in C["chinchineros"].values()), "los pies pisan el suelo en todos los cuadros", {k: pie(q) for k, q in {**b, **C["chinchineros"]}.items()})
+talla = float(re.search(r"bailarin:\{.*?talla:([\d.]+)", (R / "game/aliados.js").read_text(encoding="utf-8"))[1])
+ok(163 < alto * talla < 174, "el que baila creció un poco (de 148 a 169) y sigue siendo más bajo que un luchador (177)", alto * talla)
+im = Image.open(R / "assets/bailarin-02.webp").convert("RGBA"); manos = []
+for i in range(8):      # el poste va en x = 0: en las ocho vistas hay una mano arriba y otra abajo sobre esa línea
+    x, y, w, h, x0, y0 = b[f"poste{i}"]; a = im.crop((x, y, x + w, y + h)).getchannel("A"); toca = lambda u0, u1: any(a.getpixel((px, py)) > 200 for px in range(max(0, int((-5 - x0) * 2)), min(w, int((5 - x0) * 2))) for py in range(max(0, int((y0 - u1) * 2)), min(h, int((y0 - u0) * 2))))
+    manos.append((toca(138, 162), toca(70, 96)))
+ok(manos == [(True, True)] * 8, "al girar, las dos manos van puestas en el poste en toda la vuelta", manos)
+x, y, w, h, x0, y0 = b["fierro"]; ok(y0 > 260 and abs((x0 * 2 + w / 2)) < 6 and y0 - h / 2 < 2, "el poste es más alto que quien gira y nace en el suelo", b["fierro"])
 ok(C["chinchineros"]["hijo.toca0"][5] < .74 * C["chinchineros"]["padre.toca0"][5], "el hijo es más chico que el padre", (C["chinchineros"]["hijo.toca0"][5], C["chinchineros"]["padre.toca0"][5]))
 textos = {p.name: p.read_text(encoding="utf-8") for p in [R / "inicio.html", R / "demo.js", R / "sw.js", *sorted((R / "game").glob("*.js"))]}
 malos = [(n, m.group()) for n, t in textos.items() for m in [re.search(r"spider|ara[ñn]a|telara|hombre.ara|sensual", t, re.I)] if m]
@@ -73,19 +81,32 @@ with sync_playwright() as pw:
     abre("elboris")
     for tramo in (1, 2, 3):
         r = run("""pelea(Alameda,%d,[Z(250),Z(640,440),Z(760,400)],120);p.inv=1e9;const o={fases:[],baila:0,ataca:0,min:999,suelo:0,cae:0,fin:0,antes:null},k0=kills,s0=score,b0=p.best||0,h0=p.hp;let ult='';
-          for(let i=0;i<2600;i++){if(!route.aliado&&!route.visitado&&i===60)o.antes=route.aliado||null;paso();const a=route.aliado;if(a&&a.fase!==ult){o.fases.push(ult=a.fase);}if(a&&!o.llega)o.llega=i;
+          for(let i=0;i<3400;i++){if(!route.aliado&&!route.visitado&&i===60)o.antes=route.aliado||null;paso();const a=route.aliado;if(a&&a.fase!==ult){o.fases.push(ult=a.fase);}if(a&&!o.llega)o.llega=i;
             for(const e of foes){o.min=Math.min(o.min,e.hp);if(e.baila>0){o.baila++;if(e.wind||e.attack||e.dash)o.ataca++;}if(e.botado>steps)o.suelo++;if(e.x<30||e.x>930)o.sale=1;}
             if(route.visitado&&!a){o.fin=i;break;}}
           o.igual=[kills===k0,score===s0,(p.best||0)===b0,p.hp===h0,foes.length];o.dano=300-foes.reduce((s,e)=>s+e.hp,0);return o""" % tramo)
         ok(r["llega"] == 69 and r["fases"][:3] == ["soga", "cae", "baila"] and r["fases"][-2:] == ["pose", "sube"], f"tramo {tramo}: baja por la soga, y al final posa y vuelve a subir", r)
-        ok({"cadera", "invita", "poste", "salto"} <= set(r["fases"]), f"tramo {tramo}: usa sus cuatro movimientos", r["fases"])
-        ok(1100 < r["fin"] - r["llega"] < 1700, f"tramo {tramo}: se queda unos veinte segundos", (r["llega"], r["fin"]))
-        ok(r["igual"] == [True, True, True, True, 3] and 40 < r["dano"] < 200 and not r.get("sale"), f"tramo {tramo}: ayuda sin tocar a quien juega, ni puntaje, ni racha, ni cuenta de zombies", r)
+        ok({"cadera", "invita", "poste", "salto", "mortal"} <= set(r["fases"]) and r["fases"].count("mortal") >= 4 and r["fases"].count("poste") >= 2, f"tramo {tramo}: usa sus cinco movimientos, y los mortales y el poste más de una vez", r["fases"])
+        ok(2700 <= r["fin"] - r["llega"] < 3100, f"tramo {tramo}: con rivales en pie se queda cuarenta y cinco segundos", (r["llega"], r["fin"]))
+        ok(r["igual"] == [True, True, True, True, 3] and 100 < r["dano"] <= 288 and r["min"] >= 4 and not r.get("sale"), f"tramo {tramo}: ayuda sin tocar a quien juega, ni puntaje, ni racha, ni cuenta de zombies", r)
         ok(r["baila"] > 80 and r["ataca"] == 0 and r["suelo"] > 100, f"tramo {tramo}: quienes lo imitan bailan sin atacar, y se caen", r)
-    r = run("""pelea(Alameda,2,[Z(300,421,{hp:36}),Z(420,440,{hp:5}),Z(620,400,{hp:32,runner:true})],120);p.inv=1e9;let m=99;for(let i=0;i<1900;i++){paso();for(const e of foes)m=Math.min(m,e.hp);}return [m,foes.length,Aliados.MINIMO]""")
+    r = run("""pelea(Alameda,2,[Z(300,421,{hp:36}),Z(420,440,{hp:5}),Z(620,400,{hp:32,runner:true})],120);p.inv=1e9;let m=99;for(let i=0;i<3100;i++){paso();for(const e of foes)m=Math.min(m,e.hp);}return [m,foes.length,Aliados.MINIMO]""")
     ok(r == [4, 3, 4], "nunca remata: el último golpe es de quien juega", r)
-    r = run("""pelea(Alameda,2,[Z(500,421,{paco:1,blindado:true,golpes:0,ultimo:-999,saluda:0,abre:0,cool:0})],120);p.inv=1e9;const hp=foes[0].hp;let toco=0,f=new Set();for(let i=0;i<1700;i++){paso();const e=foes[0];if(e.hp!==hp||e.baila||e.botado)toco++;if(route.aliado)f.add(route.aliado.fase);}return [toco,[...f].sort().join()]""")
-    ok(r[0] == 0 and "cadera" not in r[1], "a Paco Zombie no lo toca", r)
+    r = run("""pelea(Alameda,2,[Z(500,421,{paco:1,blindado:true,golpes:0,ultimo:-999,saluda:0,abre:0,cool:0})],120);p.inv=1e9;const hp=foes[0].hp;let toco=0,f=new Set();for(let i=0;i<3100;i++){paso();const e=foes[0];if(e.hp!==hp||e.baila||e.botado)toco++;if(route.aliado)f.add(route.aliado.fase);}return [toco,[...f].sort().join()]""")
+    ok(r[0] == 0 and "cadera" not in r[1] and "mortal" in r[1], "a Paco Zombie no lo toca: baila sin pegarle", r)
+    r = run("""pelea(Alameda,2,[Z(300),Z(640,440)],120);p.inv=1e9;const o={n:0,mal:0,alto:0,cuadros:new Set(),pega:0,sin:0,vueltas:0,caen:0};let u='',a0=null;
+      for(let i=0;i<3100;i++){const hp=foes.reduce((s,e)=>s+e.hp,0);paso();const a=route.aliado;if(!a)continue;
+        if(a.fase==='mortal'){if(u!=='mortal'){o.n++;if(Math.abs(a.x1-a.x0)>4&&Math.sign(a.x1-a.x0)!==-a.face)o.mal++;}o.alto=Math.max(o.alto,a.alt);o.cuadros.add(Aliados.cuadroDe(a,false));}
+        if(a.fase==='poste'){if(u!=='poste')o.vueltas++;const c=Aliados.cuerpos(a).find(q=>q.poste);if(!a.eje||a.eje.k<Aliados.REGLA.bailarin.poste.cae||Math.abs(a.x-a.eje.x)>.01||(a.eje.propio?!c:!mundoAliado.postes.some(q=>Math.abs(q.x-a.eje.x)<.01)))o.sin++;}
+        if(u==='mortal'&&a.fase==='cae'&&foes.reduce((s,e)=>s+e.hp,0)<hp)o.pega++;u=a.fase;}
+      o.cuadros=[...o.cuadros].sort().join();return o""")
+    ok(r["n"] >= 5 and r["mal"] == 0 and r["alto"] > 85 and r["cuadros"] == ",".join(f"mortal{i}" for i in range(8)), "los mortales van siempre hacia atrás, altos y con la vuelta completa", r)
+    ok(r["pega"] >= 1, "y con el mortal también les pega a los que tiene detrás", r)
+    ok(r["vueltas"] >= 2 and r["sin"] == 0, "cada vez que gira hay un poste ya clavado, a la vista, y él está en ese poste", r)
+    r = run("""pelea(Alameda,2,[Z(620)],480);p.inv=1e9;paso(120);foes=[];reserve=[];const o={},f=new Set();let t=0;for(let i=0;i<3200;i++){paso();const a=route.aliado;if(!a)break;t=a.t;f.add(a.fase);if(a.fase==='pose'&&!o.pose)o.pose=a.t;}o.t=t;o.f=[...f].sort().join();return o""")
+    ok(1800 <= r["pose"] < 2000 and "mortal" in r["f"] and "poste" in r["f"] and "cadera" not in r["f"], "si la pelea termina antes, igual baila treinta segundos, con mortales y poste", r)
+    r = run("""const o=[];for(const x of [200,760]){pelea(Alameda,2,[Z(480)],120);route.aliado=Aliados.nuevo('bailarin',mundoAliado);route.visitado=true;const a=route.aliado,M={...mundoAliado,postes:[],foes,p,steps:0,quedan:true,golpea(){},fx(){}};Object.assign(a,{fase:'baila',k:99,t:200,n:3,x:x,eje:{x:x<480?780:180,y:421,k:99,propio:true}});M.foes=[Z(x+60)];const viejo=a.eje.x;Aliados.paso(a,M);o.push([a.luego,!!a.ido&&a.ido.x===viejo,Math.abs(a.eje.x-x)<200,a.eje.k<3]);for(let i=0;i<45;i++)Aliados.paso(a,M);o.push(a.ido);}return o""")
+    ok(r == [["poste", True, True, True], None] * 2, "si la pelea se movió, el poste viejo se cae y le llega otro donde hace falta", r)
     r = run("""pelea(Alameda,2,[Z(520)],120);p.inv=1e9;let n=0;while(n++<900&&route.aliado?.fase!=='invita')paso();paso(20);const e=foes[0],b=e.baila;p.x=e.x-60;p.y=e.y;p.face=1;p.cool=0;const k=kills;e.hp=10;press('hit');release('hit');paso(12);return [b>0,e.hp<=0,kills-k,route.aliado?.quien]""")
     ok(r == [True, True, 1, "bailarin"], "a quien baila se le puede pegar, y esa baja cuenta para quien juega", r)
     r = run("""const o=[];pelea(Alameda,2,[Z(520)],120);wave=1;for(let i=0;i<300;i++){next=1e9;paso();}o.push(!!route.visitado);
@@ -101,10 +122,10 @@ with sync_playwright() as pw:
     ok(r == [1, 0, 1, 1, 0], "después de ayudar queda arriba del monumento de la plaza", r)
     # ---------- el dibujo ----------
     r = run("""const o={};pelea(Alameda,2,[Z(300),Z(640,440)],120);p.inv=1e9;const foto=()=>{const n=next;next=0;draw();next=n;return ctx.getImageData(0,0,ctx.canvas.width,490*scale).data;};
-      for(let i=0;i<1700;i++){paso();const a=route.aliado;if(a&&!o[a.fase]&&a.k>=(a.fase==='soga'?60:8)){const f=foto(),D=Aliados.dibuja;Aliados.dibuja=()=>{};const g=foto();Aliados.dibuja=D;let n=0;for(let j=0;j<f.length;j+=4)if(Math.abs(f[j]-g[j])+Math.abs(f[j+1]-g[j+1])+Math.abs(f[j+2]-g[j+2])>40)n++;o[a.fase]=Math.round(n/scale/scale);}}return o""")
-    ok(set(r) >= {"soga", "cae", "baila", "va", "cadera", "invita", "poste", "salto", "pose", "sube"} and all(v > 1500 for v in r.values()), "se ve en todo lo que hace", r)
-    r = run("""const o=[];for(const f of ['soga','baila','invita','poste','salto','va'])for(const t of [1,2]){const g=document.createElement('canvas').getContext('2d');g.canvas.width=400;g.canvas.height=400;const a={quien:'bailarin',fase:f,k:40,t:40+t*7,n:0,x:200,y:380,face:1,alt:0,eje:{soga:true}};if(f!=='va'&&f!=='baila')a.t=40;Aliados.dibuja(g,{aliado:a,y:380},1,t,true);o.push(g.canvas.toDataURL());}
-      return [0,2,4,6,8].map(i=>o[i]===o[i+1])""")
+      for(let i=0;i<3100;i++){paso();const a=route.aliado;if(a&&!o[a.fase]&&a.k>=(a.fase==='soga'?60:8)){const f=foto(),D=Aliados.dibuja;Aliados.dibuja=()=>{};const g=foto();Aliados.dibuja=D;let n=0;for(let j=0;j<f.length;j+=4)if(Math.abs(f[j]-g[j])+Math.abs(f[j+1]-g[j+1])+Math.abs(f[j+2]-g[j+2])>40)n++;o[a.fase]=Math.round(n/scale/scale);}}return o""")
+    ok(set(r) >= {"soga", "cae", "baila", "va", "cadera", "invita", "poste", "salto", "mortal", "pose", "sube"} and all(v > 1500 for v in r.values()), "se ve en todo lo que hace", r)
+    r = run("""const o=[];for(const f of ['soga','baila','invita','poste','salto','va','mortal'])for(const t of [1,2]){const g=document.createElement('canvas').getContext('2d');g.canvas.width=400;g.canvas.height=400;const a={quien:'bailarin',fase:f,k:40,t:40+t*7,n:0,x:200,y:380,face:1,alt:0,eje:{x:200,y:380,k:99,propio:true}};if(f!=='va'&&f!=='baila')a.t=40;for(const c of Aliados.cuerpos(a))Aliados.dibuja(g,c,1,t,true);o.push(g.canvas.toDataURL());}
+      return [0,2,4,6,8,10,12].map(i=>o[i]===o[i+1])""")
     ok(all(r), "con movimiento reducido se queda en una pose por movimiento", r)
 
     # ---------- los chinchineros ----------

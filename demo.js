@@ -1894,7 +1894,7 @@ window.Arena = (() => {
       if(asiento)levantarPasajero(asiento);
       if(via.reta?.(route,hero.id,p)){iniciaDuelo();return;}
       const cam0=route.cam,llego=via.travel(route,p);
-      if(route.aliado){const a=route.aliado,d=route.cam-cam0;for(const k of ['x','x0','x1','mx'])if(a[k]!==undefined)a[k]-=d;if(a.eje)a.eje.x-=d;}      // y quien ayuda tambien es de la calle
+      if(route.aliado){const a=route.aliado,d=route.cam-cam0;for(const k of ['x','x0','x1','mx'])if(a[k]!==undefined)a[k]-=d;for(const e of [a.eje,a.ido])if(e)e.x-=d;}      // y quien ayuda tambien es de la calle
       for(const q of proy)if(q.tipo==='cobre')for(const k of ['x','x0','x1'])q[k]-=route.cam-cam0;      // tira caminando: el lingote es de la calle, no de la pantalla
       // C05: el aviso de freno y el timbre de apertura los dispara el tren, una vez cada uno.
       if(via===Metro||via===Linea2)A.rodar(route.speed);

@@ -2,22 +2,24 @@
 """Pinta las hojas de los aliados: el bailarín (F03) y los chinchineros (F04), con el mismo pintor de las láminas.
 
     python3 aliados.py muestra salida.png bailarin|padre|hijo    mira los cuadros
-    python3 aliados.py juego                                     escribe assets/bailarin-01.webp, assets/chinchineros-01.webp y game/cuadros.js
+    python3 aliados.py juego [bailarin|chinchineros]             escribe assets/bailarin-02.webp, assets/chinchineros-01.webp y game/cuadros.js
 
 Dos puntos por unidad, como las hojas de los luchadores. Cada cuadro se recorta a su tinta; el origen queda en los pies.
 """
 import copy, json, math, os, sys
 from multiprocessing import Pool
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import figuras
 from figuras import RAIZ, humano, BAILARIN, mascara, chinchinero
-from pintor import pinta, giro, v
+from pintor import pinta, giro, v, cono, rueda, rampa
 
 ESC = 2.
+rampa('camisa2', ['#4b4a5e', '#8b8a9e', '#c4c3cf', '#eceaec', '#ffffff'], .1)
 CHICO = .64                                                                                       # el hijo mide dos tercios del padre
 S, C = math.sin, math.cos
+TAU = 2 * math.pi
 MANO = lambda x, y, z, codo, m='abierta', palma=(0, 0, 1), sube=0: dict(a=(x, y, z), codo=codo, palma=palma, m=m, sube=sube)
 
 
@@ -46,9 +48,33 @@ def caderazo(k):
 
 
 def poste(i, n):
-    """Vuelta completa tomado del fierro, con el cuerpo estirado. El fierro pasa por el origen."""
-    q = copy.deepcopy(figuras.POSES['poste']); a = 360. * i / n; r = math.radians(a); x, y, _ = q['en']
-    q['mundo'] = (a, 0, 78 + 4 * S(r)); q['en'] = (x * C(r), y + 5 * S(r), -x * S(r)); return q
+    """Una vuelta entera agarrado del poste, con el cuerpo estirado como bandera. El poste pasa por el origen y las dos manos lo toman, siempre."""
+    r = TAU * i / n; ro = 74 + 5 * S(r); Z = giro(0, 0, ro); en = np.array([87., 112 + 4 * S(2 * r), 0]); toma = lambda y: tuple(float(q) for q in Z.T @ (np.array([1.5, y, 4.]) - en))
+    x = en[0]; ti = 12 * S(r + .6)                                                                    # las piernas tijeretean mientras gira
+    return dict(mundo=(360. * i / n, 0, ro), en=(x * C(r), float(en[1]), -x * S(r)), pelvis=(0, 0, 0), torax=(-4, 30, 0), rp=(0, 0, 6), rc=(0, 0, 8), rh=(-12, 4, -34), cab=(-1, 28, 2),
+                der=(dict(a=toma(146), codo=(1, -.2, .2), palma=(0, 0, 1), sube=4), (.6, 0, 1), (20 + ti, -56, 4), 0, (.3, -1, .4)), izq=(dict(a=toma(86), codo=(-1, 0, .2), palma=(0, 0, 1), sube=3), (-.3, 0, 1), (-7 - ti, -64, 2), 0, (0, -1, .4)), punta=1)
+
+
+def mortal(i):
+    """El mortal hacia atrás, en ocho: toma impulso, se estira, se hace bola boca abajo y cae abriéndose. Gira alrededor de la cintura; la altura la pone el juego."""
+    a, y, t, br, pi, ab = [(0, 50, 24, (24, 62, -26), (9, 6, 6), 0), (24, 72, -10, (18, 158, -14), (8, 8, -6), 0), (78, 66, -14, (17, 146, -20), (8, 24, 6), .4), (132, 52, 34, (12, 52, 24), (8, 30, 12), 1), (184, 50, 44, (12, 46, 24), (8, 30, 10), 1),
+                           (236, 52, 36, (12, 50, 24), (8, 29, 10), 1), (292, 64, 4, (22, 122, 12), (9, 14, 14), .4), (338, 70, 8, (30, 128, 14), (11, 8, 12), 0)][i]
+    q = dict(mundo=(62, -a, 0), pelvis=(0, y, -6), torax=(0, y + 27 - (3 if ab else 0), -6 + t * .45), rp=(0, t, 0), rc=(0, t * 1.1, 0), rh=(-8, (-18 if i in (1, 2) else 6), 0), cab=(0, 27.5, 3),
+             der=(MANO(br[0], br[1], br[2], (1, -.1, -.3), 'puno' if ab == 1 else 'abierta', sube=3 if br[1] > 110 else 0), (.2, .5 * ab, 1), pi, 0, (.1, -.4 * ab, 1)), izq=(MANO(-br[0], br[1] - 3, br[2], (-1, -.1, -.3), 'puno' if ab == 1 else 'abierta', sube=3 if br[1] > 110 else 0), (-.2, .5 * ab, 1), (-pi[0], pi[1], pi[2] - 4), 0, (-.1, -.4 * ab, 1)), punta=1 if i else 0)
+    if i: G = giro(*q['mundo']); q['en'] = tuple(float(u) for u in np.array([0, 72., 0]) - G @ np.array([0, y + 8., 0]))
+    return q
+
+
+rampa('tubo', ['#1a1b2b', '#3d4460', '#727b99', '#aeb6cc', '#f4f7ff'], .8, 16); rampa('disco', ['#4d0712', '#8a0f1d', '#c61e2c', '#e8453f', '#ff8f78'], .3, 18)
+
+
+def fierro(ss=2):
+    """El poste con su disco PARE. Cae del cielo, se clava y ahí se agarra. El origen, en el suelo."""
+    P = [cono(v(0, -2, 0), v(0, 262, 0), 4.2, 3.9, 'tubo', 't', .6), rueda(v(0, 2, 0), 17, 3, 1.4, 'tubo', 'b', 1, giro(0, 90, 0)), rueda(v(0, 252, 5), 27.5, 1.6, .8, 'camisa2', 'd', .4), rueda(v(0, 252, 6.4), 25, 1.2, .6, 'disco', 'e', .4)] + [rueda(v(0, y, 8), 2, .8, .4, 'tubo', f'p{y}', .3) for y in (236, 268)]
+    corta = lambda q, r_: setattr(q, 'd', (lambda d0: lambda p: np.maximum(d0(p), np.max([np.abs((p[:, 0]) * np.cos(a) + (p[:, 1] - 252) * np.sin(a)) for a in np.arange(4) * np.pi / 4], 0) - r_))(q.d)); corta(P[2], 25.6); corta(P[3], 23)
+    for q in P: q.rel = 0
+    r = (-34, -6, 34, 286); im = pinta(P, *r, ESC, ss); f = ImageFont.truetype(RAIZ + '/assets/bungee.ttf', int(15.5 * ESC)); d = ImageDraw.Draw(im); d.text(((0 - r[0]) * ESC, (r[3] - 252) * ESC), 'PARE', font=f, fill='#fff6ea', anchor='mm', stroke_width=1, stroke_fill='#4d0712')
+    b = im.getbbox(); return 'fierro', im.crop(b), (r[0] + b[0] / ESC, r[3] - b[1] / ESC)
 
 
 def cuerda(k):
@@ -62,9 +88,8 @@ BOLA = dict(mundo=(66, 0, 0), en=(0, 24, 0), pelvis=(0, 44, -10), torax=(0, 66, 
 CAE = dict(mundo=(40, 0, 0), pelvis=(0, 47, -8), torax=(0, 74, 6), rp=(0, 26, 0), rc=(0, 24, 0), rh=(-10, -14, 0), cab=(0, 28, 5),
            der=(MANO(25, 60, 20, (1, 0, -.5)), (.8, 0, 1), (17, 6, 4), 0, (.5, 0, 1)), izq=(MANO(-29, 92, -10, (-1, -.2, -.4)), (-.8, 0, 1), (-17, 6, -2), 0, (-.5, 0, 1)))
 
-TAU = 2 * math.pi
 BAILA = [('baile%d' % i, baile(TAU * i / 8)) for i in range(8)] + [('camina%d' % i, camina(TAU * i / 6)) for i in range(6)] + [('cadera%d' % i, caderazo(i)) for i in range(4)] \
-    + [('poste%d' % i, poste(i, 8)) for i in range(8)] + [('cuerda%d' % i, cuerda(i)) for i in range(2)] + [('bola0', BOLA), ('cae0', CAE), ('pose0', figuras.POSES['frente'])]
+    + [('poste%d' % i, poste(i, 8)) for i in range(8)] + [('mortal%d' % i, mortal(i)) for i in range(8)] + [('cuerda%d' % i, cuerda(i)) for i in range(2)] + [('bola0', BOLA), ('cae0', CAE), ('pose0', figuras.POSES['frente'])]
 
 
 def toca(f, hijo):
@@ -92,38 +117,55 @@ def pinta_uno(a):
     quien, n, q, ss = a
     if quien == 'bailarin': P, ar = humano(q, BAILARIN, mascara); r = (-90, -8, 90, 175) if n.startswith('poste') else (-62, -8, 62, 172)
     else: P, ar = chinchinero(quien == 'hijo', *q); r = (-66, -8, 66, 204)
-    if n.startswith('poste'): r = (-150, 40, 150, 178)
+    if n.startswith('poste'): r = (-176, 40, 176, 190)
+    if n.startswith('mortal'): r = (-100, -30, 100, 178)
     k = CHICO if quien == 'hijo' else 1.; e = ESC * k                                                 # el hijo se pinta ya a su tamaño
     im = pinta(P, *r, e, ss, pliegue=ar); b = im.getbbox(); return n, im.crop(b), (r[0] * k + b[0] / ESC, r[3] * k - b[1] / ESC)      # la esquina de arriba, en unidades
 
 
 def cuadros(quien, ss=2):
-    L = [('bailarin', n, q, ss) for n, q in BAILA] if quien == 'bailarin' else [(quien, n, q, ss) for n, q in CHINCHI[quien]]
+    solo = tuple(sys.argv[4].split(',')) if len(sys.argv) > 4 else ('',)
+    L = [('bailarin', n, q, ss) for n, q in BAILA if n.startswith(solo)] if quien == 'bailarin' else [(quien, n, q, ss) for n, q in CHINCHI[quien]]
     with Pool(4) as po: return po.map(pinta_uno, L, chunksize=1)
 
 
-def hoja(ims, ancho=1500):
-    """Acomoda en filas, de alto a bajo. Devuelve la hoja y la tabla {cuadro: [x, y, w, h, x0, y0]}."""
-    x = y = alto = 0; T = {}
-    for n, i, o in sorted(ims, key=lambda q: -q[1].height):
-        if x + i.width + 2 > ancho: x = 0; y += alto + 2; alto = 0
-        T[n] = [x, y, i.width, i.height, round(o[0], 1), round(o[1], 1)]; x += i.width + 2; alto = max(alto, i.height)
-    W = Image.new('RGBA', (max(t[0] + t[2] for t in T.values()), y + alto))
+def acomoda(tam, ancho):
+    """Cada recorte va en el primer hueco libre más bajo donde quepa (rectángulos libres máximos). Devuelve las esquinas y el alto usado."""
+    libres = [(0, 0, ancho, 10 ** 6)]; puesto = {}
+    for n, w, h in sorted(tam, key=lambda q: (-max(q[1], q[2]), -q[1] * q[2])):
+        W, H = w + 2, h + 2; x, y = min(((y + H, x, y) for x, y, a, b in libres if a >= W and b >= H))[1:]; puesto[n] = (x, y); L = []
+        for a, b, c, d in libres:
+            if x >= a + c or x + W <= a or y >= b + d or y + H <= b: L.append((a, b, c, d)); continue
+            if x > a: L.append((a, b, x - a, d))
+            if x + W < a + c: L.append((x + W, b, a + c - x - W, d))
+            if y > b: L.append((a, b, c, y - b))
+            if y + H < b + d: L.append((a, y + H, c, b + d - y - H))
+        libres = [p for k, p in enumerate(L) if p[2] > 20 and p[3] > 20 and not any(q != p and q[0] <= p[0] and q[1] <= p[1] and q[0] + q[2] >= p[0] + p[2] and q[1] + q[3] >= p[1] + p[3] for q in L) and p not in L[:k]]
+    return puesto, max(puesto[n][1] + h for n, _, h in tam)
+
+
+def hoja(ims):
+    """Prueba varios anchos y se queda con la hoja que menos memoria ocupa. Devuelve la hoja y la tabla {cuadro: [x, y, w, h, x0, y0]}."""
+    tam = [(n, i.width, i.height) for n, i, _ in ims]; mejor = min((acomoda(tam, a) + (a,) for a in range(900, 1700, 40)), key=lambda q: q[1] * max(q[0][n][0] + w for n, w, _ in tam)); P = mejor[0]
+    T = {n: [*P[n], i.width, i.height, round(o[0], 1), round(o[1], 1)] for n, i, o in ims}; W = Image.new('RGBA', (max(t[0] + t[2] for t in T.values()), mejor[1]))
     for n, i, _ in ims: W.paste(i, tuple(T[n][:2]))
     return W, T
 
 
-def juego():
-    b = cuadros('bailarin'); p = [('padre.' + n, i, o) for n, i, o in cuadros('padre')]; h = [('hijo.' + n, i, o) for n, i, o in cuadros('hijo')]; tabla = {}
-    for nombre, ims in (('bailarin', b), ('chinchineros', p + h)):
-        W, T = hoja(ims); f = f'{RAIZ}/assets/{nombre}-01.webp'; W.save(f, quality=92, method=6, exact=False); tabla[nombre] = T; print(nombre, W.size, os.path.getsize(f))
+def juego(solo=()):
+    """Con un nombre (`juego bailarin`) pinta solo esa hoja y conserva la tabla de la otra."""
+    f = RAIZ + '/game/cuadros.js'; tabla = json.loads(open(f, encoding='utf-8').read().split('const CUADROS=')[1].rstrip().rstrip(';'))
+    for nombre, ver in (('bailarin', '02'), ('chinchineros', '01')):
+        if solo and nombre not in solo: continue
+        ims = cuadros('bailarin') + [fierro()] if nombre == 'bailarin' else [(h + '.' + n, i, o) for h in ('padre', 'hijo') for n, i, o in cuadros(h)]
+        W, T = hoja(ims); f = f'{RAIZ}/assets/{nombre}-{ver}.webp'; W.save(f, quality=88, method=6, exact=False); tabla[nombre] = T; print(nombre, W.size, os.path.getsize(f))
     with open(RAIZ + '/game/cuadros.js', 'w', encoding='utf-8') as g:
         g.write('// Generado por arte/maquetas/refuerzos/aliados.py: no editar a mano. [x, y, ancho, alto] en la hoja y la esquina de arriba, en unidades, con el origen en los pies.\nconst CUADROS=' + json.dumps(tabla, separators=(',', ':')) + ';\n')
 
 
 if __name__ == '__main__':
-    if sys.argv[1] == 'juego': juego()
+    if sys.argv[1] == 'juego': juego(sys.argv[2:])
     else:
-        ims = cuadros(sys.argv[3], 1); w = 300 if any(n.startswith('poste') for n, *_ in ims) else 250; n = 8; F = Image.new('RGB', (w * n, 420 * ((len(ims) + n - 1) // n)), (126, 104, 140))
+        ims = cuadros(sys.argv[3], 1); ims = [q for q in ims if len(sys.argv) < 5 or q[0].startswith(tuple(sys.argv[4].split(',')))]; w = 360 if any(n.startswith('poste') for n, *_ in ims) else 250; n = 8; F = Image.new('RGB', (w * n, 420 * ((len(ims) + n - 1) // n)), (126, 104, 140))
         for k, (nom, i, o) in enumerate(ims): F.paste(i, (int(w * (k % n) + w / 2 + o[0] * ESC), int(420 * (k // n) + 395 - o[1] * ESC)), i)
         F.save(sys.argv[2])

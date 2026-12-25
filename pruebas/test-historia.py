@@ -80,6 +80,8 @@ with sync_playwright() as pw:
     ok(vistas == ORDEN, "ocho pantallas, en el orden del guion, una por toque", vistas)
     ok(horas == ["08:12", "13:05", "18:40", "20:15", "21:03", "21:50", "22:30"], "el día avanza de la mañana a la última transmisión", horas)
     t = "\n".join(textos).upper()
+    cab = pg.evaluate("[Alameda.portadas.map(p=>p.cab),Historia.kiosco(Alameda.portadas).map(p=>(p.html.match(/<h1>(.*?)<\\/h1>/)||[])[1])]")
+    ok(cab[0][:5] == ["El Mercurios", "La Terceras", "La Cuartas", "La Segundas", "El Siglos"] and [str(x).upper() for x in cab[1][:5]] == [x.upper() for x in cab[0][:5]], "los diarios llevan el choque que pidió Simón: artículo en singular y nombre en plural, igual en el muro que en la portada", cab)
     ok(all(x in t for x in ("TURNO AM", "T13", "MEGA", "NOTICIAS", "24 HORAS", "SHV")), "están los medios que pidió Simón, con su nombre")
     ok("EL CONGRESO VOTA: ¿CATÁSTROFE O FERIADO?" in t and "PRESIDENTE SE DIRIGIRÁ AL PAÍS" in t and "TODO VA A ESTAR BIEN" not in t and "ESPERAMOS LA SEÑAL" in t and "BAJO CONTROL" not in t, "el Congreso, el anuncio queda abierto hasta BCD")
     ok(t.count("HIGGINS") == 1 and "HIGGINS" in textos[1].upper() and "FONDEROS" in textos[1].upper(), "el Parque O’Higgins se nombra una sola vez: por los fonderos", t.count("HIGGINS"))
