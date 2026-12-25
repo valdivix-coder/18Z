@@ -1206,9 +1206,8 @@ window.Arena = (() => {
     get postes(){return via.postes?.(route)||[];},golpea:golpeAliado,fx:(k,x)=>A.fx(k,x)};
   function aliadoTick(){
     if(!route)return;
-    const v=via.visita;
-    if(v&&!route.visitado&&route.locked&&route.safe.visita>0&&route.safe.visita===route.safe.index&&wave===(route.pronto?1:via.sectors[route.safe.index].waves.length)&&foes.length&&Aliados.lista(v.quien)){
-      if((route.llama=(route.llama||0)+1)>=v.espera){route.visitado=true;route.aliado=Aliados.nuevo(v.quien,mundoAliado);}
+    if(via.visita?.quien&&!route.visitado&&route.locked&&route.safe.visita>0&&route.safe.visita===route.safe.index&&wave===(route.pronto?1:via.sectors[route.safe.index].waves.length)&&foes.length&&Aliados.lista(via.visita?.quien)){
+      if((route.llama=(route.llama||0)+1)>=via.visita?.espera){route.visitado=true;route.aliado=Aliados.nuevo(via.visita?.quien,mundoAliado);}
     }
     if(route.aliado&&!Aliados.paso(route.aliado,mundoAliado))route.aliado=null;
   }

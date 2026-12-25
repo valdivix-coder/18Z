@@ -6,6 +6,7 @@
 - **Tirar no arma brazos.** Se probó con `armado` y quedaba tieso; ahora usa la guardia y el puño estirado de cada uno (`TIRO`, `enPuño`). Se planta 12 pasos (`tirando()`), como al pegar.
 - **`game/aliados.js` decide, `demo.js` toca el juego.** El módulo recibe un `mundo` y llama a `golpea`. Sus golpes no pasan por `damage`: ni racha, ni puntaje, ni bajas, y dejan a cada rival con al menos `MINIMO`. Un aliado nuevo es una entrada de `REGLA`, sus cuadros y un `VISITA` en su escenario.
 - **Dos estados nuevos de los rivales:** `baila` (cuenta pasos) y `huye` (se renueva mientras suena el bombo). Los dos se resuelven antes que cualquier ataque en el bucle de rivales.
+- **`visita` es opcional en un escenario** (`via.visita?.`): ni el Metro ni la Fonda la tienen. `test-metro` lo exigía y cayó en la primera regresión.
 - **`safe.visita`** guarda el tramo sorteado; quien ya lo pasó no lo repite, porque se compara con `safe.index`. No hay otra marca.
 - **Los cuadros se pintan** con `python3 arte/maquetas/refuerzos/aliados.py juego` (unos dos minutos), que también escribe `game/cuadros.js`. No editar ese archivo a mano.
 - **Pruebas de siempre, sin ayuda:** `test-ruta` y `test-continuidad` apagan el casco y la visita dentro del mismo guion que juega; apagarlos antes no sirve, porque el dibujo puede llegar después.
