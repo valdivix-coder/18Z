@@ -739,7 +739,8 @@ const Combinacion=(()=>{
   const aviso=()=>['PASILLO LIBRE   /   L2 · HOSPITAL EL PINO  ▸',130];
   // La altura de cámara se calcula en el mismo punto que la huella del jugador.
   const altura=x=>Math.max(0,Math.min(216,(x-960)*.375));
-  function back(ctx,r){
+  const ASSETS=['publico-01','combina-01','combina-02'];
+  function back(ctx,r,art=[]){
     const {b,grad,line,label,pane,pole,glow,badge,ciudad,afiche,baldosas,maleta}=tallerMetro(ctx);
     ctx.save();
     b(0,0,960,540,'#101324');
@@ -750,6 +751,10 @@ const Combinacion=(()=>{
       b(x-161,y-2,322,55,'#151323');b(x-158,y,316,47,'#27293b');
       b(x-156,y+45,312,4,n===1?'#ee2340':'#ffd33d');
       badge(x-131,y+24,n);label(s,x+19,y+31,21,'#fff8dc',255);
+    }
+    if(Andenes.combinacion(ctx,[art[5],art[6]],r.cam)){      // pintada; los nombres los escribe el código, colgados debajo del marcador
+      for(const [x,y,n,s] of [[367,76,1,'Los Héroes'],[748,76,2,'Combinación  →'],[1822,-140,2,'Hospital El Pino  →'],[2500,-140,2,'Los Héroes'],[2884,-140,2,'Hospital El Pino  →']])if(Math.abs(x-480-r.cam)<650)cartel(x,y,n,s);
+      ctx.restore();sale(ctx,r);return;
     }
     function tren(x,n){
       grad(x,125,636,239,['#595a70','#f2e6d5','#ada9b4','#655c72']);
@@ -850,14 +855,14 @@ const Combinacion=(()=>{
       }
       line(960,248,1536,32,'#292738',10);line(960,245,1536,29,'#e3ddd4',3);
     }
-    ctx.restore();
-    if(r.stairs>70){ctx.save();ctx.globalAlpha=(r.stairs-70)/26;b(0,0,960,540,'#101224');ctx.restore();}
+    ctx.restore();sale(ctx,r);
   }
+  function sale(ctx,r){if(r.stairs>70){ctx.save();ctx.globalAlpha=(r.stairs-70)/26;ctx.fillStyle='#101224';ctx.fillRect(0,0,960,540);ctx.restore();}}
   function front(){}
   return {id:'combinacion',etapa:2,sectors,get,length,load,save,create,travel,visible,
     avance,wave,pista,aviso,publico:'pasillo',altura,back:fondoDetenido(back),front,
     lugar:x=>x<960?'Los Héroes · L1':x<1536?'Combinación':x<2112?'Mezanina':'Los Héroes · L2',
-    assets:['publico-01'],music:'tunel',title:'COMBINACIÓN',aria:'Combinación en Los Héroes',
+    assets:ASSETS,music:'tunel',title:'COMBINACIÓN',aria:'Combinación en Los Héroes',
     goal:'Cruza el pasillo hasta la Línea 2',salida:{x:810,y:360},
     // C05: la L2 ya existe. El guardado se conserva hasta cruzar a ella.
     sigue:'linea2',bono:false,conserva:true,

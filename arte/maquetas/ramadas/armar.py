@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Pinta un lugar entero y lo deja en el juego. `python3 armar.py ramadas|fonda|metro carpeta [--pega]`: los PNG quedan en la carpeta; con `--pega` reusa los que ya están.
+"""Pinta un lugar entero y lo deja en el juego. `python3 armar.py ramadas|fonda|metro|combinacion carpeta [--pega]`: los PNG quedan en la carpeta; con `--pega` reusa los que ya están.
 ramadas → assets/ramadas-cielo.webp, assets/ramadas-01.webp y la tabla de game/ramadas.js. fonda → assets/fonda-01.webp, assets/fonda-gente.webp y las de game/fonda.js.
+combinacion → assets/combina-01.webp, assets/combina-02.webp y la tabla ZONAS de game/andenes.js.
 metro → assets/andenes-l1.webp, assets/andenes-l2.webp y assets/publico-01.webp, con las tablas de game/andenes.js y game/publico.js."""
 import json, re, subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -76,6 +77,14 @@ elif LUGAR == 'metro':
             for q in (-1, -2): H_.paste(H_.crop((0, y, w + 8, y + 1)), (0, y + q)); H_.paste(H_.crop((0, y + h - 1, w + 8, y + h)), (0, y + h - 1 - q))
         f = f'{RAIZ}/assets/{archivo}.webp'; H_.save(f, quality=80, method=6, alpha_quality=90); print(archivo, H_.size, os.path.getsize(f) // 1024, 'KB', round(H_.width * H_.height * 4 / 2 ** 20, 1), 'MB abierta')
     anota('andenes', 'andenes', F_, 'FILAS')
+elif LUGAR == 'combinacion':                                             # cuatro láminas que se tocan, de a dos por hoja: ninguna pasa de 1254 px de ancho
+    pinta_todo([('../metro/combinacion.py', n) for n in ('l1', 'escalera', 'mezanina', 'l2')]); T = {}
+    for archivo, L in (('combina-01', (('l1', 0, 0), ('l2', 2112, -216))), ('combina-02', (('escalera', 960, -216), ('mezanina', 1536, -216)))):
+        ims = [Image.open(os.path.join(D, f'co-{n}.png')) for n, *_ in L]; H_ = Image.new('RGBA', (ims[0].width, sum(i.height + 4 for i in ims))); y = 2
+        for (n, wx, wy), im in zip(L, ims):
+            H_.paste(im, (0, y)); H_.paste(im.crop((0, 0, im.width, 1)), (0, y - 1)); H_.paste(im.crop((0, im.height - 1, im.width, im.height)), (0, y + im.height)); T[n] = [int(archivo[-1]) - 1, y, im.width, im.height, wx, wy, im.width / 1.25, im.height / 1.25]; y += im.height + 4
+        f = f'{RAIZ}/assets/{archivo}.webp'; H_.save(f, quality=82, method=6, alpha_quality=90); print(archivo, H_.size, os.path.getsize(f) // 1024, 'KB', round(H_.width * H_.height * 4 / 2 ** 20, 1), 'MB abierta')
+    anota('andenes', 'zonas', T, 'ZONAS')
 else:
     from salon import PIEZAS
     from gente import CUADROS, DENS

@@ -21,7 +21,7 @@ PUERTAS = [150, 480, 810]
 
 def laminas(pg):
     """B134: los andenes se dibujan con sus hojas pintadas; se cargan aquí para medir lo que se ve de verdad."""
-    pg.evaluate("""async()=>{window.LAMINAS={};for(const f of ['andenes-l1','andenes-l2','publico-01']){const i=new Image();i.src='assets/'+f+'.webp';await i.decode();LAMINAS[f]=i;}window.HOJAS=v=>{const a=[];v.assets.forEach((f,k)=>a[4+k]=LAMINAS[f]);return a;};}""")
+    pg.evaluate("""async()=>{window.LAMINAS={};for(const f of ['andenes-l1','andenes-l2','publico-01','combina-01','combina-02']){const i=new Image();i.src='assets/'+f+'.webp';await i.decode();LAMINAS[f]=i;}window.HOJAS=v=>{const a=[];v.assets.forEach((f,k)=>a[4+k]=LAMINAS[f]);return a;};}""")
 
 
 with sync_playwright() as pw:
@@ -700,7 +700,7 @@ with sync_playwright() as pw:
     ok(roto['via']=='metro' and roto['mode']=='result' and roto['reporte'] and roto['metro'] and not roto['comb'],
        'si el arte de destino no carga: no hay salto de etapa, ni pantalla negra, ni partida duplicada', roto)
     ok('CONEXI' in roto['titulo'].upper(),'y lo dice en palabras', roto)
-    pr.evaluate("()=>{Combinacion.assets=['publico-01']}")
+    pr.evaluate("()=>{Combinacion.assets=['publico-01','combina-01','combina-02']}")
     pr.evaluate("document.getElementById('retry').click();document.getElementById('retry').click()")
     pr.wait_for_function("Arena.state.mode==='fight'")
     cr = pr.evaluate("probe('[route.via,route.safe.index,route.safe.lives,kills,Math.round(score),route.locked,wave]')")

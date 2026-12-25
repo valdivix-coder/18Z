@@ -8,7 +8,9 @@ Lo que se vigila:
  · nunca pisa la franja donde se pelea, nunca son más de nueve y desde el andén solo se ve por puertas y ventanas;
  · corre cuando suben los zombis, cuando uno se le acerca y, cada tanto, porque sí; siempre alejándose;
  · en pausa se congela, y con movimiento reducido está quieta;
- · en Los Héroes sube la escalera pisando los peldaños.
+ · en Los Héroes sube la escalera pisando los peldaños;
+ · la combinación pintada (B136) calza con el recorrido: cada peldaño dibujado está a la altura en que se camina, no hay huecos en
+   ningún punto del viaje y los letreros quedan debajo del marcador.
 Que se vea BIEN no lo dice esta prueba: eso se mira en una captura.
 """
 from pathlib import Path
@@ -57,6 +59,17 @@ def seña(im):
 S = {i: seña(im) for i, im in filas.items()}
 D = {(a, b): sum(ImageStat.Stat(ImageChops.difference(S[a], S[b])).mean) / 3 for a in S for b in S if a < b}
 ok(min(D.values()) > 26, "las nueve estaciones se distinguen sin leer el nombre", sorted((round(v), *k) for k, v in D.items())[:4])
+
+# La combinación: cuatro zonas en dos hojas
+Z = json.loads(re.search(r"/\*zonas\*/const ZONAS=(\{.*?\});/\*fin\*/", (R / "game/andenes.js").read_text(encoding="utf-8"))[1])
+H = [Image.open(R / f"assets/combina-0{n}.webp").convert("RGBA") for n in (1, 2)]
+ok(max(h.width for h in H) <= 1254 and sum(h.width * h.height * 4 for h in H) < 11.5 * 2 ** 20 and sum((R / f"assets/combina-0{n}.webp").stat().st_size for n in (1, 2)) < 400_000, "la combinación son dos hojas livianas", [h.size for h in H])
+ok(sorted((z[4], z[4] + z[6]) for z in Z.values()) == [(0, 960), (960, 1536), (1536, 2112), (2112, 3072)], "las cuatro zonas se tocan y cubren los 3.072 del recorrido", Z)
+def color(zona, wx, wy): h, y, w, al, x0, y0, *_ = Z[zona]; return H[h].getpixel((min(w - 1, int((wx - x0) * 1.25)), y + int((wy - y0) * 1.25)))
+oro = lambda c: c[0] > 105 and c[0] > c[2] * 1.9 and c[1] > c[2] * 1.25
+mal = [n for n in range(24) if sum(oro(color("escalera", 960 + 24 * n + dx, 359 - 9 * n + dy)) for dx in (9, 12, 15) for dy in (3, 6, 9)) < 5 or sum(oro(color("escalera", 960 + 24 * n + dx, 359 - 9 * n - 6)) for dx in (9, 12, 15)) > 1]
+ok(not mal, "los 24 peldaños pintados están a la altura en que se camina: 9 por cada 24", mal)
+ok(all(color("mezanina", x, 143 + d)[3] > 250 and color("l2", x + 576, 143 + d)[3] > 250 for x in range(1540, 2110, 30) for d in (2, 60, 170)) and color("l2", 2308, 40)[3] < 30 and color("l2", 2540, -20)[3] < 30, "arriba el piso está entero, y en el andén de la Línea 2 se ve la ciudad")
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox"]); fallos = []
@@ -147,5 +160,9 @@ with sync_playwright() as pw:
     ok(r[0] == 8 and r[1] >= 1 and r[2] and r[3] >= 5 and r[4] >= 5 and r[5] == 0 and r[6], "en Los Héroes huyen escalera arriba y hacia el tren de la Línea 2, y ahí se pierden", r)
     r = run(pg, """const o=[];for(const x of [700,1250,1900]){route.cam=x-400;route.nivel=via.altura(x);p.x=900;p.y=460;foes=[];route.publico={s:5,q:0,puestos:true,l:[{quien:'oficina',sitio:'pasillo',modo:'mira',x,y:378,t:0,f:0,dir:1}]};const m=mancha();o.push([Math.abs(m.y1-379)<5,Math.abs((m.x+m.x1)/2-400)<14]);}return o""")
     ok(r == [[True, True]] * 3, "pisan el suelo abajo, en la escalera y arriba", r)
+    r = run(pg, """const o=[];route.publico={l:[],puestos:true};route.stairs=0;route.locked=false;for(let cam=0;cam<=2112;cam+=132){route.cam=cam;route.nivel=via.altura(cam+490);const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;via.back(l,route,art);const d=l.getImageData(0,72,960,468).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]===16&&d[i+1]===19&&d[i+2]===36)n++;o.push(n);}return o""")
+    ok(max(r) < 60, "en todo el recorrido no asoma el fondo vacío", r)
+    r = run(pg, LETRA_ + """const v=[];for(const [cam,s] of [[0,'Los Héroes'],[300,'Combinación  →'],[1400,'Hospital El Pino  →'],[2000,'Los Héroes'],[2112,'Hospital El Pino  →']]){route.cam=cam;route.nivel=via.altura(cam+490);const l=document.createElement('canvas').getContext('2d');l.canvas.width=960*scale;l.canvas.height=540*scale;l.scale(scale,scale);lee();via.back(l,route,art);L.fillText=T;v.push(o.filter(q=>q[0]===s&&q[1]>200&&q[1]<900).map(q=>q[2]));}return v""")
+    ok(all(v and min(v) > 92 and max(v) < 130 for v in r), "los letreros de la combinación se leen debajo del marcador", r)
     ok(not fallos, "sin errores", fallos[:3]); b.close()
 ayuda.resumen("test-publico")
