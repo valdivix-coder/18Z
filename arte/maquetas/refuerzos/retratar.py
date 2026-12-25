@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Láminas de los refuerzos (plan/REFUERZOS.md) sobre los fondos reales del juego. No cambia el juego.
-Uso: python3 retratar.py casco|bailarin|chinchineros|poderes|reparto [salida.webp]"""
+Uso: python3 retratar.py casco|aliados|poderes|reparto [salida.webp]"""
 import base64, io, os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); RAIZ = os.path.abspath(os.path.join(AQUI, "../../..")); sys.path.insert(0, RAIZ + "/pruebas")
 from playwright.sync_api import sync_playwright
@@ -15,6 +15,7 @@ CAE = lambda d: ",botado:20,haciaDonde:%d" % d
 AL = "true"
 def P(titulo, bajada, encuadre, encima="", cam=2000, via=AL, foes=(), px=-400, py=402, cara=1, heroe="pedrito", saco=None, ancho=1, antes=""): return locals()
 sp = lambda n, x, y, **k: "F.sp(x,'%s',%s,%s,{%s});" % (n, x, y, ",".join(f"{a}:{b}" for a, b in k.items()))
+def ali(fase, k, x, y, alt=0, eje=None, quien="bailarin"): return "route.aliado={quien:'%s',fase:'%s',k:%d,t:%d,b:%d,n:0,x:%d,y:%d,face:1,alt:%d,aviso:0%s};route.tomadas?.add('C01');" % (quien, fase, k, k, k, x, y, alt, ",eje:{x:%d,y:398,soga:false}" % eje if eje else "")
 def vuela(x, edad, dir, fase="vuela", en=None, alt=None): return "(()=>{const [r,a]=Equipo.arco(%d);proy=[{tipo:'cobre',fase:'%s',x0:%d,x:%s,y:428,dir:%d,edad:%d,alt:%s,k:4}];})();" % (edad, fase, x, en or "%d+%d*r" % (x, dir), dir, edad, alt or "a")
 L = {
  "casco": ("CASCO DE MINERO · YA EN EL JUEGO", 3, [
@@ -25,13 +26,13 @@ L = {
   P("BOTA Y REBOTA", "Bota al primero y salta a uno más", (285, 90, 1), cam=2450, px=380, py=428, heroe="tatan", saco=99, antes=vuela(380, 24, 1, "rebota", 655, 120) + "bursts=[{x:612,y:322,color:'#ffb323',life:.12}];", foes=[z(620, 446, -1, extra=CAE(1)), z(715, 430, -1)]),
   P("EL CASCO", "La marca naranja va en una placa blanca", None),
  ]),
- "bailarin": ("EL BAILARÍN · SEGUNDA VUELTA", 3, [
-  P("DE FRENTE", "Traje apretado con costuras y zapatillas", (292, 224, 1.98), sp("frente", 415, 428, sombra=44), cam=2050),
-  P("DE PERFIL", "Aquí es donde más se nota", (292, 224, 1.98), sp("perfil", 418, 428, sombra=44), cam=2050),
-  P("DE ESPALDA", "El cierre a la vista, volumen nivelado", (292, 224, 1.98), sp("espalda", 418, 428, sombra=44), cam=2050),
-  P("CADERAZO", "De perfil, empuja a los de atrás", (270, 90, 1), "F.golpe(x,606,362,30);" + sp("caderazo", 556, 430, sombra=44), cam=2050, px=330, foes=[z(712, 444, -1, extra=CAE(1))]),
-  P("VUELTA EN EL POSTE", "Gira y barre a los que lo rodean", (215, 90, 1), "x.save();x.strokeStyle='#ffdc54';x.lineWidth=6;x.lineCap='round';for(const [r,a] of [[150,.9],[128,.5]]){x.globalAlpha=a;x.beginPath();x.ellipse(480,300,r,r*.26,0,.35,2.9);x.stroke();}x.restore();" + sp("poste", 482, 392), cam=2880, px=190, foes=[z(330, 444, 1, extra=CAE(-1)), z(690, 446, -1, True)]),
-  P("PARADO DE MANOS", "Los zombis se quedan mirando arriba", (190, 0, 1), sp("manos", 478, 151, s=.92) + "x.font='34px Bungee';x.textAlign='center';x.lineWidth=7;x.strokeStyle='#120a18';x.fillStyle='#ffdc54';for(const [a,b] of [[330,256],[620,250]]){x.strokeText('?',a,b);x.fillText('?',a,b);}", cam=4000, px=-300, foes=[z(330, 446, 1), z(620, 450, -1, True)]),
+ "aliados": ("QUIENES BAJAN A AYUDAR · YA EN EL JUEGO", 3, [
+  P("BAJA POR LA SOGA", "Llega solo, una vez por partida", (360, 60, 1.12), cam=2450, px=450, py=430, heroe="elboris", antes=ali("soga", 66, 610, 424, alt=150), foes=[z(740, 440, -1)]),
+  P("BAILA Y LOS CONTAGIA", "Los zombis lo imitan y se caen", (230, 70, 1.12), cam=5600, px=300, py=440, heroe="lamon", antes=ali("invita", 33, 440, 430), foes=[z(540, 410, -1, extra=",baila:62"), z(625, 446, -1, extra=",baila:70")]),
+  P("SE TOMA DEL POSTE", "Da la vuelta y barre a los de al lado", (360, 60, 1.12), cam=3410, px=420, py=436, heroe="pedrito", antes=ali("poste", 2, 590, 398, eje=590), foes=[z(690, 446, -1, extra=CAE(1))]),
+  P("DESPUÉS, AL MONUMENTO", "Queda bailando arriba, en la plaza", (330, 80, 1.4), cam=5580, px=-300, py=440, heroe="elboris", antes="route.safe.visita=1;route.safe.index=4;route.aliado=null;route.tema=.3;"),
+  P("LOS CHINCHINEROS", "En las ramadas: los zombis retroceden", (80, 60, 1), via="'ramadas'", cam=1900, px=505, py=440, heroe="lamami", antes=ali("toca", 40, 330, 404, quien="chinchineros"), foes=[z(165, 430, 1, extra=",huye:2,deQuien:330")]),
+  P("DAN LA VUELTA", "Y botan a los que quedaron cerca", (80, 60, 1), via="'ramadas'", cam=3300, px=505, py=440, heroe="lamami", antes=ali("gira", 14, 330, 404, quien="chinchineros"), foes=[z(200, 446, 1, extra=CAE(-1))]),
  ]),
  "poderes": ("LOS PODERES, A ESCALA · EN PAUSA", 2, [
   P("EL PAPITO", "Pañales sucios: chicos y hediondos", (262, 160, 1.22), sp("papito", 345, 440, sombra=42) + sp("panal", 440, 318, g=-.3, o=.55) + sp("panal", 500, 300, g=.2) + "F.olor(x,500,300);F.golpe(x,572,318,26);" + sp("panal", 560, 316, g=.5) + "F.olor(x,560,312);", cam=2050, foes=[z(630, 446, -1)]),
@@ -88,7 +89,7 @@ def main():
             else:
                 if abierto != (q["heroe"], q["via"]):
                     if abierto: pg.evaluate("probe('exit()')")
-                    pg.evaluate("a=>Arena.open(GRILLA.find(h=>h.id===a[0]),eval(a[1]))", [q["heroe"], q["via"]]); pg.wait_for_function("Arena.state.mode==='fight'"); pg.wait_for_function("probe('via!==Alameda||!!Armas.cobre')"); pg.wait_for_timeout(250); abierto = (q["heroe"], q["via"])
+                    pg.evaluate("a=>Arena.open(GRILLA.find(h=>h.id===a[0]),eval(a[1]))", [q["heroe"], q["via"]]); pg.wait_for_function("Arena.state.mode==='fight'"); pg.wait_for_function("probe('(via!==Alameda||!!Armas.cobre)&&(!via.visita||Aliados.lista(via.visita.quien))')"); pg.wait_for_timeout(250); abierto = (q["heroe"], q["via"])
                     pg.evaluate("probe(\"cancelAnimationFrame(frame);scale=2;$('fight').width=1920;$('fight').height=1080;0\")")
                 cx, cy, k = q["encuadre"]; n = q["saco"]
                 eq = "delete p.eq;p.tiro=-99;route.tomadas?.clear();" if n is None else "p.eq=Equipo.nuevo('cobre');route.tomadas?.add('C01');p.tiro=%s;" % ("-99" if n > 40 else "steps+10-%d" % n)
@@ -99,7 +100,7 @@ def main():
         cel = "".join(f'<figure><img src="{d}"><figcaption><b>{t}</b><span>{s}</span></figcaption></figure>' for t, s, d in fotos)
         h = f"""<!doctype html><meta charset=utf-8><style>@font-face{{font-family:Bungee;src:url(data:font/ttf;base64,{letra})}}*{{margin:0;box-sizing:border-box}}body{{width:1500px;background:#120e23;color:#fff6db;padding:26px;font:600 21px/1.25 Inter,"DejaVu Sans",sans-serif}}
         main{{display:grid;grid-template-columns:repeat({cols},1fr);gap:20px}}figure{{background:#1d1735;border:3px solid #3c3658;border-radius:10px;overflow:hidden}}img{{display:block;width:100%}}figcaption{{padding:11px 15px 14px}}b{{display:block;font:400 24px/1.2 Bungee;color:#c5ff41;margin-bottom:3px}}
-        header{{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 18px}}h1{{font:400 34px Bungee}}</style><header><h1>{titulo}</h1><span>{'Capturas del juego, versión de pruebas.' if cual == 'casco' else 'Dibujo provisional. Todavía no está en el juego.'}</span></header><main>{cel}</main>"""
+        header{{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 18px}}h1{{font:400 34px Bungee}}</style><header><h1>{titulo}</h1><span>{'Capturas del juego, versión de pruebas.' if cual in ('casco', 'aliados') else 'Dibujo provisional. Todavía no está en el juego.'}</span></header><main>{cel}</main>"""
         w = b.new_page(viewport={"width": 1500, "height": 400}, device_scale_factor=1.4); w.set_content(h, wait_until="load"); w.evaluate("document.fonts.ready"); w.wait_for_timeout(300); foto = w.screenshot(full_page=True); b.close()
         from PIL import Image
         Image.open(io.BytesIO(foto)).convert("RGB").save(sal, quality=90, method=6); print(sal, fallos or "sin errores")

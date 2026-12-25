@@ -31,6 +31,7 @@ const Alameda=(()=>{
         &&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<86400
         &&(s.kills===[0,3,7,13,20,24][s.index]||(s.index===5&&s.kills===23))){      // 23: controles de antes de Paco Zombie
         const r={...s};if(r.papel!==true)delete r.papel;
+        if(!Number.isInteger(r.visita)||!Aliados.valida(r.visita,VISITA.plazas))delete r.visita;      // F03: el tramo sorteado; sin el, se sortea de nuevo
         if(r.cobre!==true)delete r.cobre;                       // F02: el casco ya se tomo
         if(r.eq!==undefined){const e=Equipo.sanear(r.eq);if(e?.tipo==='cobre')r.eq=e;else delete r.eq;}      // en la Alameda no hay otro equipo
         return r;
@@ -56,6 +57,7 @@ const Alameda=(()=>{
     // como «no hay campaña».
     // R14: el bloque del decorado es opcional y versionado; si no cuadra se descarta y la partida sigue
     if(safe.arma!==undefined){const a=limpiarArma(safe.arma);if(a)safe.arma=a;else delete safe.arma;}
+    safe.visita??=Aliados.sortea(VISITA.plazas,safe.index);
     const deco=limpiarDeco(safe.deco);
     if(!deco.c.length&&!deco.b.length&&!Object.keys(deco.e).length)delete safe.deco;
     return {via:'alameda',safe,cam,x:world-cam,locked:false,wait:0,stairs:0,banner:0,
@@ -197,6 +199,12 @@ const Alameda=(()=>{
     ctx.textAlign='center';ctx.fillStyle='#ffb75e';ctx.font='bold 12px monospace';
     ctx.fillText(BCD.texto,0,289,258);ctx.restore();
   }
+  /* ---------- F03 · quien baja a bailar ----------
+     Una visita por partida, en la ultima oleada de la Biblioteca (1), el Santa Lucia (2) o la plaza (3). Se guarda el tramo: quien ya
+     lo paso no lo vuelve a ver pelear. Despues queda arriba del monumento hasta que se baja al Metro. */
+  const VISITA={quien:'bailarin',plazas:[1,2,3],espera:70};
+  const postes=r=>views.filter(q=>q[2]).map(([x])=>({x:x-r.cam,y:398})).filter(q=>q.x>150&&q.x<810);      // los de las esquinas
+  const yaBailo=r=>r.safe.visita>0&&!r.aliado&&(r.visitado||r.safe.index>r.safe.visita);
   /* ---------- F02 · el casco de minero ----------
      Uno por partida, en la vereda entre la Biblioteca y el Santa Lucia. Quien lo toma se lo pone y tira lingotes. Perder una vida
      antes del siguiente control lo devuelve; un control despejado anota que ya se tomo. Sin su dibujo no aparece. */
@@ -503,6 +511,7 @@ const Alameda=(()=>{
     for(const o of DECO){const sx=Math.round(o.x-r.cam);if(sx>-80&&sx<1040)dibujaObjeto(ctx,o,estadoDeco(r,o.id),sx,!!r.reducido,ahora);}
     for(const q of r.deco.b){const sx=Math.round(q.x-r.cam);if(sx>-60&&sx<1020)dibujaBotin(ctx,q,sx);}
   }
+  const MONUMENTO={x:580,y:210};      // el borde del pedestal, dentro del dibujo de la plaza
   function back(ctx,r,art){
     ctx.save();
     const origin=Math.round(r.cam);
@@ -516,6 +525,7 @@ const Alameda=(()=>{
       const ancho=Math.min(start===1620?w:start===5480?1090:1200,w),extra=w-ancho;
       const offset=extra?Math.round(extra*Math.min(1,Math.max(0,-x/(w-960)))):0;
       ctx.drawImage(img,0,sy,img.width,h,x+offset,0,ancho,394);
+      if(start===5480&&yaBailo(r))Aliados.monumento(ctx,x+offset+MONUMENTO.x,MONUMENTO.y,.5,r.tema||0,r.reducido);
     }
     // El pavimento se mueve uno a uno con los pies y une los ocho fondos.
     for(let n=Math.floor(origin/480);n*480<origin+960;n++){
@@ -584,7 +594,7 @@ const Alameda=(()=>{
     return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'CAYÓ PACO ZOMBIE   /   ALGO SE LE SALIÓ DEL BOLSILLO',110];
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
-  return {id:'alameda',etapa:1,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,recogidas,cobre:COBRE,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
+  return {id:'alameda',etapa:1,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,recogidas,cobre:COBRE,visita:VISITA,postes,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
     back,front,wave,pista,aviso,avance,
     senal:{cerro:{tipo:'pulso'},plaza:{tipo:'motivo',claridad:0}},
     assets:['alameda-oriente','alameda-comercio','alameda-centro'],music:'cerro',title:'ALAMEDA',

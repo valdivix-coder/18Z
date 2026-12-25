@@ -96,7 +96,7 @@ def humano(q, tj, cabeza):
 # ---------- el bailarín ----------
 def _tronco_rojo(u, h, w):
     a = np.interp(h, [.0, .12, .45, .8, .98, 1.5], [9.6, 8.2, 7.2, 10.5, 30, 30]); a = np.where(w < 0, a * .92, a); n = np.full(len(u), 'azul', object); r = (np.abs(u) < a) & (h > .1); n[r] = 'rojo'
-    ci = np.abs(h - .07) < .055; n[ci] = 'rojo'; t = np.ones(len(u), F); t[r] = rombos(u, h * 31)[r]
+    ci = np.abs(h - .07) < .055; n[ci] = 'rojo'; t = np.ones(len(u), F); t[r & (np.abs(u) < .3) & (w > 0) & ((h * 31 % 1.7) < 1.1)] = .5; t[r & (np.abs(np.abs(h - .74) - .004 * u * u * .3) < .011) & (w > 0)] = .6      # costuras de costurera: sin malla, que de lejos parecía otra cosa
     t[(np.abs(np.abs(u) - a) < .34) & (h > .1)] = .38; t[np.abs(np.abs(h - .07) - .055) < .011] = .38                          # costuras
     t[(w < -4) & (np.abs(u) < .34) & (h < .0) & (h > -.33)] = .42; t[(h < -.08) & (np.abs(h + .10 - .0009 * u * u) < .012) & (w > 0) & (np.abs(u) < 8)] = .6
     cie = (w < 0) & (np.abs(u) < .55) & (h > .14); t[cie] = np.where((h[cie] * 31 % 1.5) < .7, .30, 1.25)                       # el cierre
@@ -438,9 +438,11 @@ def _chaleco(u, h, w):
 CHIN = Traje(pata=1.2, ancho=.95, gr=.84, cadera=.86, cintura=1.16, ruedo=6.6, arruga=.7, tronco=_chaleco, brazo=_tramo(9, 'camisa', 'camisa'), antebrazo=_tramo(.72, 'camisa', 'piel'), muslo=_tramo(9, 'pano', 'pano'), pierna=_tramo(9, 'pano', 'pano'), zapato=('negro', 'negro'))
 
 
-def chinchinero(hijo=False):
+def chinchinero(hijo=False, otra=None, abre=0., golpe=0.):
+    """`otra`: cambios de postura para animar. `abre`: cuánto se separan los platillos. `golpe`: la maza, pegada al bombo (1) o en el aire (0)."""
     q = dict(mundo=(58, 0, 0), pelvis=(0, 80, 0), torax=(1, 110, 9), rp=(0, 6, 0), rc=(0, 14, 0), rh=(-14, -6, 4), cab=(0, 29.5, 1.5), der=(dict(a=(30, 128, 6), codo=(1, -.6, -.3), palma=(0, 0, 1)), (.4, 0, 1), (16, 9, 14), 0, (.3, 0, 1)), izq=(dict(a=(-31, 100, 12), codo=(-1, -.2, -.4), palma=(0, 0, 1)), (-.4, 0, 1), (-15, 6, -8), 0, (-.4, 0, 1)))
     if hijo: q.update(der=(dict(a=(29, 104, 14), codo=(1, -.4, -.3), palma=(0, 0, 1)), (.4, 0, 1), (15, 6, 4), 0, (.4, 0, 1)), izq=(dict(a=(-30, 130, 4), codo=(-1, -.6, 0), palma=(0, 0, 1)), (-.4, 0, 1), (-16, 10, -4), 0, (-.4, 0, 1)), mundo=(54, 0, 0))
+    if otra: q.update(otra)
     G = giro(*q['mundo']); Rc = G @ giro(*q['rc']); T = G @ v(*q['torax']); c = T + Rc @ v(*q['cab']); R = G @ giro(*q['rh']); A = lambda *a: c + R @ v(*a); B = lambda *a: T + Rc @ v(*a)
     P, a = humano(q, CHIN, lambda P, c_, R_: cara(P, c_, R_, bigote=None if hijo else 'cejas', sonrie=1.3 if hijo else .8, ancha=1.03, mandi=.96 if hijo else 1.05)); n0 = len(P)
     P += [elip(A(0, 3.6, -2), (9.7, 10, 10.9), 'negropelo', 'pe', 1, R)]; d0 = P[-1].d; P[-1].d = lambda p: np.maximum(d0(p), -(np.sqrt((((p - c) @ R)[:, 0] / 9.4) ** 2 + ((((p - c) @ R)[:, 1] + 1.) / 10.4) ** 2 + ((((p - c) @ R)[:, 2] - 8) / 11) ** 2) - 1) * 6)
@@ -450,9 +452,9 @@ def chinchinero(hijo=False):
     D = Rc @ giro(90, 0, 0); o = B(0, -3, -23)                                                                              # el bombo, a la espalda
     def bom(p):
         q = (p - o) @ D; g_ = np.arctan2(q[:, 1], q[:, 0]); n = np.where(np.abs(q[:, 2]) > 10.4, 'cuero', np.where(np.abs(q[:, 2]) > 8.2, 'rojo', np.where(((g_ * 7 / np.pi + q[:, 2] * .11 * np.sign(np.sin(g_ * 7))) % 1) < .5, 'blanco', 'rojo'))); rr = np.sqrt(q[:, 0] ** 2 + q[:, 1] ** 2); t = np.ones(len(p), F); t[(np.abs(rr - 13.6) < .4) & (np.abs(q[:, 2]) > 10.4)] = .6; t[np.abs(np.abs(q[:, 2]) - 8.2) < .3] = .4; return n, t
-    P += [rueda(o, 17, 11, .8, bom, 'bom', 1, D), rueda(B(0, 17.4, -23), 9.4, .7, .5, 'bronce', 'pl1', .5, Rc @ giro(0, 84, 0)), rueda(B(0, 19.8, -23), 9.4, .7, .5, 'bronce', 'pl2', .5, Rc @ giro(0, 96, 0)), cono(B(0, 13, -23), B(0, 22, -23), .8, .8, 'negro', 'pl0')]
+    P += [rueda(o, 17, 11, .8, bom, 'bom', 1, D), rueda(B(0, 17.4, -23), 9.4, .7, .5, 'bronce', 'pl1', .5, Rc @ giro(0, 84, 0)), rueda(B(0, 19.8 + 4.2 * abre, -23), 9.4, .7, .5, 'bronce', 'pl2', .5, Rc @ giro(0, 96, 0)), cono(B(0, 13, -23), B(0, 22 + 4 * abre, -23), .8, .8, 'negro', 'pl0')]
     for s, h in ((1, q['der'][0]), (-1, q['izq'][0])):                                                                     # la varilla y la maza
-        m = G @ v(*h['a']); u = uni(m - (T + Rc @ v(15 * s, 0, 0))); w = uni(uni(G @ v(.15 * s, .8, -.9)) + .3 * u); P.append(cono(m + u * 5 - w * 4, m + u * 5 + w * (30 if s > 0 else 24), .95, .6, 'madera', 'va%d' % s))
+        m = G @ v(*h['a']); u = uni(m - (T + Rc @ v(15 * s, 0, 0))); w = uni(uni(G @ v(.15 * s, .8 - 1.1 * golpe, -.9)) + .3 * u); P.append(cono(m + u * 5 - w * 4, m + u * 5 + w * (30 if s > 0 else 24), .95, .6, 'madera', 'va%d' % s))
         if s < 0: P.append(elip(m + u * 5 + w * 25, (3.4, 3.4, 3.4), 'cuero', 'va%d' % s, .5))
     pie = G @ v(*q['der'][2]) + v(0, 0, -3); P.append(cono(B(0, 20, -23), pie, .42, .42, 'cuero', 'cor'))                   # el cordel, del platillo al taco
     for s in (1, -1): P.append(cono(B(10 * s, 11, 6), B(9 * s, -6, -12), 1.2, 1.2, 'cuero', 'ti%d' % s))

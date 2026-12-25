@@ -99,8 +99,8 @@ PLAN = [
  ]),
  # Pedidos de Simón del 24 y 25 de diciembre. Diseño en plan/REFUERZOS.md. Los cuatro luchadores nuevos salieron de la cuenta: plan/EN-PAUSA.md.
  ("Etapa F · Refuerzos", [
-   ("Diarios y noticieros que se leen y se comentan", 1, "test-historia"), ("Saco de lingotes de CODELKO", 1, "test-saco"),
-   ("El bailarín de rojo y azul baja a ayudar", 0, ""), ("Los chinchineros espantan a los zombis", 0, ""),
+   ("Diarios y noticieros que se leen y se comentan", 1, "test-historia"), ("Casco de minero de CODELKO", 1, "test-casco"),
+   ("El que baila baja a ayudar en la Alameda", 1, "test-aliados"), ("Los chinchineros espantan a los zombis en las Ramadas", 1, "test-aliados"),
  ]),
 ]
 
@@ -188,8 +188,8 @@ def dibuja(destino):
     texto(70, 1403, "AHORA  /  " + tag, 34, LIMA, "t")
     texto(737, 1403, "LO QUE FALTA", 34, celeste, "t")
     d.line((694, 1388, 694, 1593), fill=pista, width=3)
-    for x, lineas in [(70, ["Saco de CODELKO en la calle,", "ocho lingotes que rebotan.", "Armas de 30 segundos."]),
-                      (737, ["El bailarín y los chinchineros.", "Cuatro luchadores, en pausa.", f"{por_medir} mediciones en móviles."])]:
+    for x, lineas in [(70, ["Casco de minero y lingotes.", "El que baila, en la Alameda.", "Chinchineros en el parque."]),
+                      (737, ["Fondos de Ramadas y Fonda,", "hoy provisionales.", f"{por_medir} mediciones en móviles."])]:
         for j, linea in enumerate(lineas):
             texto(x, 1469+j*50, linea, 34, HUESO, "r")
     d.line((68, 1630, 1372, 1630), fill=pista, width=3)

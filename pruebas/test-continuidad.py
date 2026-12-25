@@ -85,9 +85,9 @@ with sync_playwright() as pw:
         pg.evaluate("probe('cancelAnimationFrame(frame)')")
 
     def jugar(h, explora, gestos):
-        abrir(h); pg.evaluate("probe('Armas.cobre=null')")      # sin el ladrillo de F02: aqui se compara la ruta de siempre
+        abrir(h)
         pg.evaluate("g=>probe('elegirEsquema(\"'+(g?'gestos':'botones')+'\")')", gestos)
-        return pg.evaluate("s=>probe(s)", BOT.replace("LEE", ayuda.LEE).replace("EXPLORA", str(explora).lower()).replace("GESTOS", str(gestos).lower()))
+        return pg.evaluate("s=>probe(s)", BOT.replace("(()=>{", "(()=>{Armas.cobre=Aliados.hojas.bailarin=null;", 1).replace("LEE", ayuda.LEE).replace("EXPLORA", str(explora).lower()).replace("GESTOS", str(gestos).lower()))
 
     # ---------- 1 · clasica y explorada, tres luchadores, dos esquemas ----------
     BAJAS = [3, 7, 13, 20, 24]

@@ -36,6 +36,8 @@ const Ramadas=(()=>{
     {sector:'entrada',slot:0,tipo:'bazuca'},{sector:'feria',slot:2,tipo:'bazuca'},{sector:'arco',slot:1,tipo:'bazuca'}];
   const ARCO=length-300;            // el arco, al final del último sector
   const SALIDA_ARCO=ARCO-10;        // se cruza al llegar a el
+  // F04 · los chinchineros: una visita por partida, en la entrada (1), la feria (2) o el arco (3).
+  const VISITA={quien:'chinchineros',plazas:[1,2,3],espera:80};
   const get=id=>sectors.find(s=>s.id===id)??null;
   const key='18z.ramadas.v1.';
   const memory=new Map();
@@ -60,6 +62,7 @@ const Ramadas=(()=>{
       if(!valido(s,id))return null;
       // La carga se valida APARTE: un eq imposible se descarta sin invalidar la partida.
       s.eq=Equipo.sanear(s.eq);
+      if(!Number.isInteger(s.visita)||!Aliados.valida(s.visita,VISITA.plazas))delete s.visita;
       return s;
     }catch{return null;}
   }
@@ -78,6 +81,7 @@ const Ramadas=(()=>{
   function create(id,resume,semilla){
     const safe=(resume&&load(id))||Object.assign(fresh(id),semilla||{});
     safe.eq=Equipo.sanear(safe.eq);          // sin carga previa: null; con ella, validada
+    safe.visita??=Aliados.sortea(VISITA.plazas,safe.index);
     // Se reanuda al INICIO del sector que toca (con su caminata de entrada por
     // delante), no en la cola del anterior: «reanudar en el tercer sector» es eso.
     const world=sectors[Math.min(safe.index,last)].start+230;
@@ -237,7 +241,7 @@ const Ramadas=(()=>{
     ctx.restore();
   }
   return {id:'ramadas',etapa:3,provisional:true,sectors,get,length,load,save,create,travel,visible,
-    avance,wave,pista,aviso,recogidas,back,front,
+    avance,wave,pista,aviso,recogidas,visita:VISITA,back,front,
     assets:[],music:'ramadas',title:'RAMADAS',aria:'Ramadas del Parque O’Higgins',
     goal:'Cruza las cuatro puertas hasta el arco de la Gran Fonda Gran',
     salida:{x:660,y:392},sigue:'fonda',bono:true,conserva:false,

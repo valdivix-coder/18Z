@@ -338,6 +338,7 @@ window.Arena = (() => {
     else if(foes.some(e=>e.esc?.fase==='aviso'))hint=touch.matches?'¡EMPUJÓN!   /   CAMBIA DE CARRIL O SALTA':'¡EMPUJÓN!   /   CAMBIA DE CARRIL O SALTA';
     else if(foes.some(e=>e.warn))hint=p.dodgeCool?(touch.matches?'SALTA SOBRE LA CARGA':'L   /   SALTA SOBRE LA CARGA'):touch.matches?'TOCA ESQUIVA   ↕':'ESPACIO   /   ESQUIVA';
     else if(foes.some(e=>(e.runner||e.paco)&&(e.rest||e.esc?.fase==='expuesto')))hint='¡AHORA!   /   CONTRAATACA';
+    else if(route?.aliado?.aviso>0)hint=route.aliado.texto;
     else if(steps<p.evadeUntil)hint=touch.matches?'FRENA AL CORREDOR CON PATADA':'K   /   FRENA AL CORREDOR';
     else if(steps<p.breakUntil)hint='¡GUARDIA ROTA!   /   ATACA';
     else if(!assisted && foes.some(e=>e.guard && Math.abs(e.x-p.x)<310))
@@ -613,6 +614,11 @@ window.Arena = (() => {
     // La lámina adicional nunca retrasa la entrada ni sobrevive a un cambio de héroe.
     piezas=null;
     if(via===Alameda&&!Armas.cobre)load('cobre-02').then(img=>{Armas.cobre=img;}).catch(()=>{});      // F02: sin su dibujo no hay casco en la vereda, pero la pelea parte igual
+    for(const q in Aliados.REGLA){                            // F03 y F04: quien viene a ayudar en este escenario. Si su dibujo no llega, no viene
+      const f=Aliados.REGLA[q].archivo;
+      if(route&&via.visita?.quien===q){if(!Aliados.lista(q))load(f).then(img=>{Aliados.hojas[q]=img;}).catch(()=>{});}
+      else if(Aliados.lista(q)){Aliados.hojas[q]=null;images.delete(f);listas.delete(f);}      // y al irse a otro lado, se suelta
+    }
     if(hero.id!=='falzate')load('piezas-'+hero.id+'-01').then(img=>{if(run===serial)piezas=img;}).catch(()=>{});
     try{
       const loaded=await esperar(files,run,()=>{if(mode==='loading')$('stats').textContent='Seguimos cargando…';});
@@ -646,6 +652,9 @@ window.Arena = (() => {
     }
     // «Casco minero» de PRUEBAS: pasada la Biblioteca, con el casco a la vista.
     if(laboratorio18&&via===Alameda&&laboratorio18.punto==='casco'){route=via.create(choice.id,false,{index:2,kills:7});reset();}
+    // «El que baila» y «Chinchineros» de PRUEBAS: llegan en la primera pelea.
+    if(laboratorio18&&via===Alameda&&laboratorio18.punto==='baile'){route=via.create(choice.id,false,{index:2,kills:7,visita:2});route.pronto=true;reset();}
+    if(laboratorio18&&via===Ramadas&&laboratorio18.punto==='chinchin'){route=via.create(choice.id,false,{index:1,visita:1});reset();}
     // «Final» de PRUEBAS: la ultima jefa, a punto de caer. El Toño aparece junto a la grieta, que es el suyo.
     if(laboratorio18&&via===Fonda&&laboratorio18.punto==='final'){
       route=via.create(choice.id,false,{index:4,score:12000,kills:96,elapsed:900,consumos:['corazon','arma']});reset();
@@ -1183,6 +1192,25 @@ window.Arena = (() => {
       q.alt=a>0?a:Math.max(0,3.2*u-.45*u*u);
       if(t>=46)q.listo=true;
     }
+  }
+  /* ---------- ALIADOS (F03 y F04: game/aliados.js) ----------
+     El modulo decide; aqui esta lo que toca al juego. Sus golpes no pasan por `damage`: ni racha, ni puntaje, ni bajas. */
+  function golpeAliado(e,n,dir,bota=.7){
+    const q=Math.min(n,e.hp-Aliados.MINIMO);if(q>0)recibe(e,q);
+    e.wind=e.attack=e.warn=e.dash=0;e.cool=Math.max(e.cool,.55);e.baila=0;
+    e.hurt=bota;e.botado=steps+Math.round(bota*60);e.haciaDonde=dir;e.push=dir*240*(e.heavy?.65:1);
+    bursts.push({x:e.x-dir*20,y:e.y-96*hondo(e.y),color:'#ff8fb8',life:.16});
+  }
+  const mundoAliado={get foes(){return foes;},get p(){return p;},get steps(){return steps;},get agarrado(){return p.grip?.e;},
+    get quedan(){return route.locked&&(foes.length>0||reserve.length>0||wave<(via.sectors[route.safe.index]?.waves.length||0));},
+    get postes(){return via.postes?.(route)||[];},golpea:golpeAliado,fx:(k,x)=>A.fx(k,x)};
+  function aliadoTick(){
+    if(!route)return;
+    const v=via.visita;
+    if(v&&!route.visitado&&route.locked&&route.safe.visita>0&&route.safe.visita===route.safe.index&&wave===(route.pronto?1:via.sectors[route.safe.index].waves.length)&&foes.length&&Aliados.lista(v.quien)){
+      if((route.llama=(route.llama||0)+1)>=v.espera){route.visitado=true;route.aliado=Aliados.nuevo(v.quien,mundoAliado);}
+    }
+    if(route.aliado&&!Aliados.paso(route.aliado,mundoAliado))route.aliado=null;
   }
   // Estallido: daño a TODO lo que este a <= 88 del centro, una sola vez por victima. El dueño
   // no esta en `foes`, asi que queda excluido (sin fuego amigo).
@@ -1802,6 +1830,7 @@ window.Arena = (() => {
       if(asiento)levantarPasajero(asiento);
       if(via.reta?.(route,hero.id,p)){iniciaDuelo();return;}
       const cam0=route.cam,llego=via.travel(route,p);
+      if(route.aliado){const a=route.aliado,d=route.cam-cam0;for(const k of ['x','x0','x1','mx'])if(a[k]!==undefined)a[k]-=d;if(a.eje)a.eje.x-=d;}      // y quien ayuda tambien es de la calle
       for(const q of proy)if(q.tipo==='cobre')for(const k of ['x','x0','x1'])q[k]-=route.cam-cam0;      // tira caminando: el lingote es de la calle, no de la pantalla
       // C05: el aviso de freno y el timbre de apertura los dispara el tren, una vez cada uno.
       if(via===Metro||via===Linea2)A.rodar(route.speed);
@@ -1945,6 +1974,7 @@ window.Arena = (() => {
 
     equipoTick();
     proyTick();
+    aliadoTick();
     advanceEffects();
     foes=foes.filter(e=>e.hp>0);
     for(const e of foes){
@@ -1952,7 +1982,14 @@ window.Arena = (() => {
       if(e.jefe){esLucia()?luciaTick(e):jefeTick(e);continue;}
       e.hurt=Math.max(0,e.hurt-dt);e.cool-=dt;e.attack=Math.max(0,e.attack-dt);
       if(e.hurt){e.x=capped(e.x+e.push*dt,36,924);e.push*=.86;}
-      if(e.hurt||e.attack) continue;
+      if(e.hurt){e.baila=0;continue;}
+      if(e.baila>0||e.huye>0){                              // lo hicieron bailar, o retrocede ante el bombo: en los dos casos no ataca
+        e.wind=e.attack=e.warn=e.dash=0;e.cool=Math.max(e.cool,.4);e.stride+=dt*.9;
+        if(e.baila>0)e.baila--;
+        else{e.huye--;const l=Math.sign(e.x-e.deQuien)||1;e.face=-l;e.x=capped(e.x+l*Aliados.REGLA.chinchineros.paso,60,900);}
+        continue;
+      }
+      if(e.attack) continue;
       if(enCelular(e)){
         // Cruza sin seguir al jugador. Al llegar al extremo vuelve al área alcanzable.
         // Al doblar cambia de carril sin buscar al jugador. Los dos recorridos
@@ -2566,13 +2603,15 @@ window.Arena = (() => {
       ctx.restore();
     }
     if(a.paco&&(a.warn||a.rest))text(a.rest?'¡AHORA!':'¡CARGA!',0,-h-10,20,a.rest?'#beff3d':'#ffb952','center');
-    if(a.runner&&!a.wind&&!enCelular(a)){
+    if(a.runner&&!a.wind&&!enCelular(a)&&!(a.baila>0)&&!(a.huye>0)){
       text(a.rest?'¡AHORA!':a.warn?'¡ESQUIVA!':steps<a.slipUntil?'ESQUIVA':a.exposed||assisted?'»':'» PATADA',0,-h-10,17,a.rest?'#beff3d':'#ffb952','center');
     }
+    if(a.baila>0)Aliados.nota(ctx,0,-h-14,now,REDUCE);
     if(a.wind)text('!',a.guard&&!assisted?32:0,-h-3,28,'#ffda44','center');
     ctx.scale(player?a.face:-a.face,1);
     if(steps<a.slipUntil && !REDUCE)ctx.rotate(.22);
     if(a.warn||a.dash)ctx.rotate(a.dash?-.26:-.14);
+    if(!player&&a.baila>0&&!REDUCE){const m=Math.sin(a.baila*.165);ctx.transform(1,0,.2*m,1-.03*Math.abs(m),0,0);}      // baila sin querer
     if(!player&&steps<a.botado){             // barrido: cae de espaldas, se queda y se levanta
       const q=a.botado-steps,k=Math.min(1,(42-q)/7,q/9);ctx.rotate(1.32*Math.max(0,k)*(-a.haciaDonde*a.face||1));
     }else if(a.hurt&&!REDUCE)ctx.rotate((player?-1:1)*.16*Math.min(1,a.hurt*7));
@@ -2908,6 +2947,7 @@ window.Arena = (() => {
       const zc=hondo(p.y);
       ctx.arc(p.x,p.y-85*zc,92*zc,-Math.PI/2,Math.PI*(held/chargeTime*2-.5));ctx.stroke();
     }
+    Aliados.piso(ctx,route?.aliado,1,REDUCE);
     dibujarEquipo();
     for(const e of foes){
       if(!e.warn && !e.dash)continue;
@@ -2957,7 +2997,7 @@ window.Arena = (() => {
       if(route.doorX==null){ctx.beginPath();ctx.rect(0,0,960,358);ctx.clip();}
       ctx.translate(p.x,p.y+(route.doorX==null?178*t:0));ctx.scale(1-.32*t,1-.32*t);ctx.translate(-p.x,-p.y);
       ctx.globalAlpha=Math.min(1,(96-route.stairs)/21);sprite(p);ctx.restore();
-    }else for(const actor of [...caido(),...foes,p].sort((a,b)=>a.y-b.y)) sprite(actor);
+    }else for(const actor of [...caido(),...foes,p,...Aliados.cuerpos(route?.aliado)].sort((a,b)=>a.y-b.y)) actor.aliado?Aliados.dibuja(ctx,actor,hondo(actor.y),now,REDUCE):sprite(actor);
     if(route?.duelo?.fase==='pelea')dibujaDueloEncima();
     dibujaChorro();
     // La empanada sale de la boca del tubo; el choripan viaja en la MANO hasta que el brazo lo suelta (Cuerpos.LANZA). Desde ahi cada

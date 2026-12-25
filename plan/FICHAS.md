@@ -402,25 +402,29 @@ código | R13 | test-historia test-ruta test-pantalla test-sw
 
 **Cierre (B128).** `test-historia` mide las ocho hojas en 640 × 360, 844 × 390 y 932 × 430: letra de 12 píxeles o más, nada fuera de la hoja ni encimado, ningún gancho sobre un texto, la franja en blanco más alta bajo el 12 % (medida en la imagen) y el comentario de quien juega en cada noticiero, televisor y portada, en dos líneas y con los botones adentro. Nueve mutaciones, todas caen. Falta que Simón los lea en el teléfono.
 
-## F02 · Saco de lingotes de CODELKO
-código | D07 R14 | test-saco test-equipo test-decorado test-combate test-ruta test-fisica
+## F02 · Casco de minero de CODELKO
+código | D07 R14 | test-casco test-equipo test-decorado test-combate test-ruta test-fisica
 
-**Archivos.** `game/equipo.js` (tipo nuevo), `game/armas.js` (saco y lingote), `game/cuerpos.js` (manos), `game/stages.js` (dónde aparece), `demo.js` y pruebas de equipo. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 2. **Pasos.** Un ladrillo de cobre brilla en la calle. Al tomarlo se vuelve un saco que va adelante: una mano lo sostiene por abajo y la otra saca y tira. Las cuatro armas pasan de 20 a 30 segundos. Tareas en orden en el plan.
+**Archivos.** `game/equipo.js` (tipo `cobre`), `game/armas.js` (casco y lingote), `game/stages.js` (dónde aparece), `demo.js` (`tocado`, `lanzarLingote`, `cobreTick`) y `test-casco`. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 2. **Pasos.** Un casco brilla en la vereda. Quien lo toma se lo pone y tira ocho lingotes en 30 segundos. Las cuatro armas pasan de 20 a 30 segundos.
 
-**Aceptar.** Los ocho luchadores en ambas direcciones: palma de adelante siempre bajo el saco, rostro libre y «CODELKO» legible, nunca al revés. Logo de un solo naranjo. Un lingote por pulsación, daño una vez por blanco, rebote a uno solo. Pausa y guardado conservan la cuenta. Un guardado antiguo con 20 segundos sigue valiendo.
+**Aceptar.** Los ocho luchadores en ambas direcciones y en todas sus poses: el casco sigue a la cabeza, deja los ojos a la vista y «CODELKO» no se lee al revés. Un lingote por pulsación, daño una vez por blanco, rebote a uno solo. Pausa y guardado conservan la cuenta. Un guardado antiguo con 20 segundos sigue valiendo.
 
-**Cierre (B130).** `test-saco`: los ocho cuerpos a los dos lados y a tres profundidades, en cada paso del lanzamiento; contraste de la marca de 4,5 a 1 o más, medido en el archivo; daño, rebote, cuenta, pausa y guardado; la etapa entera jugada con el saco. `test-ramadas` pasó de 1200 a 1800 pasos porque Simón pidió 30 segundos. `test-ruta` y `test-continuidad` corren la ruta de siempre sin el ladrillo para seguir comparando el puntaje golpe a golpe; la ruta con saco vive en `test-saco`. Veinte mutaciones, todas caen. **Falta** verlo en un teléfono real.
+**Cierre (B131).** Primero fue un saco (B130); Simón lo cambió por el casco. `test-casco`: 105 comprobaciones, con el contraste de la marca medido en el archivo y la etapa entera jugada con él. `test-ruta` y `test-continuidad` corren la ruta de siempre sin casco ni ayuda, para seguir comparando el puntaje golpe a golpe. Nueve mutaciones, todas caen. **Falta** verlo en un teléfono real.
 
-## F03 · El bailarín de rojo y azul baja a ayudar
-código | F02 | test-ruta test-combate test-fisica test-transiciones test-audio test-memoria
+## F03 · El que baila baja a ayudar en la Alameda
+código | F02 | test-aliados test-ruta test-combate test-fisica test-transiciones test-audio test-memoria
 
-**Archivos.** Módulo nuevo `game/aliados.js`, `game/stages.js` (postes, reja, quiosco y estatua), `demo.js` y su suite propia. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 3. **Pasos.** (1) Simón aprueba la [lámina](../arte/maquetas/refuerzos/bailarin.webp) y se pintan sus 46 cuadros. (2) El aviso cae del cielo en un lugar al azar de la Alameda. (3) Baja de cabeza por un hilo, pelea bailando y usa lo que haya cerca. (4) En Plaza Baquedano sube a la estatua y se queda mirando.
+**Archivos.** `game/aliados.js` (cabeza y dibujo), `game/cuadros.js` (generado), `game/stages.js` (`VISITA`, monumento), `demo.js` (`aliadoTick`, `golpeAliado`) y `test-aliados`. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 3.
 
-**Aceptar.** Mide 148 contra 177 de los luchadores. No tiene nombre: ningún texto, archivo del juego ni postal lo nombra, y el traje no lleva araña, telaraña ni logo. El lugar cambia entre partidas y no al recargar. Una visita por partida. Nunca golpea a quien juega, no abre una puerta con rivales vivos ni toca a Paco Zombie. La oleada se puede ganar igual sin él. Movimiento reducido, pausa y guardado.
+**Aceptar.** Mide 148 contra 177 de los luchadores. No tiene nombre: ningún texto ni archivo del juego lo nombra, y el traje no lleva araña, telaraña ni logo. El lugar cambia entre partidas y no al recargar. Una visita por partida. Nunca golpea a quien juega, no abre una puerta con rivales vivos ni toca a Paco Zombie. La oleada se puede ganar igual sin él. Movimiento reducido, pausa y guardado.
 
-## F04 · Los chinchineros espantan a los zombis
-código | F03 | test-ruta test-combate test-fisica test-audio test-memoria
+**Cierre (B131).** `test-aliados`: los tres tramos, sus cuatro movimientos, lo que no toca, el sorteo guardado, la etapa entera con visita en cada tramo. Decisión propia: nunca remata. Quince mutaciones entre F03 y F04, todas caen. **Falta** verlo en un teléfono real.
 
-**Archivos.** El mismo `game/aliados.js`, `game/stages.js`, el toque en `inicio.html` y pruebas. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 4. **Pasos.** Papá e hijo aparecen un rato en Paseo Ahumada, tocan y giran al lado de quien juega. Mientras tocan, los zombis retroceden y no empiezan golpes. Cada vuelta fuerte del bombo bota al que quedó cerca.
+## F04 · Los chinchineros espantan a los zombis en las Ramadas
+código | F03 | test-aliados test-ramadas test-combate test-fisica test-audio test-memoria
+
+**Archivos.** El mismo `game/aliados.js`, `game/ramadas.js` (`VISITA`) y los sonidos `bombo`, `chinchin` y `caja` en `inicio.html`. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 4. **Pasos.** Van en las Ramadas del parque, no en la Alameda (Simón, 25 dic). Papá e hijo entran tocando y se instalan al lado de quien juega. Mientras tocan, los zombis retroceden y no empiezan golpes. Cada vuelta bota a los que rondan.
 
 **Aceptar.** No son zombis y nadie puede dañarlos. Retroceder no saca a un rival de la pantalla ni deja una oleada sin terminar. El efecto dura lo que dura el toque y se entiende sin sonido. Una visita por partida, con pausa, guardado y movimiento reducido.
+
+**Cierre (B131).** `test-aliados`: los tres tramos, nadie golpea dentro de la ronda, nadie sale de la pantalla, y las Ramadas enteras con visita en cada tramo. **Falta** oírlo en un parlante y verlo en un teléfono real.

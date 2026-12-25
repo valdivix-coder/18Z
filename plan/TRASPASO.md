@@ -1,5 +1,18 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B131 · El casco de minero, el que baila y los chinchineros (25 dic).** Pedidos de Simón: casco en vez de saco, chinchineros en las Ramadas y no en la Alameda, seguir hasta terminar lo estratégico y publicar si todo cumple. Fichas F02 a F04 cerradas. Lo que sigue, en [ESTRATEGIA.md](ESTRATEGIA.md).
+
+- **El casco** (`tocado` y `CASCO` en `demo.js`) se dibuja en el mismo sitio que la aureola de Tatán, así que sale en todas las poses. Se ancla a la **frente** (`anclas[…].frente`, medida en la carga) y no a la coronilla: en el poder, la palma abierta corría la coronilla. La celda 1 de `assets/cobre-02.webp` trae la marca invertida para cuando el dibujo se da vuelta.
+- **Tirar no arma brazos.** Se probó con `armado` y quedaba tieso; ahora usa la guardia y el puño estirado de cada uno (`TIRO`, `enPuño`). Se planta 12 pasos (`tirando()`), como al pegar.
+- **`game/aliados.js` decide, `demo.js` toca el juego.** El módulo recibe un `mundo` y llama a `golpea`. Sus golpes no pasan por `damage`: ni racha, ni puntaje, ni bajas, y dejan a cada rival con al menos `MINIMO`. Un aliado nuevo es una entrada de `REGLA`, sus cuadros y un `VISITA` en su escenario.
+- **Dos estados nuevos de los rivales:** `baila` (cuenta pasos) y `huye` (se renueva mientras suena el bombo). Los dos se resuelven antes que cualquier ataque en el bucle de rivales.
+- **`safe.visita`** guarda el tramo sorteado; quien ya lo pasó no lo repite, porque se compara con `safe.index`. No hay otra marca.
+- **Los cuadros se pintan** con `python3 arte/maquetas/refuerzos/aliados.py juego` (unos dos minutos), que también escribe `game/cuadros.js`. No editar ese archivo a mano.
+- **Pruebas de siempre, sin ayuda:** `test-ruta` y `test-continuidad` apagan el casco y la visita dentro del mismo guion que juega; apagarlos antes no sirve, porque el dibujo puede llegar después.
+- **PRUEBAS** trae «Casco minero», «El que baila» y «Chinchineros»: llegan en la primera pelea.
+- **Decidido por mí, sin confirmar:** que nunca rematen, los números, los tramos, y quitarle al traje la malla de rombos.
+- **Regresión completa:** REGRESION. 24 mutaciones, todas caen (dos sobrevivieron primero y sumaron pruebas). **NO hecho:** teléfono real, oír los sonidos nuevos.
+
 **B130 · El saco de CODELKO y las armas de 30 segundos, en arte/maestro (25 dic).** Ficha F02, fase 2 de [REFUERZOS.md](REFUERZOS.md). No fusionar a main sin autorización.
 
 - **Tipo `cobre` en `Equipo.TIPOS`.** Las cuatro armas usan `DURA` = 1800. `Equipo.arco` y `Equipo.rebota` son puras. El vuelo tiene tres fases en `cobreTick` (`vuela`, `rebota`, `cae`) y no pega a nadie antes del paso 7, que es cuando la mano lo suelta. La edad del lingote parte en −1 para ir a la par de la mano: con 0 se veían dos.

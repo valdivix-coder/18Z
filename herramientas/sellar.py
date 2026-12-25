@@ -29,7 +29,7 @@ import hashlib, os, re, sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # `inicio.html` va aparte: su propio `?v=` cambia con el sellado, asi que
 # se le quita antes de medirlo o la huella nunca podria cuadrar consigo misma.
-ARMAZON = ["demo.css", "historia.css", "identidad.js", "game/pantalla.js", "game/historia.js", "game/zombis.js", "game/stages.js", "game/metro.js", "game/equipo.js", "game/armas.js", "game/cuerpos.js", "game/ramadas.js", "game/jefes.js", "game/cabina.js", "game/fonda.js", "game/finales.js", "demo.js"]
+ARMAZON = ["demo.css", "historia.css", "identidad.js", "game/pantalla.js", "game/historia.js", "game/zombis.js", "game/stages.js", "game/metro.js", "game/equipo.js", "game/armas.js", "game/cuerpos.js", "game/ramadas.js", "game/jefes.js", "game/cabina.js", "game/fonda.js", "game/finales.js", "game/cuadros.js", "game/aliados.js", "demo.js"]
 SW = os.path.join(RAIZ, "sw.js")
 HTML = os.path.join(RAIZ, "inicio.html")
 
