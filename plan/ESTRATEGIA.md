@@ -1,6 +1,6 @@
 # 18Z · Estrategia para seguir
 
-Corte B132, 25 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
+Corte B133, 25 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
 
 ## Dónde estamos
 
@@ -10,7 +10,7 @@ El juego se juega entero, de La Moneda al final, y ahora **las cuatro etapas se 
 
 | Etapa | Se juega | Se ve |
 |---|---|---|
-| Alameda | Completa | Terminada |
+| Alameda | **Cerrada en B133** | Terminada. Falta solo que el ilustrador dibuje zombis propios de la Alameda |
 | Metro | Completo | Bien, pero **las seis estaciones se parecen demasiado** |
 | Ramadas del parque | Completa | Terminada (B132) |
 | Gran Fonda | Completa | Terminada (B132). La grieta y el final no cambian: están en pausa |
@@ -38,6 +38,5 @@ El juego se juega entero, de La Moneda al final, y ahora **las cuatro etapas se 
 
 ## Decisiones que necesito de Simón
 
-1. ¿Sigo con las estaciones del Metro?
-2. ¿Quiénes serían las primeras cinco a diez personas en probarlo?
-3. ¿Va en `18z.neuralia.cl` o en una dirección aparte?
+1. ¿Quiénes serían las primeras cinco a diez personas en probarlo?
+2. ¿Va en `18z.neuralia.cl` o en una dirección aparte?

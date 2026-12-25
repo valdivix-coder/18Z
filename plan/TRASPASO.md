@@ -1,5 +1,17 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B133 · La Alameda, cerrada (25 dic).** Pedidos de Simón: que los jefes suelten energía («es difícil pasar el jefe del conductor porque se gasta muy rápido»), que los vencidos caigan y después desaparezcan, y cerrar la primera etapa.
+
+- **Los caídos** (`yace`, `restos`, `caidosTick` en `demo.js`) son solo dibujo. El rival sale de `foes` en el mismo paso de siempre; una copia cae, queda un segundo y se desvanece. Tope de seis. `piso()` dice de quién es el suelo: de la calle, o del vagón en el Metro y la Línea 2, donde `route.cam` es el túnel. Paco, MC, el conductor y Lucía conservan su propia caída; Paco ahora se desploma en 26 pasos en vez de aparecer tendido.
+- **La energía** (`suelta`, `enPiso`, `alivio`). Cada jefe deja un **completo**, que llena la vida: Paco junto al papel, MC Zombie camino a la cabina, el conductor junto a la palanca. El conductor deja además una **sopaipilla** (+30) a dos tercios y otra a un tercio de su vida. En todo el juego, si queda 60 o menos, el último de una pelea suelta una sopaipilla, una por tramo. Con la vida llena nada se gasta.
+- **MC Zombie ya no cura +35 solo:** lo reemplaza el completo, que cura más. El especial sigue quedando listo.
+- **`safe.comio`** (solo `true`) marca que el completo de Paco ya se comió. Si se cierra el juego antes, el completo sigue ahí al volver.
+- **Zombis de la Alameda:** no tiene propios, y cinco de cada seis eran el oficinista o el obrero. Donde no vive nadie se cargan tres visitas en vez de dos y salen por turnos: la mitad es gente distinta. Los zombis propios de la Alameda siguen en el [encargo](../arte/ENCARGO-ZOMBIS.md).
+- **La comida se pinta** con `python3 arte/maquetas/ramadas/energia.py carpeta`. Sin su hoja se ve el corazón de antes.
+- **Trampa de la prueba:** los escolares miran el celular, y eso cambia la pelea. Para comparar dos partidas hay que fijar también `Zombis.elige`, no solo el azar.
+- **Decidido por mí, sin confirmar:** completo y sopaipilla en vez de corazones, y los números. No se tocó la fuerza ni la vida de ningún jefe.
+- **29 mutaciones:** caen 28; la otra (gastar azar al caer) no cambia nada, porque la pelea no usa azar. **NO hecho:** teléfono real.
+
 **B132 · Las Ramadas y la Gran Fonda, pintadas (25 dic).** Simón no tiene al ilustrador hasta el fin de semana o el lunes y pidió avanzar con lo que se pueda desde aquí, y **terminar siempre con el enlace para jugar la última versión**. Los dos lugares se pintaron con volúmenes, como el casco. [Antes y ahora](../arte/maquetas/ramadas/antes-ahora.webp).
 
 - **El taller** vive en `arte/maquetas/ramadas/`: `taller.py` (hojas, luz de noche, ampolletas), `piezas.py` y `fondo.py` (el parque), `salon.py` (la Fonda) y `gente.py` (banda y parejas). `python3 armar.py ramadas|fonda carpeta` pinta todo, unos dos minutos, y escribe las imágenes y sus tablas. Con `--pega` solo arma la hoja. **No editar a mano** las líneas entre `/*piezas*/` y `/*fin*/`.

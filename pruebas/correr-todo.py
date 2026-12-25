@@ -54,6 +54,7 @@ SUITES = [
     "test-sw.py",           # una version entera o ninguna
     "test-inicio.py",       # primera partida y reingreso táctil
     "test-clasificador.py", # R12: el esquema de gestos, un contacto una intencion
+    "test-energia.py",      # B133: los vencidos caen y se van, y los jefes sueltan comida
     "test-casco.py",        # F02: el casco de minero en los ocho personajes, sus reglas y lo que se guarda
     "test-aliados.py",      # F03 y F04: el que baila en la Alameda y los chinchineros en las Ramadas
     "test-equipo.py",       # D06: las tres armas y las de la calle en los siete cuerpos
