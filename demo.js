@@ -2040,7 +2040,7 @@ window.Arena = (() => {
     proyTick();
     aliadoTick();
     advanceEffects();
-    foes=foes.filter(e=>e.hp>0||(yace(e),false));caidosTick();
+    foes=foes.filter(e=>e.hp>0||(yace(e),false));caidosTick();if(route&&via.publico)Publico.paso(route,via,foes,p);
     for(const e of foes){
       if(e===p.grip?.e||e.tren)continue;
       if(e.jefe){esLucia()?luciaTick(e):jefeTick(e);continue;}
@@ -2497,7 +2497,7 @@ window.Arena = (() => {
     const V=route?.vista;if(!V||via!==Linea2)return null;
     const arr=-150*(1-V.z)/.38;
     return {izq:V.enc,der:V.enc+960/V.z,arr,aba:arr+540/V.z,z:V.z,cam:route.cam+(route.rodado||0),px:route.suelo||0,
-      anden:route.detenido?0:route.llega??null,nombre:'Parque O’Higgins',alarma:!!route.tren,brilla:enMando()||!!route.tren?.tira};
+      anden:route.detenido?0:route.llega??null,nombre:'Parque O’Higgins',hoja:art[4+via.assets.indexOf('andenes-l2')],alarma:!!route.tren,brilla:enMando()||!!route.tren?.tira};
   }
   const punta=M=>!!M&&M.der>940;
   function mandos(d){
@@ -2999,6 +2999,7 @@ window.Arena = (() => {
       route.reducido=REDUCE;route.paso=steps;route.tema=relojTema();
       if(mundo){Cabina.exterior(ctx,M);ctx.save();ctx.beginPath();ctx.rect(0,0,960,540);ctx.clip();}      // el vagon dibuja contando con el borde del lienzo
       via.back(ctx,route,art);
+      if(via.publico)Publico.pinta(ctx,route,via,art[4+via.assets.indexOf('publico-01')]);
       if(mundo)ctx.restore();
       if(mundo){Cabina.perfil(ctx,M);if(p.x<Cabina.X0-30&&route.tren?.fase!=='intro')Cabina.butaca(ctx);}
       dibujaBajada();dibujaCuerpos();

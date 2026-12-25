@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Pinta un lugar entero y lo deja en el juego. `python3 armar.py ramadas|fonda carpeta [--pega]`: los PNG quedan en la carpeta; con `--pega` reusa los que ya están.
-ramadas → assets/ramadas-cielo.webp, assets/ramadas-01.webp y la tabla de game/ramadas.js. fonda → assets/fonda-01.webp, assets/fonda-gente.webp y las de game/fonda.js."""
+"""Pinta un lugar entero y lo deja en el juego. `python3 armar.py ramadas|fonda|metro carpeta [--pega]`: los PNG quedan en la carpeta; con `--pega` reusa los que ya están.
+ramadas → assets/ramadas-cielo.webp, assets/ramadas-01.webp y la tabla de game/ramadas.js. fonda → assets/fonda-01.webp, assets/fonda-gente.webp y las de game/fonda.js.
+metro → assets/andenes-l1.webp, assets/andenes-l2.webp y assets/publico-01.webp, con las tablas de game/andenes.js y game/publico.js."""
 import json, re, subprocess
 from concurrent.futures import ThreadPoolExecutor
 from taller import *
@@ -61,6 +62,20 @@ if LUGAR == 'ramadas':
     de = lambda n: 'ramada' if n.startswith('ramada') else 'suelto' if n.startswith('vol') else 'eucalipto' if n.startswith('arbol') else {'rueda': 'rueda18'}.get(n, n)
     T = hoja([*PIEZAS, *(c for c in CAPAS if c != 'cielo')], lambda n: SUELTOS.get(n) or M[de(n)], 'ramadas-01', 84); anota('ramadas', 'piezas', T, 'PIEZAS')
     Image.open(os.path.join(D, 'cielo.png')).save(RAIZ + '/assets/ramadas-cielo.webp', quality=82, method=6)
+elif LUGAR == 'metro':
+    sys.path.insert(0, os.path.join(AQUI, '../metro'))
+    from publico import CUADROS, NOMBRES, K, DENS
+    from andenes import L1, L2
+    pinta_todo([('../metro/publico.py', n) for n in NOMBRES] + [('../metro/andenes.py', n) for n in (*L1, *L2)])
+    T = hoja([f'{n}.{p}{i}' for n in NOMBRES for p, i in CUADROS], lambda n: (-66 * K, 196 * K, DENS), 'publico-01', 86); anota('publico', 'gente', T, 'CUADROS'); F_ = {}
+    for archivo, L in (('andenes-l1', L1), ('andenes-l2', L2)):          # una franja por estación, con ocho columnas de vuelta para que la unión no se note
+        ims = [Image.open(os.path.join(D, f'an-{n}.png')) for n in L]; w, h = ims[0].size; H_ = Image.new('RGBA', (w + 8, (h + 4) * len(ims)))
+        for i, (n, im) in enumerate(zip(L, ims)):
+            y = i * (h + 4) + 2; F_[n] = y
+            for x in (0, w): H_.paste(im, (x, y))
+            for q in (-1, -2): H_.paste(H_.crop((0, y, w + 8, y + 1)), (0, y + q)); H_.paste(H_.crop((0, y + h - 1, w + 8, y + h)), (0, y + h - 1 - q))
+        f = f'{RAIZ}/assets/{archivo}.webp'; H_.save(f, quality=80, method=6, alpha_quality=90); print(archivo, H_.size, os.path.getsize(f) // 1024, 'KB', round(H_.width * H_.height * 4 / 2 ** 20, 1), 'MB abierta')
+    anota('andenes', 'andenes', F_, 'FILAS')
 else:
     from salon import PIEZAS
     from gente import CUADROS, DENS

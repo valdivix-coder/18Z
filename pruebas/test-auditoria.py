@@ -117,12 +117,14 @@ with sync_playwright() as pw:
 
     # ---------- 6 ----------
     pg = nueva()
-    r = pg.evaluate("""()=>{const o={},T=['fillRect','fill','stroke','fillText','createLinearGradient','createRadialGradient'];
+    # B134: los andenes se dibujan con sus hojas pintadas; se cargan aquí para medir lo que se ve de verdad.
+    pg.evaluate("""async()=>{window.LAMINAS={};for(const f of ['andenes-l1','andenes-l2','publico-01']){const i=new Image();i.src='assets/'+f+'.webp';await i.decode();LAMINAS[f]=i;}window.HOJAS=v=>{const a=[];v.assets.forEach((f,k)=>a[4+k]=LAMINAS[f]);return a;};}""")
+    r = pg.evaluate("""()=>{const o={},T=['fillRect','drawImage','fill','stroke','fillText','createLinearGradient','createRadialGradient'];
       for(const [k,v] of [['metro',Metro],['linea2',Linea2]])for(const S of [1,4/3]){const lienzo=()=>{const c=document.createElement('canvas');c.width=960*S;c.height=540*S;const g=c.getContext('2d',{willReadFrequently:true});g.setTransform(S,0,0,S,0,0);return g;},g=lienzo(),h=lienzo(),r=v.create('tatan',false);
         let n=0;const P=CanvasRenderingContext2D.prototype;if(!P.contado){P.contado=1;window.trazos=0;for(const f of T){const q=P[f];P[f]=function(...a){trazos++;return q.apply(this,a)};}}
         const pasos=[[150,0,0,1,0],[151,0,0,1,0],[152,0,0,1,3],[300,0,.4,.5,8],[0,.5,1,0,-3],[0,.2,1,0,0],[0,.6,1,0,0],[0,1,1,0,0],[40,0,.8,1,0]],dif=[];let marcha=0;
-        for(const [d,doors,anden,speed,lean] of pasos){Object.assign(r,{cam:v.sectors[1].start+d,doors,anden,speed,lean});if(r.apagon)r.apagon.fase=4;n=trazos;v.back(g,r);if(d===151)marcha=trazos-n;
-          const fresca={...r};v.back(h,fresca);const A=g.getImageData(0,0,960*S,540*S).data,B=h.getImageData(0,0,960*S,540*S).data;let m=0;for(let i=0;i<A.length;i++)m=Math.max(m,Math.abs(A[i]-B[i]));dif.push(m);}
+        for(const [d,doors,anden,speed,lean] of pasos){Object.assign(r,{cam:v.sectors[1].start+d,doors,anden,speed,lean});if(r.apagon)r.apagon.fase=4;n=trazos;v.back(g,r,HOJAS(v));if(d===151)marcha=trazos-n;
+          const fresca={...r};v.back(h,fresca,HOJAS(v));const A=g.getImageData(0,0,960*S,540*S).data,B=h.getImageData(0,0,960*S,540*S).data;let m=0;for(let i=0;i<A.length;i++)m=Math.max(m,Math.abs(A[i]-B[i]));dif.push(m);}
         o[k+' '+S.toFixed(2)]=[marcha,Math.max(...dif)];}return o;}""")
     ok(all(x[1] == 0 for x in r.values()), "la lámina guardada y el dibujo recién hecho son iguales, píxel a píxel", r)
     ok(all(r[k][0] < 170 for k in r if "metro" in k) and all(r[k][0] < 520 for k in r if "linea2" in k), "en marcha se rehace solo lo que pasa por la ventana (antes, 642 y 971 trazos por cuadro)", r); pg.context.close()

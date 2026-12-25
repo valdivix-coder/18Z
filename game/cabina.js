@@ -32,7 +32,7 @@ const Cabina=(()=>{
     grad(izq,arr,W,72-arr,['#191633','#343567']);
     if(der>960){
       c.save();c.beginPath();c.rect(960,60,der-960,PISO-60);c.clip();c.translate(960,0);T.ciudad(o.cam+960);c.restore();
-      if(o.anden!=null){c.save();c.beginPath();c.rect(960,0,der-960,VIA);c.clip();T.anden2(o.anden,960,der,o.nombre,...ANDEN);c.restore();}
+      if(o.anden!=null){c.save();c.beginPath();c.rect(960,0,der-960,VIA);c.clip();if(!Andenes.pinta(c,o.hoja,'parque',o.anden,960,der,o.nombre,2,...ANDEN))T.anden2(o.anden,960,der,o.nombre,...ANDEN);c.restore();}
       // El borde del terraplén: un muro bajo que corre con el suelo. Con andén, el muro es el del andén.
       const a=o.anden==null?null:[o.anden+ANDEN[0],o.anden+ANDEN[1]];
       for(const [u,v,and] of a?[[960,Math.min(der,a[0]),0],[Math.max(960,a[0]),Math.min(der,a[1]),1],[Math.max(960,a[1]),der,0]]:[[960,der,0]]){

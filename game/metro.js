@@ -139,23 +139,23 @@ function tallerMetro(c){
 // Un lienzo por ruta viva (960 × 540). Se libera al abandonar esa partida.
 const fondosMetro=new WeakMap();
 function fondoDetenido(pintar){
-  return function(ctx,r){
+  return function(ctx,r,art){
     const tren=r.via!=='combinacion',W=ctx.canvas.width,H=ctx.canvas.height;
     if(!r.locked||r.stairs||
        (tren&&(r.speed||r.doors!==1||r.anden!==1||penumbraActiva(r)))){
-      pintar(ctx,r);return;
+      pintar(ctx,r,art);return;
     }
     let f=fondosMetro.get(r);
     if(!f||f.c.width!==W||f.c.height!==H){
       const c=document.createElement('canvas');c.width=W;c.height=H;
       const g=c.getContext('2d');
-      if(!g){pintar(ctx,r);return;}
+      if(!g){pintar(ctx,r,art);return;}
       g.setTransform(W/960,0,0,H/540,0,0);
       f={c,g};fondosMetro.set(r,f);
       c.addEventListener('contextlost',()=>fondosMetro.delete(r));
     }
     if(f.rodado!==r.rodado||f.cam!==r.cam||f.nivel!==r.nivel||f.lean!==r.lean||f.reducido!==r.reducido){
-      pintar(f.g,r);
+      pintar(f.g,r,art);
       f.rodado=r.rodado;f.cam=r.cam;f.nivel=r.nivel;f.lean=r.lean;f.reducido=r.reducido;
     }
     ctx.drawImage(f.c,0,0,960,540);
@@ -174,6 +174,7 @@ const trenDe=cfg=>{
       exit:map[i+1]?.[0]||'clear',floor:[381,467],music:'tunel'};
   });
   const last=sectors.length-1;
+  const assets=[...(cfg.id==='linea2'?['rapero-01','parlante-01','ondas-01','conductor-01','caidos-01','andenes-l2']:['andenes-l1']),'publico-01'];
   const get=id=>sectors.find(s=>s.id===id)??null;
   // Las tres puertas del costado. De aquí salen los que suben: entrar por
   // el canto de la pantalla sería atravesar el testero del vagón.
@@ -398,10 +399,17 @@ const trenDe=cfg=>{
     if(f.clave!==clave){f.g.clearRect(0,0,960,540);f.g.save();pinta(f.g);f.g.restore();f.clave=clave;}
     ctx.drawImage(f.c,0,0,960,540);
   }
-  function back(ctx,r){
+  // Qué andén se ve y dónde cae su inicio en pantalla: el que viene, o el que se dejó atrás mientras queda más cerca.
+  function parada(r){
+    const k=sectors.findIndex(s=>s.start>=r.cam),i=k<0?last:k;
+    const s=r.llega==null&&i>0&&r.cam-sectors[i-1].start<sectors[i].start-r.cam?sectors[i-1]:sectors[i];
+    return {id:s.id,nombre:s.name.replace(' · L2',''),off:r.llega??Math.round((s.start-r.cam)*4)};
+  }
+  const HOJA='andenes-l'+(cfg.id==='linea2'?2:1);
+  function back(ctx,r,art=[]){
     ctx.save();
     const {b,grad,line,label,glow,ciudad,afiche,baldosas,maleta,anden2}=tallerMetro(ctx);
-    const l2=cfg.id==='linea2',cam=r.cam;
+    const l2=cfg.id==='linea2',cam=r.cam,hoja=art[4+assets.indexOf(HOJA)],q=parada(r);
     const stop=sectors.findIndex(s=>s.start>=cam);
     const i=stop<0?last:stop;
     const phase=Math.round(cam*(r.reducido?1:5));
@@ -429,16 +437,17 @@ const trenDe=cfg=>{
     }
     if(l2&&(r.llega!=null||r.anden>0)){
       // Al llegar frenando, el andén entra por la derecha y se detiene en su lugar; en las otras paradas aparece y se va con el tren.
-      const p=r.llega==null&&i>0&&cam-sectors[i-1].start<sectors[i].start-cam?sectors[i-1]:sectors[i];
+      const lim=i===last?Cabina.ANDEN:[];
       ctx.save();ctx.globalAlpha=r.llega==null?r.anden:1;
-      anden2(r.llega??Math.round((p.start-cam)*4),0,960,p.name.replace(' · L2',''),...(i===last?Cabina.ANDEN:[]));ctx.restore();
-    }else if(r.anden>0){
+      if(!Andenes.pinta(ctx,hoja,q.id,q.off,0,960,q.nombre,2,...lim))anden2(q.off,0,960,q.nombre,...lim);ctx.restore();
+    }else if(r.anden>0&&hoja){
+      ctx.save();ctx.globalAlpha=r.anden;Andenes.pinta(ctx,hoja,q.id,q.off,0,960,q.nombre,1);ctx.restore();
+    }else if(r.anden>0){                                      // sin la hoja pintada, el andén de antes
       ctx.save();ctx.globalAlpha=r.anden;
       grad(0,100,960,242,['#746275','#ead6b6','#84748a']);
       for(let y=118;y<330;y+=27)b(0,y,960,2,'#45304744');
       // La estación anterior sigue visible unos metros tras el cierre.
-      const plataforma=i>0&&cam-sectors[i-1].start<sectors[i].start-cam?sectors[i-1]:sectors[i];
-      const viaje=Math.round((plataforma.start-cam)*4);
+      const plataforma={name:q.nombre},viaje=q.off;
       const shift=(viaje%330+330)%330;
       for(let x=shift-330;x<960;x+=330){
         for(let j=0;j<6;j++)b(x+j*55,100,1,227,'#47364744');
@@ -604,8 +613,8 @@ const trenDe=cfg=>{
     ctx.restore();
   }
   return {id:cfg.id,etapa:cfg.etapa,sectors,get,length,load,save,create,travel,visible,
-    avance,wave,pista,aviso,pasajero,penumbra,back:fondoDetenido(back),front,
-    assets:cfg.id==='linea2'?['rapero-01','parlante-01','ondas-01','conductor-01','caidos-01']:[],music:'tunel',title:cfg.title,aria:cfg.aria,goal:cfg.goal,salida:cfg.salida,
+    avance,wave,pista,aviso,pasajero,penumbra,parada,publico:'tren',back:fondoDetenido(back),front,
+    assets,music:'tunel',title:cfg.title,aria:cfg.aria,goal:cfg.goal,salida:cfg.salida,
     senal:cfg.senal,sigue:cfg.sigue,bono:cfg.bono,conserva:cfg.conserva,final:cfg.final};
 };
 
@@ -846,9 +855,9 @@ const Combinacion=(()=>{
   }
   function front(){}
   return {id:'combinacion',etapa:2,sectors,get,length,load,save,create,travel,visible,
-    avance,wave,pista,aviso,back:fondoDetenido(back),front,
+    avance,wave,pista,aviso,publico:'pasillo',altura,back:fondoDetenido(back),front,
     lugar:x=>x<960?'Los Héroes · L1':x<1536?'Combinación':x<2112?'Mezanina':'Los Héroes · L2',
-    assets:[],music:'tunel',title:'COMBINACIÓN',aria:'Combinación en Los Héroes',
+    assets:['publico-01'],music:'tunel',title:'COMBINACIÓN',aria:'Combinación en Los Héroes',
     goal:'Cruza el pasillo hasta la Línea 2',salida:{x:810,y:360},
     // C05: la L2 ya existe. El guardado se conserva hasta cruzar a ella.
     sigue:'linea2',bono:false,conserva:true,

@@ -19,6 +19,11 @@ from ayuda import ok
 
 PUERTAS = [150, 480, 810]
 
+def laminas(pg):
+    """B134: los andenes se dibujan con sus hojas pintadas; se cargan aquí para medir lo que se ve de verdad."""
+    pg.evaluate("""async()=>{window.LAMINAS={};for(const f of ['andenes-l1','andenes-l2','publico-01']){const i=new Image();i.src='assets/'+f+'.webp';await i.decode();LAMINAS[f]=i;}window.HOJAS=v=>{const a=[];v.assets.forEach((f,k)=>a[4+k]=LAMINAS[f]);return a;};}""")
+
+
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=ayuda.chromium_path(),args=['--no-sandbox'])
     p=b.new_page(viewport=dict(width=960,height=540),has_touch=True)
@@ -81,8 +86,8 @@ with sync_playwright() as pw:
        'la cadena es Alameda -> Linea 1 -> Combinacion -> Linea 2 -> Ramadas -> Gran Fonda, y la Fonda cierra por ahora (R05)')
     ok(p.evaluate("[Alameda.bono,Metro.bono,Combinacion.bono,Linea2.bono,Ramadas.bono,Fonda.bono].join()")=='true,false,false,true,true,false',
        'solo cierran etapa con bono la Alameda, la Linea 2 y las Ramadas: bajar en Los Heroes no es un final')
-    ok(p.evaluate("Alameda.etapa===1 && Metro.etapa===2 && Metro.assets.length===0"),
-       'etapa 2, y sin un solo recurso nuevo que descargar')
+    ok(p.evaluate("Alameda.etapa===1 && Metro.etapa===2 && Metro.assets.join()==='andenes-l1,publico-01'"),
+       'etapa 2, con sus andenes pintados y su gente (B134; el peso lo vigila test-publico)')
     ok(p.evaluate("Metro.sectors.map(s=>s.name).join('|')")
        =='Baquedano|U. Católica|Santa Lucía|U. de Chile|La Moneda|Los Héroes',
        'seis estaciones en direccion San Pablo (R02 sumo La Moneda entre U. de Chile y Los Héroes)')
@@ -163,6 +168,7 @@ with sync_playwright() as pw:
        'nacen en su puerta y mirando al jugador, no al testero', mirada)
 
     # ---------- 4 · lo que ve el jugador ----------
+    laminas(p)
     pintado = run("""
       const l=document.createElement('canvas').getContext('2d');
       l.canvas.width=960;l.canvas.height=540;
@@ -173,7 +179,7 @@ with sync_playwright() as pw:
                         {doors:1,speed:0,anden:1,cam:3420,stairs:96}]){
         const r=Object.assign(Metro.create('pedrito',false),est);
         l.clearRect(0,0,960,540);
-        Metro.back(l,r);Metro.front(l,r);
+        Metro.back(l,r,HOJAS(Metro));Metro.front(l,r);
         for(const y of [120,260,340,430,500]){
           const fila=l.getImageData(0,y,960,1).data;
           for(let i=3;i<fila.length;i+=4) if(fila[i]!==255){malos.push([est.cam,y]);break;}
@@ -192,7 +198,7 @@ with sync_playwright() as pw:
       return [Metro,Linea2,Combinacion].map(v=>{
         const r=Object.assign(v.create('pedrito',false),{locked:true,doors:1,anden:1});
         function muestra(){
-          g.clearRect(0,0,960,540);v.back(g,r);
+          g.clearRect(0,0,960,540);v.back(g,r,HOJAS(v));
           const data=g.getImageData(0,0,960,540).data;
           let h=0;for(let i=0;i<data.length;i+=17)h=(h*31+data[i])|0;
           return h;
@@ -217,7 +223,7 @@ with sync_playwright() as pw:
       l.canvas.width=960;l.canvas.height=540;
       const toma=cam=>{
         const r=Object.assign(Metro.create('pedrito',false),{doors:0,speed:1,anden:0,cam});
-        l.clearRect(0,0,960,540);Metro.back(l,r);
+        l.clearRect(0,0,960,540);Metro.back(l,r,HOJAS(Metro));
         return [...l.getImageData(0,150,960,1).data];
       };
       const a=toma(420), b=toma(432);
@@ -694,7 +700,7 @@ with sync_playwright() as pw:
     ok(roto['via']=='metro' and roto['mode']=='result' and roto['reporte'] and roto['metro'] and not roto['comb'],
        'si el arte de destino no carga: no hay salto de etapa, ni pantalla negra, ni partida duplicada', roto)
     ok('CONEXI' in roto['titulo'].upper(),'y lo dice en palabras', roto)
-    pr.evaluate("()=>{Combinacion.assets=[]}")
+    pr.evaluate("()=>{Combinacion.assets=['publico-01']}")
     pr.evaluate("document.getElementById('retry').click();document.getElementById('retry').click()")
     pr.wait_for_function("Arena.state.mode==='fight'")
     cr = pr.evaluate("probe('[route.via,route.safe.index,route.safe.lives,kills,Math.round(score),route.locked,wave]')")
@@ -1061,9 +1067,10 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
     # se conservan suelo y siluetas: el apagon oscurece el fondo, no el piso del combate
     luz = pr_ctx = None
     ctx,pr,fallos = l2_toesca()
+    laminas(pr)
     suelo = pr.evaluate("""probe(`(()=>{
       const l=document.createElement('canvas').getContext('2d');l.canvas.width=960;l.canvas.height=540;
-      const lum=(r)=>{l.clearRect(0,0,960,540);Linea2.back(l,r);Linea2.front(l,r);
+      const lum=(r)=>{l.clearRect(0,0,960,540);Linea2.back(l,r,HOJAS(Linea2));Linea2.front(l,r);
         const px=(x,y)=>{const d=l.getImageData(x,y,1,1).data;return d[0]+d[1]+d[2];};
         return {pared:px(300,150),suelo:px(300,450)+px(700,470)};};
       const base=Object.assign(Linea2.create('pedrito',false),{cam:1200});base.safe.index=2;
