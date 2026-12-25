@@ -20,7 +20,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 
 ## Corte auditado · Demo 05.4 · B78 · dfa3a34
 
-**51 de 65 tareas acreditadas, 78,5 %** (corte B127). Quedan 14: seis mediciones en teléfono y ocho tareas de la Alameda ampliada, pedidas por Simón el 24 y 25 de diciembre. Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
+**52 de 65 tareas acreditadas, 80 %** (corte B128). Quedan 13: seis mediciones en teléfono y siete tareas de la Alameda ampliada, pedidas por Simón el 24 y 25 de diciembre. Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
 
 | Bloque | Avance | Lo que hay y lo pendiente |
 |---|---:|---|
@@ -30,7 +30,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 | C · Metro | 8/8 | Ambas líneas, combinación, apagón, La Mami, El Boris y el jefe final: MC Zombie, el conductor y la frenada |
 | D · Ramadas | 7/7 | Fiesta, equipo, Tatán, La Tía Evelyn y las armas en los siete cuerpos |
 | E · Gran Fonda Gran | 6/6 | Banda, mesas, los dos duelos, la victoria y el final alternativo |
-| F · Alameda ampliada | 0/8 | Diarios y noticieros, saco de CODELKO, el bailarín, los chinchineros y cuatro luchadores. Diseño y fases en [REFUERZOS.md](plan/REFUERZOS.md) |
+| F · Alameda ampliada | 1/8 | Diarios y noticieros listos (B128). Siguen el saco de CODELKO, el bailarín, los chinchineros y cuatro luchadores. Diseño y fases en [REFUERZOS.md](plan/REFUERZOS.md) |
 
 **Base comprobada.** En la revisión de partida, las 23 suites locales existentes aprobaron 1.324 comprobaciones con Chromium. No se reprodujo en el teléfono del usuario. Las condiciones de fallo del análisis estático se convierten en pruebas nuevas antes de modificar el producto. Hasta entonces no atribuir una causa única ni comunicar que los incidentes se resolvieron.
 

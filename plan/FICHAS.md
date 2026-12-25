@@ -400,6 +400,8 @@ código | R13 | test-historia test-ruta test-pantalla test-sw
 
 **Aceptar.** Ninguna portada deja más de un 12 % de papel vacío al pie, y ningún gancho tapa un nombre. Letra de 12 píxeles reales o más en 640 × 360. Cada página tiene su comentario en la misma ventana, con los botones adentro y sin tapar nada. Un toque, una página. Se mantienen las reglas de titulares cortos y el rótulo «ficticia de 18Z».
 
+**Cierre (B128).** `test-historia` mide las ocho hojas en 640 × 360, 844 × 390 y 932 × 430: letra de 12 píxeles o más, nada fuera de la hoja ni encimado, ningún gancho sobre un texto, la franja en blanco más alta bajo el 12 % (medida en la imagen) y el comentario de quien juega en cada noticiero, televisor y portada, en dos líneas y con los botones adentro. Nueve mutaciones, todas caen. Falta que Simón los lea en el teléfono.
+
 ## F02 · Saco de lingotes de CODELKO
 código | D07 R14 | test-equipo test-decorado test-combate test-ruta test-fisica
 

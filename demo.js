@@ -236,7 +236,7 @@ window.Arena = (() => {
   // La introduccion sale solo en una campaña NUEVA de la Alameda. Se marca al terminar o saltar: un corte la repite.
   function abreVispera(){
     if(!route||route.via!=='alameda'||route.safe.index!==0||route.safe.kills!==0||route.safe.score!==0||visto(hero.id).intro)return false;
-    return leer(Historia.intro(),()=>marcaVisto('intro'));
+    return leer(Historia.intro(hero),()=>marcaVisto('intro'));
   }
   function lugarLectura(){
     if(!active()||!route||route.via!=='alameda'||route.locked||route.stairs||foes.length||reserve.length||p.jump)return '';
@@ -271,7 +271,7 @@ window.Arena = (() => {
     boton.onclick=()=>{if(mode==='pause')leer(Historia.papel(hero).slice(0,1),null,false);};
     $('relee').append(boton);
   }
-  $('verNoticias').onclick=()=>{if(mode==='pause')leer(Historia.intro());};
+  $('verNoticias').onclick=()=>{if(mode==='pause')leer(Historia.intro(hero));};
   $('verPortadas').onclick=()=>{if(mode==='pause')leer(Historia.kiosco(Alameda.portadas,hero));};
   // STAGE 1 CLEAR: la misma cuenta de siempre, con presentacion propia. `#stats` sigue ahi para lectores de pantalla.
   function pintaCierre(){
@@ -297,7 +297,7 @@ window.Arena = (() => {
     const plata=route.vueltoOk?Alameda.VUELTO_MAX:Alameda.vuelto(route);
     $('cierreNota').textContent='Próxima parada: Parque O’Higgins';
     $('cierreTabla').innerHTML=f('ZOMBIS',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
-      +f('VUELTO RESCATADO','$'+String(plata).replace(/\B(?=(\d{3})+$)/g,'.'))+f('PISTAS LEÍDAS',Math.min(11,leidas('portadas').length+leidas('tele').length+1)+' / 11')
+      +f('VUELTO RESCATADO','$'+String(plata).replace(/\B(?=(\d{3})+$)/g,'.'))+f('PISTAS LEÍDAS',Math.min(12,leidas('portadas').length+leidas('tele').length+1)+' / 12')
       +f('PUNTAJE',String(score).padStart(6,'0'),'t');
   }
   // R14: el botin del decorado se recoge al pasar (38 en x, 24 en y). La comida con salud llena se queda.

@@ -1,5 +1,14 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B128 · Diarios y noticieros, en arte/maestro (25 dic).** Ficha F01, fase 1 de [REFUERZOS.md](REFUERZOS.md). No fusionar a main sin autorización.
+
+- **Una sola ventana para comentar:** `comenta(h,texto,rotulo)` en `game/historia.js` → `.h-ctx.fija`. La página lleva `con:1`, y eso le pone la clase `con` a la hoja y a `#lectura` (los botones entran en la ventana). El final, el papel y la decisión no la llevan y quedaron como estaban.
+- **Portadas de 860 × 416, sin escala.** Columna con lo fijo arriba y abajo y un bloque que crece al medio. El texto nuevo se mide solo: `test-historia` falla si se sale, se encima, baja de 12 píxeles o deja una franja en blanco.
+- **Cada hoja es una función** (`DIARIOS[id]()`), porque dibuja zombis con `figura()` a partir de `Zombis.DATOS`.
+- **Trampa.** Había reglas viejas de `.mercurio` más abajo en `historia.css` que ganaban a las nuevas. Y medir antes de que carguen las letras miente: la prueba espera `document.fonts.ready`, y `precarga()` pide ahora las tres familias.
+- **Interpretado por mí, sin confirmar:** CHV pasó a SHV. T13, MEGA, 24 HORAS, TURNO, EL SIGLO, PLAN B e ¿Y AHORA? quedan igual. La portada del cómic es un homenaje dibujado aquí, rotulado; no copia la original. Conviene pedir permiso a Mythica Ediciones antes de publicarlo.
+- **NO hecho:** leerlo en un teléfono real.
+
 **B127 · El final, en arte/maestro (24 dic).** Ficha E06. El juego se puede terminar: Lucía cae, suena la cuarta nota, cuatro noticieros cierran la historia y queda el resultado con postal. No fusionar a main sin autorización.
 
 - **Un solo sitio paga la victoria:** `adjudica()` en `demo.js`, llamado por `caeLucia()` en el mismo paso en que ella llega a cero. Escribe puntaje, bono, `desenlace` y `finId` juntos. Todo lo que viene después (fiesta, noticieros, resultado) solo muestra.

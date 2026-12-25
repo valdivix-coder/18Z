@@ -1,6 +1,6 @@
 # 18Z · La Alameda ampliada
 
-Plan de Simón del 24 y 25 de diciembre de 2026. Son las fichas F01 a F08. Se trabaja por fases, una a la vez, en `arte/maestro`.
+Plan de Simón del 24 y 25 de diciembre de 2026. Son las fichas F01 a F08. Se trabaja por fases, una a la vez, en `arte/maestro`. **La fase 1 está hecha (B128).** Las fases 2, 3 y 4 esperan el visto bueno de Simón a sus láminas.
 
 ## El orden
 

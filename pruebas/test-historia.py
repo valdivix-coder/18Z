@@ -10,8 +10,10 @@ Lo que se vigila, con plan/vispera/PLAN.md delante:
  · movimiento reducido: nada se mueve ni destella.
 No hay evaluación humana ni teléfono aquí: es un navegador de escritorio.
 """
+import io
 import re
 from pathlib import Path
+from PIL import Image
 from playwright.sync_api import sync_playwright
 import ayuda
 from ayuda import ok
@@ -19,7 +21,7 @@ from ayuda import ok
 R = Path(ayuda.RAIZ)
 INY = (R / "demo.js").read_text().replace("  return {open,prepare", "window.probe=f=>eval(f);return {open,prepare")
 ORDEN = ["turno", "fonderos", "congreso", "anuncio", "plaza", "estudio", "cadena", "corte"]
-PORTADAS = ["mercurio", "tercera", "cuarta", "segunda", "siglo", "planb", "yahora"]
+PORTADAS = ["mercurio", "tercera", "cuarta", "segunda", "siglo", "planb", "yahora", "zelm"]
 html = (R / "inicio.html").read_text()
 ok(re.search(r'<div id="prologo"[^>]*><span>17 SEP 2027</span>', html), "el prólogo conserva la fecha del relato")
 
@@ -78,7 +80,7 @@ with sync_playwright() as pw:
     ok(vistas == ORDEN, "ocho pantallas, en el orden del guion, una por toque", vistas)
     ok(horas == ["08:12", "13:05", "18:40", "20:15", "21:03", "21:50", "22:30"], "el día avanza de la mañana a la última transmisión", horas)
     t = "\n".join(textos).upper()
-    ok(all(x in t for x in ("TURNO AM", "T13", "MEGA", "NOTICIAS", "24 HORAS", "CHV")), "están los medios que pidió Simón, con su nombre")
+    ok(all(x in t for x in ("TURNO AM", "T13", "MEGA", "NOTICIAS", "24 HORAS", "SHV")), "están los medios que pidió Simón, con su nombre")
     ok("EL CONGRESO VOTA: ¿CATÁSTROFE O FERIADO?" in t and "PRESIDENTE SE DIRIGIRÁ AL PAÍS" in t and "TODO VA A ESTAR BIEN" not in t and "ESPERAMOS LA SEÑAL" in t and "BAJO CONTROL" not in t, "el Congreso, el anuncio queda abierto hasta BCD")
     ok(t.count("HIGGINS") == 1 and "HIGGINS" in textos[1].upper() and "FONDEROS" in textos[1].upper(), "el Parque O’Higgins se nombra una sola vez: por los fonderos", t.count("HIGGINS"))
     # Simón: «los titulares deben ser más cortos y precisos». Una idea por titular; el detalle, en la bajada; y nada bajo los botones.
@@ -139,8 +141,8 @@ with sync_playwright() as pw:
     lleva(1900); ok(modo(pg)=="fight" and pg.is_hidden("#mirar"),"ya no hay kiosco en el primer comercio")
     lleva(4250,"route.safe.index=3;"); ok(modo(pg)=="fight" and pg.is_visible("#mirar"),"quiosco después del cerro, sin interrupción")
     pg.tap("#mirar"); v = [pag(pg)]
-    for _ in range(6): toca(pg); v.append(pag(pg))
-    ok(v == PORTADAS, "el kiosko muestra las siete portadas en orden", v)
+    for _ in range(7): toca(pg); v.append(pag(pg))
+    ok(v == PORTADAS, "el kiosko muestra las siete portadas y el cómic, en orden", v)
     toca(pg); ok(modo(pg) == "fight" and sorted(pg.evaluate("JSON.parse(localStorage['18z.portadas.v1'])")) == sorted(PORTADAS), "y las anota para la cuenta de pistas")
     lleva(4250,"route.safe.index=3;"); ok(modo(pg) == "fight", "tampoco se repite")
     av = pg.evaluate("Alameda.aviso({safe:{index:1}},Alameda.get('cerro'))"); ok(av[1] == 260 and len(av) == 3, "el aviso del vendedor sigue siendo de dos mitades y no inmoviliza", av)
@@ -176,7 +178,7 @@ with sync_playwright() as pw:
     # ---------- 5 · STAGE 1 CLEAR ----------
     r = run(pg, "while(mode==='fight')tick();return [mode,score,kills,Math.round(p.hp)]")
     pg.wait_for_timeout(200); t = pg.inner_text("#cierreTabla")
-    ok(r[0] == "result" and r[1] == 3000 + 1000 + 5 * r[3] and str(r[1]).zfill(6) in t and "/ 11" in t, "el cierre muestra el mismo puntaje de siempre", [r, t])
+    ok(r[0] == "result" and r[1] == 3000 + 1000 + 5 * r[3] and str(r[1]).zfill(6) in t and "/ 12" in t, "el cierre muestra el mismo puntaje de siempre", [r, t])
     ok(pg.is_visible("#cierreFoto") and "Parque O’Higgins" in pg.inner_text("#cierreNota") and str(r[1]) in pg.evaluate("document.getElementById('stats').textContent"), "con el retrato, la próxima parada y el texto para lector de pantalla")
     pg.evaluate("Metro.save('pedrito',{version:2,id:'pedrito',estacion:Metro.sectors[1].id,index:1,hp:50,lives:2,kills:30,score:900,elapsed:9,best:1,assist:false})")
     if pg.evaluate("!!Metro.load('pedrito')"):
@@ -193,18 +195,53 @@ with sync_playwright() as pw:
         for(const q of r.getClientRects()){if(q.width<2)continue;if(q.left<-1||q.right>W+1||q.top<-1||q.bottom>H+1||pie.some(b=>q.left<b.right-3&&q.right>b.left+3&&q.top<b.bottom-5&&q.bottom>b.top+5))malo.push(n.textContent.trim().slice(0,40));}}
       return [...new Set(malo)];}"""
     CINTA = """()=>{const c=document.querySelector('.h-cinta');if(!c)return 0;const k=getComputedStyle(c,'::after'),b=document.getElementById('lecSalta').getBoundingClientRect(),r=c.getBoundingClientRect(),e=r.height/72;
-      return k.backgroundColor!=='rgba(0, 0, 0, 0)'&&r.right-parseFloat(k.width)*e<=b.left?0:1;}"""
+      return r.bottom<=b.top||k.backgroundColor!=='rgba(0, 0, 0, 0)'&&r.right-parseFloat(k.width)*e<=b.left?0:1;}"""
+    # F01: cada portada se llena entera, nada se sale ni se encima, los ganchos no tapan letras y la letra se lee en un teléfono chico.
+    HOJA = """()=>{const o=[],E=stage.getBoundingClientRect().height/540,H=document.querySelector('.h-diario').getBoundingClientRect(),P=document.querySelector('.h-pinzas').getBoundingClientRect(),V=document.querySelector('.h-ctx').getBoundingClientRect();
+      const g=[[P.left,P.left+21*E],[P.right-21*E,P.right]],it=document.createNodeIterator(document.querySelector('.h-diario'),NodeFilter.SHOW_TEXT),L=[];let n;
+      while(n=it.nextNode()){const t=n.textContent.trim();if(!t)continue;const px=parseFloat(getComputedStyle(n.parentElement).fontSize)*E;if(px<11.95)o.push('letra '+px.toFixed(1)+': '+t.slice(0,24));
+        const c=document.createRange();c.selectNodeContents(n);// La caja de una letra trae aire arriba y abajo: se mide la tinta (sin el 20 % de cada lado).
+        for(const k of c.getClientRects())if(k.width>2){const q={left:k.left,right:k.right,top:k.top+k.height*.2,bottom:k.bottom-k.height*.2,height:k.height*.6};L.push([q,t]);
+          if(q.left<H.left||q.right>H.right||q.bottom>H.bottom+1||q.top<H.top-1)o.push('se sale: '+t.slice(0,24));
+          if(q.top<P.top+23*E&&g.some(z=>q.left<z[1]&&q.right>z[0]))o.push('gancho encima: '+t.slice(0,24));}}
+      for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i][0],b=L[j][0],h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top),w=Math.min(a.right,b.right)-Math.max(a.left,b.left);if(L[i][1]!==L[j][1]&&w>4*E&&h>2*E)o.push('encimado: '+L[i][1].slice(0,20)+' / '+L[j][1].slice(0,20));}
+      if(H.bottom>V.top)o.push('la ventana tapa la hoja');if(H.height<410*E)o.push('hoja chica');return o;}"""
+    VENTANA = """()=>{const c=document.querySelectorAll('.h-ctx');if(c.length!==1)return ['ventanas: '+c.length];const o=[],v=c[0].getBoundingClientRect(),p=c[0].querySelector('p'),r=document.createRange(),im=c[0].querySelector('img');r.selectNodeContents(p);
+      const q=[...r.getClientRects()],b=[...document.querySelectorAll('#lecPie button:not([hidden])')].map(e=>e.getBoundingClientRect());
+      if(b.some(k=>k.left<v.left||k.right>v.right-6||k.top<v.top+6||k.bottom>v.bottom-6))o.push('botones fuera');
+      if(new Set(q.map(k=>Math.round(k.top))).size>2)o.push('mas de dos lineas');if(q.some(k=>k.bottom>v.bottom-2||k.right>b[0].left-4))o.push('texto fuera');
+      if(!im.src.endsWith('f-'+hero.id+'.webp')||!c[0].querySelector('h4').textContent.startsWith(hero.nom.toUpperCase()))o.push('no habla quien juega');
+      const it=document.createNodeIterator(document.getElementById('lecHoja'),NodeFilter.SHOW_TEXT);let n;while(n=it.nextNode()){if(!n.textContent.trim()||n.parentElement.closest('.h-ctx,.h-mesa,.h-micro,.h-chat'))continue;r.selectNodeContents(n);for(const k of r.getClientRects())if(k.width>2&&k.bottom>v.top+2&&k.top<v.bottom)o.push('bajo la ventana: '+n.textContent.trim().slice(0,24));}
+      return o;}"""
+    def vacio(pg):  # la franja lisa mas alta de la hoja, en tanto por ciento de su alto: papel en blanco de verdad, medido en la imagen
+        q = pg.evaluate("(()=>{const r=document.querySelector('.h-diario').getBoundingClientRect();return {x:r.left,y:r.top,width:r.width,height:r.height}})()")
+        im = Image.open(io.BytesIO(pg.screenshot(clip=q))).convert("L"); w, h = im.size; d = im.tobytes(); peor = racha = 0
+        for y in range(h):
+            fila = d[y * w:y * w + w]; m = sorted(fila)[w // 2]; tinta = sum(abs(v - m) > 34 for v in fila)
+            racha = 0 if tinta > w * .012 else racha + 1; peor = max(peor, racha)
+        return round(100 * peor / h, 1)
     for w, h in ((640, 360), (844, 390), (932, 430)):
         ctx, pg, fallos = nueva(w, h, reducido=True); abrir(pg, "lamon")
-        mal = {}
-        for lista, n in ((None, 8), ("tele(hero)", 3), ("kiosco(Alameda.portadas)", 7), ("papel(hero),null,false", 2), ("final(hero)", 4)):
+        mal, hojas, blancos, ventanas = {}, {}, {}, {}
+        for lista, n in ((None, 8), ("tele(hero)", 3), ("kiosco(Alameda.portadas,hero)", 8), ("papel(hero),null,false", 2), ("final(hero)", 4)):
             if lista: pg.evaluate("Historia.cerrar()"); pg.evaluate("s=>probe(s)", ("mode='fight';" + LEER.replace("%s)", "%s") + ");0") % lista)
+            pg.wait_for_timeout(150); pg.evaluate("document.fonts.ready.then(()=>0)")   # con la letra de reemplazo las medidas mienten
             for i in range(n):
                 m = pg.evaluate(TAPA)
                 if pg.evaluate(CINTA): m = m + ['el cintillo pasa por debajo de los botones']
                 if m: mal[pag(pg)] = m
+                if lista is None and pag(pg) != "corte" or lista and lista[:4] in ("tele", "kios"):
+                    v = pg.evaluate("probe('('+%r+')()')" % VENTANA)
+                    if v: ventanas[pag(pg)] = v
+                if lista and lista[:4] == "kios":
+                    v = pg.evaluate(HOJA)
+                    if v: hojas[pag(pg)] = v
+                    blancos[pag(pg)] = vacio(pg)
                 if i < n - 1: pg.wait_for_timeout(360); pg.evaluate("Historia.avanzar()")
         ok(not mal, "%d×%d: todo el texto se lee completo, sin botones encima" % (w, h), mal)
+        ok(not ventanas and len(blancos) == 8, "%d×%d: quien juega comenta cada noticiero y cada portada en la misma ventana, con los botones adentro" % (w, h), ventanas)
+        ok(not hojas, "%d×%d: ninguna portada se sale, se encima ni queda bajo un gancho, y su letra mide 12 píxeles o más" % (w, h), hojas)
+        ok(max(blancos.values()) <= 12, "%d×%d: ninguna portada deja papel en blanco" % (w, h), blancos)
         if w == 640:
             chico = pg.evaluate("(()=>{const o=[];for(const s of ['.h-ctx p'])for(const e of document.querySelectorAll(s))o.push(parseFloat(getComputedStyle(e).fontSize)*stage.getBoundingClientRect().height/540);return o;})()")
             ok(all(x >= 12 for x in chico), "en 640×360 la letra no baja de 12 píxeles reales", chico)

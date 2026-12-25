@@ -128,17 +128,18 @@ const Alameda=(()=>{
     ctx.restore();
   }
   /* ---------- R13 · el muro del Kioskito y el letrero de BCD ----------
-     Siete portadas FICTICIAS (edicion de 18Z, cabeceras con diseno propio, sin marcas reales): dos grandes
+     Siete portadas FICTICIAS y un comic de homenaje (edicion de 18Z, cabeceras con diseno propio, sin marcas reales): dos grandes
      arriba y cinco abajo, con el texto dibujado en el lienzo (capa editable). El detalle y cualquier imagen
      exportada las rotulan «Edicion ficticia de 18Z». Nada obliga a leerlas. */
   const PORTADAS=[
-    {id:'mercurio',cab:'El Mercurio',tit:'Zombis: el Gobierno pide paciencia',papel:'#e8e0cb',banda:'#243a5e'},
-    {id:'tercera',cab:'La Tercera',tit:'Chile resiste. El Gobierno evalúa evaluarlo',papel:'#ece6d6',banda:'#1b1b1b'},
-    {id:'cuarta',cab:'La Cuarta',tit:'¡Se levantó el finao y pidió otra empaná!',papel:'#f4e47a',banda:'#c1272d'},
-    {id:'segunda',cab:'La Segunda',tit:'La Alameda avanza a paso de muerto',papel:'#dfe6d8',banda:'#3c6b4a'},
+    {id:'mercurio',cab:'El Mercurios',tit:'Zombis: el Gobierno pide paciencia',papel:'#e8e0cb',banda:'#243a5e'},
+    {id:'tercera',cab:'La Terceras',tit:'Chile resiste. El Gobierno evalúa evaluarlo',papel:'#ece6d6',banda:'#1b1b1b'},
+    {id:'cuarta',cab:'Las Cuartas',tit:'¡Se levantó el finao y pidió otra empaná!',papel:'#f4e47a',banda:'#c1272d'},
+    {id:'segunda',cab:'Las Segundas',tit:'La Alameda avanza a paso de muerto',papel:'#dfe6d8',banda:'#3c6b4a'},
     {id:'siglo',cab:'El Siglo',tit:'¡Los zombis unidos jamás serán vencidos!',papel:'#f0d8d2',banda:'#9b1c1c'},
     {id:'planb',cab:'Revista Plan B',tit:'¿Zombis en la micro? Cede el asiento',papel:'#cfe3ea',banda:'#1f6f8b'},
-    {id:'yahora',cab:'Revista ¿Y ahora?',tit:'¿Es zombi o solo te dejó en visto?',papel:'#f2d3e4',banda:'#a23b78'}
+    {id:'yahora',cab:'Revista ¿Y ahora?',tit:'¿Es zombi o solo te dejó en visto?',papel:'#f2d3e4',banda:'#a23b78'},
+    {id:'zelm',cab:'Cómic Zombies en La Moneda',tit:'Zombies en La Moneda',papel:'#2b1230',banda:'#d9263a'}
   ];
   const MURO={x:4150,w:360,y:183,h:165};
   const BCD={x:1280,w:150,texto:'VIRUS EN SANTIAGO · TODO VA A ESTAR BIEN'};
@@ -162,23 +163,25 @@ const Alameda=(()=>{
     g.fillStyle='#241623';g.fillRect(0,0,360,165);
     g.fillStyle='#cd9754';g.fillRect(0,0,360,2);g.fillRect(0,85,360,2);
     PORTADAS.forEach((p,i)=>{
-      const grande=i<2,w=grande?173:66,h=grande?78:70;
-      g.save();g.translate(grande?5+177*i:5+71*(i-2),grande?5:91);
+      const grande=i<2,w=grande?173:55,h=grande?78:70;
+      g.save();g.translate(grande?5+177*i:4+59.4*(i-2),grande?5:91);
       g.fillStyle=p.papel;g.fillRect(0,0,w,h);
       const tinta=i===0?'#192233':'#fffaf0';
       g.fillStyle=i===0?p.papel:p.banda;g.fillRect(0,0,w,grande?20:15);
       g.textAlign='center';g.fillStyle=tinta;
       g.font=['bold 19px Georgia,serif','900 17px sans-serif','italic 900 14px sans-serif',
-        'bold 12px Georgia,serif','bold 14px Georgia,serif','900 12px sans-serif','italic bold 12px serif'][i];
-      const cab=p.cab.replace('Revista ','');
+        'bold 12px Georgia,serif','bold 14px Georgia,serif','900 12px sans-serif','italic bold 12px serif','900 12px sans-serif'][i];
+      const cab=p.id==='zelm'?'ZOMBIES':p.cab.replace('Revista ','');
       g.fillText(i===1||i===4?cab.toUpperCase():cab,w/2,grande?16:12,w-4);
       g.fillStyle=p.banda;g.fillRect(2,grande?21:16,w-4,1);
+      if(p.id==='zelm'){g.drawImage(art[4],380,60,420,300,2,17,w-4,h-19);g.fillStyle='#7a0f3a88';g.fillRect(2,17,w-4,h-19);g.fillStyle='#ffe94a';g.textAlign='center';g.font='900 9px sans-serif';g.fillText('EN LA',w/2,h-15);g.fillText('MONEDA',w/2,h-5,w-6);g.restore();return;}
       g.fillStyle='#18131b';g.textAlign='left';
       g.font=grande?'bold 10px Georgia,serif':'bold 7px sans-serif';
       const tw=grande?101:w-6,lines=palabras(g,p.tit,tw);
       const step=Math.min(grande?11:8,(grande?48:44)/lines.length);
       lines.forEach((l,k)=>g.fillText(l,3,(grande?32:25)+k*step,tw));
       if(grande)g.drawImage(art[4],i?200:380,i?60:500,480,320,108,25,62,44);
+      else{const y=22+step*lines.length,f=h-8-y;g.drawImage(art[4],[0,0,1010,560,60,1180,780][i],[0,0,420,150,380,300,440][i],340,340*f/(w-6),3,y,w-6,f);}   // la foto ocupa lo que deje libre el titular
       g.fillStyle=p.banda;
       for(let j=0;j<3;j++)g.fillRect(3+j*w/3,h-5,w/3-6,1);
       g.restore();
