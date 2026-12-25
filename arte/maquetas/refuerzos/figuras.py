@@ -170,36 +170,32 @@ def logo(alto, letra=True, tono='#e07a28'):
 _marca = None
 
 
-def saco(quedan=8, dir=1, peso=0.):
-    """Saco de harina: algodón blanco, casi plano por delante, con orejas en las esquinas y la boca doblada hacia afuera.
-    Origen: el centro del fondo, donde lo sostiene la mano. La marca no se refleja (`dir`)."""
+def casco(dir=1, tono='amarillo', placa=True):
+    """Casco de minero visto a tres cuartos, mirando a la derecha: copa con nervio, ala, visera y la lámpara encendida al frente.
+    Origen: el centro de la cabeza a la altura del ala. La marca va del lado de quien mira; con `dir` -1 sale ya invertida, para
+    que al dar vuelta el dibujo se lea derecha."""
     global _marca
     if _marca is None: _marca = np.asarray(logo(900), F) / 255
-    H, W = _marca.shape; alto = 34.5; ancho = alto * W / H; cy = 22.6; B = 47.
-
+    H, W = _marca.shape; alto = 16.4; ancho = alto * W / H; cx, cy = -5.4, 11.6; copa, marca = tono, 'marca'
+    R = giro(52, 0, 0); f = R[:, 2]; l = R[:, 0]                                             # hacia dónde mira y su costado
     def m(p):
-        x = p[:, 0] * dir * 1.02; y = p[:, 1] - cy; i = np.clip(((.5 - y / alto) * H), 0, H - 1).astype(int); j = np.clip((x / ancho + .5) * W, 0, W - 1).astype(int)
-        den = (np.abs(y) < alto / 2) & (np.abs(x) < ancho / 2) & (p[:, 2] > 0); k = np.where(den, _marca[i, j], 0); n = np.where(k > .5, 'marca', 'harina').astype(object); t = np.ones(len(p), F)
-        t *= .985 + .015 * np.sign(np.sin(p[:, 0] * 3.1) * np.sin(p[:, 1] * 3.1))                                               # trama fina: algodón, no arpillera
-        c = (p[:, 2] < 3) & (np.abs(np.abs(p[:, 0]) - 23.2) < .5) & ((p[:, 1] * .9 % 1.6) < 1.) & (p[:, 1] < 40); t[c] = .55     # la costura del costado
-        b = (np.abs(p[:, 1] - 3.1) < .32) & ((p[:, 0] * .8 % 1.7) < 1.1); t[b & (n != 'marca')] = .55                          # y la del fondo
+        x = (p[:, 0] - cx) * dir * 1.; y = p[:, 1] - cy; i = np.clip(((.5 - y / alto) * H), 0, H - 1).astype(int); j = np.clip((x / ancho + .5) * W, 0, W - 1).astype(int)
+        d = (np.abs(y) < alto / 2) & (np.abs(x) < ancho / 2) & (p[:, 2] > 0); k = np.where(d, _marca[i, j], 0) > .5; q = p @ R; t = np.ones(len(p), F)
+        t[(np.abs(np.abs(q[:, 0]) - 4.6) < .45) & (p[:, 1] > 6)] = .72                                    # el nervio que cruza la copa
+        n = np.where(k, marca, copa).astype(object)
+        if placa: e = np.sqrt((x / 14.6) ** 2 + ((y + .2) / 10.) ** 2); n[(e < 1) & ~k & (p[:, 2] > 0)] = 'casblanco'; t[(np.abs(e - 1) < .045) & (p[:, 2] > 0)] = .5
         return n.astype(str), t
-    corta = lambda q: Prim(lambda p: np.maximum(q.d(p), p[:, 1] - B), q.c, q.r, m, 's', q.k)
-    P = [corta(q) for q in (caja(v(0, 22, 0), (23.4, 21.5, 11.5), 8.5, m, 's', 5), elip(v(0, 17, 1.5), (23.6, 17.5, 13.2), m, 's', 7), cono(v(-9, 34, 0), v(-9, B, 0), 12.5, 11.4, m, 's', 7), cono(v(9, 34, 0), v(9, B, 0), 12.5, 11.4, m, 's', 7))]
-    for s in (1, -1): P.append(cono(v(18 * s, 5.5, 0), v(25.6 * s, 1.4, .5), 4.2, 1.7, m, 's', 3.4))                            # las orejas del fondo
-    def ruedo(y, a, b, t):                                                                                                    # la boca doblada: un aro ovalado de verdad
-        def d(p):
-            k0 = np.sqrt((p[:, 0] / a) ** 2 + (p[:, 2] / b) ** 2) + 1e-6; k1 = np.sqrt((p[:, 0] / a ** 2) ** 2 + (p[:, 2] / b ** 2) ** 2) + 1e-6; e = k0 * (k0 - 1) / k1
-            return np.sqrt(e * e + (p[:, 1] - y) ** 2) - t
-        return Prim(d, v(0, y, 0), a + t, m, 'dobl', 2.4)
-    P += [ruedo(B - 2.4, 19.6, 11.6, 3.), ruedo(B + .6, 19.2, 11.2, 2.4)]
-    P.append(Prim(lambda p: np.maximum(np.sqrt(p[:, 0] ** 2 + (p[:, 2] / .5) ** 2) - 15.5, np.abs(p[:, 1] - B - 1.4) - .4) * .5, v(0, B, 0), 19, 'tinta', 'hoyo', 1))
-    for i, (x, y, z, a, b) in enumerate([(1, B + 4.4, 1, -7, 6), (-8, B + 4.2, -1, 22, 34), (8.5, B + 4.6, -1, -20, -34), (0, B + 9.4, 0, 5, 12)]):
-        if quedan > i: P += lingote(v(x, y, z), giro(b, 16, a), 'l%d' % i, .8)
-    for q in P:
-        if q.g not in ('s', 'dobl'): q.rel = 0
-    ab = arrugas([(v(x, 41, 9), 5.5, v(1, .02 * x, 0), 1.0, 1.0) for x in (-17, -9, 0, 9, 17)] + [(v(20 * s, 6, 5), 7, uni(v(1, 1.1 * s, 0)), .75, 1.) for s in (1, -1)] + [(v(21 * s, 26, 5), 7, uni(v(.5, 1, 0)), .6, .8) for s in (1, -1)], .07)
-    return P, ab
+    c = lambda q: Prim(lambda p: np.maximum(q.d(p), -p[:, 1] - .5), q.c, q.r, q.mat, q.g, q.k)
+    P = [c(elip(v(0, 0, 0), (20.6, 23.4, 23.4), m, 'copa', 1, R))]
+    def ala(p):
+        q = p @ R; a = np.sqrt((q[:, 0] / 23.6) ** 2 + (q[:, 2] / np.where(q[:, 2] > 0, 31., 25.6)) ** 2) - 1; y = q[:, 1] + .7 + .0035 * np.maximum(q[:, 2] - 10, 0) ** 2
+        return np.sqrt(np.maximum(a * 22, 0) ** 2 + np.maximum(np.abs(y) - .7, 0) ** 2) - .9
+    P.append(Prim(ala, v(0, 0, 0), 34, copa, 'ala', 1))
+    P.append(Prim(lambda p: np.maximum(np.sqrt(((p @ R)[:, 0] / 21.2) ** 2 + ((p @ R)[:, 2] / 24.) ** 2) * 21 - 21, np.abs(p[:, 1] - 2.) - 1.) * .8, v(0, 2., 0), 25, 'cinto', 'cinto', 1))
+    L = f * 24.5 + v(0, 11, 0); RL = giro(52, -4, 0)                                          # la lámpara
+    P += [caja(f * 21.5 + v(0, 10.5, 0), (5.6, 5.4, 2.6), 1.2, 'negro', 'base', 1, RL), rueda(L, 6.4, 3.1, 1., 'acero', 'lamp', 1, RL), rueda(L + f * 2.4, 4.9, 1.5, .8, 'luz', 'vid', 1, RL)]
+    for q in P: q.rel = 0
+    return P, None
 
 
 def lingote(c, R, g='l', e=1.):
@@ -465,12 +461,19 @@ def chinchinero(hijo=False):
 
 
 rampa('marca', ['#9a3400', '#ad3d00', '#ba4300', '#c44900', '#ce5509'])
-rampa('harina', ['#776d88', '#b9aeb6', '#e9e1d5', '#fbf5e8', '#ffffff'], .05)
 
 PIEZAS = {
-    'saco': (lambda: saco(4), (-31, -5, 31, 64)), 'saco2': (lambda: saco(2), (-31, -5, 31, 64)), 'saco1': (lambda: saco(1), (-31, -5, 31, 64)), 'panal': (panal, (-18, -16, 18, 14)), 'guagua': (guagua, (-16, -25, 16, 26)), 'gallina': (lambda: gallina(.5), (-34, -26, 30, 40)), 'gallina2': (lambda: gallina(-.7), (-34, -32, 30, 34)),
+    'casco': (casco, (-29, -8, 33, 28)), 'cascoi': (lambda: casco(-1), (-29, -8, 33, 28)), 'cascob': (lambda: casco(1, 'casblanco', False), (-29, -8, 33, 28)),
+    'panal': (panal, (-18, -16, 18, 14)), 'guagua': (guagua, (-16, -25, 16, 26)), 'gallina': (lambda: gallina(.5), (-34, -26, 30, 40)), 'gallina2': (lambda: gallina(-.7), (-34, -32, 30, 34)),
     'lingote': (lambda: (lingote(v(0, 0, 0), giro(28, 24, 0)), None), (-16, -11, 16, 11)),
 }
+
+
+rampa('amarillo', ['#8a4a05', '#c27a0c', '#eda818', '#ffc933', '#ffe88a'], .5, 30)
+rampa('casblanco', ['#8d8794', '#beb9c2', '#e6e2e4', '#fbf8f2', '#ffffff'], .35, 30)
+rampa('acero', ['#23222c', '#4a4957', '#7d7c8a', '#b1b0ba', '#e6e6ea'], .6, 20)
+rampa('luz', ['#ffd45a', '#ffe58c', '#fff3bf', '#fffbe6', '#ffffff'], .6, 10)
+rampa('cinto', ['#5a230a', '#8a3a10', '#b9551f', '#d06a2e', '#e27b3a'], .1)
 
 
 def donde(n):
@@ -489,12 +492,13 @@ def pieza(n, esc=2.5, ss=2):
 
 
 def juego():
-    """Lo que ya entró al juego: `assets/cobre-01.webp`, tres sacos (lleno, a medias, el último) y un lingote, en celdas de 156 x 174."""
+    """Lo que ya entró al juego: `assets/cobre-02.webp`, en celdas de 156 x 90 a 2,5 puntos por unidad: el casco mirando a la derecha,
+    el mismo con la marca invertida (para dar vuelta el dibujo sin que se lea al revés) y un lingote."""
     from multiprocessing import Pool
-    with Pool(4) as po: ims = po.map(pieza, ['saco', 'saco2', 'saco1', 'lingote'])
-    W = Image.new('RGBA', (156 * 4, 174))
+    with Pool(3) as po: ims = po.map(pieza, ['casco', 'cascoi', 'lingote'])
+    W = Image.new('RGBA', (156 * 3, 90))
     for i, im in enumerate(ims): W.paste(im, (156 * i, 0))
-    W.save(RAIZ + '/assets/cobre-01.webp', quality=94, method=6, exact=False); print('assets/cobre-01.webp', [i.size for i in ims], os.path.getsize(RAIZ + '/assets/cobre-01.webp'))
+    W.save(RAIZ + '/assets/cobre-02.webp', quality=94, method=6, exact=False); print('assets/cobre-02.webp', [i.size for i in ims], os.path.getsize(RAIZ + '/assets/cobre-02.webp'))
 
 
 if __name__ == '__main__':                                              # python3 figuras.py salida.png pieza pieza ...

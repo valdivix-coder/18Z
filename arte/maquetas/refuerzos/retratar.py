@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Láminas de los refuerzos (plan/REFUERZOS.md) sobre los fondos reales del juego. No cambia el juego.
-Uso: python3 retratar.py saco|bailarin|chinchineros|poderes|reparto [salida.webp]"""
+Uso: python3 retratar.py casco|bailarin|chinchineros|poderes|reparto [salida.webp]"""
 import base64, io, os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); RAIZ = os.path.abspath(os.path.join(AQUI, "../../..")); sys.path.insert(0, RAIZ + "/pruebas")
 from playwright.sync_api import sync_playwright
@@ -17,13 +17,13 @@ def P(titulo, bajada, encuadre, encima="", cam=2000, via=AL, foes=(), px=-400, p
 sp = lambda n, x, y, **k: "F.sp(x,'%s',%s,%s,{%s});" % (n, x, y, ",".join(f"{a}:{b}" for a, b in k.items()))
 def vuela(x, edad, dir, fase="vuela", en=None, alt=None): return "(()=>{const [r,a]=Equipo.arco(%d);proy=[{tipo:'cobre',fase:'%s',x0:%d,x:%s,y:428,dir:%d,edad:%d,alt:%s,k:4}];})();" % (edad, fase, x, en or "%d+%d*r" % (x, dir), dir, edad, alt or "a")
 L = {
- "saco": ("SACO DE CODELKO · YA EN EL JUEGO", 3, [
-  P("1 · LO SUJETA POR ABAJO", "Una mano al fondo, la otra adentro", (330, 200, 2.05), px=430, py=428, cam=2450, saco=99),
-  P("2 · SACA UNO", "Sale con un lingote y toma impulso", (330, 200, 2.05), px=430, py=428, cam=2450, saco=4),
-  P("3 · LO TIRA", "Lo suelta y vuelve a buscar otro", (330, 200, 2.05), px=430, py=428, cam=2450, saco=9, antes=vuela(430, 10, 1)),
-  P("AL OTRO LADO SE LEE IGUAL", "El nombre nunca queda al revés", (330, 150, 1.45), cam=2450, px=600, py=428, cara=-1, heroe="lamon", saco=12, antes=vuela(600, 15, -1), foes=[z(400, 440, 1)]),
-  P("EN LA CALLE", "Bota al primero y rebota a uno más", (285, 90, 1), cam=2450, px=380, py=428, heroe="tatan", saco=99, antes=vuela(380, 24, 1, "rebota", 655, 120) + "bursts=[{x:612,y:322,color:'#ffb323',life:.12}];", foes=[z(620, 446, -1, extra=CAE(1)), z(715, 430, -1)]),
-  P("EL LOGO, TODO NARANJO", "El signo del cobre, con peso y huesos", None),
+ "casco": ("CASCO DE MINERO · YA EN EL JUEGO", 3, [
+  P("1 · ESTÁ EN LA VEREDA", "Brilla entre la Biblioteca y el Santa Lucía", (195, 235, 1.85), px=300, py=428, cam=2370, heroe="elboris"),
+  P("2 · SE LO PONE", "Queda con las manos libres", (330, 215, 2.05), px=430, py=428, cam=2450, heroe="elboris", saco=99),
+  P("3 · TIRA LINGOTES", "Con su propio golpe de puño", (330, 215, 1.85), px=410, py=428, cam=2450, heroe="elboris", saco=8, antes=vuela(410, 11, 1)),
+  P("AL OTRO LADO SE LEE IGUAL", "La marca nunca queda al revés", (330, 150, 1.45), cam=2450, px=600, py=428, cara=-1, heroe="lamon", saco=9, antes=vuela(600, 15, -1), foes=[z(400, 440, 1)]),
+  P("BOTA Y REBOTA", "Bota al primero y salta a uno más", (285, 90, 1), cam=2450, px=380, py=428, heroe="tatan", saco=99, antes=vuela(380, 24, 1, "rebota", 655, 120) + "bursts=[{x:612,y:322,color:'#ffb323',life:.12}];", foes=[z(620, 446, -1, extra=CAE(1)), z(715, 430, -1)]),
+  P("EL CASCO", "La marca naranja va en una placa blanca", None),
  ]),
  "bailarin": ("EL BAILARÍN · SEGUNDA VUELTA", 3, [
   P("DE FRENTE", "Traje apretado con costuras y zapatillas", (292, 224, 1.98), sp("frente", 415, 428, sombra=44), cam=2050),
@@ -67,10 +67,10 @@ def reparto():
         f = io.BytesIO(); c.save(f, "PNG"); o.append((t, b, "data:image/png;base64," + base64.b64encode(f.getvalue()).decode()))
     return o
 def marca():
-    """El saco a tamaño grande."""
+    """El casco a tamaño grande."""
     from PIL import Image
     import figuras
-    c = Image.new("RGB", (1040, 880), (235, 223, 194)); s = figuras.pieza("saco", 11, 2); c.paste(s, ((1040 - s.width) // 2, (880 - s.height) // 2), s)
+    c = Image.new("RGB", (1040, 880), (235, 223, 194)); s = figuras.pieza("casco", 14, 2); c.paste(s, ((1040 - s.width) // 2, (880 - s.height) // 2), s)
     f = io.BytesIO(); c.save(f, "PNG"); return "data:image/png;base64," + base64.b64encode(f.getvalue()).decode()
 def main():
     cual = sys.argv[1]; sal = sys.argv[2] if len(sys.argv) > 2 else os.path.join(AQUI, cual + ".webp"); titulo, cols, paneles = L.get(cual) or ("LOS CUATRO · EN PAUSA", 4, []); fotos = reparto() if cual == "reparto" else []
@@ -91,7 +91,7 @@ def main():
                     pg.evaluate("a=>Arena.open(GRILLA.find(h=>h.id===a[0]),eval(a[1]))", [q["heroe"], q["via"]]); pg.wait_for_function("Arena.state.mode==='fight'"); pg.wait_for_function("probe('via!==Alameda||!!Armas.cobre')"); pg.wait_for_timeout(250); abierto = (q["heroe"], q["via"])
                     pg.evaluate("probe(\"cancelAnimationFrame(frame);scale=2;$('fight').width=1920;$('fight').height=1080;0\")")
                 cx, cy, k = q["encuadre"]; n = q["saco"]
-                eq = "delete p.eq;p.tiro=-99;" if n is None else "p.eq=Equipo.nuevo('cobre');p.tiro=%s;" % ("-99" if n > 40 else "steps+10-%d" % n)
+                eq = "delete p.eq;p.tiro=-99;route.tomadas?.clear();" if n is None else "p.eq=Equipo.nuevo('cobre');route.tomadas?.add('C01');p.tiro=%s;" % ("-99" if n > 40 else "steps+10-%d" % n)
                 foto = pg.evaluate("s=>probe(s)", """(()=>{cancelAnimationFrame(frame);steps=500;now=0;mode='ready';route.cam=%d;route.banner=0;p.x=%d;p.y=%d;p.face=%d;p.attack=0;p.moving=false;proy=[];bursts=[];%sfoes=[%s];%sfor(const e of foes)if(e.botado)e.botado=steps+20;draw();
                   const x=ctx;x.setTransform(2,0,0,2,0,0);%s;const c=document.createElement('canvas');c.width=1040;c.height=880;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(ctx.canvas,%d*2,%d*2,%d,%d,0,0,1040,880);return c.toDataURL('image/webp',.94);})()""" % (q["cam"], q["px"], q["py"], q["cara"], eq, ",".join(q["foes"]), q["antes"], q["encima"], cx, cy, 1040 / k, 880 / k))
             fotos.append((q["titulo"], q["bajada"], foto))
@@ -99,7 +99,7 @@ def main():
         cel = "".join(f'<figure><img src="{d}"><figcaption><b>{t}</b><span>{s}</span></figcaption></figure>' for t, s, d in fotos)
         h = f"""<!doctype html><meta charset=utf-8><style>@font-face{{font-family:Bungee;src:url(data:font/ttf;base64,{letra})}}*{{margin:0;box-sizing:border-box}}body{{width:1500px;background:#120e23;color:#fff6db;padding:26px;font:600 21px/1.25 Inter,"DejaVu Sans",sans-serif}}
         main{{display:grid;grid-template-columns:repeat({cols},1fr);gap:20px}}figure{{background:#1d1735;border:3px solid #3c3658;border-radius:10px;overflow:hidden}}img{{display:block;width:100%}}figcaption{{padding:11px 15px 14px}}b{{display:block;font:400 24px/1.2 Bungee;color:#c5ff41;margin-bottom:3px}}
-        header{{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 18px}}h1{{font:400 34px Bungee}}</style><header><h1>{titulo}</h1><span>{'Capturas del juego, versión de pruebas.' if cual == 'saco' else 'Dibujo provisional. Todavía no está en el juego.'}</span></header><main>{cel}</main>"""
+        header{{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 18px}}h1{{font:400 34px Bungee}}</style><header><h1>{titulo}</h1><span>{'Capturas del juego, versión de pruebas.' if cual == 'casco' else 'Dibujo provisional. Todavía no está en el juego.'}</span></header><main>{cel}</main>"""
         w = b.new_page(viewport={"width": 1500, "height": 400}, device_scale_factor=1.4); w.set_content(h, wait_until="load"); w.evaluate("document.fonts.ready"); w.wait_for_timeout(300); foto = w.screenshot(full_page=True); b.close()
         from PIL import Image
         Image.open(io.BytesIO(foto)).convert("RGB").save(sal, quality=90, method=6); print(sal, fallos or "sin errores")

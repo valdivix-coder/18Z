@@ -1618,10 +1618,10 @@ if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
   for(const tipo of ['pointerdown','keydown'])menu.addEventListener(tipo,e=>e.stopPropagation());
   menu.innerHTML='<h2>ELIGE DÓNDE PROBAR</h2><p>Sesión temporal · Tu campaña queda intacta</p><div></div><button id="volverNivel">VOLVER</button><button id="volverJuego">SALIR DE PRUEBAS</button>';
   document.body.append(menu);
-  for(const [id,label] of Object.entries({alameda:'01 · Alameda',metro:'02 · Metro L1',combinacion:'Los Héroes',linea2:'Metro L2',mc:'MC Zombie',cabina:'Cabina · 60 s',ramadas:'03 · Ramadas',fonda:'04 · Gran Fonda',final:'Final · última jefa',saco:'Saco CODELKO'})){
+  for(const [id,label] of Object.entries({alameda:'01 · Alameda',metro:'02 · Metro L1',combinacion:'Los Héroes',linea2:'Metro L2',mc:'MC Zombie',cabina:'Cabina · 60 s',ramadas:'03 · Ramadas',fonda:'04 · Gran Fonda',final:'Final · última jefa',casco:'Casco minero'})){
     if(['mc','cabina'].includes(id)&&!Jefes.tren)continue;
     const b=document.createElement('button');b.textContent=label;b.dataset.nivel=id;
-    b.onclick=()=>{menu.close();laboratorio18.punto=id;SEL.entrar({mc:'linea2',cabina:'linea2',final:'fonda',saco:'alameda'}[id]||id);};
+    b.onclick=()=>{menu.close();laboratorio18.punto=id;SEL.entrar({mc:'linea2',cabina:'linea2',final:'fonda',casco:'alameda'}[id]||id);};
     menu.querySelector('div').append(b);
   }
   $('volverNivel').onclick=()=>menu.close();

@@ -31,7 +31,7 @@ const Alameda=(()=>{
         &&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<86400
         &&(s.kills===[0,3,7,13,20,24][s.index]||(s.index===5&&s.kills===23))){      // 23: controles de antes de Paco Zombie
         const r={...s};if(r.papel!==true)delete r.papel;
-        if(r.cobre!==true)delete r.cobre;                       // F02: el ladrillo ya se tomo
+        if(r.cobre!==true)delete r.cobre;                       // F02: el casco ya se tomo
         if(r.eq!==undefined){const e=Equipo.sanear(r.eq);if(e?.tipo==='cobre')r.eq=e;else delete r.eq;}      // en la Alameda no hay otro equipo
         return r;
       }
@@ -197,8 +197,8 @@ const Alameda=(()=>{
     ctx.textAlign='center';ctx.fillStyle='#ffb75e';ctx.font='bold 12px monospace';
     ctx.fillText(BCD.texto,0,289,258);ctx.restore();
   }
-  /* ---------- F02 · el ladrillo de cobre ----------
-     Uno por partida, en la vereda entre la Biblioteca y el Santa Lucia. Al tomarlo se vuelve un saco de lingotes. Perder una vida
+  /* ---------- F02 · el casco de minero ----------
+     Uno por partida, en la vereda entre la Biblioteca y el Santa Lucia. Quien lo toma se lo pone y tira lingotes. Perder una vida
      antes del siguiente control lo devuelve; un control despejado anota que ya se tomo. Sin su dibujo no aparece. */
   const COBRE={id:'C01',tipo:'cobre',x:2760,y:440};
   const EN_PISO=[COBRE],NADA=[];                             // siempre el MISMO objeto: el gesto revalida la oferta por identidad

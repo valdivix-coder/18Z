@@ -1,6 +1,6 @@
 // 18Z · Equipo: las recogidas que cambian lo que hace el puño. MODULO COMPARTIDO.
 //
-// Lo usan el terremoto (D03), la parrilla (D04), la bazuca (D05) y el saco de lingotes (F02): cada una es una
+// Lo usan el terremoto (D03), la parrilla (D04), la bazuca (D05) y el casco de minero (F02): cada una es una
 // entrada de TIPOS con sus numeros, y `demo.js` solo conoce este contrato. Aquí
 // vive la parte pura (numeros, geometría del cono, elección de objetivos) para que
 // se pueda probar sin navegador ni dibujo; lo que toca al mundo vive en `demo.js`.
@@ -44,13 +44,13 @@ const Equipo=(()=>{
       vel:540,alcance:440,dano:46,menos:22,radio:88,
       colores:{centro:'#e6b04a',borde:'#c27a3a',mochila:'#d98f3a',letra:'#ffc06a'}
     },
-    // F02 · Saco de lingotes de CODELKO: una mano lo sostiene por abajo y la otra saca y tira. Ocho lingotes, uno cada 30
+    // F02 · Casco de minero de CODELKO: se lo pone quien lo toma y tira lingotes con la mano. Ocho, uno cada 30
     // pasos. El brazo lo suelta en el paso `suelta`, a `mano` unidades del cuerpo, y llega hasta 300 en arco corto. Al
     // primero le quita 34 y lo bota; de ahí rebota UNA vez, a uno solo de los que estén cerca, con 17.
     cobre:{
-      nombre:'LINGOTES',pasos:DURA,uso:'pulsar',inicial:8,max:8,coccion:0,espera:30,
+      nombre:'CASCO MINERO',pasos:DURA,uso:'pulsar',inicial:8,max:8,coccion:0,espera:30,
       vuelo:28,suelta:7,mano:40,alcance:300,dano:34,rebote:17,cerca:150,carril:60,salto:9,bota:.7,
-      colores:{centro:'#e27b3a',borde:'#b9551f',mochila:'#f6efdf',letra:'#ffb067'}
+      colores:{centro:'#ffc933',borde:'#c27a0c',mochila:'#ffc933',letra:'#ffd45a'}
     }
   };
   const nuevo=tipo=>{

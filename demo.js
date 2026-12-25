@@ -612,7 +612,7 @@ window.Arena = (() => {
     files.push('camina-'+hero.id,'cuerpo-'+hero.id);
     // La lámina adicional nunca retrasa la entrada ni sobrevive a un cambio de héroe.
     piezas=null;
-    if(via===Alameda&&!Armas.cobre)load('cobre-01').then(img=>{Armas.cobre=img;}).catch(()=>{});      // F02: sin su dibujo no hay ladrillo en la vereda, pero la pelea parte igual
+    if(via===Alameda&&!Armas.cobre)load('cobre-02').then(img=>{Armas.cobre=img;}).catch(()=>{});      // F02: sin su dibujo no hay casco en la vereda, pero la pelea parte igual
     if(hero.id!=='falzate')load('piezas-'+hero.id+'-01').then(img=>{if(run===serial)piezas=img;}).catch(()=>{});
     try{
       const loaded=await esperar(files,run,()=>{if(mode==='loading')$('stats').textContent='Seguimos cargando…';});
@@ -644,8 +644,8 @@ window.Arena = (() => {
       route=via.create(choice.id,false,{index:2,mc:true});
       entrarTren(laboratorio18.punto==='mc'?'mc':'intro');
     }
-    // «Saco CODELKO» de PRUEBAS: pasada la Biblioteca, con el ladrillo a la vista.
-    if(laboratorio18&&via===Alameda&&laboratorio18.punto==='saco'){route=via.create(choice.id,false,{index:2,kills:7});reset();}
+    // «Casco minero» de PRUEBAS: pasada la Biblioteca, con el casco a la vista.
+    if(laboratorio18&&via===Alameda&&laboratorio18.punto==='casco'){route=via.create(choice.id,false,{index:2,kills:7});reset();}
     // «Final» de PRUEBAS: la ultima jefa, a punto de caer. El Toño aparece junto a la grieta, que es el suyo.
     if(laboratorio18&&via===Fonda&&laboratorio18.punto==='final'){
       route=via.create(choice.id,false,{index:4,score:12000,kills:96,elapsed:900,consumos:['corazon','arma']});reset();
@@ -1082,7 +1082,7 @@ window.Arena = (() => {
      `tick`), asi la pausa no lo gasta. Lo puro (numeros, cono, objetivos) vive en
      `Equipo`; aqui solo lo que toca al mundo. */
   function equipar(tipo){
-    p.eq=Equipo.nuevo(tipo);p.arma=null;                 // dos manos: el saco y un letrero no caben juntos
+    p.eq=Equipo.nuevo(tipo);p.arma=null;                 // el puño hace una sola cosa: o tira lingotes o usa el arma de la calle
     cancelCharge();queued=null;fired=keys.has('hit');   // el dedo que ya estaba en J no carga el especial
     A.fx('power',p.x);
     notice('¡'+Equipo.TIPOS[tipo].nombre+'!   /   '+(Equipo.TIPOS[tipo].uso==='mantener'?'MANTÉN ':'TOCA ')+(touch.matches?'PUÑO':'J'),120);
@@ -1149,6 +1149,7 @@ window.Arena = (() => {
     if(p.eq.municion<=0)retirarEquipo();     // la sexta: el proyectil sigue, el puño vuelve (sin septimo tiro)
   }
   // F02: el lingote sale de la mano a los siete pasos de pulsar. Hasta entonces viaja con quien lo tira y no toca a nadie.
+  const tirando=()=>p.eq?.tipo==='cobre'&&!p.jump&&desdeTiro()<TIRO.fin;      // al tirar se planta, igual que al pegar un puño
   function lanzarLingote(){
     const T=Equipo.TIPOS.cobre;
     p.eq.municion--;p.eq.espera=T.espera;
@@ -1257,7 +1258,7 @@ window.Arena = (() => {
         }
       }
       if(!p.eq)return;
-      if(eq.tipo==='cobre'&&!eq.municion&&steps-(p.tiro-10)>=14){retirarEquipo();return;}      // con el octavo ya en el aire, bota el saco
+      if(eq.tipo==='cobre'&&!eq.municion&&steps-(p.tiro-10)>=14){retirarEquipo();return;}      // con el octavo ya en el aire, se le cae el casco
     }
     if(--eq.pasos<=0){
       // Agotado: vuelve el puño. Si J sigue abajo no carga el especial: hay que
@@ -1268,6 +1269,7 @@ window.Arena = (() => {
   // Agotado el equipo (o gastada la ultima empanada): vuelve el puño. Si J sigue abajo no
   // carga el especial: hay que soltar y volver a pulsar (`fired` se limpia al soltar).
   function retirarEquipo(){
+    if(p.eq?.tipo==='cobre')proy.push({tipo:'cobre',casco:true,fase:'cae',x0:p.x,x:p.x,x1:p.x,y:p.y,dir:-p.face,mira:p.face,edad:60,k:0,alt:158,alt1:158});      // se le cae el casco
     p.eq=null;p.ofrece=null;held=0;fired=keys.has('hit');
     A.fx('click',p.x);
   }
@@ -1563,7 +1565,7 @@ window.Arena = (() => {
   const tope=(v,n)=>Math.min(n,v||0);
   function semillaDeTraspaso(){
     return {hp:p.hp,lives:route.safe.lives,kills,score:tope(score,99000),elapsed:now,best:tope(p.best,200),assist:!!p.usedAssist,
-      eq:via===Alameda?null:Equipo.guardable(p.eq)};      // el saco se queda en la Alameda
+      eq:via===Alameda?null:Equipo.guardable(p.eq)};      // el casco se queda en la Alameda
   }
   // R01: si ese heroe ya tiene una partida de la Linea 1, el traspaso no la pisa
   // en silencio. El primer toque pide confirmar; solo uno posterior (pasados
@@ -1933,7 +1935,7 @@ window.Arena = (() => {
     let x=dx+Number(keys.has('right'))-Number(keys.has('left'));
     let y=dy+Number(keys.has('down'))-Number(keys.has('up'));
     const norm=Math.max(1,Math.hypot(x,y));
-    p.moving=dodging||(!throwing && !p.hurt && (!p.attack||p.jump) && Math.hypot(x,y)>0);
+    p.moving=dodging||(!throwing && !p.hurt && (!p.attack||p.jump) && !tirando() && Math.hypot(x,y)>0);
     if(p.moving&&!dodging){
       p.x+=x/norm*218*dt; p.y+=y/norm*133*dt;
       if(Math.abs(x)>.15&&!p.attack) p.face=Math.sign(x);
@@ -2204,9 +2206,10 @@ window.Arena = (() => {
       for(let x=0;x<=m.w;x++){const l=x<m.w&&lleno(m,x,y);if(l&&x0<0)x0=x;if(!l&&x0>=0){const t=[x0,x-1],d=cx<t[0]?t[0]-cx:cx>t[1]?cx-t[1]:0;if(x-x0>40&&(!mejor||d<mejor.d))mejor={t,d};x0=-1;}}
       if(mejor){q.push(mejor.t);sx+=(mejor.t[0]+mejor.t[1])/2;n++;}
     }
+    const uy=m.H/177;let mf=0;for(let y=Math.round(y0+6*uy);y<y0+13*uy;y++)for(let x=m.w-1;x>mf;x--)if(lleno(m,x,y)){mf=x;break;}      // la frente
     let mx=0,my=m.H*.3;
     for(let y=Math.floor(m.H*.17);y<m.H*.42;y++)for(let x=m.w-1;x>mx;x--)if(lleno(m,x,y)){mx=x;my=y;break;}
-    return {cima:[cx,y0],cinta:[n?sx/n:cx,m.H*.53,n?q.map(t=>(t[1]-t[0])/2).sort((u,v)=>u-v)[n>>1]:40],mano:[mx,my]};
+    return {cima:[cx,y0],frente:[mf,y0],cinta:[n?sx/n:cx,m.H*.53,n?q.map(t=>(t[1]-t[0])/2).sort((u,v)=>u-v)[n>>1]:40],mano:[mx,my]};
   }
   function preparaAnclas(){
     if(anclas.has(art[1]))return;
@@ -2238,11 +2241,21 @@ window.Arena = (() => {
     g.globalCompositeOperation='source-in';g.drawImage(forro,0,0);g.globalCompositeOperation='source-over';
     ctx.drawImage(sastre,0,0,W,H,-w/2+adjust,-h+4,w,h);
   }
-  function dibujaCorona(q,idx,cuadro,w,h,box,adjust){
-    if(hero.id!=='tatan')return;
-    const c=anclas.get(art[1]),at=c&&(q?c.marcha[cuadro]:c.fijas[idx]).cima;if(!at)return;      // decorativa: no cuenta para el cuerpo
-    const e=h/box[3];corona([-w/2+adjust+at[0]*e,-h+4+at[1]*e],h/177);
+  // Lo que se lleva en la cabeza: la aureola de Tatan y el casco de minero (F02). Decorativo: no cuenta para el cuerpo.
+  function dibujaTocado(q,idx,cuadro,w,h,box,adjust){
+    const c=anclas.get(art[1]),at=c&&(q?c.marcha[cuadro]:c.fijas[idx]),e=h/box[3];
+    if(at)tocado(at,([x,y])=>[-w/2+adjust+x*e,-h+4+y*e],h/177);
   }
+  function tocado(at,P,k=1){
+    const con=p.eq?.tipo==='cobre'&&!!Armas.cobre,f0=anclas.get(art[1]).fijas[0],c=[P(at.frente)[0]-(f0.frente[0]-f0.cima[0])*177/atlas[hero.id][0][3]*k,P(at.cima)[1]];      // desde la frente: en el poder, la palma abierta corria la coronilla
+    if(con){
+      const [x]=P(at.frente),[dx,dy,s,a]=CASCO[hero.id];
+      ctx.save();ctx.translate(x+dx*k,c[1]+dy*k);ctx.rotate(a);Armas.casco(ctx,p.face,s*k);ctx.restore();
+    }
+    corona(con?[c[0],c[1]-8*k]:c,k);
+  }
+  // Donde cae el centro del ala: desde la frente (la punta de adelante de la cabeza, a media frente) y la coronilla; tamaño y ladeo.
+  const CASCO={elboris:[-18,13,.82,-.06],eltono:[-17,10,.8,-.06],falzate:[-19,13,.86,-.06],lamami:[-18,10,.84,-.06],lamon:[-18,12,.84,-.06],tiaevelyn:[-18,10,.82,-.06],pedrito:[-17,10,.8,-.06],tatan:[-18,13,.82,-.06]};
   function corona([x,y],k=1){
     if(hero.id!=='tatan')return;
     const luz=cards.some(c=>c.type==='destello'),rx=(luz?27:23)*k,ry=6.5*k;
@@ -2499,9 +2512,11 @@ window.Arena = (() => {
     const strike=p.attack && p.age>=moves[p.kind].wind;
     const plant=p.kind==='kick' && !p.hurt && !p.moving && !strike &&
       (p.attack || p.cool>moves.kick.recover-5);
-    const usa=player&&!p.moving&&!p.hurt&&(p.eq?.activo||steps<p.tiro);      // rociar o disparar: el brazo se estira
+    // F02 · Tirar un lingote usa los dibujos de siempre: la guardia con el lingote en el puño y, al soltarlo, el brazo estirado.
+    const tira=player&&p.eq?.tipo==='cobre'&&!p.jump&&!p.hurt&&!p.attack&&!p.grip&&!p.moving?desdeTiro():Infinity,estira=tira>=TIRO.estira&&tira<TIRO.fin;
+    const usa=player&&!p.moving&&!p.hurt&&(p.eq?.activo||(p.eq?.tipo==='cobre'?estira:steps<p.tiro));      // rociar o disparar: el brazo se estira
     const larga=player&&!p.eq?p.arma?.id||(p.rota&&p.kind==='hit'&&p.mv&&steps-p.rota.desde<14?p.rota.id:null):null;
-    const lleva=player&&!!(p.eq||(larga&&armaDe(larga)));
+    const lleva=player&&!!((p.eq&&p.eq.tipo!=='cobre')||(larga&&armaDe(larga)));      // con el casco las manos van libres: nada que armar
     let idx=player?(route?.tren?.tira||p.grip||(usa&&!p.attack&&!p.jump)?3:p.jump&&!strike?1:strike?({power:5,kick:4,hit:3})[p.kind]:plant?2:p.moving?[1,2][walk%2]:0)
       :(a.heavy&&!a.jefe?3:0)+(a.attack||(a.jefe&&['carga','aire','fuego'].includes(poseJefe))?2:walk%2);
     // con algo en las manos, quieto o golpeando, los brazos se arman aparte (cuerpos.js): las dos poses comparten las piernas
@@ -2599,14 +2614,19 @@ window.Arena = (() => {
       const [mx,my]=[[152,250],[622,250],[1030,196]][idx],q=w/box[2];
       ctx.save();ctx.translate((mx-box[0])*q-w/2+adjust,(my-box[1])*q-h+4);ctx.rotate(idx===2?-.35:-.62);ctx.scale(q*.92,q*.92);Jefes.sarten(ctx);ctx.restore();
     }
+    if(tira<TIRO.fin){
+      if(!REDUCE)ctx.transform(1,0,tira<TIRO.estira?.07*(tira+1)/3:tira<TIRO.suelta?-.05:-.05*(TIRO.fin-tira)/5,1,0,0);      // se echa atras y se va adelante; los pies no se mueven
+      const e=h/box[3];if(tira>=1&&tira<TIRO.suelta)enPuño(estira,([x,y])=>[-w/2+adjust+(x-(estira?0:box[0]))*e,-h+4+(y-(estira?0:box[1]))*e],h/177);
+    }
     ctx.drawImage(traje?traje.img:marcha?marcha.hoja:player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
-    if(player)dibujaCorona(!!marcha,idx,cuadro,w,h,box,adjust);
+    if(player)dibujaTocado(!!marcha,idx,cuadro,w,h,box,adjust);
     if(!player&&a.blindado&&!a.fase2)dibujaEscudo(a,box,w,h,adjust);
     if(porta&&puños)conEquipoDelante(porta,puños,art[1],box,w,h,adjust,larga,idx);
     if(player&&route?.fin&&!p.jump)dibujaPanuelo(h/box[3],box,-w/2+adjust,-h+4);
     ctx.restore();
   }
   // El pañuelo de la cueca, en el puño de adelante. Medido en el dibujo quieto de cada luchador, en pixeles de su atlas.
+  const TIRO={estira:3,suelta:Equipo.TIPOS.cobre.suelta,fin:12};
   const PUNO={pedrito:[243,84],lamon:[234,92],eltono:[246,106],tatan:[244,110],lamami:[247,109],elboris:[241,92],tiaevelyn:[229,100],falzate:[246,102]};
   function dibujaPanuelo(e,box,x0,y0){
     const [u,v]=PUNO[hero.id];
@@ -2656,8 +2676,8 @@ window.Arena = (() => {
       }
       if(t<0){q.g=[q.g[0]-(anda?1:0),q.g[1]+respira*.6+(REDUCE||!anda?0:Math.cos(fase*2)*1.6)];const b=respira*.03+(REDUCE||!anda?0:Math.sin(fase*2-.8)*.035);q.a+=b;q.d=[Math.cos(q.a)*q.k,Math.sin(q.a)*q.k,q.d[2]];}      // en guardia la punta oscila: el peso se atrasa un poco
       Object.assign(q,Cuerpos.agarre(q));q.eje=[q.a,q.a];if(Cuerpos.LARGAS[larga].una){q.lejos=Cuerpos.LARGAS[larga].libre;q.eje=[q.a,null];}}
-    else{q=Cuerpos.equipo(p.eq.tipo,{usa:p.eq.activo&&!anda,n:anda&&p.eq.tipo!=='cobre'?Infinity:desdeTiro(),t:now,quieto:REDUCE});if(p.eq.tipo==='terremoto')q=acerca('terremoto',q);
-      if(anda&&!REDUCE&&p.eq.tipo!=='parrilla'){const y=Math.cos(fase*2-(q.tubo?1.1:0))*(q.tubo?.9:.35);for(const k of ['cerca','lejos','lanza','tubo','saco'])if(q[k])q[k]=[q[k][0],q[k][1]+y];}}
+    else{q=Cuerpos.equipo(p.eq.tipo,{usa:p.eq.activo&&!anda,n:anda?Infinity:desdeTiro(),t:now,quieto:REDUCE});if(p.eq.tipo==='terremoto')q=acerca('terremoto',q);
+      if(anda&&!REDUCE&&p.eq.tipo!=='parrilla'){const y=Math.cos(fase*2-(q.tubo?1.1:0))*(q.tubo?.9:.35);for(const k of ['cerca','lejos','lanza','tubo'])if(q[k])q[k]=[q[k][0],q[k][1]+y];}}
     if(piezas&&q.tubo){
       // Alinea los dos puños con el cañón elevado. El retroceso sigue siendo el de equipo().
       for(const k of ['tubo','lejos','cerca'])q[k][1]-=9;
@@ -2692,11 +2712,6 @@ window.Arena = (() => {
     // si un brazo no alcanza, lo que se mueve es el ARMA hacia el cuerpo: las manos nunca se sueltan de lo que toman
     const pieza=larga?'g':q.lanza?'lanza':q.tubo?'tubo':null;
     if(pieza&&!(larga&&Cuerpos.LARGAS[larga].una)){q={...q,cerca:[...q.cerca],lejos:[...q.lejos],[pieza]:[...q[pieza]]};for(let i=0;i<4;i++)for(const k of ['cerca','lejos']){const H=R(q[k]),B=dobla(k),x=B.H[0]-H[0],y=B.H[1]-H[1];if(Math.hypot(x,y)<.02)continue;for(const c of [pieza,'cerca','lejos'])q[c]=[q[c][0]+x,q[c][1]+y];}cerca=dobla('cerca');lejos=dobla('lejos');}
-    if(q.saco){                                   // el saco se apoya donde llega la palma
-      if(!piezas)q.lejos[1]+=7;                   // sin palma dibujada lo sostiene el puño, y se tiene que ver por debajo
-      const u=[...q.lejos];for(let i=0;i<4;i++){const H=R(q.lejos),B=dobla('lejos');q.lejos=[q.lejos[0]+B.H[0]-H[0],q.lejos[1]+B.H[1]-H[1]];}
-      const x=q.lejos[0]-u[0],y=q.lejos[1]-u[1];q.saco=[q.saco[0]+x,q.saco[1]+y];q.cerca=[q.cerca[0]+x*q.sigue,q.cerca[1]+y*q.sigue];lejos=dobla('lejos');cerca=dobla('cerca');
-    }
     const filas=D.une[0]+(anda?4:Math.abs(q.cuerpo)>.02?7:2),tronco=()=>{
       if(piezas){
         const giro=gira>.66?2:anda||!larga||gira>.12?1:0;
@@ -2707,17 +2722,17 @@ window.Arena = (() => {
           g.beginPath();g.ellipse(0,0,29*U,21*U,0,0,7);g.clip();
           g.drawImage(piezas,229,420,60,48,-34*U,-25*U,71*U,50*U);g.restore();
         }
-        corona(M.P(anclas.get(art[1]).fijas[3].cima));return;
+        tocado(anclas.get(art[1]).fijas[3],M.P);return;
       }
       const tx=anda?D.talle:0,f=1-.15*Math.max(0,gira),cx=D.eje;      // al rotar se ve mas angosto; la cabeza no: sigue mirando al frente
       if(f>.995)g.drawImage(torso,tx,0,D.torso[0],filas,M.x0,M.y0,D.torso[0]*U,filas*U);
       else{for(let y=62;y<filas;y+=6){const v=Cuerpos.mezcla(f,1,Cuerpos.suave((y-70)/(D.une[0]-74))),b=Math.min(7,filas-y);g.drawImage(torso,0,y,D.torso[0],b,M.x0+cx*U*(1-v),M.y0+y*U,D.torso[0]*U*v,b*U);}      // en franjas: angosto en los hombros, entero en la cintura
         g.drawImage(torso,0,0,D.torso[0],70,M.x0,M.y0,D.torso[0]*U,70*U);}
-      corona(M.P(anclas.get(art[1]).fijas[3].cima));};
+      tocado(anclas.get(art[1]).fijas[3],M.P);};
     if(piezas){
       cerca.piezas=lejos.piezas=piezas;
-      cerca.agarre=larga?1:q.saco?(q.lleva?6:1):q.lanza?3:q.tubo?1:q.pan!=null?6:q.suelta?7:1;
-      lejos.agarre=q.saco?7:larga?(Cuerpos.LARGAS[larga].una?4:0):q.lanza?2:q.tubo?0:4;
+      cerca.agarre=larga?1:q.lanza?3:q.tubo?1:q.pan!=null?6:q.suelta?7:1;
+      lejos.agarre=larga?(Cuerpos.LARGAS[larga].una?4:0):q.lanza?2:q.tubo?0:4;
     }
     const mano=(B,c,que)=>Cuerpos.brazo(g,torso,D,U,B,c,que);
     if(larga){
@@ -2745,15 +2760,6 @@ window.Arena = (() => {
         g.save();g.beginPath();g.rect(M.x0+(D.une[2]-30)*U,M.y0-5*U,86*U,87*U);g.clip();tronco();g.restore();
       }
       mano(cerca,true,'mano');mano(lejos,false,'mano');
-    }else if(p.eq.tipo==='cobre'){
-      // La palma de adelante va por debajo; la otra entra a la boca por detras de la tela y sale por delante con un lingote.
-      lejos.phi=.1;const [sx,sy]=R(q.saco),queda=p.eq.municion+(q.lleva?1:0);
-      tronco();mano(lejos,false);if(q.dentro)mano(cerca,true);
-      g.save();g.translate(sx,sy);Armas.saco(g,queda,p.face);g.restore();
-      if(!q.dentro){
-        if(q.lleva){g.save();g.translate(cerca.H[0]+Math.cos(cerca.phi)*3,cerca.H[1]+Math.sin(cerca.phi)*3);g.rotate(cerca.phi+1.4);Armas.lingote(g);g.restore();}
-        mano(cerca,true);
-      }
     }else{
       const z=hondo(p.y),tira=!q.suelta&&!p.jump,an=cerca.phi-Math.PI/2+(Math.cos(cerca.phi-Math.PI/2)<0?Math.PI:0);      // la goma de la manilla, atravesada en el puño
       tronco();g.save();g.translate(...M.P([D.une[2]-1,D.une[0]+15]));Armas.delantal(g,p.face,anda?21:26,false,anda?-6+(REDUCE?0:Math.sin(fase*2)*3):respira*1.3-q.cuerpo*60);g.restore();
@@ -2763,6 +2769,11 @@ window.Arena = (() => {
       mano(cerca,true);
     }
     g.restore();
+  }
+  // El lingote que se lleva en el puño de adelante: asoma por detras de los dedos. `P`: de pixeles del dibujo a la pantalla.
+  function enPuño(estira,P,k){
+    const m=Cuerpos.MANOS[hero.id].p[3],[x,y]=P(estira?[m[2],m[3]]:PUNO[hero.id]);
+    ctx.save();ctx.translate(x+(estira?9:1)*k,y+(estira?-3:-9)*k);ctx.rotate(estira?-.25:-1.2);Armas.lingote(ctx,k);ctx.restore();
   }
   // Vuelve a dibujar solo un circulo: el puño por encima de lo que toma.
   function repinta([x,y],f,r=10){ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();f();ctx.restore();}
@@ -2790,9 +2801,6 @@ window.Arena = (() => {
       viste(hoja,box,w,h,adjust,g=>{g.translate(hx-15*u,hy+49*u);g.scale(u,u);Armas.correa(g);});
       ctx.scale(u,u);puño(idx===4?adelante:atras);
     }else if(p.eq?.tipo==='bazuca'){ctx.scale(u,u);puño(idx===4?adelante:atras);}
-    else if(p.eq?.tipo==='cobre'){             // la patada, el poder y el agarre piden una mano: el saco cuelga de la otra, tomado por el borde
-      ctx.scale(u,u);ctx.save();ctx.translate(...atras);ctx.rotate(.1);ctx.translate(-9,50);Armas.saco(ctx,p.eq.municion,p.face);ctx.restore();puño(atras);
-    }
     else if(larga&&idx===4){                   // en la patada no se cambian las manos: la de adelante en la base, la de atras arriba y el arma hacia el hombro de atras
       ctx.scale(u,u);const L=Cuerpos.LARGAS[larga],dos=!L.una&&larga!=='bate',f=dos?adelante:atras;
       ctx.save();ctx.translate(...f);ctx.rotate(dos?Math.atan2(atras[1]-adelante[1],atras[0]-adelante[0]):-2.05);ctx.translate(dos?30:-L.c,0);via.dibujaArma?.(ctx,larga,p.arma?p.arma.usos:0,p.face);ctx.restore();
@@ -2958,11 +2966,13 @@ window.Arena = (() => {
       if(q.tipo==='cobre'){
         const z=hondo(q.y),n=q.edad-Equipo.TIPOS.cobre.suelta,s=q.fase==='vuela'?1-Cuerpos.suave(Math.max(0,n)/8):0;
         if(n<0&&!p.hurt&&p.eq?.tipo==='cobre')continue;             // todavia va en la mano
-        const piso=q.fase==='cae'&&q.alt<=0;
-        ctx.save();ctx.translate(q.x+q.dir*9*s*z,q.y-(Math.max(piso?7:9,q.alt)+10*s)*z);ctx.scale(q.dir*z,z);
+        const piso=q.fase==='cae'&&q.alt<=0,b3=atlas[hero.id][3],m3=Cuerpos.MANOS[hero.id].p[3],e3=177/b3[3],puño=[-b3[2]*e3/2+offsets[hero.id][3]+m3[2]*e3+9,176-m3[3]*e3];
+        ctx.save();ctx.translate(q.x+q.dir*(puño[0]-Equipo.TIPOS.cobre.mano)*s*z,q.y-(Math.max(piso?7:9,q.alt)+(puño[1]-112)*s)*z);      // sale del puño estiradoctx.scale(q.dir*z,z);
         if(q.fase==='cae')ctx.globalAlpha=Math.min(1,(46-q.k)/12);
         else if(!REDUCE&&n>0){ctx.globalAlpha=.55;ctx.strokeStyle='#ffc58a';ctx.lineCap='round';for(const [y,l] of [[-6,30],[1,44],[8,26]]){ctx.lineWidth=y===1?4:2.5;ctx.beginPath();ctx.moveTo(-15,y);ctx.lineTo(-15-l*Math.min(1,n/6),y);ctx.stroke();}ctx.globalAlpha=1;}
-        ctx.rotate(REDUCE||piso?0:Math.max(0,n)*.42);Armas.lingote(ctx,1.05);ctx.restore();continue;
+        if(q.casco){ctx.scale(q.dir*q.mira,1);ctx.rotate(REDUCE||piso?0:-q.k*.05);Armas.casco(ctx,q.mira,.8);}
+        else{ctx.rotate(REDUCE||piso?0:Math.max(0,n)*.42);Armas.lingote(ctx,1.05);}
+        ctx.restore();continue;
       }
       const z=hondo(q.y),pan=q.tipo!=='bazuca',n=pan?q.edad-Cuerpos.LANZA:q.edad;
       if(pan&&n<0&&!p.moving&&!p.jump&&!p.hurt&&p.eq?.tipo==='parrilla'&&desdeTiro()<Cuerpos.LANZA)continue;
@@ -3107,6 +3117,7 @@ window.Arena = (() => {
     }
     if(p.eq){
       const T=Equipo.TIPOS[p.eq.tipo];
+      if(p.eq.tipo==='cobre'){ctx.save();ctx.translate(228,104);Armas.casco(ctx,1,.7);ctx.restore();}
       if(p.eq.tipo==='terremoto'){ctx.save();ctx.translate(238,118);ctx.scale(.62,.62);Armas.vaso(ctx);ctx.restore();}
       text(T.nombre+'   '+Math.ceil(p.eq.pasos/60)+' S',22,100,15,T.colores.letra||T.colores.borde);
       ctx.fillStyle='#3a2a44';ctx.fillRect(22,113,200,4);
