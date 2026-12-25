@@ -10,7 +10,7 @@
 - **Final elegido por mí, sin confirmar:** la señal era la banda; el Congreso votó feriado; el podio sigue vacío y nadie lo echó de menos. El arte es el que ya existía.
 - **Zona de pruebas:** «Final · última jefa» deja a Lucía a punto de caer. Con El Toño, junto a la grieta.
 - **El final queda en pausa** (Simón, 25 dic): sigue en la rama tal como está; no cambiar su historia ni encargar su arte hasta que lo pida.
-- **Plan ampliado:** bloque F con siete refuerzos y su [maqueta](../arte/maquetas/refuerzos/lamina.webp), en [REFUERZOS.md](REFUERZOS.md). Dominio evaluado en [DOMINIO.md](DOMINIO.md).
+- **Plan ampliado:** bloque F, la Alameda ampliada, en cinco fases con sus láminas: [REFUERZOS.md](REFUERZOS.md). Dominio evaluado en [DOMINIO.md](DOMINIO.md).
 - **Regresión completa:** 46 de 46 suites, 3643 comprobaciones, sobre `ecfdb7c`. Después solo cambiaron el alto del retrato con dos acciones (ALAMEDA quedaba bajo el borde) y las columnas del menú de pruebas; se repitieron las nueve suites que miran esas pantallas, en verde. 17 mutaciones de `test-final`, todas caen.
 - **NO hecho:** teléfono real, oír la cuarta nota en un parlante, jugarlo de punta a punta con una persona.
 

@@ -99,9 +99,9 @@ PLAN = [
  ]),
  # Pedidos de Simón del 24 y 25 de diciembre. Diseño en plan/REFUERZOS.md.
  ("Etapa F · Refuerzos", [
-   ("Saco de lingotes de cobre", 0, ""), ("El bailarín de rojo y azul baja a ayudar", 0, ""),
-   ("Los chinchineros espantan a los zombis", 0, ""), ("El Papito jugable", 0, ""),
-   ("La Camilita jugable", 0, ""), ("La Abuela jugable", 0, ""), ("La Fiera jugable", 0, ""),
+   ("Diarios y noticieros que se leen y se comentan", 0, ""), ("Saco de lingotes de CODELKO", 0, ""),
+   ("El bailarín de rojo y azul baja a ayudar", 0, ""), ("Los chinchineros espantan a los zombis", 0, ""),
+   ("El Papito jugable", 0, ""), ("La Fiera jugable", 0, ""), ("La Abuela jugable", 0, ""), ("La Camilita jugable", 0, ""),
  ]),
 ]
 
@@ -169,7 +169,7 @@ def dibuja(destino):
     texto(1351, 721, "AVANCE", 24, claro, "b", "rm")
     d.line((85, 768, 1351, 768), fill=pista, width=2)
     filas = ["Base técnica", "Demo inicial", "Arranque y móviles", "La Alameda",
-             "Metro", "Ramadas", "Gran Fonda Gran", "Refuerzos"]
+             "Metro", "Ramadas", "Gran Fonda Gran", "Alameda ampliada"]
     for i, (nombre, (_, ts)) in enumerate(zip(filas, PLAN, strict=True)):
         h, n = sum(t[1] for t in ts), len(ts)
         p = h/n

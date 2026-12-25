@@ -19,7 +19,7 @@ b64 = lambda r: base64.b64encode(open(os.path.join(RAIZ, r), "rb").read()).decod
 def paradas():
     P = avance.PLAN
     base = (P[0][1] + P[1][1])
-    orden = [("Base y demo", base)] + [(n, t) for (_, t), n in zip(P[2:], ["En teléfono", "Alameda", "Metro", "Ramadas", "Gran Fonda", "Refuerzos"], strict=True)]
+    orden = [("Base y demo", base)] + [(n, t) for (_, t), n in zip(P[2:], ["En teléfono", "Alameda", "Metro", "Ramadas", "Gran Fonda", "Alameda +"], strict=True)]
     return orden
 
 def canal(t):
@@ -29,7 +29,7 @@ def canal(t):
 CORTO = {"Cinco arranques fríos y cinco calientes en iPhone": "Arranque iPhone", "Lo mismo en un Android de gama media": "Arranque Android",
  "Póster antes de 1,5 s, medido en aparato": "Póster en 1,5 s", "Pelea en menos de 3 s, medido en aparato": "Pelea en 3 s",
  "60 fps en gama media, 30 en modo reducido": "60 cuadros/seg.", "Errores al volver de segundo plano, en aparato": "Volver a la app",
- "Saco de lingotes de cobre": "Lingotes de cobre", "El bailarín de rojo y azul baja a ayudar": "El bailarín", "Los chinchineros espantan a los zombis": "Chinchineros", "El Papito jugable": "El Papito",
+ "Diarios y noticieros que se leen y se comentan": "Diarios", "Saco de lingotes de CODELKO": "Saco de CODELKO", "El bailarín de rojo y azul baja a ayudar": "El bailarín", "Los chinchineros espantan a los zombis": "Chinchineros", "El Papito jugable": "El Papito",
  "La Camilita jugable": "La Camilita", "La Abuela jugable": "La Abuela", "La Fiera jugable": "La Fiera",
  "Las tres armas en los siete cuerpos": "Armas en siete cuerpos", "Al omitir el diálogo solo Lucía ataca": "Duelo con La Vieja Lucía",
  "Victoria y final oscuro con registros separados": "Victoria y final", "Metro: MC Zombie, conductor y frenada": "Jefe del Metro"}

@@ -393,51 +393,58 @@ dispositivo | A06 A07 | test-inicio test-audio test-estable test-gestos
 
 **Aceptar.** Seis vueltas con cero errores, combate en pausa al volver, entrada soltada, sin audio duplicado ni salto de reloj. Se conserva el encuadre y el estado del control. Anotar cualquier pérdida aunque el panel no arroje excepción. Añadir la matriz física de [ESTABILIDAD · R10](ESTABILIDAD.md). Si se habilita un esquema después de medir, repetir la matriz en ese esquema antes de acreditarlo.
 
-## F01 · Saco de lingotes de cobre
+## F01 · Diarios y noticieros que se leen y se comentan
+código | R13 | test-historia test-ruta test-pantalla test-sw
+
+**Archivos.** `game/historia.js`, `historia.css`, `game/stages.js` (el muro de El Kioskito) y `test-historia`. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 1. **Pasos.** Rediagramar las siete portadas para que llenen la página. Cambiar los nombres que pidió Simón. Sumar el cómic «Zombies en La Moneda» como octava. Aprovechar mejor la imagen de cada noticiero. Quien juega comenta cada portada y cada noticia en su ventana, abajo.
+
+**Aceptar.** Ninguna portada deja más de un 12 % de papel vacío al pie, y ningún gancho tapa un nombre. Letra de 12 píxeles reales o más en 640 × 360. Cada página tiene su comentario en la misma ventana, con los botones adentro y sin tapar nada. Un toque, una página. Se mantienen las reglas de titulares cortos y el rótulo «ficticia de 18Z».
+
+## F02 · Saco de lingotes de CODELKO
 código | D07 R14 | test-equipo test-decorado test-combate test-ruta test-fisica
 
-**Archivos.** `game/equipo.js` (tipo nuevo), `game/armas.js` (saco y lingote), `game/stages.js` (dónde aparece), `demo.js` y pruebas de equipo. Diseño en [REFUERZOS.md](REFUERZOS.md). **Pasos.** Un ladrillo de cobre brilla en la calle. Al tomarlo se vuelve un saco al hombro con ocho lingotes. Puño lanza uno, en arco corto y pesado, que bota al primero y rebota hacia el segundo. Sin lingotes, vuelve el puño.
+**Archivos.** `game/equipo.js` (tipo nuevo), `game/armas.js` (saco y lingote), `game/cuerpos.js` (manos), `game/stages.js` (dónde aparece), `demo.js` y pruebas de equipo. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 2. **Pasos.** Un ladrillo de cobre brilla en la calle. Al tomarlo se vuelve un saco que va adelante: una mano sujeta el borde y la otra saca y tira. Las cuatro armas pasan de 20 a 30 segundos.
 
-**Aceptar.** Los ocho luchadores en ambas direcciones, manos sobre el saco y rostro libre. Un lingote por pulsación, daño una vez por blanco, rebote a uno solo. Pausa y guardado conservan la cuenta. No existe fuera de la Alameda salvo que se lleve puesto. El rótulo del saco es el que Simón apruebe.
+**Aceptar.** Los ocho luchadores en ambas direcciones: mano de adelante siempre en el borde, rostro libre y «CODELKO» legible, nunca al revés. Un lingote por pulsación, daño una vez por blanco, rebote a uno solo. Pausa y guardado conservan la cuenta. Un guardado antiguo con 20 segundos sigue valiendo.
 
-## F02 · El bailarín de rojo y azul baja a ayudar
-código | R14 R15 | test-ruta test-combate test-fisica test-transiciones test-audio test-memoria
+## F03 · El bailarín de rojo y azul baja a ayudar
+código | F02 | test-ruta test-combate test-fisica test-transiciones test-audio test-memoria
 
-**Archivos.** Módulo nuevo `game/bailarin.js`, `game/stages.js` (postes, reja, quiosco y estatua), `demo.js` y su suite propia. Diseño y maqueta en [REFUERZOS.md](REFUERZOS.md). **Pasos.** (1) Simón aprueba la [maqueta](../arte/maquetas/refuerzos/lamina.webp). (2) El aviso cae del cielo en un lugar al azar de la Alameda. (3) Baja de cabeza por un hilo, pelea bailando y usa lo que haya cerca. (4) En Plaza Baquedano sube a la estatua y se queda mirando.
+**Archivos.** Módulo nuevo `game/aliados.js`, `game/stages.js` (postes, reja, quiosco y estatua), `demo.js` y su suite propia. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 3. **Pasos.** (1) Simón aprueba la [lámina](../arte/maquetas/refuerzos/bailarin.webp). (2) El aviso cae del cielo en un lugar al azar de la Alameda. (3) Baja de cabeza por un hilo, pelea bailando y usa lo que haya cerca. (4) En Plaza Baquedano sube a la estatua y se queda mirando.
 
 **Aceptar.** Mide 148 contra 177 de los luchadores. No tiene nombre: ningún texto, archivo del juego ni postal lo nombra, y el traje no lleva araña, telaraña ni logo. El lugar cambia entre partidas y no al recargar. Una visita por partida. Nunca golpea a quien juega, no abre una puerta con rivales vivos ni toca a Paco Zombie. La oleada se puede ganar igual sin él. Movimiento reducido, pausa y guardado.
 
-## F03 · Los chinchineros espantan a los zombis
-código | F02 | test-ramadas test-ruta test-combate test-fisica test-audio test-memoria
+## F04 · Los chinchineros espantan a los zombis
+código | F03 | test-ruta test-combate test-fisica test-audio test-memoria
 
-**Archivos.** El mismo módulo de aliados de F02, `game/ramadas.js`, el toque en `inicio.html` y pruebas de ramadas. Diseño en [REFUERZOS.md](REFUERZOS.md). **Pasos.** Papá e hijo aparecen un rato, tocan y giran al lado de quien juega. Mientras tocan, los zombis retroceden y no empiezan golpes. Cada vuelta fuerte del bombo bota al que quedó cerca.
+**Archivos.** El mismo `game/aliados.js`, `game/stages.js`, el toque en `inicio.html` y pruebas. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 4. **Pasos.** Papá e hijo aparecen un rato en Paseo Ahumada, tocan y giran al lado de quien juega. Mientras tocan, los zombis retroceden y no empiezan golpes. Cada vuelta fuerte del bombo bota al que quedó cerca.
 
 **Aceptar.** No son zombis y nadie puede dañarlos. Retroceder no saca a un rival de la pantalla ni deja una oleada sin terminar. El efecto dura lo que dura el toque y se entiende sin sonido. Una visita por partida, con pausa, guardado y movimiento reducido.
 
-## F04 · El Papito jugable
+## F05 · El Papito jugable
 arte | - | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
 
-**Archivos.** Reparto, atlas, marcha, agarres, nota, poder y voz según la lista de alta de [REFUERZOS.md](REFUERZOS.md). La grilla pasa de 4 × 2 a 6 × 2 con los cuatro nuevos. **Pasos.** Pedir retrato, hoja de seis poses, marcha y agarre de la nota al ilustrador. Poder propuesto «Flechazo»: enamora al primero que toca y ese zombi pelea para ti 4 s.
+**Archivos.** Reparto, atlas, marcha, agarres, nota, poder y voz según la lista de alta de [REFUERZOS.md](REFUERZOS.md). La grilla pasa de 4 × 2 a 6 × 2 con los cuatro nuevos. **Pasos.** Pedir retrato, hoja de seis poses, marcha y agarre de la nota al ilustrador. Poder «Pañales sucios»: tira uno en arco y deja una nube donde cae.
 
-**Aceptar.** Matriz de alta completa y campaña de punta a punta. La grilla de doce se toca con el pulgar en 640 × 360. El enamorado vuelve a su bando, no golpea a quien juega y cuenta una baja. Los poderes de los otros ocho no cambian.
+**Aceptar.** Matriz de alta completa y campaña de punta a punta. La grilla de doce se toca con el pulgar en 640 × 360. La nube dura 2 s, no alcanza a quien juega y no se acumula. Los poderes de los otros ocho no cambian.
 
-## F05 · La Camilita jugable
-arte | F04 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
-
-**Archivos.** Mismo proceso de alta. Estaba en la lista de la fase 1 (`juego-fase1-historico.html`), sin dibujo conservado. **Pasos.** Poder propuesto «La marcha»: una fila con lienzo cruza la calle y empuja a todos hacia adelante.
-
-**Aceptar.** Matriz de alta completa. La marcha empuja una vez por zombi, no saca a nadie de la arena y respeta a los jefes.
-
-## F06 · La Abuela jugable
+## F06 · La Fiera jugable
 arte | F05 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
 
-**Archivos.** Mismo proceso de alta. **Pasos.** Poder propuesto «Los nietitos»: dos nietos se cuelgan de las piernas de los dos zombis más cercanos y no los dejan caminar 3 s.
+**Archivos.** Mismo proceso de alta, más el cacareo. **Pasos.** Poder «La gallina»: tira una gallina blanca que vuela, picotea tres veces al primero y vuelve. Cacarea cada vez.
 
-**Aceptar.** Matriz de alta completa. El sujetado no camina ni carga, pero puede recibir golpes. Un jefe se suelta en medio segundo.
+**Aceptar.** Matriz de alta completa. Un cacareo por lanzamiento y ninguno sin sonido activado; el globo «¡COCOROCÓ!» lo dice por escrito. Tres picotazos como máximo, a un solo blanco.
 
-## F07 · La Fiera jugable
+## F07 · La Abuela jugable
 arte | F06 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
 
-**Archivos.** Mismo proceso de alta. **Pasos.** Poder propuesto «Zarpazo»: salta sobre el primer zombi de frente hasta 260 y le da tres arañazos.
+**Archivos.** Mismo proceso de alta. **Pasos.** Poder «Plumas rosadas»: cinco plumas en abanico cubren los tres carriles y hacen cosquillas.
 
-**Aceptar.** Matriz de alta completa. El salto no cruza una puerta cerrada ni termina fuera del piso. Tres impactos como máximo, a un solo blanco. La nota del cierre cuenta once victorias posibles.
+**Aceptar.** Matriz de alta completa. Una pluma por zombi. Las cosquillas cortan un ataque en preparación, no uno ya lanzado.
+
+## F08 · La Camilita jugable
+arte | F07 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
+
+**Archivos.** Mismo proceso de alta. Estaba en la lista de la fase 1 (`juego-fase1-historico.html`), sin dibujo conservado. **Pasos.** Poder «Guaguas»: tira dos que se ríen, abrazan la cara del zombi y vuelven gateando.
+
+**Aceptar.** Matriz de alta completa. El abrazado camina a ciegas 2,5 s y no ataca. Las guaguas nunca reciben daño y siempre vuelven. La nota del cierre cuenta once victorias posibles.

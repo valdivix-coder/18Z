@@ -1,6 +1,6 @@
 # 18Z · Plan maestro de desarrollo
 
-**Próximo trabajo · F01, el saco de lingotes de cobre.** El juego ya se puede terminar (E06, B127). Quedan los refuerzos pedidos por Simón ([diseño](plan/REFUERZOS.md)) y las mediciones en teléfono. Lo que diga `python3 herramientas/relevo.py` manda sobre este párrafo.
+**Próximo trabajo · la Alameda ampliada, por fases.** El orden, lo que espera visto bueno y lo que quedó en pausa están en [REFUERZOS.md](plan/REFUERZOS.md). Lo que diga `python3 herramientas/relevo.py` manda sobre este párrafo.
 
 [Auditoría y casos de fallo](plan/ESTABILIDAD.md) · [Esquema gestual](plan/GESTOS.md) · [Historia y Alameda interactiva](plan/HISTORIA.md) · [Fichas](plan/FICHAS.md) · [Instrucción para el modelo ejecutor](plan/PROMPT.txt)
 
@@ -20,7 +20,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 
 ## Corte auditado · Demo 05.4 · B78 · dfa3a34
 
-**51 de 64 tareas acreditadas, 79,7 %** (corte B127). Quedan 13: seis mediciones en teléfono y siete refuerzos pedidos por Simón el 24 y 25 de diciembre, que subieron el total de 57 a 64. Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
+**51 de 65 tareas acreditadas, 78,5 %** (corte B127). Quedan 14: seis mediciones en teléfono y ocho tareas de la Alameda ampliada, pedidas por Simón el 24 y 25 de diciembre. Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
 
 | Bloque | Avance | Lo que hay y lo pendiente |
 |---|---:|---|
@@ -30,7 +30,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 | C · Metro | 8/8 | Ambas líneas, combinación, apagón, La Mami, El Boris y el jefe final: MC Zombie, el conductor y la frenada |
 | D · Ramadas | 7/7 | Fiesta, equipo, Tatán, La Tía Evelyn y las armas en los siete cuerpos |
 | E · Gran Fonda Gran | 6/6 | Banda, mesas, los dos duelos, la victoria y el final alternativo |
-| F · Refuerzos | 0/7 | Lingotes de cobre, el bailarín, los chinchineros y cuatro luchadores: El Papito, La Camilita, La Abuela y La Fiera. Diseño en [REFUERZOS.md](plan/REFUERZOS.md) |
+| F · Alameda ampliada | 0/8 | Diarios y noticieros, saco de CODELKO, el bailarín, los chinchineros y cuatro luchadores. Diseño y fases en [REFUERZOS.md](plan/REFUERZOS.md) |
 
 **Base comprobada.** En la revisión de partida, las 23 suites locales existentes aprobaron 1.324 comprobaciones con Chromium. No se reprodujo en el teléfono del usuario. Las condiciones de fallo del análisis estático se convierten en pruebas nuevas antes de modificar el producto. Hasta entonces no atribuir una causa única ni comunicar que los incidentes se resolvieron.
 
@@ -44,7 +44,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 | 4 · R13, R14 | La señal del 17 de septiembre, el kiosco y la primera prueba con cajas, bolsas y teles. R13 es independiente de R11–R12 una vez cerrado R10 |
 | 5 · R15, R16, R17 | Armas improvisadas, blindado opcional, continuidad y postal. Exigir recorrido completo con y sin exploración |
 | 6 · E04, E05, E06 | Continuar los jefes y desenlaces. Si falta arte para una integración, tomar la primera ficha independiente con requisitos satisfechos. E06 exige además D06 |
-| 7 · F01, F02, F03 | Los lingotes primero: usan el equipo que ya existe. Después el bailarín, con maqueta aprobada, y los chinchineros, que aprovechan lo mismo. F04 a F07 esperan dibujos y pueden encargarse juntos desde ya |
+| 7 · F01 a F08 | Las cinco fases de [REFUERZOS.md](plan/REFUERZOS.md), una a la vez |
 
 En paralelo pueden verificarse A06–A11 y prepararse C01, C02, D01, D02 y D06 según recursos y dependencias. Falsate sigue como octava ficha. Si reaparece un incidente crítico, reabrir el caso correspondiente antes de ampliar la campaña. No confundir una prueba automatizada aprobada con la validación de la versión instalada.
 
