@@ -44,6 +44,9 @@ after("window.Arena = (() => {", """
                               hp:e.hp, face:e.face}))
     });
     window.correr=(msPorCuadro, cuadros)=>{
+      // Los tres mundos reciben el MISMO reparto. El sorteo sigue de una partida a la otra, y un escolar en una sola de las tres
+      // (mira el celular y no ataca hasta que le pegan) las hacia distintas sin que la fisica tuviera nada que ver.
+      let n=0; Zombis.elige=()=>[null,'escolar','flaite',null][n++%4];
       cancelAnimationFrame(frame);
       reset(); resume(); cancelAnimationFrame(frame);
       clearInput(); debt=0; last=0;

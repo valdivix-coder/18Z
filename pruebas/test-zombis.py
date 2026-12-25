@@ -100,7 +100,7 @@ with sync_playwright() as pw:
     forasteros = {v: set(o[v]["sale"]) - set(o[v]["casa"]) - {"siempre"} for v in ("alameda", "metro", "ramadas", "fonda")}
     ok(forasteros["alameda"] == set(L) - tipicos and forasteros["ramadas"] == set(L) - tipicos - {"flaite", "flaita"} and {"flaite", "flaita", "borracho"} == forasteros["metro"] and len(forasteros["fonda"]) == 5, "los demás se turnan: con las partidas, todos visitan los otros lugares", forasteros)
     ok(all(o[v]["sale"].get("siempre", 0) > 0 for v in ("alameda", "metro", "ramadas", "fonda")), "el oficinista y el obrero siguen apareciendo")
-    ok(all(o[v]["max"] <= (2 if o[v]["casa"] else 3) for v in o) and all(len(o[v]["casa"]) + o[v]["max"] <= 5 for v in o), "dos visitas por etapa, y tres solo donde no vive nadie: nunca más de cinco trajes cargados (memoria)", {v: o[v]["max"] for v in o})
+    ok(all(o[v]["max"] <= (3 if v == "alameda" else 2) for v in o) and all(len(o[v]["casa"]) + o[v]["max"] <= 5 for v in o), "dos visitas por etapa, y tres solo en la Alameda, donde no vive nadie: nunca más de cinco trajes cargados (memoria)", {v: o[v]["max"] for v in o})
     # B133: la Alameda no tiene zombis propios. Cinco de cada seis eran el oficinista o el obrero; ahora la mitad es gente distinta.
     al = o["alameda"]["sale"]; parte = 1 - al["siempre"] / sum(al.values())
     ok(o["alameda"]["casa"] == [] and .36 <= parte <= .55, "en la Alameda, casi la mitad de los zombis no son los de siempre", round(parte, 2))
