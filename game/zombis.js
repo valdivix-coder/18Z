@@ -61,8 +61,10 @@ const Zombis=(()=>{
   // De cada seis: cuatro de la casa, uno de los de siempre y uno de visita. Entre iguales sale el menos visto.
   // Si a la visita no le calza el papel de ese turno, espera al siguiente: si no, en la Fonda solo entraba la señora.
   function elige(rol){
-    const k=turno++%6,pueden=casa=>gente.filter(z=>z.casa===casa&&LISTA[z.id].papel.includes(rol));
-    if(!gente.some(z=>z.casa))toca=k%2===1;          // B133: por la Alameda pasa todo Santiago. Uno de los de siempre y uno distinto, por turnos
+    // B133: por la Alameda pasa todo Santiago. Uno de los de siempre y uno distinto, por turnos. Los escolares miran el celular y no
+    // atacan hasta que les pegan: siguen siendo uno de cada seis como máximo, igual que antes, para no ablandar la pelea.
+    const k=turno++%6,sola=!gente.some(z=>z.casa),pueden=casa=>gente.filter(z=>z.casa===casa&&LISTA[z.id].papel.includes(rol)&&(!sola||k===5||!z.id.startsWith('escolar')));
+    if(sola)toca=k%2===1;
     else if(k===3)return null;
     else if(k===4)toca=true;
     const v=toca?pueden(false):[],c=v.length?v:pueden(true);

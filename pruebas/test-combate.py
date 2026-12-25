@@ -18,6 +18,9 @@ with sync_playwright() as pw:
     pg.goto(ayuda.servidor())
     pg.evaluate("toTitle()")
     pg.wait_for_selector('#title.ready')
+    # Las reglas se miden con el zombi de siempre. Un escolar mira el celular y no ataca hasta que le pegan (test-zombis lo
+    # vigila): cuando el sorteo ponia uno aqui, la carga del corredor no salia y la prueba fallaba de vez en cuando.
+    pg.evaluate("Zombis.elige=()=>null")
     def run(body):
         return pg.evaluate('s=>probe(s)', '(()=>{reset();mode="fight";assisted=false;'+body+'})()')
     # Por ID y no por posicion. Las tablas de abajo son por PERSONAJE

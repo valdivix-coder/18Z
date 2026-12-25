@@ -103,7 +103,9 @@ with sync_playwright() as pw:
     ok(all(o[v]["max"] <= (2 if o[v]["casa"] else 3) for v in o) and all(len(o[v]["casa"]) + o[v]["max"] <= 5 for v in o), "dos visitas por etapa, y tres solo donde no vive nadie: nunca más de cinco trajes cargados (memoria)", {v: o[v]["max"] for v in o})
     # B133: la Alameda no tiene zombis propios. Cinco de cada seis eran el oficinista o el obrero; ahora la mitad es gente distinta.
     al = o["alameda"]["sale"]; parte = 1 - al["siempre"] / sum(al.values())
-    ok(o["alameda"]["casa"] == [] and .4 <= parte <= .55, "en la Alameda, casi la mitad de los zombis no son los de siempre", round(parte, 2))
+    ok(o["alameda"]["casa"] == [] and .36 <= parte <= .55, "en la Alameda, casi la mitad de los zombis no son los de siempre", round(parte, 2))
+    distraidos = sum(al.get(z, 0) for z in ("escolar", "escolara")) / sum(al.values())
+    ok(0 < distraidos <= 1 / 6, "y los que miran el celular no pasan de uno en seis: la pelea no se ablanda", round(distraidos, 3))
     ok(all(sum(o[v]["sale"].get(z, 0) for z in o[v]["casa"]) > .5 * sum(o[v]["sale"].values()) for v in ("metro", "ramadas", "fonda")), "la mitad o más son de la casa")
 
     # ---------- 3 · en la pelea de verdad: se dibuja el traje y las reglas no se mueven ----------
