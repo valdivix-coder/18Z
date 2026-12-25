@@ -2,8 +2,8 @@
 
 Cuatro sectores de 1400 con la puerta a 750 de cada inicio: salida del Metro,
 entrada al parque, feria de volantines y comida, arco de la Gran Fonda Gran.
-Grupos de dos, tres, tres y tres. El aspecto es PROVISIONAL (sin arte final): se
-prueba con modulos locales dibujados en el lienzo.
+Grupos de dos, tres, tres y tres. Desde B132 el parque esta pintado: se prueba con
+sus dibujos de verdad, los mismos dos archivos que baja el telefono.
 
 Lo que protege, por orden:
 1. SOLO el arco concede bono y postal 3, y una sola vez. Cruzar las otras tres
@@ -59,8 +59,8 @@ with sync_playwright() as pw:
        'reutiliza caminante, pesado y corredor, sin enemigos nuevos')
     # R05: las Ramadas dejaron de cerrar la cadena; continuan a la Gran Fonda (etapa 4).
     ok(p.evaluate("Ramadas.etapa===3 && Ramadas.bono===true && Ramadas.sigue==='fonda' && Ramadas.music==='ramadas'"
-                  " && Ramadas.provisional===true"),
-       'etapa 3 con bono, musica propia y el aspecto declarado PROVISIONAL')
+                  " && !Ramadas.provisional && Ramadas.assets.join()==='ramadas-cielo,ramadas-01'"),
+       'etapa 3 con bono, musica propia y el parque pintado (ya no es provisional)')
     ranuras = p.evaluate("Ramadas.sectors.map(s=>s.ranuras)")
     bien = all(len(r) == 3 and all(381 <= q['y'] <= 467 for q in r)
                and len({q['x'] for q in r}) == 3 for r in ranuras)
@@ -77,40 +77,61 @@ with sync_playwright() as pw:
     falta = p.evaluate("ks=>ks.filter(k=>!(k in Ramadas))", exigidas)
     ok(falta == [], 'cumple el contrato entero que el motor le exige a un escenario', falta)
 
-    # ---------- 2 · el aspecto: modulos locales, ordenados por capas ----------
+    # ---------- 2 · el parque pintado ----------
+    # `foto(cam, extra)`: el fondo con sus dibujos reales. `sin`: piezas que se quitan de la hoja para saber que hacia cada una.
+    p.evaluate("""async()=>{const trae=n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='assets/'+n+'.webp';});
+      window.ART=[,,,,await trae('ramadas-cielo'),await trae('ramadas-01')];
+      window.foto=(cam,{sin=[],...extra}={})=>{const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
+        const P=Ramadas.piezas,g={};for(const n of sin){g[n]=P[n];delete P[n];}
+        Ramadas.back(l,Object.assign(Ramadas.create('pedrito',false),{cam,tema:3},extra),ART);Object.assign(P,g);return l;};
+      window.cambia=(a,b,x,y,w,h)=>{const A=a.getImageData(x,y,w,h).data,B=b.getImageData(x,y,w,h).data;let n=0;for(let i=0;i<A.length;i+=4)if(Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])>30)n++;return n;};}""")
     capas = p.evaluate("""(()=>{
-      const mk=()=>{const l=document.createElement('canvas').getContext('2d');l.canvas.width=960;l.canvas.height=540;return l;};
-      const out={huecos:[],garlandas:0,papeles:0,frenteCentro:0};
+      const out={huecos:[],garlandas:0,papeles:0,frenteCentro:0,sinCielo:[]};
       for(const cam of [0,1400,2800,4640]){
-        const r=Object.assign(Ramadas.create('pedrito',false),{cam});
-        const l=mk();Ramadas.back(l,r,[]);
-        for(const y of [60,200,340,430,510]){
+        const l=foto(cam);
+        for(const y of [60,200,340,384,430,510]){
           const f=l.getImageData(0,y,960,1).data;
           for(let i=3;i<f.length;i+=4)if(f[i]!==255){out.huecos.push([cam,y]);break;}
         }
-        // guirnaldas: banderines rojos/azules/blancos arriba del todo
-        const top=l.getImageData(0,0,960,34).data;let c=0;
-        for(let i=0;i<top.length;i+=4){const R=top[i],G=top[i+1],B=top[i+2];
-          if((R>180&&G<90&&B<90)||(B>150&&R<90&&G<120)||(R>220&&G>220&&B>220))c++;}
-        if(c>400)out.garlandas++;
-        const f=mk();Ramadas.front(f,r);
-        const d=f.getImageData(200,100,560,400).data;let o=0;
-        for(let i=3;i<d.length;i+=4)if(d[i]>0)o++;
-        out.frenteCentro+=o;
+        if(cambia(l,foto(cam,{sin:['guirnalda']}),0,0,960,34)>1500)out.garlandas++;
+        const cielo=ART[4];ART[4]=null;const nc=cambia(l,foto(cam),0,110,960,190);if(nc<20000)out.sinCielo.push([cam,nc]);ART[4]=cielo;
+        const r=Object.assign(Ramadas.create('pedrito',false),{cam}),c=document.createElement('canvas');c.width=960;c.height=540;const f=c.getContext('2d');Ramadas.front(f,r);
+        const d=f.getImageData(200,100,560,400).data;for(let i=3;i<d.length;i+=4)if(d[i]>0)out.frenteCentro++;
         const e=f.getImageData(0,380,80,160).data,g=f.getImageData(880,380,80,160).data;let q=0;
         for(let i=3;i<e.length;i+=4)if(e[i]>0)q++;for(let i=3;i<g.length;i+=4)if(g[i]>0)q++;
         if(q>200)out.papeles++;
       }
       return out;})()""")
     ok(capas['huecos'] == [], 'el fondo se dibuja entero, sin agujeros', capas['huecos'])
+    ok(capas['sinCielo'] == [], 'la cordillera y el cielo se ven en los cuatro sectores', capas)
     ok(capas['garlandas'] == 4, 'guirnaldas arriba en los cuatro sectores', capas)
     ok(capas['papeles'] == 4, 'papeles en los bordes del piso en los cuatro sectores', capas)
     ok(capas['frenteCentro'] == 0,
        'humo, rueda y vendedores quedan DETRAS: delante del jugador no hay nada en la zona de combate', capas)
-    ok(p.evaluate("""(()=>{const r=Object.assign(Ramadas.create('pedrito',false),{cam:0});
-      const l=document.createElement('canvas').getContext('2d');l.canvas.width=960;l.canvas.height=540;
-      const a=(()=>{Ramadas.back(l,r,[]);return l.getImageData(0,0,960,380).data.join().length;})();
-      return a>0;})()"""), 'el fondo no es un lienzo vacio')
+    hoja = p.evaluate("""(()=>{const P=Ramadas.piezas,W=ART[5].width,H=ART[5].height;return {W,H,mb:(W*H+ART[4].width*ART[4].height)*4/1048576,
+      fuera:Object.entries(P).filter(([n,[x,y,w,h]])=>x<0||y<0||x+w>W||y+h>H).map(q=>q[0]),
+      faltan:[...new Set(Ramadas.puestos.map(q=>q[0]))].filter(n=>!P[n]),
+      bajo:Object.entries(P).filter(([n])=>Ramadas.puestos.some(q=>q[0]===n)).map(([n,q])=>[n,386-q[5]+q[3]/q[6]]).filter(q=>q[1]>398)};})()""")
+    ok(hoja['fuera'] == [] and hoja['faltan'] == [], 'cada pieza esta en la hoja y ningun puesto pide una que no existe', hoja)
+    ok(max(hoja['W'], hoja['H']) <= 2048 and hoja['mb'] < 19, 'cabe en un telefono: lado de hasta 2048 y menos memoria que las tres laminas de la Alameda', hoja)
+    ok(hoja['bajo'] == [], 'ningun puesto se mete en el piso donde se pelea (solo su luz)', hoja['bajo'])
+    donde = p.evaluate("""(()=>{const o={};[['metro',0],['porton',1400],['ramada-volantin',2800],['arco',4640]].forEach(([n,cam],k)=>{const a=foto(cam),b=foto(cam,{sin:[n]});o[n]=cambia(a,b,0,110,960,270);});
+      const i=Ramadas.puestos.findIndex(q=>q[0]==='arco'),A=Ramadas.puestos[i],P=Ramadas.piezas;const caja=([n,x])=>[x-P[n][2]/P[n][6]/2,x+P[n][2]/P[n][6]/2];
+      o.tapan=Ramadas.puestos.slice(i+1).filter(q=>caja(q)[0]<caja(A)[1]&&caja(q)[1]>caja(A)[0]).map(q=>q[0]);
+      o.enSuSitio=A[1]===Ramadas.length-300;return o;})()""")
+    ok(all(donde[n] > 15000 for n in ('metro', 'porton', 'ramada-volantin', 'arco')),
+       'cada sector se reconoce sin leer el marcador: la salida del Metro, el porton, los volantines y el arco', donde)
+    ok(donde['tapan'] == [] and donde['enSuSitio'], 'el arco esta donde se cruza y nada tapa su letrero', donde)
+    vivo = p.evaluate("""(()=>{const n=(e)=>cambia(foto(3200,{tema:1,...e}),foto(3200,{tema:2.3,...e}),0,0,960,390);
+      let peor=0,malo=0;for(let c=700;c<=1240;c+=60){const l=foto(c);for(const y of [430,470,520]){const f=l.getImageData(0,y,960,1).data;let s=0;for(let i=4;i<f.length;i+=4){const d=Math.abs(f[i]-f[i-4]);s=Math.max(s,d);}peor=Math.max(peor,s);}
+        const x=((960-c%960)%960);if(x>3&&x<957){let a=0;for(let y=400;y<530;y++){const q=l.getImageData(x-2,y,5,1).data;a+=Math.min(q[0],q[16])-q[8];}malo=Math.max(malo,a/130);}}
+      return {mueve:n({}),quieto:n({reducido:true}),malo};})()""")
+    ok(vivo['mueve'] > 400, 'el humo, las brasas y los volantines se mueven', vivo)
+    ok(vivo['quieto'] == 0, 'con movimiento reducido no se mueve nada', vivo)
+    ok(vivo['malo'] < 5, 'el piso se repite sin una linea oscura en la union', vivo)
+    capas2 = p.evaluate("""(()=>{const cuenta=cam=>{const l=document.createElement('canvas').getContext('2d');l.canvas.width=960;l.canvas.height=540;let n=0;const d=l.drawImage;l.drawImage=function(...a){n++;return d.apply(this,a);};
+      Ramadas.back(l,Object.assign(Ramadas.create('pedrito',false),{cam,tema:3}),ART);return n;};let m=0;for(let c=0;c<=4640;c+=80)m=Math.max(m,cuenta(c));return m;})()""")
+    ok(capas2 <= 110, 'el fondo pide pocos dibujos por cuadro', capas2)
     ctx.close()
 
     # ---------- 3 · desde la portada: del final de la Linea 2 a las Ramadas ----------

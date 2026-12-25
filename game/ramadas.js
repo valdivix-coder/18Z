@@ -1,9 +1,8 @@
 // 18Z · Las Ramadas del Parque O’Higgins. Etapa 3 de la campaña.
 //
-// ASPECTO PROVISIONAL: no hay arte final. Todo se dibuja con módulos locales en el
-// lienzo (cielo, rueda, humo, ramadas, banderines, papeles) para poder probar la
-// ruta, la cámara y el reparto de oleadas ya. Cuando llegue el arte, solo cambian
-// `back` y `front`; el contrato con `demo.js` y los datos no se tocan.
+// El parque de noche sale de dos imágenes que pinta `arte/maquetas/ramadas/armar.py` (B132):
+// el cielo y una hoja de piezas. Aquí se arma con ellas y se mueve lo que está vivo. Si llega
+// otro arte, solo cambian `back` y `front`; el contrato con `demo.js` y los datos no se tocan.
 //
 // Es el mismo tipo de escenario que la Alameda —la cámara sigue al jugador, la
 // posición en el mundo es cámara + x de pantalla— y cumple su mismo contrato, así
@@ -124,106 +123,114 @@ const Ramadas=(()=>{
     return next?['PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸',110]
                :['PARQUE DESPEJADO   /   CRUZA EL ARCO  ▸',140];
   }
-  /* ---------- aspecto provisional ---------- */
-  function luz(ctx,x,y,w,h,a,b){
-    const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);
-    ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
-  }
+  /* ---------- el parque de noche ----------
+     Todo lo pintado sale de `arte/maquetas/ramadas/armar.py`: art[4] es el cielo y art[5] la hoja de piezas. Aquí se decide dónde va cada cosa y
+     qué se mueve. Con movimiento reducido el humo, las brasas y los volantines quedan quietos.
+     PIEZAS: [x, y, ancho, alto] en la hoja; borde izquierdo y altura sobre su apoyo, en unidades; y px por unidad. */
+  /*piezas*/const PIEZAS={"arbol0":[0,0,325,557,-122.1,392.0,1.4],"arbol1":[327,0,360,557,-128.6,392.0,1.4],"poste":[689,0,80,535,-25.0,328.5,1.6],"arco":[771,0,656,509,-205.0,312.0,1.6],"porton":[1429,0,598,377,-186.9,232.0,1.6],"ramada-cocina":[0,559,480,358,-150.0,218.0,1.6],"ramada-barra":[482,559,480,358,-150.0,218.0,1.6],"ramada-volantin":[964,559,480,358,-150.0,218.0,1.6],"rueda":[1446,559,316,347,-131.7,285.2,1.2],"metro":[0,919,502,270,-156.9,162.9,1.6],"suelo":[514,919,1249,206,0.0,0.0,1.3],"bosque":[10,1191,1249,203,0.0,156.2,1.3],"reja":[1270,1191,269,172,-84.0,104.0,1.6],"vol0":[1541,1191,73,147,-22.8,22.9,1.6],"vol1":[1616,1191,73,147,-22.8,22.9,1.6],"vol2":[1691,1191,73,147,-22.8,22.9,1.6],"vol3":[1766,1191,73,147,-22.8,22.9,1.6],"parrilla":[1841,1191,175,115,-54.5,68.2,1.6],"banca":[0,1396,172,98,-54.0,60.4,1.6],"humo":[174,1396,96,96,-48.0,48.0,1.0],"charco":[272,1396,311,77,-155.0,38.0,1.0],"charcofrio":[585,1396,311,77,-155.0,38.0,1.0],"guirnalda":[908,1396,513,61,0.0,-3.0,1.6],"foco":[1432,1396,58,58,-14.5,14.5,2.0],"pasto":[10,1496,1537,37,0.0,16.0,1.6]};/*fin*/
+  const BASE=386;          // donde se apoyan los puestos: el fondo de la tierra
+  // [pieza, x en el parque, 1 si va invertida]. De atrás hacia adelante. El porton y el arco dicen dónde se está sin leer el marcador.
+  const PUESTOS=[
+    ['reja',250],['reja',410],['reja',570],['reja',730],['arbol0',90],['metro',420],['arbol1',740],['ramada-barra',950],['banca',1165],
+    ['reja',1272],['reja',1430],['porton',1640],['arbol0',1935],['ramada-cocina',2120],['parrilla',2320],['ramada-barra',2530,1],['arbol1',2745,1],
+    ['ramada-volantin',2965],['banca',3175],['ramada-cocina',3390,1],['parrilla',3585],['ramada-volantin',3790,1],['arbol0',4010,1],
+    ['ramada-barra',4240],['parrilla',4435],['ramada-cocina',4640],['arbol1',4870],['arco',ARCO]];
+  // Los cables con ampolletas: de poste a poste. Los que llevan un número tienen un volantín enredado.
+  const POSTES=[1130,1800,2430,2870,3270,3690,4110,4540,5010];
+  const ENREDADOS=[[2700,2],[3010,0],[3120,3],[3480,1],[3560,2],[3930,0],[4330,3]];
   const alea=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);};
-  function rueda(ctx,cx,cy,rad,t){
-    ctx.save();ctx.translate(cx,cy);
-    ctx.strokeStyle='#2a2140';ctx.lineWidth=5;
-    ctx.beginPath();ctx.arc(0,0,rad,0,Math.PI*2);ctx.stroke();
-    ctx.beginPath();ctx.arc(0,0,rad*.55,0,Math.PI*2);ctx.stroke();
-    for(let i=0;i<12;i++){const a=i*Math.PI/6+t;ctx.beginPath();ctx.moveTo(0,0);
-      ctx.lineTo(Math.cos(a)*rad,Math.sin(a)*rad);ctx.stroke();
-      ctx.fillStyle=i%3?'#ffcf61':'#cf2446';
-      ctx.fillRect(Math.cos(a)*rad-6,Math.sin(a)*rad-6,12,12);}
-    ctx.fillStyle='#2a2140';ctx.fillRect(-6,0,12,rad+40);ctx.restore();
+  function pinta(ctx,hoja,n,x,y,k=1,inv=0){
+    const q=PIEZAS[n];if(!q||!hoja)return;
+    const [sx,sy,w,h,x0,y1,e]=q,a=w/e*k,b=h/e*k;
+    if(inv){ctx.save();ctx.translate(x,0);ctx.scale(-1,1);ctx.drawImage(hoja,sx,sy,w,h,x0*k,y-y1*k,a,b);ctx.restore();}
+    else ctx.drawImage(hoja,sx,sy,w,h,x+x0*k,y-y1*k,a,b);
   }
-  function humo(ctx,x,base,alt,seed){
-    for(let i=0;i<9;i++){
-      const y=base-i*(alt/9),w=14+i*5+alea(seed+i)*8;
-      ctx.globalAlpha=.34-i*.03;ctx.fillStyle='#8c7f97';
-      ctx.beginPath();ctx.ellipse(x+Math.sin(i*.7+seed)*10,y,w,w*.7,0,0,Math.PI*2);ctx.fill();
+  // Una franja que se repite cada `ancho` unidades. `corre`: cuánto avanzó.
+  function franja(ctx,hoja,n,corre,y,ancho){
+    const o=Math.round(corre*2)/2;
+    for(let x=-(((o%ancho)+ancho)%ancho);x<960;x+=ancho)pinta(ctx,hoja,n,x,y);
+  }
+  const visto=(n,x)=>{const q=PIEZAS[n];return !!q&&x+q[2]/q[6]+60>0&&x-q[2]/q[6]-60<960;};
+  function humo(ctx,hoja,x,y,t,seed){                       // cinco bocanadas que suben, crecen y se deshacen
+    for(let i=0;i<5;i++){
+      const f=(t*.17+i/5+alea(seed))%1,k=.32+f*1.15;
+      ctx.globalAlpha=Math.min(1,f*5)*(1-f)*.8;
+      pinta(ctx,hoja,'humo',x+Math.sin(f*5+seed)*9+f*26,y-f*190,k);
     }
     ctx.globalAlpha=1;
   }
-  function ramada(ctx,x,y,w,col){
-    ctx.fillStyle='#1b1228';ctx.fillRect(x,y,w,52);                       // mostrador
-    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x-8,y);ctx.lineTo(x+w+8,y);
-    ctx.lineTo(x+w-6,y-34);ctx.lineTo(x+6,y-34);ctx.closePath();ctx.fill();    // techo
-    for(let i=0;i<w;i+=16){ctx.fillStyle=i%32?'#ffffff33':'#00000022';ctx.fillRect(x+i,y-34,8,34);}
-    ctx.fillStyle='#ffcf61';ctx.fillRect(x+6,y+6,w-12,4);
-  }
-  function vendedor(ctx,x,y){                 // asustado: agachado tras el mostrador, FUERA del combate
-    ctx.fillStyle='#2b2140';ctx.fillRect(x,y-22,16,22);
-    ctx.fillStyle='#d9a67a';ctx.beginPath();ctx.arc(x+8,y-28,7,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#d9a67a';ctx.fillRect(x-4,y-34,3,10);ctx.fillRect(x+17,y-34,3,10);   // manos arriba
-  }
-  function volantin(ctx,x,y,col){
-    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,y-18);ctx.lineTo(x+14,y);ctx.lineTo(x,y+18);ctx.lineTo(x-14,y);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='#ffffff55';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y+18);
-    ctx.quadraticCurveTo(x-10,y+60,x+6,y+110);ctx.stroke();
-  }
-  function banderines(ctx,y0){                 // guirnaldas: ancho de la pantalla, arriba del HUD
-    const cols=['#cf2446','#fff6db','#2a4fb0'];
-    for(let seg=0;seg<3;seg++){
-      const x0=seg*320,x1=x0+320;
-      ctx.strokeStyle='#0d0a18';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,y0);
-      ctx.quadraticCurveTo((x0+x1)/2,y0+26,x1,y0);ctx.stroke();
-      for(let i=0;i<=16;i++){const t=i/16,x=x0+(x1-x0)*t,y=y0+26*2*t*(1-t)*.5*2*.5*2;
-        ctx.fillStyle=cols[(i+seg)%3];ctx.beginPath();ctx.moveTo(x-8,y);ctx.lineTo(x+8,y);ctx.lineTo(x,y+16);ctx.closePath();ctx.fill();}
+  function brasas(ctx,x,y,t,seed){
+    for(let i=0;i<7;i++){
+      const f=(t*(.3+alea(seed+i)*.25)+alea(seed*3+i))%1;
+      ctx.globalAlpha=(1-f)*.95;ctx.fillStyle=i%2?'#ffb648':'#ff7a2a';
+      const q=2.6-f*1.4;ctx.fillRect(x-34+alea(seed+i*7)*68+Math.sin(f*9+i)*7,y-f*96,q,q);
     }
+    ctx.globalAlpha=1;
   }
-  function back(ctx,r){
-    const cam=r.cam,tt=cam/700;
+  // El cable cuelga entre dos postes, con una ampolleta cada 34. Una de cada nueve parpadea.
+  const caida=(a,b,x)=>{const t=(x-a)/(b-a);return 92+4*Math.min(46,(b-a)*.1)*t*(1-t);};
+  function cable(ctx,hoja,a,b,cam,t,quieto){
+    if(b-cam<-20||a-cam>980)return;
+    ctx.strokeStyle='#0d0a18';ctx.lineWidth=2;ctx.beginPath();
+    for(let x=a;x<=b;x+=20)ctx.lineTo(x-cam,caida(a,b,x));
+    ctx.lineTo(b-cam,92);ctx.stroke();
+    for(let x=a+17,i=0;x<b-8;x+=34,i++){
+      const sx=x-cam;if(sx<-20||sx>980)continue;
+      const falla=!quieto&&Math.floor(x)%9===4&&Math.sin(t*9+x)+Math.sin(t*23+x*2)>1.05;
+      ctx.globalAlpha=falla?.35:1;pinta(ctx,hoja,'foco',sx,caida(a,b,x)+4);
+    }
+    ctx.globalAlpha=1;
+  }
+  function back(ctx,r,art=[]){
+    const cam=r.cam,cielo=art[4],hoja=art[5],quieto=!!r.reducido,t=quieto?.6:(typeof r.tema==='number'?r.tema:0);
     ctx.save();
-    luz(ctx,0,0,960,394,'#2b1a4a','#d46a52');                    // atardecer
-    ctx.fillStyle='#1d1233';
-    ctx.beginPath();ctx.moveTo(0,330);
-    for(let x=0;x<=960;x+=40)ctx.lineTo(x,300+Math.sin((x+cam*.2)/90)*14+Math.sin((x+cam*.2)/37)*5);
-    ctx.lineTo(960,394);ctx.lineTo(0,394);ctx.closePath();ctx.fill();   // cerros lejanos
-    // rueda y humo: DETRAS, con parallax (se mueven mas lento que el piso)
-    const rx=((700-cam*.45)%1500+1500)%1500-250;
-    rueda(ctx,rx,230,110,tt);
-    for(let k=0;k<3;k++){const hx=(((k*520+120)-cam*.7)%1700+1700)%1700-350;humo(ctx,hx,345,170,k*3);}
-    // feria: volantines en el cielo (más en el tercer sector)
-    for(let k=0;k<14;k++){
-      const wx=k*410+200,sx=wx-cam*.85;
-      if(sx<-40||sx>1000)continue;
-      if(wx<2400&&k%2)continue;
-      volantin(ctx,sx,90+alea(k)*120,['#cf2446','#ffcf61','#2a4fb0','#8bd34a'][k%4]);
+    ctx.fillStyle='#241452';ctx.fillRect(0,0,960,394);
+    if(cielo){                                              // la cordillera casi no se mueve
+      const e=cielo.width/1530,sx=Math.min(cielo.width-960*e,cam*.12*e);
+      ctx.drawImage(cielo,sx,0,960*e,cielo.height,0,0,960,394);
     }
-    // ramadas y vendedores asustados, fuera de la franja de combate (y<381)
-    for(let k=0;k<20;k++){
-      const wx=k*300+90,sx=wx-cam;
-      if(sx<-140||sx>1040)continue;
-      ramada(ctx,sx,322,110,['#a8321f','#2a4fb0','#2d7a3c','#c98a18'][k%4]);
-      if(k%3!==2)vendedor(ctx,sx+40,374);
+    // volantines sueltos, altos y lejos: más en la feria
+    for(let k=0;k<12;k++){
+      const wx=k*330+260,sx=wx-cam*.62;
+      if(sx<-60||sx>1020||(wx<1500&&k%2))continue;
+      ctx.save();ctx.translate(sx,150+alea(k)*62+(quieto?0:Math.sin(t*1.1+k*2)*7));ctx.rotate(quieto?.1:Math.sin(t*.9+k)*.22);
+      pinta(ctx,hoja,'vol'+k%4,0,0,.62);ctx.restore();
     }
-    // el arco de la Gran Fonda, al final
-    const ax=ARCO-cam;
-    if(ax>-200&&ax<1160){
-      ctx.fillStyle='#1b1228';ctx.fillRect(ax-120,170,36,214);ctx.fillRect(ax+84,170,36,214);
-      luz(ctx,ax-130,150,260,44,'#cf2446','#7a1428');
-      ctx.fillStyle='#fff6db';ctx.font='700 16px Bungee, sans-serif';ctx.textAlign='center';
-      ctx.fillText('GRAN FONDA GRAN',ax,180);
-      ctx.fillStyle='#ffcf61';ctx.fillRect(ax-130,194,260,5);
+    pinta(ctx,hoja,'rueda',1900-cam*.45,378,.96);           // la rueda, detenida desde que empezó todo
+    franja(ctx,hoja,'bosque',cam*.55,BASE,960);
+    franja(ctx,hoja,'suelo',cam,381,960);
+    for(const [n,wx] of PUESTOS){                           // la luz de cada puesto cae en la tierra, y su sombra lo apoya
+      const x=wx-cam;if(!visto(n,x))continue;
+      if(n==='metro')pinta(ctx,hoja,'charcofrio',x,410,1.25);
+      else if(n!=='reja'&&n!=='banca'&&!n.startsWith('arbol'))pinta(ctx,hoja,'charco',x,412,n==='arco'||n==='porton'?1.5:n==='parrilla'?.7:1.15);
     }
-    // suelo: tierra apisonada con la franja de combate
-    luz(ctx,0,381,960,159,'#4a3328','#2c1d1d');
-    ctx.fillStyle='#5a4132';ctx.fillRect(0,381,960,4);
-    for(let v=-(Math.round(cam)%96);v<960;v+=96){ctx.fillStyle='#3a281f';ctx.fillRect(v,392,52,3);ctx.fillRect(v+30,470,38,3);}
-    banderines(ctx,6);                                              // guirnaldas arriba del HUD
+    for(const x of POSTES)if(visto('poste',x-cam))pinta(ctx,hoja,'poste',x-cam,BASE,.94);
+    for(const [n,wx,inv] of PUESTOS){
+      const x=wx-cam;if(!visto(n,x))continue;
+      const q=PIEZAS[n],m=(q[2]/q[6])*(n==='arco'||n==='porton'?0:.46);
+      if(m){ctx.fillStyle='#0d071c8c';ctx.beginPath();ctx.ellipse(x,BASE+1,m,6,0,0,Math.PI*2);ctx.fill();}
+      if(n==='parrilla')humo(ctx,hoja,x,BASE-66,t,wx);
+      pinta(ctx,hoja,n,x,BASE,1,inv);
+      if(n==='parrilla'&&!quieto)brasas(ctx,x,BASE-54,t,wx);
+    }
+    franja(ctx,hoja,'pasto',cam,BASE+2,960);
+    for(let i=1;i<POSTES.length;i++)cable(ctx,hoja,POSTES[i-1],POSTES[i],cam,t,quieto);
+    for(const [wx,c] of ENREDADOS){
+      const sx=wx-cam;if(sx<-60||sx>1020)continue;
+      const i=POSTES.findIndex(q=>q>wx);if(i<1)continue;
+      ctx.save();ctx.translate(sx,caida(POSTES[i-1],POSTES[i],wx)+16);ctx.rotate((alea(wx)-.5)*1.2+(quieto?0:Math.sin(t*1.7+wx)*.09));
+      pinta(ctx,hoja,'vol'+c,0,0,.95);ctx.restore();
+    }
+    franja(ctx,hoja,'guirnalda',cam*1.05,2,320);            // guirnaldas arriba, detrás del marcador
     if(r.stairs>75){
       ctx.globalAlpha=Math.min(1,(r.stairs-75)/21);
-      luz(ctx,0,0,960,540,'#f0a14a','#7a3b2a');
+      const g=ctx.createLinearGradient(0,0,0,540);g.addColorStop(0,'#f0a14a');g.addColorStop(1,'#7a3b2a');ctx.fillStyle=g;ctx.fillRect(0,0,960,540);
       ctx.fillStyle='#fff6db';ctx.font='26px Bungee, sans-serif';ctx.textAlign='center';
       ctx.fillText('GRAN FONDA GRAN',480,270);ctx.globalAlpha=1;
     }
+    // la misma sombra de arriba y de abajo que lleva la Alameda: aparta el fondo de quienes pelean
     const sombra=ctx.createLinearGradient(0,0,0,540);
-    sombra.addColorStop(0,'#0d072230');sombra.addColorStop(.5,'#12072708');sombra.addColorStop(1,'#15082666');
+    sombra.addColorStop(0,'#0d072266');sombra.addColorStop(.42,'#12072718');sombra.addColorStop(.7,'#12072722');sombra.addColorStop(1,'#1508267a');
     ctx.fillStyle=sombra;ctx.fillRect(0,0,960,540);
     ctx.restore();
   }
@@ -240,9 +247,9 @@ const Ramadas=(()=>{
     }
     ctx.restore();
   }
-  return {id:'ramadas',etapa:3,provisional:true,sectors,get,length,load,save,create,travel,visible,
+  return {id:'ramadas',etapa:3,puestos:PUESTOS,piezas:PIEZAS,sectors,get,length,load,save,create,travel,visible,
     avance,wave,pista,aviso,recogidas,visita:VISITA,back,front,
-    assets:[],music:'ramadas',title:'RAMADAS',aria:'Ramadas del Parque O’Higgins',
+    assets:['ramadas-cielo','ramadas-01'],music:'ramadas',title:'RAMADAS',aria:'Ramadas del Parque O’Higgins',
     goal:'Cruza las cuatro puertas hasta el arco de la Gran Fonda Gran',
     salida:{x:660,y:392},sigue:'fonda',bono:true,conserva:false,
     senal:{feria:{tipo:'motivo',claridad:1,texto:'LA TRANSMISIÓN SE OYE NÍTIDA   /   VIENE DE LA FONDA  ▸'}},
