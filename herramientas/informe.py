@@ -29,7 +29,8 @@ def canal(t):
 CORTO = {"Cinco arranques fríos y cinco calientes en iPhone": "Arranque iPhone", "Lo mismo en un Android de gama media": "Arranque Android",
  "Póster antes de 1,5 s, medido en aparato": "Póster en 1,5 s", "Pelea en menos de 3 s, medido en aparato": "Pelea en 3 s",
  "60 fps en gama media, 30 en modo reducido": "60 cuadros/seg.", "Errores al volver de segundo plano, en aparato": "Volver a la app",
- "Saco de lingotes de cobre": "Lingotes de cobre", "El Sensual Spider-Man baja a ayudar": "Spider-Man", "Papito Corazón jugable": "Papito Corazón", "El Profe Artés jugable": "El Profe Artés",
+ "Saco de lingotes de cobre": "Lingotes de cobre", "El bailarín de rojo y azul baja a ayudar": "El bailarín", "Los chinchineros espantan a los zombis": "Chinchineros", "El Papito jugable": "El Papito",
+ "La Camilita jugable": "La Camilita", "La Abuela jugable": "La Abuela", "La Fiera jugable": "La Fiera",
  "Las tres armas en los siete cuerpos": "Armas en siete cuerpos", "Al omitir el diálogo solo Lucía ataca": "Duelo con La Vieja Lucía",
  "Victoria y final oscuro con registros separados": "Victoria y final", "Metro: MC Zombie, conductor y frenada": "Jefe del Metro"}
 COL = {"cod": A, "arte": F, "tel": O}

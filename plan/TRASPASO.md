@@ -7,9 +7,10 @@
 - **`Arena.open(h,'final')`** muestra el final sin pelea ni bono. Pedir `'fonda'` con un final pendiente también cae ahí.
 - **Trampa.** La fiesta corre en `tick()` (`route.fin`), antes que todo lo demás: lo que se agregue al bucle no corre durante la fiesta. `PUNO` guarda el puño de cada luchador para el pañuelo: un luchador nuevo necesita su par.
 - **Corregido de paso.** Perder en el Metro, la combinación o las ramadas mostraba MI POSTAL y no hacía nada.
-- **Final elegido por mí, a confirmar por Simón:** la señal era la banda; el Congreso votó feriado; el podio sigue vacío y nadie lo echó de menos. El arte es el que ya existía.
+- **Final elegido por mí, sin confirmar:** la señal era la banda; el Congreso votó feriado; el podio sigue vacío y nadie lo echó de menos. El arte es el que ya existía.
 - **Zona de pruebas:** «Final · última jefa» deja a Lucía a punto de caer. Con El Toño, junto a la grieta.
-- **Plan ampliado:** bloque F con cuatro pedidos nuevos, en [REFUERZOS.md](REFUERZOS.md). Dominio evaluado en [DOMINIO.md](DOMINIO.md).
+- **El final queda en pausa** (Simón, 25 dic): sigue en la rama tal como está; no cambiar su historia ni encargar su arte hasta que lo pida.
+- **Plan ampliado:** bloque F con siete refuerzos y su [maqueta](../arte/maquetas/refuerzos/lamina.webp), en [REFUERZOS.md](REFUERZOS.md). Dominio evaluado en [DOMINIO.md](DOMINIO.md).
 - **Regresión completa:** 46 de 46 suites, 3643 comprobaciones, sobre `ecfdb7c`. Después solo cambiaron el alto del retrato con dos acciones (ALAMEDA quedaba bajo el borde) y las columnas del menú de pruebas; se repitieron las nueve suites que miran esas pantallas, en verde. 17 mutaciones de `test-final`, todas caen.
 - **NO hecho:** teléfono real, oír la cuarta nota en un parlante, jugarlo de punta a punta con una persona.
 

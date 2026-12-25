@@ -1,21 +1,20 @@
 {
- "fecha": "24 de diciembre de 2026",
+ "fecha": "25 de diciembre de 2026",
  "aqui": "Refuerzos",
- "titulo": "El juego ya tiene final",
+ "titulo": "Refuerzos con maqueta para aprobar",
  "hecho": [
-  "Vencer a la última jefa cierra el juego.",
-  "Cuatro noticieros cuentan qué pasó.",
-  "Siete victorias posibles y el final oscuro del Toño.",
-  "El bono se paga una sola vez, aunque se cierre.",
-  "Postal de victoria o de intento."
+  "El juego ya se puede terminar: siete victorias y un final oscuro.",
+  "Maqueta del bailarín, los lingotes y los chinchineros.",
+  "Reparto nuevo: El Papito, La Camilita, La Abuela y La Fiera.",
+  "El Profe Artés sale de la lista."
  ],
- "ahora": "B127 en la rama arte/maestro, en el enlace de pruebas. La versión pública sigue en B115.",
+ "ahora": "B127 en el enlace de pruebas. La historia del final queda en pausa. La versión pública sigue en B115.",
  "falta": {
-  "cod": "Lingotes de cobre y Spider-Man, ya en el plan.",
-  "arte": "Papito Corazón y el Profe Artés.",
+  "cod": "Lingotes de cobre, bailarín y chinchineros.",
+  "arte": "Los cuatro luchadores nuevos.",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "Toca PRUEBAS y elige «Final · última jefa». La jefa está a punto de caer. Prueba también con El Toño.",
+ "probar": "Mira la maqueta y dime qué cambiar. Los lingotes pueden empezar ya.",
  "enlace": "https://18-z-pruebas.vercel.app/",
  "boton": "ABRIR B127"
 }

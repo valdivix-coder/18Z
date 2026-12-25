@@ -245,7 +245,7 @@ Mira noticieros chilenos de verdad: jerarquía de textos, posición del reloj, r
 
 **La intro** (`assets/intro.mp4` y `apertura.mp4`) es buena. Revisa que el paso de la intro al primer noticiero no se sienta como otro juego: comparte color, grano o sonido. Cualquier video nuevo pesa menos de 3 MB y tiene su cuadro fijo de respaldo.
 
-**El final ya se juega** (E06, B127) con fondos que ya existían y un texto que Simón debe confirmar. Propón a Simón tres finales de una frase, de humor chileno, que cierren lo que empezó el podio vacío. Con el que elija, haz cinco pantallas en guion gráfico antes de dibujar la definitiva.
+**El final ya se juega** (E06, B127) con fondos que ya existían y un texto sin confirmar. **En pausa desde el 25 de diciembre: no dibujarlo todavía.** Propón a Simón tres finales de una frase, de humor chileno, que cierren lo que empezó el podio vacío. Con el que elija, haz cinco pantallas en guion gráfico antes de dibujar la definitiva.
 
 **Listo cuando** alguien ve las ocho pantallas sin leer y cuenta en orden qué pasó ese día.
 

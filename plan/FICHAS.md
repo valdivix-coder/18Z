@@ -400,23 +400,44 @@ código | D07 R14 | test-equipo test-decorado test-combate test-ruta test-fisica
 
 **Aceptar.** Los ocho luchadores en ambas direcciones, manos sobre el saco y rostro libre. Un lingote por pulsación, daño una vez por blanco, rebote a uno solo. Pausa y guardado conservan la cuenta. No existe fuera de la Alameda salvo que se lleve puesto. El rótulo del saco es el que Simón apruebe.
 
-## F02 · El Sensual Spider-Man baja a ayudar
+## F02 · El bailarín de rojo y azul baja a ayudar
 código | R14 R15 | test-ruta test-combate test-fisica test-transiciones test-audio test-memoria
 
-**Archivos.** Módulo nuevo `game/arana.js`, `game/stages.js` (postes, reja, quiosco y estatua), `demo.js` y su suite propia. Diseño, movimientos y fuentes en [REFUERZOS.md](REFUERZOS.md). **Pasos.** (1) Maqueta de seis movimientos que Simón aprueba antes de programar. (2) El aviso cae del cielo en un lugar al azar de la Alameda. (3) Baja de cabeza por un hilo, pelea bailando y usa lo que haya cerca. (4) En Plaza Baquedano sube a la estatua y se queda mirando.
+**Archivos.** Módulo nuevo `game/bailarin.js`, `game/stages.js` (postes, reja, quiosco y estatua), `demo.js` y su suite propia. Diseño y maqueta en [REFUERZOS.md](REFUERZOS.md). **Pasos.** (1) Simón aprueba la [maqueta](../arte/maquetas/refuerzos/lamina.webp). (2) El aviso cae del cielo en un lugar al azar de la Alameda. (3) Baja de cabeza por un hilo, pelea bailando y usa lo que haya cerca. (4) En Plaza Baquedano sube a la estatua y se queda mirando.
 
-**Aceptar.** El lugar cambia entre partidas y no al recargar. Una visita por partida. Nunca golpea a quien juega, no abre una puerta con rivales vivos ni toca a Paco Zombie. La oleada se puede ganar igual sin él. Movimiento reducido, pausa y guardado. Humor de baile, sin primeros planos del cuerpo.
+**Aceptar.** Mide 148 contra 177 de los luchadores. No tiene nombre: ningún texto, archivo del juego ni postal lo nombra, y el traje no lleva araña, telaraña ni logo. El lugar cambia entre partidas y no al recargar. Una visita por partida. Nunca golpea a quien juega, no abre una puerta con rivales vivos ni toca a Paco Zombie. La oleada se puede ganar igual sin él. Movimiento reducido, pausa y guardado.
 
-## F03 · Papito Corazón jugable
+## F03 · Los chinchineros espantan a los zombis
+código | F02 | test-ramadas test-ruta test-combate test-fisica test-audio test-memoria
+
+**Archivos.** El mismo módulo de aliados de F02, `game/ramadas.js`, el toque en `inicio.html` y pruebas de ramadas. Diseño en [REFUERZOS.md](REFUERZOS.md). **Pasos.** Papá e hijo aparecen un rato, tocan y giran al lado de quien juega. Mientras tocan, los zombis retroceden y no empiezan golpes. Cada vuelta fuerte del bombo bota al que quedó cerca.
+
+**Aceptar.** No son zombis y nadie puede dañarlos. Retroceder no saca a un rival de la pantalla ni deja una oleada sin terminar. El efecto dura lo que dura el toque y se entiende sin sonido. Una visita por partida, con pausa, guardado y movimiento reducido.
+
+## F04 · El Papito jugable
 arte | - | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
 
-**Archivos.** Reparto, atlas, marcha, agarres, nota, poder y voz según la lista de alta de [REFUERZOS.md](REFUERZOS.md). La grilla pasa de 4 × 2 a 5 × 2. **Pasos.** Pedir retrato, hoja de seis poses, marcha y agarre de la nota al ilustrador. Poder propuesto «Flechazo»: un corazón enamora al primero que toca y ese zombi pelea para ti 4 s.
+**Archivos.** Reparto, atlas, marcha, agarres, nota, poder y voz según la lista de alta de [REFUERZOS.md](REFUERZOS.md). La grilla pasa de 4 × 2 a 6 × 2 con los cuatro nuevos. **Pasos.** Pedir retrato, hoja de seis poses, marcha y agarre de la nota al ilustrador. Poder propuesto «Flechazo»: enamora al primero que toca y ese zombi pelea para ti 4 s.
 
-**Aceptar.** Matriz de alta completa y campaña de punta a punta. La grilla de diez se toca con el pulgar en 640 × 360. El enamorado vuelve a su bando, no golpea a quien juega y cuenta una baja. Los poderes de los otros ocho no cambian.
+**Aceptar.** Matriz de alta completa y campaña de punta a punta. La grilla de doce se toca con el pulgar en 640 × 360. El enamorado vuelve a su bando, no golpea a quien juega y cuenta una baja. Los poderes de los otros ocho no cambian.
 
-## F04 · El Profe Artés jugable
-arte | F03 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
+## F05 · La Camilita jugable
+arte | F04 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
 
-**Archivos.** Mismo proceso de alta. **Pasos.** Confirmar con Simón si era una de las fichas del elenco antiguo ([lámina](elenco-retirado.webp)). Poder propuesto «Paro general»: todos los zombis a la vista se detienen 2 s, sin daño.
+**Archivos.** Mismo proceso de alta. Estaba en la lista de la fase 1 (`juego-fase1-historico.html`), sin dibujo conservado. **Pasos.** Poder propuesto «La marcha»: una fila con lienzo cruza la calle y empuja a todos hacia adelante.
 
-**Aceptar.** Matriz de alta completa. El paro no detiene a un jefe más de medio segundo, no corta un golpe ya lanzado ni alarga la recarga. La nota del cierre cuenta nueve victorias posibles.
+**Aceptar.** Matriz de alta completa. La marcha empuja una vez por zombi, no saca a nadie de la arena y respeta a los jefes.
+
+## F06 · La Abuela jugable
+arte | F05 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
+
+**Archivos.** Mismo proceso de alta. **Pasos.** Poder propuesto «Los nietitos»: dos nietos se cuelgan de las piernas de los dos zombis más cercanos y no los dejan caminar 3 s.
+
+**Aceptar.** Matriz de alta completa. El sujetado no camina ni carga, pero puede recibir golpes. Un jefe se suelta en medio segundo.
+
+## F07 · La Fiera jugable
+arte | F06 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
+
+**Archivos.** Mismo proceso de alta. **Pasos.** Poder propuesto «Zarpazo»: salta sobre el primer zombi de frente hasta 260 y le da tres arañazos.
+
+**Aceptar.** Matriz de alta completa. El salto no cruza una puerta cerrada ni termina fuera del piso. Tres impactos como máximo, a un solo blanco. La nota del cierre cuenta once victorias posibles.

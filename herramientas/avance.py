@@ -97,10 +97,11 @@ PLAN = [
    ("Al omitir el diálogo solo Lucía ataca", 1, "test-lucia"),
    ("Victoria y final oscuro con registros separados", 1, "test-final"),
  ]),
- # Pedidos de Simón del 24 de diciembre. Diseño en plan/REFUERZOS.md.
+ # Pedidos de Simón del 24 y 25 de diciembre. Diseño en plan/REFUERZOS.md.
  ("Etapa F · Refuerzos", [
-   ("Saco de lingotes de cobre", 0, ""), ("El Sensual Spider-Man baja a ayudar", 0, ""),
-   ("Papito Corazón jugable", 0, ""), ("El Profe Artés jugable", 0, ""),
+   ("Saco de lingotes de cobre", 0, ""), ("El bailarín de rojo y azul baja a ayudar", 0, ""),
+   ("Los chinchineros espantan a los zombis", 0, ""), ("El Papito jugable", 0, ""),
+   ("La Camilita jugable", 0, ""), ("La Abuela jugable", 0, ""), ("La Fiera jugable", 0, ""),
  ]),
 ]
 
@@ -189,7 +190,7 @@ def dibuja(destino):
     texto(737, 1403, "LO QUE FALTA", 34, celeste, "t")
     d.line((694, 1388, 694, 1593), fill=pista, width=3)
     for x, lineas in [(70, ["El juego ya tiene final:", "siete victorias y uno oscuro.", "Ocho luchadores jugables."]),
-                      (737, ["Lingotes y Spider-Man.", "Papito Corazón y el Profe.", f"{por_medir} mediciones en móviles."])]:
+                      (737, ["Lingotes, bailarín, chinchineros.", "Cuatro luchadores nuevos.", f"{por_medir} mediciones en móviles."])]:
         for j, linea in enumerate(lineas):
             texto(x, 1469+j*50, linea, 34, HUESO, "r")
     d.line((68, 1630, 1372, 1630), fill=pista, width=3)
