@@ -1,5 +1,7 @@
 # 18Z · Encargo de fondos: Ramadas y Gran Fonda
 
+**Ya no hace falta (B132).** Los dos lugares se pintaron con [el taller del parque](maquetas/ramadas/). Se guarda por si Simón quiere una versión del ilustrador para comparar.
+
 Para el modelo ilustrador que hizo la Alameda. Son **tres láminas**, una a la vez. Simón aprueba la primera antes de pedir la segunda.
 
 ![Así se ven hoy](referencias/estado-b114/ramadas-fonda.webp)

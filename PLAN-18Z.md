@@ -20,7 +20,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 
 ## Corte auditado · Demo 05.4 · B78 · dfa3a34
 
-**55 de 61 tareas acreditadas, 90,2 %** (corte B131). Quedan las seis mediciones en teléfono. **El porcentaje cuenta reglas, no fondos:** Ramadas y Gran Fonda siguen con fondo provisional, y es lo primero que propone [ESTRATEGIA.md](plan/ESTRATEGIA.md). Cuatro luchadores en pausa están fuera de la cuenta ([EN-PAUSA.md](plan/EN-PAUSA.md)). Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
+**55 de 61 tareas acreditadas, 90,2 %** (corte B132). Quedan las seis mediciones en teléfono. Ramadas y Gran Fonda ya están pintadas; no suman puntos porque el porcentaje cuenta reglas, no fondos. Cuatro luchadores en pausa están fuera de la cuenta ([EN-PAUSA.md](plan/EN-PAUSA.md)). Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
 
 | Bloque | Avance | Lo que hay y lo pendiente |
 |---|---:|---|
@@ -59,7 +59,7 @@ En paralelo pueden verificarse A06–A11 y prepararse C01, C02, D01, D02 y D06 s
 
 ### Ramadas y equipo
 
-- Cuatro sectores provisionales de 1400 unidades con puerta a 750. Grupos de 2, 3, 3 y 3. En `game/equipo.js` la primera recogida es automática y la sustitución pide E o el botón contextual. J usa el objeto. Para recuperar el especial después de agotarlo hay que soltar y volver a pulsar.
+- Cuatro sectores de 1400 unidades con puerta a 750. Grupos de 2, 3, 3 y 3. En `game/equipo.js` la primera recogida es automática y la sustitución pide E o el botón contextual. J usa el objeto. Para recuperar el especial después de agotarlo hay que soltar y volver a pulsar.
 - Terremoto con espuma de granadina. Cono de 245, semiancho lineal de 14 a 48, pulsos de 6 de daño y 7 de empuje cada 12 pasos sobre los tres más próximos durante 1200 pasos equipados. Pausa no consume tiempo.
 - Parrilla roja a 72 unidades detrás, sin colisión. Dos choripanes iniciales, uno cada 48 pasos, capacidad tres. Una pulsación lanza uno durante 30 pasos, alcance 325, daño 24 y altura 256 × t × (1 − t). Al vaciarse espera la cocción.
 - Bazuca de seis empanadas. Separación mínima 33 pasos, velocidad 9 por paso, alcance 440. Estalla ante el primer blanco o al alcance. Daño redondeado de 46 − 22 × distancia / 88 hasta radio 88 inclusive, una vez por víctima y sin dañar al dueño. Un intento prematuro no consume carga. La última empanada sigue volando cuando vuelve el puño.
@@ -67,7 +67,7 @@ En paralelo pueden verificarse A06–A11 y prepararse C01, C02, D01, D02 y D06 s
 
 ### La Gran Fonda Gran
 
-- Interior provisional con puerta, pista, mesas, escenario y grieta. Grupos de 4, 4, 3 y 3, reserva y máximo tres enemigos activos. Control previo a la grieta por ID de sector. Corazón +30 hasta 100, elección de arma y consumos únicos.
+- Interior con puerta, pista, mesas, escenario y grieta. Grupos de 4, 4, 3 y 3, reserva y máximo tres enemigos activos. Control previo a la grieta por ID de sector. Corazón +30 hasta 100, elección de arma y consumos únicos.
 - E01. Doce parejas y banda de pandero, guitarra y acordeón detrás del corredor. Tema `fonda` en 6/8, 1,5 s por compás, 16 compases y 24 s de bucle. Acentos en corcheas 0 y 3. Motivo re–la–fa–mi en compases 0, 4, 8 y 12. `route.tema` sigue el reloj musical o pasos fijos si no está disponible. Pausa conserva fase. Movimiento reducido mantiene pose fija.
 - E02. Ocho mesas, dos por sector fuera del corredor. `via.golpeMesa` opcional, daño acumulado de 18 para marcar y 36 para romper, un impacto por ataque. Sin puntos, bajas ni bloqueo de oleada. Corredor libre mínimo 70, 86 con mesas rotas. `safe.mesas` guarda por ID conocido valores de 1 a 36 en `fotografiar` desde `checkpoint`.
 - E03. Solo `eltono` en campaña muestra «FINAL ALTERNATIVO» antes de confirmar. `Fonda.duelo` decide antes de crear rivales. Ver u omitir las tres frases produce un registro de derrota en `safe.desenlace`, cero jefes, sin victoria ni bono, postal «Nuevo intento». El final queda en su historial, aparte de las victorias.

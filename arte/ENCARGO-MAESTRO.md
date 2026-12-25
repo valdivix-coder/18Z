@@ -23,7 +23,7 @@ Hazlo en ese orden. Parte con **dos muestras**: Tatán tomando las armas y el hu
 | Noticias | Titulares cortos y cintillo legible desde B111. Faltan los dibujos |
 | Zombis por lugar | El código está listo desde B111. **Todavía no hay ningún dibujo nuevo** |
 | Manos y armas | Sin cambios desde B110. Sigue siendo lo primero |
-| Gran Fonda y ramadas | Fondos provisionales. Lo más débil del juego |
+| Gran Fonda y ramadas | Pintadas en B132 con [el taller del parque](maquetas/ramadas/) |
 | Jefe del Metro y final | Programados (C08 en B123, E06 en B127). El final usa arte existente: falta el definitivo |
 
 Varios modelos trabajan aquí. **Antes de cada sesión** trae lo último de `main` a tu rama y lee el primer párrafo de `plan/TRASPASO.md`. Si alguien avanzó, manda lo que esté en `main` y no esta tabla.
@@ -166,9 +166,9 @@ Dibuja a **4 píxeles por unidad**, fondo transparente, contorno oscuro y luz de
 
 **La Alameda es la vara.** El Metro ya se rehízo (B102 a B114) y dio un salto. Ahora lo más débil del juego es el final: las ramadas y la Gran Fonda. Por eso el orden es este.
 
-### Primero, la Gran Fonda y las ramadas
+### Hecho en B132: la Gran Fonda y las ramadas
 
-**El encargo detallado, con medidas y texto para pegar, está en [ENCARGO-FONDOS.md](ENCARGO-FONDOS.md).**
+**Esta parte ya no se pide.** Queda como referencia de lo que faltaba. Un encargo alternativo está en [ENCARGO-FONDOS.md](ENCARGO-FONDOS.md).
 
 ![Ramadas y Gran Fonda](referencias/estado-b114/ramadas-fonda.webp)
 

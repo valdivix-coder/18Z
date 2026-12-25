@@ -312,11 +312,13 @@ with sync_playwright() as pw:
       o.fuera=[...fuera(P,ART[4]),...fuera(G,ART[5])];o.pisan=[...pisan(P),...pisan(G),...pisan(Ramadas.piezas)];
       o.faltan=[...new Set(Fonda.puestos.map(q=>q[0])),'mesa0','mesa1','mesa2','escenario','muro','suelo','foco','charco','guirnalda','farol0','farol1','farol2','farol3'].filter(n=>!P[n]);
       o.cuadros=['huaso0','huaso1','china0','china1','pandero','guitarra','acordeon'].map(n=>Object.keys(G).filter(k=>k.startsWith(n+'.')).length);
-      o.bajo=[...Fonda.puestos.map(q=>[q[0],386]),['escenario',386],['mesa0',387],['mesa1',387],['mesa2',387]].filter(([n])=>n!=='cartel').map(([n,y])=>[n,y-P[n][5]+P[n][3]/P[n][6]]).filter(q=>q[1]>393.5);return o;})()""")
+      const foto=(cam,sin)=>{const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;const g={};for(const n of sin){g[n]=P[n];delete P[n];}
+        Fonda.back(l,Object.assign(Fonda.create('pedrito',false),{cam,tema:0}),ART);Object.assign(P,g);return l.getImageData(0,394,960,146).data;};
+      o.bajo=[0,900,1500,2300,3080,3900,4500,5600].map(cam=>{const a=foto(cam,[]),b=foto(cam,['puerta','fardo','barra','escenario','mesa0','mesa1','mesa2']);let c=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>30)c++;return c;});return o;})()""")
     ok(hoja['fuera']==[] and hoja['pisan']==[] and hoja['faltan']==[], 'cada pieza esta en su hoja, ninguna pisa a otra y no falta ninguna', hoja)
     ok(hoja['cuadros']==[6,6,6,6,3,4,5], 'seis cuadros por cada bailarin de cueca, tres del pandero, cuatro de la guitarra y cinco del acordeon', hoja['cuadros'])
     ok(hoja['mb']<19 and hoja['lado']<=2048, 'cabe en un telefono: menos memoria que las laminas de la Alameda', hoja)
-    ok(hoja['bajo']==[], 'ningun mueble pasa de los 11 de fondo que se le reservaron: el corredor de 70 queda libre', hoja['bajo'])
+    ok(max(hoja['bajo'])==0, 'ningun mueble pasa de los 11 de fondo que se le reservaron: el corredor de 70 queda libre', hoja['bajo'])
     lugar = p.evaluate("""(()=>{const foto=(cam,sin)=>{const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;const P=Fonda.piezas,g=P[sin];if(sin)delete P[sin];
         Fonda.back(l,Object.assign(Fonda.create('pedrito',false),{cam,tema:0}),ART);if(sin)P[sin]=g;return l.getImageData(0,110,960,270).data;};
       const o={};for(const [n,cam] of [['puerta',0],['cartel',1700],['barra',3080],['escenario',4500]]){const a=foto(cam),b=foto(cam,n);let c=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>30)c++;o[n]=c;}
@@ -387,9 +389,9 @@ with sync_playwright() as pw:
           const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
           Fonda.back(l,r,ART);const d=l.getImageData(x0,y0,x1-x0,y1-y0).data;let h=0;
           for(let i=0;i<d.length;i++)h=(h*31+d[i])>>>0;return h;}""", [t, cam, x0, x1, y0, y1])
-    ok(region(.01, 350, 450, 215) != region(.2, 350, 450, 215), 'el pandero se mueve con el acento', None)
-    ok(region(.01, 450, 535, 215) != region(.26, 450, 535, 215), 'la guitarra rasguea corchea a corchea', None)
-    ok(region(0, 540, 660, 215) != region(.375, 540, 660, 215), 'el fuelle del acordeon se abre y se cierra dentro del compas', None)
+    ok(region(.01, 374, 412, 216, 300) != region(.2, 374, 412, 216, 300), 'el pandero se mueve con el acento', None)
+    ok(region(.01, 450, 535, 216, 300) != region(.26, 450, 535, 216, 300), 'la guitarra rasguea corchea a corchea', None)
+    ok(region(0, 550, 640, 216, 300) != region(.375, 550, 640, 216, 300), 'el fuelle del acordeon se abre y se cierra dentro del compas', None)
     ok(region(.01, 60, 900, 300, 380, cam=-3000) != region(.2, 60, 900, 300, 380, cam=-3000) if False else
        len({region(t, 0, 960, 290, 380, cam=-2200) for t in (0, .1, .3, .5, .7, .9)}) >= 4,
        'las parejas bailan solas, con el escenario fuera de cuadro', None)

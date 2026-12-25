@@ -566,6 +566,14 @@ window.Arena = (() => {
   /* Los dibujos descargados se QUEDAN, a proposito. Se probo soltarlos al cambiar de luchador y el navegador los volvia a
      descomprimir guardando las dos copias: 650 MB tras diez vueltas contra 285 estables. Medido con un navegador suelto. */
   const suyos=h=>[...assetsFor(h),'camina-'+h.id,'cuerpo-'+h.id];
+  /* Las láminas de ESCENARIO sí se sueltan al entrar a otro: la campaña no vuelve atrás y, desde que las Ramadas y la Fonda están pintadas, guardarlas todas
+     sumaba 93 MB en el motor del iPhone al llegar a la Fonda (B132). Se vacía la imagen misma, sin esperar a que el navegador la recoja. */
+  function soloDe(v){
+    for(const x of Object.values(VIAS))for(const f of x.assets)if(!v?.assets.includes(f)&&listas.has(f)){
+      const i=nacidas.get(f)?.deref();images.delete(f);listas.delete(f);
+      if(i&&!art.includes(i)){i.onload=i.onerror=null;i.src='data:,';}
+    }
+  }
   function peso(){let t=0;for(const n of listas){const i=nacidas.get(n)?.deref();if(i)t+=i.naturalWidth*i.naturalHeight*4;}return Math.round(t/1048576);}
   let latido=0;
   function deja(){latido=performance.now();Rastro.late({hero:hero.id,via:route?route.via:null,lugar:route?via.sectors[Math.min(via.visible(route),via.sectors.length-1)].name:'',mb:peso()});}
@@ -623,7 +631,7 @@ window.Arena = (() => {
     try{
       const loaded=await esperar(files,run,()=>{if(mode==='loading')$('stats').textContent='Seguimos cargando…';});
       if(run!==serial)return;
-      torso=loaded.pop();pasos=loaded.pop();art.splice(0,art.length,...loaded);
+      torso=loaded.pop();pasos=loaded.pop();art.splice(0,art.length,...loaded);soloDe(route?via:null);
     }
     catch(e){
       if(run===serial){
@@ -3529,7 +3537,7 @@ window.Arena = (() => {
       }
       if(!vigente())return;      // cambio de pantalla, de heroe o de partida mientras cargaba
       art.splice(4,art.length,...extra);
-      via=sig;
+      via=sig;soloDe(via);
       const cierre=route?.cierre;            // el cierre que esta transicion SALDA (R08 · V5)
       route=via.create(hero.id,false,semilla);
       if(cierre)route.safe.cierre=cierre;    // el destino guarda el vinculo en la MISMA escritura

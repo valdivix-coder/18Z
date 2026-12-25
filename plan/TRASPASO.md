@@ -1,5 +1,14 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B132 · Las Ramadas y la Gran Fonda, pintadas (25 dic).** Simón no tiene al ilustrador hasta el fin de semana o el lunes y pidió avanzar con lo que se pueda desde aquí, y **terminar siempre con el enlace para jugar la última versión**. Los dos lugares se pintaron con volúmenes, como el casco. [Antes y ahora](../arte/maquetas/ramadas/antes-ahora.webp).
+
+- **El taller** vive en `arte/maquetas/ramadas/`: `taller.py` (hojas, luz de noche, ampolletas), `piezas.py` y `fondo.py` (el parque), `salon.py` (la Fonda) y `gente.py` (banda y parejas). `python3 armar.py ramadas|fonda carpeta` pinta todo, unos dos minutos, y escribe las imágenes y sus tablas. Con `--pega` solo arma la hoja. **No editar a mano** las líneas entre `/*piezas*/` y `/*fin*/`.
+- **Dos dibujos por lugar**, 520 KB y 492 KB. `Ramadas.pinta` y `Ramadas.franja` sirven también a la Fonda. Lo que se repite (piso, muro, bosque) lleva diez columnas de margen con el dibujo que sigue: sin eso la compresión deja una línea oscura en la unión.
+- **La banda y la cueca** son cuadros elegidos con el mismo `pulso()` de siempre: no hay reloj nuevo. La grieta, el duelo y los finales no cambian.
+- **Memoria** (`soloDe` en `demo.js`): al entrar a un escenario se sueltan las láminas de los demás. Medido en WebKit, la Fonda sola suma 26 MB estables; en una sesión con los seis escenarios llega a 780 MB (B131: 714) y el Metro sigue cerca, con 737. Las idas y vueltas se estabilizan.
+- **Decidido por mí, sin confirmar:** que sea de noche, los letreros «TERREMOTOS» y «SE BAILA CUECA», y que en la Fonda sigan bailando parejas vivas, como ya estaba escrito.
+- **Regresión completa:** REGRESION. 14 mutaciones del dibujo, todas caen; dos comprobaciones estaban mal hechas y se corrigieron. **NO hecho:** teléfono real. **Solo en el enlace de pruebas:** la pública sigue en B131 hasta que Simón autorice.
+
 **B131 · El casco de minero, el que baila y los chinchineros (25 dic).** Pedidos de Simón: casco en vez de saco, chinchineros en las Ramadas y no en la Alameda, seguir hasta terminar lo estratégico y publicar si todo cumple. Fichas F02 a F04 cerradas. Lo que sigue, en [ESTRATEGIA.md](ESTRATEGIA.md).
 
 - **El casco** (`tocado` y `CASCO` en `demo.js`) se dibuja en el mismo sitio que la aureola de Tatán, así que sale en todas las poses. Se ancla a la **frente** (`anclas[…].frente`, medida en la carga) y no a la coronilla: en el poder, la palma abierta corría la coronilla. La celda 1 de `assets/cobre-02.webp` trae la marca invertida para cuando el dibujo se da vuelta.

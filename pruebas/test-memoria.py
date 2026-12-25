@@ -61,6 +61,14 @@ if toca("copias") or toca("orden"):
         r = pg.evaluate("""[...document.querySelectorAll('body *')].flatMap(e=>[null,'::before','::after'].map(q=>{const c=getComputedStyle(e,q);return [e.id||e.className,q,c.filter,c.mixBlendMode,c.display]}))
           .filter(x=>x[4]&&x[4]!=='none'&&(/blur/.test(x[2])||(x[3]&&x[3]!=='normal')))"""); ok(not r, "sin desenfoques ni mezclas de pantalla en la pelea", r[:4])
         r = pg.evaluate("getComputedStyle(arena,'::before').backgroundImage"); ok(r.startswith('url("data:') and len(r) < 6000, "el fondo de los costados pesa menos de 6 KB", len(r)); sale()
+        # B132: las laminas de un escenario se sueltan al entrar a otro; volver las trae de nuevo, enteras
+        for v in ("alameda", "ramadas", "fonda", "alameda"):
+            carga("pedrito", v); r = pg.evaluate("""v=>{const o=probe('Object.values(VIAS).flatMap(x=>x.assets.map(f=>[x.id,f,listas.has(f)]))');return {ajenas:o.filter(q=>q[0]!==v&&q[2]).map(q=>q[1]),propias:o.filter(q=>q[0]===v&&!q[2]).map(q=>q[1]),
+              vacias:probe('art.slice(4)').filter(i=>!i.complete||i.naturalWidth<500).length,art:probe('art.length')-4,pide:probe('via.assets.length')}}""", v)
+            ok(r["ajenas"] == [] and r["propias"] == [] and r["vacias"] == 0 and r["art"] == r["pide"] > 0, f"en {v} solo quedan abiertas sus laminas, y enteras", r); sale()
+        r = pg.evaluate("""async()=>{const h=GRILLA.find(x=>x.id==='pedrito');await Arena.open(h,'ramadas');cancelAnimationFrame(0);return probe(`(async()=>{cancelAnimationFrame(frame);route.safe.index=4;route.cleared=true;via=Ramadas;mode='result';await traspaso();
+          return {via:via.id,quedan:[...listas].filter(f=>/^(ramadas|alameda|fonda)-/.test(f)).sort(),llenas:art.slice(4).every(i=>i.naturalWidth>500)};})()`)}""")
+        ok(r["via"] == "fonda" and r["quedan"] == ["fonda-01", "fonda-gente"] and r["llenas"], "al pasar de las Ramadas a la Fonda se sueltan las del parque", r); sale()
         t = open(ayuda.JUEGO, encoding="utf-8").read() + open(ayuda.RAIZ + "/demo.css", encoding="utf-8").read()
         ok("mix-blend-mode:" not in t.replace("`mix-blend-mode`", ""), "ninguna hoja vuelve a mezclar la pantalla entera"); ok("cerro-01" not in SRC + t, "la lamina de Santa Lucia no se pide en ninguna parte")
     ok(not fallos, "sin errores", fallos[:3]); b.close()

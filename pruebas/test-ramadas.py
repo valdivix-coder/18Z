@@ -111,10 +111,10 @@ with sync_playwright() as pw:
     hoja = p.evaluate("""(()=>{const P=Ramadas.piezas,W=ART[5].width,H=ART[5].height;return {W,H,mb:(W*H+ART[4].width*ART[4].height)*4/1048576,
       fuera:Object.entries(P).filter(([n,[x,y,w,h]])=>x<0||y<0||x+w>W||y+h>H).map(q=>q[0]),
       faltan:[...new Set(Ramadas.puestos.map(q=>q[0]))].filter(n=>!P[n]),
-      bajo:Object.entries(P).filter(([n])=>Ramadas.puestos.some(q=>q[0]===n)).map(([n,q])=>[n,386-q[5]+q[3]/q[6]]).filter(q=>q[1]>398)};})()""")
+      bajo:[0,900,1500,2300,3100,3900,4640].map(cam=>cambia(foto(cam,{sin:['charco','charcofrio']}),foto(cam,{sin:[...new Set(Ramadas.puestos.map(q=>q[0])),'poste','charco','charcofrio']}),0,398,960,142))};})()""")
     ok(hoja['fuera'] == [] and hoja['faltan'] == [], 'cada pieza esta en la hoja y ningun puesto pide una que no existe', hoja)
     ok(max(hoja['W'], hoja['H']) <= 2048 and hoja['mb'] < 19, 'cabe en un telefono: lado de hasta 2048 y menos memoria que las tres laminas de la Alameda', hoja)
-    ok(hoja['bajo'] == [], 'ningun puesto se mete en el piso donde se pelea (solo su luz)', hoja['bajo'])
+    ok(max(hoja['bajo']) == 0, 'ningun puesto se mete en el piso donde se pelea (solo su luz)', hoja['bajo'])
     donde = p.evaluate("""(()=>{const o={};[['metro',0],['porton',1400],['ramada-volantin',2800],['arco',4640]].forEach(([n,cam],k)=>{const a=foto(cam),b=foto(cam,{sin:[n]});o[n]=cambia(a,b,0,110,960,270);});
       const i=Ramadas.puestos.findIndex(q=>q[0]==='arco'),A=Ramadas.puestos[i],P=Ramadas.piezas;const caja=([n,x])=>[x-P[n][2]/P[n][6]/2,x+P[n][2]/P[n][6]/2];
       o.tapan=Ramadas.puestos.slice(i+1).filter(q=>caja(q)[0]<caja(A)[1]&&caja(q)[1]>caja(A)[0]).map(q=>q[0]);
