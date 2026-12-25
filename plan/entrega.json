@@ -1,21 +1,21 @@
 {
  "fecha": "25 de diciembre de 2026",
  "aqui": "Alameda +",
- "titulo": "Cuatro luchadores en pausa y nuevo orden",
+ "titulo": "El saco de CODELKO ya se puede jugar",
  "hecho": [
-  "Los cuatro nuevos aparecen solo con su nombre y no se eligen.",
-  "Sus dibujos y poderes quedan guardados, sin avanzar.",
-  "El saco de CODELKO quedó aprobado.",
-  "Plan ajustado, con las próximas tareas en orden."
+  "Saco de harina blanco; el logo naranjo ahora se lee.",
+  "Una mano lo sostiene por abajo y la otra tira lingotes.",
+  "Cada lingote bota a uno y rebota a otro.",
+  "Las cuatro armas duran 30 segundos."
  ],
- "ahora": "B129 en el enlace de pruebas. El porcentaje sube porque salieron cuatro tareas de la cuenta. La versión pública sigue en B115.",
+ "ahora": "B130 en el enlace de pruebas. La versión pública sigue en B115 hasta que la autorices.",
  "falta": {
-  "cod": "Saco de CODELKO, bailarín y chinchineros.",
+  "cod": "El bailarín y los chinchineros.",
   "arte": "",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "Diez minutos en tu teléfono: noticieros, Alameda, El Kioskito y salir y volver a la app.",
+ "probar": "En PRUEBAS, elige «Saco CODELKO». Toma el ladrillo que brilla y toca PUÑO.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "ABRIR B129",
+ "boton": "ABRIR B130",
  "pausa": "El Papito, La Abuela, La Camilita y La Fiera."
 }

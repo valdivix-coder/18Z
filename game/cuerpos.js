@@ -145,6 +145,7 @@ const Cuerpos=(()=>{
      `n`: pasos desde el ultimo tiro (o Infinity). Todo respecto del pecho. */
   const amortigua=n=>n<14?Math.exp(-n/3.4)*Math.cos(n*.62):0;                     // resorte: patea, vuelve, se pasa un poco y queda
   const MANILLA=[-45,46],LANZA=5;
+  const COBRE={saco:[31,55],boca:[27,12]};      // respecto del pecho: el fondo del saco y donde descansa la mano que tira
   function equipo(tipo,{usa,n,t,quieto}){
     /* Como un bombero con su manguera: la mano de adelante a un brazo de distancia, en el mango del piton; la de atras toma la manguera
        junto a la cadera, y la manguera sube tirante de una a otra. Al abrir, el cuerpo se va ADELANTE para aguantar el empuje. */
@@ -155,6 +156,14 @@ const Cuerpos=(()=>{
     if(tipo==='bazuca'){                                                          // el tubo descansa en el hombro y las manos cuelgan de el
       const k=amortigua(n),a=-.04-.1*k,x=-8-13*k,y=9-3*k,Q=u=>[x+Math.cos(a)*u-Math.sin(a)*17,y+Math.sin(a)*u+Math.cos(a)*17];
       return {tubo:[x,y],a,cerca:Q(Armas.PUNOS[0]-1),lejos:Q(Armas.PUNOS[1]-1),eje:[a+1.5,a+1.5],cuerpo:-.075*k};
+    }
+    /* F02 · El saco va delante de la guata. La palma de adelante lo sostiene por abajo y no se suelta nunca; la otra mano vive en la
+       boca: saca un lingote, lo lleva atras y lo suelta por delante en el paso 7, nunca por la cara. */
+    if(tipo==='cobre'){
+      // [paso, x, y, cuanto sigue al saco]: pegada a la boca se mueve con el; al tomar impulso, la mano va por su cuenta junto a la guata.
+      const T=[[0,...COBRE.boca,1],[1.5,19,5,1],[3,-8,20,0],[4.5,-36,14,0],[7,52,6,1],[10,40,14,1],[14,...COBRE.boca,1]];let M=COBRE.boca,cuerpo=-.02,sigue=1;
+      if(n<14){let i=0;while(n>=T[i+1][0])i++;const [a,x,y,f]=T[i],[b,u,v,h]=T[i+1],k=suave((n-a)/(b-a));M=[mezcla(x,u,k),mezcla(y,v,k)];sigue=mezcla(f,h,k);cuerpo=n<4.5?-.07*n/4.5:n<7?mezcla(-.07,.08,(n-4.5)/2.5):mezcla(.08,-.02,(n-7)/7);}
+      return {cerca:[...M],lejos:[COBRE.saco[0]+5,COBRE.saco[1]+1],eje:[null,-1.4],saco:[...COBRE.saco],sigue,dentro:!(n>=1&&n<13),lleva:n>=1&&n<7,cuerpo,suelta:true};
     }
     // La parrilla: una mano en la manilla. Al lanzar deja la manilla, toma el choripan de la reja, baja junto a la cadera y lo
     // suelta por delante, de abajo hacia arriba, que es como empieza su vuelo. Nunca pasa por la cara.

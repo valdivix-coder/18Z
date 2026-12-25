@@ -1,4 +1,4 @@
-// 18Z · Armas: SOLO el dibujo de los tres equipos de las ramadas (terremoto, parrilla, bazuca) y de lo que lanzan.
+// 18Z · Armas: SOLO el dibujo de los equipos (terremoto, parrilla, bazuca y el saco de lingotes) y de lo que lanzan.
 //
 // Los numeros del juego viven en `equipo.js`; aqui no hay reglas. Cada funcion dibuja en unidades de la arena (un luchador mide
 // 177), mirando a la derecha y con el origen donde se dice. Quien llama ya traslado, escalo y giro. Los puntos del cuerpo
@@ -208,11 +208,33 @@ const Armas=(()=>{
     for(let i=0;i<18;i++){const a=-Math.PI*(.04+.92*((i*.618)%1)),v=60+(i*37)%58,[c,rx,ry]=P[i%6],x=Math.cos(a)*v*f*1.25,y=Math.sin(a)*v*f*1.5+96*f*f;g.globalAlpha=Math.min(1,(1-f)*2.4);g.save();g.translate(x,y);g.rotate(i+f*9);pinta(g,c,()=>{g.ellipse(0,0,rx,ry,0,0,7);},1.7);g.restore();}
     g.globalAlpha=1;
   }
+  /* ---------- CODELKO: el saco de harina y sus lingotes ----------
+     Vienen pintados en `assets/cobre-01.webp` (arte/maquetas/refuerzos/figuras.py juego): celdas de 156 x 174 a 2,5 puntos por
+     unidad, con tres sacos —lleno, a medias, el ultimo— y un lingote. `demo.js` deja la hoja en `Armas.cobre`. */
+  const hoja={cobre:null};
+  // Origen: el centro del fondo, sobre la palma. `dir`: hacia donde mira quien lo lleva; la marca nunca se lee al reves.
+  function saco(g,quedan=8,dir=1,k=.86){
+    if(!hoja.cobre)return;
+    g.save();g.scale(k*dir,k);g.drawImage(hoja.cobre,156*(quedan>4?0:quedan>1?1:2),0,155,172,-31,-64,62,68.8);g.restore();
+  }
+  // Origen: el centro. Mide 28 de largo.
+  function lingote(g,k=1){
+    if(!hoja.cobre)return;
+    g.save();g.scale(k*.94,k*.94);g.drawImage(hoja.cobre,468,0,80,55,-16,-11,32,22);g.restore();
+  }
+  // El ladrillo de la vereda: un lingote grande y un destello que lo recorre.
+  function ladrillo(g,t=0,quieto=false){
+    g.save();g.translate(0,-13);g.rotate(-.1);lingote(g,1.55);
+    const f=quieto?.35:(t*.55)%1.6,b=quieto?1:Math.sin(Math.min(1,f)*Math.PI);
+    if(b>.05){g.translate(-17+34*Math.min(1,f),-9);g.fillStyle='#fff6db';for(const [a,r] of [[0,13],[Math.PI/2,13],[Math.PI/4,6],[-Math.PI/4,6]]){g.save();g.rotate(a);g.beginPath();g.moveTo(-r*b,0);g.lineTo(0,-1.7);g.lineTo(r*b,0);g.lineTo(0,1.7);g.fill();g.restore();}}
+    g.restore();
+  }
   // Los iconos de los equipos son la COMIDA y nada mas: en el piso, y en el tablero. Origen: la base. Miden unas 60 de alto.
-  function recogida(g,tipo){
-    if(tipo==='terremoto')vaso(g);
+  function recogida(g,tipo,t=0,quieto=false){
+    if(tipo==='cobre')ladrillo(g,t,quieto);
+    else if(tipo==='terremoto')vaso(g);
     else if(tipo==='parrilla'){for(const [x,y,a] of [[-11,-10,-.18],[12,-9,.16],[0,-24,-.05]]){g.save();g.translate(x,y);g.rotate(a);g.scale(1.12,1.12);choripan(g);g.restore();}}
     else{g.save();g.translate(0,-15);g.rotate(-.12);empanada(g,1.4);g.restore();}
   }
-  return {tanque,arnes,correa,mangueraBombero,lanza,UNION,MANGO,ALTO,delantal,tambor,manilla,tubo,fogonazo,chorro,charco,rastro,estallido,empanada,choripan,longaniza,vaso,recogida,BOCA,PUNOS,PICO,REJA};
+  return {tanque,arnes,correa,mangueraBombero,lanza,UNION,MANGO,ALTO,delantal,tambor,manilla,tubo,fogonazo,chorro,charco,rastro,estallido,empanada,choripan,longaniza,vaso,saco,lingote,ladrillo,recogida,set cobre(i){hoja.cobre=i;},get cobre(){return hoja.cobre;},BOCA,PUNOS,PICO,REJA};
 })();

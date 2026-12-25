@@ -54,6 +54,7 @@ SUITES = [
     "test-sw.py",           # una version entera o ninguna
     "test-inicio.py",       # primera partida y reingreso táctil
     "test-clasificador.py", # R12: el esquema de gestos, un contacto una intencion
+    "test-saco.py",         # F02: el saco de CODELKO en los ocho cuerpos, sus reglas y lo que se guarda
     "test-equipo.py",       # D06: las tres armas y las de la calle en los siete cuerpos
     "test-zombis.py",       # R18: que zombi sale en cada lugar, y la herramienta que mete los dibujos
     "test-historia.py",     # la vispera: noticieros, televisor, portadas, papel, decision y cierre

@@ -85,7 +85,7 @@ with sync_playwright() as pw:
         pg.evaluate("probe('cancelAnimationFrame(frame)')")
 
     def jugar(h, explora, gestos):
-        abrir(h)
+        abrir(h); pg.evaluate("probe('Armas.cobre=null')")      # sin el ladrillo de F02: aqui se compara la ruta de siempre
         pg.evaluate("g=>probe('elegirEsquema(\"'+(g?'gestos':'botones')+'\")')", gestos)
         return pg.evaluate("s=>probe(s)", BOT.replace("LEE", ayuda.LEE).replace("EXPLORA", str(explora).lower()).replace("GESTOS", str(gestos).lower()))
 

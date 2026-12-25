@@ -20,7 +20,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 
 ## Corte auditado · Demo 05.4 · B78 · dfa3a34
 
-**52 de 61 tareas acreditadas, 85,2 %** (corte B129). Quedan 9: seis mediciones en teléfono y tres de la Alameda ampliada. El porcentaje subió desde 80 % porque Simón puso en pausa a cuatro luchadores y salieron de la cuenta ([EN-PAUSA.md](plan/EN-PAUSA.md)), no porque se cerrara una tarea. Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
+**53 de 61 tareas acreditadas, 86,9 %** (corte B130). Quedan 8: seis mediciones en teléfono, el bailarín y los chinchineros. Cuatro luchadores en pausa están fuera de la cuenta ([EN-PAUSA.md](plan/EN-PAUSA.md)). Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
 
 | Bloque | Avance | Lo que hay y lo pendiente |
 |---|---:|---|
@@ -30,7 +30,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 | C · Metro | 8/8 | Ambas líneas, combinación, apagón, La Mami, El Boris y el jefe final: MC Zombie, el conductor y la frenada |
 | D · Ramadas | 7/7 | Fiesta, equipo, Tatán, La Tía Evelyn y las armas en los siete cuerpos |
 | E · Gran Fonda Gran | 6/6 | Banda, mesas, los dos duelos, la victoria y el final alternativo |
-| F · Alameda ampliada | 1/4 | Diarios y noticieros listos (B128). Siguen el saco de CODELKO, ya aprobado, el bailarín y los chinchineros. Diseño y fases en [REFUERZOS.md](plan/REFUERZOS.md) |
+| F · Alameda ampliada | 2/4 | Diarios y noticieros (B128) y saco de CODELKO con armas de 30 segundos (B130). Siguen el bailarín y los chinchineros. Diseño y fases en [REFUERZOS.md](plan/REFUERZOS.md) |
 
 **Base comprobada.** En la revisión de partida, las 23 suites locales existentes aprobaron 1.324 comprobaciones con Chromium. No se reprodujo en el teléfono del usuario. Las condiciones de fallo del análisis estático se convierten en pruebas nuevas antes de modificar el producto. Hasta entonces no atribuir una causa única ni comunicar que los incidentes se resolvieron.
 

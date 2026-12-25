@@ -1,5 +1,17 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B130 · El saco de CODELKO y las armas de 30 segundos, en arte/maestro (25 dic).** Ficha F02, fase 2 de [REFUERZOS.md](REFUERZOS.md). No fusionar a main sin autorización.
+
+- **Tipo `cobre` en `Equipo.TIPOS`.** Las cuatro armas usan `DURA` = 1800. `Equipo.arco` y `Equipo.rebota` son puras. El vuelo tiene tres fases en `cobreTick` (`vuela`, `rebota`, `cae`) y no pega a nadie antes del paso 7, que es cuando la mano lo suelta. La edad del lingote parte en −1 para ir a la par de la mano: con 0 se veían dos.
+- **El dibujo es una hoja pintada,** `assets/cobre-01.webp`, exportada con `python3 arte/maquetas/refuerzos/figuras.py juego`. `demo.js` la deja en `Armas.cobre`; sin ella no hay ladrillo. `Armas.saco` recibe hacia dónde mira quien lo lleva y deshace el espejo.
+- **Las manos** (`Cuerpos.equipo('cobre')`). El saco se apoya donde llega la palma: si el brazo es corto se corre el saco, no la mano. `sigue` dice cuánto acompaña la otra mano a ese corrimiento. Falsate no tiene `piezas-`: lo sostiene su puño, siete unidades más abajo para que asome.
+- **El ladrillo** es `Alameda.recogidas` (`C01`). La Alameda no tenía `recogidas`: ahora `recogerTick` mira primero eso y después las `ofertas` de la calle. `safe.cobre` y `safe.eq` se escriben solo en un control despejado, y sin saco el guardado queda igual que antes.
+- **El saco no viaja al Metro:** `semillaDeTraspaso` y `route.carga` van en nulo desde la Alameda.
+- **Pruebas de siempre, sin ladrillo.** `test-ruta` y `test-continuidad` comparan el puntaje golpe a golpe con B78; un arma nueva en el camino lo cambia. Ahí se apaga con `Armas.cobre=null`. La etapa con saco se juega en `test-saco`.
+- **PRUEBAS → «Saco CODELKO»** deja a pasos del ladrillo.
+- **Decidido por mí, sin confirmar:** los números de daño, el lugar, uno por partida. No pude abrir el logo real desde aquí para comparar.
+- **Regresión completa:** REGRESION. Veinte mutaciones de `test-saco`, todas caen (dos sobrevivieron primero y corrigieron la prueba: el espejo y la carga al bajar). **NO hecho:** teléfono real, oír el metal en un parlante.
+
 **B129 · Cuatro luchadores en pausa, en arte/maestro (25 dic).** Pedido de Simón: detener a El Papito, La Abuela, La Camilita y La Fiera con sus poderes, y mostrar en el selector solo su nombre. No fusionar a main sin autorización.
 
 - **`PROXIMOS` en `inicio.html`**, aparte de `PERSONAJES` a propósito: todo lo que recorre `PERSONAJES` o `GRILLA` supone que se puede pelear. La fila `#proximos` no recibe gestos ni teclado, y no lleva retrato, poder ni «próximamente». Los retratos bajaron de 154 a 133 unidades para darle lugar.

@@ -30,7 +30,10 @@ const Alameda=(()=>{
         &&integer(s.score,0,10000)&&integer(s.best,0,200)&&typeof s.assist==='boolean'
         &&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<86400
         &&(s.kills===[0,3,7,13,20,24][s.index]||(s.index===5&&s.kills===23))){      // 23: controles de antes de Paco Zombie
-        const r={...s};if(r.papel!==true)delete r.papel;return r;
+        const r={...s};if(r.papel!==true)delete r.papel;
+        if(r.cobre!==true)delete r.cobre;                       // F02: el ladrillo ya se tomo
+        if(r.eq!==undefined){const e=Equipo.sanear(r.eq);if(e?.tipo==='cobre')r.eq=e;else delete r.eq;}      // en la Alameda no hay otro equipo
+        return r;
       }
     }catch{}
     return null;
@@ -43,8 +46,8 @@ const Alameda=(()=>{
       return true;
     }catch{return false;}
   }
-  function create(id,resume){
-    const safe=(resume&&load(id))||fresh(id);
+  function create(id,resume,semilla){                         // `semilla`: solo el laboratorio de PRUEBAS
+    const safe=semilla?{...fresh(id),...semilla}:(resume&&load(id))||fresh(id);
     const world=safe.index?sectors[safe.index-1].gate+15:230;
     const cam=Math.max(0,world-390);
     // `via` dice de qué pata es esta partida. Sin él, el camino de error
@@ -56,7 +59,7 @@ const Alameda=(()=>{
     const deco=limpiarDeco(safe.deco);
     if(!deco.c.length&&!deco.b.length&&!Object.keys(deco.e).length)delete safe.deco;
     return {via:'alameda',safe,cam,x:world-cam,locked:false,wait:0,stairs:0,banner:0,
-      volatile:false,chain:0,killStep:-9999,deco};
+      volatile:false,chain:0,killStep:-9999,deco,tomadas:new Set(safe.cobre?[COBRE.id]:[])};
   }
   function travel(r,player){
     const world=r.cam+player.x;
@@ -194,6 +197,12 @@ const Alameda=(()=>{
     ctx.textAlign='center';ctx.fillStyle='#ffb75e';ctx.font='bold 12px monospace';
     ctx.fillText(BCD.texto,0,289,258);ctx.restore();
   }
+  /* ---------- F02 · el ladrillo de cobre ----------
+     Uno por partida, en la vereda entre la Biblioteca y el Santa Lucia. Al tomarlo se vuelve un saco de lingotes. Perder una vida
+     antes del siguiente control lo devuelve; un control despejado anota que ya se tomo. Sin su dibujo no aparece. */
+  const COBRE={id:'C01',tipo:'cobre',x:2760,y:440};
+  const EN_PISO=[COBRE],NADA=[];                             // siempre el MISMO objeto: el gesto revalida la oferta por identidad
+  const recogidas=r=>r.tomadas?.has(COBRE.id)||typeof Armas==='undefined'||!Armas.cobre?NADA:EN_PISO;
   /* ---------- R14 · objetos que se rompen (M01–M05, B01) ----------
      Decorado OPCIONAL: ninguno bloquea una puerta ni es obligatorio para avanzar. Los ID son fijos (y los de
      armas K01, S01, P01 y P02 quedan RESERVADOS para R15 y R16). Estado: 0 intacto, 1 agrietado, 2 roto.
@@ -318,6 +327,7 @@ const Alameda=(()=>{
   // Solo el punto de control de un sector DESPEJADO fotografia el decorado: perder una vida, pausar o cambiar
   // la asistencia no guardan cambios parciales. Lo pendiente fuera del tramo alcanzable se abandona.
   function fotografiar(r,completo){
+    if(completo&&r.tomadas?.has(COBRE.id))r.safe.cobre=true;
     if(!completo||!r.deco)return;
     const piso=r.cam+r.x-480;
     const d=limpiarDeco({v:1,e:r.deco.e,c:r.deco.c,b:r.deco.b.filter(q=>q.x>=piso)});
@@ -574,7 +584,7 @@ const Alameda=(()=>{
     return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'CAYÓ PACO ZOMBIE   /   ALGO SE LE SALIÓ DEL BOLSILLO',110];
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
-  return {id:'alameda',etapa:1,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
+  return {id:'alameda',etapa:1,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,recogidas,cobre:COBRE,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
     back,front,wave,pista,aviso,avance,
     senal:{cerro:{tipo:'pulso'},plaza:{tipo:'motivo',claridad:0}},
     assets:['alameda-oriente','alameda-comercio','alameda-centro'],music:'cerro',title:'ALAMEDA',

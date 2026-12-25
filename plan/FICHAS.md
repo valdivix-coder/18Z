@@ -403,11 +403,13 @@ código | R13 | test-historia test-ruta test-pantalla test-sw
 **Cierre (B128).** `test-historia` mide las ocho hojas en 640 × 360, 844 × 390 y 932 × 430: letra de 12 píxeles o más, nada fuera de la hoja ni encimado, ningún gancho sobre un texto, la franja en blanco más alta bajo el 12 % (medida en la imagen) y el comentario de quien juega en cada noticiero, televisor y portada, en dos líneas y con los botones adentro. Nueve mutaciones, todas caen. Falta que Simón los lea en el teléfono.
 
 ## F02 · Saco de lingotes de CODELKO
-código | D07 R14 | test-equipo test-decorado test-combate test-ruta test-fisica
+código | D07 R14 | test-saco test-equipo test-decorado test-combate test-ruta test-fisica
 
 **Archivos.** `game/equipo.js` (tipo nuevo), `game/armas.js` (saco y lingote), `game/cuerpos.js` (manos), `game/stages.js` (dónde aparece), `demo.js` y pruebas de equipo. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 2. **Pasos.** Un ladrillo de cobre brilla en la calle. Al tomarlo se vuelve un saco que va adelante: una mano lo sostiene por abajo y la otra saca y tira. Las cuatro armas pasan de 20 a 30 segundos. Tareas en orden en el plan.
 
 **Aceptar.** Los ocho luchadores en ambas direcciones: palma de adelante siempre bajo el saco, rostro libre y «CODELKO» legible, nunca al revés. Logo de un solo naranjo. Un lingote por pulsación, daño una vez por blanco, rebote a uno solo. Pausa y guardado conservan la cuenta. Un guardado antiguo con 20 segundos sigue valiendo.
+
+**Cierre (B130).** `test-saco`: los ocho cuerpos a los dos lados y a tres profundidades, en cada paso del lanzamiento; contraste de la marca de 4,5 a 1 o más, medido en el archivo; daño, rebote, cuenta, pausa y guardado; la etapa entera jugada con el saco. `test-ramadas` pasó de 1200 a 1800 pasos porque Simón pidió 30 segundos. `test-ruta` y `test-continuidad` corren la ruta de siempre sin el ladrillo para seguir comparando el puntaje golpe a golpe; la ruta con saco vive en `test-saco`. Veinte mutaciones, todas caen. **Falta** verlo en un teléfono real.
 
 ## F03 · El bailarín de rojo y azul baja a ayudar
 código | F02 | test-ruta test-combate test-fisica test-transiciones test-audio test-memoria

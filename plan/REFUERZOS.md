@@ -1,8 +1,8 @@
 # 18Z · La Alameda ampliada
 
-**Plan de referencia.** Versión 3, 25 de diciembre de 2026. Son las fichas F01 a F04. Se trabaja en `arte/maestro`, una fase a la vez, y nada se fusiona con `main` sin la autorización de Simón.
+**Plan de referencia.** Versión 4, 25 de diciembre de 2026. Son las fichas F01 a F04. Se trabaja en `arte/maestro`, una fase a la vez, y nada se fusiona con `main` sin la autorización de Simón.
 
-**Qué cambió.** Simón aprobó el saco y puso en pausa a los cuatro luchadores nuevos y sus poderes. En el selector sale solo su nombre. Todo lo suyo está en [EN-PAUSA.md](EN-PAUSA.md).
+**Qué cambió.** El saco de CODELKO ya está en el juego (B130), como saco de harina, y las cuatro armas duran 30 segundos. Antes, Simón puso en pausa a los cuatro luchadores nuevos y sus poderes. En el selector sale solo su nombre. Todo lo suyo está en [EN-PAUSA.md](EN-PAUSA.md).
 
 ## Qué queremos lograr
 
@@ -17,14 +17,14 @@
 
 | Orden | Tarea | Quién | Por qué ahora |
 |---|---|---|---|
-| **1** | **Saco de CODELKO** y armas de 30 segundos (F02) | Claude | Está aprobado y usa equipo que ya existe |
-| **2** | **Probar la versión de hoy en el teléfono,** diez minutos | Simón | Es lo único que ninguna prueba de aquí reemplaza. Se hace mientras avanza el saco |
-| **3** | **Poner al día la versión pública** | Simón autoriza, Claude publica | Sigue en B115: no tiene la cabina nueva, los arreglos de estabilidad, el final ni los diarios |
-| **4** | El bailarín (F03) | Claude | Construye el sistema de aliados |
-| **5** | Los chinchineros (F04) | Claude | Usan lo que deja el bailarín |
-| **6** | Las seis mediciones en iPhone y Android (A06 a A11) | Simón, con el panel de medición | Cierran el plan. Con ellas el juego queda listo para lanzarse |
+| ✔ | Saco de CODELKO y armas de 30 segundos (F02) | Claude | Hecho en B130 |
+| **1** | **Probar B130 en el teléfono,** diez minutos | Simón | Es lo único que ninguna prueba de aquí reemplaza |
+| **2** | **Poner al día la versión pública** | Simón autoriza, Claude publica | Sigue en B115: no tiene la cabina nueva, los arreglos de estabilidad, el final, los diarios ni el saco |
+| **3** | El bailarín (F03) | Claude | Construye el sistema de aliados. Puede partir mientras Simón prueba |
+| **4** | Los chinchineros (F04) | Claude | Usan lo que deja el bailarín |
+| **5** | Las seis mediciones en iPhone y Android (A06 a A11) | Simón, con el panel de medición | Cierran el plan. Con ellas el juego queda listo para lanzarse |
 
-**Recomendación.** Hacer 1 y 2 a la vez. Si el teléfono responde bien, publicar antes de sumar al bailarín: mientras más se espera, más cambios llegan juntos y más cuesta encontrar una falla.
+**Recomendación.** Si el teléfono responde bien, publicar antes de sumar al bailarín: mientras más se espera, más cambios llegan juntos y más cuesta encontrar una falla.
 
 **La prueba de diez minutos.** En https://18-z-pruebas.vercel.app, con el teléfono en horizontal:
 
@@ -32,7 +32,8 @@
 2. Jugar la Alameda hasta El Kioskito y leer las ocho portadas.
 3. Pelear tocando rápido con los dos pulgares. La página no debe ampliarse ni quedar en blanco.
 4. Salir a otra aplicación medio minuto y volver.
-5. Desde PRUEBAS, entrar a la cabina del tren.
+5. Desde PRUEBAS, entrar a «Saco CODELKO»: tomar el ladrillo, tirar los ocho lingotes, y fijarse si se entiende solo y si el logo se lee.
+6. Desde PRUEBAS, entrar a la cabina del tren.
 
 ## Lo que pidió Simón, punto por punto
 
@@ -40,9 +41,10 @@
 |---|---|
 | Diarios que ocupen la página, con sus nombres y comentario | Hecho, B128 |
 | Portada de «Zombies en La Moneda» en El Kioskito | Hecho, B128 |
-| Logo de CODELKO todo en naranjo, parecido al real | Dibujo listo |
-| Saco más chico, sujeto por abajo con una mano mientras la otra tira | Dibujo aprobado. Sigue programarlo |
-| Armas de unos 30 segundos | Con el saco |
+| Logo de CODELKO todo en naranjo, parecido al real | Hecho, B130 |
+| Saco tipo saco de harina, con buen contraste entre logo, letras y tela | Hecho, B130: 4,6 a 1; el anterior tenía 1,5 |
+| Saco más chico, sujeto por abajo con una mano mientras la otra tira | Hecho, B130 |
+| Armas de unos 30 segundos | Hecho, B130: las cuatro |
 | Ajustar el disfraz del bailarín, que se note más de perfil | Dibujo listo |
 | Dibujos a la altura del estilo del juego | Se rehicieron con el pintor |
 | Detener a los cuatro luchadores y sus armas; en el selector, solo el nombre | Hecho, B129 |
@@ -84,11 +86,13 @@ Unidades del juego, con el contorno incluido. Un luchador mide 177.
 
 **El cómic.** Octava lectura de El Kioskito: «Zombies en La Moneda», el título más conocido de Mythica Ediciones ([Tebeosfera](https://www.tebeosfera.com/entidades/mythica_ediciones.html)). La portada es un homenaje dibujado aquí, rotulado como tal; no reproduce la original. Comentario: «Un clásico de ficción. Ya no parece tanta ficción».
 
-## Fase 2 · Saco de CODELKO (dibujo aprobado)
+## Fase 2 · Saco de CODELKO (hecha, B130)
 
 ![Saco](../arte/maquetas/refuerzos/saco.webp)
 
-**Cómo va.** Delante de la guata. La palma de adelante lo sostiene por abajo y no se suelta nunca. La otra mano vive en la boca del saco: saca un lingote, toma impulso, lo suelta en el paso 7 y vuelve. La marca queda siempre al frente y nunca al revés.
+**Cómo es.** Saco de harina: algodón blanco, boca doblada, costuras y orejas en las esquinas. Tres dibujos: lleno, a medias y el último lingote.
+
+**Cómo va.** Delante de la guata. La palma de adelante lo sostiene por abajo y no se suelta nunca. La otra mano vive en la boca del saco: saca un lingote, toma impulso, lo suelta en el paso 7 y vuelve. La marca queda siempre al frente y nunca al revés. Al patear, usar el poder o agarrar, cuelga de la otra mano.
 
 **El logo.** El signo antiguo del cobre: un anillo con una cruz debajo. Adentro va el signo peso; la cruz es de huesos. Todo en un solo naranjo. El anillo y la cruz recuerdan al real; el peso, los huesos, la letra y la K son nuestros. No pude abrir el logo original desde aquí: Simón compara y manda.
 
@@ -102,9 +106,9 @@ Unidades del juego, con el contorno incluido. Un luchador mide 177.
 
 **Dónde aparece.** Un ladrillo de cobre brilla en la vereda, entre la Biblioteca Nacional y el Santa Lucía. Al tomarlo se vuelve saco.
 
-**Tareas, en orden.** (1) Exportar saco y lingote a `assets/`. (2) Tipo nuevo en `game/equipo.js`, con 30 segundos para las cuatro armas. (3) Manos: la de abajo usa la palma abierta que ya existe en `piezas-<id>-01.webp`. Falsate no tiene ese archivo: hay que darle una palma. (4) Lanzamiento, rebote y sonido de metal. (5) El ladrillo en la vereda. (6) Pruebas y teléfono.
+**Reglas que conviene saber.** Con las manos libres se toma al pasar; con un arma en la mano se ofrece, porque no caben las dos. Perder una vida antes del control siguiente lo devuelve. El saco no baja al Metro. Si su dibujo no alcanza a cargar, el ladrillo no aparece y la pelea sigue igual.
 
-**Riesgo.** Los brazos no miden lo mismo en los ocho. Se prueba primero con el más corto, La Mami, y con el más largo, La Mon.
+**Lo que decidí yo.** Los números de la tabla, el lugar del ladrillo y que haya uno por partida. Se ajustan después de probarlo.
 
 ## Fase 3 · El bailarín
 

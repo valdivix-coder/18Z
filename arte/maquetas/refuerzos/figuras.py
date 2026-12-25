@@ -151,8 +151,8 @@ def bailarin(pose, **k):
 # ---------- CODELKO ----------
 def logo(alto, letra=True, tono='#e07a28'):
     """Todo en naranjo: el anillo y la cruz del cobre. Adentro va el signo peso; la cruz es un hueso. Devuelve una máscara L."""
-    k = alto / 100; W = int(100 * k * (1.5 if letra else .66)); im = Image.new('L', (W * 4, int(alto) * 4), 0); d = ImageDraw.Draw(im); c = W * 2; u = lambda n: n * k * 4; top = 0 if letra else 6
-    esc = (.71 if letra else .94); U = lambda n: u(n * esc); Y = lambda n: u(top) + U(n)
+    k = alto / 100; W = int(100 * k * (1.24 if letra else .66)); im = Image.new('L', (W * 4, int(alto) * 4), 0); d = ImageDraw.Draw(im); c = W * 2; u = lambda n: n * k * 4; top = 0 if letra else 6
+    esc = (.75 if letra else .94); U = lambda n: u(n * esc); Y = lambda n: u(top) + U(n)
     d.ellipse([c - U(29), Y(1), c + U(29), Y(59)], fill=255); d.ellipse([c - U(20.5), Y(9.5), c + U(20.5), Y(50.5)], fill=0)                          # el anillo
     d.rectangle([c - U(4.1), Y(56), c + U(4.1), Y(92)], fill=255)
     def hueso(x0, x1, y, g, n):
@@ -163,7 +163,7 @@ def logo(alto, letra=True, tono='#e07a28'):
     for e in (-1, 1): d.ellipse([c + e * U(4.8) - U(6), Y(93) - U(6), c + e * U(4.8) + U(6), Y(93) + U(6)], fill=255)                          # la punta de abajo, también hueso
     f = ImageFont.truetype(RAIZ + '/assets/bungee.ttf', int(U(37))); b = d.textbbox((0, 0), '$', font=f); d.text((c - (b[0] + b[2]) / 2, Y(30) - (b[1] + b[3]) / 2), '$', font=f, fill=255)
     if letra:
-        f = ImageFont.truetype(RAIZ + '/assets/bungee.ttf', int(u(31))); b = d.textbbox((0, 0), 'CODELKO', font=f); d.text((c - (b[0] + b[2]) / 2, u(99.5) - b[3]), 'CODELKO', font=f, fill=255)
+        f = ImageFont.truetype(RAIZ + '/assets/bungee.ttf', int(u(25.5))); b = d.textbbox((0, 0), 'CODELKO', font=f); d.text((c - (b[0] + b[2]) / 2, u(99.5) - b[3]), 'CODELKO', font=f, fill=255)
     return im.resize((W, int(alto)), Image.LANCZOS)
 
 
@@ -171,26 +171,35 @@ _marca = None
 
 
 def saco(quedan=8, dir=1, peso=0.):
-    """Origen: el centro del fondo, donde lo sostiene la mano. Mide 48 de ancho y 50 de alto. La marca no se refleja (`dir`)."""
+    """Saco de harina: algodón blanco, casi plano por delante, con orejas en las esquinas y la boca doblada hacia afuera.
+    Origen: el centro del fondo, donde lo sostiene la mano. La marca no se refleja (`dir`)."""
     global _marca
     if _marca is None: _marca = np.asarray(logo(900), F) / 255
-    H, W = _marca.shape; alto = 28.5; ancho = alto * W / H; cy = 21.5; B = 44.
+    H, W = _marca.shape; alto = 34.5; ancho = alto * W / H; cy = 22.6; B = 47.
 
     def m(p):
-        x = np.arcsin(np.clip(p[:, 0] / 27., -1, 1)) * 26. * dir; y = p[:, 1] - cy; i = np.clip(((.5 - y / alto) * H), 0, H - 1).astype(int); j = np.clip((x / ancho + .5) * W, 0, W - 1).astype(int)
-        sua = np.exp(-(x / 24) ** 2 - ((y + 1) / 17) ** 2); den = (np.abs(y) < alto / 2) & (np.abs(x) < ancho / 2) & (p[:, 2] > 1); k = np.where(den, _marca[i, j], 0); n = np.where(k > .5, 'marca', 'saco')
-        hil = .955 + .045 * np.sign(np.sin(p[:, 0] * 3.1) * np.sin(p[:, 1] * 3.1)); hil *= 1 - .13 * (1 - sua) * (ruido(p, .16, 2) > .22); hil *= 1 + .10 * sua; return n, np.where(k > .5, 1, hil).astype(F)   # la trama de la arpillera
-    corta = lambda q: Prim(lambda p: np.maximum(q.d(p), p[:, 1] - B), q.c, q.r, m, 's', 6)
-    P = [corta(q) for q in (elip(v(0, 19, 0), (24, 19.5, 15), m, 's', 9), elip(v(-2 * peso, 10.5, 1), (22.6, 11.5, 14.5), m, 's', 9), cono(v(0, 26, 0), v(0, 44, 0), 17.5, 16.2, m, 's', 8))]
-    P.append(aro(v(0, B, 0), 15.8, 2.5, 'saco', 's', 2.2, giro(0, 90, 0) @ np.diag(v(1, .68, 1)).astype(F)))
-    P.append(Prim(lambda p: np.maximum(np.sqrt(p[:, 0] ** 2 + (p[:, 2] / .68) ** 2) - 14., np.abs(p[:, 1] - B - 1.) - .5) * .7, v(0, B, 0), 16, 'tinta', 'hoyo', 1))
-    for i, (x, y, z, a, b) in enumerate([(-6.5, B + 4, -2, 26, 38), (7, B + 4.5, -2, -24, -36), (0, B + 7.5, 0, 6, 14), (1, B + 3.2, 5, -8, 8)]):
-        if quedan > i * 2: P += lingote(v(x, y, z), giro(b, 16, a), 'l%d' % i, .8)
+        x = p[:, 0] * dir * 1.02; y = p[:, 1] - cy; i = np.clip(((.5 - y / alto) * H), 0, H - 1).astype(int); j = np.clip((x / ancho + .5) * W, 0, W - 1).astype(int)
+        den = (np.abs(y) < alto / 2) & (np.abs(x) < ancho / 2) & (p[:, 2] > 0); k = np.where(den, _marca[i, j], 0); n = np.where(k > .5, 'marca', 'harina').astype(object); t = np.ones(len(p), F)
+        t *= .985 + .015 * np.sign(np.sin(p[:, 0] * 3.1) * np.sin(p[:, 1] * 3.1))                                               # trama fina: algodón, no arpillera
+        c = (p[:, 2] < 3) & (np.abs(np.abs(p[:, 0]) - 23.2) < .5) & ((p[:, 1] * .9 % 1.6) < 1.) & (p[:, 1] < 40); t[c] = .55     # la costura del costado
+        b = (np.abs(p[:, 1] - 3.1) < .32) & ((p[:, 0] * .8 % 1.7) < 1.1); t[b & (n != 'marca')] = .55                          # y la del fondo
+        return n.astype(str), t
+    corta = lambda q: Prim(lambda p: np.maximum(q.d(p), p[:, 1] - B), q.c, q.r, m, 's', q.k)
+    P = [corta(q) for q in (caja(v(0, 22, 0), (23.4, 21.5, 11.5), 8.5, m, 's', 5), elip(v(0, 17, 1.5), (23.6, 17.5, 13.2), m, 's', 7), cono(v(-9, 34, 0), v(-9, B, 0), 12.5, 11.4, m, 's', 7), cono(v(9, 34, 0), v(9, B, 0), 12.5, 11.4, m, 's', 7))]
+    for s in (1, -1): P.append(cono(v(18 * s, 5.5, 0), v(25.6 * s, 1.4, .5), 4.2, 1.7, m, 's', 3.4))                            # las orejas del fondo
+    def ruedo(y, a, b, t):                                                                                                    # la boca doblada: un aro ovalado de verdad
+        def d(p):
+            k0 = np.sqrt((p[:, 0] / a) ** 2 + (p[:, 2] / b) ** 2) + 1e-6; k1 = np.sqrt((p[:, 0] / a ** 2) ** 2 + (p[:, 2] / b ** 2) ** 2) + 1e-6; e = k0 * (k0 - 1) / k1
+            return np.sqrt(e * e + (p[:, 1] - y) ** 2) - t
+        return Prim(d, v(0, y, 0), a + t, m, 'dobl', 2.4)
+    P += [ruedo(B - 2.4, 19.6, 11.6, 3.), ruedo(B + .6, 19.2, 11.2, 2.4)]
+    P.append(Prim(lambda p: np.maximum(np.sqrt(p[:, 0] ** 2 + (p[:, 2] / .5) ** 2) - 15.5, np.abs(p[:, 1] - B - 1.4) - .4) * .5, v(0, B, 0), 19, 'tinta', 'hoyo', 1))
+    for i, (x, y, z, a, b) in enumerate([(1, B + 4.4, 1, -7, 6), (-8, B + 4.2, -1, 22, 34), (8.5, B + 4.6, -1, -20, -34), (0, B + 9.4, 0, 5, 12)]):
+        if quedan > i: P += lingote(v(x, y, z), giro(b, 16, a), 'l%d' % i, .8)
     for q in P:
-        if q.g != 's': q.rel = 0
-    ab = arrugas([(v(x, 39, 10), 6.5, v(1, .02 * x, 0), 1.15, 1.1) for x in (-13, -6, 1, 8, 14)] + [(v(-19, 9, 6), 6, uni(v(1, .8, 0)), .7, .9), (v(19, 9, 6), 6, uni(v(1, -.8, 0)), .7, .9)], .1)
-    fr = lambda p: np.where(p[:, 1] < B - 3, ab(p), 0)
-    return P, fr
+        if q.g not in ('s', 'dobl'): q.rel = 0
+    ab = arrugas([(v(x, 41, 9), 5.5, v(1, .02 * x, 0), 1.0, 1.0) for x in (-17, -9, 0, 9, 17)] + [(v(20 * s, 6, 5), 7, uni(v(1, 1.1 * s, 0)), .75, 1.) for s in (1, -1)] + [(v(21 * s, 26, 5), 7, uni(v(.5, 1, 0)), .6, .8) for s in (1, -1)], .07)
+    return P, ab
 
 
 def lingote(c, R, g='l', e=1.):
@@ -455,10 +464,11 @@ def chinchinero(hijo=False):
     return P, a
 
 
-rampa('marca', ['#b04400', '#c94f00', '#db5a02', '#e8650a', '#f27a22'])
+rampa('marca', ['#9a3400', '#ad3d00', '#ba4300', '#c44900', '#ce5509'])
+rampa('harina', ['#776d88', '#b9aeb6', '#e9e1d5', '#fbf5e8', '#ffffff'], .05)
 
 PIEZAS = {
-    'saco': (lambda: saco(8), (-29, -5, 29, 62)), 'panal': (panal, (-18, -16, 18, 14)), 'guagua': (guagua, (-16, -25, 16, 26)), 'gallina': (lambda: gallina(.5), (-34, -26, 30, 40)), 'gallina2': (lambda: gallina(-.7), (-34, -32, 30, 34)),
+    'saco': (lambda: saco(4), (-31, -5, 31, 64)), 'saco2': (lambda: saco(2), (-31, -5, 31, 64)), 'saco1': (lambda: saco(1), (-31, -5, 31, 64)), 'panal': (panal, (-18, -16, 18, 14)), 'guagua': (guagua, (-16, -25, 16, 26)), 'gallina': (lambda: gallina(.5), (-34, -26, 30, 40)), 'gallina2': (lambda: gallina(-.7), (-34, -32, 30, 34)),
     'lingote': (lambda: (lingote(v(0, 0, 0), giro(28, 24, 0)), None), (-16, -11, 16, 11)),
 }
 
@@ -478,9 +488,19 @@ def pieza(n, esc=2.5, ss=2):
     P, a = f(); return pinta(P, *donde(n), esc, ss, pliegue=a)
 
 
+def juego():
+    """Lo que ya entró al juego: `assets/cobre-01.webp`, tres sacos (lleno, a medias, el último) y un lingote, en celdas de 156 x 174."""
+    from multiprocessing import Pool
+    with Pool(4) as po: ims = po.map(pieza, ['saco', 'saco2', 'saco1', 'lingote'])
+    W = Image.new('RGBA', (156 * 4, 174))
+    for i, im in enumerate(ims): W.paste(im, (156 * i, 0))
+    W.save(RAIZ + '/assets/cobre-01.webp', quality=94, method=6, exact=False); print('assets/cobre-01.webp', [i.size for i in ims], os.path.getsize(RAIZ + '/assets/cobre-01.webp'))
+
+
 if __name__ == '__main__':                                              # python3 figuras.py salida.png pieza pieza ...
     import sys
     from multiprocessing import Pool
+    if sys.argv[1:] == ['juego']: juego(); sys.exit()
     with Pool(4) as po: ims = po.map(pieza, sys.argv[2:])
     k = 3 if max(i.height for i in ims) < 260 else 2
     W = Image.new('RGB', (sum(i.width for i in ims) * k, max(i.height for i in ims) * k), (126, 104, 140)); x = 0

@@ -227,12 +227,12 @@ with sync_playwright() as pw:
     # ---------- D03 · TERREMOTO CON ESPUMA DE GRANADINA ----------
     # Modulo compartido de equipo (game/equipo.js). Cono de 245 con semiancho lineal
     # de 14 a 48; mantener J aplica 6 de daño y 7 de empuje cada 12 pasos a los TRES
-    # objetivos mas proximos; dura 1200 pasos de juego equipado.
+    # objetivos mas proximos; dura 1800 pasos de juego equipado (30 s desde F02).
     ctx, p, fallos = abrir()
-    ok(p.evaluate("Equipo.TIPOS.terremoto.pasos===1200 && Equipo.TIPOS.terremoto.pulso===12"
+    ok(p.evaluate("Equipo.TIPOS.terremoto.pasos===1800 && Equipo.TIPOS.terremoto.pulso===12"
                   " && Equipo.TIPOS.terremoto.dano===6 && Equipo.TIPOS.terremoto.empuje===7"
                   " && Equipo.TIPOS.terremoto.objetivos===3 && Equipo.TIPOS.terremoto.cono.alcance===245"),
-       'el terremoto trae los numeros de la ficha: 1200 pasos, pulso de 12, daño 6, empuje 7, tres objetivos, cono de 245')
+       'el terremoto trae los numeros de la ficha: 1800 pasos, pulso de 12, daño 6, empuje 7, tres objetivos, cono de 245')
     ok(p.evaluate("[0,245,122.5,300,-9].map(d=>Equipo.semiancho('terremoto',d)).join()") == '14,48,31,48,14',
        'el semiancho crece lineal de 14 a 48 a lo largo del cono (y no se sale de esos limites)')
     ctx.close()
@@ -266,7 +266,7 @@ with sync_playwright() as pw:
     ok(r['pulsos']==10,'120 pasos continuos producen diez pulsos', r)
     ok(r['dano'][:3]==[60,60,60],'60 de daño por cada objetivo alcanzado', r)
     ok(r['dano'][3]==0 and r['dano'][4]==0,'el cuarto blanco y el que esta a las espaldas reciben cero', r)
-    ok(r['pasos']==1200-120,'el equipo gasta un paso de juego por paso', r)
+    ok(r['pasos']==1800-120,'el equipo gasta un paso de juego por paso', r)
     ctx.close()
 
     # --- el cono: fuera de alcance y fuera del carril no se toca
@@ -341,7 +341,7 @@ with sync_playwright() as pw:
       press('equip');release('equip');
       return {sinAuto,tras:p.eq.pasos,tomada:route.tomadas.has(b.id)};})()`)""")
     ok(sub['sinAuto']['pasos'] and sub['sinAuto']['oferta'],'con equipo puesto, tocar otra recogida NO la toma sola: la ofrece', sub)
-    ok(sub['tras']==1200 and sub['tomada'],'E sustituye y renueva la duracion', sub)
+    ok(sub['tras']==1800 and sub['tomada'],'E sustituye y renueva la duracion', sub)
     # el boton contextual: visible solo si hay algo que sustituir, de 48 px o mas
     bt = pr.evaluate("""probe(`(()=>{
       const c=via.recogidas(route)[0];p.x=c.x-route.cam;p.y=c.y;tick();draw();

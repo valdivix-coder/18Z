@@ -1,6 +1,6 @@
 // 18Z · Equipo: las recogidas que cambian lo que hace el puño. MODULO COMPARTIDO.
 //
-// Lo usan el terremoto (D03), la parrilla (D04) y la bazuca (D05): cada una es una
+// Lo usan el terremoto (D03), la parrilla (D04), la bazuca (D05) y el saco de lingotes (F02): cada una es una
 // entrada de TIPOS con sus numeros, y `demo.js` solo conoce este contrato. Aquí
 // vive la parte pura (numeros, geometría del cono, elección de objetivos) para que
 // se pueda probar sin navegador ni dibujo; lo que toca al mundo vive en `demo.js`.
@@ -13,12 +13,14 @@
 //   · al agotarse vuelve el puño, y hay que soltar y volver a pulsar J (para no
 //     cargar el especial sin querer con el dedo que ya estaba abajo).
 const Equipo=(()=>{
+  // F02: treinta segundos de juego para las cuatro (pedido de Simón, 25 dic). Eran veinte: un guardado viejo sigue valiendo.
+  const DURA=1800;
   const TIPOS={
     // Terremoto con espuma de granadina: mochila, manguera, espuma de centro marfil
     // y borde rosado. Mantener J rocía un cono: cada 12 pasos, 6 de daño y 7 de
     // empuje a los tres objetivos más próximos dentro del cono.
     terremoto:{
-      nombre:'TERREMOTO',pasos:1200,uso:'mantener',pulso:12,dano:6,empuje:7,objetivos:3,
+      nombre:'TERREMOTO',pasos:DURA,uso:'mantener',pulso:12,dano:6,empuje:7,objetivos:3,
       cono:{alcance:245,ancho0:14,ancho1:48},
       colores:{centro:'#fff6db',borde:'#ff8fb8',mochila:'#f4efe0'}
     },
@@ -26,10 +28,9 @@ const Equipo=(()=>{
     // que va 72 unidades DETRAS, sin colisión. Cada pulsación lanza un choripán
     // (vuelo de 30 pasos, alcance 325, 24 de daño, altura 256·t·(1−t)). Empieza con
     // dos, cocina uno más cada 48 pasos hasta tres. Sin choripanes no se retira:
-    // espera la siguiente cocción. (La duración del equipo, 1200, no la fija la
-    // ficha: es la misma de los otros equipos.)
+    // espera la siguiente cocción.
     parrilla:{
-      nombre:'PARRILLA',pasos:1200,uso:'pulsar',inicial:2,max:3,coccion:48,
+      nombre:'PARRILLA',pasos:DURA,uso:'pulsar',inicial:2,max:3,coccion:48,
       vuelo:30,alcance:325,dano:24,alto:256,carro:72,
       colores:{centro:'#e0422c',borde:'#8f1d12',mochila:'#fff6db',letra:'#ff9a7a'}
     },
@@ -37,11 +38,19 @@ const Equipo=(()=>{
     // Seis lanzamientos separados por 33 pasos como mínimo; vuela a 540 por segundo
     // (9 por paso) y estalla ante el primer blanco o a los 440. El daño del estallido
     // baja con la distancia al centro: round(46 − 22·radio/88) hasta radio 88 inclusive.
-    // No se cocina nada: se gasta lo que hay. (Duración 1200, como los demás equipos.)
+    // No se cocina nada: se gasta lo que hay.
     bazuca:{
-      nombre:'BAZUCA',pasos:1200,uso:'pulsar',inicial:6,max:6,coccion:0,espera:33,
+      nombre:'BAZUCA',pasos:DURA,uso:'pulsar',inicial:6,max:6,coccion:0,espera:33,
       vel:540,alcance:440,dano:46,menos:22,radio:88,
       colores:{centro:'#e6b04a',borde:'#c27a3a',mochila:'#d98f3a',letra:'#ffc06a'}
+    },
+    // F02 · Saco de lingotes de CODELKO: una mano lo sostiene por abajo y la otra saca y tira. Ocho lingotes, uno cada 30
+    // pasos. El brazo lo suelta en el paso `suelta`, a `mano` unidades del cuerpo, y llega hasta 300 en arco corto. Al
+    // primero le quita 34 y lo bota; de ahí rebota UNA vez, a uno solo de los que estén cerca, con 17.
+    cobre:{
+      nombre:'LINGOTES',pasos:DURA,uso:'pulsar',inicial:8,max:8,coccion:0,espera:30,
+      vuelo:28,suelta:7,mano:40,alcance:300,dano:34,rebote:17,cerca:150,carril:60,salto:9,bota:.7,
+      colores:{centro:'#e27b3a',borde:'#b9551f',mochila:'#f6efdf',letra:'#ffb067'}
     }
   };
   const nuevo=tipo=>{
@@ -54,6 +63,17 @@ const Equipo=(()=>{
     const T=TIPOS.bazuca;
     return radio>T.radio?0:Math.round(T.dano-T.menos*radio/T.radio);
   };
+  // Dónde va el lingote a `edad` pasos de pulsar: [cuánto avanzó, a qué altura]. Antes de soltarlo viaja en la mano.
+  function arco(edad){
+    const T=TIPOS.cobre,t=Math.min(1,Math.max(0,(edad-T.suelta)/(T.vuelo-T.suelta)));
+    return [T.mano+(T.alcance-T.mano)*t,112*(1-t*t)+26*t*(1-t)];
+  }
+  // A quién rebota: el más próximo de los vivos, sin contar al que ya recibió. Uno o ninguno.
+  function rebota(q,foes,ya){
+    const T=TIPOS.cobre;
+    return foes.filter(e=>e!==ya&&e.hp>0&&Math.abs(e.x-q.x)<=T.cerca&&Math.abs(e.y-q.y)<=T.carril)
+      .sort((a,b)=>Math.hypot(a.x-q.x,a.y-q.y)-Math.hypot(b.x-q.x,b.y-q.y))[0]||null;
+  }
   // Un paso de cocción. Con el tope lleno el reloj no corre; al vaciarse arranca de 0.
   // Devuelve true el paso en que se suma un choripán.
   function cocina(eq){
@@ -128,5 +148,5 @@ const Equipo=(()=>{
   }
   // Foto limpia o nada: lo que se acepta de un guardado ajeno.
   const sanear=o=>guardable(restaurar(o));
-  return {TIPOS,nuevo,semiancho,objetivos,cocina,altura,carro,danoBazuca,guardable,restaurar,sanear};
+  return {TIPOS,nuevo,semiancho,objetivos,cocina,altura,arco,rebota,carro,danoBazuca,guardable,restaurar,sanear};
 })();

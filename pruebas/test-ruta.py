@@ -69,7 +69,7 @@ with sync_playwright() as pw:
         p.evaluate('async c=>{probe("exit()");await Arena.open(GRILLA.find(h=>h.id===c),true)}',
                    HEROES[index])
         state=run("""
-          const log=[];
+          const log=[];Armas.cobre=null;      // la ruta clasica, golpe a golpe como siempre: sin el ladrillo (F02), que va aparte mas abajo
           for(let t=0;t<20000&&active();t++){
             const atras=route.safe.index===5&&!route.safe.papel&&route.cam+p.x>papelX()+20;      // el papel puede quedar a la espalda
             if(route.locked){release("right");release("left");}else if(atras){release("right");press("left");}else{release("left");press("right");}
