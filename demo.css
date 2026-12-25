@@ -133,11 +133,14 @@
 #pg-sel header img{margin:0;width:77px}
 #pg-sel h1{font-size:39px;color:#fff1cc;text-shadow:0 4px #a82531,0 8px #0d081e}
 #slots{width:59%;top:119px;gap:12px}
-#slots .slot{border-radius:3px;overflow:hidden;height:154px;border:2px solid #b0a4bc;background:linear-gradient(130deg,#0a041b11,#110628ae),var(--tint)}
+#slots .slot{border-radius:3px;overflow:hidden;height:133px;border:2px solid #b0a4bc;background:linear-gradient(130deg,#0a041b11,#110628ae),var(--tint)}
 #slots .slot:not(.playable):not([aria-pressed=true]) img{filter:saturate(.32) brightness(.71)}
 #slots .slot.playable{border-color:#fff1c4}
 #slots .slot[aria-pressed=true]{border:3px solid #c1ff3b;box-shadow:0 0 0 3px #09071b,0 0 24px #baff4159}
 #slots .plate{border-radius:0}
+/* Los que estan en pausa: solo el nombre, apagado y sin gesto. */
+#proximos{position:absolute;left:3.5%;width:59%;top:408px;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;pointer-events:none}
+#proximos .plate{height:34px;border-radius:3px;border:2px dashed #7d7192;background:#0f0b1ecc;color:#b9adca;box-sizing:border-box}
 #pg-sel footer{width:59%;bottom:24px}
 #choice{isolation:isolate;width:32%;top:58px;right:2.4%;background:radial-gradient(ellipse 51% 45% at 50% 41%,var(--accent),transparent)}
 #sello{position:absolute;top:-8px;left:0;z-index:-1;color:transparent;-webkit-text-stroke:3px var(--accent);font:202px/1 Bungee,sans-serif;opacity:.55}
@@ -145,11 +148,11 @@
 #p1Box:after{content:"";position:absolute;bottom:-3px;left:8%;width:84%;height:24px;background:#0b051cc9;transform:skew(-30deg);border-bottom:3px solid var(--accent);z-index:-1}
 #p1Name{font-size:27px;margin-top:12px}
 #pg-sel #goBtn,#available{margin-top:15px}
-#pg-sel.on #slots{animation:arrive .3s ease-out both}
+#pg-sel.on #slots,#pg-sel.on #proximos{animation:arrive .3s ease-out both}
 @keyframes arrive{from{opacity:0;transform:translateX(-32px)}}
 #stage.fighting #sndBtn,#arena #pause{width:68px;height:68px}
 @media(prefers-reduced-motion:reduce){
- #stage #title #logoWrap.in,#stage #slots,#stage #report.brief>*,#stage #shine,#stage #still.on,#stage #cta.in{animation:none;opacity:1}
+ #stage #title #logoWrap.in,#stage #slots,#stage #proximos,#stage #report.brief>*,#stage #shine,#stage #still.on,#stage #cta.in{animation:none;opacity:1}
  #stage #shine{display:none}
 }
 #stage.fighting #replayBtn{display:none}

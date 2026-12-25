@@ -69,6 +69,10 @@ def pagina():
     ver = re.search(r'BUILD\s*=\s*"?(\d+)', open(os.path.join(RAIZ, "sw.js")).read()).group(1)
     li = lambda xs: "".join(f"<li>{e(x)}</li>" for x in xs)
     pct = f"{100*h/n:.0f}"
+    # Un canal sin pendientes no se dibuja. `pausa`: lo que Simón sacó de la cuenta, dicho aparte para que el porcentaje no engañe.
+    filas = "".join(f'<tr><td style="color:{t}">{cuenta[c]}</td><td>{e(d["falta"][c])}</td></tr>' for c, t in (("cod", A), ("arte", F), ("tel", "#b87b00")) if cuenta[c])
+    pausa = f'<p style="margin-top:7px;font-size:12px;color:#5a5168"><b>En pausa, fuera de la cuenta:</b> {e(d["pausa"])}</p>' if d.get("pausa") else ""
+    arte = f'<span><i style="border-color:{F}"></i>Falta arte</span>' if cuenta["arte"] else ""
     return f'''<!doctype html><meta charset="utf-8"><style>
 @font-face{{font-family:Bungee;src:url(data:font/ttf;base64,{b64("assets/bungee.ttf")})}}
 @page{{size:A4 landscape;margin:0}}*{{box-sizing:border-box;margin:0}}
@@ -86,11 +90,11 @@ ul{{padding-left:15px}}li{{margin-bottom:4px}}li::marker{{color:{F}}}
 .falta{{width:100%;border-collapse:collapse}}.falta td{{padding:4px 0;border-bottom:1px solid #d9cfb8;vertical-align:top}}.falta td:first-child{{font:400 17px Bungee;width:34px}}
 footer{{background:{T};color:{H};padding:11px 34px;display:flex;justify-content:space-between;align-items:center;font-size:12px}}footer a{{color:{T};background:{L};font:400 14px Bungee;text-decoration:none;padding:7px 14px;border-radius:4px}}
 </style><header><img src="data:image/webp;base64,{b64("assets/logo.webp")}"><h1>{e(d["titulo"])}</h1><p>Informe de avance<br>{e(d["fecha"])}<br>Versión B{ver}</p></header>
-<main><div class="top"><h2>La ruta del proyecto</h2><div class="leyenda"><span><i style="background:{L};border-color:{T}"></i>Hecho</span><span><i style="border-color:{A}"></i>Falta programar</span><span><i style="border-color:{F}"></i>Falta arte</span><span><i style="border-color:{O}"></i>Falta medir en teléfono</span></div></div>
+<main><div class="top"><h2>La ruta del proyecto</h2><div class="leyenda"><span><i style="background:{L};border-color:{T}"></i>Hecho</span><span><i style="border-color:{A}"></i>Falta programar</span>{arte}<span><i style="border-color:{O}"></i>Falta medir en teléfono</span></div></div>
 {ruta(d)}
 <div class="cols"><section><h2>Qué se hizo</h2><ul>{li(d["hecho"])}</ul></section>
 <section><h2>En qué estamos</h2><div class="kpi"><b>{pct} %</b><span>{h} de {n} tareas del plan cerradas.<br>{avance.SUITES} grupos de pruebas automáticas.</span></div><p>{e(d["ahora"])}</p></section>
-<section><h2>Qué falta: {n-h} tareas</h2><table class="falta"><tr><td style="color:{A}">{cuenta["cod"]}</td><td>{e(d["falta"]["cod"])}</td></tr><tr><td style="color:{F}">{cuenta["arte"]}</td><td>{e(d["falta"]["arte"])}</td></tr><tr><td style="color:#b87b00">{cuenta["tel"]}</td><td>{e(d["falta"]["tel"])}</td></tr></table></section></div></main>
+<section><h2>Qué falta: {n-h} tareas</h2><table class="falta">{filas}</table>{pausa}</section></div></main>
 <footer><span>{e(d["probar"])}</span><a href="{e(d.get("enlace","https://18-z.vercel.app"))}">{e(d.get("boton","18-z.vercel.app"))}</a></footer>'''
 
 def main():

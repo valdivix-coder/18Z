@@ -422,31 +422,3 @@ código | F03 | test-ruta test-combate test-fisica test-audio test-memoria
 **Archivos.** El mismo `game/aliados.js`, `game/stages.js`, el toque en `inicio.html` y pruebas. Diseño en [REFUERZOS.md](REFUERZOS.md), fase 4. **Pasos.** Papá e hijo aparecen un rato en Paseo Ahumada, tocan y giran al lado de quien juega. Mientras tocan, los zombis retroceden y no empiezan golpes. Cada vuelta fuerte del bombo bota al que quedó cerca.
 
 **Aceptar.** No son zombis y nadie puede dañarlos. Retroceder no saca a un rival de la pantalla ni deja una oleada sin terminar. El efecto dura lo que dura el toque y se entiende sin sonido. Una visita por partida, con pausa, guardado y movimiento reducido.
-
-## F05 · El Papito jugable
-arte | - | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
-
-**Archivos.** Reparto, atlas, marcha, agarres, nota, poder y voz según la lista de alta de [REFUERZOS.md](REFUERZOS.md). La grilla pasa de 4 × 2 a 6 × 2 con los cuatro nuevos. **Pasos.** Entregar [ENCARGO-4.md](../arte/ENCARGO-4.md) al ilustrador; el pañal ya está pintado y mide 30. Poder «Pañales sucios»: tira uno en arco y deja una nube donde cae.
-
-**Aceptar.** Matriz de alta completa y campaña de punta a punta. La grilla de doce se toca con el pulgar en 640 × 360. La nube dura 2 s, no alcanza a quien juega y no se acumula. Los poderes de los otros ocho no cambian.
-
-## F06 · La Fiera jugable
-arte | F05 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
-
-**Archivos.** Mismo proceso de alta, más el cacareo. **Pasos.** Poder «La gallina»: tira una gallina blanca, ya pintada, de 56 de alto, que vuela, picotea tres veces al primero y vuelve. Cacarea cada vez.
-
-**Aceptar.** Matriz de alta completa. Un cacareo por lanzamiento y ninguno sin sonido activado; el globo «¡COCOROCÓ!» lo dice por escrito. Tres picotazos como máximo, a un solo blanco.
-
-## F07 · La Abuela jugable
-arte | F06 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
-
-**Archivos.** Mismo proceso de alta. **Pasos.** Poder «Plumas rosadas»: cinco plumas de 36, ya pintadas, en abanico cubren los tres carriles y hacen cosquillas.
-
-**Aceptar.** Matriz de alta completa. Una pluma por zombi. Las cosquillas cortan un ataque en preparación, no uno ya lanzado.
-
-## F08 · La Camilita jugable
-arte | F07 | chk-arte test-reparto test-seleccion test-guardia test-combate test-ruta test-metro test-poderes test-equipo test-final
-
-**Archivos.** Mismo proceso de alta. Estaba en la lista de la fase 1 (`juego-fase1-historico.html`), sin dibujo conservado. **Pasos.** Poder «Guaguas»: tira dos, envueltas y de 46, ya pintadas, que se ríen, abrazan la cara del zombi y vuelven gateando.
-
-**Aceptar.** Matriz de alta completa. El abrazado camina a ciegas 2,5 s y no ataca. Las guaguas nunca reciben daño y siempre vuelven. La nota del cierre cuenta once victorias posibles.

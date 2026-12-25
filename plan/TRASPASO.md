@@ -1,5 +1,11 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B129 · Cuatro luchadores en pausa, en arte/maestro (25 dic).** Pedido de Simón: detener a El Papito, La Abuela, La Camilita y La Fiera con sus poderes, y mostrar en el selector solo su nombre. No fusionar a main sin autorización.
+
+- **`PROXIMOS` en `inicio.html`**, aparte de `PERSONAJES` a propósito: todo lo que recorre `PERSONAJES` o `GRILLA` supone que se puede pelear. La fila `#proximos` no recibe gestos ni teclado, y no lleva retrato, poder ni «próximamente». Los retratos bajaron de 154 a 133 unidades para darle lugar.
+- **Salieron de la cuenta.** El tablero pasó de 65 a 61 tareas (`avance.py`, `relevo.py`); el salto de 80 a 85,2 % es eso y nada más. Fichas, diseño y cómo retomarlos, en [EN-PAUSA.md](EN-PAUSA.md).
+- **Sigue F02, el saco:** Simón aprobó su lámina el 25 de diciembre. El bailarín y los chinchineros siguen en el plan: entendí que la pausa es para quienes se eligen.
+
 **B128 · Diarios y noticieros, en arte/maestro (25 dic).** Ficha F01, fase 1 de [REFUERZOS.md](REFUERZOS.md). No fusionar a main sin autorización.
 
 - **Una sola ventana para comentar:** `comenta(h,texto,rotulo)` en `game/historia.js` → `.h-ctx.fija`. La página lleva `con:1`, y eso le pone la clase `con` a la hoja y a `#lectura` (los botones entran en la ventana). El final, el papel y la decisión no la llevan y quedaron como estaban.

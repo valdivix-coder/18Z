@@ -1,6 +1,8 @@
 # 18Z · Encargo de dibujos nº 4: cuatro luchadores nuevos
 
-Para el modelo que va a **dibujar**. Lee antes [ENCARGO.md](ENCARGO.md): valen las mismas reglas de estilo, parecido, medidas, subida y revisión. El plan completo está en [REFUERZOS.md](../plan/REFUERZOS.md), fase 5.
+> **EN PAUSA desde el 25 de diciembre de 2026, por decisión de Simón. No enviar ni empezar.** El detalle está en [EN-PAUSA.md](../plan/EN-PAUSA.md).
+
+Para el modelo que va a **dibujar**. Lee antes [ENCARGO.md](ENCARGO.md): valen las mismas reglas de estilo, parecido, medidas, subida y revisión. El diseño completo está en [EN-PAUSA.md](../plan/EN-PAUSA.md).
 
 ![Los cuatro](maquetas/refuerzos/reparto.webp)
 

@@ -97,11 +97,10 @@ PLAN = [
    ("Al omitir el diálogo solo Lucía ataca", 1, "test-lucia"),
    ("Victoria y final oscuro con registros separados", 1, "test-final"),
  ]),
- # Pedidos de Simón del 24 y 25 de diciembre. Diseño en plan/REFUERZOS.md.
+ # Pedidos de Simón del 24 y 25 de diciembre. Diseño en plan/REFUERZOS.md. Los cuatro luchadores nuevos salieron de la cuenta: plan/EN-PAUSA.md.
  ("Etapa F · Refuerzos", [
    ("Diarios y noticieros que se leen y se comentan", 1, "test-historia"), ("Saco de lingotes de CODELKO", 0, ""),
    ("El bailarín de rojo y azul baja a ayudar", 0, ""), ("Los chinchineros espantan a los zombis", 0, ""),
-   ("El Papito jugable", 0, ""), ("La Fiera jugable", 0, ""), ("La Abuela jugable", 0, ""), ("La Camilita jugable", 0, ""),
  ]),
 ]
 
@@ -189,8 +188,8 @@ def dibuja(destino):
     texto(70, 1403, "AHORA  /  " + tag, 34, LIMA, "t")
     texto(737, 1403, "LO QUE FALTA", 34, celeste, "t")
     d.line((694, 1388, 694, 1593), fill=pista, width=3)
-    for x, lineas in [(70, ["Diarios y noticieros", "rediseñados y comentados.", "Láminas para tu visto bueno."]),
-                      (737, ["Lingotes, bailarín, chinchineros.", "Cuatro luchadores nuevos.", f"{por_medir} mediciones en móviles."])]:
+    for x, lineas in [(70, ["Diarios y noticieros", "rediseñados y comentados.", "Saco de CODELKO aprobado."]),
+                      (737, ["Saco, bailarín, chinchineros.", "Cuatro luchadores, en pausa.", f"{por_medir} mediciones en móviles."])]:
         for j, linea in enumerate(lineas):
             texto(x, 1469+j*50, linea, 34, HUESO, "r")
     d.line((68, 1630, 1372, 1630), fill=pista, width=3)

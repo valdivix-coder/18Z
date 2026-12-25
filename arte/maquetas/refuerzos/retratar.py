@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Láminas de los refuerzos (plan/REFUERZOS.md) sobre los fondos reales del juego. No cambia el juego.
-Uso: python3 retratar.py saco|bailarin|poderes|reparto [salida.webp]"""
+Uso: python3 retratar.py saco|bailarin|chinchineros|poderes|reparto [salida.webp]"""
 import base64, io, os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); RAIZ = os.path.abspath(os.path.join(AQUI, "../../..")); sys.path.insert(0, RAIZ + "/pruebas")
 from playwright.sync_api import sync_playwright
@@ -41,11 +41,13 @@ L = {
   P("VUELTA EN EL POSTE", "Gira y barre a los que lo rodean", (215, 90, 1), "x.save();x.strokeStyle='#ffdc54';x.lineWidth=6;x.lineCap='round';for(const [r,a] of [[150,.9],[128,.5]]){x.globalAlpha=a;x.beginPath();x.ellipse(480,300,r,r*.26,0,.35,2.9);x.stroke();}x.restore();" + sp("poste", 482, 392), cam=2880, px=190, foes=[z(330, 444, 1, extra=CAE(-1)), z(690, 446, -1, True)]),
   P("PARADO DE MANOS", "Los zombis se quedan mirando arriba", (190, 0, 1), sp("manos", 478, 151, s=.92) + "x.font='34px Bungee';x.textAlign='center';x.lineWidth=7;x.strokeStyle='#120a18';x.fillStyle='#ffdc54';for(const [a,b] of [[330,256],[620,250]]){x.strokeText('?',a,b);x.fillText('?',a,b);}", cam=4000, px=-300, foes=[z(330, 446, 1), z(620, 450, -1, True)]),
  ]),
- "poderes": ("LOS PODERES, A ESCALA · SEGUNDA VUELTA", 3, [
+ "poderes": ("LOS PODERES, A ESCALA · EN PAUSA", 2, [
   P("EL PAPITO", "Pañales sucios: chicos y hediondos", (262, 160, 1.22), sp("papito", 345, 440, sombra=42) + sp("panal", 440, 318, g=-.3, o=.55) + sp("panal", 500, 300, g=.2) + "F.olor(x,500,300);F.golpe(x,572,318,26);" + sp("panal", 560, 316, g=.5) + "F.olor(x,560,312);", cam=2050, foes=[z(630, 446, -1)]),
   P("LA FIERA", "La gallina cacarea cada vez", (262, 160, 1.22), sp("fiera", 345, 440, sombra=42) + sp("gallina2", 438, 322, g=-.1, o=.5) + sp("gallina", 520, 300, g=-.08) + "F.globo(x,505,222,'¡COCOROCÓ!',22);", cam=2050, foes=[z(635, 446, -1, True)]),
   P("LA ABUELA", "Plumas de su boa, en abanico", (262, 160, 1.22), sp("abuela", 340, 440, sombra=42) + sp("pluma", 446, 290, g=-.35) + sp("pluma", 462, 322, g=-.05) + sp("pluma", 446, 356, g=.3) + sp("pluma", 520, 268, g=-.25) + sp("pluma", 552, 322, g=.05) + sp("pluma", 520, 372, g=.22), cam=2050, foes=[z(632, 446, -1)]),
   P("LA CAMILITA", "Guaguas chiquititas y bien envueltas", (262, 160, 1.22), sp("camilita", 342, 440, sombra=42) + sp("guagua", 388, 316, g=.15) + sp("guagua", 462, 292, g=.9, o=.55) + sp("guagua", 545, 300, g=1.7), cam=2050, foes=[z(632, 446, -1)]),
+ ]),
+ "chinchineros": ("LOS CHINCHINEROS", 2, [
   P("CHINCHINEROS", "En Paseo Ahumada: los zombis se alejan", (205, 90, 1), "F.ondas(x,545,428,[215,172,130]);" + sp("padre", 520, 426, s=.98, sombra=42) + sp("hijo", 640, 440, s=.62, sombra=46) + "x.font='30px sans-serif';x.fillStyle='#ffdc54';for(const [a,b,t] of [[442,214,'♪'],[590,206,'♫'],[690,290,'♪']])x.fillText(t,a,b);", cam=900, px=320, foes=[z(238, 446, -1), z(745, 446, 1, True)]),
   P("DE CERCA", "Padre e hijo, con bombo y platillos", (415, 215, 1.75), sp("padre", 520, 424, s=.98, sombra=42) + sp("hijo", 645, 438, s=.62, sombra=46), cam=900),
  ]),
@@ -79,7 +81,7 @@ def marca():
     c = Image.new("RGB", (1040, 880), (235, 223, 194)); m = figuras.logo(390); c.paste((226, 100, 8), (36, 240), m); s = figuras.pieza("saco", 6.4, 2); c.paste(s, (1040 - s.width - 30, 880 - s.height - 190), s)
     f = io.BytesIO(); c.save(f, "PNG"); return "data:image/png;base64," + base64.b64encode(f.getvalue()).decode()
 def main():
-    cual = sys.argv[1]; sal = sys.argv[2] if len(sys.argv) > 2 else os.path.join(AQUI, cual + ".webp"); titulo, cols, paneles = L.get(cual) or ("LOS CUATRO QUE VIENEN", 4, []); fotos = reparto() if cual == "reparto" else []
+    cual = sys.argv[1]; sal = sys.argv[2] if len(sys.argv) > 2 else os.path.join(AQUI, cual + ".webp"); titulo, cols, paneles = L.get(cual) or ("LOS CUATRO · EN PAUSA", 4, []); fotos = reparto() if cual == "reparto" else []
     import re; usa = sorted(set(re.findall(r"F\.sp\(x,'(\w+)'", ''.join(q['encima'] for q in paneles))) | ({'saco', 'lingote'} if cual == 'saco' else set())); D = piezas(usa)
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=ayuda.chromium_path()); pg = b.new_context(viewport={"width": 1280, "height": 720}).new_page(); fallos = []

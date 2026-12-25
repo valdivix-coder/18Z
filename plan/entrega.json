@@ -1,20 +1,21 @@
 {
  "fecha": "25 de diciembre de 2026",
  "aqui": "Alameda +",
- "titulo": "Diarios listos y plan actualizado",
+ "titulo": "Cuatro luchadores en pausa y nuevo orden",
  "hecho": [
-  "Ocho portadas rehechas y comentadas, en la B128.",
-  "Láminas nuevas con el estilo del juego y a escala.",
-  "Logo de CODELKO todo en naranjo.",
-  "Plan de referencia con tus instrucciones, punto por punto."
+  "Los cuatro nuevos aparecen solo con su nombre y no se eligen.",
+  "Sus dibujos y poderes quedan guardados, sin avanzar.",
+  "El saco de CODELKO quedó aprobado.",
+  "Plan ajustado, con las próximas tareas en orden."
  ],
- "ahora": "B128 en el enlace de pruebas. Sigue el saco de CODELKO. La versión pública sigue en B115.",
+ "ahora": "B129 en el enlace de pruebas. El porcentaje sube porque salieron cuatro tareas de la cuenta. La versión pública sigue en B115.",
  "falta": {
   "cod": "Saco de CODELKO, bailarín y chinchineros.",
-  "arte": "El Papito, La Fiera, La Abuela y La Camilita.",
+  "arte": "",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "Lee las portadas en El Kioskito y mira las cuatro láminas. Con tu visto bueno parte el saco.",
+ "probar": "Diez minutos en tu teléfono: noticieros, Alameda, El Kioskito y salir y volver a la app.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "ABRIR B128"
+ "boton": "ABRIR B129",
+ "pausa": "El Papito, La Abuela, La Camilita, La Fiera y el final."
 }

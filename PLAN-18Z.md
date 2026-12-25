@@ -20,17 +20,17 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 
 ## Corte auditado · Demo 05.4 · B78 · dfa3a34
 
-**52 de 65 tareas acreditadas, 80 %** (corte B128). Quedan 13: seis mediciones en teléfono y siete tareas de la Alameda ampliada, pedidas por Simón el 24 y 25 de diciembre. Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
+**52 de 61 tareas acreditadas, 85,2 %** (corte B129). Quedan 9: seis mediciones en teléfono y tres de la Alameda ampliada. El porcentaje subió desde 80 % porque Simón puso en pausa a cuatro luchadores y salieron de la cuenta ([EN-PAUSA.md](plan/EN-PAUSA.md)), no porque se cerrara una tarea. Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
 
 | Bloque | Avance | Lo que hay y lo pendiente |
 |---|---:|---|
-| Base y demo | 6/6 y 10/10 | Ocho fichas. Siete jugables; Falsate en reserva |
+| Base y demo | 6/6 y 10/10 | Ocho jugables. Cuatro en pausa: en el selector sale solo su nombre |
 | A · Dispositivos | 5/11 | A06–A11 requieren iPhone y Android reales, incluida la vuelta de segundo plano |
 | B · Alameda | 9/9 | Cinco sectores, nueve oleadas, 24 bajas, Paco Zombie y bajada al Metro. R13–R17 cerradas; historia nueva en B106 (plan/vispera/PLAN.md) |
 | C · Metro | 8/8 | Ambas líneas, combinación, apagón, La Mami, El Boris y el jefe final: MC Zombie, el conductor y la frenada |
 | D · Ramadas | 7/7 | Fiesta, equipo, Tatán, La Tía Evelyn y las armas en los siete cuerpos |
 | E · Gran Fonda Gran | 6/6 | Banda, mesas, los dos duelos, la victoria y el final alternativo |
-| F · Alameda ampliada | 1/8 | Diarios y noticieros listos (B128). Siguen el saco de CODELKO, el bailarín, los chinchineros y cuatro luchadores. Diseño y fases en [REFUERZOS.md](plan/REFUERZOS.md) |
+| F · Alameda ampliada | 1/4 | Diarios y noticieros listos (B128). Siguen el saco de CODELKO, ya aprobado, el bailarín y los chinchineros. Diseño y fases en [REFUERZOS.md](plan/REFUERZOS.md) |
 
 **Base comprobada.** En la revisión de partida, las 23 suites locales existentes aprobaron 1.324 comprobaciones con Chromium. No se reprodujo en el teléfono del usuario. Las condiciones de fallo del análisis estático se convierten en pruebas nuevas antes de modificar el producto. Hasta entonces no atribuir una causa única ni comunicar que los incidentes se resolvieron.
 
@@ -44,7 +44,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 | 4 · R13, R14 | La señal del 17 de septiembre, el kiosco y la primera prueba con cajas, bolsas y teles. R13 es independiente de R11–R12 una vez cerrado R10 |
 | 5 · R15, R16, R17 | Armas improvisadas, blindado opcional, continuidad y postal. Exigir recorrido completo con y sin exploración |
 | 6 · E04, E05, E06 | Continuar los jefes y desenlaces. Si falta arte para una integración, tomar la primera ficha independiente con requisitos satisfechos. E06 exige además D06 |
-| 7 · F01 a F08 | Las cinco fases de [REFUERZOS.md](plan/REFUERZOS.md), una a la vez |
+| 7 · F01 a F04 | Las fases de [REFUERZOS.md](plan/REFUERZOS.md), una a la vez |
 
 En paralelo pueden verificarse A06–A11 y prepararse C01, C02, D01, D02 y D06 según recursos y dependencias. Falsate sigue como octava ficha. Si reaparece un incidente crítico, reabrir el caso correspondiente antes de ampliar la campaña. No confundir una prueba automatizada aprobada con la validación de la versión instalada.
 

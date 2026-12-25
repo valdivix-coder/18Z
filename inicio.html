@@ -18,7 +18,7 @@ const laboratorio18=(()=>{
 
 <!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="game/pantalla.js?v=128"></script>
+<script src="game/pantalla.js?v=129"></script>
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
 <meta property="og:title" content="18-Z: Zombies en el 18">
@@ -43,9 +43,9 @@ const laboratorio18=(()=>{
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=128">
-<link rel="stylesheet" href="historia.css?v=128">
-<link rel="preload" href="demo.js?v=128" as="script">
+<link rel="stylesheet" href="demo.css?v=129">
+<link rel="stylesheet" href="historia.css?v=129">
+<link rel="preload" href="demo.js?v=129" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -279,7 +279,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B128</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B129</span></div>
   <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
   <div id="oir" hidden aria-hidden="true">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -331,6 +331,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div class="dim" aria-hidden="true"></div>
     <header><img alt="18Z" src="assets/emblema.webp"><h1>ELIGE TU PERSONAJE</h1></header>
     <div id="slots" role="group" aria-label="Personajes"></div>
+    <ul id="proximos" aria-label="Todavía no se pueden elegir"></ul>
     <section id="choice" aria-live="polite">
       <div id="p1Box"><div id="sello" aria-hidden="true">18</div><img id="p1Sprite" alt=""><canvas id="guardia" hidden aria-hidden="true"></canvas></div>
       <button id="verFinal" type="button" hidden>VER FINAL</button>
@@ -421,7 +422,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=128"></script>
+<script src="identidad.js?v=129"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -459,6 +460,9 @@ var PERSONAJES = [
 var GRILLA = PERSONAJES.slice().sort(function(a,b){
   return a.nom.localeCompare(b.nom, "es", {sensitivity:"base"});
 });
+/* EN PAUSA, por decision de Simon (25 dic 2026): estos cuatro no se juegan. En el selector sale SOLO su nombre: sin
+   retrato, poder ni aviso. No estan en PERSONAJES a proposito: todo lo que recorre esa lista supone que se puede pelear. */
+var PROXIMOS=["El Papito","La Abuela","La Camilita","La Fiera"];
 // Preferencias locales opcionales. El juego también funciona sin almacenamiento.
 const prefs={
   get(key){try{return localStorage.getItem('18z.'+key)}catch{return null}},
@@ -1760,9 +1764,13 @@ var SEL = (function(){
       alTocar(el,()=>{if(abierta){choose(i); el.focus({preventScroll:true}); A.pick();}});
       slots.appendChild(el);
     }
+    for(const nom of PROXIMOS){
+      const li=document.createElement("li");li.className="plate";
+      li.appendChild(document.createElement("span")).textContent=nom.toUpperCase();$("proximos").appendChild(li);
+    }
   }
   function fitLabels(){
-    for(const plate of slots.querySelectorAll('.plate')){
+    for(const plate of pg.querySelectorAll('.plate')){
       const name=plate.firstChild;
       const ratio=(plate.clientWidth-6)/name.offsetWidth;
       name.style.transform=ratio<1?'scaleX('+ratio+')':'';
@@ -1907,17 +1915,17 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=128"></script>
-<script src="game/zombis.js?v=128"></script>
-<script src="game/stages.js?v=128"></script>
-<script src="game/metro.js?v=128"></script>
-<script src="game/equipo.js?v=128"></script>
-<script src="game/armas.js?v=128"></script>
-<script src="game/cuerpos.js?v=128"></script>
-<script src="game/ramadas.js?v=128"></script>
-<script src="game/jefes.js?v=128"></script>
-<script src="game/cabina.js?v=128"></script>
-<script src="game/fonda.js?v=128"></script>
-<script src="game/finales.js?v=128"></script>
-<script src="demo.js?v=128"></script>
+<script src="game/historia.js?v=129"></script>
+<script src="game/zombis.js?v=129"></script>
+<script src="game/stages.js?v=129"></script>
+<script src="game/metro.js?v=129"></script>
+<script src="game/equipo.js?v=129"></script>
+<script src="game/armas.js?v=129"></script>
+<script src="game/cuerpos.js?v=129"></script>
+<script src="game/ramadas.js?v=129"></script>
+<script src="game/jefes.js?v=129"></script>
+<script src="game/cabina.js?v=129"></script>
+<script src="game/fonda.js?v=129"></script>
+<script src="game/finales.js?v=129"></script>
+<script src="demo.js?v=129"></script>
 </body></html>
