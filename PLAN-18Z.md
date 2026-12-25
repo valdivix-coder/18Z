@@ -1,6 +1,6 @@
 # 18Z · Plan maestro de desarrollo
 
-**Próximo trabajo · la Alameda ampliada, por fases.** El orden, lo que espera visto bueno y lo que quedó en pausa están en [REFUERZOS.md](plan/REFUERZOS.md). Lo que diga `python3 herramientas/relevo.py` manda sobre este párrafo.
+**Próximo trabajo.** El orden propuesto y lo que tiene que decidir Simón están en [ESTRATEGIA.md](plan/ESTRATEGIA.md). Los refuerzos ya hechos, en [REFUERZOS.md](plan/REFUERZOS.md); los cuatro luchadores en pausa, en [EN-PAUSA.md](plan/EN-PAUSA.md). Lo que diga `python3 herramientas/relevo.py` manda sobre este párrafo.
 
 [Auditoría y casos de fallo](plan/ESTABILIDAD.md) · [Esquema gestual](plan/GESTOS.md) · [Historia y Alameda interactiva](plan/HISTORIA.md) · [Fichas](plan/FICHAS.md) · [Instrucción para el modelo ejecutor](plan/PROMPT.txt)
 

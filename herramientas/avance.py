@@ -168,7 +168,7 @@ def dibuja(destino):
     texto(1351, 721, "AVANCE", 24, claro, "b", "rm")
     d.line((85, 768, 1351, 768), fill=pista, width=2)
     filas = ["Base técnica", "Demo inicial", "Arranque y móviles", "La Alameda",
-             "Metro", "Ramadas", "Gran Fonda Gran", "Alameda ampliada"]
+             "Metro", "Ramadas", "Gran Fonda Gran", "Refuerzos"]
     for i, (nombre, (_, ts)) in enumerate(zip(filas, PLAN, strict=True)):
         h, n = sum(t[1] for t in ts), len(ts)
         p = h/n

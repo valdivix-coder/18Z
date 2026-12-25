@@ -1,5 +1,5 @@
-"""Las piezas de la Alameda ampliada, pintadas con `pintor.py`: el bailarín, los chinchineros, el saco de CODELKO y los poderes.
-Medidas en unidades del juego (un luchador mide 177). No forma parte del juego todavía."""
+"""Las piezas de los refuerzos, pintadas con `pintor.py`: el que baila, los chinchineros, el casco de CODELKO y los poderes.
+Medidas en unidades del juego (un luchador mide 177). De aquí salen `assets/cobre-02.webp` (casco) y, con `aliados.py`, los cuadros de quienes ayudan."""
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import os
