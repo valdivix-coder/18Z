@@ -179,6 +179,8 @@ Dibuja a **4 píxeles por unidad**, fondo transparente, contorno oscuro y luz de
 
 ### Después, terminar el Metro
 
+**Hecho en B134, ya no se pide:** los nueve andenes ([lámina](maquetas/metro/nueve-andenes.webp)), con sus rastros del 17 de septiembre y gente de fondo. **Queda** la combinación de Los Héroes: pasillo, escalera y mezanina. Lo de abajo es la referencia de lo que faltaba.
+
 ![Línea 1](referencias/estado-b114/linea1.webp)
 ![Combinación](referencias/estado-b114/combinacion.webp)
 ![Línea 2](referencias/estado-b114/linea2.webp)

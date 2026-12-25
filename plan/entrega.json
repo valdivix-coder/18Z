@@ -1,21 +1,21 @@
 {
  "fecha": "25 de diciembre de 2026",
- "aqui": "Gran Fonda",
- "titulo": "Ramadas y Gran Fonda, pintadas",
+ "aqui": "Metro",
+ "titulo": "Alameda cerrada y Metro con vida",
  "hecho": [
-  "Ramadas: parque de noche, puestos, parrillas y arco.",
-  "Gran Fonda: barra, escenario, mesas y faroles.",
-  "Banda y parejas de cueca siguen la música.",
-  "El juego suelta los fondos que ya no usa."
+  "Alameda cerrada: caen, quedan y se van.",
+  "Los jefes sueltan un completo: vida llena.",
+  "Metro: nueve estaciones, todas distintas.",
+  "Gente con miedo que de repente corre."
  ],
- "ahora": "B132 en el enlace de pruebas. La pública sigue en B131 hasta que la autorices.",
+ "ahora": "B134 en el enlace de pruebas. La pública sigue en B131 hasta que la autorices.",
  "falta": {
   "cod": "",
-  "arte": "",
+  "arte": "Metro: pintar la combinación de Los Héroes.",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "En PRUEBAS, elige RAMADAS o FONDA y camina hacia la derecha.",
+ "probar": "En PRUEBAS, elige el METRO y mira por las puertas en cada parada.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B132",
+ "boton": "JUGAR B134",
  "pausa": "El Papito, La Abuela, La Camilita y La Fiera."
 }

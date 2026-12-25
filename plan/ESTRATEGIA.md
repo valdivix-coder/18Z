@@ -1,6 +1,6 @@
 # 18Z · Estrategia para seguir
 
-Corte B133, 25 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
+Corte B134, 25 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
 
 ## Dónde estamos
 
@@ -11,7 +11,7 @@ El juego se juega entero, de La Moneda al final, y ahora **las cuatro etapas se 
 | Etapa | Se juega | Se ve |
 |---|---|---|
 | Alameda | **Cerrada en B133** | Terminada. Falta solo que el ilustrador dibuje zombis propios de la Alameda |
-| Metro | Completo | Bien, pero **las seis estaciones se parecen demasiado** |
+| Metro | Completo | Las nueve paradas, distintas y con gente que huye (B134). **Falta la combinación de Los Héroes** |
 | Ramadas del parque | Completa | Terminada (B132) |
 | Gran Fonda | Completa | Terminada (B132). La grieta y el final no cambian: están en pausa |
 
@@ -20,7 +20,7 @@ El juego se juega entero, de La Moneda al final, y ahora **las cuatro etapas se 
 | Orden | Qué | Quién | Cómo sabremos que está |
 |---|---|---|---|
 | **1** | **Diez minutos en tu teléfono** con la última versión | Simón | Sin zoom ni pantalla en blanco, y las Ramadas corren fluidas |
-| **2** | **Que cada estación del Metro sea distinta**, con rastros del 17 de septiembre | Claude, con el mismo taller del parque | Se reconoce cada una sin leer el letrero |
+| **2** | **Pintar la combinación de Los Héroes**: pasillo, escalera y andén de la Línea 2 | Claude, con el mismo taller | Calza con los andenes nuevos y el Metro queda cerrado |
 | **3** | Las seis mediciones en iPhone y Android | Simón, con el panel de medición | Cierran las tareas A06 a A11 |
 | **4** | **El ilustrador, para personajes** | Simón se lo pide, Claude integra | Ver abajo |
 | **5** | **Mostrarlo a cinco o diez personas** que no lo conozcan | Simón elige, Claude prepara tres preguntas | Llegan solas al Metro y quieren seguir |
@@ -34,7 +34,7 @@ El juego se juega entero, de La Moneda al final, y ahora **las cuatro etapas se 
 
 - **El que baila** se parece a un personaje con dueño. No lleva nombre, logo, araña ni telaraña, y se le quitó la malla del pecho. Igual conviene que alguien que sepa de derechos lo mire antes de difundir en grande.
 - **CODELKO, los diarios y los noticieros** son parodias de marcas reales. Mismo consejo. La portada de «Zombies en La Moneda» pide permiso a su editorial.
-- **Todo está probado en computador.** Ningún teléfono real lo ha confirmado todavía. La memoria se midió con el motor del iPhone: 780 MB en el punto más alto de la Fonda, bajo el límite de 1.000 que se fijó en B126.
+- **Todo está probado en computador.** Ningún teléfono real lo ha confirmado todavía. La memoria se midió con el motor del iPhone: 815 MB en el punto más alto de la Fonda, bajo el límite de 1.000 que se fijó en B126.
 
 ## Decisiones que necesito de Simón
 

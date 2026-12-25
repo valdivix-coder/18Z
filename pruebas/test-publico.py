@@ -112,10 +112,10 @@ with sync_playwright() as pw:
 
     # ---------- 4 · cuándo corren ----------
     abre(pg, "metro")
-    r = run(pg, "para(1);paso(2);const l=[...gente()].filter(q=>q.sitio==='anden'),a=l.map(q=>q.modo).join();foes=[Z(480)];paso(150);const c=l.map(q=>[q.modo,q.dir,Math.sign(q.x-480)]);paso(170);return [a,c,gente().filter(q=>l.includes(q)).length]")
-    ok(r[0] == "mira,mira,mira,mira" and all(m == "corre" and d == s for m, d, s in r[1]) and r[2] == 0, "al abrirse las puertas miran un momento y después corren, lejos del zombi, hasta perderse", r)
-    r = run(pg, "para(3);foes=[Z(480)];let olas=0,antes=new Set();const lados=new Set();for(let i=0;i<1500;i++){paso();for(const q of gente())if(q.sitio==='anden'&&!antes.has(q)){antes.add(q);if(q.modo==='corre'&&(q.x<0||q.x>960)){olas++;lados.add(q.dir);}}}return [olas,[...lados].length]")
-    ok(r[0] >= 6 and r[1] == 2, "mientras se pelea pasan corriendo más, para los dos lados", r)
+    r = run(pg, "para(1);paso(2);const l=[...gente()].filter(q=>q.sitio==='anden'),a=l.map(q=>q.modo).join(),caras=gente().map(q=>q.quien);foes=[Z(480)];paso(150);const c=l.map(q=>[q.modo,q.dir,Math.sign(q.x-480)]);paso(170);return [a,c,gente().filter(q=>l.includes(q)).length,caras.length-new Set(caras).size]")
+    ok(r[0] == "mira,mira,mira,mira" and all(m == "corre" and d == s for m, d, s in r[1]) and r[2] == 0 and r[3] == 0, "al abrirse las puertas miran un momento y después corren, lejos del zombi, hasta perderse; nadie está dos veces", r)
+    r = run(pg, "para(3);foes=[Z(480)];let olas=0,antes=new Set();const cuando=new Set();const lados=new Set();for(let i=0;i<1500;i++){paso();for(const q of gente())if(q.sitio==='anden'&&!antes.has(q)){antes.add(q);if(q.modo==='corre'&&(q.x<0||q.x>960)){olas++;lados.add(q.dir);cuando.add(i);}}}return [olas,[...lados].length,cuando.size]")
+    ok(r[0] >= 6 and r[1] == 2 and 4 <= r[2] <= 10, "mientras se pelea pasan corriendo más, para los dos lados y de repente: no es un desfile", r)
     r = run(pg, """const o=[];for(const x of [-70,70]){marcha();route.publico=null;paso();const P=route.publico;P.l=[];P.espera=9999;P.partio=true;const q={quien:'joven',sitio:'coche',modo:'sienta',x:369,y:320,asiento:369,t:0,f:0,v:5,dir:1,miedo:0,aguante:20,harto:9999};P.l.push(q);p.x=900;foes=[];paso(60);const solo=q.modo;foes=[Z(369+x)];paso(12);const aguanta=q.modo;paso(20);o.push([solo,aguanta,q.modo,q.dir,q.y]);paso(200);o.push(P.l.includes(q));}
       return o""")
     ok(r == [["sienta", "sienta", "corre", 1, 379], False, ["sienta", "sienta", "corre", -1, 379], False], "sentada, aguanta un momento con el zombi al lado y arranca para el otro lado", r)

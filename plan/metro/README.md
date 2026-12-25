@@ -6,6 +6,8 @@
 
 Capturas de la partida en Chromium con pantalla táctil emulada de 844 × 390. Se fijó la cámara desde la prueba, con Pedrito y sin enemigos, para revisar el escenario. El juego dibuja las capas en Canvas. Los acabados de arquitectura y el mapa esquemático son provisionales.
 
+> **B134:** los andenes están pintados, uno por uno, y hay gente que huye. [Lámina](../../arte/maquetas/metro/nueve-andenes.webp) · [cómo está hecho](../TRASPASO.md). Las capturas de abajo son de B114.
+
 ## Cómo probar el viaje
 
 1. Termina la Alameda y entra al Metro. La L1 va hacia San Pablo. De Baquedano pasa por Universidad Católica, Santa Lucía, Universidad de Chile y La Moneda hasta Los Héroes. Al subir el último pasajero infectado, deja que el tren llegue con él vivo. Debe frenar y esperar con las puertas cerradas.

@@ -1,5 +1,17 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B134 · El Metro: nueve andenes distintos y gente que huye (25 dic).** Pedido de Simón: «que cada estación sea distinta» y «público de fondo, gente con miedo, que salga corriendo de repente». [Los nueve andenes](../arte/maquetas/metro/nueve-andenes.webp).
+
+- **Cada andén es una franja** de 990 × 282 que se repite (`game/andenes.js`). Lo propio de cada estación cae en las tres puertas (x = 150, 480 y 810) y en las ventanas: Baquedano, la escalera a la plaza; U. Católica, la librería derrumbada; Santa Lucía, azulejos, helechos y pileta; U. de Chile, el mural de caras; La Moneda, mármol, cuadros y alfombra; Los Héroes, la estatua y la escalera mecánica trabada. En la Línea 2: hormigón y carros, diagonales azules y barricada de sillas, y el Parque O'Higgins con su anticuchero. En la Línea 2 lo transparente deja ver la ciudad.
+- **Se pinta** con `python3 arte/maquetas/ramadas/armar.py metro carpeta` (varios minutos; con `--pega` solo arma). `andenes.py` y `publico.py` viven en `arte/maquetas/metro/`. No editar a mano entre las marcas de `game/andenes.js` y `game/publico.js`. Sin la hoja, se dibuja el andén de antes.
+- **El letrero lo escribe el código,** abajo de cada ventana: arriba lo tapan las correas.
+- **La gente** (`game/publico.js`) son seis personas con diez cuadros. Se acurrucan en los asientos, miran desde el andén y corren cuando suben los zombis, cuando uno se les acerca o porque no aguantan más. En Los Héroes suben la escalera delante de quien juega. Es solo fondo: va detrás de la franja 381–467, no se guarda y usa su propia cuenta para el azar. `via.publico` dice si el lugar tiene gente: `tren` o `pasillo`.
+- **`via.parada(r)`** es ahora el único sitio que dice qué andén se ve y dónde cae. Antes la cuenta estaba escrita dos veces.
+- **Memoria** (WebKit, una sesión con los seis escenarios): Metro 778 MB y Fonda 815, bajo el límite de 1.000. En B132 eran 737 y 780.
+- **Lo que le falta al Metro:** la combinación de Los Héroes. Su pasillo y su escalera siguen con el dibujo anterior y no calzan con el andén nuevo.
+- **Decidido por mí, sin confirmar:** qué lleva cada estación. Traté de confirmar en la red las obras reales de cada una y no pude: el mural y los azulejos se inspiran en lo que recuerdo de U. de Chile y Santa Lucía, y no copian ninguna obra. Los carteles («No muerdas, pregunta», «Prueba de anatomía suspendida por anatomía») también son míos.
+- **26 mutaciones:** caen 25; la otra (tiritar con movimiento reducido) no cambia nada, porque ahí el reloj de cada persona no corre. **NO hecho:** teléfono real.
+
 **B133 · La Alameda, cerrada (25 dic).** Pedidos de Simón: que los jefes suelten energía («es difícil pasar el jefe del conductor porque se gasta muy rápido»), que los vencidos caigan y después desaparezcan, y cerrar la primera etapa.
 
 - **Los caídos** (`yace`, `restos`, `caidosTick` en `demo.js`) son solo dibujo. El rival sale de `foes` en el mismo paso de siempre; una copia cae, queda un segundo y se desvanece. Tope de seis. `piso()` dice de quién es el suelo: de la calle, o del vagón en el Metro y la Línea 2, donde `route.cam` es el túnel. Paco, MC, el conductor y Lucía conservan su propia caída; Paco ahora se desploma en 26 pasos en vez de aparecer tendido.

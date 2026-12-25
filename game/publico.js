@@ -14,7 +14,8 @@ const Publico=(()=>{
   const LUGARES=[[96,338],[205,344],[292,333],[440,346],[610,334],[676,340],[770,334],[868,344]];      // en el andén, a la vista de una puerta o una ventana
 
   const azar=(P,n)=>{P.s=P.s*16807%2147483647;return P.s%n;};
-  const quien=P=>QUIEN[(P.q=(P.q+1+azar(P,2))%QUIEN.length)];
+  // el que sigue en la ronda; se salta a quien ya esté a la vista, para que nadie aparezca dos veces a la vez
+  const quien=P=>{P.q=(P.q+1+azar(P,2))%QUIEN.length;for(let i=0;i<QUIEN.length&&P.l.some(q=>q.quien===QUIEN[P.q]);i++)P.q=(P.q+1)%QUIEN.length;return QUIEN[P.q];};
   function nuevo(r){
     const P={l:[],s:1+((r.safe.score|0)*7+r.safe.kills*131+r.safe.index*977)%2147483000,q:0,est:null,abre:0,prox:0,espera:0};
     for(let i=0;i<5;i++)azar(P,9);
