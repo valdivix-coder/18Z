@@ -77,7 +77,9 @@ const Publico=(()=>{
     for(const q of P.l)if(q.modo==='mira'&&(q.x<960?r.locked&&++q.miedo>q.ve||yo>q.x-90:yo>q.x-q.ve))corre(q,1);
   }
 
+  // `via.publico` dice si el lugar tiene gente y cómo se mueve: 'tren' o 'pasillo'. Donde no está, no pasa nada.
   function paso(r,via,foes,p){
+    if(!via.publico)return;
     const P=r.publico||nuevo(r);
     if(r.reducido){                                      // están, quietos; no entra ni sale nadie
       if(via.publico==='tren'){const id=r.anden<.02?null:via.parada(r).id;if(P.est!==id){P.est=id;P.l=P.l.filter(q=>q.sitio!=='anden');if(id)for(const [x,y] of [LUGARES[0],LUGARES[4],LUGARES[7]])alguien(P,{sitio:'anden',modo:'mira',x,y});}
@@ -113,8 +115,8 @@ const Publico=(()=>{
     }
     c.clip();
   }
-  function pinta(c,r,via,hoja){
-    const P=r.publico;if(!P||!hoja||!P.l.length)return;
+  function pinta(c,r,via,art){
+    const P=r.publico,hoja=via.publico&&art[4+via.assets.indexOf('publico-01')];if(!P||!hoja||!P.l.length)return;
     const quieto=!!r.reducido,L=[...P.l].sort((a,b)=>a.y-b.y);
     if(via.publico==='pasillo'){
       c.save();c.translate(-Math.round(r.cam),Math.round(r.nivel||0));

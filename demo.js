@@ -2040,7 +2040,7 @@ window.Arena = (() => {
     proyTick();
     aliadoTick();
     advanceEffects();
-    foes=foes.filter(e=>e.hp>0||(yace(e),false));caidosTick();if(route&&via.publico)Publico.paso(route,via,foes,p);
+    foes=foes.filter(e=>e.hp>0||(yace(e),false));caidosTick();if(route)Publico.paso(route,via,foes,p);
     for(const e of foes){
       if(e===p.grip?.e||e.tren)continue;
       if(e.jefe){esLucia()?luciaTick(e):jefeTick(e);continue;}
@@ -2999,7 +2999,7 @@ window.Arena = (() => {
       route.reducido=REDUCE;route.paso=steps;route.tema=relojTema();
       if(mundo){Cabina.exterior(ctx,M);ctx.save();ctx.beginPath();ctx.rect(0,0,960,540);ctx.clip();}      // el vagon dibuja contando con el borde del lienzo
       via.back(ctx,route,art);
-      if(via.publico)Publico.pinta(ctx,route,via,art[4+via.assets.indexOf('publico-01')]);
+      Publico.pinta(ctx,route,via,art);
       if(mundo)ctx.restore();
       if(mundo){Cabina.perfil(ctx,M);if(p.x<Cabina.X0-30&&route.tren?.fase!=='intro')Cabina.butaca(ctx);}
       dibujaBajada();dibujaCuerpos();

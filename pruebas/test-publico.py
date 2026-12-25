@@ -81,6 +81,12 @@ with sync_playwright() as pw:
         ok(len(r) == len(ids) and all(n >= 3 for _, n in r) and len({x for x, _ in r}) == len(ids), f"{via}: el nombre de cada estación va en sus ventanas, abajo, donde no hay correas", r)
         r = run(pg, "const v=[];for(let i=0;i<via.sectors.length;i++){para(i,{publico:{l:[]}});const f=foto();let s=0;for(let j=3;j<f.data.length;j+=4)if(f.data[j]!==255)s++;v.push(s);}return v")
         ok(sum(r) == 0, f"{via}: detenido, no queda ningún punto sin pintar", r)
+        r = run(pg, """const v=via.sectors.map((s,i)=>{para(i,{publico:{l:[]}});draw();const d=ctx.getImageData(410*scale,150*scale,140*scale,150*scale).data,m=[];for(let k=0;k<d.length;k+=4*97)m.push(d[k],d[k+1],d[k+2]);return m;});
+          let peor=999;for(let a=0;a<v.length;a++)for(let b=0;b<a;b++)peor=Math.min(peor,v[a].reduce((n,q,k)=>n+Math.abs(q-v[b][k]),0)/v[a].length);return Math.round(peor)""")
+        ok(r > 18, f"{via}: y en el juego cada parada muestra la suya: por la puerta del medio no hay dos iguales", r)
+        r = run(pg, """const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;const k=via===Metro?1:2,o=[];
+          for(const s of via.sectors)for(const off of [0,500,-310]){l.clearRect(0,0,960,540);Andenes.pinta(l,art[4+via.assets.indexOf('andenes-l'+k)],s.id,off,0,960,'X',k);let n=0;for(const y of [k===1?130:320,310,350,378]){const d=l.getImageData(0,y,960,1).data;for(let i=3;i<d.length;i+=4)if(d[i]<250)n++;}o.push(n);}return o""")
+        ok(sum(r) == 0, f"{via}: corrido hacia un lado, la unión no deja ranuras", r)
     # el andén se mueve CON el tren al frenar: a 40 unidades de llegar está corrido 160
     abre(pg, "metro")
     r = run(pg, "return [40,3,0].map(d=>{para(2,{cam:via.sectors[2].start-d,doors:0,speed:.5});return [via.parada(route).id,via.parada(route).off];}).concat([(()=>{para(2,{cam:via.sectors[2].start+30,doors:0});route.safe.index=3;return [via.parada(route).id,via.parada(route).off];})()])")
@@ -108,7 +114,7 @@ with sync_playwright() as pw:
     abre(pg, "metro")
     r = run(pg, "para(1);paso(2);const l=[...gente()].filter(q=>q.sitio==='anden'),a=l.map(q=>q.modo).join();foes=[Z(480)];paso(150);const c=l.map(q=>[q.modo,q.dir,Math.sign(q.x-480)]);paso(170);return [a,c,gente().filter(q=>l.includes(q)).length]")
     ok(r[0] == "mira,mira,mira,mira" and all(m == "corre" and d == s for m, d, s in r[1]) and r[2] == 0, "al abrirse las puertas miran un momento y después corren, lejos del zombi, hasta perderse", r)
-    r = run(pg, "para(3);foes=[Z(480)];let olas=0,antes=new Set();const lados=new Set();for(let i=0;i<1500;i++){paso();for(const q of gente())if(q.sitio==='anden'&&!antes.has(q)){antes.add(q);if(q.modo==='corre'){olas++;lados.add(q.dir);}}}return [olas,[...lados].length]")
+    r = run(pg, "para(3);foes=[Z(480)];let olas=0,antes=new Set();const lados=new Set();for(let i=0;i<1500;i++){paso();for(const q of gente())if(q.sitio==='anden'&&!antes.has(q)){antes.add(q);if(q.modo==='corre'&&(q.x<0||q.x>960)){olas++;lados.add(q.dir);}}}return [olas,[...lados].length]")
     ok(r[0] >= 6 and r[1] == 2, "mientras se pelea pasan corriendo más, para los dos lados", r)
     r = run(pg, """const o=[];for(const x of [-70,70]){marcha();route.publico=null;paso();const P=route.publico;P.l=[];P.espera=9999;P.partio=true;const q={quien:'joven',sitio:'coche',modo:'sienta',x:369,y:320,asiento:369,t:0,f:0,v:5,dir:1,miedo:0,aguante:20,harto:9999};P.l.push(q);p.x=900;foes=[];paso(60);const solo=q.modo;foes=[Z(369+x)];paso(12);const aguanta=q.modo;paso(20);o.push([solo,aguanta,q.modo,q.dir,q.y]);paso(200);o.push(P.l.includes(q));}
       return o""")
