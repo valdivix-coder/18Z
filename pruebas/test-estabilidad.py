@@ -85,7 +85,7 @@ with sync_playwright() as pw:
         malas = []
         nid = 10
         for n in range(SECUENCIAS):
-            pg.evaluate("probe('route.cam=0;p.x=420;p.y=420;p.attack=p.cool=p.hurt=p.recover=p.jump=p.height=0;held=0;queued=null')")
+            pg.evaluate("probe('route.cam=0;p.x=420;p.y=420;p.attack=p.cool=p.hurt=p.recover=p.height=0;held=0;queued=null')")
             dir1 = rng.choice([1, -1]); ataque = rng.choice(["hit", "kick", None]); final = rng.choice(FINALES)
             orden_fin = rng.choice(["pad primero", "ataque primero"])
             if final == "cuenta de dedos":
@@ -132,7 +132,7 @@ with sync_playwright() as pw:
             camina = (ataque != "kick") or None      # una patada en curso detiene la marcha: eso es del juego, no un residuo
             if not (e2["dx"] * dir1 < -.3 and (camina is None or mundo() * dir1 < x0 * dir1)):
                 malas.append((traza, "la direccion opuesta no se tomo al instante", e2, [x0, mundo()],
-                              pg.evaluate("probe(`({a:p.attack,h:p.hurt,r:p.recover,j:p.jump,l:route.locked,g:!!p.grip,c:p.cool,f:foes.length,fz:freeze,mv:p.moving,k:[...keys]})`)")))
+                              pg.evaluate("probe(`({a:p.attack,h:p.hurt,r:p.recover,l:route.locked,g:!!p.grip,c:p.cool,f:foes.length,fz:freeze,mv:p.moving,k:[...keys]})`)")))
             # todo termina en el orden elegido y no queda NADA
             if orden_fin == "pad primero":
                 toque("touchEnd", f2); toque("touchEnd", *vivos) if vivos else None

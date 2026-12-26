@@ -115,7 +115,7 @@ with sync_playwright() as pw:
     def paso(pg, n):
         pg.evaluate("n=>probe('(()=>{cancelAnimationFrame(frame);for(let i=0;i<'+n+';i++)tick();})()')", n)
     def est(pg):
-        return pg.evaluate("""probe(`({kind:p.kind,attack:p.attack,jump:p.jump,dodge:p.dodge,grip:!!p.grip,held:held,magic:p.magic,
+        return pg.evaluate("""probe(`({kind:p.kind,attack:p.attack,y:p.y,hacia:p.dodgeTo,dodge:p.dodge,grip:!!p.grip,held:held,magic:p.magic,
           x:Math.round(p.x),face:p.face,steps:steps,keys:[...keys],attacks:p.attacks||0,eq:p.eq&&p.eq.tipo,mode:mode,
           proy:proy.length,dx:dx,dy:dy,esq:G_()})`)""")
     def tocar(ses, tipo, *pts):
@@ -137,11 +137,11 @@ with sync_playwright() as pw:
         ses = ctx.new_cdp_session(pg)
         ok(est(pg)["esq"] == "gestos", f"la pausa permite elegir Gestos ({mano})")
         ok(pg.evaluate("localStorage.getItem('18z.esquema')") == "gestos", f"la preferencia se guarda tras una eleccion EXPLICITA ({mano})")
-        ok(pg.evaluate("['hit','kick','jump','dodge','grab','pad'].every(i=>getComputedStyle(document.getElementById(i)).display==='none')"), f"con Gestos se esconden los controles clasicos ({mano})")
+        ok(pg.evaluate("['hit','kick','dodge','grab','pad'].every(i=>getComputedStyle(document.getElementById(i)).display==='none')"), f"con Gestos se esconden los controles clasicos ({mano})")
         ax, ay = zona(pg, lefty, True); mx, my = zona(pg, lefty, False)
 
         def reponer():
-            pg.evaluate("probe('p.attack=p.cool=p.hurt=p.recover=p.jump=p.height=p.dodge=p.dodgeCool=0;p.grip=null;p.magic=0;p.eq=null;p.ofrece=null;held=0;fired=false;queued=null;p.x=420;p.y=420;route&&(route.cam=0)')")
+            pg.evaluate("probe('p.attack=p.cool=p.hurt=p.recover=p.height=p.dodge=p.dodgeCool=0;p.grip=null;p.magic=0;p.eq=null;p.ofrece=null;held=0;fired=false;queued=null;p.x=420;p.y=420;route&&(route.cam=0)')")
             pg.evaluate("probe('clearInput()')")
 
         # toque -> puño
@@ -157,16 +157,15 @@ with sync_playwright() as pw:
         tocar(ses, "touchStart", (2, mx + 40, my), (1, ax, ay)); tocar(ses, "touchMove", (2, mx + 40, my), (1, ax - 40, ay)); paso(pg, 1); e = est(pg)
         ok(e["kind"] == "kick" and e["face"] == -1, f"la patada va hacia el barrido aunque se camine al otro lado ({mano})", e)
         tocar(ses, "touchEnd")
-        # barrido arriba -> salto; en el aire no reinicia
+        # barrido arriba -> esquiva al carril de ARRIBA, aunque la palanca vaya hacia abajo; no encadena
         reponer(); tocar(ses, "touchStart", (1, ax, ay)); tocar(ses, "touchMove", (1, ax, ay - 40)); paso(pg, 1); e = est(pg)
-        ok(e["jump"] > 0, f"barrido arriba: salto ({mano})", e)
+        ok(e["dodge"] > 0 and e["hacia"] < 419, f"barrido arriba: esquiva al carril de arriba ({mano})", e)
         tocar(ses, "touchEnd")
-        j0 = est(pg)["jump"]; tocar(ses, "touchStart", (1, ax, ay)); tocar(ses, "touchMove", (1, ax, ay - 40)); paso(pg, 1); tocar(ses, "touchEnd")
-        ok(est(pg)["jump"] < j0 + 1 and est(pg)["jump"] <= j0, f"en el aire un segundo barrido arriba no reinicia el salto ({mano})")
-        # patada aerea: salto y barrido horizontal
-        reponer(); tocar(ses, "touchStart", (1, ax, ay)); tocar(ses, "touchMove", (1, ax, ay - 40)); paso(pg, 8); tocar(ses, "touchEnd")
-        tocar(ses, "touchStart", (1, ax, ay)); tocar(ses, "touchMove", (1, ax + 40, ay)); paso(pg, 1); e = est(pg)
-        ok(e["kind"] == "kick" and e["jump"] > 0, f"salto y barrido horizontal: patada aerea ({mano})", e)
+        j0 = est(pg)["dodge"]; tocar(ses, "touchStart", (1, ax, ay)); tocar(ses, "touchMove", (1, ax, ay - 40)); paso(pg, 1); tocar(ses, "touchEnd")
+        ok(est(pg)["dodge"] == j0 - 1, f"a mitad de la esquiva un segundo barrido no la reinicia ({mano})")
+        # con la palanca hacia abajo, el barrido arriba igual va arriba
+        reponer(); tocar(ses, "touchStart", (2, mx, my)); tocar(ses, "touchMove", (2, mx, my + 40)); tocar(ses, "touchStart", (2, mx, my + 40), (1, ax, ay)); tocar(ses, "touchMove", (2, mx, my + 40), (1, ax, ay - 40)); paso(pg, 1); e = est(pg)
+        ok(e["dodge"] > 0 and e["dy"] > 0 and e["hacia"] < e["y"], f"el barrido manda sobre la palanca: arriba es arriba ({mano})", e)
         tocar(ses, "touchEnd")
         # abajo: esquiva por defecto, con etiqueta antes del barrido
         reponer(); tocar(ses, "touchStart", (1, ax, ay))
@@ -296,7 +295,7 @@ with sync_playwright() as pw:
         ok(e == ["botones", 1234, 9, 55, "pause"], f"volver a Botones no toca la partida ({mano})", e)
         ok(pg.evaluate("localStorage.getItem('18z.esquema')") == "botones", f"la vuelta a Botones tambien es una eleccion explicita ({mano})")
         pg.evaluate("probe('resume();cancelAnimationFrame(frame)')")
-        ok(pg.evaluate("['hit','kick','jump','dodge','grab','pad'].every(i=>getComputedStyle(document.getElementById(i)).display!=='none')"), f"los botones clasicos vuelven ({mano})")
+        ok(pg.evaluate("['hit','kick','dodge','grab','pad'].every(i=>getComputedStyle(document.getElementById(i)).display!=='none')"), f"los botones clasicos vuelven ({mano})")
         pg.keyboard.down("j"); paso(pg, 3); ok(est(pg)["attack"] > 0 or "hit" in est(pg)["keys"], f"el teclado sigue funcionando ({mano})"); pg.keyboard.up("j")
         # la preferencia sobrevive a recargar
         pg.evaluate("probe('pause()')"); pg.tap("#esqGestos"); pg.reload(); pg.wait_for_selector("#title.ready")
@@ -319,11 +318,11 @@ with sync_playwright() as pw:
             log = []
             s0 = est(pg)["steps"]
             def marca(nombre):
-                e = est(pg); log.append((nombre, e["kind"], e["jump"] > 0, e["attack"] > 0, e["steps"] - s0))
+                e = est(pg); log.append((nombre, e["kind"], e["dodge"] > 0, e["attack"] > 0, e["steps"] - s0))
             tocar(ses, "touchStart", (1, ax, ay)); tocar(ses, "touchEnd"); paso(pg, 1); marca("toque"); paso(pg, 30)
             tocar(ses, "touchStart", (1, ax, ay)); tocar(ses, "touchMove", (1, ax + 40, ay)); paso(pg, 1); marca("patada"); paso(pg, 40)
             tocar(ses, "touchEnd")
-            tocar(ses, "touchStart", (1, ax, ay)); tocar(ses, "touchMove", (1, ax, ay - 40)); paso(pg, 1); marca("salto"); paso(pg, 60)
+            tocar(ses, "touchStart", (1, ax, ay)); tocar(ses, "touchMove", (1, ax, ay - 40)); paso(pg, 1); marca("esquiva"); paso(pg, 80)
             tocar(ses, "touchEnd")
             tocar(ses, "touchStart", (1, ax, ay)); paso(pg, 20); marca("carga"); tocar(ses, "touchEnd")
             trazas[(w, h, lefty)] = log

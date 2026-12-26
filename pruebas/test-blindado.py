@@ -44,7 +44,7 @@ with sync_playwright() as pw:
 
     # ---------- 3 · el empujon con escudo ----------
     def blind(pg, asis=False, y="p.y", gap=100):
-        return pg.evaluate("""a=>probe(`(()=>{cancelAnimationFrame(frame);assisted=${a.asis};p.inv=0;p.hp=100;p.y=421;p.x=400;p.jump=0;p.height=0;p.hurt=0;p.cool=0;p.attack=0;
+        return pg.evaluate("""a=>probe(`(()=>{cancelAnimationFrame(frame);assisted=${a.asis};p.inv=0;p.hp=100;p.y=421;p.x=400;p.height=0;p.dodge=p.dodgeCool=0;p.hurt=0;p.cool=0;p.attack=0;
           foes=[{x:p.x+${a.gap},y:${a.y},hp:240,face:-1,runner:false,heavy:true,guard:${a.guard},blindado:true,paco:1,abre:0,golpes:0,ultimo:-999,saluda:0,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];reserve=[];route.locked=true;
           return 0;})()`)""", {"asis": "true" if asis else "false", "guard": "false" if asis else "true", "y": y, "gap": gap})
 
@@ -80,11 +80,11 @@ with sync_playwright() as pw:
     pg.evaluate("probe('p.y=421+60;0')")
     a = avanzar(pg, 40)
     ok(a[2] == 100, "cambiar de carril durante el aviso lo evita (carril y direccion quedaron fijos)", a)
-    # salto
+    # esquiva
     blind(pg); avanzar(pg, 41)
-    pg.evaluate("probe('p.jump=30;p.height=60;0')")
-    a = avanzar(pg, 3)
-    ok(a[2] == 100, "un salto valido durante la fase activa lo evita", a)
+    pg.evaluate("probe('press(`dodge`);release(`dodge`);0')")
+    a = avanzar(pg, 10)
+    ok(a[2] == 100, "la esquiva en la fase activa lo evita", a)
     # golpearlo no lo interrumpe, pero duele
     blind(pg); avanzar(pg, 20)
     pg.evaluate("probe('damage(foes[0],10,1,`hit`);freeze=0;0')")

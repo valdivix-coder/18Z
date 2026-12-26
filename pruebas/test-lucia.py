@@ -72,7 +72,7 @@ with sync_playwright() as pw:
         const s=Jefes.sacos(x,y,n);const c=L.carriles[s.libre];if(s.lista.length!==3||s.libre===Jefes.carrilDe(y)||s.lista.some(q=>Math.abs(q.y-c)<L.medio))malos.push([x,y,n]);
         if(Jefes.libreDe(y,n)===Jefes.carrilDe(y))malos.push(['f',y,n]);}return malos;})()""")
     ok(r == [], "tres sacos y un carril libre de punta a punta, desde cualquier posicion; el libre nunca es el que pisas", r[:3])
-    SOLO = "const D=route.duelo,j=foes.find(e=>e.jefe);foes=[j];reserve=[];Object.assign(p,{hp:100,inv:0,hurt:0,jump:0,height:0,dodge:0,recover:0,cool:0,attack:0});j.x=620;j.y=424;p.x=380;D.espera=0;D.sacos=[];D.golpeo=false;"
+    SOLO = "const D=route.duelo,j=foes.find(e=>e.jefe);foes=[j];reserve=[];Object.assign(p,{hp:100,inv:0,hurt:0,height:0,dodge:0,recover:0,cool:0,attack:0});j.x=620;j.y=424;p.x=380;D.espera=0;D.sacos=[];D.golpeo=false;"
     IR = "const ir=()=>{const c=Jefes.LUCIA.carriles[D.libre];release('up');release('down');if(Math.abs(p.y-c)>4)press(p.y>c?'up':'down');};"
     for nom, orden, pasos in (("sacos", "['sacos','seguidoras','fuego']", 162), ("fuego", "['fuego','seguidoras','sacos']", 234)):
         peor = run(SOLO + IR + "let peor=100;for(const y of [383,395,410,424,438,453,465])for(let n=0;n<2;n++){Object.assign(p,{hp:100,inv:0,hurt:0,recover:0,x:380,y});j.x=620;D.orden=%s;D.i=0;D.t=0;D.n=n;D.sacos=[];D.golpeo=false;for(let i=0;i<24;i++)tick();for(let i=24;i<%d;i++){ir();tick();}release('up');release('down');peor=Math.min(peor,p.hp);}return peor;" % (orden, pasos))

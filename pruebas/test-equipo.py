@@ -92,9 +92,9 @@ with sync_playwright() as pw:
             const c=m.manos.map(q=>[q.E[0]-p.x,q.E[1]-p.y]);if(ant&&foto2!==0)for(const k of [0,1])v.codo=Math.max(v.codo,Math.hypot(c[k][0]-ant[k][0],c[k][1]-ant[k][1]));ant=c;};
           const ladoA=13,ladoB=-13;nace(421,cara);if(Equipo.TIPOS[id])p.eq=Equipo.nuevo(id);else p.arma={id,usos:2};
           mide(true);if(id==='terremoto'){press('hit');for(let i=0;i<10;i++){tick();now+=1/60;}mide(true);release('hit');for(let i=0;i<12;i++)tick();}
-          ant=null;const d=cara>0?'right':'left';press(d);for(let i=0;i<50;i++){tick();if(i%5===4)mide(i%10===9);}release(d);ant=null;press('jump');for(let i=0;i<12;i++)tick();mide(true);o.push(v);p.eq=null;p.arma=null;}return o""")
+          ant=null;const d=cara>0?'right':'left';press(d);for(let i=0;i<50;i++){tick();if(i%5===4)mide(i%10===9);}release(d);ant=null;for(let i=0;i<3;i++)tick();press('kick');for(let i=0;i<7;i++)tick();mide(true);o.push(v);p.eq=null;p.arma=null;}return o""")
         ver = [(v["id"], v["cara"], {k: round(v[k], 2) for k in ("lejos", "cierra", "muneca", "visible", "asoma", "codo")}) for v in r]
-        ok(all(v["n"] >= 11 and v["lejos"] < 1.6 for v in r), h + ": cada mano cae en su empuñadura, quieto, caminando y saltando", ver)
+        ok(all(v["n"] >= 11 and v["lejos"] < 1.6 for v in r), h + ": cada mano cae en su empuñadura, quieto, caminando y al patear", ver)
         ok(all(v["cierra"] < (.72 if v["id"] in ("letrero", "semaforo") else .5) and v["muneca"] <= .76 for v in r), h + ": el puño cierra atravesado sobre lo que toma, con la muñeca en su rango", ver)
         ok(all(v["visible"] > 130 for v in r), h + ": los puños se ven enteros, nada los tapa", ver)
         ok(all(v["asoma"] > 9 for v in r), h + ": lo que se empuña asoma por los dos lados del puño", ver)

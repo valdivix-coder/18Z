@@ -293,17 +293,19 @@ const Alameda=(()=>{
     if(despues===2){
       const t=tramoDe(o.x),x=Math.round(Math.min(t.start+t.width-20,Math.max(t.start+20,o.x-g.face*24)));
       r.deco.b.push({id:o.id,x,y:Math.min(467,Math.max(381,o.y))});
+      if(o.k==='pan'||o.k==='corazon')(r.nace??={})[o.id]=22;      // la comida se ve un instante antes de que se la coman
     }
     return [{id:o.id,t:o.t,x:o.x,antes,despues,ultimaTele:despues===2&&o.t==='tele'&&DECO.filter(q=>q.t==='tele').every(q=>estadoDeco(r,q.id)===2)}];
   }
-  // Recogida: 46 en x, 34 en y, siempre que se pase por encima. Con la vida llena tampoco se queda en el suelo: lo resuelve `come` (demo.js).
+  // Recogida: 38 en x, 24 en y; la comida, 46 y 34, y siempre: con la vida llena tampoco se queda en el suelo (lo resuelve `come`, en demo.js).
   function recoger(r,mundoX,y){
     const out=[];
     if(!r.deco)return out;
     for(const q of [...r.deco.b]){
       const o=DECO_ID[q.id];
       if(o.k==='arma')continue;               // las armas solo se OFRECEN: se toman con E, el boton o el barrido hacia abajo
-      if(Math.abs(q.x-mundoX)>46||Math.abs(q.y-y)>34)continue;
+      if(r.nace?.[q.id]>0){r.nace[q.id]--;continue;}
+      const m=o.k==='peso'?0:1;if(Math.abs(q.x-mundoX)>38+8*m||Math.abs(q.y-y)>24+10*m)continue;
       r.deco.b=r.deco.b.filter(z=>z.id!==q.id);
       r.deco.c.push(q.id);
       out.push({id:q.id,k:o.k,v:o.v,x:q.x,y:q.y});

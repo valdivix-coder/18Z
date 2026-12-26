@@ -95,10 +95,10 @@ with sync_playwright() as pw:
         r = run("""const o=[];for(const lado of [1,-1]){const d=lado>0?'right':'left';nace(421,lado);press(d);let salto=0,ant=null,bien=true,x0=0,quieta=0;for(let i=0;i<60;i++){paso();const m=mira(),q=[m.casco[0]-p.x,m.casco[1]-p.y];bien&&=m.veces===1&&m.derecho;if(ant&&p.moving&&i>2)salto=Math.max(salto,Math.hypot(q[0]-ant[0],q[1]-ant[1]));ant=p.moving?q:null;
             if(i===30){press('hit');release('hit');}if(i>31&&!p.moving)quieta++;}release(d);o.push([bien,salto,quieta,p.eq.municion]);}return o""")
         ok(all(v[0] and v[1] < 9 and v[2] == 11 and v[3] == 7 for v in r), h + ": camina con el casco sin saltos, y al tirar se planta un instante, como al pegar", r)
-        r = run("""const o=[];for(const lado of [1,-1])for(const que of ['jump','kick','power','grip','dodge']){nace(421,lado);
+        r = run("""const o=[];for(const lado of [1,-1])for(const que of ['kick','power','grip','dodge']){nace(421,lado);
           if(que==='power')Object.assign(p,{attack:12,kind:'power',age:5,mv:moves.power});else if(que==='grip'){foes=[Z(480+50*lado)];press('grab');release('grab');paso(4);}else{press(que);release(que);paso(5);}
           const m=mira(),z=hondo(p.y);o.push([que,m.veces,m.derecho,Math.round((p.y-(p.height||0)*z-m.casco[1])/z),Math.round((m.casco[0]-p.x)*lado/z)]);p.grip=null;}return o""")
-        ok(all(v[1] == 1 and v[2] and 120 < v[3] < 175 and -30 < v[4] < 34 for v in r), h + ": al saltar, patear, usar el poder, agarrar y esquivar lo sigue llevando en la cabeza", r)
+        ok(all(v[1] == 1 and v[2] and 120 < v[3] < 175 and -30 < v[4] < 34 for v in r), h + ": al patear, usar el poder, agarrar y esquivar lo sigue llevando en la cabeza", r)
         r = run("nace(421,1);p.eq=null;const a=foto();p.eq=Equipo.nuevo('cobre');const f=foto();p.eq=null;const d=foto();let n=0,m=0;for(let i=0;i<a.data.length;i+=4){if(a.data[i]!==d.data[i])n++;if(a.data[i]!==f.data[i])m++;}return [n,m>800]")
         ok(r == [0, True], h + ": al terminar no queda rastro", r)
 
@@ -120,8 +120,8 @@ with sync_playwright() as pw:
     ok(r == 1800, "sin usarlo dura 1800 pasos", r)
     r = run("""nace();foes=[Z(700)];tira();paso(12);pause();const a=[p.eq.pasos,p.eq.espera,proy[0].x],f=foto();for(let i=0;i<30;i++)draw();const g=foto();let d=0;for(let i=0;i<f.data.length;i+=4)if(f.data[i]!==g.data[i])d++;const c=[p.eq.pasos,p.eq.espera,proy[0].x];resume();cancelAnimationFrame(frame);return [a.join()===c.join(),d]""")
     ok(r == [True, 0], "en pausa ni el casco ni el lingote en vuelo se mueven", r)
-    r = run("""const o=[];nace();press('jump');release('jump');paso(4);tira();paso(3);o.push(p.eq.municion);nace();p.hurt=.2;tira();paso(3);o.push(p.eq.municion);nace();press('kick');release('kick');paso(2);o.push(p.kind,p.eq.municion);return o""")
-    ok(r == [8, 8, "kick", 8], "en el aire o golpeado no tira, y la patada sigue libre", r)
+    r = run("""const o=[];nace();press('dodge');release('dodge');paso(4);tira();paso(3);o.push(p.eq.municion);nace();p.hurt=.2;tira();paso(3);o.push(p.eq.municion);nace();press('kick');release('kick');paso(2);o.push(p.kind,p.eq.municion);return o""")
+    ok(r == [8, 8, "kick", 8], "esquivando o golpeado no tira, y la patada sigue libre", r)
     r = run("""nace();foes=[];tira();paso(90);return proy.length""")
     ok(r == 0, "el que no le pega a nadie cae y desaparece", r)
     r = run("""nace();const T=CanvasRenderingContext2D.prototype.fillText,o=[];CanvasRenderingContext2D.prototype.fillText=function(t,...k){o.push(t);return T.call(this,t,...k);};const L=Armas.lingote;let n=0;Armas.lingote=(g,k)=>{if(k===.8)n++;return L(g,k);};try{draw();}finally{CanvasRenderingContext2D.prototype.fillText=T;Armas.lingote=L;}paso(2);next=0;draw();return [o.find(t=>/CASCO/.test(t)),n,coach.textContent]""")

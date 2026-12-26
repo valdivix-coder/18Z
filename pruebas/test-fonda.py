@@ -164,7 +164,7 @@ with sync_playwright() as pw:
     co = pr.evaluate("""probe(`(()=>{
       cancelAnimationFrame(frame);foes=[];p.inv=9999;
       const c=via.recogidas(route).find(i=>i.tipo==='corazon');
-      p.x=c.x-route.cam;p.y=c.y;p.jump=0;tick();
+      p.x=c.x-route.cam;p.y=c.y;tick();
       return {hp:p.hp,safeHp:route.safe.hp,consumos:route.safe.consumos,quedan:via.recogidas(route).filter(i=>i.tipo==='corazon').length};})()`)""")
     ok(co['hp']==80 and co['safeHp']==80 and co['consumos']==['corazon'] and co['quedan']==0,
        'el corazon suma 30, se marca como consumido y no vuelve a aparecer', co)
@@ -181,7 +181,7 @@ with sync_playwright() as pw:
       cancelAnimationFrame(frame);foes=[];p.inv=9999;p.eq=null;
       const armas=via.recogidas(route).filter(i=>i.tipo!=='corazon');
       const a=armas.find(i=>i.tipo==='parrilla');
-      p.x=a.x-route.cam;p.y=a.y;p.jump=0;
+      p.x=a.x-route.cam;p.y=a.y;
       for(let i=0;i<5;i++)tick();
       const sinElegir={eq:p.eq,oferta:p.ofrece&&p.ofrece.tipo,quedan:via.recogidas(route).filter(i=>i.tipo!=='corazon').length};
       press('equip');release('equip');

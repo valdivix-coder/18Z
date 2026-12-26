@@ -300,7 +300,7 @@ window.Arena = (() => {
       +f('VUELTO RESCATADO','$'+String(plata).replace(/\B(?=(\d{3})+$)/g,'.'))+f('PISTAS LEÍDAS',Math.min(12,leidas('portadas').length+leidas('tele').length+1)+' / 12')
       +f('PUNTAJE',String(score).padStart(6,'0'),'t');
   }
-  // R14: el botin del decorado se recoge al pasar (46 en x, 34 en y). B137: la comida, siempre.
+  // R14: el botin del decorado se recoge al pasar (38 en x, 24 en y). B137: la comida, siempre, y desde un poco mas lejos.
   function recogeBotin(){
     if(!route||mode!=='fight'||route.stairs)return;
     for(const g of via.recoger?.(route,route.cam+p.x,p.y)||[]){
@@ -1118,8 +1118,9 @@ window.Arena = (() => {
     if(!route)return;
     const l=route.sueltas??=[],c=piso();let u=Math.round(c+capped(x,70,890));
     for(let i=0;i<8&&l.some(q=>Math.abs(q.x-u)<72);i++)u=u-c>817?Math.round(c+120+i*20):u+72;      // nunca una encima de otra
-    l.push({id:tipo+'-'+steps+'-'+l.length,tipo,vida:ENERGIA[tipo],x:u,y:capped(y,400,452)});
+    l.push({id:tipo+'-'+steps+'-'+l.length,tipo,vida:ENERGIA[tipo],x:u,y:capped(y,400,452),desde:steps});      // salta y cae: se ve antes de poder tomarlo
   }
+  const CAE=22,enAire=it=>it.desde!=null&&steps>=it.desde&&steps-it.desde<CAE;
   const enPiso=()=>{
     const a=via.recogidas?.(route)||[],b=route.sueltas;
     if(!b?.length)return a;
@@ -1190,6 +1191,7 @@ window.Arena = (() => {
     if(!route)return;
     const mundoX=route.cam+p.x;
     for(const it of enPiso()){
+      if(enAire(it))continue;
       const cura=it.vida||it.tipo==='corazon';
       if(Math.abs(it.x-mundoX)<(cura?46:34)&&Math.abs(it.y-p.y)<(cura?34:30)){
         // El corazon se toma siempre; un arma sin equipo tambien, salvo que sea una ELECCION (`elige`),
@@ -2984,7 +2986,7 @@ window.Arena = (() => {
     if(lista)for(const it of lista){
       const sx=it.x-route.cam;
       if(sx<-40||sx>1000)continue;
-      const z=hondo(it.y),bob=REDUCE?0:Math.sin(now*4+it.x)*3;
+      const z=hondo(it.y),u=enAire(it)&&!REDUCE?(steps-it.desde)/CAE:1,bob=u<1?-4*58*u*(1-u):REDUCE?0:Math.sin(now*4+it.x)*3;
       ctx.save();ctx.translate(sx,it.y);
       ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,-2,30*z,7*z,0,0,Math.PI*2);ctx.fill();
       ctx.lineWidth=3;ctx.strokeStyle='#ffe28a';ctx.globalAlpha=REDUCE?.8:.55+.3*Math.sin(now*4+it.x);ctx.beginPath();ctx.ellipse(0,-2,38*z,10*z,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
@@ -3125,10 +3127,11 @@ window.Arena = (() => {
       ctx.translate(p.x,p.y+(route.doorX==null?178*t:0));ctx.scale(1-.32*t,1-.32*t);ctx.translate(-p.x,-p.y);
       ctx.globalAlpha=Math.min(1,(96-route.stairs)/21);sprite(p);ctx.restore();
     }else{
-      const sube=a=>via.altura&&a!==p?(route.nivel||0)-via.altura(route.cam+a.x):0;      // en la escalera de la combinación cada uno pisa su propio peldaño
+      const sube=a=>a===p?0:(route.nivel||0)-(via.altura?.(route.cam+a.x)??(route.nivel||0));      // en la escalera de la combinación cada uno pisa su propio peldaño
       const pisa=a=>{const d=route?sube(a):0;if(!d){sprite(a);return;}ctx.save();ctx.translate(0,d);sprite(a);ctx.restore();};
       for(const q of [...restos].sort((a,b)=>a.y-b.y))pisa({...q,x:q.x-piso()});      // los tendidos van debajo de todos los que siguen en pie
       for(const actor of [...caido(),...foes,p,...Aliados.cuerpos(route?.aliado)].sort((a,b)=>a.y-b.y)) actor.aliado?Aliados.dibuja(ctx,actor,hondo(actor.y),now,REDUCE):pisa(actor);
+      if(steps<p.comio&&!route?.stairs)text('¡COLACIÓN!',p.x,p.y-(204+(REDUCE?0:(steps+80-p.comio)*.35))*hondo(p.y),21,'#c5ff48','center');
       if(route?.horda&&!route.stairs){const q=steps<p.susto?'¡¿?!':steps<p.alivio?'…':'';if(q)Horda.globo(ctx,p.x+p.face*6,p.y-196*hondo(p.y),q,REDUCE?1:Math.min(1,.5+(q==='…'?90-p.alivio+steps:80-p.susto+steps)/9));}
     }
     if(route?.duelo?.fase==='pelea')dibujaDueloEncima();
@@ -3230,11 +3233,10 @@ window.Arena = (() => {
     ctx.fillStyle='#601226';ctx.fillRect(81,44,165,13);
     ctx.fillStyle=p.hp>25?'#ffe05d':'#ff5945';ctx.fillRect(81,44,p.hp*1.65,13);
     text(String(score).padStart(6,'0')+' PTS',80,72,12);
-    if(p.colacion){                                            // la colacion guardada, a la vista
-      const g=!REDUCE&&p.hp<=55?1+.1*Math.sin(now*9):1;
-      if(Armas.energia){const k=g*({completo:.58,lata:1.05}[p.colacion]||.85);ctx.save();ctx.translate(230,32);ctx.scale(k,k);Armas.comida(ctx,p.colacion);ctx.restore();}
-      text('COLACIÓN',246,72,10,'#ffe597','right');
-    }else if(steps<p.comio)text('¡TE COMISTE LA COLACIÓN!',246,72,10,'#b5f644','right');
+    if(p.colacion&&Armas.energia){                             // la colacion guardada, bajo la barra: ahi no tapa ningun nombre
+      const k=.52*(!REDUCE&&p.hp<=55?1+.12*Math.sin(now*9):1);
+      ctx.save();ctx.translate(226,67);ctx.scale(k,k);Armas.comida(ctx,p.colacion);ctx.restore();
+    }
     if(route){
       const n=route.locked?route.safe.index:via.visible(route);
       const sector=via.sectors[n];

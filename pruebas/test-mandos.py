@@ -9,8 +9,8 @@ import ayuda
 from ayuda import ok
 
 SRC = (Path(ayuda.RAIZ) / "demo.js").read_text(encoding="utf-8")
-M = ["hit", "kick", "dodge", "jump", "grab"]
-CAJAS = """()=>Object.fromEntries(['pad','hit','kick','dodge','jump','grab'].map(i=>{const r=$(i).getBoundingClientRect();return [i,[r.left+r.width/2,r.top+r.height/2,r.width/2]]}))"""
+M = ["hit", "kick", "dodge", "grab"]
+CAJAS = """()=>Object.fromEntries(['pad','hit','kick','dodge','grab'].map(i=>{const r=$(i).getBoundingClientRect();return [i,[r.left+r.width/2,r.top+r.height/2,r.width/2]]}))"""
 VISTA = """i=>{const e=$(i),v=q=>[...e.querySelectorAll(q)].filter(x=>getComputedStyle(x).display!=='none');return {dibujos:v('svg').length,letra:v('b').map(x=>x.textContent).join(''),palabra:v('span').map(x=>x.textContent).join(''),
   ancho:v('svg').map(x=>Math.round(x.getBoundingClientRect().width))[0]||0}}"""
 
@@ -61,7 +61,7 @@ with sync_playwright() as pw:
         pg.evaluate("probe('p.recover=30;draw();0')"); r = pg.evaluate(VISTA, "dodge"); ok(r["dibujos"] == 1 and r["palabra"] == "LEVANTA" and not r["letra"], f"{w}: en el suelo la esquiva pasa a LEVANTA con su dibujo", r)
         pg.evaluate("probe('p.recover=0;p.dodgeCool=60;draw();0')"); r = pg.evaluate(VISTA, "dodge"); ok(r["dibujos"] == 0 and r["letra"] == "1,0", f"{w}: en espera, la cuenta ocupa el lugar del dibujo", r)
         pg.evaluate("probe('p.dodgeCool=0;draw();0')")
-        pg.keyboard.press("k"); r = {i: pg.evaluate(VISTA, i) for i in M}; ok([r[i]["letra"] for i in M] == ["J", "K", "↕", "L", "I"] and not any(v["dibujos"] for v in r.values()), f"{w}: con un teclado conectado vuelven las letras", r)
+        pg.keyboard.press("k"); r = {i: pg.evaluate(VISTA, i) for i in M}; ok([r[i]["letra"] for i in M] == ["J", "K", "↕", "I"] and not any(v["dibujos"] for v in r.values()), f"{w}: con un teclado conectado vuelven las letras", r)
         pg.touchscreen.tap(w * .5, h * .5); r = pg.evaluate(VISTA, "hit"); ok(r["dibujos"] == 1 and not r["letra"], f"{w}: y al primer toque, los dibujos", r)
         ok(not fallos, f"{w}: sin errores", fallos[:3]); ctx.close()
     # pausar y tocar otra cosa de inmediato: el segundo toque tambien cuenta (PAUSA se apaga al tocarla y su clic no llega nunca)
@@ -78,9 +78,10 @@ with sync_playwright() as pw:
     pg.goto(ayuda.servidor()); pg.evaluate("ended||toTitle()"); malas = []
     for v in ("alameda", "metro", "combinacion", "linea2", "ramadas", "fonda"):
         pg.evaluate("v=>Arena.open(GRILLA[0],v==='alameda'?true:v)", v); pg.wait_for_function("Arena.state.mode==='fight'")
-        r = pg.evaluate("""probe(`(()=>{const q=new Set();for(const f of [()=>{p.recover=9},()=>{p.recover=0;p.jump=5},()=>{p.jump=0;if(route.via==='alameda')p.arma={id:'bate',usos:2}},()=>{p.arma=null;p.eq=Equipo.nuevo('terremoto')},()=>{p.eq=Equipo.nuevo('parrilla')},()=>{delete p.eq;held=9},()=>{held=0;p.usedHit=1},()=>{p.usedKick=1},()=>{route.banner=0}]){f();draw();q.add(coach.textContent)}return [...q]})()`)""")
+        r = pg.evaluate("""probe(`(()=>{const q=new Set();for(const f of [()=>{p.recover=9},()=>{p.recover=0;p.dodgeCool=9},()=>{p.dodgeCool=0;if(route.via==='alameda')p.arma={id:'bate',usos:2}},()=>{p.arma=null;p.eq=Equipo.nuevo('terremoto')},()=>{p.eq=Equipo.nuevo('parrilla')},()=>{delete p.eq;held=9},()=>{held=0;p.usedHit=1},()=>{p.usedKick=1},()=>{route.banner=0}]){f();draw();q.add(coach.textContent)}return [...q]})()`)""")
         malas += [[v, x] for x in r if __import__("re").search(r"(^|[^A-ZÁÉÍÓÚÑ])[JKLIE](?=\s*(/|\s{2}))|WASD|ESPACIO|FLECHAS", x)]; pg.evaluate("dispatchEvent(new Event('blur'));$('exit').click()")
     ok(not malas, "ninguna indicacion del telefono nombra una tecla", malas[:4])
+    ok(not __import__("re").search(r"\bSALT(A|O|AS|AR)\b(?! INTRO)", SRC + (Path(ayuda.RAIZ) / "game/metro.js").read_text(encoding="utf-8")) and not pg.query_selector("#jump"), "el salto no existe: ni boton, ni indicacion que lo pida")
     pg.evaluate("void Arena.open(GRILLA[0],true)"); pg.wait_for_function("Arena.state.mode==='fight'"); pg.evaluate("dispatchEvent(new Event('blur'))"); r = pg.inner_text("#stats"); ok("WASD" not in r and " J " not in r and "Puño" in r or "puño" in r, "la pausa tampoco", r)
     b.close()
 ayuda.resumen("test-mandos")

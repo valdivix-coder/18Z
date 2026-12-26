@@ -37,28 +37,28 @@ with sync_playwright() as pw:
             """)
             ok(hp==[[48,0,48],[36,36,0],[54,0,0],[18,18,0],[60,0,0],[36,36,0],[30,0,0]][i],"alcance y daño por orientación",(i,sign,hp))
         ok(run("""
-          press('jump');release('jump');press('right');
-          const y=p.y,z=[];
+          p.y=424;const y=p.y,h=[];let pasos=0,peor=0,ant=y;
+          press('dodge');release('dodge');
           for(let j=0;j<36;j++){
-            tick();z.push(p.height);
-            if(j===17){press('jump');release('jump');press('dodge');release('dodge');}
+            tick();h.push(p.height||0);if(p.dodge)pasos++;peor=Math.max(peor,Math.abs(p.y-ant));ant=p.y;
+            if(j===5||j===17){press('dodge');release('dodge');}
           }
-          return Math.max(...z)===84&&p.x>425&&p.y===y&&p.height===0&&!p.jump&&!p.dodge;
-        """),'parábola de 36 pasos sin doble salto ni cambio de profundidad')
+          return Math.max(...h)===0&&pasos===11&&Math.abs(Math.abs(p.y-y)-Math.min(52,467-y))<.01&&peor<9&&!p.dodge&&p.dodgeCool>0;
+        """),'la esquiva: doce pasos al carril de al lado, siempre en el suelo y sin encadenar otra')
         ok(run("""
           const r={x:p.x+190,y:p.y,face:-1,warn:5,landed:false};
-          foes=[];reserve=[];press('jump');release('jump');
+          foes=[];reserve=[];press('dodge');release('dodge');
           for(let t=0;t<23;t++){tick();runCharge(r,-190);}
           return !r.landed&&p.hp===100&&r.rest===42&&p.inv===0;
-        """),'saltar deja expuesto al corredor sin conceder invulnerabilidad')
+        """),'esquivar deja expuesto al corredor sin conceder invulnerabilidad')
         ok(run("""
           let e=foes[0];e.x=p.x+115;e.y=p.y;e.hp=100;
-          press('jump');release('jump');
-          for(let i=0;i<8;i++)tick();
-          press('kick');release('kick');
-          for(let i=0;i<35;i++){tick();press('kick');release('kick');}
-          return e.hp===66&&p.attacks===1&&!p.jump;
-        """),'una patada aérea por salto y un contacto por enemigo')
+          foes=[e];reserve=[];e.cool=9;const o={x:p.x,y:p.y,hp:e.hp};
+          press('jump');release('jump');for(let i=0;i<8;i++)tick();
+          const nada=p.x===o.x&&p.y===o.y&&!p.height&&!p.dodge&&!p.attack&&e.hp===o.hp;
+          press('kick');release('kick');for(let i=0;i<moves.kick.wind+moves.kick.active;i++){freeze=0;tick();}
+          return nada&&e.hp===100-moves.kick.damage&&p.attacks===1&&!document.getElementById('jump');
+        """),'el salto ya no existe: no mueve, no protege y no hay botón; la patada pega una vez, de pie')
         for side in (-1,1):
             ok(run("""
               const side=%d;p.x=480;
@@ -107,14 +107,14 @@ with sync_playwright() as pw:
           return !p.recover&&p.attack>0&&p.kind==='hit';
         """),'el golpe fuerte permite contraatacar con el ritmo original')
         ok(run("""
-          press('jump');release('jump');
-          for(let t=0;t<10;t++)tick();
-          const h=p.height;
+          p.y=424;press('dodge');release('dodge');
+          for(let t=0;t<5;t++)tick();
+          const y=p.y,a=p.dodgeTo;
           pause();draw();resume();cancelAnimationFrame(frame);
-          if(!active()||p.height!==h||p.jump!==26)return false;
-          for(let t=0;t<26;t++)tick();
-          return !p.height&&!p.jump&&p.cool>0;
-        """),'la pausa conserva la trayectoria y el aterrizaje tiene recuperación')
+          if(!active()||p.y!==y||p.dodge!==7||p.dodgeTo!==a)return false;
+          for(let t=0;t<7;t++)tick();
+          return !p.dodge&&Math.abs(p.y-a)<.01&&p.dodgeCool>0;
+        """),'la pausa conserva la esquiva a medias, que termina donde iba y tiene recuperación')
         ok(run("""
           const e=foes[0];e.x=p.x+66;e.y=p.y;
           press('grab');release('grab');press('hit');

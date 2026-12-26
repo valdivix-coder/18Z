@@ -14,7 +14,7 @@ const Horda=(()=>{
   // Nacen fuera de la vista, por la derecha, en desorden pero siempre igual: la partida no depende del azar.
   function nueva(cam){
     const l=[];
-    for(let i=0;i<N;i++)l.push({horda:true,x:1010+i*54+(i*37)%29,y:CARRILES[i%8]+(i*13)%5-2,face:-1,vel:66+(i*7)%5*3.4,traza:i%2?'escolara':'escolar',hp:REGLA.hp,
+    for(let i=0;i<N;i++)l.push({horda:true,x:1010+i*42+(i*37)%23,y:CARRILES[i%8]+(i*13)%5-2,face:-1,vel:78+(i*7)%5*4,traza:[0,1,1,0,1,0,0,1][i%8]?'escolara':'escolar',hp:REGLA.hp,
       runner:false,heavy:false,guard:false,cool:.4+(i%5)*.3,wind:0,hurt:0,stride:i*.37,attack:0,dash:0,warn:0,rest:0,push:0,landed:false});
     return {est:{fase:'viene',t:0,cam,avisa:0},l};
   }

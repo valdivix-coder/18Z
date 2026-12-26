@@ -151,9 +151,9 @@ with sync_playwright() as pw:
 
     # ---------- 4 · los avisos, reaccionando tarde ----------
     pg = nueva(); guarda(pg, "pedrito", estacion="parque", mc=True, hp=100); abre(pg, "pedrito")
-    ESCENA = PARA + """const suelta=()=>{for(const a of ['left','right','up','down','jump','dodge'])release(a);};assisted=%s;
+    ESCENA = PARA + """const suelta=()=>{for(const a of ['left','right','up','down','dodge'])release(a);};assisted=%s;
       const pone=(fase,q)=>{suelta();if(route.tren)route.tren=null;entrarTren(fase==='mc'?'mc':'intro');const d=route.tren;d.fase=fase;d.t=0;if(fase==='conductor'){d.e=rivalTren('conductor');foes=[d.e];}
-        Object.assign(p,{hp:100,inv:0,hurt:0,recover:0,dodge:0,dodgeCool:0,jump:0,height:0,attack:0,cool:0},q);return d;};
+        Object.assign(p,{hp:100,inv:0,hurt:0,recover:0,dodge:0,dodgeCool:0,height:0,attack:0,cool:0},q);return d;};
       const hacia=y=>{release('up');release('down');if(Math.abs(p.y-y)>3)press(p.y<y?'down':'up');};const sale={},quieto={};
       const prueba=(n,fase,q,pasos,mueve)=>{for(const actua of [true,false]){const d=pone(fase,q);let visto=-1;for(let i=0;i<pasos;i++){const a=mueve.aviso(d);if(a&&visto<0)visto=i;if(actua&&visto>=0&&i-visto>=%d)mueve.haz(d);tick();if(mueve.fin?.(d))break;}
         const o=actua?sale:quieto;(o[n]=o[n]||[]).push(p.hp);}};""" % ("%s", TARDE)
@@ -162,11 +162,11 @@ with sync_playwright() as pw:
           for(const y of [383,395,424,453,465])for(const x of [120,300,480,700])prueba('ondas','mc',{x,y},144,{aviso:d=>d.t>0,haz:d=>hacia(Jefes.LUCIA.carriles[d.libre])});
           for(const lado of [-1,1])for(const y of [395,424,453]){const listo=d=>{if(d.t<144){d.t=144;d.toco=false;d.e.x=480;}return true;};
             prueba('bajo, alejándose','mc',{x:480+lado*70,y},62,{aviso:listo,haz:()=>press(lado>0?'right':'left')});
-            prueba('bajo, saltando','mc',{x:480+lado*70,y},62,{aviso:listo,haz:d=>{if(d.t===186)press('jump');}});}
+            for(const cuando of [183,187,191])prueba('bajo, esquivando','mc',{x:480+lado*70,y},62,{aviso:listo,haz:d=>{if(d.t===cuando)press('dodge');}});}
           for(const n of [0,1])for(const y of [383,424,465])for(const x of [560,700])prueba(n?'embestida':'manotazo','conductor',{x,y},260,{aviso:d=>{if(d.t===0&&!d.fin)d.n=n;return d.e.pose===2;},haz:d=>hacia(d.e.y>=424?383:465),fin:d=>d.e.exp});
           suelta();return [sale,quieto];""")
         sale, quieto = r; como = "con asistencia" if asiste == "true" else "sin asistencia"
-        for n in ("ondas", "bajo, alejándose", "bajo, saltando", "manotazo", "embestida"):
+        for n in ("ondas", "bajo, alejándose", "bajo, esquivando", "manotazo", "embestida"):
             ok(set(sale[n]) == {100}, como + ", " + n + ": quien reacciona 0,4 s tarde sale ileso desde todas partes", sale[n])
             ok(min(quieto[n]) < 100, como + ", " + n + ": y quedarse quieto duele", quieto[n])
 
@@ -178,7 +178,7 @@ with sync_playwright() as pw:
     r = run(pg, ESCENA % "false" + """const f=Jefes.tren.figura,v=[];Jefes.tren.figura=(...a)=>{if(a[1]===art[6])v.push(a[2]);return f(...a);};const d=pone('mc',{x:200,y:395,inv:99});
       while(d.t<144){tick();draw();}Jefes.tren.figura=f;return [v.length,v.every((q,i)=>!i||q>=v[i-1]),new Set(v).size]""")
     ok(r[0] == 180 and r[1] and r[2] == 6, "la onda crece y nunca vuelve atrás: se lee en cada cuadro, sin parpadeo", r)
-    for como, fin in (("por golpes", "p.hp=0;resolveRoute()"), ("por tiempo", "route.tren.reloj=1;tick()")):
+    for como, fin in (("por golpes", "p.hp=0;resolveRoute()"), ("por tiempo", "route.tren.reloj=1;for(let i=0;i<90&&mode==='fight';i++)tick()")):
         run(pg, PARA + "route.safe.lives=3;p.hp=31;score=9300;kills=61;entrarTren('intro');for(let i=0;i<212;i++)tick();p.hp=p.hp&&23;p.inv=9;" + fin + ";return 0"); m = pg.evaluate("Arena.state.mode"); pg.evaluate("$('retry').click()")
         r = run(pg, PARA + "return [p.hp,route.tren.fase,route.tren.reloj,score,kills]"); ok(m == "life" and r == [100, "intro", 3600, 9300, 61], "perder con el conductor " + como + " vuelve a la cabina con 100 de salud y los puntos de la entrada", [m, r])
     r = run(pg, PARA + """const v={},f=Jefes.tren.figura;for(const [n,y] of [['mc',356],['conductor',367]]){const c=document.createElement('canvas');c.width=c.height=384;const g=c.getContext('2d');g.drawImage(art[n==='mc'?4:7],0,0,384,384,0,0,384,384);const d=g.getImageData(0,0,384,384).data;let a=384,z=0;for(let i=3;i<d.length;i+=4)if(d[i]>40){const q=(i>>2)/384|0;a=Math.min(a,q);z=Math.max(z,q);}

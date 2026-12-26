@@ -107,7 +107,7 @@ with sync_playwright() as pw:
     ok(pg.evaluate("probe('held')") == 0, "sin carga acumulada tras agotarse")
 
     tener(pg, "bate", 3)
-    pg.evaluate("probe('route.banner=0;route.locked=true;foes=[{x:p.x+800,y:p.y,hp:100,face:-1,warn:0,rest:0}];steps=9999;p.recover=0;p.grip=null;p.jump=0;p.missUntil=0;guidance();0')")
+    pg.evaluate("probe('route.banner=0;route.locked=true;foes=[{x:p.x+800,y:p.y,hp:100,face:-1,warn:0,rest:0}];steps=9999;p.recover=0;p.grip=null;p.missUntil=0;guidance();0')")
     pista = pg.evaluate("document.getElementById('coach').textContent")
     ok("BATE" in pista and "USOS" in pista, "la pista dice la pieza y los usos que quedan", pista)
     tener(pg, "bate", 1); pg.evaluate("probe('route.banner=0;route.locked=true;foes=[{x:p.x+800,y:p.y,hp:100,face:-1,warn:0,rest:0}];guidance();0')")

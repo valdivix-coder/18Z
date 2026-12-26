@@ -51,15 +51,15 @@ with sync_playwright() as pw:
     ok(run("p.x=foes[0].x-60;p.y=foes[0].y;return canGrab()") is None, "no se le puede agarrar ni lanzar")
 
     # ---------- 3 · la carga ----------
-    AL = "const j=foes[0];foes=[j];reserve=[];Object.assign(p,{hp:100,inv:0,hurt:0,jump:0,height:0,dodge:0,recover:0,cool:0,attack:0});j.x=600;j.y=421;p.x=400;p.y=421;route.duelo.t=0;"
+    AL = "const j=foes[0];foes=[j];reserve=[];Object.assign(p,{hp:100,inv:0,hurt:0,height:0,dodge:0,recover:0,cool:0,attack:0});j.x=600;j.y=421;p.x=400;p.y=421;route.duelo.t=0;"
     r = run(AL + "const a=[];for(let i=0;i<54;i++)tick();a.push(p.hp,j.x);for(let i=0;i<42;i++)tick();a.push(p.hp,Jefes.fase(route.duelo.t),j.x<600);return a;")
     ok(r == [100, 600, 84, "expuesto", True], "54 pasos quieto avisando; en los 36 de carga pega 16 una sola vez", r)
     r = run(AL + "for(let i=0;i<30;i++)tick();p.y=460;for(let i=0;i<70;i++)tick();return [p.hp,Math.round(j.y)];")
     ok(r == [100, 421], "cambiar de carril la evita: carril y direccion quedaron fijos al avisar", r)
     r = run(AL + "p.y=451;for(let i=0;i<96;i++)tick();return p.hp;")
     ok(r == 100, "la franja es la del jefe, no te persigue: en el carril de al lado no pega", r)
-    r = run(AL + "for(let i=0;i<60;i++)tick();press('jump');release('jump');for(let i=0;i<30;i++)tick();return p.hp;")
-    ok(r == 100, "saltarla tambien la evita", r)
+    r = run(AL + "const o=[];for(const cuando of [54,60,64]){"+AL.replace('const j=foes[0];','const j=foes.find(e=>e.jefe);')+"route.duelo.golpeo=false;for(let i=0;i<cuando;i++)tick();press('dodge');release('dodge');for(let i=0;i<30;i++)tick();o.push(p.hp);}return o;")
+    ok(r == [100]*3, "esquivarla tambien la evita, aun cuando ya viene encima", r)
     r = run(AL + "foes.push({x:p.x-70,y:421,hp:36,face:1,agente:true,runner:false,heavy:false,guard:false,cool:0,wind:.2,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0});p.y=421;let m=0;for(let i=0;i<54;i++){tick();m=Math.max(m,foes[1].wind);}return [m,p.hp];")
     ok(r[1] == 100 and r[0] < .2, "mientras avisa, ningun agente prepara un golpe: un solo peligro a la vez", r)
     r = run(AL + "route.duelo.t=90;const x=j.x;let m=100;for(let i=0;i<144;i++){tick();m=Math.min(m,p.hp);}return [m,j.x===x,Jefes.fase(route.duelo.t)];")

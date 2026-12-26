@@ -22,7 +22,7 @@ INY = (R / "demo.js").read_text().replace("  return {open,prepare", "window.prob
 VIAS = ["alameda", "metro", "combinacion", "linea2", "ramadas", "fonda"]
 
 ROBOT = r"""(()=>{cancelAnimationFrame(frame);let sem=SEM;const az=()=>{sem=(sem*1664525+1013904223)>>>0;return sem/4294967296},mal={},dice=(m,x)=>{(mal[m]=mal[m]||[0,x])[0]++;};
-  const nom=['hit','kick','dodge','jump','grab','equip'];let quieto=0,ult='',s=0,carga=0,poderes=0,antes=0;
+  const nom=['hit','kick','dodge','dodge','grab','equip'];let quieto=0,ult='',s=0,carga=0,poderes=0,antes=0;
   for(;s<PASOS;s++){
     if(mode==='lectura'){Historia.cerrar();stage.classList.remove('leyendo');if(route.safe.index===5)route.safe.papel=true;for(const k of ['tele','kiosco','intro'])marcaVisto(k);deVuelta='fight';resume();cancelAnimationFrame(frame);continue;}
     if(mode==='escena'){cierraRelevo();cancelAnimationFrame(frame);continue;}
@@ -44,8 +44,11 @@ ROBOT = r"""(()=>{cancelAnimationFrame(frame);let sem=SEM;const az=()=>{sem=(sem
     if(mode==='fight'&&!route?.stairs&&(p.x<0||p.x>(route?.vista?Cabina.MANDO+17:960)||p.y<379||p.y>469))dice('jugador fuera',[p.x,p.y]);
     if(!Number.isInteger(score)||score<s0)dice('puntaje',[s0,score]);
     if(cards.some(c=>c.age>90))dice('un poder que no termina',cards.length);
-    if(foes.length>4||cards.length>8||proy.length>8||expl.length>8||bursts.length>120)dice('se acumula',[foes.length,cards.length,proy.length,expl.length,bursts.length]);
-    for(const e of foes)if(!Number.isFinite(e.x+e.y+e.hp+e.cool)||e.x<0||e.x>960||e.y<360||e.y>475)dice('rival fuera',[e.x,e.y]);
+    // la horda de la combinación (B137) es la excepción declarada: 16 como máximo, y llegan caminando desde fuera de la vista
+    const horda=foes.filter(e=>e.horda).length;if(horda>16||tragos.length>4||(route?.sueltas||[]).length>8)dice('horda o comida de más',[horda,tragos.length]);
+    if(horda&&route.horda.fase==='furia'&&route.horda.t>900&&foes.some(e=>e.horda&&(e.x<0||e.x>960)))dice('horda que no llega',[route.horda.t]);
+    if(foes.length-horda>4||cards.length>8||proy.length>8||expl.length>8||bursts.length>120)dice('se acumula',[foes.length,cards.length,proy.length,expl.length,bursts.length]);
+    for(const e of foes)if(!Number.isFinite(e.x+e.y+e.hp+e.cool)||(e.horda?e.x<-140||e.x>1800:e.x<0||e.x>960)||e.y<360||e.y>475)dice('rival fuera',[e.x,e.y]);
     const f=[route?.safe.index,wave,kills,Math.round((route?.cam||0)/40),foes.map(e=>e.hp).join()].join('|');if(f===ult){if(++quieto===5400)dice('atasco de 90 s',f);}else{ult=f;quieto=0;}
     if(az()<.001)p.hp=Math.min(100,p.hp+60);
   }

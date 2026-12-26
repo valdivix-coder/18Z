@@ -347,7 +347,7 @@ with sync_playwright() as pw:
     ctx, pr, fallos = en_ramadas()
     rec = pr.evaluate("""probe(`(()=>{
       const it=via.recogidas(route);const a=it[0];
-      p.eq=null;p.x=a.x-route.cam;p.y=a.y;p.jump=0;
+      p.eq=null;p.x=a.x-route.cam;p.y=a.y;
       tick();
       const auto={eq:p.eq&&p.eq.tipo,tomada:route.tomadas.has(a.id),quedan:via.recogidas(route).length};
       return {auto,total:it.length};})()`)""")
@@ -532,7 +532,7 @@ with sync_playwright() as pw:
     rcg = pr.evaluate("""probe(`(()=>{
       const t=via.recogidas(route).map(i=>i.tipo);
       const it=via.recogidas(route).find(i=>i.tipo==='parrilla');
-      p.eq=null;p.x=it.x-route.cam;p.y=it.y;p.jump=0;foes=[];tick();
+      p.eq=null;p.x=it.x-route.cam;p.y=it.y;foes=[];tick();
       return {tipos:[...new Set(t)].sort(),eq:p.eq&&p.eq.tipo,mun:p.eq&&p.eq.municion};})()`)""")
     ok(rcg['tipos']==['bazuca','parrilla','terremoto'] and rcg['eq']=='parrilla' and rcg['mun']==2,
        'las Ramadas reparten parrillas junto a los terremotos y se toman al tocarlas con 2 choripanes', rcg)
@@ -677,7 +677,7 @@ with sync_playwright() as pw:
 
     # --- las Ramadas reparten bazucas
     rz = pr.evaluate("""probe(`(()=>{
-      const it=via.recogidas(route).find(i=>i.tipo==='bazuca');p.eq=null;p.x=it.x-route.cam;p.y=it.y;p.jump=0;foes=[];tick();
+      const it=via.recogidas(route).find(i=>i.tipo==='bazuca');p.eq=null;p.x=it.x-route.cam;p.y=it.y;foes=[];tick();
       return {eq:p.eq&&p.eq.tipo,mun:p.eq&&p.eq.municion};})()`)""")
     ok(rz['eq']=='bazuca' and rz['mun']==6,'las bazucas se toman al tocarlas, con seis empanadas', rz)
     ctx.close()

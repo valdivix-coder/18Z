@@ -6,7 +6,8 @@ Lo que se vigila:
  · con movimiento reducido no hay caída, solo el cuerpo tendido; en pausa nada avanza; nunca quedan más de seis;
  · Paco Zombie, MC Zombie y el conductor dejan un completo que llena la vida; el conductor, además, dos sopaipillas;
  · con 60 o menos, el último de una pelea suelta una sopaipilla: una por tramo;
- · con la vida llena nada se gasta, y al recargar no se cobra dos veces.
+ · B137: la comida se absorbe SIEMPRE al pasar por encima y suena a lo que es. Con la vida llena queda de colación (una sola), que se come sola con 30
+   de vida o menos; si ya hay una igual o mejor, da puntos. Viaja de un lugar a otro, y al recargar no se cobra dos veces.
 Que se vea BIEN no lo dice esta prueba: eso se mira en una captura.
 """
 from pathlib import Path
@@ -26,14 +27,15 @@ const foto=()=>{const n=next;next=0;draw();next=n;return ctx.getImageData(0,0,ct
 const mancha=()=>{const a=foto(),g=restos;restos=[];const b=foto();restos=g;const W=a.width,c=[1e9,1e9,-1,-1];let n=0,m=0;
   for(let i=0;i<a.data.length;i+=4){const d=Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2]);if(d>24){const x=i/4%W/scale,y=(i/4/W|0)/scale;n++;m+=d;c[0]=Math.min(c[0],x);c[1]=Math.min(c[1],y);c[2]=Math.max(c[2],x);c[3]=Math.max(c[3],y);}}
   return {n:Math.round(n/scale/scale),fuerza:n?Math.round(m/n):0,x:c[0],y:c[1],w:c[2]-c[0],h:c[3]-c[1],pie:c[3]};};
+const cae=()=>{for(const q of route.sueltas||[])q.desde=-99;};
 const piso18=()=>(route.sueltas||[]).map(q=>[q.tipo,q.x,q.y]);
 """
 
 # ---------- el dibujo que se carga ----------
-HOJA = Path(ayuda.RAIZ) / "assets/energia-01.webp"
+HOJA = Path(ayuda.RAIZ) / "assets/energia-02.webp"
 im = Image.open(HOJA).convert("RGBA")
-ok(im.size == (372, 126) and HOJA.stat().st_size < 20_000, "la hoja de la comida es liviana", (im.size, HOJA.stat().st_size))
-for n, c in (("el completo", (0, 0, 240, 126)), ("la sopaipilla", (240, 24, 372, 126))):
+ok(im.size == (456, 126) and HOJA.stat().st_size < 20_000, "la hoja de la comida es liviana", (im.size, HOJA.stat().st_size))
+for n, c in (("el completo", (0, 0, 240, 126)), ("la sopaipilla", (240, 24, 372, 126)), ("la lata", (372, 6, 456, 126))):
     a = im.crop(c).getchannel("A"); lleno = sum(v > 200 for v in a.tobytes()) / (a.width * a.height)
     ok(.3 < lleno < .9 and a.getpixel((0, 0)) == 0, n + " está recortado y ocupa su celda", round(lleno, 2))
 
@@ -95,14 +97,32 @@ with sync_playwright() as pw:
       nace({hp:30});calle();foes=[Z(620),Z(700,421,{hp:400})];damage(foes[0],99,1,'kick');paso();o.push(piso18().length);
       nace({hp:30});calle();foes=[Z(620)];mata();paso();foes=[Z(500)];mata();paso();o.push(piso18().length);route.safe.index=2;foes=[Z(500)];mata();paso();o.push(piso18().length);return o""")
     ok(r == ["sopaipilla", "", "", 0, 1, 2], "con 60 o menos, el último de la pelea la suelta; no antes, no con más vida, y una por tramo", r)
-    r = run(pg, """const o=[];for(const lleva of [null,'eq','arma']){nace({hp:40});calle();if(lleva==='eq')p.eq=Equipo.nuevo('bazuca');if(lleva==='arma')p.arma={id:'cono',usos:3};suelta('sopaipilla',p.x+200,425);
+    r = run(pg, """const o=[];for(const lleva of [null,'eq','arma']){nace({hp:40});calle();if(lleva==='eq')p.eq=Equipo.nuevo('bazuca');if(lleva==='arma')p.arma={id:'cono',usos:3};suelta('sopaipilla',p.x+200,425);cae();
       paso();const lejos=p.hp;p.x+=200;paso(2);o.push([lejos,p.hp,(route.sueltas||[]).length,!!p.eq,!!p.arma]);}
-      nace({hp:90});calle();suelta('sopaipilla',p.x,425);paso();o.push([p.hp]);nace({hp:100});calle();suelta('sopaipilla',p.x,425);suelta('completo',p.x,425);p.x=route.sueltas[1].x-route.cam;paso(4);o.push([p.hp,route.sueltas.length,!!p.ofrece]);return o""")
-    ok(r == [[40, 70, 0, False, False], [40, 70, 0, True, False], [40, 70, 0, False, True], [100], [100, 2, False]], "se toma al pasar, aun con las manos ocupadas; no pasa de 100, y con la vida llena se queda en el suelo", r)
+      nace({hp:90});calle();suelta('sopaipilla',p.x,425);cae();paso();o.push([p.hp]);nace({hp:100});calle();suelta('sopaipilla',p.x,425);suelta('completo',p.x+90,425);cae();paso(2);o.push([p.hp,route.sueltas.length,p.colacion,score]);p.x=route.sueltas[0].x-route.cam;paso(2);o.push([p.hp,route.sueltas.length,p.colacion,score]);return o""")
+    ok(r == [[40, 70, 0, False, False], [40, 70, 0, True, False], [40, 70, 0, False, True], [100], [100, 1, "sopaipilla", 0], [100, 0, "completo", 0]], "se toma al pasar, aun con las manos ocupadas; no pasa de 100, y con la vida llena queda de colación, siempre la mejor", r)
     r = run(pg, """nace({hp:40});calle();let n=0,co=0;const C=Armas.comida;Armas.comida=(...k)=>{n++;return C(...k);};suelta('completo',600,430);suelta('sopaipilla',602,430);suelta('sopaipilla',880,430);suelta('sopaipilla',885,430);
       next=0;draw();const con=n,x=route.sueltas.map(q=>q.x-route.cam).sort((a,b)=>a-b),g=Armas.energia;Armas.energia=null;n=0;let mal='';try{draw();}catch(e){mal=String(e);}Armas.energia=g;Armas.comida=C;next=1e9;
       return [con,n,mal,Math.min(...x.slice(1).map((v,i)=>v-x[i]))>=60,x[0]>=70&&x.at(-1)<=890,x]""")
     ok(r[:5] == [4, 0, "", True, True], "cada comida se dibuja una vez, ninguna encima de otra ni fuera de la vista; sin su dibujo hay corazón", r)
+
+    # B137 · absorber, sonar y guardar
+    r = run(pg, """nace({hp:40});calle();suelta('completo',p.x,p.y);const v=[];for(let i=0;i<30&&route.sueltas.length;i++){next=0;let y=0;const C=Armas.comida;Armas.comida=(g,t)=>{y=Math.round(g.getTransform().f/scale);};draw();Armas.comida=C;next=1e9;v.push(y);paso();}return [v.length,v[0]-Math.min(...v),Math.abs(v.at(-1)-v[0])<16,p.hp]""")
+    ok(20 <= r[0] <= 24 and r[1] > 40 and r[2] and r[3] == 100, "lo que cae salta y se ve antes de poder tomarlo; al tocar el suelo se absorbe", r)
+    r = run(pg, """const o={},F=A.fx,s=[];A.fx=function(k,x){s.push(k);return F.call(A,k,x);};try{
+      for(const t of ['completo','sopaipilla','lata'])for(const hp of [40,100]){nace({hp});calle();p.magic=60;suelta(t,p.x+140,p.y+20);s.length=0;press('right');let i=0;while(i++<90&&route.sueltas.length)paso();release('right');o[t+hp]=[route.sueltas.length,p.hp,p.colacion||null,p.magic===0,s.filter(k=>['mastica','bebe'].includes(k)).join(),i<60];}
+      }finally{A.fx=F;}return o""")
+    ok(r == {"completo40": [0, 100, None, False, "mastica", True], "completo100": [0, 100, "completo", False, "mastica", True], "sopaipilla40": [0, 70, None, False, "mastica", True], "sopaipilla100": [0, 100, "sopaipilla", False, "mastica", True],
+             "lata40": [0, 100, None, True, "bebe", True], "lata100": [0, 100, "lata", False, "bebe", True]}, "caminando por encima se absorbe siempre, con la vida que haya: mastica la comida y bebe la lata, que además deja listo el especial", r)
+    r = run(pg, """const o=[];nace({hp:100});calle();p.colacion='completo';for(const t of ['completo','sopaipilla','lata']){suelta(t,p.x,p.y);cae();paso();}o.push([p.colacion,score,(route.sueltas||[]).length]);
+      const pega=n=>{p.inv=0;hurtPlayer({face:-1},n);o.push([p.hp,p.colacion||null]);};nace({hp:47});calle();p.colacion='completo';pega(16);pega(10);nace({hp:30});calle();p.colacion='sopaipilla';pega(10);nace({hp:12});calle();p.colacion='completo';pega(12);nace({hp:20});calle();pega(5);return o""")
+    ok(r == [["completo", 700, 0], [31, "completo"], [100, None], [50, None], [0, "completo"], [15, None]], "una sola colación: lo demás da puntos; se come sola al bajar de 30, no antes, y no revive a nadie", r)
+    r = run(pg, """const o=[];nace({hp:100});calle();p.colacion='lata';route.safe.index=2;route.safe.kills=7;checkpoint(true);o.push(Alameda.load(hero.id).colacion,semillaDeTraspaso().colacion);p.colacion='sopaipilla';checkpoint();o.push(Alameda.load(hero.id).colacion);
+      p.colacion=null;checkpoint(true);o.push(Alameda.load(hero.id).colacion??null,'colacion' in semillaDeTraspaso());for(const raro of ['poca','toString',7,{},null]){route.safe.colacion=raro;reset();o.push(p.colacion??null);}
+      for(const v of [Metro,Combinacion,Linea2,Ramadas,Fonda]){const s=v.create('lamon',false,{colacion:'lata'}).safe;v.save('lamon',s);o.push(v.load('lamon')?.colacion);v.save('lamon',null);}delete route.safe.colacion;return o""")
+    ok(r == ["lata", "lata", "lata", None, False] + [None] * 5 + ["lata"] * 5, "la colación se guarda en el control despejado, viaja a los seis lugares y un dato raro se ignora", r)
+    r = run(pg, """nace({hp:100});calle();p.colacion='completo';const C=Armas.comida,q=[];Armas.comida=(g,t)=>{const m=g.getTransform();q.push([t,Math.round(m.e/scale),Math.round(m.f/scale)]);return C(g,t);};next=0;draw();const a=q.map(v=>[...v]);q.length=0;p.colacion=null;draw();Armas.comida=C;next=1e9;return [a,q.length]""")
+    ok(len(r[0]) == 1 and r[0][0][0] == "completo" and 200 < r[0][0][1] < 250 and 55 < r[0][0][2] < 80 and r[1] == 0, "la colación se ve al lado de la barra de vida, y solo si hay", r)
 
     # ---------- 3 · Paco Zombie ----------
     PACO = "nace({hp:30});route.cam=6700;route.locked=true;route.safe.index=4;wave=2;next=1e9;foes=[Z(700,430,{hp:1,paco:1,blindado:true,heavy:true,abre:0,golpes:0,ultimo:-999,saluda:0})];damage(foes[0],99,1,'power');if(foes[0].hp>0)foes[0].hp=0;"
@@ -111,7 +131,7 @@ with sync_playwright() as pw:
         r = run(pg, PACO.replace("blindado:true,", "") + "paso();return [piso18(),restos.length,foes.length,p.hp]")
     ok([x[0] for x in r[0]] == ["completo"] and r[1:] == [0, 0, 30], "Paco Zombie cae a su manera y deja un completo", r)
     abre(pg, antes="({...V.create(h,false).safe,index:5,kills:24,hp:35})")
-    r = run(pg, "const a=piso18().map(q=>q[0]);p.hp=35;const q=route.sueltas[0];p.y=q.y;p.x=q.x-route.cam;route.banner=0;paso(2);return [a,p.hp,route.safe.comio,(route.sueltas||[]).length,Alameda.load(hero.id)?.comio,Alameda.load(hero.id)?.hp]")
+    r = run(pg, "const a=piso18().map(q=>q[0]);p.hp=35;const q=route.sueltas[0];p.y=q.y;p.x=q.x-route.cam;route.banner=0;cae();paso(2);return [a,p.hp,route.safe.comio,(route.sueltas||[]).length,Alameda.load(hero.id)?.comio,Alameda.load(hero.id)?.hp]")
     ok(r == [["completo"], 100, True, 0, True, 100], "al recargar con Paco vencido el completo sigue ahí; se come una vez, llena la vida y queda guardado", r)
     abre(pg, antes="sigue")
     r = run(pg, "return [(route.sueltas||[]).length,p.hp,route.safe.index]")
@@ -127,17 +147,17 @@ with sync_playwright() as pw:
     pg.wait_for_function("probe('!!vence()')")
     T = "const T=(n,f)=>{for(let i=0;i<n&&!(f&&f());i++){freeze=0;p.inv=9;tick();}};"
     r = run(pg, T + "T(400,()=>route.tren?.fase==='mc');p.hp=30;p.magic=9;route.tren.e.hp=0;T(3);const a=[route.tren.fase,p.hp,p.magic,piso18().map(q=>q[0]).join()];const pi=estadoTren();"
-                    "const q=route.sueltas[0];p.x=q.x;p.y=q.y;T(2);return [a,pi,p.hp,route.sueltas.length]") if pg.evaluate("probe('typeof estadoTren')") == "function" else None
+                    "const q=route.sueltas[0];p.x=q.x;p.y=q.y;cae();T(2);return [a,pi,p.hp,route.sueltas.length]") if pg.evaluate("probe('typeof estadoTren')") == "function" else None
     if r is None:
         r = run(pg, T + "T(400,()=>route.tren?.fase==='mc');p.hp=30;p.magic=9;route.tren.e.hp=0;T(3);const a=[route.tren.fase,p.hp,p.magic,piso18().map(q=>q[0]).join()];"
-                        "const q=route.sueltas[0];p.x=q.x;p.y=q.y;T(2);return [a,null,p.hp,route.sueltas.length]")
+                        "const q=route.sueltas[0];p.x=q.x;p.y=q.y;cae();T(2);return [a,null,p.hp,route.sueltas.length]")
     ok(r[0] == ["paso", 30, 0, "completo"] and r[2:] == [100, 0], "MC Zombie ya no cura solo: deja un completo camino a la cabina, y el especial listo", r)
     r = run(pg, T + """entrarTren('intro');T(400,()=>route.tren.fase==='conductor');const d=route.tren,M=Jefes.tren.conductor,o=[];p.hp=50;
       const mira=()=>o.push(piso18().map(q=>q[0]).join());p.x=300;d.e.x=700;T(1);mira();for(const f of [.7,.66,.5,.33,.1]){d.e.hp=Math.floor(M*f);p.x=300;d.e.x=760;p.y=425;T(1);mira();}
       const x=route.sueltas.map(q=>q.x).sort((a,b)=>a-b);d.e.hp=0;T(2);mira();return [o,d.fase,Math.min(...x.slice(1).map((v,i)=>v-x[i]))>=60,restos.length]""")
     ok(r[0] == ["", "", "sopaipilla", "sopaipilla", "sopaipilla,sopaipilla", "sopaipilla,sopaipilla", "sopaipilla,sopaipilla,completo"] and r[1:] == ["freno", True, 0], "el conductor suelta una sopaipilla a dos tercios, otra a un tercio y un completo al caer", r)
-    r = run(pg, T + "entrarTren('intro');T(400,()=>route.tren.fase==='conductor');route.tren.e.hp=300;p.hp=50;p.x=300;route.tren.e.x=760;T(2);const n=piso18().length;p.hp=0;mode='life';$('retry').onclick();cancelAnimationFrame(frame);const a=[n>=2,route.tren.fase,p.hp,piso18().length];T(400,()=>route.tren.fase==='conductor');return [...a,route.tren.dio||0]")
-    ok(r == [True, "intro", 100, 0, 0], "si se pierde con el conductor, vuelve con la vida entera, el suelo limpio y sus dos sopaipillas por soltar", r)
+    r = run(pg, T + "entrarTren('intro');T(400,()=>route.tren.fase==='conductor');route.tren.e.hp=300;p.hp=50;p.x=300;route.tren.e.x=760;T(2);const n=piso18().length;p.hp=0;mode='life';$('retry').onclick();cancelAnimationFrame(frame);const a=[n>=2,route.tren.fase,p.hp,piso18().map(q=>q[0]).join()];T(400,()=>route.tren.fase==='conductor');const c=route.sueltas[0];return [...a,route.tren.dio||0,Math.abs(c.x-p.x)<260&&c.y>=400&&c.y<=452]")
+    ok(r == [True, "intro", 100, "completo", 0, True], "si se pierde con el conductor, vuelve con la vida entera, el completo de MC Zombie al alcance y las dos sopaipillas por soltar", r)
     # adentro del vagón el piso viaja con quien juega
     abre(pg, "metro")
     r = run(pg, "nace();route.locked=true;foes=[Z(620,424)];mata();paso(20);const a=mancha();route.cam+=300;const c=mancha();return [Math.abs(a.x-c.x),restos.length]")

@@ -700,7 +700,7 @@ with sync_playwright() as pw:
     ok(roto['via']=='metro' and roto['mode']=='result' and roto['reporte'] and roto['metro'] and not roto['comb'],
        'si el arte de destino no carga: no hay salto de etapa, ni pantalla negra, ni partida duplicada', roto)
     ok('CONEXI' in roto['titulo'].upper(),'y lo dice en palabras', roto)
-    pr.evaluate("()=>{Combinacion.assets=['publico-01','combina-01','combina-02']}")
+    pr.evaluate("()=>{Combinacion.assets=['publico-01','combina-01','combina-02','maquina-01']}")
     pr.evaluate("document.getElementById('retry').click();document.getElementById('retry').click()")
     pr.wait_for_function("Arena.state.mode==='fight'")
     cr = pr.evaluate("probe('[route.via,route.safe.index,route.safe.lives,kills,Math.round(score),route.locked,wave]')")
@@ -713,15 +713,15 @@ with sync_playwright() as pw:
     pr.evaluate("probe('pause()')"); pr.evaluate("probe('resume()')")
     ok(pr.evaluate("probe('mode')")=='fight','pausar y seguir dentro de la combinacion funciona')
 
-    # tres enemigos: dos caminantes y un corredor
+    # seis enemigos en dos oleadas (B137: eran tres y el andén se sentía vacío)
     tres = pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;const roles=[];let n=0,k0=kills;
       while(n++<9000 && !route.stairs && route.safe.index===0){
         for(const e of foes){const r=e.runner?'runner':e.heavy?'heavy':'walk'; if(!e.visto){e.visto=1;roles.push(r);}}
-        tick(); if(foes.length&&n%3===0){damage(foes[0],999,1,'kick');}
+        tick(); if(foes.length&&n%3===0){damage(foes[0],999,1,'power');}
       }
       return {roles,kills:kills-k0,index:route.safe.index,locked:route.locked,max:foes.length};})()`)""")
-    ok(sorted(tres['roles'])==['runner','walk','walk'] and tres['kills']==3,
-       'hay que vencer tres: dos caminantes y un corredor', tres)
+    ok(sorted(tres['roles'])==['heavy','runner','walk','walk','walk','walk'] and tres['kills']==6,
+       'hay que vencer seis: cuatro caminantes, un corredor y un pesado', tres)
 
     # el pasillo libre: punto de control, recargar y seguir sin repetir la pelea
     ok(pr.evaluate("Combinacion.load('pedrito')?.index")==1,'al vencerlos queda un punto de control de combinacion')
@@ -731,7 +731,7 @@ with sync_playwright() as pw:
     ok('CONTINUAR' in txt and 'COMBINACI' in txt.upper(),'tras recargar en el pasillo, Campaña ofrece continuar la combinacion', txt)
     pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
     rec = pr.evaluate("probe('[route.via,route.safe.index,route.locked,foes.length,kills,route.safe.lives]')")
-    ok(rec[0]=='combinacion' and rec[1]==1 and rec[2] is False and rec[3]==0 and rec[4]==antes[1]+3,
+    ok(rec[0]=='combinacion' and rec[1]==1 and rec[2] is False and rec[3]==0 and rec[4]==antes[1]+6,
        'se recupera el pasillo libre, sin repetir la pelea', rec)
 
     recorrido=pr.evaluate("""probe(`(()=>{
@@ -755,7 +755,7 @@ with sync_playwright() as pw:
         score:Math.round(Number(probe('score'))),btn:document.getElementById('retry').textContent})""")
     ok('COMBINACI' in fin2['t'].upper() and fin2['btn'].startswith('LÍNEA 2'),
        'al cruzar la combinacion, el parte ofrece la Linea 2 (C05 reemplaza el «Fin de la prueba» provisional de C04)', fin2)
-    ok(fin2['score']==sc and not fin2['c'] and 'win' not in fin2['w'],
+    ok(fin2['score']==sc+500 and not fin2['c'] and 'win' not in fin2['w'],
        'sin victoria ficticia: cero bono, cero postal, cero victoria final', fin2)
     k1 = pr.evaluate("probe('[kills,Math.round(score),mode]')")
     pr.wait_for_timeout(600)      # el lazo real sigue corriendo: no debe volver a cruzar ni pagar
@@ -924,9 +924,9 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
     pr.evaluate("()=>{window.__s=[];const f=A.fx;A.fx=function(k,...r){window.__s.push(k);return f.call(this,k,...r)};const c=A.coin;A.coin=function(...r){window.__s.push('coin');return c.apply(this,r)}}")
     pr.tap('#retry'); pr.wait_for_function("Arena.state.mode==='fight'")
     l2 = pr.evaluate("probe('[route.via,route.safe.index,route.safe.lives,kills,Math.round(score),route.safe.hp]')")
-    ok(l2[0]=='linea2' and l2[2]==2 and l2[3]==45 and l2[4]==7000,
+    ok(l2[0]=='linea2' and l2[2]==2 and l2[3]==45 and l2[4]==7500,
        'el traspaso a la Linea 2 conserva vidas, bajas y puntos', l2)
-    ok(pr.evaluate("Combinacion.load('pedrito')") is None and pr.evaluate("Linea2.load('pedrito')?.score")==7000,
+    ok(pr.evaluate("Combinacion.load('pedrito')") is None and pr.evaluate("Linea2.load('pedrito')?.score")==7500,
        'y la semilla de la L2 queda guardada antes de pelear, liberando la combinacion')
     pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;let n=0;while(n++<4000&&route.safe.index<1){foes=[];reserve=[];tick();}for(let i=0;i<1400;i++){foes=[];reserve=[];tick();}})()`)")
     sn = pr.evaluate("window.__s")
@@ -1014,9 +1014,9 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
     ok(sal['hp']==100,'salir del carril: sin dano', sal)
     esq = maniobra('esquiva',"if(i===12){press('dodge');release('dodge');}")
     ok(esq['hp']==100,'con esquiva: sin dano', esq)
-    salto = maniobra('salto',"if(i===44){press('jump');release('jump');}", esquiva_en_recarga=True)
-    ok(salto['hp']==100 and salto['antes']['warn']>=36,
-       'con la esquiva en recarga queda el salto, y tambien se puede', salto)
+    tarde = maniobra('a pie',"if(i===20)press('up'); if(i===46)release('up');", esquiva_en_recarga=True)
+    ok(tarde['hp']==100 and tarde['antes']['warn']>=36,
+       'con la esquiva en recarga se sale caminando, aun reaccionando un tercio de segundo tarde', tarde)
     asis = maniobra('asistido',"if(i===5)press('up'); if(i===40)release('up');", asistido=True)
     ok(asis['hp']==100 and asis['antes']['warn']>=47,'con asistencia el aviso es mas largo y hay salida', asis)
 
@@ -1131,8 +1131,8 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
     r=cab("""const d=route.tren;while(d.fase==='intro')tick();
       const ini=d.reloj;pause();const a=d.reloj;resume();cancelAnimationFrame(frame);
       p.inv=999;for(let i=0;i<3599;i++)tick();
-      const fin=d.reloj;tick();return [ini,a,fin,mode,route.doors,route.speed];""")
-    ok(r==[3600,3600,1,'life',0,1],'60 s exactos, pausa, sin puertas al expirar',r)
+      const fin=d.reloj;tick();const cae=[d.fase,mode];let n=0;while(mode==='fight'&&n++<200)tick();return [ini,a,fin,mode,route.doors,route.speed,...cae,n>40&&n<100];""")
+    ok(r==[3600,3600,1,'life',0,1,'choque','fight',True],'60 s exactos y en pausa no corren; al expirar el tren choca, se ve, y no se abren las puertas',r)
     pg.tap('#retry')
     r=cab("""const d=route.tren;while(d.fase==='intro')tick();
       const inicio=[d.reloj,d.e.hp,score,kills];
