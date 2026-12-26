@@ -9,14 +9,14 @@
   "Portada sin Neuralia ni demo.",
   "Relámpago y trueno al caer el logo."
  ],
- "ahora": "B140 en el enlace de pruebas. La pública está en B139.",
+ "ahora": "B140 publicada en la versión estable.",
  "falta": {
   "cod": "",
   "arte": "",
   "tel": "Seis mediciones en iPhone y Android."
  },
  "probar": "Abre con sonido, mira subir la marea, toca una vez y espera el trueno.",
- "enlace": "https://18-z-pruebas.vercel.app/",
+ "enlace": "https://18-z.vercel.app/",
  "boton": "JUGAR B140",
  "pausa": "El Papito, La Abuela, La Camilita y La Fiera.",
  "cerradas": [
