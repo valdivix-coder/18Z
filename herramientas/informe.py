@@ -44,20 +44,22 @@ def ruta(d):
         a = xs[i]; b = a + paso * k
         s.append(f'<path d="M{a} {Y}H{b}" stroke="{T}" stroke-width="16"/><path d="M{a} {Y}H{b}" stroke="{L}" stroke-width="9"/>')
     for i, (n, t) in enumerate(ps):
-        x = xs[i]; h = sum(q[1] for q in t); lleno = h == len(t); aqui = n == d["aqui"]
+        x = xs[i]; h = sum(q[1] for q in t); cerrada = n in d.get("cerradas", []); lleno = h == len(t) and not cerrada; aqui = n == d["aqui"]      # cerrada: hecha, pero no se ofrece todavia a quien juega (B138)
         s.append(f'<circle cx="{x}" cy="{Y}" r="19" fill="{L if lleno else H}" stroke="{T}" stroke-width="5"/>')
         if lleno: s.append(f'<path d="M{x-8} {Y}l6 7 11 -13" fill="none" stroke="{T}" stroke-width="5"/>')
         s.append(f'<text x="{x-19}" y="{Y+46}" class="bg" font-size="14.5">{e(n)}</text>')
-        s.append(f'<text x="{x-19}" y="{Y+64}" font-size="12" fill="#5a5168"><tspan font-weight="700" fill="{T}">{h} de {len(t)}</tspan> · {round(100*h/len(t))} %</text>')
+        cuenta = "Reglas listas" if cerrada else f'<tspan font-weight="700" fill="{T}">{h} de {len(t)}</tspan> · {round(100*h/len(t))} %'
+        s.append(f'<text x="{x-19}" y="{Y+64}" font-size="12" fill="#5a5168">{cuenta}</text>')
         y = Y + 86
         for q in t:
             if q[1]: continue
             c = COL[canal(q)]
             s.append(f'<circle cx="{x-14}" cy="{y-4}" r="4.5" fill="none" stroke="{c}" stroke-width="2.6"/><text x="{x-4}" y="{y}" font-size="12.6" fill="{T}">{e(CORTO.get(q[0], q[0].replace(" jugable", "")+(" jugable" if "jugable" in q[0] else "")))}</text>')
             y += 21
-        if h == len(t): s.append(f'<text x="{x-19}" y="{Y+86}" font-size="12.6" fill="{F if n in d.get("fondo", []) else "#5a5168"}">{"Fondo provisional" if n in d.get("fondo", []) else "Tramo cerrado"}</text>')
+        if cerrada: s.append(f'<text x="{x-19}" y="{Y+86}" font-size="12.6" font-weight="700" fill="{F}">En desarrollo</text><text x="{x-19}" y="{Y+104}" font-size="12.6" fill="#5a5168">Cerrada por ahora</text>')
+        elif h == len(t): s.append(f'<text x="{x-19}" y="{Y+86}" font-size="12.6" fill="{F if n in d.get("fondo", []) else "#5a5168"}">{"Fondo provisional" if n in d.get("fondo", []) else "Tramo cerrado"}</text>')
         if aqui:
-            m = x if n in d.get("fondo", []) else x + paso * h / len(t)      # con el fondo a medias se sigue en esa parada, no en la que viene
+            m = x if n in d.get("fondo", []) or i + 1 < len(ps) and ps[i + 1][0] in d.get("cerradas", []) else x + paso * h / len(t)      # con el fondo a medias se sigue en esa parada, no en la que viene
             s.append(f'<path d="M{m} {Y-13}l-9 -14h18z" fill="{F}"/><rect x="{m-112}" y="{Y-56}" width="124" height="29" rx="4" fill="{F}"/><text x="{m-50}" y="{Y-37}" text-anchor="middle" class="bg" font-size="13" fill="#fff">ESTAMOS AQUÍ</text>')
     s.append(f'<path d="M{fin} {Y+22}V{Y-44}" stroke="{T}" stroke-width="5"/><path d="M{fin+2} {Y-44}h52l-12 13 12 13h-52z" fill="{O}" stroke="{T}" stroke-width="3"/><text x="{fin-19}" y="{Y+46}" class="bg" font-size="14.5">Final</text><text x="{fin-19}" y="{Y+64}" font-size="12" fill="#5a5168">Lanzamiento</text>')
     return f'<svg viewBox="40 24 1040 322" width="100%">{"".join(s)}</svg>'
