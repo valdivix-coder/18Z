@@ -710,6 +710,7 @@ window.Arena = (() => {
     cancelAnimationFrame(frame); clearInput();
     lastImpact=-1; steps=0; avisoEn=-99;
     p={x:306,y:421,face:1,hp:100,cool:0,magic:0,hurt:0,attack:0,combo:0,inv:0,stride:0,dodge:0,dodgeCool:0,height:0,grip:null,recover:0};
+    reserve=[];      // B141: los que faltaban por llegar al perder la vida aparecían después, de la nada
     foes=[]; restos=[]; tragos=[]; cards=[]; bursts=[]; proy=[]; expl=[]; score=kills=wave=now=next=freeze=debt=0;
     mode='ready';
     if(route){
@@ -784,7 +785,7 @@ window.Arena = (() => {
       if(clave)(route.salio??={})[clave]=steps;
       foes.push({...sale,y,dir:de==='suelo'?1:undefined,runner:role==='runner',heavy:role==='heavy'||role==='paco',guard:role==='heavy'||(role==='paco'&&!assisted),blindado:role==='paco',
         ...(role==='paco'?{paco:1,abre:0,golpes:0,ultimo:-999,saluda:steps+150}:null),agente:role==='agente'||role==='seguidora',dama:role==='seguidora',traza:de==='suelo'?null:['walk','runner','heavy'].includes(role)?Zombis.elige(role):null,
-        hp:{walk:36,heavy:60,runner:32,paco:PACO.hp,agente:36,seguidora:36}[role],cool:.5,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0});
+        hp:{walk:36,heavy:60,runner:32,paco:PACO.hp,agente:36,seguidora:36}[role],cool:.5,wind:0,hurt:0,push:0,stride:0,attack:0,dash:0,warn:0,rest:0});
       if(role==='paco'){A.sirena();Firma.sound('last');}
     }
   }
@@ -837,13 +838,15 @@ window.Arena = (() => {
       if(route.tren.fase==='entrada')return;
       n=Jefes.tren.golpe(e,n);e.flash=steps+5;
     }
-    e.hp-=n;
+    delete e.nace;e.hp-=n;
     if(n>0&&enCelular(e)){
       e.alerta=true;
       e.face=Math.sign(p.x-e.x)||e.face;
       if(e.horda&&route?.horda){Horda.despierta(route.horda,foes,p.x);A.voice(12,e.x,.8,.6);A.fx('horda',e.x);}
     }
   }
+  // Quien todavía está bajo la tapa o en el aire no se puede tocar con nada: ni puño, ni poder, ni lo que se tira (B141).
+  const alcanzables=()=>foes.filter(Entradas.blanco);
   function damage(e,n,dir,kind){
     if(e.hp<=0 || e===p.grip?.e || !Entradas.blanco(e)) return;
     delete e.nace;                       // el golpe lo termina de levantar
@@ -1276,11 +1279,11 @@ window.Arena = (() => {
       if(q.edad<=T.suelta){q.x0=p.x;q.y=p.y;q.dir=p.face;}
       const [rec,alt]=Equipo.arco(q.edad);q.x=q.x0+q.dir*rec;q.alt=alt;
       if(q.edad<T.suelta)return;
-      const e=foes.find(e=>e.hp>0&&Math.abs(e.x-q.x)<30&&close(e,q));
+      const e=alcanzables().find(e=>e.hp>0&&Math.abs(e.x-q.x)<30&&close(e,q));
       if(e){
         damage(e,T.dano,q.dir,'item');A.fx('metal',e.x);
         if(e.hp>0&&!e.jefe&&!e.paco){e.hurt=T.bota;e.botado=steps+Math.round(T.bota*60);e.haciaDonde=q.dir;}
-        q.otro=Equipo.rebota(q,foes,e);q.fase=q.otro?'rebota':'cae';q.k=0;q.x1=q.x;q.y1=q.y;q.alt1=Math.max(q.alt,60);
+        q.otro=Equipo.rebota(q,alcanzables(),e);q.fase=q.otro?'rebota':'cae';q.k=0;q.x1=q.x;q.y1=q.y;q.alt1=Math.max(q.alt,60);
         q.dir=q.otro?Math.sign(q.otro.x-q.x)||q.dir:-q.dir;
       }else if(q.edad>=T.vuelo){q.fase='cae';q.k=0;q.x1=q.x;q.alt1=q.alt;A.fx('metal',q.x);}
     }else if(q.fase==='rebota'){                 // salta de uno a otro y no sigue
@@ -1304,7 +1307,7 @@ window.Arena = (() => {
     e.hurt=bota;e.botado=steps+Math.round(bota*60);e.haciaDonde=dir;e.push=dir*240*(e.heavy?.65:1);
     bursts.push({x:e.x-dir*20,y:e.y-96*hondo(e.y),color:'#ff8fb8',life:.16});
   }
-  const mundoAliado={get foes(){return foes;},get p(){return p;},get steps(){return steps;},get agarrado(){return p.grip?.e;},
+  const mundoAliado={get foes(){return foes.filter(e=>!Entradas.llega(e));},get p(){return p;},get steps(){return steps;},get agarrado(){return p.grip?.e;},
     get quedan(){return route.locked&&(foes.length>0||reserve.length>0||wave<(via.sectors[route.safe.index]?.waves.length||0));},
     golpea:golpeAliado,fx:(k,x)=>A.fx(k,x)};
   function aliadoTick(){
@@ -1319,7 +1322,7 @@ window.Arena = (() => {
   function estallar(q){
     expl.push({x:q.x,y:q.y,t:0});
     A.fx('thunder',q.x);
-    for(const e of foes){
+    for(const e of alcanzables()){
       if(e.hp<=0)continue;
       const n=Equipo.danoBazuca(Math.hypot(e.x-q.x,e.y-q.y));
       if(n>0)damage(e,n,q.dir,'item');
@@ -1333,13 +1336,13 @@ window.Arena = (() => {
       if(q.tipo==='bazuca'){                    // recto, a 9 por paso; estalla ante el primero o al alcance
         const rec=Math.min(q.alc,q.vel*q.edad);
         q.x=q.x0+q.dir*rec;
-        const topa=foes.find(e=>e.hp>0&&Math.abs(e.x-q.x)<30&&close(e,q));
+        const topa=alcanzables().find(e=>e.hp>0&&Math.abs(e.x-q.x)<30&&close(e,q));
         if(topa||rec>=q.alc){q.listo=true;estallar(q);}
         continue;
       }
       q.x=q.x0+q.dir*q.alc*q.edad/q.vuelo;
       q.alt=Equipo.altura('parrilla',q.edad);
-      for(const e of foes){
+      for(const e of alcanzables()){
         if(e.hp>0&&Math.abs(e.x-q.x)<30&&close(e,q)){q.listo=true;damage(e,q.dano,q.dir,'item');break;}
       }
     }
@@ -1349,7 +1352,7 @@ window.Arena = (() => {
   }
   function pulsoEquipo(){
     const T=Equipo.TIPOS[p.eq.tipo];
-    const lista=Equipo.objetivos(p.eq,p,foes,hondo(p.y));
+    const lista=Equipo.objetivos(p.eq,p,alcanzables(),hondo(p.y));
     for(const e of lista){
       if(e.tren){damage(e,T.dano,p.face,'item');continue;}
       if(e.jefe){golpeJefe(e,T.dano,p.face,'item');continue;}
@@ -1513,8 +1516,8 @@ window.Arena = (() => {
   }
   function pegaPoder(spec){
     const zz=hondo(p.y);
-    let blancos=foes;
-    if(spec.primero)blancos=foes.filter(e=>e.hp>0&&(e.x-p.x)*p.face>=0&&(e.x-p.x)*p.face<=spec.reach*zz&&Math.abs(e.y-p.y)<=spec.width).sort((a,b)=>(a.x-b.x)*p.face).slice(0,1);
+    let blancos=alcanzables();
+    if(spec.primero)blancos=blancos.filter(e=>e.hp>0&&(e.x-p.x)*p.face>=0&&(e.x-p.x)*p.face<=spec.reach*zz&&Math.abs(e.y-p.y)<=spec.width).sort((a,b)=>(a.x-b.x)*p.face).slice(0,1);
     cards.at(-1).toco=spec.primero&&blancos[0]?(blancos[0].x-p.x)*p.face:null;
     for(const e of blancos){
       const x=e.x-p.x,y=e.y-p.y;
@@ -1539,7 +1542,7 @@ window.Arena = (() => {
       const start=card.x;
       const end=Math.min(spec.length,card.age*spec.speed*dt);
       card.x=card.base+end*card.dir;
-      for(const e of foes){
+      for(const e of alcanzables()){
         if(!card.seen.has(e) && (e.x-start)*card.dir>=0 && (e.x-card.x)*card.dir<=0 && Math.abs(e.y-card.y)<=spec.width){
           damage(e,spec.damage,card.dir,'power');card.seen.add(e);
         }
@@ -1562,14 +1565,14 @@ window.Arena = (() => {
     p.x+=e.face*18;clamp(p);A.fx('hurt',p.x);impact(p.x,p.y-95,'#ff294f');
     colacion();
   }
-  // B141: en la Alameda pueden atacar dos a la vez (`via.manos`), pero nunca avisan juntos: entre un aviso y el otro pasan SEPARA pasos.
+  // B141: en la Alameda pueden atacar dos o tres a la vez (`manos` del escenario), pero nunca avisan juntos: entre un aviso y el otro pasan SEPARA pasos.
   // El zarpazo (desde el Centro): el que camina se planta fuera del alcance del puño, avisa ABALANZA.aviso pasos con su franja en el suelo y
   // cruza de un salto. Pega lo mismo de siempre; se evita cambiando de carril o con la esquiva, y lo corta una patada.
   const ABALANZA={desde:172,hasta:96,aviso:36,vuela:7,paso:98};
   const SEPARA=24;let avisoEn=-99;const avisa=()=>{avisoEn=steps;};
   function occupied(){
     let n=0;for(const o of foes)if(o.wind>0||o.warn||o.dash||o.esc?.fase==='aviso'||o.esc?.fase==='activo')n++;
-    return jefeAmenaza()||n>0&&(n>=(route&&!assisted&&via.manos?.(route)||1)||steps-avisoEn<SEPARA);
+    const caben=route&&!assisted&&via.manos?.(route)||1;return jefeAmenaza()||n>=caben||caben>1&&steps-avisoEn<SEPARA;
   }
   // R16 · empujon con escudo del blindado: aviso en el suelo 42 pasos (54 con asistencia), carril y direccion FIJOS al
   // empezar; luego 6 pasos activos (alcance 138, |dy|<27, maximo 12 de dano UNA vez) y 54 pasos expuesto sin guardia.

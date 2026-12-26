@@ -163,12 +163,12 @@ with sync_playwright() as pw:
         r = run("""const log=[];let tomo=0,uso=0,guardo=null;mode='fight';cancelAnimationFrame(frame);
           for(let t=0;t<20000&&active();t++){const atras=route.safe.index===5&&!route.safe.papel&&route.cam+p.x>papelX()+20;
             if(route.locked){release('right');release('left');}else if(atras){release('right');press('left');}else{release('left');press('right');}
-            if(route.locked&&t%18===0){const k=t%54===0?'kick':'hit';press(k);release(k);}
+            """ + ayuda.PELEA + """
             const old=route.safe.index,a=p.eq?.municion;""" + ayuda.TOMA + """tick();if(p.eq&&a===undefined)tomo++;if(p.eq?.municion<a||(!p.eq&&a))uso++;
             if(mode==='lectura'){release('right');release('left');""" + ayuda.LEE + """;press('right');}
             if(old!==route.safe.index){if(foes.length||reserve.length)throw Error('puerta prematura');log.push(kills);if(route.safe.cobre)guardo??=route.safe.index;}}
           draw();return {mode,hp:p.hp,log,tomo,uso,guardo,carga:route.carga,suma:score}""")
-        ok(r["mode"] == "result" and r["hp"] > 0 and r["log"] == [3, 7, 13, 20, 24], h + ": con el casco la etapa se completa entera, sin saltarse ni duplicar rivales", r)
+        ok(r["mode"] == "result" and r["hp"] > 0 and r["log"] == pg.evaluate(ayuda.BAJAS), h + ": con el casco la etapa se completa entera, sin saltarse ni duplicar rivales", r)
         ok(r["tomo"] == 1 and r["uso"] >= 4 and r["guardo"] == 3 and r["carga"] is None, h + ": toma el casco una vez, lo usa y no se lo lleva", r)
     # ---------- PRUEBAS lleva directo al casco, y entra en el telefono mas chico ----------
     ctx = b.new_context(viewport={"width": 640, "height": 360}, is_mobile=True, has_touch=True); m = ctx.new_page(); m.set_default_timeout(15000)

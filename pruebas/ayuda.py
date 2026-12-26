@@ -48,6 +48,15 @@ LEE = "(()=>{while(Historia.abierta){const r=performance.now;performance.now=()=
 # B138 · La carta de Paco Zombie ya no se abre sola: los recorridos automaticos llegan a ella y aprietan LEER LA CARTA, como cualquiera.
 TOMA = "if(route&&!route.locked&&lugarLectura()==='papel')mirar();"
 
+# B141 · El guion de pelea de los recorridos de continuidad. En la Alameda ya no basta con apretar puño: esquiva lo avisado, corta con patada lo que
+# ya viene y parte cada oleada con la vida llena, porque esas suites miden que la ruta y las cuentas cuadren. La dificultad se mide en test-entradas.
+PELEA = ("(t=>{if(!route.locked)return;let c=null;if(via===Alameda){const o=route.safe.index*10+wave;if(route.olaGuion!==o){route.olaGuion=o;p.hp=100;}"
+         "if(foes.some(e=>e.esc?.fase==='aviso'&&e.esc.t<14||(e.warn&&e.warn<10||e.lanza&&e.wind>0&&e.wind<12*dt)&&Math.abs(e.y-p.y)<36)&&!p.dodgeCool){press('dodge');release('dodge');}"
+         "c=foes.find(e=>(e.wind>0||e.runner&&!e.exposed)&&!e.guard&&Math.abs(e.x-p.x)<140&&Math.abs(e.y-p.y)<30);}"
+         "if(c?!p.cool&&!p.attack:t%18===0){const k=c||t%54===0?'kick':'hit';press(k);release(k);}})(t);")
+# Las bajas acumuladas al despejar cada tramo de la Alameda (test-continuidad las cuenta aparte, desde el mapa).
+BAJAS = "Alameda.BAJAS[1].slice(1)"
+
 def nota(txt):
     _notas.append(txt)
 

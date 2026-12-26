@@ -98,7 +98,7 @@ with sync_playwright() as pw:
         ok(r==[36,36,0,0,0],"rayo en línea, alcance y dirección",r)
     abre("eltono")
     r = run("foes=[Z(90),Z(150)];castPower();attack('power');return [foes.map(e=>100-e.hp),p.cool-p.attack]")
-    ok(r == [[54, 54], 8], "El Toño sigue alcanzando a toda la fila, con su recuperacion", r)
+    ok(r == [[36, 36], 8], "El Toño alcanza a toda la fila con el rayo de Falsate, con su recuperacion", r)
 
     # contra las jefas tambien pega, sin tocar su reloj
     pg.evaluate("""async()=>{if(probe('mode')!=='off')probe('exit()');Fonda.save('lamami',{version:1,id:'lamami',hp:100,lives:3,kills:14,score:1000,elapsed:1,best:0,assist:false,index:4,consumos:['corazon','arma'],mesas:{}});

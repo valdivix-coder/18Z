@@ -552,7 +552,7 @@ const Alameda=(()=>{
     }
     if(origin+960>BCD.x-64&&origin<BCD.x+204)bcd(ctx,BCD.x-origin);
     if(origin+960>MURO.x&&origin<MURO.x+MURO.w)muro(ctx,MURO.x-origin,art);
-    Calle.fondo(ctx,r,art[4+ASSETS.indexOf('caos-01')]);
+    const caos=art[4+ASSETS.indexOf('caos-01')];Calle.fondo(ctx,r,caos);
     const shade=ctx.createLinearGradient(0,0,0,540);
     shade.addColorStop(0,'#0f082c80');shade.addColorStop(.38,'#13072710');shade.addColorStop(1,'#1508267a');
     ctx.fillStyle=shade;ctx.fillRect(0,0,960,540);
@@ -563,7 +563,7 @@ const Alameda=(()=>{
     }
     Calle.suelo(ctx,r);
     for(const q of tapas(r)){const x=q.x-origin;if(x>-60&&x<1080)Entradas.alcantarilla(ctx,x,q.y+3,.98,q.desde==null?null:(r.paso||0)-q.desde);}
-    Calle.fuego(ctx,r);
+    Calle.fuego(ctx,r,caos);
     dibujaDecorado(ctx,r);
     if(r.stairs>75){
       ctx.globalAlpha=Math.min(1,(r.stairs-75)/21);

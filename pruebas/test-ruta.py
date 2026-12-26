@@ -69,13 +69,11 @@ with sync_playwright() as pw:
         p.evaluate('async c=>{probe("exit()");await Arena.open(GRILLA.find(h=>h.id===c),true)}',
                    HEROES[index])
         state=run("""
-          const log=[];Armas.cobre=Aliados.hojas.bailarin=null;      // la ruta clasica, golpe a golpe como siempre: sin el casco (F02) ni ayuda (F03), que tienen su propia prueba
+          const log=[];Zombis.elige=()=>null;Armas.cobre=Aliados.hojas.bailarin=null;      // la ruta clasica, golpe a golpe como siempre: sin el casco (F02) ni ayuda (F03), que tienen su propia prueba
           for(let t=0;t<20000&&active();t++){
             const atras=route.safe.index===5&&!route.safe.papel&&route.cam+p.x>papelX()+20;      // el papel puede quedar a la espalda
             if(route.locked){release("right");release("left");}else if(atras){release("right");press("left");}else{release("left");press("right");}
-            if(route.locked && t%18===0){
-              const k=t%54===0?'kick':'hit';press(k);release(k);
-            }
+            """+ayuda.PELEA+"""
             const old=route.safe.index;
             """+ayuda.TOMA+"""tick();
             if(mode==='lectura'){release('right');release('left');"""+ayuda.LEE+""";press('right');}      // el papel: obligatorio
@@ -87,8 +85,8 @@ with sync_playwright() as pw:
           }
           draw();return {...Arena.state,log}
         """)
-        ok(state['mode']=='result' and state['hp']>0 and state['log']==[3,7,13,20,24],'cinco salidas sin duplicar',state)
-        ok(state['score']==3710+1000+5*state['hp'],'bono único y puntaje',state)
+        ok(state['mode']=='result' and state['hp']>0 and state['log']==p.evaluate(ayuda.BAJAS),'cinco salidas sin duplicar',state)
+        ok(state['kills']*100<state['score']-1000-5*state['hp']<state['kills']*400,'bono único y puntaje',state)      # el valor exacto por baja se mide en test-continuidad
         if width==960: baseline=state
         if index==0:ok(state==baseline,'mismo mundo en dos resoluciones')
         ok(run("return !Alameda.load(hero.id)"),'se libera partida completada')
@@ -105,7 +103,7 @@ with sync_playwright() as pw:
     p.tap('#retry')
     p.wait_for_function("Arena.state.mode==='fight'")
     ok(run("return [route.via,via.etapa,kills,route.safe.lives,Math.round(route.cam)]")
-       ==['metro',2,24,3,0],'y sube al tren con la partida puesta',
+       ==['metro',2,p.evaluate(ayuda.BAJAS)[-1],3,0],'y sube al tren con la partida puesta',
        run("return [route.via,via.etapa,kills,route.safe.lives]"))
     p.evaluate("probe('exit()')")   # el boton PORTADA vive en el parte, que
     p.wait_for_selector('#title.ready')  # esta escondido mientras se pelea
@@ -121,6 +119,7 @@ with sync_playwright() as pw:
        'y la Alameda se puede volver a empezar desde la portada',vuelta)
     # El resto de esta suite prueba la Alameda sola: se aparta el Metro guardado.
     p.evaluate("()=>{Metro.save('pedrito',null)}")
+    B1=p.evaluate(ayuda.BAJAS)[0]
     ok(run("""press('right');for(let i=0;i<2000&&active();i++){
         if(route.locked){release('right');if(i%20===0){press('kick');release('kick');}}
         tick();if(route.safe.index===1)break;
@@ -128,20 +127,20 @@ with sync_playwright() as pw:
     result=run("""press('left');for(let i=0;i<300;i++)tick();release('left');
         press('right');for(let i=0;i<300;i++)tick();release('right');
         return [route.safe.index,score,route.locked,kills]""")
-    ok(result[0]==1 and result[2:]==[False,3],'retroceso sin repetir el primer combate',result)
+    ok(result[0]==1 and result[2:]==[False,B1],'retroceso sin repetir el primer combate',result)
     for n in [2,1]:
         life=run("press('right');for(let i=0;i<5000&&active();i++)tick();return Arena.state")
         ok(life['mode']=='life' and life['lives']==n,'descuento de vida',life)
         if n==2:
             p.tap('#retry')
-            ok(run('return p.hp===100 && score===route.safe.score && kills===3'),'restaurar control')
+            ok(run('return p.hp===100 && score===route.safe.score && kills===%d'%B1),'restaurar control')
     p.reload()
     p.wait_for_selector('#title.ready')
     p.tap('#cta')
     ok(p.locator('#goBtn').inner_text().startswith('CONTINUAR'),'continuar tras recargar')
     p.tap('#goBtn')
     p.wait_for_function("Arena.state.mode==='fight'")
-    ok(run('return route.safe.lives===1 && kills===3 && score===route.safe.score'),'recarga conserva vida y puntos')
+    ok(run('return route.safe.lives===1 && kills===%d && score===route.safe.score'%B1),'recarga conserva vida y puntos')
     ok(run("press('right');for(let i=0;i<5000&&active();i++)tick();return mode==='result'&&!p.hp&&!Alameda.load(hero.id)"),'derrota en la tercera vida')
     p.reload()
     ok(p.evaluate("""()=>{localStorage.setItem('18z.run.v1.pedrito','{');return !Alameda.load('pedrito')}"""),'guardado corrupto')

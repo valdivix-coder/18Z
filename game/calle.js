@@ -5,12 +5,12 @@
 // brillo —nada parpadea—, y con movimiento reducido queda quieto. La micro y los autos salen de `python3 arte/maquetas/alameda/caos.py`; es arte
 // provisional: lo reemplazan las piezas `alameda/caos-…` del encargo nº 5.
 const Calle=(()=>{
-  const PIEZAS={micro:[0,0,416,208],auto:[420,0,232,92],quemado:[656,0,213,84]};
+  const PIEZAS={micro:[0,0,416,208],auto:[420,0,232,92],quemado:[656,0,213,84],humo:[873,0,96,96]};
   const PIE=399,TINTA='#160d1b';
   // [x del mundo, pieza, espejo, fuegos [dx, dy, tamaño], humo [dx, dy, tamaño]]. Las barricadas se dibujan aquí mismo.
   const COSAS=[
     [716,'barricada',0,[[4,-26,30]],[4,-60,24]],
-    [1512,'quemado',0,[[-50,-46,30]],[-50,-84,28]],
+    [1556,'quemado',0,[[-50,-46,30]],[-50,-84,28]],
     [2010,'auto',1,[[4,-56,38],[-62,-48,20]],[6,-96,36]],
     [2580,'barricada',1,[[0,-26,38]],[0,-70,28]],
     [3560,'micro',0,[[-172,-96,52],[-112,-104,28],[-190,-30,34],[-138,-176,40]],[-160,-200,50]],
@@ -19,7 +19,7 @@ const Calle=(()=>{
     [5700,'auto',0,[[-14,-56,44],[64,-40,22],[-84,-34,18]],[-8,-100,42]],
     [6330,'quemado',1,[[50,-44,40],[-20,-56,24]],[48,-88,40]],
     [6640,'barricada',1,[[2,-26,42]],[2,-70,32]],
-    [7236,'auto',1,[[10,-56,40]],[8,-98,38]],
+    [7216,'auto',1,[[10,-56,40]],[8,-98,38]],
     [7930,'barricada',0,[[0,-26,40]],[0,-68,34]]
   ];
   const TECHO=PIE-196;                            // por donde se camina arriba de la micro
@@ -41,17 +41,13 @@ const Calle=(()=>{
     }
     ctx.restore();
   }
-  let bocanada=null;                              // una bocanada de humo, dibujada una sola vez
-  function humo(ctx,x,y,t,paso,semilla){
-    if(!bocanada){
-      bocanada=document.createElement('canvas');bocanada.width=bocanada.height=96;const g=bocanada.getContext('2d');
-      for(let i=0;i<7;i++){const a=i*.9,q=g.createRadialGradient(48+Math.cos(a)*15,48+Math.sin(a)*15,3,48+Math.cos(a)*15,48+Math.sin(a)*15,30);q.addColorStop(0,'#160c1d66');q.addColorStop(.7,'#1d102640');q.addColorStop(1,'#1d102600');g.fillStyle=q;g.fillRect(0,0,96,96);}
-    }
+  function humo(ctx,hoja,x,y,t,paso,semilla){
+    if(!hoja)return;const [sx,sy,sw,sh]=PIEZAS.humo;
     ctx.save();
     for(let i=0;i<13;i++){
       const u=(paso/330+i/13+semilla)%1,r=t*(.6+2.1*u),lado=Math.sin(u*7+i*1.7+semilla*9)*t*(.25+.7*u);
       ctx.globalAlpha=.85*Math.min(1,u*9)*(1-u)**.8;
-      ctx.drawImage(bocanada,x-u*u*t*3+lado-r,y-u*(y+50)-r,2*r,2*r);
+      ctx.drawImage(hoja,sx,sy,sw,sh,x-u*u*t*3+lado-r,y-u*(y+50)-r,2*r,2*r);
     }
     ctx.restore();
   }
@@ -88,12 +84,12 @@ const Calle=(()=>{
       ctx.restore();
     }
   }
-  function fuego(ctx,r){                          // encima del velo: la luz sale de aquí
+  function fuego(ctx,r,hoja){                          // encima del velo: la luz sale de aquí
     const cam=Math.round(r.cam),quieto=!!r.reducido,paso=quieto?0:r.paso||0,k=cuanto(cam+480);
     const g=ctx.createLinearGradient(0,170,0,398);g.addColorStop(0,'#ff6a1f00');g.addColorStop(1,'#ff6a1f'+Math.round(34*k).toString(16).padStart(2,'0'));ctx.fillStyle=g;ctx.fillRect(0,170,960,228);
     COSAS.forEach(([mx,que,al,fuegos,hu],i)=>{
       const x=mx-cam,l=al?-1:1;if(x<-330||x>1290)return;
-      humo(ctx,x+hu[0]*l,PIE+hu[1],hu[2],paso,h(i));
+      humo(ctx,hoja,x+hu[0]*l,PIE+hu[1],hu[2],paso,h(i));
       fuegos.forEach(([dx,dy,t],j)=>{
         const fx=x+dx*l,fy=PIE+dy,q=ctx.createRadialGradient(fx,fy-t*.4,2,fx,fy-t*.4,t*2.3);q.addColorStop(0,'#ffb04a52');q.addColorStop(1,'#ff7a1f00');ctx.fillStyle=q;ctx.fillRect(fx-t*2.3,fy-t*2.7,t*4.6,t*4.6);
         llamas(ctx,fx,fy,t,Math.floor(paso/6)+i*31+j*17);

@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         return pg.evaluate('s=>probe(s)', '(()=>{reset();mode="fight";assisted=false;'+body+'})()')
     # Por ID y no por posicion. Las tablas de abajo son por PERSONAJE
     # —el tarot perfora una fila, la voz empuja a los dos lados, el
-    # choque golpea de frente—, asi que atarlas al lugar que ocupa cada
+    # rayo golpea de frente (B141: El Toño tiene el de Falsate)—, asi que atarlas al lugar que ocupa cada
     # uno en la grilla las rompia en cuanto el orden paso a alfabetico.
     for i, cid in enumerate(['pedrito', 'lamon', 'eltono', 'lamami', 'elboris', 'tatan', 'tiaevelyn']):
         pg.evaluate('c=>Arena.open(GRILLA.find(h=>h.id===c),false)', cid)
@@ -35,7 +35,7 @@ with sync_playwright() as pw:
               castPower();for(let j=0;j<90;j++)advanceEffects();
               return foes.map(e=>100-e.hp)
             """)
-            ok(hp==[[48,0,48],[36,36,0],[54,0,0],[18,18,0],[60,0,0],[36,36,0],[30,0,0]][i],"alcance y daño por orientación",(i,sign,hp))
+            ok(hp==[[48,0,48],[36,36,0],[36,0,0],[18,18,0],[60,0,0],[36,36,0],[30,0,0]][i],"alcance y daño por orientación",(i,sign,hp))
         ok(run("""
           p.y=424;const y=p.y,h=[];let pasos=0,peor=0,ant=y;
           press('dodge');release('dodge');
@@ -206,8 +206,8 @@ with sync_playwright() as pw:
             ok(run("""foes=[[0,0],[192,0],[0,68],[0,69]].map(([x,y])=>({x:p.x+x,y:p.y+y,hp:60}));
                       castPower();return foes.map(e=>e.hp).join()==='24,24,24,60'"""),"centro y borde del pulso")
         elif i==2:
-            ok(run("""foes=[300,301,-1].map(x=>({x:p.x+x,y:p.y,hp:60,guard:true}));
-                      castPower();return !foes[0].guard && foes[0].hp===6 && foes[1].hp===60 && foes[2].hp===60"""),"frente y ruptura de guardia")
+            ok(run("""foes=[335,336,-1].map(x=>({x:p.x+x,y:p.y,hp:60,guard:true}));
+                      castPower();return !foes[0].guard && foes[0].hp===24 && foes[1].hp===60 && foes[2].hp===60"""),"frente y ruptura de guardia")
         pg.evaluate("probe('exit()')")
 
     # ===================== PERSPECTIVA POR PROFUNDIDAD =====================

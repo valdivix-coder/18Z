@@ -42,8 +42,16 @@ def quema(im):
     f = (c - 128) * 1.25 + 96; a[..., :3] = f * (1 - fuego) + np.minimum(255, c * 1.12) * fuego; return Image.fromarray(a.clip(0, 255).astype('uint8'), 'RGBA')
 
 
+def humo(n=96):
+    """Una bocanada de humo, blanda: va en la hoja porque copiar de un lienzo a otro en cada cuadro le cuesta caro a Safari."""
+    y, x = np.mgrid[0:n, 0:n].astype(float); a = np.zeros((n, n))
+    for i in range(7):
+        d = np.hypot(x - n / 2 - np.cos(i * .9) * 15, y - n / 2 - np.sin(i * .9) * 15); a = 1 - (1 - a) * (1 - .4 * np.clip(1 - d / 30, 0, 1) ** .8)
+    H = np.zeros((n, n, 4)); H[..., :3] = [26, 15, 34]; H[..., 3] = a * 255; return Image.fromarray(H.astype('uint8'), 'RGBA')
+
+
 P = [('micro', contorno(agranda(micro(), 1.5))), ('auto', contorno(quema(agranda(recorta((0, 742, 130, 792), [(1, 768), (14, 764), (24, 751), (34, 747), (82, 747), (98, 763), (118, 768), (127, 774), (127, 786), (112, 790), (20, 790), (3, 786)]), 1.75)))),
-     ('quemado', contorno(quema(agranda(recorta((626, 750, 736, 792), [(628, 771), (642, 768), (654, 758), (666, 754), (700, 755), (716, 765), (731, 769), (734, 782), (722, 788), (640, 789), (629, 784)]), 1.9))))]
-w = sum(i.width for _, i in P) + 8; h = max(i.height for _, i in P); H = Image.new('RGBA', (w, h)); x = 0; D = {}
+     ('quemado', contorno(quema(agranda(recorta((626, 750, 736, 792), [(628, 771), (642, 768), (654, 758), (666, 754), (700, 755), (716, 765), (731, 769), (734, 782), (722, 788), (640, 789), (629, 784)]), 1.9)))), ('humo', humo())]
+w = sum(i.width for _, i in P) + 4 * (len(P) - 1); h = max(i.height for _, i in P); H = Image.new('RGBA', (w, h)); x = 0; D = {}
 for n, i in P: H.paste(i, (x, 0)); D[n] = [x, 0, i.width, i.height]; x += i.width + 4
 H.save(os.path.join(R, 'assets/caos-01.webp'), quality=88, method=6); print(D, H.size, os.path.getsize(os.path.join(R, 'assets/caos-01.webp')))

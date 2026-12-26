@@ -48,8 +48,8 @@ ROBOT = r"""(()=>{cancelAnimationFrame(frame);let sem=SEM;const az=()=>{sem=(sem
     // la horda de la combinación (B137) es la excepción declarada: 64 como máximo (B138), y llegan caminando desde fuera de la vista
     const horda=foes.filter(e=>e.horda).length;if(horda>64||tragos.length>4||(route?.sueltas||[]).length>8)dice('horda o comida de más',[horda,tragos.length]);
     if(horda&&route.horda.fase==='furia'&&route.horda.t>900&&foes.some(e=>e.horda&&(e.x<0||e.x>960)))dice('horda que no llega',[route.horda.t]);
-    if(foes.length-horda>4||cards.length>8||proy.length>8||expl.length>8||bursts.length>120)dice('se acumula',[foes.length,cards.length,proy.length,expl.length,bursts.length]);
-    for(const e of foes)if(!Number.isFinite(e.x+e.y+e.hp+e.cool)||(e.horda?e.x<-140||e.x>2240:e.x<0||e.x>960)||e.y<360||e.y>475)dice('rival fuera',[e.x,e.y]);
+    if(foes.length-horda>(route&&via.tope?Math.max(4,via.tope(route)):4)||cards.length>8||proy.length>8||expl.length>8||bursts.length>120)dice('se acumula',[foes.length,cards.length,proy.length,expl.length,bursts.length]);
+    for(const e of foes)if(!Number.isFinite(e.x+e.y+e.hp+e.cool)||(e.horda?e.x<-140||e.x>2240:e.x<(Entradas.llega(e)?-90:0)||e.x>(Entradas.llega(e)?1050:960))||e.y<360||e.y>475)dice('rival fuera',[e.x,e.y]);
     const f=[route?.safe.index,wave,kills,Math.round((route?.cam||0)/40),foes.map(e=>e.hp).join()].join('|');if(f===ult){if(++quieto===5400)dice('atasco de 90 s',f);}else{ult=f;quieto=0;}
     if(az()<.001)p.hp=Math.min(100,p.hp+60);
   }

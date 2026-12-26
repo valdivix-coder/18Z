@@ -63,7 +63,7 @@ if toca("copias") or toca("orden"):
         r = pg.evaluate("getComputedStyle(arena,'::before').backgroundImage"); ok(r.startswith('url("data:') and len(r) < 6000, "el fondo de los costados pesa menos de 6 KB", len(r)); sale()
         # B132: las laminas de un escenario se sueltan al entrar a otro; volver las trae de nuevo, enteras
         for v in ("alameda", "ramadas", "fonda", "alameda"):
-            carga("pedrito", v); r = pg.evaluate("""v=>{const o=probe('Object.values(VIAS).flatMap(x=>x.assets.map(f=>[x.id,f,listas.has(f)]))');return {ajenas:o.filter(q=>q[0]!==v&&q[2]).map(q=>q[1]),propias:o.filter(q=>q[0]===v&&!q[2]).map(q=>q[1]),
+            carga("pedrito", v); r = pg.evaluate("""v=>{const o=probe('Object.values(VIAS).flatMap(x=>x.assets.map(f=>[x.id,f,listas.has(f)]))');return {ajenas:o.filter(q=>q[0]!==v&&q[2]&&!probe('via.assets').includes(q[1])).map(q=>q[1]),propias:o.filter(q=>q[0]===v&&!q[2]).map(q=>q[1]),
               vacias:probe('art.slice(4)').filter(i=>!i.complete||i.naturalWidth<500).length,art:probe('art.length')-4,pide:probe('via.assets.length')}}""", v)
             ok(r["ajenas"] == [] and r["propias"] == [] and r["vacias"] == 0 and r["art"] == r["pide"] > 0, f"en {v} solo quedan abiertas sus laminas, y enteras", r); sale()
         r = pg.evaluate("""async()=>{const h=GRILLA.find(x=>x.id==='pedrito');await Arena.open(h,'ramadas');cancelAnimationFrame(0);return probe(`(async()=>{cancelAnimationFrame(frame);route.safe.index=4;route.cleared=true;via=Ramadas;mode='result';await traspaso();

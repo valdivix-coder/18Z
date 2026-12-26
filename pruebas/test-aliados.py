@@ -158,14 +158,14 @@ with sync_playwright() as pw:
     BOT = """const log=[];let vino=0;route.safe.visita=%d;
       for(let t=0;t<20000&&active();t++){const atras=via===Alameda&&route.safe.index===5&&!route.safe.papel&&route.cam+p.x>papelX()+20;
         if(route.locked){release('right');release('left');}else if(atras){release('right');press('left');}else{release('left');press('right');}
-        if(route.locked&&t%%18===0){const k=t%%54===0?'kick':'hit';press(k);release(k);}
+        """ + ayuda.PELEA.replace("%", "%%") + """
         const old=route.safe.index;""" + ayuda.TOMA + """tick();if(route.aliado)vino++;
         if(mode==='lectura'){release('right');release('left');LEE;press('right');}
         if(old!==route.safe.index){if(foes.length||reserve.length)throw Error('puerta prematura');log.push(kills);}}
       draw();return [mode,p.hp>0,log,vino>200]""".replace("LEE", ayuda.LEE.replace("%", "%%"))
     for n in (1, 2, 3):
         abre("tiaevelyn"); r = run("via=Alameda;p.hp=100;" + BOT % n)
-        ok(r == ["result", True, [3, 7, 13, 20, 24], True], f"la Alameda entera con visita en el tramo {n}: mismos rivales, misma salida", r)
+        ok(r == ["result", True, pg.evaluate(ayuda.BAJAS), True], f"la Alameda entera con visita en el tramo {n}: mismos rivales, misma salida", r)
         abre("lamon", "ramadas"); r = run(BOT % n)
         ok(r[0] == "result" and r[1] and r[2] == [2, 5, 8, 11] and r[3], f"las Ramadas enteras con visita en el tramo {n}", r)
 

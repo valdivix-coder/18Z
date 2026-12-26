@@ -59,6 +59,7 @@ SUITES = [
     "test-sonidos.py",      # B137: cada cosa suena a lo que es: masticar, vidrio, chapa, madera
     "test-casa.py",         # B138: la firma de Neuralia, un toque, la intro a 60 cuadros y el golpe del logo
     "test-etapas.py",       # B138: las etapas 3 y 4 cerradas mientras se desarrollan, sin perder lo guardado
+    "test-entradas.py",     # B141: por donde llegan los zombis, la Alameda mas dura y caotica, y El Toño con el rayo
     "test-horda.py",        # B137: la horda que no ataca hasta que la tocan, la maquina de bebidas y el choque del tren
     "test-casco.py",        # F02: el casco de minero en los ocho personajes, sus reglas y lo que se guarda
     "test-aliados.py",      # F03 y F04: el que baila en la Alameda y los chinchineros en las Ramadas

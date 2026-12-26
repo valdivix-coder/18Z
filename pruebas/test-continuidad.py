@@ -1,7 +1,7 @@
 """R17 · Continuidad de la Alameda y prueba de aceptacion.
 
  · la ruta clasica (sin tocar nada) y la ruta explorada (todo roto, todo recogido, blindado incluido), con los
-   tres luchadores y los dos esquemas de control: 3, 7, 13, 20 y 24 bajas, $1.600 como tope y un solo bono;
+   tres luchadores y los dos esquemas de control: las bajas de cada tramo, $1.600 como tope y un solo bono;
  · los mismos cuadros a 30, 60 y 120 Hz dan la misma partida; en pausa nada avanza;
  · ida y vuelta: las recompensas no reaparecen; el arma de ocasion no sube al Metro;
  · una misma señal (re-la-fa) enlaza las cuatro etapas, tambien por escrito; en la fonda se corta en la tercera nota;
@@ -23,12 +23,12 @@ BOT = r"""(()=>{
   cancelAnimationFrame(frame);
   const explora=EXPLORA,gestos=GESTOS,log=[],visto={blindado:0,armas:[],max:0};let id=50;
   const suelta=()=>{for(const k of ['left','right','up','down'])release(k);};
-  const golpe=(k)=>{
+  const golpe=(k,lado=p.face||1)=>{
     if(!gestos){press(k);release(k);return;}
     id++;gesto.ctx={id,eq0:p.eq,abajo:contextoAbajo(),kickSostenida:false};
     if(!gesto.clas.apoyar(id,600,200,steps))return;
     for(let i=0;i<2;i++)tick();
-    const x=k==='kick'?600+50*(p.face||1):600;
+    const x=k==='kick'?600+50*lado:600;
     for(const e of [...gesto.clas.mover(id,x,200,steps),...gesto.clas.soltar(id,x,200,steps)])ejecutarGesto(e);
   };
   const toma=()=>{
@@ -41,9 +41,11 @@ BOT = r"""(()=>{
     const old=route.safe.index;
     for(const e of foes)if(e.blindado)visto.blindado=1;
     visto.max=Math.max(visto.max,foes.length);
-    // el unico reflejo del guion: esquivar el empujon AVISADO del blindado
-    if(route.locked&&foes.some(e=>e.esc?.fase==='aviso'&&e.esc.t<14)&&!p.dodgeCool){press('dodge');release('dodge');}
-    if(route.locked){suelta();if(t%18===0)golpe(t%54===0?'kick':'hit');}
+    // Aqui se mide que la ruta y las cuentas cuadren, no la dificultad (eso es de test-entradas.py): parte cada oleada con la vida llena.
+    const ola=route.safe.index*10+wave;if(ola!==visto.ola){visto.ola=ola;p.hp=100;}
+    // el unico reflejo del guion: esquivar lo AVISADO (el empujon del blindado, la carga y, desde la B141, el zarpazo)
+    if(route.locked&&foes.some(e=>e.esc?.fase==='aviso'&&e.esc.t<14||(e.warn&&e.warn<10||e.lanza&&e.wind>0&&e.wind<12*dt)&&Math.abs(e.y-p.y)<36)&&!p.dodgeCool){press('dodge');release('dodge');}
+    if(route.locked){suelta();const corta=foes.find(e=>(e.wind>0||e.runner&&!e.exposed)&&!e.guard&&Math.abs(e.x-p.x)<140&&Math.abs(e.y-p.y)<30);if(corta?!p.cool&&!p.attack:t%18===0)golpe(corta||t%54===0?'kick':'hit',corta?Math.sign(corta.x-p.x)||1:undefined);}      // corta con patada lo que ya viene
     else{
       let meta=null;const w=route.cam+p.x;
       if(explora&&!route.stairs){
@@ -90,17 +92,19 @@ with sync_playwright() as pw:
         return pg.evaluate("s=>probe(s)", BOT.replace("(()=>{", "(()=>{Armas.cobre=Aliados.hojas.bailarin=null;", 1).replace("TOMA;", ayuda.TOMA).replace("LEE", ayuda.LEE).replace("EXPLORA", str(explora).lower()).replace("GESTOS", str(gestos).lower()))
 
     # ---------- 1 · clasica y explorada, tres luchadores, dos esquemas ----------
-    BAJAS = [3, 7, 13, 20, 24]
+    # B141: las bajas y el puntaje salen del mapa (la Alameda trae más y llegan de a más). Cada baja vale lo suyo, y a lo más el doble por la racha.
+    BAJAS, TOPE, BASE = pg.evaluate("""()=>{const v={paco:500,heavy:200,runner:150,walk:100};let n=0,s=0;const l=Alameda.sectors.map(x=>{for(const q of x.waves.flat()){n++;s+=v[q.role||q];}return n;});return [l,Math.max(...Alameda.sectors.map((_,i)=>Alameda.tope({safe:{index:i}}))),s];}""")
+    ok(BAJAS[-1] >= 40 and TOPE == 6, "la Alameda trae al menos cuarenta zombis y a lo más seis a la vez", [BAJAS, TOPE])
     for h in ("tatan", "tiaevelyn", "elboris", "lamami", "pedrito", "lamon", "eltono"):
         for gestos in (False, True):
             r = jugar(h, False, gestos)
             n = h + (" con gestos" if gestos else " con botones")
-            ok(r["mode"] == "result" and r["hp"] > 0 and r["log"] == BAJAS and r["visto"]["max"] <= 3, n + ": ruta clasica completa, 3/7/13/20/24 bajas y nunca mas de tres rivales", r)
+            ok(r["mode"] == "result" and r["hp"] > 0 and r["log"] == BAJAS and r["visto"]["max"] <= TOPE, n + ": ruta clasica completa, con las bajas justas de cada tramo y nunca mas rivales que el tope", r)
             ok(r["vuelto"] == 0 and r["rotos"] == ["P02"] and r["visto"]["blindado"] == 1 and "VUELTO" not in r["texto"], n + ": sin explorar no hay vuelto, ni premio", r)
             if not gestos:
-                ok(r["score"] == 3710 + 1000 + 5 * r["hp"], n + ": 3710 + 1000 + 5 x salud, como en B78", [r["score"], r["hp"]])
+                ok(BASE < r["score"] - 1000 - 5 * r["hp"] <= 2 * BASE, n + ": puntaje de las bajas + 1000 + 5 x salud", [r["score"], r["hp"], BASE])
             r = jugar(h, True, gestos)
-            ok(r["mode"] == "result" and r["hp"] > 0 and r["log"] == BAJAS and r["visto"]["max"] <= 3, n + ": ruta explorada, las MISMAS bajas con Paco Zombie", r)
+            ok(r["mode"] == "result" and r["hp"] > 0 and r["log"] == BAJAS and r["visto"]["max"] <= TOPE, n + ": ruta explorada, las MISMAS bajas con Paco Zombie", r)
             ok(r["vuelto"] == 1600 and "VUELTO RESCATADO   ·   $1.600" in r["texto"], n + ": explorando todo se cobran $1.600 exactos", r)
             ok(r["visto"]["blindado"] == 1 and r["visto"]["armas"][:1] == ["bate"] and all(k in r["rotos"] for k in ("B01", "K01", "M01", "M02", "M03", "M04", "M05", "P01", "P02", "S01")),
                n + ": todo se rompe, hay arma y está Paco Zombie", r)
