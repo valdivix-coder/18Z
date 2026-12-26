@@ -24,7 +24,7 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 
 <!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="game/pantalla.js?v=141"></script>
+<script src="game/pantalla.js?v=142"></script>
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
 <meta property="og:title" content="18-Z: Zombies en el 18">
@@ -49,9 +49,9 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=141">
-<link rel="stylesheet" href="historia.css?v=141">
-<link rel="preload" href="demo.js?v=141" as="script">
+<link rel="stylesheet" href="demo.css?v=142">
+<link rel="stylesheet" href="historia.css?v=142">
+<link rel="preload" href="demo.js?v=142" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -341,7 +341,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="ctaGlow" aria-hidden="true"></div>
     <button id="cta" disabled>▶ JUGAR</button><button id="roster" disabled hidden></button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
-    <button id="credits" disabled hidden><b>PRUEBAS · B141</b><br>ELEGIR NIVEL</button>
+    <button id="credits" disabled hidden><b>PRUEBAS · B142</b><br>ELEGIR NIVEL</button>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -407,7 +407,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <button id="retry">REINTENTAR</button><button id="omitir" hidden>OMITIR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
       <!-- El numero de version vive aqui, en la pausa: la portada queda limpia. Tres toques encima abren la medicion del aparato. -->
-      <small id="version">18Z · NEURALIA · B141</small>
+      <small id="version">18Z · NEURALIA · B142</small>
     </section>
     <button type="button" id="mirar" hidden></button>
     <div id="lectura" role="dialog" aria-modal="true" aria-label="Lectura: toca para seguir" hidden>
@@ -453,7 +453,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=141"></script>
+<script src="identidad.js?v=142"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -2016,24 +2016,25 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=141"></script>
-<script src="game/zombis.js?v=141"></script>
-<script src="game/entradas.js?v=141"></script>
-<script src="game/calle.js?v=141"></script>
-<script src="game/stages.js?v=141"></script>
-<script src="game/metro.js?v=141"></script>
-<script src="game/equipo.js?v=141"></script>
-<script src="game/armas.js?v=141"></script>
-<script src="game/cuerpos.js?v=141"></script>
-<script src="game/andenes.js?v=141"></script>
-<script src="game/publico.js?v=141"></script>
-<script src="game/ramadas.js?v=141"></script>
-<script src="game/jefes.js?v=141"></script>
-<script src="game/cabina.js?v=141"></script>
-<script src="game/fonda.js?v=141"></script>
-<script src="game/finales.js?v=141"></script>
-<script src="game/cuadros.js?v=141"></script>
-<script src="game/aliados.js?v=141"></script>
-<script src="game/horda.js?v=141"></script>
-<script src="demo.js?v=141"></script>
+<script src="game/historia.js?v=142"></script>
+<script src="game/zombis.js?v=142"></script>
+<script src="game/entradas.js?v=142"></script>
+<script src="game/calle.js?v=142"></script>
+<script src="game/stages.js?v=142"></script>
+<script src="game/metro.js?v=142"></script>
+<script src="game/equipo.js?v=142"></script>
+<script src="game/armas.js?v=142"></script>
+<script src="game/cuerpos.js?v=142"></script>
+<script src="game/andenes.js?v=142"></script>
+<script src="game/publico.js?v=142"></script>
+<script src="game/ramadas.js?v=142"></script>
+<script src="game/jefes.js?v=142"></script>
+<script src="game/cabina.js?v=142"></script>
+<script src="game/fonda.js?v=142"></script>
+<script src="game/finales.js?v=142"></script>
+<script src="game/cuadros.js?v=142"></script>
+<script src="game/aliados.js?v=142"></script>
+<script src="game/estatua.js?v=142"></script>
+<script src="game/horda.js?v=142"></script>
+<script src="demo.js?v=142"></script>
 </body></html>

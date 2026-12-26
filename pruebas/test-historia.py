@@ -141,12 +141,12 @@ with sync_playwright() as pw:
     toca(pg); ok(pag(pg) == "uno", "segunda pantalla"); toca(pg); toca(pg); ok(modo(pg) == "fight", "tres pantallas y a la calle", modo(pg))
     lleva(1300); ok(modo(pg) == "fight", "no se vuelve a abrir solo")
     lleva(1900); ok(modo(pg)=="fight" and pg.is_hidden("#mirar"),"ya no hay kiosco en el primer comercio")
-    lleva(4250,"route.safe.index=3;"); ok(modo(pg)=="fight" and pg.is_visible("#mirar"),"quiosco después del cerro, sin interrupción")
+    lleva(5450,"route.safe.index=3;"); ok(modo(pg)=="fight" and pg.is_visible("#mirar"),"quiosco después del cerro, sin interrupción")
     pg.tap("#mirar"); v = [pag(pg)]
     for _ in range(7): toca(pg); v.append(pag(pg))
     ok(v == PORTADAS, "el kiosko muestra las siete portadas y el cómic, en orden", v)
     toca(pg); ok(modo(pg) == "fight" and sorted(pg.evaluate("JSON.parse(localStorage['18z.portadas.v1'])")) == sorted(PORTADAS), "y las anota para la cuenta de pistas")
-    lleva(4250,"route.safe.index=3;"); ok(modo(pg) == "fight", "tampoco se repite")
+    lleva(5450,"route.safe.index=3;"); ok(modo(pg) == "fight", "tampoco se repite")
     av = pg.evaluate("Alameda.aviso({safe:{index:1}},Alameda.get('cerro'))"); ok(av[1] == 260 and len(av) == 3, "el aviso del vendedor sigue siendo de dos mitades y no inmoviliza", av)
     huella = pg.evaluate("""()=>{const m=Alameda.muro,mk=()=>{const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;return l;};
       const art=[...Array(4+Alameda.assets.length)].map(()=>{const c=document.createElement('canvas');c.width=1536;c.height=1024;return c;});
@@ -165,10 +165,10 @@ with sync_playwright() as pw:
         if bajas == 24: pg.evaluate("probe('exit()')")
     ok("LEERLA" in run(pg, "cancelAnimationFrame(frame);route.banner=0;p.x=papelX()-route.cam-200;lecturaTick();guidance();return coach.textContent"), "la guía pide acercarse a leer la carta")
     lados = run(pg, "return [-200,0,200].map(d=>{p.x=papelX()-route.cam+d;p.y=PAPEL_Y;lecturaTick();guidance();return coach.textContent.replace(/[^◂▸]/g,'')})"); ok(lados == ["▸", "", "◂"], "y dice hacia qué lado está, aunque haya quedado a la espalda", lados)
-    r = run(pg, "p.x=7700-route.cam;route.cam=7140;p.x=560;for(let i=0;i<30;i++)tick();return [mode,route.stairs]"); ok(r == ["fight", 0], "sin leerlo las escaleras no se activan", r)
+    r = run(pg, "p.x=8900-route.cam;route.cam=8340;p.x=560;for(let i=0;i<30;i++)tick();return [mode,route.stairs]"); ok(r == ["fight", 0], "sin leerlo las escaleras no se activan", r)
     # B138 · Simon: «la carta no se activa sola; el personaje debe verla en el piso primero y leerla necesita un boton como leer portadas»
     BTN = "const b=()=>{lecturaTick();return mirarBtn.hidden?'':mirarBtn.textContent.replace(/^ESPACIO  ·  /,'')},mirarBtn=$('mirar');"
-    r = run(pg, BTN + "const o=[];for(const y of [385,424,465]){p.x=7700-route.cam;p.y=y;route.cam=7140;p.x=560;press('left');let n=0,vio='';while(mode==='fight'&&n<200){tick();n++;vio=vio||b();}release('left');o.push([mode,vio,b(),p.x+route.cam<papelX()-90]);}return o")
+    r = run(pg, BTN + "const o=[];for(const y of [385,424,465]){p.x=8900-route.cam;p.y=y;route.cam=8340;p.x=560;press('left');let n=0,vio='';while(mode==='fight'&&n<200){tick();n++;vio=vio||b();}release('left');o.push([mode,vio,b(),p.x+route.cam<papelX()-90]);}return o")
     ok(all(x == ["fight", "LEER LA CARTA", "", True] for x in r), "pasar por encima NUNCA la abre, por ningún carril: aparece el botón, y se va al alejarse", r)
     r = run(pg, BTN + "const o={};for(const [k,dx,dy] of [['encima',0,0],['al lado',70,0],['al otro lado',-70,0],['lejos',130,0],['otro carril',0,-40]]){p.x=papelX()-route.cam+dx;p.y=PAPEL_Y+dy;o[k]=b();}p.x=papelX()-route.cam;p.y=PAPEL_Y;foes=[{x:900,y:400,hp:9,cool:9,wind:0,hurt:0,attack:0}];o['con enemigos']=b();foes=[];o.fin=b();return o")
     ok(r == {"encima": "LEER LA CARTA", "al lado": "LEER LA CARTA", "al otro lado": "LEER LA CARTA", "lejos": "", "otro carril": "LEER LA CARTA", "con enemigos": "", "fin": "LEER LA CARTA"}, "el botón sale solo cerca de la carta y sin enemigos", r)
@@ -187,7 +187,7 @@ with sync_playwright() as pw:
     r = run(pg, "cancelAnimationFrame(frame);let n=0;while(n<30){tick();n++}return [mode,route.stairs]"); ok(r == ["fight", 0], "al volver hay un momento para ver las escaleras", r)
     ok("ESCALERAS DEL METRO" in run(pg, "for(let i=0;i<80;i++)tick();route.banner=0;guidance();return coach.textContent"), "la guía manda a las escaleras")
     pg.reload(); pg.wait_for_selector("#title.ready"); abrir(pg)
-    r = run(pg, "cancelAnimationFrame(frame);route.cam=7140;p.x=Alameda.boca-7140;p.y=460;for(let i=0;i<5;i++)tick();const a=route.stairs;p.y=390;for(let i=0;i<3;i++)tick();return [route.safe.papel,a,route.stairs>0]"); ok(r == [True, 0, True], "tras reabrir el juego sigue leído, y se baja acercándose a la boca del Metro", r)
+    r = run(pg, "cancelAnimationFrame(frame);route.cam=8340;p.x=Alameda.boca-8340;p.y=460;for(let i=0;i<5;i++)tick();const a=route.stairs;p.y=390;for(let i=0;i<3;i++)tick();return [route.safe.papel,a,route.stairs>0]"); ok(r == [True, 0, True], "tras reabrir el juego sigue leído, y se baja acercándose a la boca del Metro", r)
     # ---------- 5 · STAGE 1 CLEAR ----------
     r = run(pg, "while(mode==='fight')tick();return [mode,score,kills,Math.round(p.hp)]")
     pg.wait_for_timeout(200); t = pg.inner_text("#cierreTabla")

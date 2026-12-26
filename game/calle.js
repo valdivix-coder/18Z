@@ -10,17 +10,19 @@ const Calle=(()=>{
   // [x del mundo, pieza, espejo, fuegos [dx, dy, tamaño], humo [dx, dy, tamaño]]. Las barricadas se dibujan aquí mismo.
   const COSAS=[
     [716,'barricada',0,[[4,-26,30]],[4,-60,24]],
-    [1556,'quemado',0,[[-50,-46,30]],[-50,-84,28]],
-    [2010,'auto',1,[[4,-56,38],[-62,-48,20]],[6,-96,36]],
-    [2580,'barricada',1,[[0,-26,38]],[0,-70,28]],
-    [3560,'micro',0,[[-172,-96,52],[-112,-104,28],[-190,-30,34],[-138,-176,40]],[-160,-200,50]],
-    [4770,'quemado',1,[[50,-46,34]],[48,-86,30]],
-    [5340,'barricada',0,[[-6,-26,36]],[-6,-66,28]],
-    [5700,'auto',0,[[-14,-56,44],[64,-40,22],[-84,-34,18]],[-8,-100,42]],
-    [6330,'quemado',1,[[50,-44,40],[-20,-56,24]],[48,-88,40]],
-    [6640,'barricada',1,[[2,-26,42]],[2,-70,32]],
-    [7216,'auto',1,[[10,-56,40]],[8,-98,38]],
-    [7930,'barricada',0,[[0,-26,40]],[0,-68,34]]
+    [1540,'quemado',0,[[-50,-46,30]],[-50,-84,28]],
+    [1748,'auto',1,[[4,-56,38],[-62,-48,20]],[6,-96,36]],
+    [2716,'barricada',1,[[0,-26,38]],[0,-70,28]],
+    [3240,'quemado',0,[[-50,-46,34]],[-50,-84,30]],
+    [3700,'barricada',0,[[0,-26,36]],[0,-68,28]],
+    [4760,'micro',0,[[-172,-96,52],[-112,-104,28],[-190,-30,34],[-138,-176,40]],[-160,-200,50]],
+    [5970,'quemado',1,[[50,-46,34]],[48,-86,30]],
+    [6540,'barricada',0,[[-6,-26,36]],[-6,-66,28]],
+    [6900,'auto',0,[[-14,-56,44],[64,-40,22],[-84,-34,18]],[-8,-100,42]],
+    [7530,'quemado',1,[[50,-44,40],[-20,-56,24]],[48,-88,40]],
+    [7840,'barricada',1,[[2,-26,42]],[2,-70,32]],
+    [8416,'auto',1,[[10,-56,40]],[8,-98,38]],
+    [9130,'barricada',0,[[0,-26,40]],[0,-68,34]]
   ];
   const TECHO=PIE-196;                            // por donde se camina arriba de la micro
   const h=n=>{const s=Math.sin(n*127.1+31.7)*43758.5453;return s-Math.floor(s);};
@@ -59,7 +61,7 @@ const Calle=(()=>{
     for(const [x,y,r] of [[-40,-9,22],[42,-8,21],[0,-10,23],[-20,-26,20],[22,-25,19]])rueda(ctx,x,y,r);
   }
   // Cuánto hay de todo, según el tramo: en La Moneda recién empieza; en la plaza ya no queda nada en su lugar.
-  const cuanto=x=>Math.max(.35,Math.min(1,.35+x/5600*.65));
+  const cuanto=x=>Math.max(.35,Math.min(1,.35+x/6800*.65));
   function fondo(ctx,r,hoja){                     // detrás del velo del atardecer: lo que hay parado en la calle
     const cam=Math.round(r.cam);
     for(const [mx,que,al] of COSAS){

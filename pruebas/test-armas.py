@@ -124,7 +124,7 @@ with sync_playwright() as pw:
        "el daño llega tras los pasos de preparar de cada pieza (5, 7 y 11 frente a los 2 del puño)", [base]+[primer_daño(t) for t in ("bate","letrero","semaforo")])
 
     # ---------- 5 · cambiar: un unico espacio, sin duplicar ----------
-    ir(pg, 3360, 390, index=2)
+    ir(pg, 4140, 390, index=2)
     puno(pg, 2)
     q = pg.evaluate("probe('route.deco.b.find(z=>z.id===`S01`)')")
     ok(q is not None, "S01: dos contactos sueltan la placa como arma")
@@ -134,7 +134,7 @@ with sync_playwright() as pw:
     pg.evaluate("probe('press(`equip`);for(let i=0;i<3;i++)tick();release(`equip`);0')")
     st = pg.evaluate("probe('[p.arma,route.deco.c.includes(`S01`)]')")
     ok(st == [{"id": "letrero", "usos": 3}, True], "cambiar reemplaza el bate por el letrero (3 usos) sin duplicar", st)
-    ir(pg, 5520, 455, index=3)
+    ir(pg, 6720, 455, index=3)
     puno(pg, 2)
     ok(pg.evaluate("probe('route.deco.b.some(z=>z.id===`P01`)')"), "P01: el semaforo averiado suelta un tramo tras dos contactos")
 

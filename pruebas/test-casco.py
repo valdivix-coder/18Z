@@ -134,7 +134,7 @@ with sync_playwright() as pw:
       nace();p.eq=null;route.tomadas.clear();p.arma={id:'bate',usos:2};va();const of=p.ofrece;paso();o.ofrece=[!!p.eq,of?.id,of===p.ofrece];press('equip');release('equip');o.cambia=[p.eq?.tipo,p.arma];
       const d=Alameda.decorado.find(o=>o.k==='arma');route.deco.b=[{id:d.id,x:route.cam+600,y:421}];p.x=600;p.y=421;paso();const tiene=p.ofrece?.tipo;press('equip');release('equip');o.vuelta=[tiene,p.arma?.id,p.eq];
       const c=Armas.cobre;Armas.cobre=null;route.tomadas.clear();o.sinDibujo=via.recogidas(route).length;Armas.cobre=c;return o""")
-    ok(r["hay"] == [1, 2760, 440, "cobre"] and r["lejos"], "un casco de minero, uno solo, en la vereda después de la Biblioteca", r)
+    ok(r["hay"] == [1, 3960, 440, "cobre"] and r["lejos"], "un casco de minero, uno solo, en la vereda después de la Biblioteca", r)
     ok(r["toma"] == ["cobre", 8, 0], "con las manos libres se toma al pasar y no vuelve", r)
     ok(r["ofrece"] == [False, "C01", True] and r["cambia"] == ["cobre", None], "con un arma en la mano solo se ofrece; al aceptar, la suelta", r)
     ok(r["vuelta"][0] == r["vuelta"][1] and r["vuelta"][1] and r["vuelta"][2] is None, "y al tomar un arma de la calle se pierde el casco", r)
@@ -163,6 +163,8 @@ with sync_playwright() as pw:
         r = run("""const log=[];let tomo=0,uso=0,guardo=null;mode='fight';cancelAnimationFrame(frame);
           for(let t=0;t<20000&&active();t++){const atras=route.safe.index===5&&!route.safe.papel&&route.cam+p.x>papelX()+20;
             if(route.locked){release('right');release('left');}else if(atras){release('right');press('left');}else{release('left');press('right');}
+            // quien ve el casco en la vereda camina hasta el: por la vereda, no solo de largo
+            const L=via.recogidas(route)[0],dy=L&&Math.abs(L.x-route.cam-p.x)<200?L.y-p.y:0;release('up');release('down');if(Math.abs(dy)>6)press(dy>0?'down':'up');
             """ + ayuda.PELEA + """
             const old=route.safe.index,a=p.eq?.municion;""" + ayuda.TOMA + """tick();if(p.eq&&a===undefined)tomo++;if(p.eq?.municion<a||(!p.eq&&a))uso++;
             if(mode==='lectura'){release('right');release('left');""" + ayuda.LEE + """;press('right');}
@@ -178,7 +180,7 @@ with sync_playwright() as pw:
     ok(r[0] == 14 and r[1] and r[2], "los doce destinos de PRUEBAS caben sin desplazar en 640 x 360", r)
     m.evaluate("()=>{document.querySelector('[data-nivel=casco]').click();}"); m.evaluate("document.getElementById('goBtn').click()")
     m.wait_for_function("Arena.state.mode==='fight'"); m.wait_for_function("!!Armas.cobre")
-    r = m.evaluate("probe(\"[route.via,route.safe.index,kills,via.recogidas(route).length,Math.round(2760-route.cam-p.x),!localStorage.getItem('18z.run.v1.'+hero.id)]\")")
+    r = m.evaluate("probe(\"[route.via,route.safe.index,kills,via.recogidas(route).length,Math.round(3960-route.cam-p.x),!localStorage.getItem('18z.run.v1.'+hero.id)]\")")
     ok(r[:4] == ["alameda", 2, 7, 1] and 300 < r[4] < 700 and r[5], "«Casco minero» deja a pasos del casco, en una partida aparte", r)
     ctx.close()
     ok(not fallos, "sin errores de JavaScript", fallos[:3])

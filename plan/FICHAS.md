@@ -259,7 +259,7 @@ código | R15 | test-ruta test-combate test-fisica test-audio test-inicio test-b
 
 **Cambiada en B106.** Por decisión de Simón deja de ser opcional: es Paco Zombie, jefe fijo de Metro Baquedano. Ver [La Víspera](vispera/PLAN.md).
 
-Evidencia `pruebas/test-blindado.py` solo la plaza lo recibe
+Evidencia `pruebas/test-blindado.py` botar el semáforo ya no cambia a nadie de la plaza
 
 ## R17 · Verificar la ruta completa y la postal
 código | R16 | test-ruta test-metro test-ramadas test-fonda test-transiciones test-inicio test-sw test-continuidad

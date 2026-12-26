@@ -29,7 +29,7 @@ with sync_playwright() as pw:
         pg.evaluate("h=>localStorage.setItem('18z.hero',h)", "pedrito"); pg.reload(); pg.wait_for_selector("#title.ready")
         pg.evaluate("h=>{SEL.entrar(true);document.querySelectorAll('#slots .slot')[GRILLA.findIndex(x=>x.id===h)].click()}", "pedrito"); pg.wait_for_timeout(450)
         pg.tap("#goBtn"); pg.wait_for_function("Arena.state.mode==='fight'")
-        pg.evaluate("probe('cancelAnimationFrame(frame);foes=[];reserve=[];route.safe.index=3;route.safe.kills=13;kills=13;route.locked=false;route.cam=5000;p.x=400;p.y=421;p.face=1;p.inv=0;p.hp=100;0')")
+        pg.evaluate("probe('cancelAnimationFrame(frame);foes=[];reserve=[];route.safe.index=3;route.safe.kills=13;kills=13;route.locked=false;route.cam=6200;p.x=400;p.y=421;p.face=1;p.inv=0;p.hp=100;0')")
         return ctx, pg, fallos
 
     # ---------- 1 · donde y como sale ----------
@@ -109,7 +109,7 @@ with sync_playwright() as pw:
     r = P("const e=foes[0];e.cool=9;const o=[];for(let i=0;i<6;i++){damage(e,5,1,'hit');freeze=0;o.push(e.esc?.fase||'');for(let j=0;j<8;j++)tick();}return o")
     ok(r[:5] == [""] * 5 and r[5] == "aviso", "al sexto golpe seguido contesta con un empujón avisado: no hay encadenado infinito", r)
     blind(pg, gap=100)
-    r = P("const e=foes[0];route.cam=7000;route.safe.index=4;route.deco.e.P02=0;route.deco.b=[];e.hp=125;e.guard=false;damage(e,10,1,'hit');const b=route.deco.b.map(q=>[q.id,Alameda.limpiarDeco({v:1,e:{P02:2},c:[],b:[q]}).b.length]);return [e.fase2,e.guard,e.hp,b]")
+    r = P("const e=foes[0];route.cam=8200;route.safe.index=4;route.deco.e.P02=0;route.deco.b=[];e.hp=125;e.guard=false;damage(e,10,1,'hit');const b=route.deco.b.map(q=>[q.id,Alameda.limpiarDeco({v:1,e:{P02:2},c:[],b:[q]}).b.length]);return [e.fase2,e.guard,e.hp,b]")
     ok(r == [True, False, 115, [["P02", 1]]], "a media vida pierde el escudo y suelta el bastón, que el control acepta", r)
     r = P("const e=foes[0];e.hp=240;e.fase2=false;damage(e,125,1,'hit');return route.deco.b.length"); ok(r == 1, "un solo bastón por partida", r)
     r = P("const e=foes[0];freeze=0;e.fase2=true;e.esc=null;e.hurt=0;e.cool=0;p.x=300;e.x=520;e.y=p.y=421;p.inv=0;p.hp=100;let n=0;while(!e.warn&&n<60){tick();n++}const a=e.warn;while(e.warn||e.dash)tick();return [a>0,p.hp]")
@@ -117,9 +117,9 @@ with sync_playwright() as pw:
     r = P("const e=foes[0];e.rest=0;e.cool=0;p.x=300;p.hp=100;p.inv=0;p.hurt=0;e.x=520;e.y=p.y=421;let n=0;while(!e.warn&&n<60){tick();n++}p.y=460;while(e.warn||e.dash)tick();return [p.hp,e.rest>0]")
     ok(r == [100, True], "cambiar de carril lo esquiva y lo deja expuesto", r)
     for tipo in ("hit", "kick", "power", "item", "throw"):
-        for x, lim in ((60, 7110), (900, 7560)):
+        for x, lim in ((60, 8310), (900, 8760)):
             blind(pg)
-            r = P("route.cam=7000;route.safe.index=4;route.papelX=undefined;route.chain=0;route.killStep=-9999;const e=foes[0];e.x=%d;e.guard=false;e.fase2=true;const k=kills,s=score;damage(e,999,1,'%s');return [kills-k,score-s,route.papelX]" % (x, tipo))
+            r = P("route.cam=8200;route.safe.index=4;route.papelX=undefined;route.chain=0;route.killStep=-9999;const e=foes[0];e.x=%d;e.guard=false;e.fase2=true;const k=kills,s=score;damage(e,999,1,'%s');return [kills-k,score-s,route.papelX]" % (x, tipo))
             ok(r == [1, 500, lim], "cae con «%s»: una baja, 500 puntos y el papel siempre antes de la escalera" % tipo, r)
     q = P("route.papelX=undefined;foes=[];route.safe.index=4;route.deco.e.P02=2;route.deco.b=[{id:'P02',x:7300,y:421}];route.deco.c=[];route.cam=6900;p.x=400;p.y=421;p.arma=null;p.cool=0;freeze=0;route.locked=true;foes=[{x:900,y:460,hp:60,face:-1,cool:99,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];for(let i=0;i<6;i++)tick();press('equip');for(let i=0;i<3;i++)tick();release('equip');return p.arma")
     ok(q == {"id": "baston", "usos": 6}, "su bastón se toma en plena pelea, con seis usos", q)
@@ -127,17 +127,17 @@ with sync_playwright() as pw:
     ok(tabla == [4, 4, 10, 153, 23, 6, 1], "bastón retráctil: 4/4/10, alcance 153, daño 23, seis usos, un blanco", tabla)
     ok(sorted(pg.evaluate("probe('Object.keys(via.armas)')")) == ["baston", "bate", "letrero", "semaforo"], "sin arma de fuego en este corte")
     pg.evaluate("probe('window.__s=0;const o=A.sirena;A.sirena=function(){window.__s++;return o.apply(this,arguments)};0')")
-    pg.evaluate("probe('cancelAnimationFrame(frame);route.locked=false;route.safe.index=3;route.deco.e.P01=1;route.cam=5520-400-60;p.x=400;p.y=455;p.face=1;p.arma=null;p.cool=0;p.attack=0;foes=[];press(`hit`);for(let i=0;i<4;i++)tick();release(`hit`);for(let i=0;i<40;i++)tick();0')")
+    pg.evaluate("probe('cancelAnimationFrame(frame);route.locked=false;route.safe.index=3;route.deco.e.P01=1;route.cam=6720-400-60;p.x=400;p.y=455;p.face=1;p.arma=null;p.cool=0;p.attack=0;foes=[];press(`hit`);for(let i=0;i<4;i++)tick();release(`hit`);for(let i=0;i<40;i++)tick();0')")
     ok(pg.evaluate("window.__s") == 1, "al caer el semáforo suena la sirena distorsionada")
     ok(not fallos, "jefe: sin errores", fallos[:2])
     ctx.close()
 
     # ---------- 5 · el control valida P02 ----------
     ctx, pg, fallos = nueva()
-    pg.evaluate("probe('route.deco.e.P02=2;route.deco.b=[{id:`P02`,x:5300,y:420}];checkpoint(true);0')")
+    pg.evaluate("probe('route.deco.e.P02=2;route.deco.b=[{id:`P02`,x:6500,y:420}];checkpoint(true);0')")
     g = pg.evaluate("probe('route.safe.deco')")
-    ok(g and g["b"] == [{"id": "P02", "x": 5300, "y": 420}], "el baston pendiente en la plaza viaja en el control", g)
-    for nombre, x, y in (("fuera de la plaza", 100, 420), ("fuera del corredor", 5300, 50)):
+    ok(g and g["b"] == [{"id": "P02", "x": 6500, "y": 420}], "el baston pendiente en la plaza viaja en el control", g)
+    for nombre, x, y in (("fuera de la plaza", 100, 420), ("fuera del corredor", 6500, 50)):
         r = pg.evaluate("""a=>probe(`(()=>{const s={...route.safe,deco:{v:1,e:{P02:2},c:[],b:[{id:'P02',x:${a[0]},y:${a[1]}}]}};via.save(hero.id,s);const r=via.create(hero.id,true);return [r.deco.b.length,r.safe.deco===undefined];})()`)""", [x, y])
         ok(r == [0, True], "P02 con posicion invalida (" + nombre + ") se descarta", r)
     ok(not fallos, "control: sin errores", fallos[:2])

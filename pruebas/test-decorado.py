@@ -57,7 +57,7 @@ with sync_playwright() as pw:
     ok(tabla == [["M01", 405, 390, 2, "peso", 100], ["M02", 1090, 451, 1, "pan", 10],
                  ["M03", 1280, 390, 2, "peso", 500], ["M04", 1350, 390, 2, "peso", 500],
                  ["M05", 1420, 390, 2, "peso", 500], ["K01", 1870, 456, 2, "arma", "bate"],
-                 ["S01", 3360, 390, 2, "arma", "letrero"], ["P01", 5520, 455, 2, "arma", "semaforo"], ["B01", 7130, 389, 2, "corazon", 15]],
+                 ["S01", 4140, 390, 2, "arma", "letrero"], ["P01", 6720, 455, 2, "arma", "semaforo"], ["B01", 8330, 389, 2, "corazon", 15]],
        "los nueve objetos con su ID, sitio, contactos y premio exactos", tabla)
     ok(pg.evaluate("probe('via.VUELTO_MAX')") == 1600, "el tope del vuelto es $1.600 (100 + 3 x 500)")
     ok(pg.evaluate("probe('Fonda.golpeObjeto===undefined&&Fonda.recoger===undefined')"), "el decorado es de la Alameda: la Fonda no lo tiene")
@@ -188,7 +188,7 @@ with sync_playwright() as pw:
 
     # ---------- 8 · B01: el botiquin del Metro ----------
     ctx, pg, fallos = nueva()
-    ir(pg, 7130, 389, index=5)
+    ir(pg, 8330, 389, index=5)
     r = puno(pg, 2)
     ok(r[0] == {"B01": 2} and r[1] == [] and r[2] == ["B01"], "el botiquin se rompe con dos contactos y lo que trae se toma solo", r)
     pg.evaluate("probe('route.deco.c=[];route.nace=null;route.deco.b=[{id:`B01`,x:7106,y:389}];p.hp=90;p.colacion=null;cancelAnimationFrame(frame);route.cam=6706;p.x=400;p.y=389;for(let i=0;i<4;i++)tick();0')")

@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         return p.evaluate('s=>probe(s)','(()=>{cancelAnimationFrame(frame);'+code+'})()')
     ok(run('return route && !foes.length && !route.locked'),'campaña sin combate prematuro')
     ok(p.evaluate("!Alameda.get('no-existe') && Alameda.sectors.every(s=>s.exit==='clear'||Alameda.get(s.exit))"),'destinos válidos')
-    ok(p.evaluate('Alameda.length===8100'),'longitud del mundo')
+    ok(p.evaluate('Alameda.length===9300'),'longitud del mundo')
     # Por ID y no por posicion en la grilla: desde que va alfabetica,
     # «el primer jugable» dejo de ser Pedrito, y mas abajo esta prueba
     # recarga y espera encontrar la partida guardada del personaje por
@@ -31,8 +31,8 @@ with sync_playwright() as pw:
         return teles.length===3 && teles.every(o=>Alameda.lugar(o.x)==='Galería BCD') &&
           Alameda.lugar(570)==='La Moneda' && Alameda.lugar(959)==='La Moneda' &&
           Alameda.lugar(Alameda.muro.x)==='El Kioskito' &&
-          Alameda.lugar(2750)==='Biblioteca Nacional' && Alameda.gam(4900) &&
-          Alameda.lugar(5970)==='Plaza Baquedano' && Alameda.lugar(7620)==='Metro Baquedano';
+          Alameda.lugar(2200)==='Universidad de Chile' && Alameda.lugar(3950)==='Biblioteca Nacional' && Alameda.gam(6100) &&
+          Alameda.lugar(7170)==='Plaza Baquedano' && Alameda.lugar(8820)==='Metro Baquedano';
         """),'palacio despejado y tres televisores delante de BCD, antes del kiosco')
     ok(run("""const c=document.createElement('canvas').getContext('2d'),capas=[];
         const dibuja=c.drawImage.bind(c);
@@ -59,7 +59,7 @@ with sync_playwright() as pw:
           if(!row.every((v,i)=>i%4!==3||v===255))throw Error('vacío en el fondo');
           return pencil.canvas.toDataURL('image/jpeg',.5);
         }
-        const path=[0,600,1140,1860,2820,4070,5000,6520,7140];
+        const path=[0,600,1140,1860,3060,4020,5270,6200,7720,8340];
         for(const cam of path)samples.push(visit(cam));
         return new Set(samples).size===path.length && path.reverse().every(cam=>visit(cam)===samples.pop());
         """),'fondos continuos y reversibles en las siete transiciones')
@@ -77,7 +77,7 @@ with sync_playwright() as pw:
             const old=route.safe.index;
             """+ayuda.TOMA+"""tick();
             if(mode==='lectura'){release('right');release('left');"""+ayuda.LEE+""";press('right');}      // el papel: obligatorio
-            if(route.cam<0||route.cam>7140)throw Error('cámara');
+            if(route.cam<0||route.cam>8340)throw Error('cámara');
             if(old!==route.safe.index){
               if(foes.length||reserve.length)throw Error('puerta prematura');
               log.push(kills);

@@ -204,7 +204,7 @@ window.Arena = (() => {
      Se abren solas una vez por personaje: los noticieros al empezar una campaña nueva, el televisor y el kiosko al
      pasar sin enemigos. El papel de Paco Zombie es obligatorio y su estado (`safe.papel`) viaja en el guardado:
      cae al suelo, se ve, y se lee con su boton (B138; antes se abria solo al pisarlo). */
-  const memoVisto=new Map(),PAPEL_Y=424,papelX=()=>route.papelX??7500;
+  const memoVisto=new Map(),PAPEL_Y=424,papelX=()=>route.papelX??Alameda.boca-38;
   const visto=h=>{try{const v=JSON.parse(localStorage.getItem('18z.visto.v1.'+h));if(v&&typeof v==='object')return v;}catch{}return memoVisto.get(h)||{};};
   function marcaVisto(k){const v={...visto(hero.id),[k]:1};memoVisto.set(hero.id,v);try{localStorage.setItem('18z.visto.v1.'+hero.id,JSON.stringify(v));}catch{}}
   const leidas=k=>{try{const v=JSON.parse(localStorage.getItem('18z.'+k+'.v1'));return Array.isArray(v)?v.filter(x=>typeof x==='string'):[];}catch{return [];}};
@@ -242,7 +242,15 @@ window.Arena = (() => {
   }
   // La carta sale del bolsillo cuando Paco termina de desplomarse y planea hasta el suelo: recien ahi se puede leer.
   const CARTA={sale:26,cae:54},cartaEnSuelo=()=>route?.safe.index===5&&!route.safe.papel&&(route.papelT==null||steps-route.papelT>=CARTA.sale+CARTA.cae);
+  // B142 · la estatua viviente: se le deja un billete con el mismo botón de leer y de ver, también en plena pelea. `Estatua` (game/estatua.js) lleva el saludo.
+  const frenteEstatua=()=>active()&&route?.via==='alameda'&&!route.stairs&&!Estatua.saluda(route.estatua)&&Estatua.cerca(route.cam+p.x,p.y);
+  function dejaBillete(){route.propina++;Estatua.deja(route.estatua);route.estatua.de={x:p.x+p.face*30,y:p.y-96*hondo(p.y)};p.missUntil=0;}
+  function estatuaTick(){
+    if(route?.via!=='alameda')return;
+    const s=Estatua.paso(route.estatua);if(s&&s!=='termina')A.fx(s,Estatua.LUGAR.x-route.cam);
+  }
   function lugarLectura(){
+    if(frenteEstatua()&&Alameda.billetes(route).length)return 'estatua';
     if(!active()||!route||route.via!=='alameda'||route.locked||route.stairs||foes.length||reserve.length)return '';
     const w=route.cam+p.x,m=Alameda.muro;
     if(cartaEnSuelo()&&Math.abs(w-papelX())<82&&Math.abs(p.y-PAPEL_Y)<62)return 'papel';
@@ -253,6 +261,7 @@ window.Arena = (() => {
   function mirar(){
     const id=lugarLectura();
     if(!id)return;
+    if(id==='estatua'){dejaBillete();return;}
     if(id==='papel'){leer(Historia.papel(hero),()=>{route.safe.papel=true;route.respiro=75;checkpoint();notice('NUEVO OBJETIVO   /   BAJA AL METRO',90);},false);return;}
     leer(id==='tele'?Historia.tele(hero):Historia.kiosco(Alameda.portadas,hero),()=>marcaVisto(id));
   }
@@ -260,9 +269,10 @@ window.Arena = (() => {
   function lecturaTick(){
     const id=lugarLectura(),boton=$('mirar');
     boton.hidden=!id;
-    if(id&&boton.dataset.lugar!==id){
-      boton.dataset.lugar=id;
-      boton.textContent=(dedo()?'':'ESPACIO  ·  ')+({tele:'VER TRANSMISIÓN',kiosco:'LEER PORTADAS',papel:'LEER LA CARTA'})[id];
+    const clave=id==='estatua'?id+Alameda.billetes(route)[0]:id;boton.classList.toggle('pelea',!!id&&!!route?.locked);
+    if(id&&boton.dataset.lugar!==clave){
+      boton.dataset.lugar=clave;
+      boton.textContent=(dedo()?'':'ESPACIO  ·  ')+({tele:'VER TRANSMISIÓN',kiosco:'LEER PORTADAS',papel:'LEER LA CARTA',estatua:'DEJAR $'+Alameda.billetes(route)[0]})[id];
     }
     if(route?.papelT!=null&&!route.safe.papel&&steps-route.papelT===CARTA.sale+CARTA.cae)A.fx('carta',papelX()-route.cam);
   }
@@ -340,7 +350,7 @@ window.Arena = (() => {
       if(route.banner>0)hint=route.noticeSegunda&&route.banner<=route.noticeMitad?route.noticeSegunda:route.notice;
       else if(p.ofrece?.urbano)hint=(dedo()?'TOCA SU DIBUJO':'ESPACIO')+'   /   '+(p.arma||p.eq?'CAMBIA POR ':'TOMA ')+nombreOferta(p.ofrece);   // R15: se ofrece al acercarse
       else{
-        hint=Horda.pista(route.horda,foes,p.x)||via.pista(route,dedo());
+        hint=Horda.pista(route.horda,foes,p.x)||(frenteEstatua()&&!Alameda.billetes(route).length?'NO TE QUEDA NI UN BILLETE   /   ROMPE LAS TELES':'')||via.pista(route,dedo());
         if(hint.endsWith('LEERLA')){const d=papelX()-route.cam-p.x;hint=d<-40?'◂   '+hint:d>40?hint+'   ▸':hint;}      // el papel puede quedar a la espalda
       }
     }
@@ -349,6 +359,7 @@ window.Arena = (() => {
       if(esLucia())hint=f==='entra'?'LA VIEJA LUCÍA   /   AHORA MANDA ELLA':f==='sacos'?'¡SACOS!   /   SAL DE LA SOMBRA':f==='aire'||f==='fuego'?'¡FUEGO!   /   AL CARRIL LIBRE':f==='recupera'?'¡AHORA!   /   QUEDÓ SIN AIRE':'LLEGAN SUS SEGUIDORAS';
       else hint=steps<route.duelo.grito?'«'+Jefes.EMPERADOR.grito+'»':f==='expuesto'?'¡AHORA!   /   PÉGALE A LAS MEDALLAS':f==='regrupo'?'SU UNIFORME RESISTE   /   ESPERA LAS MEDALLAS':'¡CARGA!   /   CAMBIA DE CARRIL';
     }
+    else if(route?.via==='alameda'&&Estatua.hechiza(route.estatua)&&foes.length)hint='LA ESTÁN MIRANDO   /   ¡APROVECHA!';
     else if(foes.some(e=>e.paco&&steps<e.saluda))hint='PACO ZOMBIE   /   CUIDADO CON EL ESCUDO';
     else if(foes.some(e=>e.paco&&steps<e.pierde&&!e.warn&&!e.dash&&!e.esc))hint='¡PERDIÓ EL ESCUDO!   /   TOMA SU BASTÓN';
     else if(foes.some(e=>e.esc?.fase==='aviso'))hint='¡EMPUJÓN!   /   CAMBIA DE CARRIL';
@@ -669,7 +680,7 @@ window.Arena = (() => {
     }
     if(via===Linea2&&route.safe.mc&&route.safe.sinMc){route.antes=p.colacion;alConductor();}
     // «Casco minero» de PRUEBAS: pasada la Biblioteca, con el casco a la vista.
-    if(laboratorio18&&via===Alameda&&laboratorio18.punto==='casco'){route=via.create(choice.id,false,{index:2,kills:7});reset();}
+    if(laboratorio18&&via===Alameda&&laboratorio18.punto==='casco'){route=via.create(choice.id,false,{index:2,kills:7});route.cam=Alameda.cobre.x-870;route.x=400;reset();}
     // «El que baila» y «Chinchineros» de PRUEBAS: llegan en la primera pelea.
     if(laboratorio18&&via===Alameda&&laboratorio18.punto==='baile'){route=via.create(choice.id,false,{index:2,kills:7,visita:2});route.pronto=true;reset();}
     if(laboratorio18&&via===Ramadas&&laboratorio18.punto==='chinchin'){route=via.create(choice.id,false,{index:1,visita:1});reset();}
@@ -1124,6 +1135,10 @@ window.Arena = (() => {
     if(restos.length>CAIDO.tope)restos.shift();
   }
   // Los que están tirados en la Alameda desde antes de llegar: el mismo dibujo, quieto, hasta que les toca levantarse.
+  const estatuaEnCalle=()=>{
+    if(route?.via!=='alameda'||route.stairs)return [];const x=Estatua.LUGAR.x-route.cam;if(x<-120||x>1080)return [];
+    return [{y:Estatua.LUGAR.y,estatua:()=>Estatua.dibuja(ctx,art[4+via.assets.indexOf('estatua-01')],route.estatua,Math.round(x),Estatua.LUGAR.y,hondo(Estatua.LUGAR.y),steps,REDUCE,route.propina)}];
+  };
   const tirados=()=>(route&&via.tendidos?.(route)||[]).map(q=>({cuerpo:true,x:q.x,y:q.y,face:1,dir:1,heavy:q.role==='heavy',traza:null,stride:0,attack:0,desde:steps-30}));
   function caidosTick(){
     if(!restos.length)return;
@@ -1177,7 +1192,7 @@ window.Arena = (() => {
     kills++;
     if(e.horda&&route?.horda&&(route.horda.cayo=(route.horda.cayo||0)+1)%Horda.REGLA.colacion===0)suelta('sopaipilla',e.x,e.y);      // iban a clases: llevaban colación
     if(e.paco&&route){
-      route.papelX=Math.round(Math.min(7560,Math.max(7110,route.cam+e.x)));route.papelT=steps;route.papelDe=e.y;      // cae y deja el papel ahi mismo
+      route.papelX=Math.round(Math.min(Alameda.boca+22,Math.max(Alameda.boca-428,route.cam+e.x)));route.papelT=steps;route.papelDe=e.y;      // cae y deja el papel ahi mismo
       suelta('completo',papelX()-route.cam-150,436);
     }
     if(route){
@@ -2158,6 +2173,7 @@ window.Arena = (() => {
     advanceEffects();
     for(const q of tragos)q.k++;tragos=tragos.filter(q=>q.k<16);
     foes=foes.filter(e=>e.hp>0||(yace(e),false));caidosTick();if(route)Publico.paso(route,via,foes,p);
+    estatuaTick();const embobados=route?.via==='alameda'&&Estatua.hechiza(route.estatua);
     const ritmo=route&&!assisted&&via.ritmo?.(route)||1;
     for(const e of foes){
       if(e===p.grip?.e||e.tren)continue;
@@ -2166,6 +2182,11 @@ window.Arena = (() => {
       if(e.hurt&&(e.push||!e.horda)){e.x=capped(e.x+e.push*dt,...Entradas.topes(e));e.push*=.86;}
       if(e.hurt){e.baila=0;continue;}
       if(Entradas.llega(e)){const s=Entradas.suena(e);if(s)A.fx(s,e.x);if(Entradas.anda(e,dt))continue;}
+      if(embobados&&!e.jefe){                               // B142: la estatua se movió. Nadie ataca ni camina hasta que termine; se les puede pegar igual
+        e.wind=e.attack=e.warn=e.dash=0;e.lanza=false;e.cool=Math.max(e.cool,.5);e.face=Math.sign(Estatua.LUGAR.x-route.cam-e.x)||e.face;
+        if(e.esc){e.esc=null;e.guard=e.guard0!==false&&!assisted;}
+        continue;
+      }
       if(e.baila>0||e.huye>0){                              // lo hicieron bailar, o retrocede ante el bombo: en los dos casos no ataca
         e.wind=e.attack=e.warn=e.dash=0;e.cool=Math.max(e.cool,.4);e.stride+=dt*.9;
         if(e.baila>0)e.baila--;
@@ -3216,7 +3237,11 @@ window.Arena = (() => {
       const sube=a=>a===p?0:(route.nivel||0)-(via.altura?.(route.cam+a.x)??(route.nivel||0));      // en la escalera de la combinación cada uno pisa su propio peldaño
       const pisa=a=>{const d=route?sube(a):0;if(!d){sprite(a);return;}ctx.save();ctx.translate(0,d);sprite(a);ctx.restore();};
       for(const q of [...restos,...tirados()].sort((a,b)=>a.y-b.y))pisa({...q,x:q.x-piso()});      // los tendidos van debajo de todos los que siguen en pie
-      for(const actor of [...caido(),...foes.filter(e=>e.x>-160&&e.x<1120),p,...Aliados.cuerpos(route?.aliado)].sort((a,b)=>a.y-b.y)) actor.aliado?Aliados.dibuja(ctx,actor,hondo(actor.y),now,REDUCE):pisa(actor);
+      for(const actor of [...caido(),...foes.filter(e=>e.x>-160&&e.x<1120),p,...Aliados.cuerpos(route?.aliado),...estatuaEnCalle()].sort((a,b)=>a.y-b.y)) actor.estatua?actor.estatua():actor.aliado?Aliados.dibuja(ctx,actor,hondo(actor.y),now,REDUCE):pisa(actor);
+      if(route?.via==='alameda'&&!route.stairs){
+        const x=Estatua.LUGAR.x-route.cam,z=hondo(Estatua.LUGAR.y);if(route.estatua.de)Estatua.billete(ctx,route.estatua,route.estatua.de,x,Estatua.LUGAR.y,z);
+        if(Estatua.hechiza(route.estatua)&&route.estatua.k<Estatua.MIRAN[0]+66)for(const e of foes)if(e.hp>0&&!Entradas.llega(e)&&e.x>20&&e.x<940)Horda.globo(ctx,e.x,e.y-(e.heavy?196:186)*hondo(e.y),'¡OH!',REDUCE?.8:.8*Math.min(1,.4+(route.estatua.k-Estatua.MIRAN[0])/14));
+      }
       if(steps<p.comio&&!route?.stairs)text('¡COLACIÓN!',p.x,p.y-(204+(REDUCE?0:(steps+80-p.comio)*.35))*hondo(p.y),21,'#c5ff48','center');
       if(route?.papelT!=null&&!route.safe.papel&&!route.stairs){const k=steps-route.papelT-CARTA.sale-CARTA.cae;if(k>=0&&k<90)Horda.globo(ctx,p.x+p.face*6,p.y-196*hondo(p.y),'¡!',REDUCE?1:Math.min(1,.5+k/9));}
       if(route?.horda&&!route.stairs&&steps>=p.susto&&!(steps<p.alivio)&&foes.filter(e=>e.horda&&Math.abs(e.x-p.x)<150).length>5)Horda.aqui(ctx,p.x,p.y-(188+(REDUCE?0:4*Math.sin(steps*.16)))*hondo(p.y),hero.color,1);

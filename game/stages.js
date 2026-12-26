@@ -4,10 +4,11 @@ const Alameda=(()=>{
   const SALE=(role,de,x,y,espera=0)=>({role,de,x,y,espera});
   const map=[
     ['moneda','La Moneda',1600,570,0,[['walk','walk','walk'],['walk',SALE('walk','suelo',840,446),'walk']]],
-    ['kiosco','Centro',1400,610,1,[['walk',SALE('walk','suelo',2430,444),'walk','walk'],['walk','heavy',SALE('walk','tapa',2150,436),'walk']]],
-    ['cerro','Santa Lucía',1800,800,-1,[['walk','runner',SALE('walk','techo',3690,430),'walk','walk'],['heavy',SALE('walk','techo',3560,414),'runner','walk','walk']]],
-    ['plaza','Plaza Baquedano',2200,1170,2,[['walk','runner',SALE('walk','suelo',6190,446),'walk',SALE('heavy','suelo',5770,410)],['heavy',SALE('walk','tapa',5980,440),'runner','walk','runner'],['runner','walk','heavy','runner','walk','walk']]],
-    ['metro','Metro Baquedano',1100,410,3,[['walk','runner',SALE('walk','suelo',7690,448),'heavy','walk','runner'],['paco',SALE('walk','tapa',7330,446,200),SALE('walk','suelo',7810,408,420),'walk']]]
+    // B142: 1.200 más de calle, con la Casa Central y San Francisco. La pelea del Centro es frente a la Universidad de Chile, donde está la estatua viviente.
+    ['kiosco','Centro',2600,650,1,[['walk',SALE('walk','suelo',2620,446),'walk','walk'],['walk','heavy',SALE('walk','tapa',2130,440),'walk']]],
+    ['cerro','Santa Lucía',1800,500,-1,[['walk','runner',SALE('walk','techo',4930,430),'walk','walk'],['heavy',SALE('walk','techo',4810,414),'runner','walk','walk']]],
+    ['plaza','Plaza Baquedano',2200,1170,2,[['walk','runner',SALE('walk','suelo',7390,446),'walk',SALE('heavy','suelo',6970,410)],['heavy',SALE('walk','tapa',7180,440),'runner','walk','runner'],['runner','walk','heavy','runner','walk','walk']]],
+    ['metro','Metro Baquedano',1100,410,3,[['walk','runner',SALE('walk','suelo',8890,448),'heavy','walk','runner'],['paco',SALE('walk','tapa',8530,446,200),SALE('walk','suelo',9010,408,420),'walk']]]
   ];
   // Las bajas que puede traer un control de cada tramo: desde las de antes de la B141, que eran menos, hasta las de ahora.
   const BAJAS=[[0,3,7,13,20,23],map.reduce((v,m)=>[...v,v.at(-1)+m[5].flat().length],[0])];
@@ -19,13 +20,13 @@ const Alameda=(()=>{
       floor:[381,467],music:'cerro'};
   });
   const get=id=>sectors.find(s=>s.id===id)??null;
-  const BOCA=7538;      // centro de la escalera del Metro en el dibujo
+  const BOCA=8738;      // centro de la escalera del Metro en el dibujo
   const last=sectors.length-1,limit=length-960;
-  const ASSETS=['alameda-oriente','alameda-comercio','alameda-centro','caos-01','publico-01'];
-  const key='18z.run.v1.';
+  const ASSETS=['alameda-oriente','alameda-comercio','alameda-centro','caos-01','publico-01','alameda-chile-01','estatua-01'];
+  const key='18z.run.v1.',MAPA=2,CORRE=1200;      // `mapa` 2: la calle de la B142. Lo que un control viejo dejó tirado más allá de la Biblioteca se corre con ella
   const memory=new Map();
   function fresh(id){
-    return {version:1,id,index:0,hp:100,lives:3,kills:0,score:0,elapsed:0,best:0,assist:false};
+    return {version:1,id,index:0,hp:100,lives:3,kills:0,score:0,elapsed:0,best:0,assist:false,mapa:MAPA};
   }
   function load(id){
     try{
@@ -35,7 +36,9 @@ const Alameda=(()=>{
         &&integer(s.score,0,99000)&&integer(s.best,0,200)&&typeof s.assist==='boolean'
         &&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<86400
         &&integer(s.kills,BAJAS[0][s.index],BAJAS[1][s.index])){
-        const r={...s};if(r.papel!==true)delete r.papel;if(r.comio!==true)delete r.comio;
+        const r={...s};if(r.mapa!==MAPA){if(Array.isArray(r.deco?.b))r.deco={...r.deco,b:r.deco.b.map(q=>q?.x>=1900?{...q,x:q.x+CORRE}:q)};r.mapa=MAPA;}
+        if(!Number.isInteger(r.propina)||r.propina<1||r.propina>4)delete r.propina;      // B142: billetes dejados a la estatua
+        if(r.papel!==true)delete r.papel;if(r.comio!==true)delete r.comio;
         if(!Number.isInteger(r.visita)||!Aliados.valida(r.visita,VISITA.plazas))delete r.visita;      // F03: el tramo sorteado; sin el, se sortea de nuevo
         if(r.cobre!==true)delete r.cobre;                       // F02: el casco ya se tomo
         if(r.eq!==undefined){const e=Equipo.sanear(r.eq);if(e?.tipo==='cobre')r.eq=e;else delete r.eq;}      // en la Alameda no hay otro equipo
@@ -66,7 +69,7 @@ const Alameda=(()=>{
     const deco=limpiarDeco(safe.deco);
     if(!deco.c.length&&!deco.b.length&&!Object.keys(deco.e).length)delete safe.deco;
     return {via:'alameda',safe,cam,x:world-cam,locked:false,wait:0,stairs:0,banner:0,
-      volatile:false,chain:0,killStep:-9999,deco,tomadas:new Set(safe.cobre?[COBRE.id]:[])};
+      volatile:false,chain:0,killStep:-9999,deco,estatua:Estatua.nueva(),propina:safe.propina||0,tomadas:new Set(safe.cobre?[COBRE.id]:[])};
   }
   function travel(r,player){
     const world=r.cam+player.x;
@@ -86,12 +89,13 @@ const Alameda=(()=>{
   const views=[
     [0,'La Moneda','',6,2,413],
     [1080,'Galería BCD','Paseo Ahumada',5,2,474],
-    [1620,'Biblioteca Nacional','Mac Iver',6,420,423],
-    [3300,'Santa Lucía','Santa Lucía',6,849,402],
-    [4000,'El Kioskito','José V. Lastarria',5,483,474],
-    [4660,'GAM','Portugal',4,2,413],
-    [5480,'Plaza Baquedano','Vicuña Mackenna',4,420,410],
-    [7000,'Metro Baquedano','Providencia',4,837,414]
+    [1620,'Universidad de Chile','Arturo Prat',9,0,413],
+    [2820,'Biblioteca Nacional','Mac Iver',6,420,423],
+    [4500,'Santa Lucía','Santa Lucía',6,849,402],
+    [5200,'El Kioskito','José V. Lastarria',5,483,474],
+    [5860,'GAM','Portugal',4,2,413],
+    [6680,'Plaza Baquedano','Vicuña Mackenna',4,420,410],
+    [8200,'Metro Baquedano','Providencia',4,837,414]
   ];
   function tramo(x){return views.reduce((a,b)=>x>=b[0]?b:a);}
   function gam(center){return tramo(center)[1]==='GAM';}
@@ -102,8 +106,8 @@ const Alameda=(()=>{
   // Las placas están en los postes que separan los fondos. El color de
   // combinación acompaña al número para que la lectura no dependa del color.
   const estaciones=[
-    [924,'La Moneda'],[1660,'Universidad de Chile','3','#8d4829'],
-    [3170,'Santa Lucía'],[5330,'Universidad Católica'],[7850,'Baquedano','5','#08794d']
+    [924,'La Moneda'],[2290,'Universidad de Chile','3','#8d4829'],
+    [4370,'Santa Lucía'],[6530,'Universidad Católica'],[9050,'Baquedano','5','#08794d']
   ];
   function poste(ctx,x,calle){
     ctx.save();ctx.translate(x,0);
@@ -151,7 +155,7 @@ const Alameda=(()=>{
     {id:'yahora',cab:'Revista ¿Y ahora?',tit:'¿Es zombi o solo te dejó en visto?',papel:'#f2d3e4',banda:'#a23b78'},
     {id:'zelm',cab:'Cómic Zombies en La Moneda',tit:'Zombies en La Moneda',papel:'#2b1230',banda:'#d9263a'}
   ];
-  const MURO={x:4150,w:360,y:183,h:165};
+  const MURO={x:5350,w:360,y:183,h:165};
   const BCD={x:1280,w:150,texto:'VIRUS EN SANTIAGO · TODO VA A ESTAR BIEN'};
   function palabras(ctx,txt,ancho){
     const out=[];let linea='';
@@ -205,14 +209,14 @@ const Alameda=(()=>{
     ctx.fillText(BCD.texto,0,289,258);ctx.restore();
   }
   /* ---------- F03 · quien baja a bailar ----------
-     Una visita por partida, en la ultima oleada de la Biblioteca (1), el Santa Lucia (2) o la plaza (3). Se guarda el tramo: quien ya
+     Una visita por partida, en la ultima oleada de la Universidad de Chile (1), el Santa Lucia (2) o la plaza (3). Se guarda el tramo: quien ya
      lo paso no lo vuelve a ver pelear. Despues queda arriba del monumento hasta que se baja al Metro. */
   const VISITA={quien:'bailarin',plazas:[1,2,3],espera:70};
   const yaBailo=r=>r.safe?.visita>0&&!r.aliado&&(r.visitado||r.safe.index>r.safe.visita);
   /* ---------- F02 · el casco de minero ----------
      Uno por partida, en la vereda entre la Biblioteca y el Santa Lucia. Quien lo toma se lo pone y tira lingotes. Perder una vida
      antes del siguiente control lo devuelve; un control despejado anota que ya se tomo. Sin su dibujo no aparece. */
-  const COBRE={id:'C01',tipo:'cobre',x:2760,y:440};
+  const COBRE={id:'C01',tipo:'cobre',x:3960,y:440};
   const EN_PISO=[COBRE],NADA=[];                             // siempre el MISMO objeto: el gesto revalida la oferta por identidad
   const recogidas=r=>r.tomadas?.has(COBRE.id)||typeof Armas==='undefined'||!Armas.cobre?NADA:EN_PISO;
   /* ---------- R14 · objetos que se rompen (M01–M05, B01) ----------
@@ -226,9 +230,9 @@ const Alameda=(()=>{
     {id:'M04',x:1350,y:390,t:'tele',c:2,k:'peso',v:500},
     {id:'M05',x:1420,y:390,t:'tele',c:2,k:'peso',v:500},
     {id:'K01',x:1870,y:456,t:'cajon',c:2,k:'arma',v:'bate'},
-    {id:'S01',x:3360,y:390,t:'poste',c:2,k:'arma',v:'letrero'},
-    {id:'P01',x:5520,y:455,t:'semaforo',c:2,k:'arma',v:'semaforo'},
-    {id:'B01',x:7130,y:389,t:'botiquin',c:2,k:'corazon',v:15}
+    {id:'S01',x:4140,y:390,t:'poste',c:2,k:'arma',v:'letrero'},
+    {id:'P01',x:6720,y:455,t:'semaforo',c:2,k:'arma',v:'semaforo'},
+    {id:'B01',x:8330,y:389,t:'botiquin',c:2,k:'corazon',v:15}
   ];
   // R15 · armas de ocasion: UN espacio de arma temporal. Pasos de preparar/activo/recuperar, alcance a y 421,
   // dano, usos y blancos por golpe. El baston retractil (P02) es de R16 y no existe aqui.
@@ -336,11 +340,14 @@ const Alameda=(()=>{
     r.deco.e.P02=2;r.deco.b.push(q);
     return q;
   }
+  // B142: los billetes que quedan para la estatua, del más chico al más grande. Dejarlos no quita lo rescatado.
+  const billetes=r=>(r.deco?.c||[]).filter(id=>DECO_ID[id].k==='peso').map(id=>DECO_ID[id].v).sort((a,b)=>a-b).slice(r.propina||0);
   const vuelto=r=>(r.deco?.c||[]).reduce((a,id)=>a+(DECO_ID[id].k==='peso'?DECO_ID[id].v:0),0);
   // Solo el punto de control de un sector DESPEJADO fotografia el decorado: perder una vida, pausar o cambiar
   // la asistencia no guardan cambios parciales. Lo pendiente fuera del tramo alcanzable se abandona.
   function fotografiar(r,completo){
     if(completo&&r.tomadas?.has(COBRE.id))r.safe.cobre=true;
+    if(completo&&r.propina)r.safe.propina=r.propina;
     if(!completo||!r.deco)return;
     const piso=r.cam+r.x-480;
     const d=limpiarDeco({v:1,e:r.deco.e,c:r.deco.c,b:r.deco.b.filter(q=>q.x>=piso)});
@@ -370,7 +377,7 @@ const Alameda=(()=>{
   function placa(ctx,w,h,k=1){
     pieza(ctx,-w/2,-h/2,w,h,'#1b57a0','#5d9be0','#123a70');ctx.strokeStyle='#eef4ff';ctx.lineWidth=2;ctx.strokeRect(-w/2+3.5,-h/2+3.5,w-7,h-7);
     rotulo(ctx,'SANTA LUCÍA',0,2*k,11*k,'#fff',w-14);
-    ctx.fillStyle='#fff';ctx.fillRect(-w*.3,h*.27,w*.3,2);ctx.beginPath();ctx.moveTo(-w*.38,h*.27+1);ctx.lineTo(-w*.28,h*.27-3);ctx.lineTo(-w*.28,h*.27+5);ctx.fill();rotulo(ctx,'100',w*.2,h*.27+4,8*k,'#fff',w*.3);
+    ctx.fillStyle='#fff';ctx.fillRect(0,h*.27,w*.3,2);ctx.beginPath();ctx.moveTo(w*.38,h*.27+1);ctx.lineTo(w*.28,h*.27-3);ctx.lineTo(w*.28,h*.27+5);ctx.fill();rotulo(ctx,'100',-w*.2,h*.27+4,8*k,'#fff',w*.3);      // el cerro queda más adelante
   }
   // El cabezal de tres luces, de pie: rojo arriba, viseras y placa de contraste. Origen: el centro. `on(i)`: si esa luz vive.
   function cabezal(ctx,on){
@@ -527,10 +534,10 @@ const Alameda=(()=>{
       const img=art[slot];
       // Los locales y la vía se desplazan exactamente igual. Solo los hitos
       // lejanos tienen profundidad, acotada para no cruzar el poste de corte.
-      const ancho=Math.min(start===1620?w:start===5480?1090:1200,w),extra=w-ancho;
+      const ancho=Math.min(start===2820?w:start===6680?1090:1200,w),extra=w-ancho;
       const offset=extra?Math.round(extra*Math.min(1,Math.max(0,-x/(w-960)))):0;
       ctx.drawImage(img,0,sy,img.width,h,x+offset,0,ancho,394);
-      if(start===5480&&yaBailo(r))Aliados.monumento(ctx,x+offset+MONUMENTO.x,MONUMENTO.y,.5,r.tema||0,r.reducido);
+      if(start===6680&&yaBailo(r))Aliados.monumento(ctx,x+offset+MONUMENTO.x,MONUMENTO.y,.5,r.tema||0,r.reducido);
     }
     // El pavimento se mueve uno a uno con los pies y une los ocho fondos.
     for(let n=Math.floor(origin/480);n*480<origin+960;n++){
@@ -614,7 +621,7 @@ const Alameda=(()=>{
     return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'CAYÓ PACO ZOMBIE   /   ALGO SE LE SALIÓ DEL BOLSILLO',110];
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
-  return {id:'alameda',etapa:1,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,recogidas,cobre:COBRE,visita:VISITA,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
+  return {id:'alameda',etapa:1,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,recogidas,cobre:COBRE,visita:VISITA,ofertas,billetes,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
     back,front,wave,tope,manos,ritmo,firmes,abalanza,tendidos,tapas,BAJAS,pista,aviso,avance,publico:'calle',
     senal:{cerro:{tipo:'pulso'},plaza:{tipo:'motivo',claridad:0}},
     assets:ASSETS,music:'cerro',title:'ALAMEDA',

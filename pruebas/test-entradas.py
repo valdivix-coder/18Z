@@ -76,7 +76,7 @@ with sync_playwright() as pw:
     abre(pg, "alameda")
     r = run(pg, "const o=[];for(const x of [905,60,430]){pelea('alameda',1,1,x);const v=new Set();paso(260,()=>{salvo();p.x=x;for(const e of foes)if(e.entra!=null)v.add(e.entra);});o.push([...v].sort());}return o;")
     ok(r[0] == [60] and r[1] == [900] and len(r[2]) == 2, "pegado a un borde, entran por el otro; al medio, por los dos", r)
-    r = run(pg, "pelea('alameda',0,1);foes=[{...uno(1000,421),entra:900}];reserve=[];p.x=905;const a=!!canGrab();damage(foes[0],18,1,'hit');const e=foes[0],b=[e.hp,e.x];let min=2000;paso(8,()=>{salvo();min=Math.min(min,e.x);});return [a,b,min>924];")
+    r = run(pg, "pelea('alameda',0,1);foes=[{...uno(1000,421),entra:900}];reserve=[];p.x=905;foes[0].x=970;const a=!!canGrab();foes[0].x=1000;damage(foes[0],18,1,'hit');const e=foes[0],b=[e.hp,e.x];let min=2000;paso(8,()=>{salvo();min=Math.min(min,e.x);});return [a,b,min>924];")
     ok(r == [False, [18, 1000], True], "a quien viene entrando no se lo agarra, pero el golpe le llega y no lo teletransporta al borde", r)
 
     r = {}
@@ -127,9 +127,11 @@ with sync_playwright() as pw:
       o.patada=mide((t,e)=>{if(t===6){p.x=e.x-120;press('kick');release('kick');}});
       o.puño=[2,1].map(i=>{const e=arma(i);p.x=e.x-90;p.combo=0;damage(e,18,1,'hit');return [e.hp,e.wind>0];});
       const z=arma(3);p.combo=2;damage(z,18,1,'hit');o.remate=z.wind;
+      o.descansa=(()=>{pelea('alameda',1,1);reserve=[];foes=[uno(p.x+150,421)];let ult=-1,m=999,n=0,antes=false;paso(900,()=>{salvo();const e=foes[0];if(e.lanza&&!antes){if(ult>=0)m=Math.min(m,steps-ult);ult=steps;n++;}antes=!!e.lanza;p.x=Math.max(120,e.x-150);p.y=e.y;});return [n,m];})();
       o.lejos=(()=>{pelea('alameda',0,1);reserve=[];foes=[uno(p.x+150,421)];paso(10);return !!foes[0].lanza;})();return o;""")
     ok(r["quieto"][0] and r["quieto"][1] == 10 and r["quieto"][2] > 40, "el zarpazo se avisa, cruza y pega lo mismo que cualquier manotazo", r["quieto"])
     ok(r["esquiva"][0] and r["esquiva"][1] == 0 and r["pie"][1] == 0 and r["patada"][1] == 0, "se evita con la esquiva, saliendo a pie de la franja, o cortándolo con una patada", r)
+    ok(r["descansa"][0] >= 3 and r["descansa"][1] >= 80, "después de un zarpazo descansa: no los encadena", r["descansa"])
     ok(r["puño"] == [[18, True], [18, False]] and r["remate"] == 0 and r["lejos"] is False, "desde Santa Lucía el puño suelto duele pero no lo corta; el remate sí; en La Moneda no hay zarpazos", r)
     r = run(pg, """const en=(dx,dy)=>{pelea('alameda',1,1);reserve=[];foes=[uno(p.x+150,421)];p.inv=0;paso(3);const e=foes[0];if(!e.lanza)return null;const z=hondo(e.y),L=ABALANZA.desde*z;
         paso(200,()=>{p.x=e.lx-L+dx;p.y=421+dy;return !e.lanza;});return 100-p.hp;};
