@@ -1,6 +1,6 @@
-# La Soa Jané · propuesta 01
+# La Soa Jané · propuesta 02
 
-[Ver la lámina](propuesta.png) · Fase 1 · Espera aprobación de Simón y elección de poder.
+[Ver la lámina](propuesta.png) · Fase 1 · Diseño de personaje aprobado por Simón. Falta revisar la nueva viñeta de poder.
 
 ## Qué exageré
 
@@ -36,8 +36,8 @@ Cada enlace lleva a la nota que contiene la fotografía. Las fechas corresponden
 
 En la franja inferior, la figura de La Mon proviene de `assets/p-lamon.webp`. Jané mide aproximadamente 87 px y La Mon 93 px en esta reducción. Comparten suelo. La diferencia de altura es una decisión de la lámina. La silueta distingue la chaqueta y el corte de pelo frente a la falda y la melena. La sonrisa y el barrido de canas necesitan el color.
 
-- **01 · ¡A bailar!** Mi elección. Pañuelo blanco y parlante abajo dejan ver las dos manos de los zombis bailando. Se entiende el efecto sobre el grupo.
-- **02 · Hora de salida.** El timbre se lee bien. La tarjeta de marcación pierde definición al lado del reloj y la micro. Si se elige, separar el timbrazo y la fila en dos momentos.
-- **03 · Olla común.** El cucharón y los porotos se leen bien. Faltan riendas más largas para que se reconozca la receta a esta escala.
+## Poder vigente · Guaguazo
 
-La guardia se ve más estilizada que la referencia de cuerpo entero. Revisar con Simón el ancho de la chaqueta y la proporción cabeza/cuerpo antes de preparar hojas de producción. Ningún poder está elegido ni integrado.
+Por indicación de Simón, Jané lanza guaguas hacia los zombis. El chiste alude al viejo apodo político «comeguaguas». La solución visual propuesta es que cada guagua viaje riéndose dentro de una burbuja turquesa. El impacto está en la cara exterior de la burbuja, lejos de la cabeza de la guagua. La manta amarilla permite distinguirla incluso sin leer el título. En la viñeta se muestra un solo lanzamiento para que se entienda la trayectoria.
+
+La primera versión con baile, timbre y porotos queda en el historial del commit `b0793e9`. Esas tres alternativas quedan descartadas. Se conserva sin cambios el área izquierda de 2016 × 2048 px de la lámina aprobada. El nombre y la burbuja son propuestas visuales. El poder aún no está integrado en el juego.
