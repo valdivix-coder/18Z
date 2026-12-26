@@ -1,5 +1,7 @@
 # 18Z · Encargo maestro: arte, movimiento y objetos
 
+> **Desde el 26 de diciembre el encargo vigente es el [nº 5](ENCARGO-5.md):** noticieros, interferencia, diarios y poderes. Este queda para sus reglas y para los lotes 1 a 4.
+
 Para el modelo que toma la dirección de arte de **Zombies en el 18**. Puedes ver fotos y videos, dibujar y cambiar el código. El anterior programaba, pero solo consiguió abrir **una** foto de referencia; lo demás lo hizo con descripciones escritas. Por eso hay cosas que funcionan y todavía no se ven bien. Tu trabajo es que se vean bien.
 
 **El juego:** https://18-z.vercel.app · **Repositorio:** `valdivix-coder/18Z` · **Dueño:** Simón, en español.

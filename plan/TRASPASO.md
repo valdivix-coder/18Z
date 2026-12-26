@@ -1,5 +1,10 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**Encargo nº 5 para el ilustrador (26 dic, no cambia el juego).** Pedido de Simón: noticieros, interferencia, diarios, transmisiones y poderes, por fases. [ENCARGO-5.md](../arte/ENCARGO-5.md) es la instrucción, `arte/encargo-5.json` la lista de 62 piezas y `python3 herramientas/encargo.py` dice qué falta y si lo entregado calza. El ilustrador trabaja en `arte/encargo-5`; integra Claude, con los pasos del final del encargo.
+
+- **Falla encontrada al prepararlo, sin corregir: la interferencia entre canales no se ve.** `#lecEstatica` y `.h-nieve` no tienen `background-image`, desde B106. Se escucha, y `test-historia` solo mide el sonido. Se arregla con el arte de la fase 2, o antes si Simón lo pide.
+- **Poderes nuevos pedidos por Simón:** La Mon, guitarra acústica; Tatán, fajos de billetes; La Tía Evelyn, madejas de lana. Se propone conservar los números de `voz`, `destello` y `barrido`. El Toño conserva su Onda de choque: así se entendió, falta confirmarlo.
+
 **B140 · La marea, la portada limpia y el trueno (26 dic).** Pedido de Simón después de publicar la B139.
 
 - **La firma de Neuralia se llena con la marea oficial** (`#casa` en `inicio.html`; la arma `herramientas/firma.py` desde el repositorio `neuralia-marca`). Es la animación de `kit/3_marea` en su versión horizontal: tres olas por color y las alturas 9/8/7 de la guía. Sube una vez, en unos cinco segundos. Al terminar, la firma llena toma el relevo, las olas se borran del documento y queda fija. Se puede tocar en cualquier momento.

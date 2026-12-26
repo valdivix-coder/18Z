@@ -1,5 +1,7 @@
 # 18Z · Encargo de dibujos nº 2: La Víspera
 
+> Paco y las manos con el papel ya están en el juego. Los fondos, el conductor y el periodista pasaron al [encargo nº 5](ENCARGO-5.md), con medidas corregidas.
+
 Para el modelo que va a **dibujar**. La historia de la etapa 1 ya funciona en el juego con arte provisional. Tu trabajo es reemplazar ese arte **sin cambiar qué se cuenta ni dónde va cada cosa**. Lee antes [ENCARGO.md](ENCARGO.md): valen las mismas reglas de estilo, parecido, subida y revisión. Este documento solo agrega lo nuevo.
 
 **Míralo funcionando:** https://18-z.vercel.app → CAMPAÑA. Para verlo otra vez, pausa → VER NOTICIEROS.
