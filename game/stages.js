@@ -581,7 +581,7 @@ const Alameda=(()=>{
   }
   function pista(r,tactil){
     if(r.stairs)return 'LÍNEA 1   /   DIRECCIÓN SAN PABLO';
-    if(r.safe.index===5)return r.safe.papel?'ACÉRCATE A LAS ESCALERAS DEL METRO   ▾':'ALGO SE LE CAYÓ DEL BOLSILLO   /   RECÓGELO';
+    if(r.safe.index===5)return r.safe.papel?'ACÉRCATE A LAS ESCALERAS DEL METRO   ▾':'SE LE CAYÓ UNA CARTA   /   ACÉRCATE A LEERLA';
     // R13: la pista de la ruta tambien existe SIN audio
     if(r.safe.index===2)return 'LA ESTÁTICA SE VUELVE UN PULSO   /   SIGUE AL ORIENTE  ▸';
     if(r.safe.index===3)return 'RE · LA · FA   /   LAS MISMAS TRES NOTAS OTRA VEZ  ▸';

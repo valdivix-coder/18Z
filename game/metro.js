@@ -206,7 +206,8 @@ const trenDe=cfg=>{
     if(n&&n.version===2){
       const index=sectors.findIndex(x=>x.id===n.estacion);
       const s=index<0?null:{...n,index};delete s?.estacion;delete s?.version;
-      if(s&&!(s.mc===true&&cfg.jefes&&index===last))delete s.mc;      // C08: marca opcional; un guardado anterior no la trae y vale igual
+      if(s&&!(s.mc===true&&cfg.jefes&&index===last)){delete s.mc;delete s.sinMc;}      // `sinMc` (B138): ya vencio a MC Zombie y le falta el conductor
+      if(s&&s.sinMc!==true)delete s.sinMc;      // C08: marca opcional; un guardado anterior no la trae y vale igual
       return s&&valido({...s},id)?{version:1,...s}:null;
     }
     // v2 manda cuando existe: solo si falta se mira v1.

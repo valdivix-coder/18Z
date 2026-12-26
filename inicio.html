@@ -14,6 +14,10 @@ const laboratorio18=(()=>{
   }});
   return {punto:''};
 })();
+/* B138 · ETAPAS EN DESARROLLO. La 3 (Ramadas) y la 4 (Gran Fonda) no se ofrecen a quien juega mientras se terminan: la campaña cierra al detener
+   el tren. Para abrirlas se cambia este numero a 3 o a 4 y nada mas. Lo guardado ahi no se toca. En el selector de PRUEBAS siguen disponibles. */
+const ETAPAS_LISTAS=2;
+const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio18||(window.TODO_ABIERTO===true&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 </script>
 
 <!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
@@ -1026,6 +1030,7 @@ var A = {
         layer(0,120,40,.4,.5);layer(1,5200,1400,.65,.42);layer(0,980,60,.18,.4,.004,.05);
         for(let i=0;i<7;i++){const d=.22+i*.1,f=820+(i*377)%760;layer(0,f,f*.94,.13,.09,.002,d);layer(1,2600,1200,.13,.06,.002,d);}
         break;
+      case 'carta':layer(1,5200,2600,.34,.16,.02);layer(1,3400,1500,.3,.12,.012,.14);layer(0,240,150,.12,.08,.004,.2);break;      // un papel que cae
       case 'mensaje':layer(0,1318,1318,.15,.09);layer(0,1760,1760,.15,.16,.004,.08);break;      // un celular que avisa
       case 'horda':layer(1,320,90,.34,1.1,.35);layer(0,62,40,.4,1.3,.3);layer(1,700,240,.14,.9,.3,.25);break;      // muchos pies juntos
       case 'alarma':layer(0,988,988,.3,.12);layer(0,1976,1976,.08,.1);layer(0,740,740,.3,.15,.004,.13);break;
@@ -1745,11 +1750,14 @@ var SEL = (function(){
   /* El tramo mas avanzado con partida valida de ESE heroe (C04). `true` es la Alameda; un recibo, el resultado por retomar. */
   function destinoDe(h){
     if(!h.power)return true;
-    if(window.Arena&&Arena.recibo&&Arena.recibo(h.id))return "recibo";
-    if(Fonda.load(h.id)?.desenlace)return "final";      // E06: gano (o se fue al lado oscuro) y todavia no ve su final
+    const r=window.Arena&&Arena.recibo&&Arena.recibo(h.id);
+    if(r&&etapaAbierta(r.destino))return "recibo";
+    if(etapaAbierta("fonda")&&Fonda.load(h.id)?.desenlace)return "final";      // E06: gano (o se fue al lado oscuro) y todavia no ve su final
     const V=vias();
-    return ["fonda","ramadas","linea2","combinacion","metro"].find(v=>V[v].load(h.id))||true;
+    return ["fonda","ramadas","linea2","combinacion","metro"].find(v=>etapaAbierta(v)&&V[v].load(h.id))||true;
   }
+  /* Tiene una partida en una etapa que hoy esta cerrada: se le dice, para que nadie crea que la perdio. */
+  const enEspera=h=>!!h.power&&["ramadas","fonda"].some(v=>!etapaAbierta(v)&&(vias()[v].load(h.id)||window.Arena?.recibo?.(h.id)?.destino===v));
   /* «SEGUIR» sale en la portada solo si hay algo que seguir con el ultimo personaje. */
   function atajo(){
     if(!window.Arena)return;
@@ -1775,6 +1783,7 @@ var SEL = (function(){
     if(hero.power&&hero.id==="eltono"){
       const b=document.createElement("b");b.id="p1Final";b.textContent="FINAL ALTERNATIVO";$("p1Hint").appendChild(b);
     }
+    if(campaign===true&&enEspera(hero)){const b=document.createElement("b");b.id="p1Espera";b.textContent="TU PARTIDA EN EL PARQUE ESTÁ GUARDADA · ESA ETAPA VUELVE PRONTO";$("p1Hint").appendChild(b);}
     go.disabled=!hero.power;
     go.hidden=!hero.power;
     $("available").hidden=!!hero.power;
@@ -1876,7 +1885,7 @@ var SEL = (function(){
 addEventListener("DOMContentLoaded",function(){
   if(!$("cta").disabled)SEL.atajo();      // quien vuelve ve la portada antes de que lleguen los escenarios
   const r=Rastro.pendiente, h=r&&PERSONAJES.find(x=>x.id===r.hero&&x.power), caja=$("retomo");
-  if(!h||!r.via||!window.Arena){Rastro.olvida();return;}
+  if(!h||!r.via||!window.Arena||!etapaAbierta(r.via)){Rastro.olvida();return;}
   $("retomoTit").textContent=r.corte?"EL TELÉFONO CORTÓ EL JUEGO":"TU PARTIDA TE ESPERA";
   $("retomoTxt").textContent=h.nom+" · "+(r.lugar||"Campaña")+". Sigues desde tu último punto de control.";
   const cierra=()=>{caja.hidden=true;Rastro.olvida();};
@@ -1884,7 +1893,8 @@ addEventListener("DOMContentLoaded",function(){
   alConfirmar($("retomoSi"),()=>{
     if(caja.hidden)return;
     cierra();wakeAudio();prefs.set("hero",h.id);
-    Arena.open(h,Arena.recibo(h.id)?"recibo":r.via==="alameda"?true:r.via);
+    const rc=Arena.recibo(h.id);
+    Arena.open(h,rc?(etapaAbierta(rc.destino)?"recibo":true):r.via==="alameda"?true:r.via);
   },()=>wakeAudio());
   alConfirmar($("retomoNo"),()=>{if(caja.hidden)return;cierra();$("cta").focus({preventScroll:true});});
   caja.addEventListener("keydown",e=>{

@@ -201,7 +201,8 @@ window.Arena = (() => {
      Los textos y su dibujo viven en `game/historia.js`; aqui se decide CUANDO se abren. Mientras se lee el modo es
      `lectura`: el bucle no corre, asi que no hay pasos, daño ni reloj. Un toque avanza una pagina.
      Se abren solas una vez por personaje: los noticieros al empezar una campaña nueva, el televisor y el kiosko al
-     pasar sin enemigos. El papel de Paco Zombie es obligatorio y su estado (`safe.papel`) viaja en el guardado. */
+     pasar sin enemigos. El papel de Paco Zombie es obligatorio y su estado (`safe.papel`) viaja en el guardado:
+     cae al suelo, se ve, y se lee con su boton (B138; antes se abria solo al pisarlo). */
   const memoVisto=new Map(),PAPEL_Y=424,papelX=()=>route.papelX??7500;
   const visto=h=>{try{const v=JSON.parse(localStorage.getItem('18z.visto.v1.'+h));if(v&&typeof v==='object')return v;}catch{}return memoVisto.get(h)||{};};
   function marcaVisto(k){const v={...visto(hero.id),[k]:1};memoVisto.set(hero.id,v);try{localStorage.setItem('18z.visto.v1.'+hero.id,JSON.stringify(v));}catch{}}
@@ -238,9 +239,12 @@ window.Arena = (() => {
     if(!route||route.via!=='alameda'||route.safe.index!==0||route.safe.kills!==0||route.safe.score!==0||visto(hero.id).intro)return false;
     return leer(Historia.intro(hero),()=>marcaVisto('intro'));
   }
+  // La carta sale del bolsillo cuando Paco termina de desplomarse y planea hasta el suelo: recien ahi se puede leer.
+  const CARTA={sale:26,cae:54},cartaEnSuelo=()=>route?.safe.index===5&&!route.safe.papel&&(route.papelT==null||steps-route.papelT>=CARTA.sale+CARTA.cae);
   function lugarLectura(){
     if(!active()||!route||route.via!=='alameda'||route.locked||route.stairs||foes.length||reserve.length)return '';
     const w=route.cam+p.x,m=Alameda.muro;
+    if(cartaEnSuelo()&&Math.abs(w-papelX())<82&&Math.abs(p.y-PAPEL_Y)<62)return 'papel';
     if(w>=1235&&w<=1500)return 'tele';
     if(w>=m.x-120&&w<=m.x+m.w+60)return 'kiosco';
     return '';
@@ -248,6 +252,7 @@ window.Arena = (() => {
   function mirar(){
     const id=lugarLectura();
     if(!id)return;
+    if(id==='papel'){leer(Historia.papel(hero),()=>{route.safe.papel=true;route.respiro=75;checkpoint();notice('NUEVO OBJETIVO   /   BAJA AL METRO',90);},false);return;}
     leer(id==='tele'?Historia.tele(hero):Historia.kiosco(Alameda.portadas,hero),()=>marcaVisto(id));
   }
   alConfirmar($('mirar'),mirar);
@@ -256,12 +261,9 @@ window.Arena = (() => {
     boton.hidden=!id;
     if(id&&boton.dataset.lugar!==id){
       boton.dataset.lugar=id;
-      boton.textContent=(touch.matches?'':'E  ·  ')+(id==='tele'?'VER TRANSMISIÓN':'LEER PORTADAS');
+      boton.textContent=(touch.matches?'':'E  ·  ')+({tele:'VER TRANSMISIÓN',kiosco:'LEER PORTADAS',papel:'LEER LA CARTA'})[id];
     }
-    if(!route||route.via!=='alameda'||route.locked||route.stairs||foes.length||reserve.length)return;
-    const w=route.cam+p.x;
-    if(route.safe.index===5&&!route.safe.papel&&Math.abs(w-papelX())<52&&Math.abs(p.y-PAPEL_Y)<50)
-      leer(Historia.papel(hero),()=>{route.safe.papel=true;route.respiro=75;checkpoint();notice('NUEVO OBJETIVO   /   BAJA AL METRO',90);},false);
+    if(route?.papelT!=null&&!route.safe.papel&&steps-route.papelT===CARTA.sale+CARTA.cae)A.fx('carta',papelX()-route.cam);
   }
   $('lectura').onclick=e=>{e.stopPropagation();wakeAudio();if(e.target.id==='lecSalta')Historia.saltar();else Historia.avanzar();};
   // Solo en el selector temporal. Previsualizar la nota nunca concede la pista.
@@ -273,6 +275,8 @@ window.Arena = (() => {
   }
   $('verNoticias').onclick=()=>{if(mode==='pause')leer(Historia.intro(hero));};
   $('verPortadas').onclick=()=>{if(mode==='pause')leer(Historia.kiosco(Alameda.portadas,hero));};
+  // Adonde sigue la campaña desde aqui, si esa etapa esta abierta.
+  const siguiente=()=>via.sigue&&etapaAbierta(via.sigue)?via.sigue:null;
   // STAGE 1 CLEAR: la misma cuenta de siempre, con presentacion propia. `#stats` sigue ahi para lectores de pantalla.
   function pintaCierre(){
     if(via!==Alameda&&via!==Linea2&&!route.final)return;
@@ -291,7 +295,7 @@ window.Arena = (() => {
       $('cierreTabla').innerHTML=f('¡DETUVISTE EL TREN!','✓')+f('ESTACIÓN','PARQUE O’HIGGINS')
         +f('ZOMBIS',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
         +f('PUNTAJE',String(score).padStart(6,'0'),'t');
-      $('cierreNota').textContent='Sigue las luces de las ramadas…';
+      $('cierreNota').textContent=siguiente()?'Sigue las luces de las ramadas…':'CONTINUARÁ… Las ramadas del parque abren muy pronto.';
       return;
     }
     const plata=route.vueltoOk?Alameda.VUELTO_MAX:Alameda.vuelto(route);
@@ -324,7 +328,7 @@ window.Arena = (() => {
       else if(p.ofrece?.urbano)hint=(touch.matches?'TOCA CAMBIAR':'E')+'   /   '+(p.arma||p.eq?'CAMBIA POR ':'TOMA ')+nombreOferta(p.ofrece);   // R15: se ofrece al acercarse
       else{
         hint=Horda.pista(route.horda,foes,p.x)||via.pista(route,touch.matches);
-        if(hint.endsWith('RECÓGELO')){const d=papelX()-route.cam-p.x;hint=d<-40?'◂   '+hint:d>40?hint+'   ▸':hint;}      // el papel puede quedar a la espalda
+        if(hint.endsWith('LEERLA')){const d=papelX()-route.cam-p.x;hint=d<-40?'◂   '+hint:d>40?hint+'   ▸':hint;}      // el papel puede quedar a la espalda
       }
     }
     else if(route?.duelo?.fase==='pelea'){
@@ -588,6 +592,7 @@ window.Arena = (() => {
     if(campaign==='fonda'&&!laboratorio18&&Fonda.load(choice.id)?.desenlace)campaign='final';
     const final=campaign==='final'?finalDe(choice.id):null;
     if(campaign==='final'&&!final)campaign=true;
+    if(typeof campaign==='string'&&viaDe(campaign)&&!etapaAbierta(campaign)&&!BANCO)campaign=true;      // B138: una etapa cerrada no se abre, venga de donde venga el pedido
     if(campaign&&!recibo&&!final&&!viaDe(campaign))return;   // destino desconocido: no se toca nada
     repite=recibo?'recibo':final?'final':null;
     via=recibo?VIAS[recibo.origen]:final?Fonda:campaign?viaDe(campaign):Alameda;
@@ -647,8 +652,9 @@ window.Arena = (() => {
     reset();
     if(laboratorio18&&via===Linea2&&['mc','cabina'].includes(laboratorio18.punto)){
       route=via.create(choice.id,false,{index:2,mc:true});
-      entrarTren(laboratorio18.punto==='mc'?'mc':'intro');
+      if(laboratorio18.punto==='mc')entrarTren('mc');else route.safe.sinMc=true;
     }
+    if(via===Linea2&&route.safe.mc&&route.safe.sinMc){route.antes=p.colacion;alConductor();}
     // «Casco minero» de PRUEBAS: pasada la Biblioteca, con el casco a la vista.
     if(laboratorio18&&via===Alameda&&laboratorio18.punto==='casco'){route=via.create(choice.id,false,{index:2,kills:7});reset();}
     // «El que baila» y «Chinchineros» de PRUEBAS: llegan en la primera pelea.
@@ -1604,14 +1610,16 @@ window.Arena = (() => {
     ctx.save();ctx.translate(98*k,6*k);ctx.scale(1,1-.54*k);ctx.rotate((-Math.PI/2+.12)*k);ctx.drawImage(atlasBlindado(),...c,0,-h,w,h);ctx.restore();
     ctx.restore();
     if(route.safe.papel)return;
-    const x=papelX()-route.cam,b=REDUCE?0:Math.sin(now*5);
-    ctx.save();ctx.translate(Math.round(x),PAPEL_Y+6);
-    ctx.fillStyle='#ffe07a';ctx.globalAlpha=.34+.14*b;ctx.beginPath();ctx.ellipse(0,0,58,20,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    const vuela=cartaEnSuelo()||REDUCE?1:(steps-route.papelT-CARTA.sale)/CARTA.cae;if(vuela<0)return;      // planea hasta el suelo
+    const x=papelX()-route.cam,b=REDUCE?0:Math.sin(now*5),alto=(1-vuela)*132;
+    ctx.save();ctx.translate(Math.round(x+Math.sin(vuela*9.4)*34*(1-vuela)),PAPEL_Y+6);
+    if(vuela<1){ctx.fillStyle='#120c1e88';ctx.beginPath();ctx.ellipse(0,0,14+20*vuela,4+5*vuela,0,0,Math.PI*2);ctx.fill();ctx.translate(0,-alto);ctx.rotate(Math.cos(vuela*9.4)*.55*(1-vuela));}
+    ctx.fillStyle='#ffe07a';ctx.globalAlpha=vuela<1?0:.34+.14*b;ctx.beginPath();ctx.ellipse(0,0,58,20,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
     ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#1a1016';ctx.fillStyle='#f6ecd2';
     ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(2,-17);ctx.lineTo(30,2);ctx.lineTo(-4,18);ctx.closePath();ctx.stroke();ctx.fill();
     ctx.strokeStyle='#a3121c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-17,0);ctx.lineTo(1,-9);ctx.moveTo(-11,5);ctx.lineTo(9,-5);ctx.moveTo(-5,10);ctx.lineTo(9,3);ctx.stroke();
     ctx.fillStyle='#a3121c';ctx.beginPath();ctx.arc(17,3,4,0,Math.PI*2);ctx.fill();
-    flecha(0,-46+5*b);
+    if(vuela>=1)flecha(0,-46+5*b);
     ctx.restore();
   }
   function flecha(x,y){
@@ -1744,6 +1752,12 @@ window.Arena = (() => {
     Cabina.freno.aprieta(d.freno);d.golpe=steps;haptico();
   }
   const haptico=()=>{try{if(touch.matches&&!REDUCE)navigator.vibrate?.(12);}catch{}};
+  // Directo a la pelea con el conductor: MC Zombie ya esta en el suelo y su completo, servido a un segundo de camino.
+  const COMPLETO_MC=[Cabina.MANDO-560,432];
+  function alConductor(){
+    route.speed=1;route.caidos=[{tipo:'mc',x:236,y:446,dir:1,t:-999}];
+    entrarTren('intro');suelta('completo',...COMPLETO_MC);
+  }
   const CHOQUE=78;
   function mcTick(d,e){
     const t=d.t,f=Jefes.tren.fase(t);
@@ -1797,7 +1811,7 @@ window.Arena = (() => {
   // La palanca llegó abajo: desde aquí el tren frena solo y la llegada es un hecho.
   function frenar(d){
     clearInput();d.fase='llega';d.t=0;route.llega=Cabina.falta(0);
-    delete route.safe.mc;                 // recien ahora la llegada es de verdad: cerrar aqui ya no devuelve a la pelea
+    delete route.safe.mc;delete route.safe.sinMc;                 // recien ahora la llegada es de verdad: cerrar aqui ya no devuelve a la pelea
     Object.assign(route.safe,{score,kills,hp:p.hp,elapsed:now,best:p.best||0,assist:!!p.usedAssist});checkpoint();
     A.fx('frenazo',p.x);
   }
@@ -1832,6 +1846,8 @@ window.Arena = (() => {
     }else if(d.fase==='mc'){
       if(e.hp<=0){
         d.fase='paso';d.t=0;caeJefe(e);route.antes=p.colacion;
+        // B138: MC Zombie queda vencido en el guardado. Cerrar desde aqui y volver cae directo en el conductor.
+        route.safe.sinMc=true;Object.assign(route.safe,{score,kills,hp:p.hp,elapsed:now,best:p.best||0,assist:!!p.usedAssist});checkpoint(true);
         p.magic=0;A.fx('power',p.x);suelta('completo',capped(p.x+150,300,640),p.y);      // queda camino a la cabina
       }else mcTick(d,e);
     }else if(d.fase==='paso')d.t++;
@@ -2042,7 +2058,7 @@ window.Arena = (() => {
       route.alterno=true;adjudica('alterno');route.final=finalDe(hero.id);resumenAlterno=resumen;
       secuencia=0;paginaAlterna();return;
     }
-    message(via.final[0],via.final[1]+'\n'+resumen,via.final[2]||'OTRA VEZ',!!via.bono);pintaCierre();
+    message(via.final[0],via.final[1]+'\n'+resumen,via.sigue&&!siguiente()?'JUGAR DE NUEVO':via.final[2]||'OTRA VEZ',!!via.bono);pintaCierre();
   }
   let secuencia=null,resumenAlterno='';
   // `alterno` es opcional en el contrato de un escenario: solo la Fonda lo trae.
@@ -3133,6 +3149,7 @@ window.Arena = (() => {
       for(const q of [...restos].sort((a,b)=>a.y-b.y))pisa({...q,x:q.x-piso()});      // los tendidos van debajo de todos los que siguen en pie
       for(const actor of [...caido(),...foes,p,...Aliados.cuerpos(route?.aliado)].sort((a,b)=>a.y-b.y)) actor.aliado?Aliados.dibuja(ctx,actor,hondo(actor.y),now,REDUCE):pisa(actor);
       if(steps<p.comio&&!route?.stairs)text('¡COLACIÓN!',p.x,p.y-(204+(REDUCE?0:(steps+80-p.comio)*.35))*hondo(p.y),21,'#c5ff48','center');
+      if(route?.papelT!=null&&!route.safe.papel&&!route.stairs){const k=steps-route.papelT-CARTA.sale-CARTA.cae;if(k>=0&&k<90)Horda.globo(ctx,p.x+p.face*6,p.y-196*hondo(p.y),'¡!',REDUCE?1:Math.min(1,.5+k/9));}
       if(route?.horda&&!route.stairs){const q=steps<p.susto?'¡¿?!':steps<p.alivio?'…':'';if(q)Horda.globo(ctx,p.x+p.face*6,p.y-196*hondo(p.y),q,REDUCE?1:Math.min(1,.5+(q==='…'?90-p.alivio+steps:80-p.susto+steps)/9));}
     }
     if(route?.duelo?.fase==='pelea')dibujaDueloEncima();
@@ -3639,7 +3656,7 @@ window.Arena = (() => {
       const antes=route.antes;reset();route.speed=1;route.vista=null;route.sueltas=null;
       if(q){score=q.score;kills=q.kills;p.hp=100;p.best=q.best;now=q.now;}      // perder con el conductor, por golpes o por tiempo, devuelve la salud entera
       entrarTren(q?'intro':'mc');
-      if(q){p.colacion=antes||null;route.antes=antes;suelta('completo',Cabina.MANDO-560,432);}      // el completo que dejo MC Zombie esta SIEMPRE ahi, como al salir de su pelea
+      if(q){p.colacion=antes||null;route.antes=antes;suelta('completo',...COMPLETO_MC);}      // el completo que dejo MC Zombie esta SIEMPRE ahi, como al salir de su pelea
       resume();return;
     }
     if(mode==='result'&&route?.final){                          // la campaña termino: otra empieza desde la calle
@@ -3647,6 +3664,7 @@ window.Arena = (() => {
       sueltaFinal();cierraSecuencia();mode='off';open(hero,true);return;
     }
     if(mode==='life'||mode==='result'){
+      if(route?.cleared&&via.sigue&&!siguiente()){cierraSecuencia();mode='off';open(hero,true);return;}      // B138: la etapa que sigue esta cerrada; otra campaña, desde la calle
       if(route?.cleared&&via.sigue){
         if(pasando||!confirmado())return;
         traspaso();      // asincrono: carga el arte de destino ANTES de dejar esta escena
