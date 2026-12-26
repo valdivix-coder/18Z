@@ -9,7 +9,7 @@
 - **Se aprende sin letras:** cuando una indicación nombra un botón, muestra al lado su mismo símbolo (`dicta` y `simbolo` en `demo.js`).
 - **`dedo()`** dice si se está jugando con el dedo ahora, y no solo si el aparato es un teléfono. Las indicaciones se guían por eso.
 - **Decidido por mí, sin confirmar:** que la espaciadora también agarre, que J, K, I y E sigan sirviendo, y los colores de cada aro.
-@@CIERRE139@@
+- **18 mutaciones,** todas caen. **Regresión completa:** 55 de 55 suites, 4164 comprobaciones, sobre `4a1d2e8`. `test-metro` encontró que el agarre encendido tapaba al rival: se corrigió (`177cd15`) y se repitió. **42 partidas guardadas en la B137** se abren iguales. **Memoria** (WebKit): Fonda 860 MB, Metro 836 y combinación 713, bajo 1.000. **NO hecho:** teléfono real ni teclado de Mac. **Solo en el enlace de pruebas:** la pública está en B137.
 
 **B138 · El primer minuto y el primer cierre (26 dic).** Ocho pedidos de Simón después de publicar la B137 en `main`. El plan, con un indicador medible para cada uno, está en [B138.md](B138.md).
 
@@ -22,7 +22,7 @@
 - **Las etapas 3 y 4 están cerradas** con un número: `ETAPAS_LISTAS=2`, al comienzo de `inicio.html`. **Para abrir las Ramadas se pone 3; para abrir también la Gran Fonda, 4.** La campaña termina al detener el tren, con «CONTINUARÁ…». Las partidas guardadas ahí no se tocan y se avisan en el selector. El selector de PRUEBAS las sigue ofreciendo. Las suites que las miden usan `servidor(abiertas=True)`.
 - **Reiniciar en el conductor:** vencer a MC Zombie queda guardado (`safe.sinMc`, solo `true`, solo junto a `mc`). Al volver se entra derecho a la cabina, con MC en el suelo y su completo servido.
 - **Decidido por mí, sin confirmar:** 64 escolares, las sopaipillas de la horda, la flecha, los textos «Toca para comenzar», «CONTINUARÁ… Pronto, las ramadas» y «PARTIDA DEL PARQUE GUARDADA», y que quien silenció siga en silencio.
-- **Comprobaciones:** en curso.
+- **42 mutaciones:** caen 41; la otra (el temblor que sigue en la pelea) no cambia nada, porque la intensidad ya llega a cero sola. **Regresión completa:** 54 de 54 suites, 4112 comprobaciones, sobre `15e87ba`. **NO hecho:** teléfono real, y nadie ha escuchado el golpe: se midió, no se oyó. **No se publicó sola:** va junto con la B139.
 
 **B137 · Lo que Simón pidió después de jugar la B136 (26 dic).** Diez pedidos en un mensaje; están todos. [La máquina](../arte/maquetas/metro/maquina.webp).
 
