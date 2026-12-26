@@ -1,23 +1,23 @@
 {
  "fecha": "26 de diciembre de 2026",
  "aqui": "Metro",
- "titulo": "Inicio, horda y controles nuevos",
+ "titulo": "La marea, la portada limpia y el trueno",
  "hecho": [
-  "Al abrir, el logo de Neuralia; un toque y suena.",
-  "Intro a 60 cuadros, y un golpe en vez de la voz.",
-  "Carta con botón y horda de 64 escolares.",
-  "Etapas 3 y 4 cerradas; directo al conductor.",
-  "Teléfono: solo símbolos. PC: flechas, A, S, D."
+  "El logo de Neuralia se llena como una marea y queda fijo.",
+  "«Inteligencia Artificial», con sus mayúsculas.",
+  "Del toque a la intro, un fundido suave.",
+  "Portada sin Neuralia ni demo.",
+  "Relámpago y trueno al caer el logo."
  ],
- "ahora": "B139 en el enlace de pruebas. La pública está en B137.",
+ "ahora": "B140 en el enlace de pruebas. La pública está en B139.",
  "falta": {
   "cod": "",
   "arte": "",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "Abre, toca una vez y juega. En computador: flechas, A, S, D y espacio.",
+ "probar": "Abre con sonido, mira subir la marea, toca una vez y espera el trueno.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B139",
+ "boton": "JUGAR B140",
  "pausa": "El Papito, La Abuela, La Camilita y La Fiera.",
  "cerradas": [
   "Ramadas",

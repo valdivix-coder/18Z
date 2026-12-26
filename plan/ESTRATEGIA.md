@@ -1,6 +1,6 @@
 # 18Z · Estrategia para seguir
 
-Corte B139, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
+Corte B140, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
 
 ## Dónde estamos
 

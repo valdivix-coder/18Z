@@ -1,5 +1,15 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B140 · La marea, la portada limpia y el trueno (26 dic).** Pedido de Simón después de publicar la B139.
+
+- **La firma de Neuralia se llena con la marea oficial** (`#casa` en `inicio.html`; la arma `herramientas/firma.py` desde el repositorio `neuralia-marca`). Es la animación de `kit/3_marea` en su versión horizontal: tres olas por color y las alturas 9/8/7 de la guía. Sube una vez, en unos cinco segundos. Al terminar, la firma llena toma el relevo, las olas se borran del documento y queda fija. Se puede tocar en cualquier momento.
+- **La bajada dice «Laboratorio de Inteligencia Artificial»,** con las dos mayúsculas que pidió Simón. El archivo oficial las lleva en minúscula: **en esta pantalla manda su pedido.** Está dibujada con la DM Sans de la marca y calza en los mismos bordes. El isotipo y las letras de NEURALIA siguen siendo los trazos oficiales, y `test-casa` los compara.
+- **La transición** (`Casa.sale` y `#casa.sale`): la firma se apaga en 0,6 s y el fondo se abre en 1,3 s sobre la intro, que ya viene corriendo. La música entra con el mismo fundido. El video se sigue pidiendo dentro del toque. Quien entra derecho a la portada (sin video, ahorro de datos) ve caer el logo cuando la firma ya se fue.
+- **La intro y la portada no nombran a Neuralia ni a la demo.** `#studio` no existe más. **El número de versión se lee en la pausa** (`#version`), y en el enlace de pruebas también en el botón PRUEBAS. Tres toques sobre el número en la pausa abren la medición del aparato. Antes ese gesto estaba en el rótulo de la portada, que no recibía toques de un dedo de verdad: **las seis mediciones en teléfono se hacen desde la pausa.**
+- **El trueno** (`herramientas/trueno.py` → `assets/trueno.mp3`, 70 KB) reemplaza al golpe de fierro. Se calcula como un rayo: un canal quebrado de más de un kilómetro, y cada trozo suena según lo que demora en llegar. El corte de la intro a la portada es ahora un relámpago; el trueno revienta a los 0,43 s, cuando el logo toca fondo (`stamp`), y rueda dos segundos. **Si se cambia uno, se cambia el otro.**
+- **Decidido por mí, sin confirmar:** la duración de la marea, el relámpago, que JUGAR y los demás botones aparezcan después de que el logo pega, y SALTAR INTRO más transparente.
+- **NOTA_CIERRE**
+
 **B139 · Los controles (26 dic).** Pedido de Simón mientras se cerraba la B138, para hacer antes que cualquier otra cosa. Se entregan juntas.
 
 - **Teclado** (`bindings` y `usar()` en `demo.js`): las flechas mueven, **A** puño (mantenida, el especial), **S** patada, **D** esquiva y levantarse. La **espaciadora** hace lo que haya a mano, en este orden: tomar, leer, agarrar. Moverse con WASD ya no es posible, porque A, S y D pegan. J, K, I y E siguen respondiendo sin anunciarse.
@@ -9,7 +19,7 @@
 - **Se aprende sin letras:** cuando una indicación nombra un botón, muestra al lado su mismo símbolo (`dicta` y `simbolo` en `demo.js`).
 - **`dedo()`** dice si se está jugando con el dedo ahora, y no solo si el aparato es un teléfono. Las indicaciones se guían por eso.
 - **Decidido por mí, sin confirmar:** que la espaciadora también agarre, que J, K, I y E sigan sirviendo, y los colores de cada aro.
-- **18 mutaciones,** todas caen. **Regresión completa:** 55 de 55 suites, 4164 comprobaciones, sobre `4a1d2e8`. `test-metro` encontró que el agarre encendido tapaba al rival: se corrigió (`177cd15`) y se repitió. **42 partidas guardadas en la B137** se abren iguales. **Memoria** (WebKit): Fonda 860 MB, Metro 836 y combinación 713, bajo 1.000. **NO hecho:** teléfono real ni teclado de Mac. **Solo en el enlace de pruebas:** la pública está en B137.
+- **18 mutaciones,** todas caen. **Regresión completa:** 55 de 55 suites, 4164 comprobaciones, sobre `4a1d2e8`. `test-metro` encontró que el agarre encendido tapaba al rival: se corrigió (`177cd15`) y se repitió. **42 partidas guardadas en la B137** se abren iguales. **Memoria** (WebKit): Fonda 860 MB, Metro 836 y combinación 713, bajo 1.000. **NO hecho:** teléfono real ni teclado de Mac. **Publicada en `main` el 26 de diciembre** (`fdc3d18`), con autorización de Simón.
 
 **B138 · El primer minuto y el primer cierre (26 dic).** Ocho pedidos de Simón después de publicar la B137 en `main`. El plan, con un indicador medible para cada uno, está en [B138.md](B138.md).
 
@@ -22,7 +32,7 @@
 - **Las etapas 3 y 4 están cerradas** con un número: `ETAPAS_LISTAS=2`, al comienzo de `inicio.html`. **Para abrir las Ramadas se pone 3; para abrir también la Gran Fonda, 4.** La campaña termina al detener el tren, con «CONTINUARÁ…». Las partidas guardadas ahí no se tocan y se avisan en el selector. El selector de PRUEBAS las sigue ofreciendo. Las suites que las miden usan `servidor(abiertas=True)`.
 - **Reiniciar en el conductor:** vencer a MC Zombie queda guardado (`safe.sinMc`, solo `true`, solo junto a `mc`). Al volver se entra derecho a la cabina, con MC en el suelo y su completo servido.
 - **Decidido por mí, sin confirmar:** 64 escolares, las sopaipillas de la horda, la flecha, los textos «Toca para comenzar», «CONTINUARÁ… Pronto, las ramadas» y «PARTIDA DEL PARQUE GUARDADA», y que quien silenció siga en silencio.
-- **42 mutaciones:** caen 41; la otra (el temblor que sigue en la pelea) no cambia nada, porque la intensidad ya llega a cero sola. **Regresión completa:** 54 de 54 suites, 4112 comprobaciones, sobre `15e87ba`. **NO hecho:** teléfono real, y nadie ha escuchado el golpe: se midió, no se oyó. **No se publicó sola:** va junto con la B139.
+- **42 mutaciones:** caen 41; la otra (el temblor que sigue en la pelea) no cambia nada, porque la intensidad ya llega a cero sola. **Regresión completa:** 54 de 54 suites, 4112 comprobaciones, sobre `15e87ba`. **NO hecho:** teléfono real, y nadie ha escuchado el golpe: se midió, no se oyó. **Se publicó junto con la B139.**
 
 **B137 · Lo que Simón pidió después de jugar la B136 (26 dic).** Diez pedidos en un mensaje; están todos. [La máquina](../arte/maquetas/metro/maquina.webp).
 

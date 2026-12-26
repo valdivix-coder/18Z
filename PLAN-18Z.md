@@ -20,7 +20,7 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 
 ## Corte auditado · Demo 05.4 · B78 · dfa3a34
 
-**55 de 61 tareas acreditadas, 90,2 %** (corte B139). Quedan las seis mediciones en teléfono. Las cuatro etapas están pintadas, y desde B138 las dos últimas quedan cerradas al público mientras se desarrollan (`ETAPAS_LISTAS`); nada de eso mueve el porcentaje, que cuenta reglas hechas. Cuatro luchadores en pausa están fuera de la cuenta ([EN-PAUSA.md](plan/EN-PAUSA.md)). Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
+**55 de 61 tareas acreditadas, 90,2 %** (corte B140). Quedan las seis mediciones en teléfono. Las cuatro etapas están pintadas, y desde B138 las dos últimas quedan cerradas al público mientras se desarrollan (`ETAPAS_LISTAS`); nada de eso mueve el porcentaje, que cuenta reglas hechas. Cuatro luchadores en pausa están fuera de la cuenta ([EN-PAUSA.md](plan/EN-PAUSA.md)). Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
 
 | Bloque | Avance | Lo que hay y lo pendiente |
 |---|---:|---|

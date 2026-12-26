@@ -60,7 +60,7 @@ Una alta por ciclo. Con recursos disponibles revisar `assets/p-<id>.webp`, `f-<i
 
 Registrar datos sin identificadores personales en una copia de [mediciones.csv](mediciones.csv). Una fila por intento. En cada teléfono hacer cinco pares frío/caliente sin permiso inicial de audio y cinco con permiso, en red estable de 10 Mb/s y 80 ms de latencia. Registrar condiciones reales si no son reproducibles. Solo en perfil de ensayo sin guardados del usuario. Comprobar que el primer arranque vino de red y el siguiente de caché. Registrar navegador, versión instalada y modo de movimiento. Mantener mismo héroe, escena y un minuto de juego por medición de cadencia.
 
-Tocar tres veces el rótulo Neuralia en portada y copiar el panel local después de volver de la pelea. Distinguir FCP del instante en que el póster es visible, cadencia del navegador de cuadros presentados y la llamada de apertura del primer control aceptado. Completar con traza o grabación de pantalla si hace falta. Una lectura ausente se marca sin dato. No inventar ceros. Separar el peor intento y el percentil 95 de los cuadros. La simulación de navegador nunca cierra A06 a A11.
+Tocar tres veces el número de versión, al pie de la pausa, y copiar el panel local después de volver de la pelea. Distinguir FCP del instante en que el póster es visible, cadencia del navegador de cuadros presentados y la llamada de apertura del primer control aceptado. Completar con traza o grabación de pantalla si hace falta. Una lectura ausente se marca sin dato. No inventar ceros. Separar el peor intento y el percentil 95 de los cuadros. La simulación de navegador nunca cierra A06 a A11.
 
 ## 7. Cerrar y publicar
 

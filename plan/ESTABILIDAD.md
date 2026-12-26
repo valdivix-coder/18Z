@@ -30,7 +30,7 @@ Simón, en su teléfono, en el Metro, a los cinco segundos y casi siempre. Eran 
 
 **Dos trampas de medición.** (1) Playwright guarda copia de todo lo que se descarga: hace ver una fuga de red que no existe. Medir con un Chromium suelto. (2) Soltar los dibujos al cambiar de luchador PARECE ahorro y duplica el gasto (650 MB): el navegador vuelve a descomprimirlos. No reintentar.
 
-**Qué sigue abierto.** Nada de esto se vio en un teléfono. Con tres toques en el rótulo Neuralia, la medición local dice cuántos cortes hubo, con quién y dónde: es la evidencia que faltaba para A11.
+**Qué sigue abierto.** Nada de esto se vio en un teléfono. Con tres toques en el número de versión de la pausa (desde B140), la medición local dice cuántos cortes hubo, con quién y dónde: es la evidencia que faltaba para A11.
 
 ## Qué sabemos y qué falta demostrar
 
