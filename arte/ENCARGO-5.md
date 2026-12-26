@@ -2,7 +2,7 @@
 
 Para el modelo ilustrador de **Zombies en el 18**, un juego de peleas arcade chileno para celular en horizontal. Tu trabajo es llevar el arte al siguiente nivel, por fases, y dejar cada fase lista para entrar al juego.
 
-**Se juega en** https://18-z.vercel.app · **Repositorio:** `valdivix-coder/18Z`, rama `arte/maestro` · **Dueño:** Simón, en español de Chile · **Segunda versión:** 26 de diciembre de 2026, con los cuatro luchadores nuevos, la Alameda y los poderes de El Boris y El Toño.
+**Se juega en** https://18-z.vercel.app · **Repositorio:** `valdivix-coder/18Z`, rama `arte/maestro` · **Dueño:** Simón, en español de Chile · **Tercera versión:** 26 de diciembre de 2026. Agrega la estatua viviente y los lugares reales de la Alameda.
 
 Este encargo reemplaza al [nº 4](ENCARGO-4.md), y manda sobre los puntos 3, 4 y 5 del [nº 2](ENCARGO-2.md) y el lote 5 del [maestro](ENCARGO-MAESTRO.md). El resto de sus reglas sigue igual.
 
@@ -10,7 +10,7 @@ Este encargo reemplaza al [nº 4](ENCARGO-4.md), y manda sobre los puntos 3, 4 y
 
 1. **Que entren cuatro luchadores nuevos** que un chileno reconozca al primer vistazo.
 2. **Que el reportaje inicial cuente un día que se descompone.** Hoy sus ocho pantallas parecen la misma noche.
-3. **Que la Alameda sea un caos** y los zombis salgan de alguna parte. Hoy está limpia, y ellos aparecen de la nada.
+3. **Que la Alameda sea la Alameda**, hecha un caos: que un santiaguino diga en qué cuadra está. Lo de hoy es provisional y se nota.
 4. **Que cada poder se entienda sin leer su nombre** y dé risa. Hoy los ocho luchadores hacen el mismo gesto: estirar una palma.
 
 ![La vara](referencias/encargo-5/la-vara.webp)
@@ -21,10 +21,10 @@ Este encargo reemplaza al [nº 4](ENCARGO-4.md), y manda sobre los puntos 3, 4 y
 
 | Fase | Qué dibujas | Piezas | Se cierra cuando | Mientras tanto, Claude |
 |---|---|---|---|---|
-| **1** | **Primeras versiones:** los cuatro luchadores nuevos y cuatro muestras | 10 | Simón aprueba cada una, o dice qué cambiar | Entradas de zombis y una Alameda más difícil, con el arte de hoy |
+| **1** | **Primeras versiones:** los cuatro luchadores nuevos y cinco muestras | 11 | Simón aprueba cada una, o dice qué cambiar | Ya hizo las entradas, la calle larga y la estatua, con arte provisional |
 | **2** | **El reportaje inicial** | 14 | Alguien ve las ocho pantallas sin leer y cuenta qué pasó | Integra lo aprobado |
 | **3** | **Interferencia y transmisiones** | 7 | El cambio de canal da gusto y cada canal se reconoce en medio segundo | Integra el reportaje |
-| **4** | **La Alameda: caos y entradas** | 11 | Una captura sin zombis ya dice que algo terrible pasó | Integra la interferencia |
+| **4** | **La Alameda:** la estatua, los lugares reales, el caos y las entradas | 17 | Una captura sin zombis ya dice en qué cuadra estás y que algo terrible pasó | Integra la interferencia |
 | **5** | **Los diarios** | 10 | Cada portada parece un diario distinto | Integra la Alameda |
 | **6** | **Los poderes** | 20 | En silueta negra se sabe qué lanza cada uno | Programa los poderes nuevos |
 | **7** | **Los cuatro luchadores, completos** | 36 | Pelean igual de bien que La Mon | Los suma al juego, de a uno |
@@ -106,7 +106,7 @@ Aquí sí puedes escribir notas en el dibujo: es una lámina de trabajo.
 - **«Hora de salida»** Toca el timbre: los zombis marcan tarjeta y se quedan quietos, esperando la micro.
 - **«Olla común»** Lanza cucharones de porotos con riendas.
 
-### Las cuatro muestras
+### Las cinco muestras
 
 Fijan el nivel de todo lo demás. Son la primera pieza de cada fase:
 
@@ -114,6 +114,7 @@ Fijan el nivel de todo lo demás. Son la primera pieza de cada fase:
 |---|---|---|
 | El primer reportaje, 08:12 | `noticias/0812-fondo` y `0812-gente` | Fase 2 |
 | Un cambio de canal | `interferencia/rasgado` | Fase 3 |
+| **La estatua viviente** | `alameda/estatua` | Fase 4 |
 | Un zombi que sale de la alcantarilla | `alameda/entra-alcantarilla` | Fase 4 |
 | La Mon con su guitarra | `lamon/poder` y `lamon/poder-efecto` | Fase 6 |
 
@@ -223,15 +224,57 @@ Mira noticieros chilenos y copia su **lógica**: jerarquía, ritmo, cómo entra 
 
 ---
 
-## Fase 4 · La Alameda: caos y entradas
+## Fase 4 · La Alameda: la estatua, los lugares reales, el caos y las entradas
 
 ![La Alameda, hoy](referencias/encargo-5/hoy-alameda.webp)
 
-**Lo que dijo Simón:** estaba muy fácil, se veía muy tranquila, y muchas veces los zombis aparecían de golpe.
+**Lo que dijo Simón:** estaba muy fácil y muy tranquila, los zombis aparecían de golpe, las estaciones de Metro quedaban demasiado juntas y faltaban lugares reales. Y pidió una estatua viviente.
 
-**Lo que ya está desde la B141, y es provisional en el dibujo:** los zombis llegan caminando desde fuera del cuadro, se levantan de la vereda, salen de las alcantarillas y saltan del techo de una micro. Hay fuego, humo, barricadas, autos quemados y gente que huye. Todo eso está hecho con recortes de arte viejo y con formas dibujadas por el código, y se nota: la micro está armada repitiendo sus ventanas, y los zombis se levantan girando tiesos.
+**Lo que ya funciona, con dibujo provisional:** la dificultad, las entradas, el caos, la estatua y una calle más larga, con la Casa Central de la Universidad de Chile y la iglesia de San Francisco. Está hecho con recortes de arte viejo y formas dibujadas por código. **Tú haces que se vea de verdad.**
 
-**Tú haces que se vea de verdad.** La dificultad y la lógica ya están programadas. Los edificios están bien y no se tocan: el caos va encima.
+![La calle entera](referencias/encargo-5/guia-calle.webp)
+
+Los números son la posición en la calle. En el teléfono se ven 960 de esas unidades a la vez.
+
+### La estatua viviente · `alameda/estatua`, 3200 × 2048
+
+**Quién es.** Una persona que se gana la vida en la vereda, pintada entera de verde cobre y disfrazada de la Estatua de la Libertad. **No es un monumento: es alguien con mucha paciencia.** Eso se tiene que notar en los detalles: zapatillas que asoman bajo la túnica de sábana, corona de cartón, la antorcha hecha con un cucurucho de papel, pintura saltada en los codos, ojos muy vivos en una cara inmóvil. Es una persona inventada.
+
+**Qué hace.** No se mueve. Si quien juega le deja un billete en el tarro, saluda durante seis segundos, y todos los zombis dejan de pelear para mirarla. Después vuelve a su pose y ellos vuelven a atacar. Nunca la tocan: para ellos no existe hasta que se mueve.
+
+Diez celdas de 640 × 1024, de frente. Los pies pisan y = 960 y el cuerpo va centrado en x = 320. La persona mide 640 px hasta la frente; la corona y la antorcha suben más. Deja 12 px libres en cada borde.
+
+| Celda | Qué se ve |
+|---|---|
+| 1 · Quieta | Antorcha arriba, tablilla bajo el brazo. **Es lo que se ve casi siempre:** tiene que engañar por un segundo |
+| 2 · Pestañea | La misma, con los ojos cerrados. Solo cambian los ojos |
+| 3 · Mira | El cuerpo no se mueve. Los ojos bajan al tarro |
+| 4 y 5 · Venia | Se inclina de a poco, muy digna, sin soltar la antorcha |
+| 6 a 9 · Saluda | La mano libre va y viene a tirones, como un robot. Una sonrisa mínima. Se ve en este orden: 6, 7, 8, 9 |
+| 10 · Se arregla | Se endereza la corona, mira a los lados y vuelve a la pose |
+
+**Muéstrale primero a Simón la 1 y la 7,** puestas en la calle y al lado de La Mon. Con eso aprobado, sigue con las otras.
+
+`alameda/estatua-cosas`, 2048 × 512, cuatro celdas: el cajón donde se para, forrado en tela verde con cinta · el tarro vacío, con una moneda pegada · el tarro con billetes asomados · el billete solo. Usa el mismo billete inventado de Tatán (fase 6).
+
+**Referencias:** busca al menos seis fotos de estatuas humanas, ojalá del centro de Santiago. Parte por [este reportaje](https://www.latercera.com/paula/aqui-trabajo-danilo-parraguez-estatua-humana-plaza-armas/) sobre una de la Plaza de Armas. Sirve para el oficio, el cajón y el tarro. No copies a nadie.
+
+### Los lugares reales
+
+**Primero buscas, después dibujas.** Cinco fotos por lugar: de frente, en ángulo y de noche. Anota los enlaces en `alameda/referencias.md`. Lo de abajo es un punto de partida: compruébalo.
+
+Los dos primeros son fondos enteros de **2508 × 826**, con el mismo cielo de atardecer, la misma cordillera y la misma altura de vereda que `assets/alameda-centro.webp`. Se ponen al lado de los de hoy y no se tiene que notar cuál es nuevo. El último tercio de abajo queda detrás de los que pelean: ahí, poco detalle.
+
+| Archivo en `alameda/` | Qué es | Lo que tiene que estar |
+|---|---|---|
+| `lugar-chile` | **Casa Central de la Universidad de Chile e iglesia de San Francisco.** Reemplaza a la provisional | Fachada larga y simétrica con pilastras, frontón y reloj; al frente, **Andrés Bello sentado, en bronce** ([ficha](https://en.wikipedia.org/wiki/Casa_Central_de_la_Universidad_de_Chile), [Monumentos](https://www.monumentos.gob.cl/monumentos/monumentos-historicos/edificio-de-la-casa-central-de-la-universidad-de-chile)). A la derecha, San Francisco con su torre de reloj ([ficha](https://en.wikipedia.org/wiki/Iglesia_de_San_Francisco,_Santiago_de_Chile)). Los colores de hoy los inventó Claude: **mira los de verdad**. Entre x 1300 y 1900, pared tranquila y más oscura: ahí van el letrero del Metro y la estatua viviente, que es verde |
+| `lugar-uc` | **Casa Central de la Universidad Católica.** Su estación ya está en la calle, sin su edificio | Edificio neoclásico de 1917 ([UC](https://www.uc.cl/universidad/nuestros-campus/casa-central)) con **el Cristo arriba, al centro** ([UC](https://www.uc.cl/universidad/simbolos-identitarios/)). De noche se ilumina |
+| `a-lo-lejos` | 3072 × 1024, recortada: tres celdas de 1024 para asomar detrás de los edificios | **1** la Torre Entel, que tiene forma de antorcha ([The Clinic](https://www.theclinic.cl/2025/05/27/torre-entel-nueva-pantalla-caracteristicas/)) y ahora lleva un anillo de pantalla, apagado · **2** el cerro San Cristóbal con la Virgen · **3** la torre más alta del oriente, con humo |
+| `detalles` | 2048 × 1024, recortada: 4 × 2 celdas de 512, apoyadas en y = 490 | Lo que hace que una vereda sea de Santiago: carrito de mote con huesillo · **puesto de flores**, por la pérgola que estuvo frente a San Francisco ([Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-96748.html)) · sillón de lustrabotas · paradero de micro · farol antiguo doble · escaño con palomas que no se inmutan · quiosco cerrado con candado · carro de sopaipillas, humeando solo |
+
+Los nombres de edificios y calles los escribe el juego. Escudos y letreros, en blanco.
+
+**Los edificios que ya estaban no se tocan:** La Moneda, la galería, la Biblioteca, el Santa Lucía, el quiosco, el GAM, la plaza y el Metro. Si crees que uno se quedó atrás al lado de los nuevos, dilo y muéstralo, sin rehacerlo.
 
 ### Las entradas · `alameda/entra-…`, 2048 × 1280
 
@@ -247,15 +290,15 @@ El primer cuadro es un **aviso**: quien juega tiene que verlo y pensar «ese vie
 
 ### El caos · `alameda/caos-…`, 2400 × 900, recortadas
 
-Cinco piezas grandes, una por tramo. Se apoyan en y = 880, sobre la vereda del fondo. Nada puede bajar de ahí: es donde se pelea. Cada una con su propia luz, porque es lo que más desordena una calle.
+Cinco piezas grandes, una por tramo. Se apoyan en y = 880, sobre la vereda del fondo. Nada puede bajar de ahí: es donde se pelea. Cada una con su propia luz, porque es lo que más desordena una calle. **Entre x 2330 y 2550 no va nada:** es el lugar de la estatua.
 
 | Archivo | Dónde | Qué pasó ahí |
 |---|---|---|
-| `caos-1-moneda` | Frente a La Moneda | Una micro cruzada, con las puertas abiertas y las luces intermitentes. Rejas en el suelo |
-| `caos-2-centro` | Paseo Ahumada | Barricada de sillas, carros y un semáforo caído. Una vitrina saqueada **de puros volantines** |
-| `caos-3-cerro` | Santa Lucía | Dos autos chocados, humo y una bocina pegada. Maletas abiertas |
-| `caos-4-plaza` | Plaza Baquedano | Fogatas en tambores, carpas de una fonda volcada, parrilla todavía encendida |
-| `caos-5-metro` | La boca del Metro | Vallas, cinta de peligro, un carro policial vacío con la baliza girando |
+| `caos-1-moneda` | Frente a La Moneda, x 400 a 1000 | Una micro cruzada, con las puertas abiertas y las luces intermitentes. Rejas en el suelo |
+| `caos-2-centro` | Paseo Ahumada, x 1000 a 1700. **No tapa los televisores de la galería** | Barricada de sillas, carros y un semáforo caído. Una vitrina saqueada **de puros volantines** |
+| `caos-3-cerro` | Santa Lucía, x 4450 a 5150 | Dos autos chocados, humo y una bocina pegada. Maletas abiertas |
+| `caos-4-plaza` | Plaza Baquedano, x 6700 a 7900 | Fogatas en tambores, carpas de una fonda volcada, parrilla todavía encendida |
+| `caos-5-metro` | A los lados de la boca del Metro, nunca encima. Desde x 8200 | Vallas, cinta de peligro, un carro policial vacío con la baliza girando |
 
 | Archivo | Celdas | Qué es |
 |---|---|---|
@@ -263,7 +306,7 @@ Cinco piezas grandes, una por tramo. Se apoyan en y = 880, sobre la vereda del f
 | `alameda/humo-y-papeles` | 6 × 2 de 512 | Arriba, humo que sube y se deshace. Abajo, papeles y volantines rotos que arrastra el viento |
 | `zombis/alameda-ideas` | 1536 × 1024 | Tres ideas de zombis típicos de la Alameda, para que Simón elija dos. Las mías: el repartidor con mochila cuadrada, la señora de las sopaipillas, el que reparte volantes. La hoja se hace después, con [estas reglas](ENCARGO-ZOMBIS.md) |
 
-**Listo cuando:** una captura sin zombis ni luchadores da la sensación de que hay que correr.
+**Listo cuando:** en una captura sin zombis ni letreros, un santiaguino dice qué cuadra es, y que hay que correr.
 
 ---
 
@@ -406,11 +449,12 @@ Lo que yo sumaría para que se sienta como un juego grande. Es propuesta: Simón
 
 ## Lo que tiene que confirmar Simón
 
-1. Las cuatro láminas de la fase 1, una por una.
+1. Las cuatro láminas de la fase 1 y la estatua viviente, una por una.
 2. El poder de La Soa Jané, con las tres ideas dibujadas.
 3. Los nombres: «Guitarrazo», «Madejazo», «Italiano» y «Lluvia de billetes».
 4. Que el churrasco llegue más lejos que la puerta: 300 en vez de 180. Con el alcance de hoy no alcanza a volar.
-5. Los dos zombis nuevos de la Alameda, y qué entra de la fase 8.
+5. Si la Universidad Católica entra con su propia cuadra: alarga un poco más la calle.
+6. Los dos zombis nuevos de la Alameda, y qué entra de la fase 8.
 
 ## Mensaje para copiar
 
@@ -437,16 +481,24 @@ A) Cuatro luchadores nuevos. Son caricaturas de personas públicas chilenas:
    dos gestos, su poder, sus colores, y en chico al lado de La Mon. Caricatura con cariño: nada
    degradante ni sexual, sin logos ni nombres reales. Espera mi visto bueno en cada una.
 
-B) Cuatro muestras, para fijar el nivel:
+B) Cinco muestras, para fijar el nivel:
    1. La primera pantalla del reportaje, 08:12: mañana fresca, oficinistas en fila con el celular;
       uno está verde y el de atrás le ofrece su café.
    2. La interferencia al cambiar de canal.
-   3. Un zombi que sale de una alcantarilla en la Alameda.
-   4. La Mon golpeando con una guitarra acústica.
+   3. La estatua viviente: una persona pintada de verde y disfrazada de la Estatua de la Libertad, sobre
+      un cajón, frente a la Universidad de Chile. Zapatillas que asoman, corona de cartón. Está quieta
+      hasta que le dejan un billete en el tarro; entonces saluda como robot y los zombis se quedan
+      mirándola. Muéstrame primero la pose quieta y la del saludo, en la calle y junto a La Mon.
+   4. Un zombi que sale de una alcantarilla en la Alameda.
+   5. La Mon golpeando con una guitarra acústica.
 
-Después vienen, en orden: el reportaje completo, la interferencia y las transmisiones, la Alameda hecha
-un caos, los diarios y los poderes. La Tía Evelyn tira madejas de lana, El Boris tira churrascos
-italianos, Tatán lanza fajos de billetes y El Toño usa el mismo rayo morado que Falsate.
+Después vienen, en orden: el reportaje completo, la interferencia y las transmisiones, la Alameda, los
+diarios y los poderes. En la Alameda refuerza los lugares reales, siempre en el estilo del juego: la
+Casa Central de la Universidad de Chile con Andrés Bello, San Francisco, la Casa Central de la Católica
+con su Cristo, la Torre Entel a lo lejos, y detalles de vereda como el carrito de mote con huesillo.
+Busca cinco fotos de cada lugar antes de dibujarlo. El plano de la calle se llama guia-calle. La Tía
+Evelyn tira madejas de lana, El Boris tira churrascos italianos, Tatán lanza fajos de billetes y El Toño
+usa el mismo rayo morado que Falsate.
 
 Reglas: no cambies las caras ya aprobadas. Sin letras ni logos en los dibujos del juego. Respeta las
 medidas y las zonas de cada plantilla. No cambies nada del código.
@@ -460,7 +512,7 @@ Muéstrame todo al tamaño de un teléfono, junto a lo de hoy, y dime qué no te
 1. `git fetch origin arte/encargo-5`, revisar que solo cambie `arte/entregas/` y correr `python3 herramientas/encargo.py revisar`.
 2. **Noticias:** reducir a 1600 × 675 y guardar con nombre **nuevo** (el arte se guarda por nombre en los teléfonos). `fondo()` y `precarga` en `game/historia.js`; la capa de gente va después de los zombis. Subir «ENLACE PENDIENTE» al cielo de la 22:30. `final()` usa los mismos fondos: dejarle los de hoy mientras siga en pausa.
 3. **Interferencia:** `#lecEstatica` y `.h-nieve` en `historia.css` **no tienen `background-image`**: por eso no se ve nada. Agregar a `test-historia` que la capa tenga dibujo y se vea, no solo que suene. Con movimiento reducido, corte directo.
-4. **Alameda:** el caos provisional vive en `game/calle.js` (`COSAS` dice qué hay y dónde; `test-entradas` vigila que no tape diarios, letreros ni la bajada al Metro). La micro `caos-1` va donde hoy está la de `COSAS`, o se corre también `Calle.TECHO`, porque de ahí saltan. Las entradas, en `postura` de `game/entradas.js`: cuatro cuadros en vez del giro. Sacar `assets/caos-01.webp` al final.
+4. **Alameda:** la estatua es `assets/estatua-01.webp`, con sus recortes en `CUADROS` y el guion en `GUION`, dentro de `game/estatua.js`: la celda 10 es nueva y va entre el saludo y la pose. Los lugares entran por `views` en `game/stages.js`; `lugar-chile` reemplaza a `assets/alameda-chile-01.webp` a 1254 × 413, y `lugar-uc` pide correr otra vez la calle: subir `MAPA` y migrar lo tirado, como en la B142. El caos provisional vive en `game/calle.js` (`COSAS` dice qué hay y dónde; `test-entradas` vigila que no tape diarios, letreros ni la bajada al Metro). La micro `caos-1` va donde hoy está la de `COSAS`, o se corre también `Calle.TECHO`, porque de ahí saltan. Las entradas, en `postura` de `game/entradas.js`: cuatro cuadros en vez del giro. Sacar `assets/caos-01.webp` al final.
 5. **Diarios:** cambiar `foto(...)` y `figura(...)` por la imagen de cada portada. El papel, con `mix-blend-mode:multiply` sobre `.h-diario`; medir otra vez el contraste de las letras.
 6. **Poderes:** los números de `powers` no se tocan, salvo el alcance de El Boris si Simón lo confirma. El Toño ya usa `rayo` (B141). El daño del Madejazo llega de una vez: la madeja tiene que cruzar en seis pasos o menos, o el zombi cae antes de que lo toque.
 7. **Luchadores nuevos:** lista de alta en [EN-PAUSA.md](../plan/EN-PAUSA.md). La grilla pasa a 6 × 2.

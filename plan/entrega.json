@@ -1,23 +1,23 @@
 {
  "fecha": "26 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "Una Alameda más dura y hecha un caos",
+ "titulo": "Una estatua viviente y una Alameda más larga",
  "hecho": [
+  "Estatua viviente frente a la Universidad de Chile: le dejas un billete, saluda y los zombis se quedan mirándola.",
+  "Calle más larga, con la Casa Central, Andrés Bello y San Francisco. Las estaciones ya no se ven juntas.",
   "Los zombis llegan caminando, se levantan del suelo, salen de alcantarillas y saltan de una micro.",
-  "50 zombis en la Alameda en vez de 24, hasta seis a la vez, y un ataque nuevo que se esquiva.",
-  "Micro en llamas, autos quemados, barricadas, humo y gente que huye.",
-  "El Toño tiene el rayo de Falsate.",
-  "Corregido: al perder una vida quedaban zombis que aparecían después de la nada."
+  "Alameda más dura y caótica: 50 zombis en vez de 24, fuego, humo y autos quemados.",
+  "El Toño tiene el rayo de Falsate."
  ],
- "ahora": "B141 en el enlace de pruebas, esperando tu sí.",
+ "ahora": "B141 y B142 en el enlace de pruebas, esperando tu sí.",
  "falta": {
   "cod": "",
-  "arte": "El encargo nº 5: cuatro luchadores nuevos y el arte definitivo de la Alameda.",
+  "arte": "El encargo nº 5: cuatro luchadores nuevos, la estatua y los lugares reales definitivos.",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "Juega la Alameda completa y dime si quedó difícil de verdad o injusta.",
+ "probar": "Rompe la caja y los televisores del comienzo, déjale los billetes a la estatua y dime si la Alameda quedó difícil o injusta.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B141",
+ "boton": "JUGAR B142",
  "pausa": "La Camilita. En diseño: La Soa Jané, El Papito, La Abuela y La Fiera.",
  "cerradas": [
   "Ramadas",
