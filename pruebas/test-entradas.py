@@ -82,7 +82,7 @@ with sync_playwright() as pw:
     r = {}
     for via in ("alameda", "metro"):
         abre(pg, via)
-        r[via] = run(pg, "pelea('" + via + "',0,1);reserve=[{role:'walk',edge:1,at:steps+900,y:421}];p.inv=0;p.hp=1;hurtPlayer({face:1},10);paso(2);const m=mode;$('retry').onclick();cancelAnimationFrame(frame);let x=0;const a=[m,mode,reserve.length,foes.length];paso(1500,()=>{salvo();x+=!route.locked&&foes.length>0&&!route.abordo;});return [...a,x];")
+        r[via] = run(pg, "pelea('" + via + "',0,1);reserve=[{role:'walk',edge:1,at:steps+900,y:421}];p.inv=0;p.hp=1;hurtPlayer({face:1},10);paso(2);const m=mode;$('retry').onclick();cancelAnimationFrame(frame);let x=0;const a=[m,mode,reserve.length,foes.length];paso(1500,()=>{salvo();x+=!route.locked&&foes.length>0;});return [...a,x];")
     ok(all(v == ["life", "fight", 0, 0, 0] for v in r.values()), "al perder una vida, los que faltaban por llegar no aparecen después en plena calle ni dejan el tren detenido", r)
     abre(pg, "alameda")
 
@@ -131,6 +131,12 @@ with sync_playwright() as pw:
     ok(r["quieto"][0] and r["quieto"][1] == 10 and r["quieto"][2] > 40, "el zarpazo se avisa, cruza y pega lo mismo que cualquier manotazo", r["quieto"])
     ok(r["esquiva"][0] and r["esquiva"][1] == 0 and r["pie"][1] == 0 and r["patada"][1] == 0, "se evita con la esquiva, saliendo a pie de la franja, o cortándolo con una patada", r)
     ok(r["puño"] == [[18, True], [18, False]] and r["remate"] == 0 and r["lejos"] is False, "desde Santa Lucía el puño suelto duele pero no lo corta; el remate sí; en La Moneda no hay zarpazos", r)
+    r = run(pg, """const en=(dx,dy)=>{pelea('alameda',1,1);reserve=[];foes=[uno(p.x+150,421)];p.inv=0;paso(3);const e=foes[0];if(!e.lanza)return null;const z=hondo(e.y),L=ABALANZA.desde*z;
+        paso(200,()=>{p.x=e.lx-L+dx;p.y=421+dy;return !e.lanza;});return 100-p.hp;};
+      const dibuja=(()=>{pelea('alameda',1,1);reserve=[];foes=[uno(p.x+150,421)];paso(3);const e=foes[0],R=CanvasRenderingContext2D.prototype,F=R.strokeRect,o=[];R.strokeRect=function(x,y,w,h){const m=this.getTransform();o.push([Math.round((m.a*x+m.e)/scale),Math.round((m.a*(x+w)+m.e)/scale),Math.round((m.d*y+m.f)/scale),Math.round((m.d*(y+h)+m.f)/scale)]);return F.call(this,x,y,w,h);};next=0;draw();R.strokeRect=F;
+        const L=ABALANZA.desde*hondo(e.y);return o.some(q=>Math.abs(Math.min(q[0],q[1])-(e.lx-L))<2&&Math.abs(q[2]-(e.y-24))<2&&Math.abs(q[3]-(e.y+24))<2);})();
+      return [en(20,0),en(4,0),en(-6,0),en(20,22),en(20,-22),en(20,26),en(20,-26),dibuja];""")
+    ok(r == [10, 10, 0, 10, 10, 0, 0, True], "la franja roja es exactamente lo que pega: adentro duele, un paso afuera no", r)
     r = run(pg, """const doble=f=>{pelea('alameda',3,1);reserve=[];foes=[uno(p.x+150,421),uno(p.x-150,421,{cool:.4})];p.inv=0;paso(130,f);return 100-p.hp;};let hizo=0;
       return [doble(),doble(t=>{const e=foes.filter(e=>e.wind>0).sort((a,b)=>a.wind-b.wind)[0];if(e&&!p.dodgeCool&&!p.dodge&&e.wind<12*dt){hizo++;press('dodge');release('dodge');}else if(e&&p.dodgeCool&&!p.dodge){const sube=e.y-36,baja=e.y+36,l=baja>467||(sube>=381&&Math.abs(p.y-sube)<Math.abs(p.y-baja))?'up':'down';release(l==='up'?'down':'up');if(Math.abs(p.y-e.y)<36)press(l);else release(l);}else{release('up');release('down');}}),hizo];""")
     ok(r[0] >= 10 and r[1] == 0 and r[2] >= 1, "dos seguidos, uno por cada lado, también se evitan los dos", r)

@@ -1,26 +1,29 @@
 {
  "fecha": "26 de diciembre de 2026",
- "aqui": "Metro",
- "titulo": "La marea, la portada limpia y el trueno",
+ "aqui": "Alameda",
+ "titulo": "Una Alameda más dura y hecha un caos",
  "hecho": [
-  "El logo de Neuralia se llena como una marea y queda fijo.",
-  "«Inteligencia Artificial», con sus mayúsculas.",
-  "Del toque a la intro, un fundido suave.",
-  "Portada sin Neuralia ni demo.",
-  "Relámpago y trueno al caer el logo."
+  "Los zombis llegan caminando, se levantan del suelo, salen de alcantarillas y saltan de una micro.",
+  "50 zombis en la Alameda en vez de 24, hasta seis a la vez, y un ataque nuevo que se esquiva.",
+  "Micro en llamas, autos quemados, barricadas, humo y gente que huye.",
+  "El Toño tiene el rayo de Falsate.",
+  "Corregido: al perder una vida quedaban zombis que aparecían después de la nada."
  ],
- "ahora": "B140 publicada en la versión estable.",
+ "ahora": "B141 en el enlace de pruebas, esperando tu sí.",
  "falta": {
   "cod": "",
-  "arte": "",
+  "arte": "El encargo nº 5: cuatro luchadores nuevos y el arte definitivo de la Alameda.",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "Abre con sonido, mira subir la marea, toca una vez y espera el trueno.",
- "enlace": "https://18-z.vercel.app/",
- "boton": "JUGAR B140",
- "pausa": "El Papito, La Abuela, La Camilita y La Fiera.",
+ "probar": "Juega la Alameda completa y dime si quedó difícil de verdad o injusta.",
+ "enlace": "https://18-z-pruebas.vercel.app/",
+ "boton": "JUGAR B141",
+ "pausa": "La Camilita. En diseño: La Soa Jané, El Papito, La Abuela y La Fiera.",
  "cerradas": [
   "Ramadas",
   "Gran Fonda"
+ ],
+ "fondo": [
+  "Alameda"
  ]
 }

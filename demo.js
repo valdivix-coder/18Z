@@ -1568,7 +1568,9 @@ window.Arena = (() => {
   // B141: en la Alameda pueden atacar dos o tres a la vez (`manos` del escenario), pero nunca avisan juntos: entre un aviso y el otro pasan SEPARA pasos.
   // El zarpazo (desde el Centro): el que camina se planta fuera del alcance del puño, avisa ABALANZA.aviso pasos con su franja en el suelo y
   // cruza de un salto. Pega lo mismo de siempre; se evita cambiando de carril o con la esquiva, y lo corta una patada.
-  const ABALANZA={desde:172,hasta:96,aviso:36,vuela:7,paso:98};
+  // La franja que se ve ES lo que pega: `desde` de largo, contado de donde avisó, y `ancho` a cada lado (como la carga del corredor).
+  const ABALANZA={desde:172,hasta:96,aviso:36,vuela:7,paso:98,ancho:24};
+  const enZarpazo=e=>(p.x-e.lx)*e.face<=ABALANZA.desde*hondo(e.y)&&Math.abs(p.y-e.y)<ABALANZA.ancho;
   const SEPARA=24;let avisoEn=-99;const avisa=()=>{avisoEn=steps;};
   function occupied(){
     let n=0;for(const o of foes)if(o.wind>0||o.warn||o.dash||o.esc?.fase==='aviso'||o.esc?.fase==='activo')n++;
@@ -2190,23 +2192,23 @@ window.Arena = (() => {
         e.wind=Math.max(0,e.wind-dt);
         if(e.lanza&&e.wind<ABALANZA.vuela*dt)e.x=capped(e.x+e.face*Math.min(ABALANZA.paso/ABALANZA.vuela,Math.max(0,gap*e.face-58)),...Entradas.topes(e));
         if(!e.wind){
-          e.lanza=false;
+          const zarpa=e.lanza;e.lanza=false;
           e.attack=.18; e.cool=(e.heavy?1.3:1.1)/ritmo;
-          if(!p.inv && gap*e.face>=-10 && Math.abs(gap)<106*hondo(e.y) && close(e,p)){
+          if(!p.inv && gap*e.face>=-10 && Math.abs(gap)<106*hondo(e.y) && (zarpa?enZarpazo(e):close(e,p))){
             hurtPlayer(e,e.heavy?16:10);
           }
         }
       }else{
         e.face=Math.sign(gap)||e.face;
         if(!e.runner&&!e.heavy&&!e.horda&&!assisted&&e.cool<=0&&Math.abs(gap)<ABALANZA.desde&&Math.abs(gap)>ABALANZA.hasta&&Math.abs(p.y-e.y)<20&&route&&via.abalanza?.(route)&&!occupied()){
-          e.wind=ABALANZA.aviso*dt;e.lanza=true;avisa();A.voice(14,e.x,1.12,.42);
+          e.wind=ABALANZA.aviso*dt;e.lanza=true;e.lx=e.x;avisa();A.voice(14,e.x,1.12,.42);
         }else if(e.espera>0)Horda.ronda(e,p.x,dt);                         // la horda rodea y se turna: este espera el suyo
         else if(Math.abs(gap)>78 || !close(p,e)){
           if(Math.abs(gap)>78) e.x+=e.face*(e.paco?(e.fase2?78:56)/ritmo:e.heavy?44:e.runner?86:e.horda?Math.abs(gap)>430?170:120:60)*ritmo*dt;
           e.y+=capped(p.y-e.y,-39*dt,39*dt);e.stride+=dt;
           if(Math.floor(e.stride*1.85)!==Math.floor((e.stride-dt)*1.85))A.fx("drag",e.x);
         }else if(e.cool<=0 && (e.horda?foes.filter(o=>o.wind>0).length<Horda.REGLA.manos:!occupied()) && !e.blindado){
-          e.wind=(e.heavy?42:30)*(assisted?1.3:1)*dt;avisa();
+          e.wind=(e.heavy?42:30)*(assisted?1.3:1)*dt;e.lanza=false;avisa();
           A.voice(e.heavy?12:14,e.x,e.heavy?.82:1.06,.38);
         }
         if(!(e.espera>0))for(const o of foes){                       // los que rodean guardan su carril; solo se abren paso los que pelean
@@ -3169,9 +3171,9 @@ window.Arena = (() => {
     }
     for(const e of foes){      // B141: la franja del zarpazo, corta y sin flechas; se llena hasta que salta
       if(!e.lanza||!(e.wind>0))continue;
-      const z=hondo(e.y),u=1-e.wind/(ABALANZA.aviso*dt),L=ABALANZA.desde*z;ctx.save();ctx.translate(e.x,e.y);ctx.scale(e.face,1);
-      ctx.fillStyle='#ed231e3d';ctx.fillRect(22,-17*z,L-22,34*z);ctx.fillStyle='#ed231e88';ctx.fillRect(22,-17*z,(L-22)*u,34*z);
-      ctx.lineWidth=2.5;ctx.strokeStyle='#ffda65';ctx.strokeRect(22,-17*z,L-22,34*z);ctx.restore();
+      const z=hondo(e.y),u=1-e.wind/(ABALANZA.aviso*dt),L=ABALANZA.desde*z,A2=ABALANZA.ancho;ctx.save();ctx.translate(e.lx,e.y);ctx.scale(e.face,1);
+      ctx.fillStyle='#ed231e3d';ctx.fillRect(22,-A2,L-22,2*A2);ctx.fillStyle='#ed231e88';ctx.fillRect(22,-A2,(L-22)*u,2*A2);
+      ctx.lineWidth=2.5;ctx.strokeStyle='#ffda65';ctx.strokeRect(22,-A2,L-22,2*A2);ctx.restore();
     }
     if(route?.duelo?.fase==='pelea')dibujaDueloPiso();
     for(const e of foes){      // R16: franja roja QUEBRADA del empujon (forma distinta a la del corredor; sin parpadeo)

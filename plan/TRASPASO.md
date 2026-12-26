@@ -1,9 +1,24 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B141 · Zombis que llegan de verdad y una Alameda más dura (26 dic).** Pedido de Simón: que los zombis no aparezcan de golpe, que la Alameda sea más desafiante y caótica, y que El Toño tenga el poder de Falsate. **Está solo en el enlace de pruebas.**
+
+- **Nadie nace a la vista** (`game/entradas.js`). En todas las etapas llegan caminando desde fuera del cuadro; en el Metro bajan por la puerta desde el fondo. En la Alameda, además, algunos se levantan de la vereda (se ven tirados desde antes), salen de una alcantarilla o saltan del techo de la micro. Mientras llegan no atacan ni se agarran. Si quien juega está pegado a un borde, entran por el otro. De dónde sale cada uno se escribe en el mapa de `game/stages.js` con `SALE(papel, de, x, y, espera)`.
+- **Falla antigua, corregida:** `reset()` no vaciaba `reserve`. Al perder una vida, los que faltaban por llegar quedaban pendientes y aparecían mucho después en plena calle; en el Metro dejaban el tren detenido hasta entonces. Es, probablemente, parte de lo que Simón veía.
+- **La Alameda, tramo por tramo** (`TOPE`, `MANOS`, `RITMO` en `game/stages.js`): 50 zombis en vez de 24, hasta seis a la vez en vez de tres, y pueden atacar dos o tres juntos. Entre un aviso y otro pasan siempre 24 pasos (`SEPARA`), y todo se esquiva.
+- **Dos reglas nuevas, solo ahí y sin asistencia.** El **zarpazo**, desde el Centro: el que camina se planta fuera del alcance del puño, marca una franja roja y cruza de un salto. La franja es exactamente lo que pega. Y desde Santa Lucía, **el puño suelto duele pero no corta un golpe ya avisado**: lo cortan la patada, el remate, el especial o el agarre. La vida y el daño de cada zombi no cambiaron.
+- **Cuánto cambió, con jugadores simulados:** apretar puño sin moverse costaba 108 de vida en toda la Alameda y ninguna vida; ahora cuesta 352 y una vida. Quien juega mal recibe unas diez veces más daño que antes (9 → 96) y quien esquiva bien, unas siete (12 → 83); los dos terminan. **Son robots, no personas.** La Moneda sigue siendo la parte fácil. Con asistencia queda como antes.
+- **El caos** (`game/calle.js`): la micro 401 en llamas frente a Santa Lucía, autos quemados, barricadas, humo, pavesas, papeles, vidrios y gente que huye. Es solo fondo. No parpadea y con movimiento reducido queda quieto. La micro y los autos son recortes de `assets/ruta05.webp`, que nadie usaba (`python3 arte/maquetas/alameda/caos.py`): **es provisional** hasta que llegue la fase 4 del encargo.
+- **El Toño** usa `rayo`, con el mismo nombre, número y dibujo que Falsate. La onda de choque ya no existe. Pega 36 en vez de 54, y llega a 335 en vez de 300.
+- **Las partidas guardadas** se validan con un rango de bajas por tramo (`BAJAS`), desde las de antes hasta las de ahora. El puntaje guardado admite hasta 99.000.
+- **Las suites que recorren la Alameda entera** usan un guion común que esquiva (`ayuda.PELEA`): apretar puño ya no alcanza. La dificultad se mide aparte, en `test-entradas`.
+- **Decidido por mí, sin confirmar:** cuántos zombis, el zarpazo, que el puño no corte, y dónde está cada cosa quemada.
+- CIERRE
+
 **Encargo nº 5 para el ilustrador, segunda versión (26 dic, no cambia el juego).** [ENCARGO-5.md](../arte/ENCARGO-5.md) es la instrucción, `arte/encargo-5.json` la lista de 112 piezas y `python3 herramientas/encargo.py` dice qué falta y si lo entregado calza. El ilustrador trabaja en `arte/encargo-5`; integra Claude, con los pasos del final del encargo.
 
 - **Ocho fases.** La primera son primeras versiones que aprueba Simón: láminas de La Soa Jané, El Papito, La Abuela y La Fiera, y cuatro muestras de estilo. La Camilita sigue en pausa.
 - **Poderes, según Simón:** La Mon, guitarra; La Tía Evelyn, madejas de lana; El Boris, churrascos italianos; Tatán, fajos de billetes; **El Toño, el mismo de Falsate**. Se conservan los números de `voz`, `barrido` y `destello`; el churrasco conserva el daño de `portazo` y se propone que llegue a 300.
+- **La Alameda del encargo ya tiene una versión provisional** en el juego desde la B141; el encargo dice qué reemplaza cada pieza.
 - **Falla encontrada al prepararlo, sin corregir: la interferencia entre canales no se ve.** `#lecEstatica` y `.h-nieve` no tienen `background-image`, desde B106. Se escucha, y `test-historia` solo mide el sonido.
 
 **B140 · La marea, la portada limpia y el trueno (26 dic).** Pedido de Simón después de publicar la B139.

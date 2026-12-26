@@ -44,8 +44,8 @@ const Calle=(()=>{
   function humo(ctx,hoja,x,y,t,paso,semilla){
     if(!hoja)return;const [sx,sy,sw,sh]=PIEZAS.humo;
     ctx.save();
-    for(let i=0;i<13;i++){
-      const u=(paso/330+i/13+semilla)%1,r=t*(.6+2.1*u),lado=Math.sin(u*7+i*1.7+semilla*9)*t*(.25+.7*u);
+    for(let i=0;i<9;i++){
+      const u=(paso/330+i/9+semilla)%1,r=t*(.6+2.1*u),lado=Math.sin(u*7+i*1.7+semilla*9)*t*(.25+.7*u);
       ctx.globalAlpha=.85*Math.min(1,u*9)*(1-u)**.8;
       ctx.drawImage(hoja,sx,sy,sw,sh,x-u*u*t*3+lado-r,y-u*(y+50)-r,2*r,2*r);
     }

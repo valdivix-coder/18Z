@@ -227,9 +227,11 @@ Mira noticieros chilenos y copia su **lógica**: jerarquía, ritmo, cómo entra 
 
 ![La Alameda, hoy](referencias/encargo-5/hoy-alameda.webp)
 
-**Lo que dijo Simón:** está muy fácil, se ve muy tranquila, y muchas veces los zombis aparecen de golpe. Tiene razón en las tres: la calle está limpia y con las luces encendidas, y el juego pone a cada zombi ya parado dentro de la pantalla.
+**Lo que dijo Simón:** estaba muy fácil, se veía muy tranquila, y muchas veces los zombis aparecían de golpe.
 
-La dificultad y la lógica de las entradas las programa Claude. **Tú haces que se vea.** Los edificios están bien y no se tocan: el caos va encima.
+**Lo que ya está desde la B141, y es provisional en el dibujo:** los zombis llegan caminando desde fuera del cuadro, se levantan de la vereda, salen de las alcantarillas y saltan del techo de una micro. Hay fuego, humo, barricadas, autos quemados y gente que huye. Todo eso está hecho con recortes de arte viejo y con formas dibujadas por el código, y se nota: la micro está armada repitiendo sus ventanas, y los zombis se levantan girando tiesos.
+
+**Tú haces que se vea de verdad.** La dificultad y la lógica ya están programadas. Los edificios están bien y no se tocan: el caos va encima.
 
 ### Las entradas · `alameda/entra-…`, 2048 × 1280
 
@@ -238,7 +240,7 @@ Ocho celdas de 512 × 640: arriba **el oficinista**, abajo **el obrero**, cuatro
 | Archivo | Cómo entra | Cuadros |
 |---|---|---|
 | `entra-alcantarilla` | Desde abajo | Tapa que tiembla · mano y brazo · medio cuerpo · de pie. La tapa va dibujada con él |
-| `entra-ventana` | Desde una vitrina o la ventana de una micro | Manos en el marco · medio cuerpo afuera · cae de rodillas · de pie. Vidrios que vuelan, sin el marco |
+| `entra-ventana` | Desde el techo o la ventana de una micro. Hoy salta del techo en Santa Lucía | Manos en el borde · medio cuerpo afuera · cae de rodillas · de pie. Vidrios que vuelan, sin el marco |
 | `entra-suelo` | Estaba tirado entre la basura y parecía un muerto cualquiera | Tendido · abre los ojos · se apoya en un codo · de pie |
 
 El primer cuadro es un **aviso**: quien juega tiene que verlo y pensar «ese viene por mí».
@@ -458,8 +460,8 @@ Muéstrame todo al tamaño de un teléfono, junto a lo de hoy, y dime qué no te
 1. `git fetch origin arte/encargo-5`, revisar que solo cambie `arte/entregas/` y correr `python3 herramientas/encargo.py revisar`.
 2. **Noticias:** reducir a 1600 × 675 y guardar con nombre **nuevo** (el arte se guarda por nombre en los teléfonos). `fondo()` y `precarga` en `game/historia.js`; la capa de gente va después de los zombis. Subir «ENLACE PENDIENTE» al cielo de la 22:30. `final()` usa los mismos fondos: dejarle los de hoy mientras siga en pausa.
 3. **Interferencia:** `#lecEstatica` y `.h-nieve` en `historia.css` **no tienen `background-image`**: por eso no se ve nada. Agregar a `test-historia` que la capa tenga dibujo y se vea, no solo que suene. Con movimiento reducido, corte directo.
-4. **Alameda:** el caos se dibuja en `back` de `game/stages.js`, detrás del piso jugable. Las entradas, donde nace cada rival. Vecinos y humo, a la distancia y sin tapar un aviso.
+4. **Alameda:** el caos provisional vive en `game/calle.js` (`COSAS` dice qué hay y dónde; `test-entradas` vigila que no tape diarios, letreros ni la bajada al Metro). La micro `caos-1` va donde hoy está la de `COSAS`, o se corre también `Calle.TECHO`, porque de ahí saltan. Las entradas, en `postura` de `game/entradas.js`: cuatro cuadros en vez del giro. Sacar `assets/caos-01.webp` al final.
 5. **Diarios:** cambiar `foto(...)` y `figura(...)` por la imagen de cada portada. El papel, con `mix-blend-mode:multiply` sobre `.h-diario`; medir otra vez el contraste de las letras.
-6. **Poderes:** los números de `powers` no se tocan, salvo el alcance de El Boris si Simón lo confirma. El Toño pasa a `ability:'rayo'`. El daño del Madejazo llega de una vez: la madeja tiene que cruzar en seis pasos o menos, o el zombi cae antes de que lo toque.
+6. **Poderes:** los números de `powers` no se tocan, salvo el alcance de El Boris si Simón lo confirma. El Toño ya usa `rayo` (B141). El daño del Madejazo llega de una vez: la madeja tiene que cruzar en seis pasos o menos, o el zombi cae antes de que lo toque.
 7. **Luchadores nuevos:** lista de alta en [EN-PAUSA.md](../plan/EN-PAUSA.md). La grilla pasa a 6 × 2.
 8. Medir memoria en WebKit (tope 1.000 MB), sellar, regresión completa, partidas guardadas y enlace de pruebas.

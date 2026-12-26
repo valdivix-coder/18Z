@@ -1,6 +1,6 @@
 # 18Z · Estrategia para seguir
 
-Corte B140, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
+Corte B141, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
 
 ## Dónde estamos
 
@@ -10,7 +10,7 @@ Corte B140, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón
 
 | Etapa | Se juega | Se ve |
 |---|---|---|
-| Alameda | **Cerrada en B133** | Terminada. Falta solo que el ilustrador dibuje zombis propios de la Alameda |
+| Alameda | **Más dura desde B141**, en el enlace de pruebas | Caótica, con arte provisional: lo reemplaza la fase 4 del encargo, que también trae zombis propios |
 | Metro | **Cerrado en B136, ajustado en B137** | Nueve paradas distintas, gente que huye, la combinación pintada con su horda de 64 escolares y su máquina de bebidas, y el choque del tren |
 | Ramadas del parque | Completa, **cerrada al público** | Terminada (B132) |
 | Gran Fonda | Completa, **cerrada al público** | Terminada (B132). La grieta y el final no cambian: están en pausa |
@@ -19,7 +19,7 @@ Corte B140, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón
 
 | Orden | Qué | Quién | Cómo sabremos que está |
 |---|---|---|---|
-| **1** | **Diez minutos en tu teléfono** con la última versión | Simón | El toque inicial enciende el sonido, la intro corre fluida y la horda no se traba |
+| **1** | **Diez minutos en tu teléfono** con la última versión | Simón | El toque inicial enciende el sonido, la intro corre fluida, la horda no se traba y la Alameda cuesta sin ser injusta |
 | **2** | **Repasar las Ramadas jugándolas enteras** y abrirlas; después, la Gran Fonda | Claude | Cada una se abre con su lista de faltas en cero |
 | **3** | Las seis mediciones en iPhone y Android | Simón, con el panel de medición | Cierran las tareas A06 a A11 |
 | **4** | **El ilustrador, para personajes** | Simón se lo pide, Claude integra | Ver abajo |
