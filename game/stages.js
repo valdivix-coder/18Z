@@ -203,7 +203,6 @@ const Alameda=(()=>{
      Una visita por partida, en la ultima oleada de la Biblioteca (1), el Santa Lucia (2) o la plaza (3). Se guarda el tramo: quien ya
      lo paso no lo vuelve a ver pelear. Despues queda arriba del monumento hasta que se baja al Metro. */
   const VISITA={quien:'bailarin',plazas:[1,2,3],espera:70};
-  const postes=r=>views.filter(q=>q[2]).map(([x])=>({x:x-r.cam,y:398})).filter(q=>q.x>150&&q.x<810);      // los de las esquinas
   const yaBailo=r=>r.safe?.visita>0&&!r.aliado&&(r.visitado||r.safe.index>r.safe.visita);
   /* ---------- F02 · el casco de minero ----------
      Uno por partida, en la vereda entre la Biblioteca y el Santa Lucia. Quien lo toma se lo pone y tira lingotes. Perder una vida
@@ -295,17 +294,16 @@ const Alameda=(()=>{
       const t=tramoDe(o.x),x=Math.round(Math.min(t.start+t.width-20,Math.max(t.start+20,o.x-g.face*24)));
       r.deco.b.push({id:o.id,x,y:Math.min(467,Math.max(381,o.y))});
     }
-    return [{id:o.id,x:o.x,antes,despues,ultimaTele:despues===2&&o.t==='tele'&&DECO.filter(q=>q.t==='tele').every(q=>estadoDeco(r,q.id)===2)}];
+    return [{id:o.id,t:o.t,x:o.x,antes,despues,ultimaTele:despues===2&&o.t==='tele'&&DECO.filter(q=>q.t==='tele').every(q=>estadoDeco(r,q.id)===2)}];
   }
-  // Recogida: 38 en x, 24 en y. Alimentos con salud llena se quedan en el suelo hasta consumirlos.
-  function recoger(r,mundoX,y,hp){
+  // Recogida: 46 en x, 34 en y, siempre que se pase por encima. Con la vida llena tampoco se queda en el suelo: lo resuelve `come` (demo.js).
+  function recoger(r,mundoX,y){
     const out=[];
     if(!r.deco)return out;
     for(const q of [...r.deco.b]){
       const o=DECO_ID[q.id];
       if(o.k==='arma')continue;               // las armas solo se OFRECEN: se toman con E, el boton o el barrido hacia abajo
-      if(Math.abs(q.x-mundoX)>38||Math.abs(q.y-y)>24)continue;
-      if(o.k!=='peso'&&hp>=100)continue;
+      if(Math.abs(q.x-mundoX)>46||Math.abs(q.y-y)>34)continue;
       r.deco.b=r.deco.b.filter(z=>z.id!==q.id);
       r.deco.c.push(q.id);
       out.push({id:q.id,k:o.k,v:o.v,x:q.x,y:q.y});
@@ -594,7 +592,7 @@ const Alameda=(()=>{
     return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'CAYÓ PACO ZOMBIE   /   ALGO SE LE SALIÓ DEL BOLSILLO',110];
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
-  return {id:'alameda',etapa:1,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,recogidas,cobre:COBRE,visita:VISITA,postes,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
+  return {id:'alameda',etapa:1,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,recogidas,cobre:COBRE,visita:VISITA,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
     back,front,wave,pista,aviso,avance,
     senal:{cerro:{tipo:'pulso'},plaza:{tipo:'motivo',claridad:0}},
     assets:['alameda-oriente','alameda-comercio','alameda-centro'],music:'cerro',title:'ALAMEDA',

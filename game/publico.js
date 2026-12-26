@@ -70,12 +70,12 @@ const Publico=(()=>{
     }
   }
 
-  // Los Héroes: la gente huye escalera arriba, delante de quien juega, hacia el tren de la Línea 2.
+  // Los Héroes: abajo, la gente huye escalera arriba. Arriba es al revés: viene corriendo HACIA quien juega, porque atrás viene la horda.
   const PASILLO=[[560,60],[664,20],[846,40],[1690,300],[1842,350],[2330,330],[2452,380],[2660,300]],TREN2=2922;
   function pasillo(P,r,foes,p){
     if(!P.puestos){P.puestos=true;for(const [x,ve] of PASILLO)alguien(P,{sitio:'pasillo',modo:'mira',x,ve,y:378-(x%3)*4});}
     const yo=r.cam+p.x;
-    for(const q of P.l)if(q.modo==='mira'&&(q.x<960?r.locked&&++q.miedo>q.ve||yo>q.x-90:yo>q.x-q.ve))corre(q,1);
+    for(const q of P.l)if(q.modo==='mira'){if(q.x>1536){if(r.horda&&r.horda.t>(2700-q.x)/14)corre(q,-1);}else if(r.locked&&++q.miedo>q.ve||yo>q.x-90)corre(q,1);}
   }
 
   // `via.publico` dice si el lugar tiene gente y cómo se mueve: 'tren' o 'pasillo'. Donde no está, no pasa nada.
@@ -95,7 +95,7 @@ const Publico=(()=>{
       if(q.cruza>0){q.cruza--;q.y=338+(PIE.coche-338)*q.cruza/16;continue;}
       q.x+=q.dir*q.v;q.f+=q.v/18;
     }
-    P.l=P.l.filter(q=>q.modo!=='corre'||(q.sitio==='pasillo'?q.x<TREN2&&q.x-r.cam<1040:q.x>-150&&q.x<1110));
+    P.l=P.l.filter(q=>q.modo!=='corre'||(q.sitio==='pasillo'?q.dir<0?q.x-r.cam>-120:q.x<TREN2&&q.x-r.cam<1040:q.x>-150&&q.x<1110));
   }
 
   function figura(c,hoja,q,x,y,k,quieto){

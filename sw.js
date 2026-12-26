@@ -64,6 +64,7 @@ var ARMAZON = [
   "game/finales.js?v=" + BUILD,
   "game/cuadros.js?v=" + BUILD,
   "game/aliados.js?v=" + BUILD,
+  "game/horda.js?v=" + BUILD,
   "demo.js?v=" + BUILD,
   "assets/logo.webp",
   "assets/intro-frame0.webp",

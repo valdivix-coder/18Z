@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lo que devuelve la vida: el completo italiano que suelta un jefe y la sopaipilla de los demás. `python3 energia.py carpeta` pinta y escribe assets/energia-01.webp."""
+"""Lo que devuelve la vida: el completo italiano que suelta un jefe, la sopaipilla de los demás y la lata de la máquina. `python3 energia.py carpeta` pinta y escribe assets/energia-02.webp."""
 from taller import *
 rampa('pan2', ['#7a3f12', '#b26a22', '#dc9a42', '#f4c26a', '#ffe7ac'], .22, 14); rampa('miga', ['#c79a5a', '#e2c084', '#f4deae', '#fff2cf', '#ffffff'], .05)
 rampa('vienesa', ['#5c140c', '#96281a', '#c8442a', '#e76c44', '#ffa57c'], .7, 16); rampa('palta', ['#2c5a14', '#4c8a22', '#7ab53a', '#a8d65c', '#dcf59a'], .35, 18)
@@ -38,6 +38,16 @@ def sopaipilla():
     m.vol(SIN(P)); return m
 
 
+def lata():
+    """La bebida que suelta la máquina de la combinación: fría, con su estrella y la argolla."""
+    m = Marco(-14, -6, 14, 34, 3.); R = giro(0, -16, 9); G9 = R @ giro(0, 90, 0); c = v(0, 14, 0)
+    m.vol(SIN([rueda(c, 8.6, 12.4, 1.8, 'tomate', 'cu', 1, G9), rueda(c + R @ v(0, 13.4, 0), 7.4, 1.3, .7, 'papel', 'ta', .6, G9), rueda(c + R @ v(0, -13.2, 0), 7.4, 1.1, .6, 'papel', 'ba', .6, G9), rueda(c + R @ v(0, 4.4, 0), 8.9, 1.1, .3, 'mayo', 'fr', .3, G9), rueda(c + R @ v(0, -6, 0), 8.9, .8, .3, 'mayo', 'fs', .3, G9), elip(c + R @ v(0, 15.2, 1.6), (2.6, .7, 1.7), 'papel', 'ar', .4)]))
+    def f(d, p, k):
+        x0, y0 = (R @ v(0, 12.9, 0))[:2] + v(0, 0, 0)[:2]; e = [(x0 - .9 + (3.6 if i % 2 == 0 else 1.5) * np.sin(i * np.pi / 5), y0 + (3.6 if i % 2 == 0 else 1.5) * np.cos(i * np.pi / 5)) for i in range(10)]; d.polygon([p(*q) for q in e], fill='#fff6db')
+        for x, y, t in ((-5.4, 20, 1), (5.2, 9, .8), (3.8, 22, .7), (-3.8, 5.6, .8)): d.ellipse((*p(x - t * .7, y + t), *p(x + t * .7, y - t)), fill=(226, 246, 255, 235))
+    return m.dibujo(f)
+
+
 if __name__ == '__main__':
-    A, B = completo().im, sopaipilla().im; H = Image.new('RGBA', (A.width + B.width, max(A.height, B.height))); H.paste(A, (0, H.height - A.height)); H.paste(B, (A.width, H.height - B.height))
-    H.save(RAIZ + '/assets/energia-01.webp', quality=92, method=6); H.resize((H.width * 3, H.height * 3), 3).save(os.path.join(sys.argv[-1], 'energia.png')); print(A.size, B.size, H.size)
+    L = [completo().im, sopaipilla().im, lata().im]; H = Image.new('RGBA', (sum(i.width for i in L), max(i.height for i in L))); [H.paste(i, (sum(q.width for q in L[:n]), H.height - i.height)) for n, i in enumerate(L)]
+    H.save(RAIZ + '/assets/energia-02.webp', quality=92, method=6); H.resize((H.width * 3, H.height * 3), 3).save(os.path.join(sys.argv[-1], 'energia.png')); print([i.size for i in L], H.size)

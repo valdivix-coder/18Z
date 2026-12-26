@@ -237,6 +237,7 @@
 #stage #title #ctaGlow{display:none}
 #stage #arena.campaign #coach{font-size:17px;top:112px}
 #stage #arena.campaign #coach.paseo{top:79px;padding:5px 12px;font-size:15px}
+#stage #arena.campaign #coach.bajo{top:174px}
 
 /* ---- panel de MEDICION (etapa A). Solo lo ve quien lo abre a proposito. ---- */
 #medida{position:absolute;inset:auto 0 0 0;margin:auto;max-width:560px;z-index:60;
@@ -275,13 +276,12 @@
 #arena #dodge.waiting{background:#1c2134df;border-color:#8895ad}
 #arena.lefty #dodge{left:257px;right:auto}
 
-/* Segunda fila, centrada entre los tres botones principales. */
-#arena #jump,#arena #grab{position:absolute;bottom:125px;width:88px;height:88px;
+/* Sobre la fila principal, entre la esquiva y la patada. */
+#arena #grab{position:absolute;bottom:125px;width:88px;height:88px;
  border-radius:50%;border:3px solid #fff9;font-size:13px;line-height:1.15;
  padding:0;touch-action:none;text-shadow:0 2px 2px #100d23;
  box-shadow:inset 0 0 0 4px #100d2366,0 3px #080615aa}
-#arena :is(#jump,#grab) b{font-size:22px}
-#arena #jump{right:87px;background:#5b318bdd}
+#arena #grab b{font-size:22px}
 #arena #grab{right:199px;background:#67421bcb}
 #arena #grab.available,#arena #dodge.recover{background:#fbd451;color:#180921;text-shadow:none;border-color:#fff7cb}
 /* Boton contextual del equipo: solo aparece cuando hay una recogida para sustituir.
@@ -292,9 +292,8 @@
  padding:0 12px;touch-action:none;box-shadow:0 3px #080615aa}
 #arena #equip[hidden]{display:none}
 #arena #equip b{font-size:19px}
-#arena.lefty #jump{right:auto;left:87px}
 #arena.lefty #grab{right:auto;left:199px}
-#arena :is(#grab,#jump).overlap:not(.available):not(:active){background:#14092860;border-color:#ffffff91;
+#arena #grab.overlap:not(.available):not(:active){background:#14092860;border-color:#ffffff91;
  box-shadow:none;text-shadow:1px 1px 2px #000,-1px -1px 2px #000}
 
 /* La señal de agarre vive en el aro. El centro deja ver al rival
@@ -313,7 +312,7 @@
 #report #omitir{background:transparent;color:#d6d0e8;border-color:#8a82a8}
 
 /* R12 · esquema de gestos: se esconden los controles clasicos y la superficie recibe los toques */
-#arena.gestos #pad,#arena.gestos #hit,#arena.gestos #kick,#arena.gestos #dodge,#arena.gestos #jump,#arena.gestos #grab,#arena.gestos #equip{display:none!important}
+#arena.gestos #pad,#arena.gestos #hit,#arena.gestos #kick,#arena.gestos #dodge,#arena.gestos #grab,#arena.gestos #equip{display:none!important}
 
 #gestoEtiqueta{position:absolute;left:50%;top:66%;transform:translateX(-50%);pointer-events:none;z-index:5;
   font:700 22px 'Bungee',system-ui,sans-serif;color:#ffe597;text-shadow:0 2px 0 #12072b;letter-spacing:.06em;white-space:nowrap}
@@ -360,7 +359,7 @@
 /* C08 · con la mano en la palanca, el puño es FRENAR y lo demás se aparta. */
 #arena.frena #hit{background:#e01d3a;border-color:#fff3a9;box-shadow:0 0 0 5px #fff3a955,0 0 26px #ffda57;font-size:15px;transform:scale(1.14);transform-origin:100% 100%}
 #arena.frena.lefty #hit{transform-origin:0 100%}
-#arena.frena :is(#kick,#dodge,#jump,#grab),#arena.espera :is(#hit,#kick,#dodge,#jump,#grab,#pad){opacity:.2}
+#arena.frena :is(#kick,#dodge,#grab),#arena.espera :is(#hit,#kick,#dodge,#grab,#pad){opacity:.2}
 
 /* B126 · LOS MANDOS. En el telefono, un dibujo grande y su palabra; con teclado, la letra que hay que apretar. Nunca los dos. */
 #arena .mando{overflow:visible}
@@ -374,7 +373,7 @@
 .ic .v{fill:none;stroke:#fff6db;stroke-width:3}
 #arena #hit .ic,#arena #kick .ic{width:56%}
 #arena:not(.teclado) #hit span,#arena:not(.teclado) #kick span{font-size:14px;line-height:1}
-#arena:not(.teclado) :is(#dodge,#jump,#grab) span{font-size:12px;line-height:1}
+#arena:not(.teclado) :is(#dodge,#grab) span{font-size:12px;line-height:1}
 #arena #equip .ic{width:34px}
 /* La espera de la esquiva: la cuenta ocupa el lugar del dibujo, en los dos casos. */
 #arena:not(.teclado) #dodge.waiting:not(.otro) .ic{display:none}
@@ -383,7 +382,7 @@
 #arena #grab.available .ic .t,#arena #dodge.recover .ic .t{stroke:#fbd451}
 #arena #grab.overlap.available .ic{fill:#ffdc59;stroke:#27152b}
 #arena #grab.overlap.available .ic .t{stroke:#27152b}
-#arena :is(#grab,#jump).overlap:not(.available):not(:active) .ic{fill:#fff6dbd0}
+#arena #grab.overlap:not(.available):not(:active) .ic{fill:#fff6dbd0}
 
 /* Lo que no se ve no ocupa memoria: una capa escondida con `opacity` o `visibility` sigue viva; con `display`, no. */
 #pg-sel:not(.on){display:none}

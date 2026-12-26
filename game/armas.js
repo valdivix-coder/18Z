@@ -212,8 +212,8 @@ const Armas=(()=>{
      Vienen pintados en `assets/cobre-02.webp` (arte/maquetas/refuerzos/figuras.py juego): celdas de 156 x 90 a 2,5 puntos por
      unidad: el casco, el casco con la marca invertida y un lingote. `demo.js` deja la hoja en `Armas.cobre`. */
   const hoja={cobre:null,energia:null};
-  // B133 · lo que devuelve la vida: el completo de los jefes y la sopaipilla. Celdas de `assets/energia-01.webp`: [x, y, ancho, alto, borde izquierdo, altura], a 3 px por unidad.
-  const COMIDA={completo:[0,0,240,126,-40,30,1.05],sopaipilla:[240,24,132,102,-22,26,1.05]};
+  // B133 · lo que devuelve la vida: el completo de los jefes y la sopaipilla; y la lata de la máquina. Celdas de `assets/energia-02.webp`: [x, y, ancho, alto, borde izquierdo, altura], a 3 px por unidad.
+  const COMIDA={completo:[0,0,240,126,-40,30,1.05],sopaipilla:[240,24,132,102,-22,26,1.05],lata:[372,6,84,120,-14,34,1.05]};
   function comida(g,tipo){const [x,y,w,h,x0,y1,k]=COMIDA[tipo];g.drawImage(hoja.energia,x,y,w,h,x0*k,-y1*k+12,w/3*k,h/3*k);}
   // Origen: el centro del ala. `dir`: hacia donde mira quien lo lleva; si el dibujo esta dado vuelta usa la celda invertida.
   function casco(g,dir=1,k=1){

@@ -367,7 +367,7 @@ const trenDe=cfg=>{
     if(r.safe&&r.safe.index>last)return r.detenido?'LA PUERTA ESTÁ ABIERTA   /   BAJA AL ANDÉN':'BAJA POR LA PUERTA DE LA DERECHA  ▸';
     if(r.apagon&&r.apagon.fase===1)return 'FALLA ELÉCTRICA   /   PREPÁRATE';
     if(r.apagon&&(r.apagon.fase===2||r.apagon.fase===3)&&r.speed>.1)
-      return tactil?'SAL DEL CARRIL ↕   /   ESQUIVA O SALTA':'SAL DEL CARRIL ↕   /   ESPACIO ESQUIVA · L SALTA';
+      return tactil?'SAL DEL CARRIL ↕   /   O ESQUIVA':'SAL DEL CARRIL ↕   /   ESPACIO ESQUIVA';
     if(r.abordo)return r.speed>.1?'EL TREN SIGUE   /   VENCE AL PASAJERO':'PASAJERO A BORDO   /   NO ABREN HASTA VENCERLO';
     if(r.doors>0)return '¡SUBEN POR LAS PUERTAS!';
     if(r.locked)return '';
@@ -378,7 +378,7 @@ const trenDe=cfg=>{
     // Y aquí se dice en voz alta lo que el contrato garantiza: el tren no
     // arranca hasta que las hojas están cerradas.
     return [next?'PUERTAS CERRADAS   /   PRÓXIMA: '+next.name.toUpperCase()+'  ▸'
-                :r.detenido?'LA PUERTA ESTÁ ABIERTA   /   BAJA AL ANDÉN':cfg.avisoFin,130];
+                :r.detenido?'LA PUERTA ESTÁ ABIERTA   /   BAJA AL ANDÉN':cfg.avisoFin,cfg.alerta===next?.id?300:130,cfg.alerta===next?.id?cfg.alertaDice:undefined];
   }
   /* EL VAGÓN EN DOS LÁMINAS. En marcha solo cambia lo que pasa por las ventanas; el coche es siempre el mismo dibujo, y rehacerlo
      sesenta veces por segundo hacía del Metro el escenario más pesado del juego, justo cuando más se mira. Las láminas se rehacen
@@ -665,6 +665,7 @@ const Linea2=trenDe({
   salida:{x:810,y:392},salidaManual:770,
   apagon:{tramo:2,umbral:.4,senal:60,emerg:90,retorno:30},
   jefes:true,      // C08: MC Zombie y el conductor, antes de frenar en el Parque
+  alerta:'parque',alertaDice:'CENTRAL: «CONDUCTOR, CONTESTE. HAY UN TREN DETENIDO ADELANTE»',      // B137: desde aquí se sabe que, si nadie frena, choca
   // R04: la etapa 2 paga su victoria al bajar y desde ahi se continua a las Ramadas (etapa 3).
   sigue:'ramadas',bono:true,conserva:false,
   senal:{parque:{tipo:'motivo',claridad:.6,texto:'RE · LA · FA   /   LA SEÑAL CRECE EN PARQUE O’HIGGINS'}},
@@ -673,10 +674,11 @@ const Linea2=trenDe({
 
 // 18Z · Combinación de Los Héroes: el pasillo lateral de la Línea 1 a la Línea 2.
 //
-// Combate en L1, escalera, mezanina y andén de L2. Sin bono intermedio.
+// Combate en L1, escalera, mezanina y andén de L2. Sin bono intermedio. B137: arriba de la escalera viene la horda de escolares, y antes del tren
+// de la Línea 2 hay una máquina de bebidas que se puede romper (las dos, en game/horda.js).
 const Combinacion=(()=>{
   const sectors=[{id:'pasillo',name:'Los Héroes · L2',start:0,width:3072,gate:480,
-    waves:[['walk','walk'],['runner']],exit:'clear',floor:[381,467],music:'tunel'}];
+    waves:[['walk','walk','walk'],['walk','runner','heavy']],exit:'clear',floor:[381,467],music:'tunel'}];
   const length=3072,last=0, puerta=2922;
   const get=id=>sectors.find(s=>s.id===id)??null;
   const key='18z.comb.v1.';
@@ -705,14 +707,18 @@ const Combinacion=(()=>{
   function create(id,resume,semilla){
     const safe=(resume&&load(id))||Object.assign(fresh(id),semilla||{});
     return {via:'combinacion',safe,cam:0,x:230,llegado:safe.index>=1,
-      locked:false,wait:0,stairs:0,banner:0,volatile:false,chain:0,killStep:-9999};
+      locked:false,wait:0,stairs:0,banner:0,volatile:false,chain:0,killStep:-9999,maquina:Maquina.nueva()};
   }
+  const furia=r=>r.horda?.fase==='furia';
+  const asoma=(r,player)=>r.safe.index>=1&&!r.horda&&r.cam+player.x>=Horda.REGLA.desde;      // arriba de la escalera se los oye venir
+  const golpeObjeto=(r,g)=>Maquina.golpe(r.maquina,g,r.paso||0);
   // Antes de la pelea: arranca sola, una vez. Despues: cruzar por la derecha, una vez.
   function travel(r,player){
     if(r.safe.index>=1){
       const mundo=r.cam+player.x;
       // Zona muerta amplia: al limpiar la primera pelea nadie salta de sitio.
       const delta=mundo-(r.anterior??mundo);
+      if(furia(r)){r.anterior=mundo;r.nivel=altura(mundo);return false;}      // despertó la horda: de aquí no se sale sin pelear
       if(player.x>490&&(delta>0||player.x>=910))r.cam+=Math.min(7,player.x-490);
       if(delta<0&&player.x<340)r.cam+=Math.max(delta,player.x-340);
       r.cam=Math.max(0,Math.min(length-960,r.cam));
@@ -727,10 +733,12 @@ const Combinacion=(()=>{
   const avance=(r,player)=>r.safe.index<1?.1:.5+.5*Math.min(1,Math.max(0,(r.cam+player.x)/puerta));
   function wave(r,n,side,steps){
     const group=sectors[0].waves[n-1]||[];
-    return group.map((role,i)=>({role,edge:i%2?-side:side,at:steps+[0,40][i],y:[408,446][i]}));
+    return group.map((role,i)=>({role,edge:i%2?-side:side,at:steps+[0,40,95][i],y:[408,446,425][i]}));
   }
   function pista(r,tactil){
     if(r.stairs)return 'A BORDO   /   L2 · HOSPITAL EL PINO';
+    if(r.lata)return 'TOMA LA LATA   /   ENERGÍA AL MÁXIMO';
+    if(!Maquina.rota(r.maquina)&&r.cam>1800&&r.cam<2180)return r.maquina.g?'¡DALE, DALE!   /   '+(Maquina.REGLA.golpes-r.maquina.g)+' MÁS Y SUELTA LA BEBIDA':'¿UNA BEBIDA?   /   PÉGALE A LA MÁQUINA · O SIGUE AL TREN  ▸';
     if(r.cam>1840)return 'ENTRA AL TREN   ▸';
     if(r.cam>980)return 'ANDÉN L2   /   HOSPITAL EL PINO   ▸';
     if(r.cam>230)return 'SUBE A LA MEZANINA   ▸';
@@ -739,7 +747,8 @@ const Combinacion=(()=>{
   const aviso=()=>['PASILLO LIBRE   /   L2 · HOSPITAL EL PINO  ▸',130];
   // La altura de cámara se calcula en el mismo punto que la huella del jugador.
   const altura=x=>Math.max(0,Math.min(216,(x-960)*.375));
-  const ASSETS=['publico-01','combina-01','combina-02'];
+  const ASSETS=['publico-01','combina-01','combina-02','maquina-01'];
+  const maquina=(ctx,r,art)=>{if(r.cam>1500)Maquina.pinta(ctx,art[7],r.maquina,Maquina.REGLA.y-10-altura(Maquina.REGLA.x),r.paso||0,!!r.reducido,r.cam>1780&&r.cam<2200);};
   function back(ctx,r,art=[]){
     const {b,grad,line,label,pane,pole,glow,badge,ciudad,afiche,baldosas,maleta}=tallerMetro(ctx);
     ctx.save();
@@ -754,7 +763,7 @@ const Combinacion=(()=>{
     }
     if(Andenes.combinacion(ctx,[art[5],art[6]],r.cam)){      // pintada; los nombres los escribe el código, colgados debajo del marcador
       for(const [x,y,n,s] of [[367,76,1,'Los Héroes'],[748,76,2,'Combinación  →'],[1822,-140,2,'Hospital El Pino  →'],[2500,-140,2,'Los Héroes'],[2884,-140,2,'Hospital El Pino  →']])if(Math.abs(x-480-r.cam)<650)cartel(x,y,n,s);
-      ctx.restore();sale(ctx,r);return;
+      maquina(ctx,r,art);ctx.restore();sale(ctx,r);return;
     }
     function tren(x,n){
       grad(x,125,636,239,['#595a70','#f2e6d5','#ada9b4','#655c72']);
@@ -855,12 +864,12 @@ const Combinacion=(()=>{
       }
       line(960,248,1536,32,'#292738',10);line(960,245,1536,29,'#e3ddd4',3);
     }
-    ctx.restore();sale(ctx,r);
+    maquina(ctx,r,art);ctx.restore();sale(ctx,r);
   }
   function sale(ctx,r){if(r.stairs>70){ctx.save();ctx.globalAlpha=(r.stairs-70)/26;ctx.fillStyle='#101224';ctx.fillRect(0,0,960,540);ctx.restore();}}
   function front(){}
   return {id:'combinacion',etapa:2,sectors,get,length,load,save,create,travel,visible,
-    avance,wave,pista,aviso,publico:'pasillo',altura,back:fondoDetenido(back),front,
+    avance,wave,pista,aviso,publico:'pasillo',altura,asoma,golpeObjeto,back:fondoDetenido(back),front,
     lugar:x=>x<960?'Los Héroes · L1':x<1536?'Combinación':x<2112?'Mezanina':'Los Héroes · L2',
     assets:ASSETS,music:'tunel',title:'COMBINACIÓN',aria:'Combinación en Los Héroes',
     goal:'Cruza el pasillo hasta la Línea 2',salida:{x:810,y:360},

@@ -44,7 +44,7 @@ const Pantalla=(()=>{
 
   /* Los mandos escuchan el puntero, no el clic: se le puede quitar el
      toque entero al navegador. Un boton de menu si necesita su clic. */
-  const MANDO='#pad,#hit,#kick,#dodge,#jump,#grab,#equip,#fight';      // #pause y #mirar no: actuan al soltar y esperan su clic
+  const MANDO='#pad,#hit,#kick,#dodge,#grab,#equip,#fight';      // #pause y #mirar no: actuan al soltar y esperan su clic
   const PULSABLE='button,a,input,label,select,textarea,dialog,[role=dialog]';      // una lectura se pasa tocando en cualquier parte: toda ella es boton
   const nodo=t=>t&&t.nodeType===1?t:t&&t.parentElement;
   const libre=t=>{const n=nodo(t);return !n||!!n.closest(MANDO)||!n.closest(PULSABLE);};

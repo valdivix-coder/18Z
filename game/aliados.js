@@ -36,18 +36,16 @@ const Aliados=(()=>{
     return {quien,fase:'llega',t:0,k:0,b:0,x:-90,y:404,mx,face:1,alt:0,aviso:200,texto:'¡LOS CHINCHINEROS!   /   QUÉDATE CERCA'};
   }
   /* ---------- el bailarín ---------- */
-  // El poste: el de la esquina si está a mano; si no, le cae uno con su disco PARE, que queda clavado hasta que se va. Nunca gira tomado de nada.
+  // El poste: SIEMPRE el suyo, que cae con su disco PARE y queda clavado hasta que se va. Los de las esquinas son delgados y oscuros: de lejos parecía que giraba en el aire.
   function poste(a,F,M){
     const R=REGLA.bailarin.poste,sirve=x=>!F.length||F.some(e=>Math.abs(e.x-x)<R.largo);
     if(a.eje&&!(sirve(a.eje.x)&&Math.abs(a.eje.x-a.x)<R.alcance&&a.eje.x>150&&a.eje.x<810)){tumba(a);a.eje=null;}      // la pelea se movió: ese se cae y le llega otro
     if(!a.eje){
-      const P=(M.postes||[]).find(q=>Math.abs(q.x-a.x)<R.alcance&&sirve(q.x)),b=F[0];
-      if(P)a.eje={x:P.x,y:Math.max(396,P.y),k:99};
-      else{const l=b?Math.sign(b.x-a.x)||1:a.x<480?1:-1;a.eje={x:tope(b?b.x-l*70:a.x+l*90,170,790),y:tope(b?b.y:a.y,400,446),k:0,propio:true};}
+      const b=F[0],l=b?Math.sign(b.x-a.x)||1:a.x<480?1:-1;a.eje={x:tope(b?b.x-l*70:a.x+l*90,170,790),y:tope(b?b.y:a.y,400,446),k:0};
     }
     a.meta={x:a.eje.x-(Math.sign(a.eje.x-a.x)||1)*20,y:a.eje.y};a.luego='poste';cambia(a,'va');return true;
   }
-  const tumba=a=>{if(a.eje?.propio)a.ido={...a.eje,seva:0};};
+  const tumba=a=>{if(a.eje)a.ido={...a.eje,seva:0};};
   // El mortal va hacia ATRÁS: se pone de espaldas y cae sobre el que tiene detrás. Si está lejos, encadena dos.
   function mortal(a,b){
     const R=REGLA.bailarin.mortal,l=b?Math.sign(b.x-a.x)||1:a.x>640?-1:a.x<320?1:-a.face;
@@ -97,11 +95,11 @@ const Aliados=(()=>{
       if(a.k>=6&&a.k<=R.poste.pasos-4)for(const e of F)if(!a.vio.has(e)&&Math.abs(e.x-a.x)<=R.poste.largo&&Math.abs(e.y-a.y)<=R.poste.alto){a.vio.add(e);M.golpea(e,R.poste.dano,Math.sign(e.x-a.x)||1);}
       if(a.k>=R.poste.pasos){a.x+=a.face*24;cambia(a,'cae');}
     }else if(a.fase==='mortal'){                           // primero se agacha; después sube, gira y cae
-      const t=Math.min(1,Math.max(0,a.k-6)/(R.mortal.pasos-6));if(a.k===6)M.fx('jump',a.x);
+      const t=Math.min(1,Math.max(0,a.k-6)/(R.mortal.pasos-6));if(a.k===6)M.fx('swish',a.x);
       a.x=a.x0+(a.x1-a.x0)*t;a.y=a.y0+(a.y1-a.y0)*t;a.alt=4*R.mortal.alto*t*(1-t);
       if(t>=1){a.alt=0;a.van=(a.van||1)-1;if(!a.van)a.van=null;pisa(a,M,F,R.mortal.dano);cambia(a,'cae');}
     }else if(a.fase==='salto'){
-      const t=Math.min(1,a.k/R.salto.pasos);if(a.k===1)M.fx('jump',a.x);
+      const t=Math.min(1,a.k/R.salto.pasos);if(a.k===1)M.fx('swish',a.x);
       a.x=a.x0+(a.x1-a.x0)*t;a.y=a.y0+(a.y1-a.y0)*t;a.alt=4*R.salto.alto*t*(1-t);
       if(t>=1){a.alt=0;pisa(a,M,F,R.salto.dano);cambia(a,'cae');}
     }else if(a.fase==='invita'){                           // los que están cerca lo imitan... y se caen
@@ -143,7 +141,7 @@ const Aliados=(()=>{
   // Los cuerpos que hay que ordenar por profundidad con los demás.
   // Al dar la vuelta pasa por detrás del poste y después por delante: el poste se ordena con él.
   const vuelta=a=>(a.k/3|0)%8,detras=a=>a.fase==='poste'&&[1,2,3].includes(vuelta(a));
-  const cuerpos=a=>!a?[]:a.quien==='bailarin'?[{aliado:a,y:a.y},...(a.eje?.propio?[{aliado:a,poste:a.eje,y:a.eje.y+(detras(a)?.4:-.4)}]:[]),...(a.ido?[{aliado:a,poste:a.ido,y:a.ido.y-.4}]:[])]:[{aliado:a,y:a.y},{aliado:a,hijo:true,y:a.y+30}];
+  const cuerpos=a=>!a?[]:a.quien==='bailarin'?[{aliado:a,y:a.y},...(a.eje?[{aliado:a,poste:a.eje,y:a.eje.y+(detras(a)?.4:-.4)}]:[]),...(a.ido?[{aliado:a,poste:a.ido,y:a.ido.y-.4}]:[])]:[{aliado:a,y:a.y},{aliado:a,hijo:true,y:a.y+30}];
   function cuadroDe(a,quieto){
     const n=quieto?0:a.k,paso8=(quieto?0:a.t);
     switch(a.fase){
