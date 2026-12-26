@@ -1,5 +1,18 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B142 · La estatua viviente y una calle con lugares reales (26 dic).** Pedido de Simón. **Está solo en el enlace de pruebas**, junto con la B141.
+
+- **La estatua viviente** (`game/estatua.js`, x 2440): alguien pintado de verde, disfrazado de la Estatua de la Libertad, frente a la Universidad de Chile. Quieta hasta que le dejan un billete con el mismo botón de leer (`lugarLectura` devuelve `estatua`), **también en plena pelea**. Los billetes son los que se rescatan rompiendo la caja ($100) y los televisores ($500): hay cuatro, y sale primero el más chico.
+- **Mientras saluda** (`Estatua.hechiza`, cinco segundos y medio) todos los zombis dejan de atacar, no caminan y la miran. Después vuelven. Se les puede pegar. No es rival ni blanco: nadie la ataca, y quien juega tampoco puede.
+- **Dejar un billete no quita el vuelto rescatado.** Cuántos se dejaron viaja en el control (`safe.propina`, 1 a 4) y se anota al despejar el tramo.
+- **La calle creció 1.200** (de 8.100 a 9.300), con la Casa Central de la Universidad de Chile, Andrés Bello y la iglesia de San Francisco (`assets/alameda-chile-01.webp`). Las estaciones quedaron a 1.366, 2.080, 2.160 y 2.520 una de otra; antes, La Moneda y Universidad de Chile estaban a 736 y se veían juntas. La segunda pelea ahora es frente a la universidad.
+- **Las partidas guardadas** llevan `mapa: 2`. Al abrir una anterior, lo que quedó tirado en el suelo más allá de x 1900 se corre con su cuadra. **Quien vuelva a cambiar el largo de la calle sube `MAPA`.**
+- **El letrero que se rompe** quedó antes de la estación Santa Lucía, y su flecha apunta hacia el cerro: apuntaba al revés.
+- **Falla antigua, corregida: la firma de Neuralia tomaba memoria** (desde la B140, también en la pública). En WebKit, mirarla dos segundos y medio dejaba tomados de 200 a 450 MB por el resto de la partida. La causa era el recorte de las olas: con varios trazos por color, el motor arma una máscara completa en cada cuadro. Ahora cada color recorta con uno solo (`junta` en `herramientas/firma.py`); el dibujo es el mismo. `test-memoria` mira la firma antes de medir, que es lo que hace una persona; antes la saltaba y casi nunca lo veía.
+- **Todo el dibujo es provisional y se rehace con código:** `python3 arte/maquetas/alameda/estatua.py juego` y `python3 arte/maquetas/alameda/lugares.py`. Los colores de los edificios no están comprobados con fotos: aquí no se pueden abrir.
+- **Decidido por mí, sin confirmar:** que salude una vez por billete, que se les pueda pegar mientras miran, cuánto dura, y qué lugares entraron.
+- **25 mutaciones.** A la primera cayeron 23; por una hubo que reforzar `test-estatua`, y la otra estaba mal elegida y se cambió. Ahora caen todas. **Regresión completa** sobre `9e9e9bc`: 54 de 57 suites. `test-aliados` y `test-auditoria` esperaban la calle anterior y se pusieron al día; `test-memoria` encontró lo de la firma. Con eso arreglado se repitieron esas tres, `test-casa`, `test-portada` y `test-estable`, y pasan. **No se repitieron las otras 51:** desde entonces, del juego solo cambió ese recorte. **Memoria** (WebKit): Alameda 664 MB y Fonda 946, bajo 1.000. **42 partidas guardadas en la B140** se abren iguales. **NO hecho:** teléfono real.
+
 **B141 · Zombis que llegan de verdad y una Alameda más dura (26 dic).** Pedido de Simón: que los zombis no aparezcan de golpe, que la Alameda sea más desafiante y caótica, y que El Toño tenga el poder de Falsate. **Está solo en el enlace de pruebas.**
 
 - **Nadie nace a la vista** (`game/entradas.js`). En todas las etapas llegan caminando desde fuera del cuadro; en el Metro bajan por la puerta desde el fondo. En la Alameda, además, algunos se levantan de la vereda (se ven tirados desde antes), salen de una alcantarilla o saltan del techo de la micro. Mientras llegan no atacan ni se agarran. Si quien juega está pegado a un borde, entran por el otro. De dónde sale cada uno se escribe en el mapa de `game/stages.js` con `SALE(papel, de, x, y, espera)`.
@@ -12,13 +25,13 @@
 - **Las partidas guardadas** se validan con un rango de bajas por tramo (`BAJAS`), desde las de antes hasta las de ahora. El puntaje guardado admite hasta 99.000.
 - **Las suites que recorren la Alameda entera** usan un guion común que esquiva (`ayuda.PELEA`): apretar puño ya no alcanza. La dificultad se mide aparte, en `test-entradas`.
 - **Decidido por mí, sin confirmar:** cuántos zombis, el zarpazo, que el puño no corte, y dónde está cada cosa quemada.
-- CIERRE
+- **25 mutaciones.** Cayeron 23; las otras dos (agarrar a quien viene entrando, y encadenar zarpazos) mostraron que `test-entradas` era floja ahí: se reforzó y caen desde la B142. **Regresión completa** sobre `0290ead`: 54 de 56 suites; `test-zombis` y `test-blindado` esperaban la Alameda anterior, se pusieron al día sin tocar el juego y pasan. **42 partidas guardadas en la B140** se abren iguales. **NO hecho:** teléfono real, y ninguna persona ha dicho si quedó justa.
 
-**Encargo nº 5 para el ilustrador, segunda versión (26 dic, no cambia el juego).** [ENCARGO-5.md](../arte/ENCARGO-5.md) es la instrucción, `arte/encargo-5.json` la lista de 112 piezas y `python3 herramientas/encargo.py` dice qué falta y si lo entregado calza. El ilustrador trabaja en `arte/encargo-5`; integra Claude, con los pasos del final del encargo.
+**Encargo nº 5 para el ilustrador, tercera versión (26 dic, no cambia el juego).** [ENCARGO-5.md](../arte/ENCARGO-5.md) es la instrucción, `arte/encargo-5.json` la lista de 118 piezas y `python3 herramientas/encargo.py` dice qué falta y si lo entregado calza. El ilustrador trabaja en `arte/encargo-5`; integra Claude, con los pasos del final del encargo.
 
-- **Ocho fases.** La primera son primeras versiones que aprueba Simón: láminas de La Soa Jané, El Papito, La Abuela y La Fiera, y cuatro muestras de estilo. La Camilita sigue en pausa.
+- **Ocho fases.** La primera son primeras versiones que aprueba Simón: láminas de La Soa Jané, El Papito, La Abuela y La Fiera, y cinco muestras de estilo, entre ellas la estatua viviente. La Camilita sigue en pausa.
 - **Poderes, según Simón:** La Mon, guitarra; La Tía Evelyn, madejas de lana; El Boris, churrascos italianos; Tatán, fajos de billetes; **El Toño, el mismo de Falsate**. Se conservan los números de `voz`, `barrido` y `destello`; el churrasco conserva el daño de `portazo` y se propone que llegue a 300.
-- **La Alameda del encargo ya tiene una versión provisional** en el juego desde la B141; el encargo dice qué reemplaza cada pieza.
+- **La Alameda del encargo ya tiene una versión provisional** en el juego (B141 y B142); el encargo dice qué reemplaza cada pieza, y trae el [plano de la calle](../arte/referencias/encargo-5/guia-calle.webp) con cada lugar, estación y pelea en su posición. Suma los lugares reales: Universidad de Chile, Universidad Católica, Torre Entel y San Cristóbal a lo lejos, y detalles de vereda.
 - **Falla encontrada al prepararlo, sin corregir: la interferencia entre canales no se ve.** `#lecEstatica` y `.h-nieve` no tienen `background-image`, desde B106. Se escucha, y `test-historia` solo mide el sonido.
 
 **B140 · La marea, la portada limpia y el trueno (26 dic).** Pedido de Simón después de publicar la B139.

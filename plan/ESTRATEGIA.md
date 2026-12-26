@@ -1,6 +1,6 @@
 # 18Z · Estrategia para seguir
 
-Corte B141, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
+Corte B142, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
 
 ## Dónde estamos
 
@@ -10,7 +10,7 @@ Corte B141, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón
 
 | Etapa | Se juega | Se ve |
 |---|---|---|
-| Alameda | **Más dura desde B141**, en el enlace de pruebas | Caótica, con arte provisional: lo reemplaza la fase 4 del encargo, que también trae zombis propios |
+| Alameda | **Más dura desde B141**, y con la estatua viviente desde B142; las dos en el enlace de pruebas | Más larga, con lugares reales y caótica, con arte provisional: lo reemplaza la fase 4 del encargo, que también trae zombis propios |
 | Metro | **Cerrado en B136, ajustado en B137** | Nueve paradas distintas, gente que huye, la combinación pintada con su horda de 64 escolares y su máquina de bebidas, y el choque del tren |
 | Ramadas del parque | Completa, **cerrada al público** | Terminada (B132) |
 | Gran Fonda | Completa, **cerrada al público** | Terminada (B132). La grieta y el final no cambian: están en pausa |
