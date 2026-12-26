@@ -1143,6 +1143,7 @@ window.Arena = (() => {
     if(e.refuerzoMC)return;
     if(e.agente)return;                                       // refuerzos que el jefe vuelve a llamar: no suman puntos ni bajas
     kills++;
+    if(e.horda&&route?.horda&&(route.horda.cayo=(route.horda.cayo||0)+1)%Horda.REGLA.colacion===0)suelta('sopaipilla',e.x,e.y);      // iban a clases: llevaban colación
     if(e.paco&&route){
       route.papelX=Math.round(Math.min(7560,Math.max(7110,route.cam+e.x)));route.papelT=steps;route.papelDe=e.y;      // cae y deja el papel ahi mismo
       suelta('completo',papelX()-route.cam-150,436);
@@ -1933,13 +1934,14 @@ window.Arena = (() => {
     h.t++;
     if(h.fase==='furia'){
       Horda.turnos(foes,p.x);
+      if(h.t<150&&h.t%30===1)A.fx('horda',h.t%60>30?200:760);
       if(!foes.some(e=>e.horda)){h.fase='fin';notice(...Horda.TEXTO.cayo);Firma.sound('wave');}
       return;
     }
     const cerca=foes.filter(e=>e.horda&&Math.abs(e.x-p.x)<90);
     if(cerca.length&&!h.toco){h.toco=true;p.susto=0;p.alivio=steps+90;}
     if(cerca.length&&h.t-h.avisa>38){h.avisa=h.t;A.fx('mensaje',cerca[0].x);}
-    if(h.t%64===1&&!h.toco)A.fx('horda',820);
+    if(h.t%36===1&&foes.some(e=>e.horda&&e.x>-20&&e.x<1240))A.fx('horda',h.toco?480:820);      // no para hasta que pasó el último
     foes=foes.filter(e=>!e.horda||e.x>-130);
     if(!h.premio&&!foes.some(e=>e.horda&&e.x>p.x-110)){h.premio=true;score+=Horda.REGLA.premio;notice(...Horda.TEXTO.paso);}      // quedaron todos atras, aunque aun se vean
     if(!foes.some(e=>e.horda))h.fase='fin';
@@ -2152,18 +2154,17 @@ window.Arena = (() => {
         }
       }else{
         e.face=Math.sign(gap)||e.face;
-        if(e.espera>0&&Math.abs(gap)<e.espera+30){                   // la horda se turna: este hace ronda y espera
-          if(Math.abs(gap)<e.espera){e.x=capped(e.x-e.face*44*dt,36,924);e.stride+=dt*.6;}
-        }else if(Math.abs(gap)>78 || !close(p,e)){
-          if(Math.abs(gap)>78) e.x+=e.face*(e.paco?(e.fase2?78:56):e.heavy?44:e.runner?86:e.horda&&Math.abs(gap)>430?150:60)*dt;
+        if(e.espera>0)Horda.ronda(e,p.x,dt);                         // la horda rodea y se turna: este espera el suyo
+        else if(Math.abs(gap)>78 || !close(p,e)){
+          if(Math.abs(gap)>78) e.x+=e.face*(e.paco?(e.fase2?78:56):e.heavy?44:e.runner?86:e.horda?Math.abs(gap)>430?170:120:60)*dt;
           e.y+=capped(p.y-e.y,-39*dt,39*dt);e.stride+=dt;
           if(Math.floor(e.stride*1.85)!==Math.floor((e.stride-dt)*1.85))A.fx("drag",e.x);
-        }else if(e.cool<=0 && !occupied() && !e.blindado){
+        }else if(e.cool<=0 && (e.horda?foes.filter(o=>o.wind>0).length<Horda.REGLA.manos:!occupied()) && !e.blindado){
           e.wind=(e.heavy?42:30)*(assisted?1.3:1)*dt;
           A.voice(e.heavy?12:14,e.x,e.heavy?.82:1.06,.38);
         }
-        for(const o of foes){
-          if(o!==e && o!==p.grip?.e && Math.abs(o.x-e.x)<51 && Math.abs(o.y-e.y)<32){
+        if(!(e.espera>0))for(const o of foes){                       // los que rodean guardan su carril; solo se abren paso los que pelean
+          if(o!==e && !(o.espera>0) && o!==p.grip?.e && Math.abs(o.x-e.x)<51 && Math.abs(o.y-e.y)<32){
             e.y=capped(e.y+(e.y>o.y?1:-1)*dt*45,370,468);
           }
         }
@@ -2725,7 +2726,7 @@ window.Arena = (() => {
       }
     }
     const zp=hondo(p.y);
-    if(!player && !a.cuerpo && a!==p.grip?.e && close(p,a) && Math.abs(a.x-p.x)<=moves.kick.range*zp){
+    if(!player && !a.cuerpo && a!==p.grip?.e && !(a.horda&&enCelular(a)) && close(p,a) && Math.abs(a.x-p.x)<=moves.kick.range*zp){
       ctx.strokeStyle=Math.abs(a.x-p.x)<=moves.hit.range*zp?'#caff41':'#84d9ff';
       ctx.lineWidth=3;ctx.stroke();
       if(Math.abs(a.x-p.x)<=moves.hit.range*zp){
@@ -3071,6 +3072,8 @@ window.Arena = (() => {
     ctx.clearRect(0,0,960,540);
     const M=marcoTren(),mundo=punta(M)||M?.z<1;
     if(M){ctx.scale(M.z,M.z);ctx.translate(-M.izq,-M.arr);}
+    const T=!REDUCE&&!M&&Horda.temblor(route?.horda,foes,steps);
+    if(T){ctx.translate(480,270);ctx.scale(1.012,1.012);ctx.translate(T[0]-480,T[1]-270);}      // un pelo más grande: al temblar no asoma el borde
     if(route){
       route.reducido=REDUCE;route.paso=steps;route.tema=relojTema();
       if(mundo){Cabina.exterior(ctx,M);ctx.save();ctx.beginPath();ctx.rect(0,0,960,540);ctx.clip();}      // el vagon dibuja contando con el borde del lienzo
@@ -3147,9 +3150,10 @@ window.Arena = (() => {
       const sube=a=>a===p?0:(route.nivel||0)-(via.altura?.(route.cam+a.x)??(route.nivel||0));      // en la escalera de la combinación cada uno pisa su propio peldaño
       const pisa=a=>{const d=route?sube(a):0;if(!d){sprite(a);return;}ctx.save();ctx.translate(0,d);sprite(a);ctx.restore();};
       for(const q of [...restos].sort((a,b)=>a.y-b.y))pisa({...q,x:q.x-piso()});      // los tendidos van debajo de todos los que siguen en pie
-      for(const actor of [...caido(),...foes,p,...Aliados.cuerpos(route?.aliado)].sort((a,b)=>a.y-b.y)) actor.aliado?Aliados.dibuja(ctx,actor,hondo(actor.y),now,REDUCE):pisa(actor);
+      for(const actor of [...caido(),...foes.filter(e=>e.x>-160&&e.x<1120),p,...Aliados.cuerpos(route?.aliado)].sort((a,b)=>a.y-b.y)) actor.aliado?Aliados.dibuja(ctx,actor,hondo(actor.y),now,REDUCE):pisa(actor);
       if(steps<p.comio&&!route?.stairs)text('¡COLACIÓN!',p.x,p.y-(204+(REDUCE?0:(steps+80-p.comio)*.35))*hondo(p.y),21,'#c5ff48','center');
       if(route?.papelT!=null&&!route.safe.papel&&!route.stairs){const k=steps-route.papelT-CARTA.sale-CARTA.cae;if(k>=0&&k<90)Horda.globo(ctx,p.x+p.face*6,p.y-196*hondo(p.y),'¡!',REDUCE?1:Math.min(1,.5+k/9));}
+      if(route?.horda&&!route.stairs&&steps>=p.susto&&!(steps<p.alivio)&&foes.filter(e=>e.horda&&Math.abs(e.x-p.x)<150).length>5)Horda.aqui(ctx,p.x,p.y-(188+(REDUCE?0:4*Math.sin(steps*.16)))*hondo(p.y),hero.color,1);
       if(route?.horda&&!route.stairs){const q=steps<p.susto?'¡¿?!':steps<p.alivio?'…':'';if(q)Horda.globo(ctx,p.x+p.face*6,p.y-196*hondo(p.y),q,REDUCE?1:Math.min(1,.5+(q==='…'?90-p.alivio+steps:80-p.susto+steps)/9));}
     }
     if(route?.duelo?.fase==='pelea')dibujaDueloEncima();
@@ -3210,7 +3214,7 @@ window.Arena = (() => {
     if(mundo){if(route.tren?.fase!=='paso'&&!(route.tren?.fase==='intro'&&route.tren.t<12))mandos(route.tren);Cabina.bajos(ctx,M);}
     if(route&&!route.tren)via.front(ctx,route);
     if(route?.jefa)dibujaFiesta();
-    if(M)ctx.setTransform(scale,0,0,scale,0,0);      // el marcador no se mueve con la cámara
+    if(M||T)ctx.setTransform(scale,0,0,scale,0,0);      // el marcador no se mueve con la cámara
     if(mode==='ready')return;
     if(route?.tren?.fase==='intro'&&route.tren.t>40){
       ctx.fillStyle='#120e24f5';ctx.fillRect(172,111,616,79);

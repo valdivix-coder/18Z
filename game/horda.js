@@ -1,12 +1,13 @@
-// 18Z · B137 · La horda de escolares y la máquina de bebidas de la combinación de Los Héroes. REGLAS puras y dibujo; `demo.js` las integra.
+// 18Z · B137 y B138 · La horda de escolares y la máquina de bebidas de la combinación de Los Héroes. REGLAS puras y dibujo; `demo.js` las integra.
 //
-// La horda baja por el pasillo hacia quien juega y mete miedo: son muchos y vienen derecho. Pero todos van mirando el celular: si nadie los toca, pasan de
-// largo y no hacen NADA. Si se golpea a uno, despiertan todos y ahí sí hay que pelear con la horda entera. Son rivales comunes de `foes` (misma vida, mismo
-// daño): lo propio es cómo caminan mientras no levantan la vista y cómo se turnan cuando atacan.
+// La horda baja por el pasillo hacia quien juega y mete miedo: llenan la pantalla de lado a lado, tiembla el piso y no paran de llegar (B138: eran 16 y
+// parecían un curso; ahora son un colegio). Pero todos van mirando el celular: si nadie los toca, pasan de largo y no hacen NADA. Si se golpea a uno,
+// despiertan todos y ahí sí hay que pelear con la horda entera. Son rivales comunes de `foes` (misma vida, mismo daño): lo propio es cómo caminan mientras
+// no levantan la vista, y cómo rodean y se turnan cuando atacan. Como son tantos, cada dieciséis que caen uno suelta su colación.
 const Horda=(()=>{
-  const N=16,DESDE=1400;                                       // cuántos vienen, y desde qué punto del pasillo se los oye
-  const CARRILES=[398,446,421,460,388,434,410,454],CERCA=4;    // cuántos encima a la vez; el resto espera su turno detrás
-  const REGLA={n:N,desde:DESDE,cerca:CERCA,hp:36,premio:500};
+  const N=64,DESDE=1400;                                       // cuántos vienen, y desde qué punto del pasillo se los oye
+  const CERCA=8,MANOS=3;                                       // cuántos encima y cuántos golpes en preparación a la vez; el resto rodea y espera
+  const REGLA={n:N,desde:DESDE,cerca:CERCA,manos:MANOS,hp:36,premio:500,colacion:16};
   const TEXTO={
     viene:'¡UNA HORDA!   /   ¡VIENEN TODOS PARA ACÁ!',duda:'VAN PEGADOS AL CELULAR…   /   NO LOS TOQUES',pasa:'NI TE MIRAN   /   SIGUE CAMINANDO  ▸',
     furia:'¡LOS DESPERTASTE A TODOS!',pelea:'¡AHORA SÍ TE VIERON!   /   DESPEJA EL PASILLO',
@@ -14,7 +15,7 @@ const Horda=(()=>{
   // Nacen fuera de la vista, por la derecha, en desorden pero siempre igual: la partida no depende del azar.
   function nueva(cam){
     const l=[];
-    for(let i=0;i<N;i++)l.push({horda:true,x:1010+i*42+(i*37)%23,y:CARRILES[i%8]+(i*13)%5-2,face:-1,vel:78+(i*7)%5*4,traza:[0,1,1,0,1,0,0,1][i%8]?'escolara':'escolar',hp:REGLA.hp,
+    for(let i=0;i<N;i++)l.push({horda:true,x:1000+i*19+(i*37)%23,y:383+Math.round(i*.618%1*82),face:-1,vel:98+(i*7)%5*5,lado:i%2?1:-1,traza:[0,1,1,0,1,0,0,1][i%8]?'escolara':'escolar',hp:REGLA.hp,
       runner:false,heavy:false,guard:false,cool:.4+(i%5)*.3,wind:0,hurt:0,stride:i*.37,attack:0,dash:0,warn:0,rest:0,push:0,landed:false});
     return {est:{fase:'viene',t:0,cam,avisa:0},l};
   }
@@ -22,10 +23,24 @@ const Horda=(()=>{
   function anda(e,dt){e.x-=e.vel*dt;e.face=-1;e.stride+=dt*e.vel/60;}
   // Uno levantó la vista: los demás también, del más cercano al más lejano.
   function despierta(est,l,x){est.fase='furia';est.t=0;for(const e of l)if(e.horda&&!e.alerta&&e.hp>0){e.alerta=true;e.hurt=.16+Math.min(.7,Math.abs(e.x-x)/900);e.push=0;e.face=Math.sign(x-e.x)||1;}}
-  // Cuando atacan, CERCA pelean y los demás hacen ronda: nadie queda enterrado y se ve cuántos faltan.
+  // Cuando atacan, CERCA pelean, la mitad por cada lado, y los demás hacen ronda: rodean, pero siempre se ve de dónde viene el golpe.
   function turnos(l,x){
-    const v=l.filter(e=>e.horda&&e.alerta&&e.hp>0).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
-    v.forEach((e,i)=>{e.espera=i<CERCA?0:150+((i-CERCA)%5)*38;});
+    const v=l.filter(e=>e.horda&&e.alerta&&e.hp>0).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)),n={'-1':0,1:0},lado=e=>e.x<x?-1:1;
+    const pelea=new Set(v.filter(e=>(e.lado===lado(e)&&(e.espera===0||Math.abs(e.x-x)>74)||v.length<=CERCA)&&++n[lado(e)]<=CERCA/2));      // quien va cruzando al otro lado no pelea: si no, nadie llega a rodear
+    if(v.length<=CERCA)for(const e of v)pelea.add(e);
+    let i=0;for(const e of v)e.espera=pelea.has(e)?0:118+(i++%7)*34;
+  }
+  // Uno que espera su turno: va hacia su lugar en la ronda, sin dar la espalda. Si su lado queda fuera de la pantalla, usa el otro.
+  function ronda(e,x,dt){
+    let a=x+e.lado*e.espera;if(a<44||a>916)a=x-e.lado*e.espera;a=Math.max(44,Math.min(916,a));
+    const d=a-e.x;e.face=Math.sign(x-e.x)||e.face;
+    if(Math.abs(d)>6){e.x+=Math.sign(d)*Math.min(Math.abs(d),(Math.abs(d)>300||(e.x-x)*e.lado<0?170:84)*dt);e.stride+=dt*1.3;}
+  }
+  // Muchos pies juntos: el piso tiembla según cuántos hay a la vista. Despiertos, solo el primer susto: la pelea se tiene que poder leer.
+  function temblor(est,l,paso){
+    if(!est||est.fase==='fin'||est.fase==='furia'&&est.t>150)return null;
+    const n=l.reduce((s,e)=>s+(e.horda&&e.x>-40&&e.x<1000?1:0),0),a=Math.min(1,n/36)*2.5*(est.fase==='furia'?1-est.t/150:1);
+    return a<.25?null:[Math.sin(paso*.9)*a*.7,Math.abs(Math.sin(paso*.47))*a*2-a];
   }
   function pista(est,l,x){
     if(!est||est.fase==='fin')return '';
@@ -33,12 +48,17 @@ const Horda=(()=>{
     const d=l.reduce((m,e)=>e.horda&&e.x>x-40?Math.min(m,e.x-x):m,1e9);
     return d>1e8?'':d<120||est.toco?TEXTO.pasa:d<470?TEXTO.duda:TEXTO.viene;      // ya pasó el último: vuelve la pista de siempre
   }
+  // Entre tanta gente uno se pierde: una flecha con el color de quien juega dice dónde está.
+  function aqui(g,x,y,color,k){
+    g.save();g.translate(x,y);g.scale(k,k);g.lineJoin='round';g.beginPath();g.moveTo(-19,-24);g.lineTo(19,-24);g.lineTo(0,0);g.closePath();g.lineWidth=9;g.strokeStyle='#120c1e';g.stroke();g.lineWidth=4;g.strokeStyle='#fff6db';g.stroke();
+    g.fillStyle=color;g.fill();g.restore();
+  }
   // Lo que piensa quien juega: susto al verlos venir, y puntos suspensivos cuando pasa el primero.
   function globo(g,x,y,que,k){
     const w=que==='…'?46:62;g.save();g.translate(x,y);g.scale(k,k);g.lineJoin='round';g.beginPath();g.roundRect(-w/2,-34,w,34,12);g.moveTo(-8,-2);g.lineTo(-3,13);g.lineTo(8,-2);
     g.lineWidth=6;g.strokeStyle='#120c1e';g.stroke();g.fillStyle='#fff6db';g.fill();g.fillStyle=que==='…'?'#4a3f63':'#d8132e';g.font='22px Bungee,Impact,sans-serif';g.textAlign='center';g.fillText(que,0,-9);g.restore();
   }
-  return {REGLA,TEXTO,nueva,anda,despierta,turnos,pista,globo};
+  return {REGLA,TEXTO,nueva,anda,despierta,turnos,ronda,temblor,pista,aqui,globo};
 })();
 
 const Maquina=(()=>{
