@@ -1,6 +1,6 @@
 # La Abuela · propuesta 01
 
-[Ver la lámina](propuesta.png) · Fase 1 · Pendiente de aprobación de Simón antes de pasar a La Fiera.
+[Ver la lámina](propuesta.png) · Fase 1 · Diseño y Plumazo aprobados por Simón.
 
 ## Tres rasgos para reconocerla
 
