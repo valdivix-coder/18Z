@@ -1,22 +1,22 @@
 {
  "fecha": "26 de diciembre de 2026",
- "aqui": "Metro",
- "titulo": "Horda, máquina de bebidas y choque del tren",
+ "aqui": "Inicio y Metro",
+ "titulo": "Logo de la casa, horda y cierre",
  "hecho": [
-  "Sin botón de salto: todo se evita con la esquiva.",
-  "La comida se absorbe al pasar y suena.",
-  "Horda de 16 escolares en Los Héroes.",
-  "Máquina de bebidas: diez golpes, una lata.",
-  "Reloj grande: si no frenas, el tren choca."
+  "Al abrir, el logo de Neuralia; un toque y suena.",
+  "Intro a 60 cuadros, y un golpe en vez de la voz.",
+  "La carta de Paco se lee con un botón.",
+  "Horda de 64: 52 a la vista a la vez.",
+  "Etapas 3 y 4 cerradas; directo al conductor."
  ],
- "ahora": "B137 en el enlace de pruebas. La pública está en B136.",
+ "ahora": "B138 en el enlace de pruebas. La pública está en B137.",
  "falta": {
   "cod": "",
   "arte": "",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "En PRUEBAS, elige LOS HÉROES y después la CABINA.",
+ "probar": "Abre, toca una vez y mira la intro. La horda: PRUEBAS → LOS HÉROES.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B137",
+ "boton": "JUGAR B138",
  "pausa": "El Papito, La Abuela, La Camilita y La Fiera."
 }

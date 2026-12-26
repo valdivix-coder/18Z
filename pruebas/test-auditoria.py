@@ -159,7 +159,7 @@ with sync_playwright() as pw:
     cae = [u for u in usa for g in reglas if fnmatch.fnmatch(u.split("/")[0], g)]
     ok(not cae and {"plan", "pruebas", "arte", "herramientas"} <= set(reglas), "el despliegue deja fuera los documentos y nada de lo que el juego pide", cae)
 
-    ctx = b.new_context(viewport={"width": 667, "height": 375}, is_mobile=True, has_touch=True, service_workers="block"); pg = ctx.new_page(); pg.goto(URL); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready"); pg.wait_for_timeout(600)
+    ctx = b.new_context(viewport={"width": 667, "height": 375}, is_mobile=True, has_touch=True, service_workers="block"); pg = ctx.new_page(); pg.goto(URL); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready"); pg.wait_for_function("logoWrap.getAnimations().every(a=>a.playState==='finished')")      # el logo cae: se mide ya quieto
     r = pg.evaluate("(()=>{$('sndBtn').classList.add('locked');const a=$('enableAudio');a.hidden=false;const q=a.getBoundingClientRect(),l=$('logoWrap').querySelector('img').getBoundingClientRect(),k=$('logoWrap').querySelector('img');const c=document.createElement('canvas');c.width=l.width;c.height=l.height;const g=c.getContext('2d');g.drawImage(k,0,0,l.width,l.height);const x=Math.max(0,q.left-l.left),y=Math.max(0,q.top-l.top),w=l.right-q.left,h=q.height;if(w<=0)return [q.width>60,0];const d=g.getImageData(x,y,w,h).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>90)n++;return [q.width>60,n];})()")
     ok(r == [True, 0], "en un teléfono 16:9 la invitación al sonido no se monta sobre el logo", r); ctx.close()
 

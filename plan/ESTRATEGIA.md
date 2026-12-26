@@ -1,26 +1,26 @@
 # 18Z · Estrategia para seguir
 
-Corte B137, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
+Corte B138, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
 
 ## Dónde estamos
 
-El juego se juega entero, de La Moneda al final, y ahora **las cuatro etapas se ven terminadas**. En B132 se pintaron las Ramadas y la Gran Fonda sin esperar al ilustrador.
+**Lo que se muestra son dos etapas terminadas, la Alameda y el Metro**, con un inicio propio y un cierre que promete lo que viene. Las Ramadas y la Gran Fonda se juegan y están pintadas, pero desde B138 quedan cerradas mientras se desarrollan: se abren cambiando un número.
 
 ![Antes y ahora](../arte/maquetas/ramadas/antes-ahora.webp)
 
 | Etapa | Se juega | Se ve |
 |---|---|---|
 | Alameda | **Cerrada en B133** | Terminada. Falta solo que el ilustrador dibuje zombis propios de la Alameda |
-| Metro | **Cerrado en B136, ajustado en B137** | Nueve paradas distintas, gente que huye, la combinación pintada con su horda de escolares y su máquina de bebidas, y el choque del tren |
-| Ramadas del parque | Completa | Terminada (B132) |
-| Gran Fonda | Completa | Terminada (B132). La grieta y el final no cambian: están en pausa |
+| Metro | **Cerrado en B136, ajustado en B137** | Nueve paradas distintas, gente que huye, la combinación pintada con su horda de 64 escolares y su máquina de bebidas, y el choque del tren |
+| Ramadas del parque | Completa, **cerrada al público** | Terminada (B132) |
+| Gran Fonda | Completa, **cerrada al público** | Terminada (B132). La grieta y el final no cambian: están en pausa |
 
 ## El orden que propongo
 
 | Orden | Qué | Quién | Cómo sabremos que está |
 |---|---|---|---|
-| **1** | **Diez minutos en tu teléfono** con la última versión | Simón | Sin zoom ni pantalla en blanco, y las Ramadas corren fluidas |
-| **2** | **Repasar Ramadas y Gran Fonda jugándolas enteras**, como se hizo con la Alameda y el Metro | Claude | Cada una se cierra con su lista de faltas en cero |
+| **1** | **Diez minutos en tu teléfono** con la última versión | Simón | El toque inicial enciende el sonido, la intro corre fluida y la horda no se traba |
+| **2** | **Repasar las Ramadas jugándolas enteras** y abrirlas; después, la Gran Fonda | Claude | Cada una se abre con su lista de faltas en cero |
 | **3** | Las seis mediciones en iPhone y Android | Simón, con el panel de medición | Cierran las tareas A06 a A11 |
 | **4** | **El ilustrador, para personajes** | Simón se lo pide, Claude integra | Ver abajo |
 | **5** | **Mostrarlo a cinco o diez personas** que no lo conozcan | Simón elige, Claude prepara tres preguntas | Llegan solas al Metro y quieren seguir |

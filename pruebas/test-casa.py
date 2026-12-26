@@ -59,9 +59,11 @@ with sync_playwright() as pw:
     r = pg.evaluate("[SUENA.length,A.started,A.live(),ended,playing,vid.src.slice(0,5),vid.buffered.length&&vid.buffered.end(0)>=vid.duration-.05]")
     ok(r == [0, False, False, False, False, "blob:", True], "mientras se mira la firma no suena nada, y la intro ya está entera en la memoria", r)
     pg.evaluate("""()=>{window.H={};const t0=()=>{const a=performance.now();const m=()=>{const t=performance.now()-a;if(H.corre==null&&playing&&vid.currentTime>0)H.corre=t;if(H.suena==null&&A.live()&&A.song&&A.master.gain.value>.05)H.suena=t;if(!enableAudio.hidden&&A.on&&t>60)H.aviso=t;if(!ended)requestAnimationFrame(m);};m();};$('casaIr').addEventListener('click',t0,{capture:true,once:true});}""")
+    pg.evaluate("()=>{const f=HTMLMediaElement.prototype.play;let dentro=false;casaIr.addEventListener('click',()=>{dentro=true;},{capture:true});casaIr.addEventListener('click',()=>{H.mismo=!!H.pidio;dentro=false;});HTMLMediaElement.prototype.play=function(){if(dentro)H.pidio=true;return f.call(this);};}")
     pg.tap("#casaIr"); pg.wait_for_timeout(60); pg.touchscreen.tap(400, 200)      # el segundo de un doble toque nervioso
     pg.wait_for_timeout(900); r = pg.evaluate("[H,ended,casa.hidden,A.on]")
     ok(r[0].get("corre", 9e9) < 500 and r[0].get("suena", 9e9) < 500, "un solo toque: en menos de medio segundo corre la intro y suena la música", r[0])
+    ok(r[0].get("mismo") is True, "el video se pide dentro del mismo toque: un iPhone en ahorro de batería no lo deja después", r[0])
     ok(r[1:] == [False, True, True] and "aviso" not in r[0], "sin un segundo aviso para el sonido, y un doble toque no se salta la intro", r)
     r = pg.evaluate("document.getAnimations().filter(a=>a.playState==='running').map(a=>(a.effect.target.id||a.effect.target.className?.baseVal||a.effect.target.className||a.effect.target.tagName)+a.animationName+(a.effect.pseudoElement||''))")
     ok(set(r) <= {"prologolocate"}, "mientras corre, encima del video no se anima nada más que el rótulo del lugar", r)

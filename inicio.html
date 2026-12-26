@@ -1506,15 +1506,16 @@ function startVideo(){
   $("prologo").classList.remove("roll");
   vid.muted=true; vid.playsInline=true;
   A.scene("cenizas",true); A.traeGolpe();
-  // Todo a la vez, y con plazo: con mala senal la intro se salta, no se espera.
-  const listos=Promise.all([traeIntro(), A.on&&A.init()?A.buffer("cenizas").catch(()=>{}):0]);
-  Promise.race([listos,new Promise(r=>setTimeout(r,ESPERA_INTRO))]).then(()=>{
+  const corre=()=>{ ponIntro(); if(vid.currentTime)vid.currentTime=0; return document.hidden?undefined:vid.play(); };
+  const falla=()=>{ if(current===attempt && !document.hidden) toTitle(); };
+  // Con el video ya listo se echa a andar AQUI, dentro del mismo toque: un iPhone ahorrando bateria no deja hacerlo un instante despues.
+  if(introUrl && vid.src===introUrl && vid.readyState>=2) corre()?.catch(falla);
+  // Si no, todo a la vez y con plazo: con mala senal la intro se salta, no se espera.
+  else Promise.race([Promise.all([traeIntro(), A.on&&A.init()?A.buffer("cenizas").catch(()=>{}):0]),new Promise(r=>setTimeout(r,ESPERA_INTRO))]).then(()=>{
     if(current!==attempt||ended)return;
     if(!introUrl){toTitle();return;}
-    ponIntro();
-    if(vid.currentTime)vid.currentTime=0;
-    if(!document.hidden)return vid.play();
-  }).catch(()=>{if(current===attempt && !document.hidden) toTitle();});
+    return corre();
+  }).catch(falla);
   clock.push(setTimeout(function(){if(!playing) toTitle();},ESPERA_INTRO+2500));
   clock.push(setTimeout(toTitle,16500));
 }

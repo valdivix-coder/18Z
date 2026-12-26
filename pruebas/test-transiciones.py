@@ -45,6 +45,8 @@ async def main():
                 await r.fulfill(content_type="application/javascript",
                     body=SRC.replace("  return {open,prepare", "window.probe=f=>eval(f); return {open,prepare"))
             await pg2.route("**/demo.js*", inyecta)
+            # la portada adelanta los dibujos del ultimo luchador: aqui no, porque se mide que pasa cuando uno se cuelga y tiene que pedirse al abrir la pelea
+            await pg2.add_init_script("(()=>{let a;Object.defineProperty(window,'Arena',{configurable:true,get:()=>a,set(v){a=v;v.prepare=()=>{};}});})()")
             await pg2.goto(ayuda.servidor(abiertas=True)); await pg2.tap("#casaIr"); await pg2.tap("#skip"); await pg2.wait_for_selector("#title.ready")
             await pg2.evaluate("localStorage.setItem('18z.hero','pedrito')"); await pg2.reload(); await pg2.wait_for_selector("#title.ready")
             return ctx, pg2, fal
