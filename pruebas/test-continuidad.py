@@ -62,7 +62,7 @@ BOT = r"""(()=>{
         if(meta.o&&Math.abs(ax)<=12&&Math.abs(ay)<=6){suelta();if(p.face<0){press('right');tick();release('right');}if(!p.cool)golpe('hit');}
       }
     }
-    tick();
+    TOMA;tick();
     if(mode==='lectura')LEE;
     if(old!==route.safe.index){if(foes.length||reserve.length)throw Error('puerta prematura');log.push(kills);}
   }
@@ -87,7 +87,7 @@ with sync_playwright() as pw:
     def jugar(h, explora, gestos):
         abrir(h)
         pg.evaluate("g=>probe('elegirEsquema(\"'+(g?'gestos':'botones')+'\")')", gestos)
-        return pg.evaluate("s=>probe(s)", BOT.replace("(()=>{", "(()=>{Armas.cobre=Aliados.hojas.bailarin=null;", 1).replace("LEE", ayuda.LEE).replace("EXPLORA", str(explora).lower()).replace("GESTOS", str(gestos).lower()))
+        return pg.evaluate("s=>probe(s)", BOT.replace("(()=>{", "(()=>{Armas.cobre=Aliados.hojas.bailarin=null;", 1).replace("TOMA;", ayuda.TOMA).replace("LEE", ayuda.LEE).replace("EXPLORA", str(explora).lower()).replace("GESTOS", str(gestos).lower()))
 
     # ---------- 1 · clasica y explorada, tres luchadores, dos esquemas ----------
     BAJAS = [3, 7, 13, 20, 24]

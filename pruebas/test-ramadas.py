@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         fallos = []; pg.on('pageerror', lambda e: fallos.append(str(e)))
         pg.route('**/demo.js*', lambda r: r.fulfill(content_type='application/javascript',
             body=SRC.replace('  return {open,prepare', 'window.probe=f=>eval(f); return {open,prepare')))
-        pg.goto(ayuda.servidor()); pg.tap('#casaIr'); pg.tap('#skip'); pg.wait_for_selector('#title.ready')
+        pg.goto(ayuda.servidor(abiertas=True)); pg.tap('#casaIr'); pg.tap('#skip'); pg.wait_for_selector('#title.ready')
         pg.evaluate("""([h,x])=>{localStorage.setItem('18z.hero',h);
           for(const [k,v] of Object.entries(x||{}))localStorage.setItem(k,v);}""", [hero, extra])
         pg.reload(); pg.wait_for_selector('#title.ready')

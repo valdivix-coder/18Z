@@ -295,7 +295,7 @@ window.Arena = (() => {
       $('cierreTabla').innerHTML=f('¡DETUVISTE EL TREN!','✓')+f('ESTACIÓN','PARQUE O’HIGGINS')
         +f('ZOMBIS',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
         +f('PUNTAJE',String(score).padStart(6,'0'),'t');
-      $('cierreNota').textContent=siguiente()?'Sigue las luces de las ramadas…':'CONTINUARÁ… Las ramadas del parque abren muy pronto.';
+      $('cierreNota').textContent=siguiente()?'Sigue las luces de las ramadas…':'CONTINUARÁ… Pronto, las ramadas.';
       return;
     }
     const plata=route.vueltoOk?Alameda.VUELTO_MAX:Alameda.vuelto(route);
@@ -2060,7 +2060,7 @@ window.Arena = (() => {
       route.alterno=true;adjudica('alterno');route.final=finalDe(hero.id);resumenAlterno=resumen;
       secuencia=0;paginaAlterna();return;
     }
-    message(via.final[0],via.final[1]+'\n'+resumen,via.sigue&&!siguiente()?'JUGAR DE NUEVO':via.final[2]||'OTRA VEZ',!!via.bono);pintaCierre();
+    message(via.final[0],via.final[1]+'\n'+resumen,via.sigue&&!siguiente()?'OTRA VEZ':via.final[2]||'OTRA VEZ',!!via.bono);pintaCierre();
   }
   let secuencia=null,resumenAlterno='';
   // `alterno` es opcional en el contrato de un escenario: solo la Fonda lo trae.

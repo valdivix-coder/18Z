@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     pg = nav.new_page(viewport={"width": 960, "height": 540}); pg.set_default_timeout(15000)
     fallos = []; pg.on("pageerror", lambda e: fallos.append(str(e)))
     pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=INY))
-    pg.goto(ayuda.servidor()); pg.wait_for_timeout(300); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready")
+    pg.goto(ayuda.servidor(abiertas=True)); pg.wait_for_timeout(300); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready")
     run = lambda js: pg.evaluate("s=>probe(s)", "(()=>{" + BASE + js + "})()")
 
     def abre(h, via="alameda"):
@@ -159,7 +159,7 @@ with sync_playwright() as pw:
       for(let t=0;t<20000&&active();t++){const atras=via===Alameda&&route.safe.index===5&&!route.safe.papel&&route.cam+p.x>papelX()+20;
         if(route.locked){release('right');release('left');}else if(atras){release('right');press('left');}else{release('left');press('right');}
         if(route.locked&&t%%18===0){const k=t%%54===0?'kick':'hit';press(k);release(k);}
-        const old=route.safe.index;tick();if(route.aliado)vino++;
+        const old=route.safe.index;""" + ayuda.TOMA + """tick();if(route.aliado)vino++;
         if(mode==='lectura'){release('right');release('left');LEE;press('right');}
         if(old!==route.safe.index){if(foes.length||reserve.length)throw Error('puerta prematura');log.push(kills);}}
       draw();return [mode,p.hp>0,log,vino>200]""".replace("LEE", ayuda.LEE.replace("%", "%%"))
@@ -173,7 +173,7 @@ with sync_playwright() as pw:
     ctx = nav.new_context(viewport={"width": 640, "height": 360}, is_mobile=True, has_touch=True)
     for nivel, quien, via in (("baile", "bailarin", "alameda"), ("chinchin", "chinchineros", "ramadas")):
         m = ctx.new_page(); m.set_default_timeout(15000); m.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=INY))
-        m.goto(ayuda.servidor() + "?niveles=1#elegir"); m.evaluate("ended||toTitle()"); m.wait_for_selector("#title.ready")
+        m.goto(ayuda.servidor(abiertas=True) + "?niveles=1#elegir"); m.evaluate("ended||toTitle()"); m.wait_for_selector("#title.ready")
         m.evaluate("n=>{const d=document.getElementById('niveles');if(!d.open)d.showModal();document.querySelector('[data-nivel='+n+']').click();}", nivel); m.evaluate("document.getElementById('goBtn').click()")
         m.wait_for_function("Arena.state.mode==='fight'"); m.wait_for_function("q=>Aliados.lista(q)", arg=quien)
         r = m.evaluate("s=>probe(s)", "(()=>{cancelAnimationFrame(frame);press('right');let i=0;for(;i<900&&!route.locked;i++)tick();release('right');p.inv=1e9;for(;i<1600&&!route.aliado;i++)tick();return [route.via,route.aliado&&route.aliado.quien,i<900]})()")

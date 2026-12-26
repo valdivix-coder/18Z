@@ -35,7 +35,7 @@ SIN_AVISO = "try{localStorage.removeItem('18z.viva.v1')}catch{}"
 # Las lecturas de «La Víspera» (noticieros, televisor, kiosko) salen SOLAS una vez por personaje y detienen el juego.
 # Las suites que miden otra cosa parten con todas vistas: el SERVIDOR DE PRUEBAS agrega estas marcas al documento
 # (el juego publicado no tiene ningun atajo). Quien mide las lecturas pide `servidor(historia=True)`: test-historia.
-# El papel de Paco Zombie NO se puede dar por leido asi: quien recorra la etapa entera tiene que leerlo (`LEE`).
+# El papel de Paco Zombie NO se puede dar por leido asi: quien recorra la etapa entera tiene que apretar su botón (`TOMA`) y leerlo (`LEE`).
 VISTO = ("<script>try{for(const h of ['pedrito','lamon','eltono','tatan','lamami','elboris','tiaevelyn','falzate'])"
          "if(!localStorage.getItem('18z.visto.v1.'+h))localStorage.setItem('18z.visto.v1.'+h,'{\"intro\":1,\"tele\":1,\"kiosco\":1}')}catch{}</script>")
 # B138 · En toda apertura el juego muestra primero la firma de Neuralia y espera UN toque. La PRIMERA vez de cada sesion de prueba eso pasa tal cual
@@ -44,6 +44,9 @@ VISTO = ("<script>try{for(const h of ['pedrito','lamon','eltono','tatan','lamami
 CASA = ("<script>try{if(localStorage.getItem('18z.prueba.casa')){ended||toTitle(true);}else localStorage.setItem('18z.prueba.casa','1');}catch{}</script>")
 # Para los recorridos automaticos: pasa todas las paginas abiertas y deja el juego en marcha.
 LEE = "(()=>{while(Historia.abierta){const r=performance.now;performance.now=()=>r.call(performance)+1e4;Historia.avanzar();performance.now=r;}cancelAnimationFrame(frame);})()"
+
+# B138 · La carta de Paco Zombie ya no se abre sola: los recorridos automaticos llegan a ella y aprietan LEER LA CARTA, como cualquiera.
+TOMA = "if(route&&!route.locked&&lugarLectura()==='papel')mirar();"
 
 def nota(txt):
     _notas.append(txt)
@@ -68,7 +71,7 @@ class _H(http.server.SimpleHTTPRequestHandler):
         # el anfitrion real manda charset; sin esto salen acentos rotos y
         # una prueba de texto falla por el motivo equivocado
         return "text/html; charset=utf-8" if t == "text/html" else t
-    historia = casa = False
+    historia = casa = abiertas = False; cambia = None
     reglas = ()                       # las cabeceras de vercel.json, cuando se piden: el juego se prueba BAJO su politica real
     def end_headers(self):
         ruta = self.path.split("?")[0]
@@ -78,10 +81,12 @@ class _H(http.server.SimpleHTTPRequestHandler):
                     if k.lower() != "content-type": self.send_header(k, v)
         super().end_headers()
     def do_GET(self):
-        if not (self.historia and self.casa) and self.path.split("?")[0] in ("/", "/inicio.html"):
+        if (not (self.historia and self.casa) or self.abiertas or self.cambia) and self.path.split("?")[0] in ("/", "/inicio.html"):
             with open(JUEGO, "rb") as f:
                 d = f.read()
             if not self.historia: d = d.replace(b'<script src="identidad.js', VISTO.encode() + b'<script src="identidad.js', 1)
+            if self.abiertas: d = d.replace(b'<script>\n/* Solo para vistas', b'<script>window.TODO_ABIERTO=true</script><script>\n/* Solo para vistas', 1)
+            if self.cambia: d = d.replace(self.cambia[0].encode(), self.cambia[1].encode())
             if not self.casa: d = d.replace(b'<script src="game/historia.js', CASA.encode() + b'<script src="game/historia.js', 1)
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(d))); self.end_headers(); self.wfile.write(d)
@@ -102,11 +107,13 @@ def _reglas():
     with open(os.path.join(RAIZ, "vercel.json"), encoding="utf-8") as f:
         return [(h["source"], [(c["key"], c["value"]) for c in h["headers"]]) for h in json.load(f)["headers"]]
 
-def servidor(historia=False, politica=False, casa=False):
+def servidor(historia=False, politica=False, casa=False, abiertas=False, cambia=None):
     """Levanta el juego en un puerto libre. Uno por proceso, asi que las
-    suites no se estorban entre si al correr en serie o en paralelo."""
+    suites no se estorban entre si al correr en serie o en paralelo. `abiertas`: con las etapas 3 y 4 abiertas (B138: hoy el juego las tiene cerradas
+    mientras se desarrollan), para las suites que las miden. `cambia`: (texto, reemplazo) en el
+    documento, para probar lo que pasará el día que se toque un número."""
     s = socket.socket(); s.bind(("127.0.0.1", 0)); puerto = s.getsockname()[1]; s.close()
-    srv = socketserver.TCPServer(("127.0.0.1", puerto), type("_Hs", (_H,), {"historia": historia, "casa": casa, "reglas": _reglas() if politica else ()}))
+    srv = socketserver.TCPServer(("127.0.0.1", puerto), type("_Hs", (_H,), {"historia": historia, "casa": casa, "abiertas": abiertas, "cambia": cambia, "reglas": _reglas() if politica else ()}))
     srv.allow_reuse_address = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{puerto}/inicio.html"

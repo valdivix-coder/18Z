@@ -73,6 +73,21 @@ with sync_playwright() as pw:
         ok(r[0] is None and r[6] == 1, "un guardado antiguo en el Parque sigue valiendo como llegada", r); pg.evaluate("probe('exit()')")
         for mal in (1, "true", None, {}):
             guarda(pg, "eltono", estacion="parque", mc=mal); abre(pg, "eltono"); r = run(pg, PARA + "tick();return [route.tren??null,route.safe.mc??null,route.safe.score]"); ok(r == [None, None, 9100], "una marca que no es la nuestra se ignora sin perder la partida: %r" % (mal,), r); pg.evaluate("probe('exit()')")
+        # B138 · Simon: «al reiniciar directamente en la pelea con el conductor, el MC Zombie ya debe estar derrotado y el completo listo para ser comido»
+        DOS = "return [route.tren?.fase,foes.length,(route.caidos||[]).map(q=>q.tipo),(route.sueltas||[]).map(q=>[q.tipo,q.x-piso(),q.y]),route.speed,score,kills,p.hp]"
+        guarda(pg, "lamon", estacion="parque", mc=True); abre(pg, "lamon"); run(pg, PARA + "for(let i=0;i<400&&route.tren?.fase!=='mc';i++)tick();route.tren.e.x=420;route.tren.e.hp=0;score=9700;kills=61;p.hp=33;freeze=0;tick();return 0")
+        s = lee(pg, "lamon"); ok(s.get("mc") is True and s.get("sinMc") is True and s["score"] == 9700 and s["kills"] == 61, "vencer a MC Zombie queda guardado en el acto", s)
+        pg.reload(); portada(pg)
+        if pg.evaluate("!retomo.hidden"): pg.tap("#retomoNo")
+        abre(pg, "lamon"); r = run(pg, PARA + "tick();" + DOS)
+        ok(r[0] in ("intro", "conductor") and r[2] == ["mc"] and r[5:7] == [9700, 61], "cerrar en la cabina y volver: directo al conductor, con MC Zombie ya en el suelo y sus puntos", r)
+        ok([q[0] for q in r[3]] == ["completo"] and 60 < r[3][0][1] < 900 and 400 <= r[3][0][2] <= 452, "y su completo a la vista, al alcance", r[3])
+        r = run(pg, "const o=[];p.hp=40;let mc=0;for(let i=0;i<400&&route.tren.fase!=='conductor';i++){tick();if(route.tren.fase==='mc'||route.tren.fase==='entrada')mc++;}o.push(mc,route.tren.fase,route.tren.reloj>3500);const q=route.sueltas[0];route.tren.e.x=900;p.inv=99;p.x=q.x-piso();p.y=q.y;p.hp=40;for(let i=0;i<30;i++)tick();o.push(p.hp,route.sueltas.length);return o")
+        ok(r == [0, "conductor", True, 100, 0], "MC Zombie no se repite; el completo se come al pasar y llena la vida", r)
+        s = lee(pg, "lamon"); ok(s.get("mc") is True and s.get("sinMc") is True, "la marca sigue hasta frenar el tren", s); pg.evaluate("probe('exit()')")
+        guarda(pg, "lamon", estacion="parque", mc=True); abre(pg, "lamon"); r = run(pg, PARA + "tick();return [route.tren?.fase,route.safe.sinMc??null]"); ok(r == ["entrada", None], "quien no lo venció sigue empezando por él", r); pg.evaluate("probe('exit()')")
+        for mc, sin in ((True, "si"), (True, 1), (False, True)):
+            guarda(pg, "eltono", estacion="parque", mc=mc, sinMc=sin); abre(pg, "eltono"); r = run(pg, PARA + "tick();return [route.tren?.fase??null,route.safe.sinMc??null]"); ok(r == (["entrada", None] if mc else [None, None]), "una marca rara no se salta a MC Zombie: %r" % ((mc, sin),), r); pg.evaluate("probe('exit()')")
         guarda(pg, "eltono", estacion="toesca", mc=True); abre(pg, "eltono"); ok(run(pg, PARA + "tick();return [route.safe.index,!!route.tren]") == [1, False], "y fuera del último tramo tampoco salta nada")
         ok(not pg.fallos, "sin errores", pg.fallos[:2]); pg.context.close()
 

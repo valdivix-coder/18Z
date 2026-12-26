@@ -54,7 +54,7 @@ for c, t in usadas.items():
 
 # ---------- 2 · las reglas del reparto, con los ocho dibujados ----------
 with sync_playwright() as pw:
-    b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox"]); U = ayuda.servidor()
+    b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox"]); U = ayuda.servidor(abiertas=True)
     def nueva(js=None, dibujo=None):
         pg = b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True).new_page(); pg.set_default_timeout(12000)
         pg.fallos, pg.pedidos = [], []

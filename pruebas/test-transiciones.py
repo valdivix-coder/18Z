@@ -45,7 +45,7 @@ async def main():
                 await r.fulfill(content_type="application/javascript",
                     body=SRC.replace("  return {open,prepare", "window.probe=f=>eval(f); return {open,prepare"))
             await pg2.route("**/demo.js*", inyecta)
-            await pg2.goto(ayuda.servidor()); await pg2.tap("#casaIr"); await pg2.tap("#skip"); await pg2.wait_for_selector("#title.ready")
+            await pg2.goto(ayuda.servidor(abiertas=True)); await pg2.tap("#casaIr"); await pg2.tap("#skip"); await pg2.wait_for_selector("#title.ready")
             await pg2.evaluate("localStorage.setItem('18z.hero','pedrito')"); await pg2.reload(); await pg2.wait_for_selector("#title.ready")
             return ctx, pg2, fal
         # V1 · una imagen colgada: aviso a los 3 s, salida visible a los 12 s, y su llegada tardia no compromete nada

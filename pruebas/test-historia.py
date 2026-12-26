@@ -163,10 +163,21 @@ with sync_playwright() as pw:
         pg.evaluate(CONTROL % (bajas, "")); abrir(pg)
         ok(run(pg, "return [route.safe.index,!!route.safe.papel,kills]") == [5, False, bajas], "un control con %d bajas se acepta y el papel sigue en el suelo" % bajas)
         if bajas == 24: pg.evaluate("probe('exit()')")
-    ok("RECÓGELO" in run(pg, "cancelAnimationFrame(frame);route.banner=0;guidance();return coach.textContent"), "la guía pide recoger el papel")
-    lados = run(pg, "return [-200,0,200].map(d=>{p.x=papelX()-route.cam+d;guidance();return coach.textContent.replace(/[^◂▸]/g,'')})"); ok(lados == ["▸", "", "◂"], "y dice hacia qué lado está, aunque haya quedado a la espalda", lados)
+    ok("LEERLA" in run(pg, "cancelAnimationFrame(frame);route.banner=0;p.x=papelX()-route.cam-200;lecturaTick();guidance();return coach.textContent"), "la guía pide acercarse a leer la carta")
+    lados = run(pg, "return [-200,0,200].map(d=>{p.x=papelX()-route.cam+d;p.y=PAPEL_Y;lecturaTick();guidance();return coach.textContent.replace(/[^◂▸]/g,'')})"); ok(lados == ["▸", "", "◂"], "y dice hacia qué lado está, aunque haya quedado a la espalda", lados)
     r = run(pg, "p.x=7700-route.cam;route.cam=7140;p.x=560;for(let i=0;i<30;i++)tick();return [mode,route.stairs]"); ok(r == ["fight", 0], "sin leerlo las escaleras no se activan", r)
-    r = run(pg, "p.y=450;press('left');let n=0;while(mode==='fight'&&n<400){tick();n++}release('left');return [mode,Historia.pagina]"); ok(r == ["lectura", "papel"], "al pasar por encima se lee, desde cualquier carril", r)
+    # B138 · Simon: «la carta no se activa sola; el personaje debe verla en el piso primero y leerla necesita un boton como leer portadas»
+    BTN = "const b=()=>{lecturaTick();return mirarBtn.hidden?'':mirarBtn.textContent.replace(/^E  ·  /,'')},mirarBtn=$('mirar');"
+    r = run(pg, BTN + "const o=[];for(const y of [385,424,465]){p.x=7700-route.cam;p.y=y;route.cam=7140;p.x=560;press('left');let n=0,vio='';while(mode==='fight'&&n<200){tick();n++;vio=vio||b();}release('left');o.push([mode,vio,b(),p.x+route.cam<papelX()-90]);}return o")
+    ok(all(x == ["fight", "LEER LA CARTA", "", True] for x in r), "pasar por encima NUNCA la abre, por ningún carril: aparece el botón, y se va al alejarse", r)
+    r = run(pg, BTN + "const o={};for(const [k,dx,dy] of [['encima',0,0],['al lado',70,0],['al otro lado',-70,0],['lejos',130,0],['otro carril',0,-40]]){p.x=papelX()-route.cam+dx;p.y=PAPEL_Y+dy;o[k]=b();}p.x=papelX()-route.cam;p.y=PAPEL_Y;foes=[{x:900,y:400,hp:9,cool:9,wind:0,hurt:0,attack:0}];o['con enemigos']=b();foes=[];o.fin=b();return o")
+    ok(r == {"encima": "LEER LA CARTA", "al lado": "LEER LA CARTA", "al otro lado": "LEER LA CARTA", "lejos": "", "otro carril": "LEER LA CARTA", "con enemigos": "", "fin": "LEER LA CARTA"}, "el botón sale solo cerca de la carta y sin enemigos", r)
+    # recien caido Paco: primero se desploma, despues la carta planea, y recien en el suelo se puede leer
+    r = run(pg, BTN + """const F=A.fx,s=[];A.fx=(k,x)=>{s.push(k);};route.papelX=papelX();route.papelT=steps;route.papelDe=430;p.x=papelX()-route.cam;p.y=PAPEL_Y;const v=[];
+      for(let i=0;i<=120;i++){tick();const t=mirarBtn.hidden?'':mirarBtn.textContent.replace(/^E  ·  /,'');if(!v.length||v.at(-1)[1]!==t)v.push([steps-route.papelT,t]);}A.fx=F;route.papelT=null;return [v,s.filter(k=>k==='carta').length]""")
+    ok(len(r[0]) == 2 and r[0][0][1] == "" and r[0][1] == [80, "LEER LA CARTA"] and r[1] == 1, "al caer Paco la carta planea 1,3 segundos hasta el suelo, suena al tocarlo, y recién ahí se ofrece leerla", r)
+    pg.evaluate("probe('draw()')"); caja = pg.locator("#mirar").bounding_box(); ok(pg.is_visible("#mirar") and min(caja["width"], caja["height"]) >= 44, "es el mismo botón de las portadas, y se puede tocar con el pulgar", caja)
+    pg.tap("#mirar"); r = run(pg, "return [mode,Historia.pagina]"); ok(r == ["lectura", "papel"], "un toque en el botón la abre", r)
     lee = pg.inner_text("#lecHoja") + pg.evaluate("document.querySelector('.h-papel').textContent")
     ok("Si alguien puede leer" in lee and "Parque O’Higgins…" in lee and "Al parecer el carabinero lo escribió con sus últimas fuerzas, antes de convertirse en zombi." in lee, "el papel y su contexto, con el texto de Simón")
     ok(pg.is_hidden("#lecSalta"), "el papel no se puede saltar"); pg.keyboard.press("Escape"); ok(pag(pg) == "papel", "ni con Escape")

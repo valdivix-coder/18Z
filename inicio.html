@@ -24,7 +24,7 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 
 <!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="game/pantalla.js?v=137"></script>
+<script src="game/pantalla.js?v=138"></script>
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
 <meta property="og:title" content="18-Z: Zombies en el 18">
@@ -49,9 +49,9 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=137">
-<link rel="stylesheet" href="historia.css?v=137">
-<link rel="preload" href="demo.js?v=137" as="script">
+<link rel="stylesheet" href="demo.css?v=138">
+<link rel="stylesheet" href="historia.css?v=138">
+<link rel="preload" href="demo.js?v=138" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -115,7 +115,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #still.on{opacity:1;animation:push 30s ease-in-out infinite alternate}
 @keyframes push{from{transform:scale(1.006)}to{transform:scale(1.058)}}
 #vid.gone{opacity:0;transition:opacity .3s}
-#stage.intro .atmos.heat{animation:none}      /* mientras corre la intro, lo unico que se mueve es el video */
+#stage.intro .atmos.heat{animation:none}
+#stage.intro #sndBtn.on .wave{animation:none;opacity:1}      /* mientras corre la intro, lo unico que se mueve es el video */
 /* el fuego se anima encima del cuadro fijo */
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .8s ease .2s}
 #fx.on{opacity:1}
@@ -295,7 +296,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
 
-  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B137</span></div>
+  <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B138</span></div>
   <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
   <div id="medida" hidden role="dialog" aria-label="Medición de la etapa A">
     <h2>MEDICIÓN · ETAPA A</h2>
@@ -429,7 +430,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=137"></script>
+<script src="identidad.js?v=138"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -1466,12 +1467,19 @@ function toTitle(returning=false){
     clock.push(setTimeout(function(){ try{ vid.pause(); }catch(e){} }, 380));
     clock.push(setTimeout(sueltaIntro, 700));
     titleOn(true);
-    if(returning!==true) A.golpe(returning?A.PEGA-.02:0);
-    if(!returning) clock.push(setTimeout(aro, A.PEGA*1000));
-    if(window.Arena)Arena.prepare(SEL.last);
-    FX.on();
-    if(A.started)A.buffer("elenco").catch(()=>{});
+    if(returning!==true) alCaer();
+    // Preparar la pelea y prender el fuego cuesta: se hace cuando el logo ya cayo, para no trabar la caida.
+    const sigue=()=>{ if(!ended) return; if(window.Arena)Arena.prepare(SEL.last); if(!SEL.abierta) FX.on(); if(A.started)A.buffer("elenco").catch(()=>{}); };
+    if(returning===true) sigue(); else clock.push(setTimeout(sigue, 800));
   }, returning===true?0:90));
+}
+/* El golpe se amarra al reloj de la animacion y no al momento en que se pidio: entre uno y otro pueden pasar cuadros. */
+function alCaer(vez=0){
+  const a=REDUCE?null:$("logoWrap").getAnimations?.()[0];
+  if(a && a.currentTime==null || a?.pending){ if(vez<30 && ended) requestAnimationFrame(()=>alCaer(vez+1)); return; }
+  const va=a?a.currentTime/1000:A.PEGA-.02;
+  A.golpe(va);
+  if(!REDUCE) clock.push(setTimeout(aro, Math.max(0,A.PEGA-va)*1000));
 }
 
 /* El video llega ENTERO antes de usarse y se toca desde la memoria: a 60 cuadros, esperar un trozo a la red es un tiron. Pedido asi, ademas, el service
@@ -1789,7 +1797,7 @@ var SEL = (function(){
     if(hero.power&&hero.id==="eltono"){
       const b=document.createElement("b");b.id="p1Final";b.textContent="FINAL ALTERNATIVO";$("p1Hint").appendChild(b);
     }
-    if(campaign===true&&enEspera(hero)){const b=document.createElement("b");b.id="p1Espera";b.textContent="TU PARTIDA EN EL PARQUE ESTÁ GUARDADA · ESA ETAPA VUELVE PRONTO";$("p1Hint").appendChild(b);}
+    if(campaign===true&&enEspera(hero)){const b=document.createElement("b");b.id="p1Espera";b.textContent="PARTIDA DEL PARQUE GUARDADA · VUELVE PRONTO";$("p1Hint").appendChild(b);}
     go.disabled=!hero.power;
     go.hidden=!hero.power;
     $("available").hidden=!!hero.power;
@@ -1973,22 +1981,22 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=137"></script>
-<script src="game/zombis.js?v=137"></script>
-<script src="game/stages.js?v=137"></script>
-<script src="game/metro.js?v=137"></script>
-<script src="game/equipo.js?v=137"></script>
-<script src="game/armas.js?v=137"></script>
-<script src="game/cuerpos.js?v=137"></script>
-<script src="game/andenes.js?v=137"></script>
-<script src="game/publico.js?v=137"></script>
-<script src="game/ramadas.js?v=137"></script>
-<script src="game/jefes.js?v=137"></script>
-<script src="game/cabina.js?v=137"></script>
-<script src="game/fonda.js?v=137"></script>
-<script src="game/finales.js?v=137"></script>
-<script src="game/cuadros.js?v=137"></script>
-<script src="game/aliados.js?v=137"></script>
-<script src="game/horda.js?v=137"></script>
-<script src="demo.js?v=137"></script>
+<script src="game/historia.js?v=138"></script>
+<script src="game/zombis.js?v=138"></script>
+<script src="game/stages.js?v=138"></script>
+<script src="game/metro.js?v=138"></script>
+<script src="game/equipo.js?v=138"></script>
+<script src="game/armas.js?v=138"></script>
+<script src="game/cuerpos.js?v=138"></script>
+<script src="game/andenes.js?v=138"></script>
+<script src="game/publico.js?v=138"></script>
+<script src="game/ramadas.js?v=138"></script>
+<script src="game/jefes.js?v=138"></script>
+<script src="game/cabina.js?v=138"></script>
+<script src="game/fonda.js?v=138"></script>
+<script src="game/finales.js?v=138"></script>
+<script src="game/cuadros.js?v=138"></script>
+<script src="game/aliados.js?v=138"></script>
+<script src="game/horda.js?v=138"></script>
+<script src="demo.js?v=138"></script>
 </body></html>

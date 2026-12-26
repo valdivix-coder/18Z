@@ -164,7 +164,7 @@ with sync_playwright() as pw:
           for(let t=0;t<20000&&active();t++){const atras=route.safe.index===5&&!route.safe.papel&&route.cam+p.x>papelX()+20;
             if(route.locked){release('right');release('left');}else if(atras){release('right');press('left');}else{release('left');press('right');}
             if(route.locked&&t%18===0){const k=t%54===0?'kick':'hit';press(k);release(k);}
-            const old=route.safe.index,a=p.eq?.municion;tick();if(p.eq&&a===undefined)tomo++;if(p.eq?.municion<a||(!p.eq&&a))uso++;
+            const old=route.safe.index,a=p.eq?.municion;""" + ayuda.TOMA + """tick();if(p.eq&&a===undefined)tomo++;if(p.eq?.municion<a||(!p.eq&&a))uso++;
             if(mode==='lectura'){release('right');release('left');""" + ayuda.LEE + """;press('right');}
             if(old!==route.safe.index){if(foes.length||reserve.length)throw Error('puerta prematura');log.push(kills);if(route.safe.cobre)guardo??=route.safe.index;}}
           draw();return {mode,hp:p.hp,log,tomo,uso,guardo,carga:route.carga,suma:score}""")

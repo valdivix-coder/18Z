@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         ctx = b.new_context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True)
         pg = ctx.new_page(); pg.set_default_timeout(12000); fallos = []; pg.on("pageerror", lambda e: fallos.append(str(e)))
         pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=SRC.replace("  return {open,prepare", "window.probe=f=>eval(f); return {open,prepare")))
-        pg.goto(ayuda.servidor()); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready")
+        pg.goto(ayuda.servidor(abiertas=True)); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready")
         # JUGAR abre el selector y NO elige a nadie: el mismo toque caia sobre el retrato de abajo
         pg.evaluate("window.antes=SEL.last.id"); pg.tap("#cta"); pg.wait_for_timeout(500)
         r = pg.evaluate("[SEL.abierta,GRILLA[[...slots.children].findIndex(e=>e.getAttribute('aria-pressed')==='true')].id,antes]"); ok(r[0] and r[1] == r[2], f"{w}: JUGAR abre el selector con el personaje de siempre", r)
@@ -65,7 +65,7 @@ with sync_playwright() as pw:
         pg.touchscreen.tap(w * .5, h * .5); r = pg.evaluate(VISTA, "hit"); ok(r["dibujos"] == 1 and not r["letra"], f"{w}: y al primer toque, los dibujos", r)
         ok(not fallos, f"{w}: sin errores", fallos[:3]); ctx.close()
     # pausar y tocar otra cosa de inmediato: el segundo toque tambien cuenta (PAUSA se apaga al tocarla y su clic no llega nunca)
-    ctx = b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True); pg = ctx.new_page(); pg.goto(ayuda.servidor()); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready"); mal = []
+    ctx = b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True); pg = ctx.new_page(); pg.goto(ayuda.servidor(abiertas=True)); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready"); mal = []
     for k in range(6):
         pg.evaluate("void Arena.open(GRILLA[0],false)"); pg.wait_for_function("Arena.state.mode==='fight'"); pg.touchscreen.tap(430, 200) if k % 2 else None      # con y sin un toque justo antes
         c1 = pg.locator("#pause").bounding_box(); pg.touchscreen.tap(c1["x"] + 20, c1["y"] + 20); c2 = pg.locator("#exit").bounding_box(); pg.touchscreen.tap(c2["x"] + c2["width"] / 2, c2["y"] + c2["height"] / 2); pg.wait_for_timeout(120)
@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     # las indicaciones tampoco nombran teclas en el telefono: se leen todas las del codigo que tienen version para dedo
     ctx = b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True); pg = ctx.new_page()
     pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=SRC.replace("  return {open,prepare", "window.probe=f=>eval(f); return {open,prepare")))
-    pg.goto(ayuda.servidor()); pg.evaluate("ended||toTitle()"); malas = []
+    pg.goto(ayuda.servidor(abiertas=True)); pg.evaluate("ended||toTitle()"); malas = []
     for v in ("alameda", "metro", "combinacion", "linea2", "ramadas", "fonda"):
         pg.evaluate("v=>Arena.open(GRILLA[0],v==='alameda'?true:v)", v); pg.wait_for_function("Arena.state.mode==='fight'")
         r = pg.evaluate("""probe(`(()=>{const q=new Set();for(const f of [()=>{p.recover=9},()=>{p.recover=0;p.dodgeCool=9},()=>{p.dodgeCool=0;if(route.via==='alameda')p.arma={id:'bate',usos:2}},()=>{p.arma=null;p.eq=Equipo.nuevo('terremoto')},()=>{p.eq=Equipo.nuevo('parrilla')},()=>{delete p.eq;held=9},()=>{held=0;p.usedHit=1},()=>{p.usedKick=1},()=>{route.banner=0}]){f();draw();q.add(coach.textContent)}return [...q]})()`)""")

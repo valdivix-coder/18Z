@@ -26,7 +26,7 @@ if toca("copias") or toca("orden"):
     pg = ctx.new_page(); pg.set_default_timeout(15000); fallos = []; pg.on("pageerror", lambda e: fallos.append(str(e)))
     pg.add_init_script(CUENTA)
     pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=SRC.replace("  return {open,prepare", "window.probe=f=>eval(f); return {open,prepare")))
-    pg.goto(ayuda.servidor()); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready")
+    pg.goto(ayuda.servidor(abiertas=True)); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready")
     toma = lambda: pg.evaluate("(()=>{const r=K;window.K={n:0,mb:0};return [r.n,Math.round(r.mb)]})()")
     def carga(h, v):
         toma(); pg.evaluate("a=>Arena.open(GRILLA.find(x=>x.id===a[0]),a[1]==='alameda'?true:a[1])", [h, v]); pg.wait_for_function("Arena.state.mode==='fight'"); return toma()
@@ -79,7 +79,7 @@ if toca("webkit"):
     else:
         w = webkit.WebKit()
         try:
-            w.ir(ayuda.servidor()); w.js("(window.E=[],addEventListener('error',e=>E.push(e.message)),addEventListener('unhandledrejection',e=>E.push('P '+e.reason)),1)")
+            w.ir(ayuda.servidor(abiertas=True)); w.js("(window.E=[],addEventListener('error',e=>E.push(e.message)),addEventListener('unhandledrejection',e=>E.push('P '+e.reason)),1)")
             w.js("(ended||toTitle(),1)"); ok(w.espera("$('title').classList.contains('ready')"), "WebKit: portada"); m = {}
             for v in LUGARES + ["metro"]:
                 w.js("(Arena.open(GRILLA[0]," + ("true" if v == "alameda" else repr(v)) + "),1)"); ok(w.espera("Arena.state.mode==='fight'", 25), f"WebKit: {v} abre", w.js("Arena.state.mode+' '+stats.textContent"))

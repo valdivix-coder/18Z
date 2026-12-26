@@ -1,9 +1,9 @@
-"""B137 · La horda que no ataca, la máquina de bebidas y el choque del tren.
+"""B137 y B138 · La horda que no ataca, la máquina de bebidas y el choque del tren.
 
 Lo que se vigila:
  · la horda aparece una vez, son muchos, vienen derecho y asustan; mientras nadie los toque pasan de largo sin pegar, sin seguir a nadie y sin cortar el paso;
  · la gente que esperaba arriba sale corriendo hacia quien juega, antes que ellos;
- · un golpe a UNO despierta a TODOS: pelean, se turnan (nunca más de cuatro encima), no hay salida hasta vencerlos, y se los puede vencer;
+ · un golpe a UNO despierta a TODOS: rodean, se turnan (nunca más de tres golpes a la vez), no hay salida hasta vencerlos, y se los puede vencer;
  · la máquina aguanta diez golpes, uno por ataque, va mostrando el daño, y suelta UNA lata; no se cobra dos veces;
  · el conductor: el reloj se ve grande desde el primer segundo, avisa con color y sonido, y si se acaba el tren CHOCA; al reintentar está el completo;
  · la historia dice antes, durante y después que sin freno el tren choca.
@@ -47,16 +47,17 @@ with sync_playwright() as pw:
     # ---------- 1 · la horda que pasa de largo ----------
     r = run(pg, """empieza();const antes=!!route.horda;const s=oye(()=>hastaHorda()),H=foes.filter(e=>e.horda);const c={x:route.cam+p.x,n:H.length,fuera:H.every(e=>e.x>960),asoma:!!Combinacion.asoma(route,p),tipos:[...new Set(H.map(e=>e.traza))].sort().join(),carriles:new Set(H.map(e=>Math.round(e.y/12))).size,dentro:H.every(e=>e.y>=381&&e.y<=467),susto:p.susto>steps};
       return [antes,c,s.includes('horda'),Horda.pista(route.horda,foes,p.x)]""")
-    ok(r[0] is False and r[1]["n"] >= 14 and r[1]["fuera"] and not r[1]["asoma"] and 1390 <= r[1]["x"] < 1420, "arriba de la escalera aparece la horda, una sola vez: catorce o más, desde fuera de la vista", r[1])
-    ok(r[1]["tipos"] == "escolar,escolara" and r[1]["carriles"] >= 5 and r[1]["dentro"] and r[1]["susto"] and r[2] and "VIENEN TODOS" in r[3], "son escolares, ocupan todo el pasillo, se oyen y asustan", r)
-    r = run(pg, """empieza();hastaHorda();const o={dichos:[],ping:0,peor:0,vivos:16,giro:0,wind:0,cerca:0,alto:0};const hp=p.hp,pts=score;p.x=490;const s=oye(()=>{for(let i=0;i<1700&&route.horda.fase!=='fin';i++){paso();const t=Horda.pista(route.horda,foes,p.x);if(t&&o.dichos.at(-1)!==t)o.dichos.push(t);
-        for(const e of foes){if(e.face!==-1)o.giro++;if(e.wind||e.attack||e.warn)o.wind++;if(Math.abs(e.x-p.x)<60&&Math.abs(e.y-p.y)<20)o.cerca++;}o.alto=Math.max(o.alto,foes.length);}});
+    ok(r[0] is False and r[1]["n"] == 64 and r[1]["fuera"] and not r[1]["asoma"] and 1390 <= r[1]["x"] < 1420, "arriba de la escalera aparece la horda, una sola vez: sesenta y cuatro, desde fuera de la vista", r[1])
+    ok(r[1]["tipos"] == "escolar,escolara" and r[1]["carriles"] >= 7 and r[1]["dentro"] and r[1]["susto"] and r[2] and "VIENEN TODOS" in r[3], "son escolares, ocupan todo el pasillo, se oyen y asustan", r)
+    r = run(pg, """empieza();hastaHorda();const o={dichos:[],ping:0,peor:0,giro:0,wind:0,cerca:0,vista:0,pisa:0,ancho:0};const hp=p.hp,pts=score;p.x=490;const s=oye(()=>{for(let i=0;i<1700&&route.horda.fase!=='fin';i++){paso();const t=Horda.pista(route.horda,foes,p.x);if(t&&o.dichos.at(-1)!==t)o.dichos.push(t);
+        for(const e of foes){if(e.face!==-1)o.giro++;if(e.wind||e.attack||e.warn)o.wind++;if(Math.abs(e.x-p.x)<60&&Math.abs(e.y-p.y)<20)o.cerca++;}const V=foes.filter(e=>e.x>0&&e.x<960);if(V.length>o.vista)o.vista=V.length;if(V.length>=40)o.pisa++;o.ancho=Math.max(o.ancho,new Set(V.map(e=>Math.floor(e.x/120))).size);}});
       return [o,p.hp-hp,score-pts,kills,route.horda.fase,foes.length,s.filter(k=>k==='mensaje').length,route.notice,!!p.horda,route.stairs]""")
     ok(r[1] == 0 and r[0]["wind"] == 0 and r[0]["giro"] == 0 and r[0]["cerca"] > 20, "quieto en medio del pasillo: pasan rozándolo, ninguno lo mira ni levanta la mano", r[:2])
+    ok(r[0]["vista"] >= 48 and r[0]["ancho"] == 8 and r[0]["pisa"] > 240, "es abrumadora: cuarenta o más a la vista durante cuatro segundos o más, de borde a borde de la pantalla", r[0])
     ok(["VIENEN" in r[0]["dichos"][0], "CELULAR" in r[0]["dichos"][1], "NI TE MIRAN" in r[0]["dichos"][2], len(r[0]["dichos"])] == [True, True, True, 3], "primero asusta, después se entiende: tres avisos en orden", r[0]["dichos"])
     ok(r[2] == 500 and r[3] == 0 and r[4] == "fin" and r[5] == 0 and r[6] >= 3 and "PACIENCIA" in r[7], "suenan los celulares; pasó el último, hay premio y no cuentan como bajas", r[2:])
     r = run(pg, "empieza();hastaHorda();press('right');const n=paso(2000,()=>route.stairs>0);release('right');return [route.stairs>0,p.hp,n,route.cam+p.x>=2920,score]")
-    ok(r[0] and r[1] == 100 and r[2] < 600 and r[3] and r[4] == 500, "no cortan el paso: caminando derecho se llega al tren sin un rasguño, y con el premio", r)
+    ok(r[0] and r[1] == 100 and r[2] < 700 and r[3] and r[4] == 500, "no cortan el paso: caminando derecho se llega al tren sin un rasguño, y con el premio", r)
     r = run(pg, "empieza();hastaHorda();paso(150);const a=foes.map(e=>route.cam+e.x);press('right');p.x=490;const c=route.cam;paso(1);const d=route.cam-c,b=foes.map(e=>route.cam+e.x);release('right');return [d,Math.max(...a.map((v,i)=>Math.abs(v-b[i])))]")
     ok(r[0] > 2 and r[1] < 2, "caminan por el pasillo, no por la pantalla: la cámara no los arrastra", r)
     r = run(pg, """empieza();hastaHorda();paso(120);const n=foes.length;route.cam=1000;route.nivel=via.altura(1000+p.x);const D=[],S=ctx.translate;const y={};for(const X of [1100,1300,1700]){foes=[{...foes[0],x:X-route.cam,y:424}];const t=[];ctx.translate=function(a,c){t.push([Math.round(a),Math.round(c)]);return S.call(this,a,c);};next=0;draw();ctx.translate=S;y[X]=t.some(q=>q[0]===0&&Math.abs(q[1]-(route.nivel-via.altura(X)))<=1);}return Object.values(y)""")
@@ -65,16 +66,27 @@ with sync_playwright() as pw:
     # ---------- 2 · se despiertan ----------
     r = run(pg, """empieza();hastaHorda();paso(400,()=>foes.some(e=>Math.abs(e.x-p.x)<70&&Math.abs(e.y-p.y)<20));const e=foes.reduce((m,q)=>Math.abs(q.x-p.x)<Math.abs(m.x-p.x)?q:m);p.face=Math.sign(e.x-p.x)||1;p.y=e.y;const antes=foes.filter(q=>q.alerta).length;press('hit');release('hit');paso(9);
       const d=foes.filter(q=>q.horda&&q.alerta).length,n=foes.filter(q=>q.horda).length,lejos=foes.some(q=>q.x>1000);paso(60);return [antes,d,n,route.horda.fase,foes.every(q=>Math.sign(p.x-q.x)===q.face||Math.abs(q.x-p.x)<6),lejos,foes.some(q=>q.x>930),Horda.pista(route.horda,foes,p.x)]""")
-    ok(r[0] == 0 and r[1] == r[2] >= 14 and r[3] == "furia" and r[4], "un solo golpe a uno y despiertan todos: se dan vuelta hacia quien juega", r)
+    ok(r[0] == 0 and r[1] == r[2] == 64 and r[3] == "furia" and r[4], "un solo golpe a uno y despiertan todos: se dan vuelta hacia quien juega", r)
     ok(r[5] == r[6] == True, "los que venían lejos llegan caminando: ninguno aparece de golpe en la pantalla", r[5:7])
     r = run(pg, """empieza();hastaHorda();paso(300);damage(foes[0],1,1,'hit');let encima=0,manos=0,golpes=0,hp=p.hp;const cam=route.cam;for(let i=0;i<900;i++){const h=p.hp;p.hp=Math.max(p.hp,60);paso();if(p.hp<h||p.hp<60)golpes++;encima=Math.max(encima,foes.filter(e=>!e.hurt&&Math.abs(e.x-p.x)<=84&&Math.abs(e.y-p.y)<27).length);manos=Math.max(manos,foes.filter(e=>e.wind>0).length);}
       press('right');paso(400);release('right');return [golpes,encima,manos,route.cam===cam,route.stairs,mode]""")
     ok(r[0] >= 5 and r[1] <= 12 and r[2] == 3, "y ahora sí pegan, por turnos: de sesenta y cuatro, pocos encima y nunca más de tres golpes a la vez", r)
     ok(r[3] and not r[4], "con la horda despierta no se puede escapar al tren", r)
+    r = run(pg, """empieza();hastaHorda();paso(300);damage(foes[0],1,1,'hit');const o=[];for(let i=0;i<700;i++){p.hp=100;p.x=490;paso();if(i>400&&i%20===0)o.push([foes.filter(e=>e.x>p.x-330&&e.x<p.x).length,foes.filter(e=>e.x>p.x&&e.x<p.x+330).length,foes.filter(e=>e.wind>0&&e.x<p.x).length+foes.filter(e=>e.attack>0&&e.x<p.x).length]);}return [Math.min(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),o.some(q=>q[2]>0),foes.every(e=>e.x>=36&&e.x<=924)]""")
+    ok(r[0] >= 12 and r[1] >= 12 and r[2] and r[3], "rodean: doce o más por cada lado, y también pegan por la espalda", r)
     r = run(pg, """empieza();hastaHorda();paso(300);damage(foes[0],1,1,'hit');const n=foes.length;let i=0,min=100;for(;i<7000&&mode==='fight'&&foes.length;i++){const f=foes.reduce((m,e)=>Math.abs(e.x-p.x)<Math.abs(m.x-p.x)?e:m);release('up');release('down');if(Math.abs(f.y-p.y)>10)press(f.y>p.y?'down':'up');p.face=Math.sign(f.x-p.x)||1;if(i%13===0){press(i%39?'hit':'kick');release(i%39?'hit':'kick');}paso();min=Math.min(min,p.hp);}clearInput();
       const a=[n,kills,route.horda.fase,mode,min,Math.round(i/60),route.notice];press('right');const m=paso(900,()=>route.stairs>0);release('right');return [...a,route.stairs>0]""")
-    ok(r[0] == r[1] >= 14 and r[2] == "fin" and r[3] == "fight" and r[4] > 0 and r[5] < 90, "se los puede vencer a golpes, todos cuentan, y queda libre el paso", r)
+    ok(r[0] == r[1] == 64 and r[2] == "fin" and r[3] == "fight" and r[4] > 0 and 10 < r[5] < 90, "se los puede vencer a golpes, todos cuentan, y queda libre el paso", r)
     ok("CAYÓ LA HORDA" in r[6] and r[7], "se avisa y se sigue hasta el tren", r[6:])
+    r = run(pg, "empieza();hastaHorda();paso(200);damage(foes[0],1,1,'hit');route.sueltas=[];p.x=60;const o=[];for(let i=1;i<=64;i++){const e=foes.find(q=>q.hp>0);damage(e,99,1,'kick');if(route.sueltas.length>o.length)o.push(i);}return [o,[...new Set(route.sueltas.map(q=>q.tipo))]]")
+    ok(r == [[16, 32, 48, 64], ["sopaipilla"]], "como son tantos, uno de cada dieciséis suelta su colación", r)
+    r = run(pg, """empieza();hastaHorda();paso(250);const m=()=>{const S=ctx.scale,t=[];ctx.scale=function(a,c){t.push(a);return S.call(this,a,c);};next=0;draw();ctx.scale=S;return t.includes(1.012);},T=[];for(let i=0;i<60;i++){paso();const q=Horda.temblor(route.horda,foes,steps);T.push(q?Math.hypot(...q):0);}
+      const viene=m(),L=letras(()=>draw()).find(q=>/PTS/.test(q[0]));damage(foes[0],1,1,'hit');paso(5);const susto=!!Horda.temblor(route.horda,foes,steps);paso(170);const pelea=!!Horda.temblor(route.horda,foes,steps);route.horda.fase='fin';return [viene,Math.max(...T),susto,pelea,m(),L&&L[1]===Math.round(L[1])]""")
+    ok(r[0] and 1 < r[1] < 3.2 and r[2] and not r[3] and not r[4], "el piso tiembla cuando vienen y al despertarlos; en la pelea ya no, para que se pueda leer", r)
+    r = run(pg, """empieza();hastaHorda();paso(330);const o=[];for(let i=0;i<120;i++){const t=performance.now();paso();next=0;draw();if(i%10===9)ctx.getImageData(0,0,1,1);o.push(performance.now()-t);}o.sort((a,c)=>a-c);return [o[60],o[113],foes.filter(e=>e.x>0&&e.x<960).length]""")
+    ok(r[0] < 8 and r[2] >= 40, "con cincuenta a la vista, calcular y dibujar un cuadro toma menos de 8 ms aquí", r)
+    r = run(pg, """empieza();hastaHorda();paso(330);const g=()=>{const f=Horda.aqui;let n=null;Horda.aqui=(...a)=>{n=a.slice(1,4);};next=0;draw();Horda.aqui=f;return n;};p.susto=0;p.alivio=0;p.x=490;const a=g();foes=foes.filter(e=>Math.abs(e.x-p.x)>200);const c=g();return [a&&[Math.abs(a[0]-p.x)<1,a[2]===hero.color],c]""")
+    ok(r == [[True, True], None], "entre tanta gente una flecha con su color dice dónde está quien juega; sin gente encima, no estorba", r)
     r = run(pg, "empieza();hastaHorda();paso(200);p.hp=1;p.inv=0;damage(foes[0],1,1,'hit');p.y=424;paso(2500,()=>mode!=='fight');const v=[mode,route.safe.lives];$('retry').onclick();cancelAnimationFrame(frame);return [...v,mode,!!route.horda,foes.length,route.maquina.g,route.cam+p.x<400]")
     ok(r == ["life", 2, "fight", False, 0, 0, True], "si la horda gana cuesta una vida, y se vuelve al principio del pasillo con todo en su lugar", r)
 
@@ -94,8 +106,8 @@ with sync_playwright() as pw:
     ok(r == [True, 0], "es opcional: se puede seguir de largo", r)
 
     q = nueva(reduced_motion="reduce"); abre(q, "combinacion", "({...V.create(h,false).safe,index:1})")
-    r = run(q, MAQ + "hastaHorda();paso(1700,()=>route.horda.fase==='fin');const a=[p.hp,route.horda.fase];junto();pega('hit',10);draw();return [...a,p.colacion]")
-    ok(r == [100, "fin", "lata"], "con movimiento reducido, lo mismo", r); q.close()
+    r = run(q, MAQ + "hastaHorda();paso(1700,()=>route.horda.fase==='fin');const a=[p.hp,route.horda.fase];junto();pega('hit',10);draw();const S=ctx.scale,t=[];route.horda=null;hastaHorda();paso(250);ctx.scale=function(a,c){t.push(a);return S.call(this,a,c);};next=0;draw();ctx.scale=S;return [...a,p.colacion,t.includes(1.012)]")
+    ok(r == [100, "fin", "lata", False], "con movimiento reducido, lo mismo y sin temblor", r); q.close()
 
     # ---------- 4 · el reloj y el choque ----------
     abre(pg, "linea2", "({...V.create(h,false).safe,index:2,mc:true})"); pg.wait_for_function("probe('!!vence()')")

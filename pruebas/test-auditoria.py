@@ -28,6 +28,7 @@ ROBOT = r"""(()=>{cancelAnimationFrame(frame);let sem=SEM;const az=()=>{sem=(sem
     if(mode==='escena'){cierraRelevo();cancelAnimationFrame(frame);continue;}
     if(mode==='life'){$('retry').click();cancelAnimationFrame(frame);continue;}
     if(mode==='pause'){resume();cancelAnimationFrame(frame);continue;}
+    if(mode==='fight'&&lugarLectura()==='papel'){mirar();continue;}
     if(mode==='result')break;
     if(mode!=='fight'){dice('modo '+mode,s);break;}
     if(az()<.001){pause();continue;}
@@ -44,18 +45,18 @@ ROBOT = r"""(()=>{cancelAnimationFrame(frame);let sem=SEM;const az=()=>{sem=(sem
     if(mode==='fight'&&!route?.stairs&&(p.x<0||p.x>(route?.vista?Cabina.MANDO+17:960)||p.y<379||p.y>469))dice('jugador fuera',[p.x,p.y]);
     if(!Number.isInteger(score)||score<s0)dice('puntaje',[s0,score]);
     if(cards.some(c=>c.age>90))dice('un poder que no termina',cards.length);
-    // la horda de la combinación (B137) es la excepción declarada: 16 como máximo, y llegan caminando desde fuera de la vista
-    const horda=foes.filter(e=>e.horda).length;if(horda>16||tragos.length>4||(route?.sueltas||[]).length>8)dice('horda o comida de más',[horda,tragos.length]);
+    // la horda de la combinación (B137) es la excepción declarada: 64 como máximo (B138), y llegan caminando desde fuera de la vista
+    const horda=foes.filter(e=>e.horda).length;if(horda>64||tragos.length>4||(route?.sueltas||[]).length>8)dice('horda o comida de más',[horda,tragos.length]);
     if(horda&&route.horda.fase==='furia'&&route.horda.t>900&&foes.some(e=>e.horda&&(e.x<0||e.x>960)))dice('horda que no llega',[route.horda.t]);
     if(foes.length-horda>4||cards.length>8||proy.length>8||expl.length>8||bursts.length>120)dice('se acumula',[foes.length,cards.length,proy.length,expl.length,bursts.length]);
-    for(const e of foes)if(!Number.isFinite(e.x+e.y+e.hp+e.cool)||(e.horda?e.x<-140||e.x>1800:e.x<0||e.x>960)||e.y<360||e.y>475)dice('rival fuera',[e.x,e.y]);
+    for(const e of foes)if(!Number.isFinite(e.x+e.y+e.hp+e.cool)||(e.horda?e.x<-140||e.x>2240:e.x<0||e.x>960)||e.y<360||e.y>475)dice('rival fuera',[e.x,e.y]);
     const f=[route?.safe.index,wave,kills,Math.round((route?.cam||0)/40),foes.map(e=>e.hp).join()].join('|');if(f===ult){if(++quieto===5400)dice('atasco de 90 s',f);}else{ult=f;quieto=0;}
     if(az()<.001)p.hp=Math.min(100,p.hp+60);
   }
   return {mal,s,kills,poderes,via:route?.via??'practica'};})()"""
 
 with sync_playwright() as pw:
-    b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"]); URL = ayuda.servidor()
+    b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"]); URL = ayuda.servidor(abiertas=True)
 
     def nueva(iny=INY, init=None, url=URL, sw="block"):
         ctx = b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True, service_workers=sw)
@@ -141,7 +142,7 @@ with sync_playwright() as pw:
     m, L = pedidos(campaña="'fonda'"); ok(not L, "y para otro tramo se adelantan los suyos, no los de la Alameda", L)
 
     # ---------- 8 ----------
-    SEGURA = ayuda.servidor(historia=True, politica=True)
+    SEGURA = ayuda.servidor(historia=True, politica=True, abiertas=True)
     VIO = "window.vio=[];document.addEventListener('securitypolicyviolation',e=>vio.push(e.violatedDirective+' '+e.blockedURI+' '+(e.sourceFile||'')))"
     pg = nueva(None, VIO, SEGURA, sw="allow"); cab = pg.evaluate("fetch('inicio.html').then(r=>['content-security-policy','x-content-type-options','referrer-policy','permissions-policy'].map(k=>r.headers.get(k)))")
     ok(all(cab) and "frame-ancestors 'self'" in cab[0] and "object-src 'none'" in cab[0] and "connect-src 'self'" in cab[0], "el juego se sirve con su política: solo habla consigo mismo y nadie lo enmarca", cab)

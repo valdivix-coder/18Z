@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     source=(Path(ayuda.RAIZ)/'demo.js').read_text()
     p.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',
         body=source.replace('  return {open,prepare','window.probe=f=>eval(f); return {open,prepare')))
-    p.goto(ayuda.servidor())
+    p.goto(ayuda.servidor(abiertas=True))
     p.tap('#casaIr'); p.tap('#skip')
     # La pata se elige igual que al cambiar de personaje dentro del vagón,
     # que es el camino que ya existe en produccion (`exit(true)`).
@@ -519,7 +519,7 @@ with sync_playwright() as pw:
         src = (Path(ayuda.RAIZ)/'demo.js').read_text()
         pg.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',
             body=src.replace('  return {open,prepare','window.probe=f=>eval(f); return {open,prepare')))
-        pg.goto(ayuda.servidor()); pg.tap('#casaIr'); pg.tap('#skip'); pg.wait_for_selector('#title.ready')
+        pg.goto(ayuda.servidor(abiertas=True)); pg.tap('#casaIr'); pg.tap('#skip'); pg.wait_for_selector('#title.ready')
         pg.evaluate("""([h,g,x])=>{localStorage.setItem('18z.hero',h);
           if(g!==null)localStorage.setItem('18z.metro.v1.pedrito',typeof g==='string'?g:JSON.stringify(g));
           for(const [k,v] of Object.entries(x||{}))localStorage.setItem(k,v);}""",[hero,guardado,extra])
@@ -1115,7 +1115,7 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
     pg=dev.new_page()
     pg.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',
         body=source.replace('  return {open,prepare','window.probe=f=>eval(f); return {open,prepare')))
-    url=ayuda.servidor()
+    url=ayuda.servidor(abiertas=True)
     pg.goto(url)
     pg.evaluate("localStorage.setItem('18z.l2.v1.pedrito','original')")
     pg.goto(url+'?niveles=1')

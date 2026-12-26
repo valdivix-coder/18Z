@@ -77,7 +77,7 @@ with sync_playwright() as pw:
               const k=t%54===0?'kick':'hit';press(k);release(k);
             }
             const old=route.safe.index;
-            tick();
+            """+ayuda.TOMA+"""tick();
             if(mode==='lectura'){release('right');release('left');"""+ayuda.LEE+""";press('right');}      // el papel: obligatorio
             if(route.cam<0||route.cam>7140)throw Error('cámara');
             if(old!==route.safe.index){

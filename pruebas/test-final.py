@@ -31,7 +31,7 @@ with sync_playwright() as pw:
         pg.on("pageerror", lambda e: fallos.append(str(e)))
         pg.add_init_script(ayuda.SIN_AVISO + ";" + extra)
         pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=INY))
-        pg.goto(url or ayuda.servidor()); portada(pg)
+        pg.goto(url or ayuda.servidor(abiertas=True)); portada(pg)
         return ctx, pg, fallos
 
     def portada(pg):
@@ -270,7 +270,7 @@ with sync_playwright() as pw:
         abre(pg, "lamon", "'final'"); ok(pg.evaluate("probe('route.via')") == "alameda", "pedir un final que no existe abre la campaña de siempre")
         ok(not fallos, "menus: sin errores", fallos[:3]); ctx.close()
         # la zona de pruebas
-        ctx, pg, fallos = nueva(url=ayuda.servidor() + "?niveles=1#elegir")
+        ctx, pg, fallos = nueva(url=ayuda.servidor(abiertas=True) + "?niveles=1#elegir")
         r = pg.evaluate("(()=>{const m=document.getElementById('niveles');if(!m.open)m.showModal();return [...m.querySelectorAll('button')].map(b=>b.getBoundingClientRect()).every(r=>r.bottom<=m.getBoundingClientRect().bottom&&r.height>=36);})()")
         ok(r, "los nueve destinos y sus dos salidas caben en la ventana", r)
         for h, modo in (("pedrito", "lucia"), ("eltono", None)):
