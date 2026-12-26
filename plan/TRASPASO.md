@@ -8,7 +8,7 @@
 - **La intro y la portada no nombran a Neuralia ni a la demo.** `#studio` no existe más. **El número de versión se lee en la pausa** (`#version`), y en el enlace de pruebas también en el botón PRUEBAS. Tres toques sobre el número en la pausa abren la medición del aparato. Antes ese gesto estaba en el rótulo de la portada, que no recibía toques de un dedo de verdad: **las seis mediciones en teléfono se hacen desde la pausa.**
 - **El trueno** (`herramientas/trueno.py` → `assets/trueno.mp3`, 70 KB) reemplaza al golpe de fierro. Se calcula como un rayo: un canal quebrado de más de un kilómetro, y cada trozo suena según lo que demora en llegar. El corte de la intro a la portada es ahora un relámpago; el trueno revienta a los 0,43 s, cuando el logo toca fondo (`stamp`), y rueda dos segundos. **Si se cambia uno, se cambia el otro.**
 - **Decidido por mí, sin confirmar:** la duración de la marea, el relámpago, que JUGAR y los demás botones aparezcan después de que el logo pega, y SALTAR INTRO más transparente.
-- **NOTA_CIERRE**
+- **16 mutaciones,** todas caen. **Regresión completa:** 55 de 55 suites, 4181 comprobaciones, sobre `a84dac2`. **42 partidas guardadas en la B139** se abren iguales. La marea se miró también en WebKit y va a 60 cuadros en Chromium. **NO hecho:** teléfono real, y nadie ha escuchado el trueno: se midió, no se oyó. En WebKit no se vio la intro, porque aquí no trae el decodificador del video. **Solo en el enlace de pruebas** (sello `ddd2f101a660`): la pública está en B139.
 
 **B139 · Los controles (26 dic).** Pedido de Simón mientras se cerraba la B138, para hacer antes que cualquier otra cosa. Se entregan juntas.
 
