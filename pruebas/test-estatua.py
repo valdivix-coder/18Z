@@ -57,7 +57,7 @@ with sync_playwright() as pw:
     ok(r[0] == "" and "NI UN BILLETE" in r[1] and r[2] is False, "sin billetes el juego lo dice, y solo ahí al lado", r)
 
     # ---------- 2 · los zombis la miran ----------
-    PELEA = "frente({pelea:true,x:500});foes=[uno(300,421),uno(700,421,{runner:true}),uno(820,450,{heavy:true,hp:90}),uno(150,400)];"
+    PELEA = "frente({pelea:true,x:500});foes=[uno(300,421),uno(700,421,{runner:true}),uno(820,450,{heavy:true,hp:90}),uno(150,400),uno(532,440)];"      # el ultimo queda entre quien juega y la estatua: tiene que darse vuelta
     r = run(pg, PELEA + "const o={};p.inv=0;let golpes=0,h=p.hp;paso(420,()=>{if(p.hp<h)golpes++;h=p.hp=100;p.hurt=0;p.inv=0;});o.antes=golpes;" + PELEA + """
       paso(6,salvo);const b0=boton();mirar();o.boton=b0;let k=0,mal=[],mira=0,quieto=true;golpes=0;const x0=[];
       paso(Estatua.DURA+1,()=>{const q=route.estatua;if(Estatua.hechiza(q)){k++;if(k>2){for(const [i,e] of foes.entries()){if(e.wind>0||e.warn||e.attack||e.dash||e.lanza||e.esc)mal.push(k);if(e.face!==Math.sign(L.x-route.cam-e.x))mal.push('no mira');if(x0[i]!=null&&x0[i]!==e.x)quieto=false;x0[i]=e.x;}}if(p.hp<100)golpes++;}p.hp=100;p.hurt=0;p.inv=k>2?0:9;});
@@ -65,7 +65,7 @@ with sync_playwright() as pw:
     ok(r["boton"] == "DEJAR $100", "en plena pelea el botón también está", r["boton"])
     ok(r["antes"] > 0 and r["k"] == 332 and not r["mal"] and r["quieto"] and r["durante"] == 0, "mientras saluda, cinco segundos y medio, todos dejan de atacar, no caminan y la miran", r)
     ok(r["fin"] is False and r["despues"] > 0, "cuando termina, vuelven a atacar", r)
-    r = run(pg, PELEA + "paso(4,salvo);mirar();paso(40,salvo);foes=[uno(560,421)];const e=foes[0];damage(e,18,1,'hit');const a=e.hp;paso(30,salvo);damage(e,18,1,'hit');paso(2,salvo);return [a,e.hp<=0,kills>3];")
+    r = run(pg, PELEA + "paso(4,salvo);mirar();paso(40,salvo);foes=[uno(570,421)];p.face=1;p.cool=0;const e=foes[0],k0=kills;let a=null;paso(200,i=>{salvo();if(i%30===0){press('hit');release('hit');}if(a==null&&e.hp<36)a=e.hp;});return [a,e.hp<=0,kills-k0===1];")
     ok(r == [18, True, True], "embobados, se les puede pegar y cuentan igual", r)
     r = run(pg, PELEA + "paso(4,salvo);mirar();paso(30,salvo);const e=uno(-80,421,{entra:60});foes.push(e);const x=e.x;paso(90,salvo);return [e.x>x,!e.wind&&!e.attack];")
     ok(r == [True, True], "quien venía llegando termina de entrar, y recién ahí se queda mirando", r)
