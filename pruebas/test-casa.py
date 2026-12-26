@@ -86,6 +86,10 @@ with sync_playwright() as pw:
     pg.reload(); pg.wait_for_function(CARGADO); ok(pg.evaluate("!casa.hidden && !ended"), "en la segunda apertura aparece igual: es lo primero SIEMPRE")
     pg.keyboard.press("Enter"); pg.wait_for_function("playing"); pg.wait_for_timeout(750); pg.tap("#skip"); pg.wait_for_selector("#title.ready"); ok(pg.evaluate("ended&&A.live()"), "con el teclado también se entra, y SALTAR INTRO lleva a la portada"); pg.context.close()
 
+    # quien es rapido no queda esperando: tocar, saltar y JUGAR de corrido abre el selector
+    pg = nueva(); pg.wait_for_function(CARGADO); pg.evaluate("()=>{casaIr.click();toTitle();}"); pg.wait_for_selector("#title.ready"); pg.tap("#cta"); pg.wait_for_function("SEL.abierta", timeout=1500)
+    ok(pg.evaluate("performance.now()-Casa.desde<2500"), "tocar, saltar y JUGAR de corrido funciona: la espera del doble toque es solo de la intro"); pg.context.close()
+
     # ---------- 5 · silencio elegido, senal mala y movimiento reducido ----------
     MUDO = "if(!localStorage.getItem('18z.sound'))localStorage.setItem('18z.sound','off')"
     pg = nueva(antes=MUDO); pg.wait_for_function("vid.readyState>=3"); r = pg.evaluate("[!casaSon.hidden,casaSon.innerText,Math.round(casaSon.getBoundingClientRect().height)]"); ok(r[0] and "Sonido apagado" in r[1] and r[2] >= 44, "a quien silenció el juego se le dice, y puede encenderlo ahí mismo", r)

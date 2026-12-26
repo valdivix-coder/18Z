@@ -1546,7 +1546,7 @@ vid.addEventListener("error",function(){if(attempt && vid.getAttribute("src")) t
 /* ---------- toque en cualquier parte ---------- */
 function onTap(e){
   if(!$("arena").hidden || !$("album").hidden) return;
-  if(Casa.abierta || performance.now()-Casa.desde<700) return;      // el toque de la casa —o el segundo de un doble toque— no se salta la intro
+  if(Casa.abierta || !ended && performance.now()-Casa.desde<700) return;      // el toque de la casa —o el segundo de un doble toque— no se salta la intro
   var blocked=A.on && !A.live();
   if(e && e.target && e.target.closest && e.target.closest("#tools")) return;
   /* Destrabar va PRIMERO: un toque es un gesto valido para el navegador
