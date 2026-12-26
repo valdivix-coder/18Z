@@ -1,6 +1,6 @@
 # La Soa Jané · propuesta 02
 
-[Ver la lámina](propuesta.png) · Fase 1 · Diseño de personaje aprobado por Simón. Falta revisar la nueva viñeta de poder.
+[Ver la lámina](propuesta.png) · Fase 1 · Diseño y Guaguazo aprobados por Simón.
 
 ## Qué exageré
 

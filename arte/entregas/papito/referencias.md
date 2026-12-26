@@ -1,6 +1,6 @@
 # El Papito · propuesta 01
 
-[Ver la lámina](propuesta.png) · Fase 1 · Para aprobación de Simón antes de pasar a La Abuela.
+[Ver la lámina](propuesta.png) · Fase 1 · Diseño y Pañalazo aprobados por Simón.
 
 ## Tres rasgos para la caricatura
 
