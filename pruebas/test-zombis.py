@@ -126,7 +126,7 @@ with sync_playwright() as pw:
     abre(pg, "metro")
     for quien in ("escolar","escolara"):
         r=run(pg,NACE+"""const ruta=route,anterior=via;route=null;via=Alameda;wave=1;reserve=[];assisted=false;p.x=450;p.y=421;
-          const [a,b]=foes;foes=[a,b];for(const e of foes)Object.assign(e,{traza:'%s',x:515,y:421,face:-1,cool:0});
+          const [a,b]=foes;foes=[a,b];for(const e of foes)Object.assign(e,{traza:'%s',x:515,y:421,face:-1,cool:0,entra:undefined});      // ya adentro: aqui no se mide la llegada (B141)
           b.y=385;b.x=680;const hp=p.hp;let amenaza=false;
           for(let i=0;i<180;i++){tick();amenaza ||= foes.some(e=>e.wind||e.attack||e.warn||e.dash);}
           const antes=[!amenaza,p.hp===hp,a.x<450,b.y===385];

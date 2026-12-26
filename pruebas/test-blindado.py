@@ -34,10 +34,10 @@ with sync_playwright() as pw:
 
     # ---------- 1 · donde y como sale ----------
     ctx, pg, fallos = nueva()
-    w = pg.evaluate("Alameda.sectors.map(s=>s.waves.map(o=>o.join()))")
-    ok(sum(o.split(",").count("paco") for s in w for o in s) == 1 and w[4][-1] == "paco", "solo la plaza lo recibe: ya no; Paco Zombie cierra la etapa, solo, en Metro Baquedano", w)
+    w = pg.evaluate("Alameda.sectors.map(s=>s.waves.map(o=>o.map(q=>q.role||q).join()))")
+    ok(sum(o.split(",").count("paco") for s in w for o in s) == 1 and w[4][-1].startswith("paco"), "Paco Zombie cierra la etapa, uno solo, en Metro Baquedano (desde la B141 le llegan refuerzos)", w)
     r = pg.evaluate("""probe(`(()=>{route.deco.e.P01=2;const o=[1,2].map(n=>via.wave(route,n,1,0).map(x=>x.role).join());route.safe.index=4;const m=[1,2].map(n=>via.wave(route,n,1,0).map(x=>x.role).join());route.safe.index=3;return [o,m];})()`)""")
-    ok(r == [["walk,runner,walk", "heavy,walk,runner,walk"], ["walk,runner,heavy", "paco"]], "botar el semáforo ya no cambia a nadie de la plaza", r)
+    ok(r == [w[3][:2], w[4]], "botar el semáforo ya no cambia a nadie de la plaza", r)
     r = pg.evaluate("""probe(`(()=>{const o=[];for(const a of [false,true]){assisted=a;foes=[];reserve=[{role:'paco',edge:1,at:0,y:421}];reinforce();const e=foes[0];p.x=e.x-60;p.y=e.y;p.cool=0;o.push([e.hp,e.heavy,e.guard,e.paco,canGrab()===null]);}assisted=false;return o;})()`)""")
     ok(r == [[240, True, True, 1, True], [240, True, False, 1, True]], "nace con 240 de vida y escudo (sin escudo con asistencia) y no se puede agarrar", r)
     ctx.close()
@@ -92,7 +92,7 @@ with sync_playwright() as pw:
     ok(a[0] == "aviso" and pg.evaluate("probe('foes[0].hp')") == 230, "golpearlo durante el aviso duele pero no lo interrumpe", a)
     # no coincide con el aviso de un corredor
     blind(pg)
-    pg.evaluate("probe('foes.push({x:p.x+400,y:p.y,hp:32,face:-1,runner:true,heavy:false,guard:false,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:30,rest:0,push:0});0')")
+    pg.evaluate("probe('foes.push({x:p.x+400,y:p.y,hp:32,face:-1,runner:true,heavy:false,guard:false,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:30,rest:0,push:0});avisoEn=steps;0')")
     a = avanzar(pg, 3)
     ok(a[0] is None, "no se activa al mismo tiempo que el aviso del corredor", a)
     ok(not fallos, "empujon: sin errores", fallos[:2])
