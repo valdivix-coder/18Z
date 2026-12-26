@@ -52,6 +52,11 @@ with sync_playwright() as pw:
           return !r.landed&&p.hp===100&&r.rest===42&&p.inv===0;
         """),'esquivar deja expuesto al corredor sin conceder invulnerabilidad')
         ok(run("""
+          const prueba=esquiva=>{p.x=420;p.y=424;p.hp=100;p.inv=p.hurt=p.recover=p.dodge=p.dodgeCool=p.attack=p.cool=0;const r={x:p.x+30,y:p.y,face:-1,warn:0,dash:4,landed:false};
+            foes=[];reserve=[];if(esquiva){press('dodge');release('dodge');}for(let t=0;t<4;t++){tick();runCharge(r,-30);}return p.hp;};
+          return prueba(false)===88&&prueba(true)===100;
+        """),'la esquiva protege desde el primer paso, aun con el corredor ya encima')
+        ok(run("""
           let e=foes[0];e.x=p.x+115;e.y=p.y;e.hp=100;
           foes=[e];reserve=[];e.cool=9;const o={x:p.x,y:p.y,hp:e.hp};
           press('jump');release('jump');for(let i=0;i<8;i++)tick();

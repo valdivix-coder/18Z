@@ -27,8 +27,8 @@
 
 | Dirección | A pie | Situación especial |
 |---|---|---|
-| Horizontal hacia cualquier lado | Patada hacia el barrido, incluso si se camina al otro lado. La dirección del ataque prevalece solo durante ese ataque | En salto, una patada aérea si aún cabe su preparación. Con asistencia, mantener el barrido ya confirmado repite patada conforme a los tiempos actuales, hasta soltar |
-| Arriba | Salto | En el aire no reinicia el salto. Para patear, levantar el dedo y hacer otro barrido horizontal |
+| Horizontal hacia cualquier lado | Patada hacia el barrido, incluso si se camina al otro lado. La dirección del ataque prevalece solo durante ese ataque | Con asistencia, mantener el barrido ya confirmado repite patada conforme a los tiempos actuales, hasta soltar |
+| Arriba | Esquiva al carril de arriba, aunque la palanca vaya hacia abajo (B137; antes, el salto) | En el suelo, levantarse. A mitad de una esquiva no encadena otra |
 | Abajo | Esquiva hacia la profundidad elegida con movimiento. Sin eje, usar la salida segura actual | Orden exclusivo al confirmar el barrido — primero levantarse si hay recuperación, después cambiar equipo si hay oferta señalada, después agarrar si hay blanco válido y pista «↓ AGARRA», finalmente esquiva. Para esquivar expresamente estando al alcance de agarre o de cambio, mantener el eje vertical de movimiento con intensidad ≥ 0,5 y barrer abajo. La recuperación siempre prevalece |
 
 **Evitar ambigüedad abajo.** Mostrar antes del barrido una única etiqueta con el resultado vigente «↓ LEVÁNTATE», «↓ ESQUIVA», «↓ TOMA», «↓ CAMBIA» o «↓ AGARRA». Al apoyar, fijar el contexto mostrado y el blanco u objeto por identidad. Revalidarlo al confirmar. Si deja de ser válido cancelar, sin agarrar a otro ni recoger otro objeto. Al cambiar el eje durante el barrido tomar la decisión en el siguiente gesto. Con el eje vertical ya marcado al apoyar, la esquiva explícita precede al cambio o agarre. La primera comida de las ramadas sigue equipándose automáticamente. Las armas urbanas optativas muestran «↓ TOMA» incluso con las manos vacías. Botones e I, E y espacio conservan sus acciones separadas.
@@ -41,7 +41,7 @@
 
 ## Experiencia y aceptación
 
-**Aprender jugando.** Al primer puño, sustituir las ayudas por «↔ Patada · ↑ Salto». En el primer encuentro con un enemigo a más de 280 unidades, «Mantén para cargar». Al primer contexto inferior, enseñar su etiqueta. Cada pista dura como máximo 120 pasos, una a la vez y fuera de cara, enemigo, vida y zona de apoyo. En el primer minuto admitir consulta en pausa sin penalizar tiempo. Con asistencia no exigir precisión extra en las diagonales.
+**Aprender jugando.** Al primer puño, sustituir las ayudas por «↔ Patada · ↑ Esquiva». En el primer encuentro con un enemigo a más de 280 unidades, «Mantén para cargar». Al primer contexto inferior, enseñar su etiqueta. Cada pista dura como máximo 120 pasos, una a la vez y fuera de cara, enemigo, vida y zona de apoyo. En el primer minuto admitir consulta en pausa sin penalizar tiempo. Con asistencia no exigir precisión extra en las diagonales.
 
 | Pruebas que debe añadir el ejecutor | Resultado obligatorio |
 |---|---|

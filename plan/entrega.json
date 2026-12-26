@@ -1,21 +1,22 @@
 {
- "fecha": "25 de diciembre de 2026",
+ "fecha": "26 de diciembre de 2026",
  "aqui": "Metro",
- "titulo": "Metro cerrado y bailarín mejorado",
+ "titulo": "Horda, máquina de bebidas y choque del tren",
  "hecho": [
-  "El que baila: mortales, poste y más tiempo.",
-  "Los Héroes: andén, escalera y combinación.",
-  "Diarios: La Terceras, La Cuartas, El Siglos.",
-  "La B134 ya es la versión pública."
+  "Sin botón de salto: todo se evita con la esquiva.",
+  "La comida se absorbe al pasar y suena.",
+  "Horda de 16 escolares en Los Héroes.",
+  "Máquina de bebidas: diez golpes, una lata.",
+  "Reloj grande: si no frenas, el tren choca."
  ],
- "ahora": "B136 en el enlace de pruebas. La pública está en B134.",
+ "ahora": "B137 en el enlace de pruebas. La pública está en B136.",
  "falta": {
   "cod": "",
   "arte": "",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "En PRUEBAS, elige «El que baila» y después LOS HÉROES.",
+ "probar": "En PRUEBAS, elige LOS HÉROES y después la CABINA.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B136",
+ "boton": "JUGAR B137",
  "pausa": "El Papito, La Abuela, La Camilita y La Fiera."
 }

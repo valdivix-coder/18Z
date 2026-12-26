@@ -22,7 +22,7 @@ Juego rápido recuerda al último luchador de la sesión.
 - J da un puñetazo. Mantén J o Puño 1,2 s para lanzar un especial. Suelta para volver a cargar. La recarga dura 2,4 s.
 - K o Patada tiene más alcance y empuja al enemigo.
 - Espacio o Esquiva cambia de carril. Orienta con arriba o abajo, o deja que elija el lado libre. La recarga dura 1,1 segundos. Sigues expuesto si no sales de la trayectoria.
-- L o Salto. Puedes avanzar en el aire y tocar K o Patada una vez antes de caer. La altura evita la carga del corredor solo durante la parte alta del salto.
+- El salto se quitó en B137: no cumplía ninguna función propia. Todo ataque se evita cambiando de carril, alejándose o con la esquiva.
 - I o Agarre se enciende al tener cerca un zombi vulnerable en tu carril. Lo lanzas detrás de ti y el impacto puede alcanzar a otro. Primero quita la guardia del pesado con puño. Un golpe de otro enemigo interrumpe el lanzamiento.
 - Si un corredor o un pesado te golpea, el botón Esquiva cambia a Levanta durante 0,45 segundos. Tócalo o pulsa Espacio para salir de la trayectoria antes. La salud perdida se mantiene.
 - Escape pausa o reanuda. Cambiar abre el selector.

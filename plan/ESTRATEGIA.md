@@ -1,6 +1,6 @@
 # 18Z · Estrategia para seguir
 
-Corte B136, 25 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
+Corte B137, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
 
 ## Dónde estamos
 
@@ -11,7 +11,7 @@ El juego se juega entero, de La Moneda al final, y ahora **las cuatro etapas se 
 | Etapa | Se juega | Se ve |
 |---|---|---|
 | Alameda | **Cerrada en B133** | Terminada. Falta solo que el ilustrador dibuje zombis propios de la Alameda |
-| Metro | **Cerrado en B136** | Nueve paradas distintas, gente que huye (B134) y la combinación de Los Héroes pintada |
+| Metro | **Cerrado en B136, ajustado en B137** | Nueve paradas distintas, gente que huye, la combinación pintada con su horda de escolares y su máquina de bebidas, y el choque del tren |
 | Ramadas del parque | Completa | Terminada (B132) |
 | Gran Fonda | Completa | Terminada (B132). La grieta y el final no cambian: están en pausa |
 

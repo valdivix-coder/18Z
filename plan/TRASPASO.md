@@ -1,5 +1,19 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B137 · Lo que Simón pidió después de jugar la B136 (26 dic).** Diez pedidos en un mensaje; están todos. [La máquina](../arte/maquetas/metro/maquina.webp).
+
+- **El salto se quitó entero:** botón, tecla L, gesto, física e indicaciones. Donde un ataque pedía saltar ahora sirve la esquiva: la carga del corredor, el empujón de Paco, la carga del Emperador y el bajo de MC Zombie. El bajo es un solo golpe: quien está esquivando cuando le llega, ya lo pasó. En Gestos, el barrido ↑ quedó como **esquiva al carril de arriba**. Los demás botones no se movieron de lugar.
+- **La comida se absorbe siempre al pasar** (`come` en `demo.js`), a 46 × 34 unidades en vez de 34 × 30. Vuela del suelo a la boca y mastica. Con la vida llena no se pierde: queda de **colación**, una sola, bajo la barra de vida, y se come sola cuando la vida baja a 30. Si ya hay una igual o mejor, da puntos. Se guarda en el control (`safe.colacion`) y viaja de un lugar a otro.
+- **Los sonidos** (`A.fx` en `inicio.html`, tabla `SUENA` en `demo.js`): cartón, bolsa, madera, fierro, vidrio de televisor, botiquín, chapa de la máquina, mesas con platos, masticar, beber, celular, alarma y choque. Golpear y romper suenan distinto. `test-sonidos` mide la onda de cada uno; encontró que los mortales del bailarín pedían un sonido que no existía.
+- **El bailarín gira siempre en su propio poste PARE.** En la esquina de Lastarria usaba el poste del fondo, delgado y oscuro, y parecía que giraba en el aire. Ya no usa los de las esquinas.
+- **La horda** (`game/horda.js`): al llegar arriba de la escalera de la combinación la gente sale corriendo hacia quien juega, y detrás vienen dieciséis escolares. Miran el celular: si nadie los toca, pasan de largo y dan 500 puntos. Un golpe a uno despierta a todos: cuatro pelean, los demás hacen ronda, y no se puede seguir hasta vencerlos. Misma vida y daño que cualquier caminante. Son la excepción declarada al tope de tres rivales a la vez.
+- **La primera pelea del andén** pasó de tres a seis zombis.
+- **La máquina de bebidas** (`Maquina`, x = 2497): diez golpes, cuatro dibujos, contesta con globos y suelta una lata que llena la vida y deja listo el especial. Es opcional. Se pinta con `python3 arte/maquetas/metro/maquina.py carpeta`, medio minuto; la lata, con `arte/maquetas/ramadas/energia.py`.
+- **El conductor:** al reintentar, el completo de MC Zombie está siempre en el vagón, a un segundo de camino, y se conserva la colación que se traía antes de vencer a MC. El **reloj** ocupa el centro de arriba, con el tren acercándose al que está detenido; bajo quince segundos se pone rojo y suena.
+- **El choque:** la central avisa desde Toesca que hay un tren detenido adelante, lo repite camino a la cabina, y si el tiempo se acaba el tren choca en pantalla antes del mensaje. No cuesta una vida, igual que antes.
+- **Decidido por mí, sin confirmar:** la colación, los 500 puntos por no tocar la horda, los textos de la máquina, que el barrido ↑ sea esquiva, y que no se pueda huir de la horda despierta.
+- @@CIERRE@@
+
 **B136 · La combinación de Los Héroes, pintada (25 dic).** Con esto el Metro queda cerrado: no le quedan fondos provisionales. [Cómo se ve](../arte/maquetas/metro/combinacion.webp).
 
 - **Cuatro zonas que se tocan** (`ZONAS` en `game/andenes.js`, dibujadas por `Andenes.combinacion`): el andén de la Línea 1 con la estatua y el tren abierto; la escalera con tres jinetes de bronce que suben con ella; la mezanina con el plano de la red, la máquina de tarjetas y el puesto de completos; y el andén de la Línea 2, al aire, con la ciudad detrás. La franja amarilla con el «2» es la misma que se ve desde el tren.

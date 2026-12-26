@@ -1925,7 +1925,8 @@ window.Arena = (() => {
     if(cerca.length&&h.t-h.avisa>38){h.avisa=h.t;A.fx('mensaje',cerca[0].x);}
     if(h.t%64===1&&!h.toco)A.fx('horda',820);
     foes=foes.filter(e=>!e.horda||e.x>-130);
-    if(!foes.some(e=>e.horda)){h.fase='fin';score+=Horda.REGLA.premio;notice(...Horda.TEXTO.paso);}
+    if(!h.premio&&!foes.some(e=>e.horda&&e.x>p.x-110)){h.premio=true;score+=Horda.REGLA.premio;notice(...Horda.TEXTO.paso);}      // quedaron todos atras, aunque aun se vean
+    if(!foes.some(e=>e.horda))h.fase='fin';
   }
   function resolveRoute(){
     if(route.fin)return;                                    // E06: ya gano; lo que falte del paso no quita vidas
