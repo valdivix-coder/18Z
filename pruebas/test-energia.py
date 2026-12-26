@@ -125,7 +125,7 @@ with sync_playwright() as pw:
     ok(len(r[0]) == 1 and r[0][0][0] == "completo" and 200 < r[0][0][1] < 250 and 55 < r[0][0][2] < 80 and r[1] == 0, "la colación se ve al lado de la barra de vida, y solo si hay", r)
 
     # ---------- 3 · Paco Zombie ----------
-    PACO = "nace({hp:30});route.cam=6700;route.locked=true;route.safe.index=4;wave=2;next=1e9;foes=[Z(700,430,{hp:1,paco:1,blindado:true,heavy:true,abre:0,golpes:0,ultimo:-999,saluda:0})];damage(foes[0],99,1,'power');if(foes[0].hp>0)foes[0].hp=0;"
+    PACO = "nace({hp:30});route.cam=7900;route.locked=true;route.safe.index=4;wave=2;next=1e9;foes=[Z(700,430,{hp:1,paco:1,blindado:true,heavy:true,abre:0,golpes:0,ultimo:-999,saluda:0})];damage(foes[0],99,1,'power');if(foes[0].hp>0)foes[0].hp=0;"
     r = run(pg, PACO + "const e=foes[0];paso();bajaDe&&0;return [piso18(),restos.length,foes.length,p.hp]")
     if not r[0]:      # la baja la cuenta `damage`; si el escudo la frenó, se le quita la guardia y se repite
         r = run(pg, PACO.replace("blindado:true,", "") + "paso();return [piso18(),restos.length,foes.length,p.hp]")

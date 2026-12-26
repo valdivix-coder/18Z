@@ -137,7 +137,7 @@ with sync_playwright() as pw:
     def pedidos(init=None, campaña="true"):
         pg = nueva(init=init); L = []; pg.on("request", lambda q: L.append(q.url.split("/")[-1])); pg.wait_for_timeout(500); L.clear()
         pg.evaluate("SEL.entrar(%s)" % campaña); pg.wait_for_timeout(1800); m = pg.evaluate("Arena.state.mode"); pg.context.close(); return m, [x for x in L if x.startswith("alameda-")]
-    m, L = pedidos(); ok(m == "off" and len(L) == 3, "eligiendo luchador ya bajan los tres fondos de la Alameda", [m, L])
+    m, L = pedidos(); ok(m == "off" and len(set(L)) == len(L) == 4, "eligiendo luchador ya bajan los cuatro fondos de la Alameda, una vez cada uno", [m, L])
     m, L = pedidos("Object.defineProperty(navigator,'connection',{value:{saveData:true}})"); ok(not L, "con ahorro de datos no se adelanta nada", L)
     m, L = pedidos(campaña="'fonda'"); ok(not L, "y para otro tramo se adelantan los suyos, no los de la Alameda", L)
 

@@ -80,7 +80,9 @@ if toca("webkit"):
         w = webkit.WebKit()
         try:
             w.ir(ayuda.servidor(abiertas=True)); w.js("(window.E=[],addEventListener('error',e=>E.push(e.message)),addEventListener('unhandledrejection',e=>E.push('P '+e.reason)),1)")
-            w.js("(ended||toTitle(),1)"); ok(w.espera("$('title').classList.contains('ready')"), "WebKit: portada"); m = {}
+            time.sleep(2.5)      # quien abre el juego mira la firma: hasta la B141, la marea dejaba tomados de 200 a 450 MB por el resto de la partida
+            w.js("(ended||toTitle(),1)"); ok(w.espera("$('title').classList.contains('ready')"), "WebKit: portada"); m = {"portada": w.memoria()}
+            ok(m["portada"] < 600, "WebKit: mirar la firma de Neuralia no deja memoria tomada", m["portada"])
             for v in LUGARES + ["metro"]:
                 w.js("(Arena.open(GRILLA[0]," + ("true" if v == "alameda" else repr(v)) + "),1)"); ok(w.espera("Arena.state.mode==='fight'", 25), f"WebKit: {v} abre", w.js("Arena.state.mode+' '+stats.textContent"))
                 s0 = w.js("Arena.state.steps"); pico = 0; fin = time.time() + 4

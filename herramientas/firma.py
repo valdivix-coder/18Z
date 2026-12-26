@@ -41,6 +41,19 @@ def ola(l, a, f):
     return d + f"V{FONDO}Z"
 
 
+def junta(t):
+    """Los trazos de un color en UNO solo, para el recorte de las olas. Con varios, WebKit recorta con una máscara completa en cada cuadro y se queda con unos
+    200 MB por el resto de la partida; con uno recorta por el trazo y no guarda nada. El dibujo es el mismo. Los tres del isotipo vienen corridos 96."""
+    def corre(d):
+        o = []
+        for c, n in re.findall(r"([A-Z])([^A-Z]*)", d):
+            v = [float(x) for x in re.findall(r"-?\d*\.?\d+", n)]; assert c in "MAZ"
+            for i in ({"M": (0, 1), "A": (5, 6), "Z": ()}[c]): v[i] += 96
+            o.append(c + " ".join(f"{x:.2f}".rstrip("0").rstrip(".") for x in v))
+        return "".join(o)
+    return '<path d="' + "".join(corre(d) if x else d for d, x in re.findall(r'<path d="([^"]+)"( transform="translate\(96,96\)")?/>', t)) + '"/>'
+
+
 def arma(marca):
     s = open(os.path.join(marca, "kit/1_logos/svg/neuralia_horizontal_con_bajada_color_sobre_oscuro.svg"), encoding="utf-8").read()
     iso = re.search(r'<g transform="translate\(96,96\)">(.*?)</g>', s).group(1); color = lambda t, c: "".join(re.findall(rf'(<path d="[^"]+") fill="{c}"/>', t)).replace('"<', '"/><') + "/>"
@@ -51,7 +64,7 @@ def arma(marca):
     mar = "".join(f'<g clip-path="url(#casa{n})"><g class="sube"><g class="vaiven"><g class="ladeo">{olas(t)}</g></g></g></g>' for n, t in (("Verde", VERDE), ("Cian", CIAN)))
     txt = "".join(f'<path style="--i:{i}" d="{d}"/>' for i, d in enumerate(bajada(os.path.join(marca, "kit/tipografias/DMSans-500.ttf"))))
     return ('<svg role="img" aria-label="Neuralia, Laboratorio de Inteligencia Artificial" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1138.83 244">'
-            f'<defs><clipPath id="casaVerde">{formas[VERDE[2]]}</clipPath><clipPath id="casaCian">{formas[CIAN[2]]}</clipPath></defs>\n'
+            f'<defs><clipPath id="casaVerde">{junta(formas[VERDE[2]])}</clipPath><clipPath id="casaCian">{junta(formas[CIAN[2]])}</clipPath></defs>\n'
             f'<g class="tenue">{todo}</g>\n<g class="mar">{mar}</g>\n<g class="llena">{todo}</g>\n<g class="bajada" fill="#E8EEF6">{txt}</g></svg>')
 
 

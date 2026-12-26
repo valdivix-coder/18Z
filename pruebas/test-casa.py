@@ -31,6 +31,9 @@ OFICIAL = ([7, 3], "a9e69ee09ec0dd3ed999822bd91cce8a0f8c35b0ceb9fcbc7d1be3eea2a5
 ok('viewBox="0 0 1138.83 244"' in svg and all(firma(re.search(rf'<g class="{c}">(.*?)</g></g>', svg, re.S).group(1) + "</g>") == OFICIAL for c in ("tenue", "llena")),
    "los trazos y colores del isotipo y de NEURALIA son los del archivo oficial (neuralia-marca · kit/1_logos/svg/neuralia_horizontal_con_bajada_color_sobre_oscuro.svg)")
 ok(set(re.findall(r'class="ola o\d"[^>]*fill="(#\w+)"', svg)) == {"#1D7F58", "#27B873", "#3EE08F", "#16708F", "#1AA3C9", "#2BD4F0"}, "las olas usan los seis tonos de la marea oficial")
+RECORTE = dict(re.findall(r'<clipPath id="(\w+)">(.*?)</clipPath>', svg, re.S))
+ok(sorted(RECORTE) == ["casaCian", "casaVerde"] and all(t.count("<path") == 1 and t.count("<") == 1 and "transform" not in t for t in RECORTE.values()) and [RECORTE[c].count("Z") for c in ("casaVerde", "casaCian")] == [9, 4],
+   "cada color recorta sus olas con UN solo trazo: con varios, el motor del iPhone se quedaba con más de 200 MB", {k: [t.count("<path"), t.count("Z")] for k, t in RECORTE.items()})
 TODO = HTML + CSS + (R / "demo.js").read_text(encoding="utf-8")
 ok(not re.search(r"narrator|titleUntil|pendingTitle|announce|voces-51|TOCA PARA O|golpe\.mp3|id=.studio", TODO), "de la voz que decía el nombre no queda nada en el código")
 ok(not [p.name for p in list((R / "assets").iterdir()) + list((R / "herramientas").iterdir()) if p.name in ("voces.mp3", "voces-51.mp3", "titulo-51.wav", "locucion.py", "golpe.mp3", "golpe.py", "apertura.mp4", "intro.mp4", "intro.webm", "intro-anim.webp")], "ni en los archivos, ni los videos antiguos, ni el golpe de fierro")
