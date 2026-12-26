@@ -122,8 +122,9 @@
 #prologo span{display:block;color:#ceff77;font-size:14px;letter-spacing:.23em}
 #prologo.roll{animation:locate 7.5s both}
 @keyframes locate{0%,6%{transform:translateX(-40px);opacity:0}15%,49%{transform:none;opacity:1}63%,100%{opacity:0;transform:translateY(15px)}}
-#title #logoWrap.in{animation:stamp .64s both}
-@keyframes stamp{0%{transform:scale(1.44) rotate(-4deg);opacity:0}38%{transform:scale(.95);opacity:1}63%{transform:scale(1.015)}100%{opacity:1;transform:none}}
+/* B138 · Cae, PEGA a los 0,43 s (58 %) y rebota a los 0,60 y 0,70: los tres golpes de assets/golpe.mp3. Si cambia uno, cambia el otro. */
+#title #logoWrap.in{animation:stamp .74s both}
+@keyframes stamp{0%{transform:scale(2.3) rotate(-6deg);opacity:0;animation-timing-function:cubic-bezier(.6,.02,.9,.4)}20%{opacity:1}58.1%{transform:scale(.96);opacity:1;animation-timing-function:ease-out}69.6%{transform:scale(1.035) rotate(.6deg);animation-timing-function:ease-in}81.1%{transform:scale(.99);animation-timing-function:ease-out}87.8%{transform:scale(1.008);animation-timing-function:ease-in}94.6%,100%{opacity:1;transform:none}}
 #title #bar{height:168px;background:linear-gradient(transparent,#080512d9 60%,#090415)}
 #title #cta,#title #roster,#pg-sel #goBtn,#available,#back,#report #retry{border-radius:4px}
 #title #cta:hover,#title #cta:focus-visible,#pg-sel #goBtn:not(:disabled):hover{filter:brightness(1.14)}
@@ -251,22 +252,6 @@
   padding:9px 16px;margin-right:8px;cursor:pointer;min-height:40px}
 #medida button:first-child{border-color:#caff41;color:#caff41}
 
-/* ---- la invitacion a oir, solo durante la intro ----
-   Va centrada y abajo, fuera del recorrido de la camara del video y
-   lejos de «SALTAR INTRO»: compite con el, no con la pieza. Y no
-   captura toques (`pointer-events:none`) porque cualquier toque de la
-   pantalla ya destraba el sonido — un boton aqui seria una puerta de
-   mas para el mismo gesto. */
-#oir{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);
-  display:flex;align-items:center;gap:10px;padding:10px 18px;z-index:24;
-  background:#0d0820e0;border:2px solid #caff41;border-radius:999px;
-  color:#caff41;pointer-events:none;animation:oirLate 2.2s ease-in-out infinite}
-#oir b{font:700 13px Bungee,Impact,sans-serif;letter-spacing:.12em}
-#oir svg{width:22px;height:22px;display:block}
-@keyframes oirLate{0%,100%{opacity:.82;transform:translateX(-50%) scale(1)}
-  50%{opacity:1;transform:translateX(-50%) scale(1.045)}}
-@media(prefers-reduced-motion:reduce){#oir{animation:none}}
-#stage.fighting #oir,#stage:has(#pg-sel.on) #oir{display:none}
 /* El tercer control mantiene libre el centro del carril. */
 #arena #dodge{position:absolute;bottom:14px;right:257px;width:90px;height:90px;
  border:3px solid #9ce6f5;border-radius:50%;background:#0a4354ef;color:#e3fdff;
@@ -386,7 +371,7 @@
 
 /* Lo que no se ve no ocupa memoria: una capa escondida con `opacity` o `visibility` sigue viva; con `display`, no. */
 #pg-sel:not(.on){display:none}
-#stage.fighting>:is(#vid,#anim,#still,#fx,.atmos,#title,#album,#pg-sel,#prologo,#flash,#ring){display:none}
+#stage.fighting>:is(#vid,#still,#fx,.atmos,#title,#album,#pg-sel,#prologo,#flash,#ring){display:none}
 #title #cta{background:linear-gradient(#ddff80,#98ec37);color:#17101a;border-color:#f4ffc9}
 #stage #title #cta{width:330px;background:linear-gradient(#ddff80,#98ec37);color:#17101a;border-color:#f4ffc9;
   box-shadow:0 4px 0 #426618,0 0 24px #8cee3055;text-shadow:none;font-size:27px;justify-content:center}

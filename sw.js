@@ -71,6 +71,7 @@ var ARMAZON = [
   "assets/sel-bg.webp",
   "assets/bungee.ttf",
   "assets/pixel.ttf",
+  "assets/dmsans-500.ttf",
   "manifest.json"
 ];
 

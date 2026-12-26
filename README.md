@@ -27,7 +27,7 @@ Juego rápido recuerda al último luchador de la sesión.
 - Si un corredor o un pesado te golpea, el botón Esquiva cambia a Levanta durante 0,45 segundos. Tócalo o pulsa Espacio para salir de la trayectoria antes. La salud perdida se mantiene.
 - Escape pausa o reanuda. Cambiar abre el selector.
 - El menú Banda sonora permite escuchar los seis temas. Santa Lucía atenúa la música durante golpes y pausa. Si el navegador bloquea el audio, toca el altavoz.
-- La composición se puede regenerar con `python3 herramientas/partitura.py` usando FluidSynth 3, TimGM6mb, NumPy, SciPy y ffmpeg. El banco base de esfuerzos se regenera con `python3 herramientas/voces.py` y espeakng-loader 0.2.4.
+- La composición se puede regenerar con `python3 herramientas/partitura.py` usando FluidSynth 3, TimGM6mb, NumPy, SciPy y ffmpeg. El banco de esfuerzos se regenera con `python3 herramientas/voces.py`.
 
 Ver [plan y auditoría](PLAN-18Z.md).
 
@@ -104,7 +104,8 @@ sistema. Nada de esto se nota desde el escritorio, así que lo vigila `chk-icono
 ## Ajustes 05.1
 
 - En combate, fit usa visualViewport y el margen seguro de cada borde. La altura pequeña del navegador móvil limita el crecimiento al ocultar barras. Desde B126 la página NO se amplía (`game/pantalla.js`): los golpes seguidos la agrandaban y el teléfono se quedaba sin memoria. El selector y la portada conservan escala de lectura.
-- La locución de portada se generó con Piper 1.3.0, modelo [es_MX-ald-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_MX/ald/medium), español latino. La [ficha](https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_MX/ald/medium/MODEL_CARD) indica Unlicense para los datos. La toma elegida «¡Zombis, en el dieciocho!» está en herramientas/titulo-51.wav. Para generar assets/voces-51.mp3 desde esa toma y el banco original ejecutar `python herramientas/locucion.py` con NumPy, SciPy y ffmpeg con rubberband. No se descarga un modelo al jugar.
+- El logo cae con un golpe propio desde B138 (`python3 herramientas/golpe.py` → `assets/golpe.mp3`): reemplaza a la voz que decía el nombre. La animación `stamp` de `demo.css` pega en el mismo instante. La intro va a 60 cuadros (`arte/maquetas/intro/intro60.py` → `assets/apertura-60.mp4`) y se toca desde la memoria.
+- Al abrir se ve la firma de Neuralia, copiada sin cambios del repositorio de la marca; su texto usa DM Sans (`assets/dmsans-licencia.txt`).
 - A02 se ejecuta solo en pruebas/test-medicion.py. Mide hasta la llamada de dibujo del primer contacto visual, no hasta que el panel físico emite luz. No se transmiten datos. Las frecuencias de prueba son sintéticas. Probar rotación, dos dedos, barras móviles y aplicación instalada en teléfonos reales antes del cierre I01.
 
 ## Continuidad desde Demo 05

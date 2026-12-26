@@ -247,7 +247,7 @@ Mira noticieros chilenos de verdad: jerarquía de textos, posición del reloj, r
 
 **Las siete portadas y el papel con sangre:** revisa la diagramación de cada diario contra su versión real. El papel tiene que parecer papel mojado y escrito con apuro.
 
-**La intro** (`assets/intro.mp4` y `apertura.mp4`) es buena. Revisa que el paso de la intro al primer noticiero no se sienta como otro juego: comparte color, grano o sonido. Cualquier video nuevo pesa menos de 3 MB y tiene su cuadro fijo de respaldo.
+**La intro** (`assets/apertura-60.mp4`) es buena. Revisa que el paso de la intro al primer noticiero no se sienta como otro juego: comparte color, grano o sonido. Cualquier video nuevo pesa menos de 3 MB y tiene su cuadro fijo de respaldo.
 
 **El final ya se juega** (E06, B127) con fondos que ya existían y un texto sin confirmar. **En pausa desde el 25 de diciembre: no dibujarlo todavía.** Propón a Simón tres finales de una frase, de humor chileno, que cierren lo que empezó el podio vacío. Con el que elija, haz cinco pantallas en guion gráfico antes de dibujar la definitiva.
 

@@ -14,6 +14,8 @@ const laboratorio18=(()=>{
   }});
   return {punto:''};
 })();
+/* Quien vuelve a una partida cortada (ver Rastro) o abre el selector de pruebas no pasa por la pantalla de la casa. */
+try{if(laboratorio18||localStorage.getItem('18z.viva.v1'))document.documentElement.classList.add('directo');}catch(e){}
 /* B138 · ETAPAS EN DESARROLLO. La 3 (Ramadas) y la 4 (Gran Fonda) no se ofrecen a quien juega mientras se terminan: la campaña cierra al detener
    el tren. Para abrirlas se cambia este numero a 3 o a 4 y nada mas. Lo guardado ahi no se toca. En el selector de PRUEBAS siguen disponibles. */
 const ETAPAS_LISTAS=2;
@@ -76,6 +78,24 @@ body{
   user-select:none;-webkit-user-select:none;
 }
 img,video{max-width:100%;display:block}
+
+/* ---------- B138 · LA CASA PRIMERO ----------
+   Lo primero que se ve en toda apertura: la firma de Neuralia, tal cual esta en el repositorio de la marca (kit/1_logos), sobre su fondo Noche. Va
+   escrita aqui mismo para no esperar a la red. Reglas de la marca: colores planos, sin sombras ni brillos, solo se animan transform y opacity. */
+@font-face{font-family:"DM Sans";src:url(assets/dmsans-500.ttf);font-weight:500;font-display:swap}
+#casa{position:fixed;inset:0;z-index:95;background:#0B1220;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(28px,9vh,64px);
+  font:500 20px/1.35 "DM Sans",Arial,sans-serif;color:#E8EEF6;-webkit-font-smoothing:antialiased;text-align:center}
+#casa svg{display:block;overflow:visible;width:clamp(260px,70vw,900px);height:auto;pointer-events:none;animation:casaLlega .7s cubic-bezier(.2,.7,.2,1) both}
+#casaIr{position:absolute;inset:0;width:100%;height:100%;font:inherit;color:inherit;display:flex;align-items:flex-end;justify-content:center;padding:0 24px max(30px,calc(env(safe-area-inset-bottom) + 22px))}
+#casaTxt{animation:casaTexto .5s ease .75s both}
+#casaTxt .alto{display:none}
+@media(orientation:portrait){#casaTxt .ancho{display:none}#casaTxt .alto{display:inline}}
+#casaSon{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));min-height:48px;padding:0 18px;border:1.5px solid #3EE08F;border-radius:999px;color:#3EE08F;font:inherit;font-size:16px;background:#0B1220}
+#casa.sale{opacity:0;transition:opacity .35s ease;pointer-events:none}
+#casa :focus-visible{outline:3px solid #2BD4F0;outline-offset:-6px}
+.directo #casa{display:none}
+@keyframes casaLlega{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes casaTexto{from{opacity:0}to{opacity:1}}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 
 #backdrop{
@@ -90,13 +110,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 }
 
 /* ---------- capas de fondo ---------- */
-#vid,#anim,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#anim{opacity:0;transition:opacity .25s}
-#anim.on{opacity:1}
+#vid,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #still{opacity:0;transition:opacity .45s ease;will-change:transform}
 #still.on{opacity:1;animation:push 30s ease-in-out infinite alternate}
 @keyframes push{from{transform:scale(1.006)}to{transform:scale(1.058)}}
-#vid.gone,#anim.gone{opacity:0;transition:opacity .3s}
+#vid.gone{opacity:0;transition:opacity .3s}
+#stage.intro .atmos.heat{animation:none}      /* mientras corre la intro, lo unico que se mueve es el video */
 /* el fuego se anima encima del cuadro fijo */
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .8s ease .2s}
 #fx.on{opacity:1}
@@ -123,13 +142,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #title{position:absolute;inset:0;pointer-events:none}
 #logoWrap{position:absolute;left:308px;top:6px;width:344px;height:205px;opacity:0;
   will-change:transform,opacity}
-/* Dos animaciones a la vez: el viaje es largo y con un asentamiento
-   suave; la opacidad se resuelve al principio, para que se lea como un
-   deslizamiento y no como una aparicion. */
-#logoWrap.in{animation:logoDrop .96s cubic-bezier(.17,.88,.25,1.04) both,
-                       fadeIn .32s ease-out both}
-@keyframes logoDrop{from{transform:translateY(-215px)}to{transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
 #logoWrap img{width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 4px 0 rgba(0,0,0,.6)) drop-shadow(0 0 24px rgba(255,120,30,.42))}
 #shine{
@@ -265,17 +277,17 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 </style>
 
 <body><div id="safeFrame" aria-hidden="true"></div>
+<div id="casa">
+<svg role="img" aria-label="Neuralia, laboratorio de inteligencia artificial" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1138.83 244"><g transform="translate(96,96)"><path d="M21.2,-93.6A96,96 0 1 0 93.6,-21.2A12,12 0 0 0 70.2,-15.9A72,72 0 1 1 15.9,-70.2A12,12 0 0 0 21.2,-93.6Z" fill="#2BD4F0"/><path d="M-33.9,33.9A159,159 0 0 1 84.9,-84.9A159,159 0 0 1 -33.9,33.9Z" fill="#3EE08F"/></g><path d="M240 48H262.4L304.7 99.2V48H331.3V144H309L266.6 92.8V144H240V48Z" fill="#3EE08F"/><path d="M372.5 48H447.8V69H399.4V85.2H442V105.5H399.4V123H449.6V144H372.5V48Z" fill="#3EE08F"/><path d="M497.7 134.3Q485.8 122.6 485.8 101.2V48H512.9V100.4Q512.9 112.7 517.8 118.1Q522.7 123.4 531.2 123.4Q539.7 123.4 544.5 118.1Q549.3 112.7 549.3 100.4V48H576V101.2Q576 122.6 564.1 134.3Q552.1 145.9 530.9 145.9Q509.6 145.9 497.7 134.3Z" fill="#3EE08F"/><path d="M616.3 48H659.2Q680.2 48 691.5 57.5Q702.9 67.1 702.9 83.5Q702.9 94.4 697.6 102.2Q692.8 109.6 684 113.8L704.8 144H675.7L658.3 118.5H643.5V144H616.3V48ZM643.5 97.5H658.6Q667.1 97.5 671.2 93.8Q675.4 90.1 675.4 83.5Q675.4 76.8 671.2 73.1Q667.1 69.4 658.6 69.4H643.5V97.5Z" fill="#3EE08F"/><path d="M770.6 48H797.3L839.9 144H811.6L804.1 125.3H763.4L755.9 144H728.2L770.6 48ZM796.1 105.3 783.8 74.6 771.5 105.3H796.1Z" fill="#3EE08F"/><path d="M869.5 48H896.6V122.5H942.4V144H869.5V48Z" fill="#3EE08F"/><path d="M970.3 144V48H997.4V144H970.3Z" fill="#2BD4F0"/><path d="M1069.6 48H1096.3L1138.8 144H1110.6L1103.1 125.3H1062.4L1054.9 144H1027.2L1069.6 48ZM1095.1 105.3 1082.7 74.6 1070.4 105.3H1095.1Z" fill="#2BD4F0"/><g transform="translate(0,0)"><path d="M262.7 231.0L240 231.0L240 193.1L245.4 193.1L245.4 226.7L262.7 226.7L262.7 231.0ZM277.9 231.6L277.9 231.6Q274.5 231.6 272.3 230.5Q270.1 229.4 269.0 227.4Q267.9 225.5 267.9 223.3L267.9 223.3Q267.9 220.6 269.3 218.7Q270.7 216.7 273.3 215.7Q275.9 214.7 279.5 214.7L279.5 214.7L286.6 214.7Q286.6 212.3 285.9 210.7Q285.2 209.2 283.8 208.4Q282.5 207.6 280.3 207.6L280.3 207.6Q277.9 207.6 276.2 208.8Q274.4 209.9 274.0 212.2L274.0 212.2L268.6 212.2Q268.9 209.3 270.6 207.3Q272.2 205.3 274.8 204.2Q277.4 203.0 280.3 203.0L280.3 203.0Q284.2 203.0 286.8 204.4Q289.4 205.8 290.7 208.2Q292.0 210.7 292.0 214.1L292.0 214.1L292.0 231.0L287.3 231.0L286.9 226.4Q286.3 227.5 285.5 228.4Q284.7 229.4 283.6 230.1Q282.5 230.8 281.0 231.2Q279.6 231.6 277.9 231.6ZM278.9 227.3L278.9 227.3Q280.6 227.3 282.0 226.5Q283.4 225.8 284.4 224.6Q285.4 223.4 285.9 221.9Q286.5 220.3 286.5 218.7L286.5 218.7L286.5 218.5L280.1 218.5Q277.7 218.5 276.3 219.1Q274.9 219.7 274.2 220.6Q273.6 221.6 273.6 222.9L273.6 222.9Q273.6 224.3 274.2 225.2Q274.8 226.2 276.0 226.7Q277.2 227.3 278.9 227.3ZM313.9 231.6L313.9 231.6Q311.6 231.6 309.8 231.0Q308.0 230.4 306.7 229.3Q305.3 228.2 304.4 226.8L304.4 226.8L303.8 231.0L299.0 231.0L299.0 192L304.4 192L304.4 208.0Q305.7 205.9 308.0 204.5Q310.4 203.0 313.9 203.0L313.9 203.0Q317.8 203.0 320.7 204.9Q323.7 206.8 325.4 210.0Q327.0 213.2 327.0 217.4L327.0 217.4Q327.0 221.5 325.4 224.7Q323.7 228.0 320.7 229.8Q317.8 231.6 313.9 231.6ZM313.0 226.9L313.0 226.9Q315.5 226.9 317.4 225.7Q319.3 224.5 320.4 222.4Q321.6 220.2 321.6 217.3Q321.6 214.5 320.4 212.3Q319.3 210.2 317.4 209.0Q315.5 207.8 313.0 207.8L313.0 207.8Q310.5 207.8 308.5 209.0Q306.6 210.2 305.5 212.3Q304.4 214.5 304.4 217.3Q304.4 220.2 305.5 222.4Q306.6 224.5 308.5 225.7Q310.5 226.9 313.0 226.9ZM345.8 231.6L345.8 231.6Q342.0 231.6 338.9 229.9Q335.8 228.1 334.1 224.8Q332.3 221.6 332.3 217.4L332.3 217.4Q332.3 213.1 334.1 209.8Q335.9 206.6 339.0 204.8Q342.1 203.0 345.9 203.0L345.9 203.0Q349.8 203.0 352.9 204.8Q355.9 206.6 357.6 209.8Q359.4 213.0 359.4 217.3L359.4 217.3Q359.4 221.7 357.6 224.9Q355.9 228.1 352.8 229.9Q349.7 231.6 345.8 231.6ZM345.8 227.0L345.8 227.0Q348.0 227.0 349.8 225.9Q351.7 224.8 352.8 222.7Q353.9 220.5 353.9 217.3L353.9 217.3Q353.9 214.1 352.8 212.0Q351.7 209.9 349.9 208.8Q348.1 207.7 345.9 207.7L345.9 207.7Q343.8 207.7 341.9 208.8Q340.1 209.9 339.0 212.0Q337.9 214.1 337.9 217.3L337.9 217.3Q337.9 220.5 339.0 222.7Q340.1 224.8 341.9 225.9Q343.7 227.0 345.8 227.0ZM371.2 231.0L365.8 231.0L365.8 203.7L370.7 203.7L371.2 208.8Q372.1 207.0 373.5 205.7Q375.0 204.5 377.0 203.8Q379.0 203.0 381.5 203.0L381.5 203.0L381.5 208.8L379.5 208.8Q377.9 208.8 376.4 209.2Q374.8 209.6 373.7 210.6Q372.5 211.5 371.9 213.2Q371.2 214.9 371.2 217.4L371.2 217.4L371.2 231.0ZM395.5 231.6L395.5 231.6Q392.2 231.6 389.9 230.5Q387.7 229.4 386.6 227.4Q385.6 225.5 385.6 223.3L385.6 223.3Q385.6 220.6 387.0 218.7Q388.4 216.7 391.0 215.7Q393.6 214.7 397.2 214.7L397.2 214.7L404.3 214.7Q404.3 212.3 403.6 210.7Q402.9 209.2 401.5 208.4Q400.1 207.6 398.0 207.6L398.0 207.6Q395.6 207.6 393.8 208.8Q392.1 209.9 391.7 212.2L391.7 212.2L386.3 212.2Q386.6 209.3 388.2 207.3Q389.9 205.3 392.5 204.2Q395.1 203.0 398.0 203.0L398.0 203.0Q401.9 203.0 404.5 204.4Q407.1 205.8 408.4 208.2Q409.7 210.7 409.7 214.1L409.7 214.1L409.7 231.0L405.0 231.0L404.6 226.4Q404.0 227.5 403.2 228.4Q402.3 229.4 401.2 230.1Q400.1 230.8 398.7 231.2Q397.3 231.6 395.5 231.6ZM396.6 227.3L396.6 227.3Q398.3 227.3 399.7 226.5Q401.1 225.8 402.1 224.6Q403.1 223.4 403.6 221.9Q404.1 220.3 404.2 218.7L404.2 218.7L404.2 218.5L397.7 218.5Q395.4 218.5 394.0 219.1Q392.5 219.7 391.9 220.6Q391.2 221.6 391.2 222.9L391.2 222.9Q391.2 224.3 391.9 225.2Q392.5 226.2 393.7 226.7Q394.9 227.3 396.6 227.3ZM432.3 231.0L427.9 231.0Q425.3 231.0 423.4 230.2Q421.5 229.4 420.5 227.5Q419.5 225.6 419.5 222.3L419.5 222.3L419.5 208.3L414.7 208.3L414.7 203.7L419.5 203.7L420.1 196.9L424.9 196.9L424.9 203.7L432.6 203.7L432.6 208.3L424.9 208.3L424.9 222.4Q424.9 224.7 425.8 225.5Q426.8 226.4 429.2 226.4L429.2 226.4L432.3 226.4L432.3 231.0ZM451.0 231.6L451.0 231.6Q447.2 231.6 444.1 229.9Q441.1 228.1 439.3 224.8Q437.5 221.6 437.5 217.4L437.5 217.4Q437.5 213.1 439.3 209.8Q441.1 206.6 444.2 204.8Q447.3 203.0 451.1 203.0L451.1 203.0Q455.0 203.0 458.1 204.8Q461.1 206.6 462.9 209.8Q464.6 213.0 464.6 217.3L464.6 217.3Q464.6 221.7 462.9 224.9Q461.1 228.1 458.0 229.9Q454.9 231.6 451.0 231.6ZM451.0 227.0L451.0 227.0Q453.2 227.0 455.1 225.9Q456.9 224.8 458.0 222.7Q459.1 220.5 459.1 217.3L459.1 217.3Q459.1 214.1 458.0 212.0Q456.9 209.9 455.1 208.8Q453.3 207.7 451.1 207.7L451.1 207.7Q449.0 207.7 447.1 208.8Q445.3 209.9 444.2 212.0Q443.1 214.1 443.1 217.3L443.1 217.3Q443.1 220.5 444.2 222.7Q445.3 224.8 447.1 225.9Q448.9 227.0 451.0 227.0ZM476.4 231.0L471.0 231.0L471.0 203.7L475.9 203.7L476.4 208.8Q477.3 207.0 478.8 205.7Q480.2 204.5 482.2 203.8Q484.2 203.0 486.7 203.0L486.7 203.0L486.7 208.8L484.8 208.8Q483.1 208.8 481.6 209.2Q480.1 209.6 478.9 210.6Q477.7 211.5 477.1 213.2Q476.4 214.9 476.4 217.4L476.4 217.4L476.4 231.0ZM497.5 231.0L492.1 231.0L492.1 203.7L497.5 203.7L497.5 231.0ZM494.8 198.6L494.8 198.6Q493.3 198.6 492.3 197.6Q491.3 196.6 491.3 195.1L491.3 195.1Q491.3 193.6 492.3 192.7Q493.3 191.7 494.8 191.7L494.8 191.7Q496.4 191.7 497.4 192.7Q498.4 193.6 498.4 195.1L498.4 195.1Q498.4 196.6 497.4 197.6Q496.4 198.6 494.8 198.6ZM517.7 231.6L517.7 231.6Q513.8 231.6 510.8 229.9Q507.7 228.1 506.0 224.8Q504.2 221.6 504.2 217.4L504.2 217.4Q504.2 213.1 506.0 209.8Q507.8 206.6 510.9 204.8Q514.0 203.0 517.8 203.0L517.8 203.0Q521.7 203.0 524.7 204.8Q527.8 206.6 529.5 209.8Q531.3 213.0 531.3 217.3L531.3 217.3Q531.3 221.7 529.5 224.9Q527.8 228.1 524.7 229.9Q521.6 231.6 517.7 231.6ZM517.7 227.0L517.7 227.0Q519.9 227.0 521.7 225.9Q523.5 224.8 524.6 222.7Q525.8 220.5 525.8 217.3L525.8 217.3Q525.8 214.1 524.7 212.0Q523.6 209.9 521.8 208.8Q520.0 207.7 517.8 207.7L517.8 207.7Q515.6 207.7 513.8 208.8Q511.9 209.9 510.8 212.0Q509.7 214.1 509.7 217.3L509.7 217.3Q509.7 220.5 510.8 222.7Q511.9 224.8 513.8 225.9Q515.6 227.0 517.7 227.0Z" fill="#E8EEF6"/><path d="M563.7 231.6L563.7 231.6Q559.8 231.6 556.8 229.8Q553.8 227.9 552.2 224.7Q550.5 221.5 550.5 217.3L550.5 217.3Q550.5 213.2 552.2 210.0Q553.8 206.8 556.8 204.9Q559.8 203.0 563.7 203.0L563.7 203.0Q566.9 203.0 569.3 204.3Q571.8 205.6 573.1 207.9L573.1 207.9L573.1 192L578.6 192L578.6 231.0L573.7 231.0L573.1 226.8Q572.3 228.0 571.0 229.1Q569.7 230.2 567.9 230.9Q566.0 231.6 563.7 231.6ZM564.5 226.9L564.5 226.9Q567.1 226.9 569.0 225.7Q571.0 224.5 572.0 222.4Q573.1 220.2 573.1 217.3Q573.1 214.5 572.0 212.3Q571.0 210.2 569.0 209.0Q567.1 207.8 564.5 207.8L564.5 207.8Q562.1 207.8 560.1 209.0Q558.2 210.2 557.1 212.3Q556.0 214.5 556.0 217.3Q556.0 220.2 557.1 222.4Q558.2 224.5 560.1 225.7Q562.1 226.9 564.5 226.9ZM598.3 231.6L598.3 231.6Q594.4 231.6 591.4 229.9Q588.4 228.1 586.6 224.9Q584.9 221.7 584.9 217.5L584.9 217.5Q584.9 213.1 586.6 209.9Q588.4 206.7 591.4 204.9Q594.4 203.0 598.4 203.0Q602.4 203.0 605.3 204.8Q608.2 206.6 609.7 209.6Q611.3 212.5 611.3 216.1L611.3 216.1Q611.3 216.6 611.3 217.3Q611.3 217.9 611.2 218.6L611.2 218.6L590.2 218.6Q590.4 221.1 591.4 222.9L591.4 222.9Q592.5 225.0 594.3 226.1Q596.2 227.1 598.3 227.1L598.3 227.1Q600.9 227.1 602.6 226.0Q604.3 224.9 605.1 222.9L605.1 222.9L610.5 222.9Q609.8 225.4 608.1 227.4Q606.4 229.4 604.0 230.5Q601.5 231.6 598.3 231.6ZM590.4 214.8L590.4 214.8L605.9 214.8Q605.7 211.4 603.6 209.5Q601.5 207.5 598.4 207.5L598.4 207.5Q596.2 207.5 594.3 208.5Q592.5 209.5 591.4 211.4L591.4 211.4Q590.6 212.8 590.4 214.8Z" fill="#E8EEF6"/><path d="M637.0 231.0L631.6 231.0L631.6 203.7L637.0 203.7L637.0 231.0ZM634.3 198.6L634.3 198.6Q632.8 198.6 631.8 197.6Q630.8 196.6 630.8 195.1L630.8 195.1Q630.8 193.6 631.8 192.7Q632.8 191.7 634.3 191.7L634.3 191.7Q635.8 191.7 636.9 192.7Q637.9 193.6 637.9 195.1L637.9 195.1Q637.9 196.6 636.9 197.6Q635.8 198.6 634.3 198.6ZM650.1 231.0L644.7 231.0L644.7 203.7L649.6 203.7L649.9 208.4Q651.2 205.9 653.6 204.5Q656.0 203.0 659.1 203.0L659.1 203.0Q662.3 203.0 664.7 204.3Q667.0 205.6 668.3 208.3Q669.6 210.9 669.6 214.9L669.6 214.9L669.6 231.0L664.2 231.0L664.2 215.4Q664.2 211.6 662.5 209.7Q660.8 207.7 657.6 207.7L657.6 207.7Q655.5 207.7 653.8 208.7Q652.1 209.7 651.1 211.7Q650.1 213.6 650.1 216.4L650.1 216.4L650.1 231.0ZM692.2 231.0L687.8 231.0Q685.2 231.0 683.3 230.2Q681.4 229.4 680.4 227.5Q679.3 225.6 679.3 222.3L679.3 222.3L679.3 208.3L674.6 208.3L674.6 203.7L679.3 203.7L680.0 196.9L684.7 196.9L684.7 203.7L692.5 203.7L692.5 208.3L684.7 208.3L684.7 222.4Q684.7 224.7 685.7 225.5Q686.7 226.4 689.1 226.4L689.1 226.4L692.2 226.4L692.2 231.0ZM710.8 231.6L710.8 231.6Q706.9 231.6 703.9 229.9Q700.8 228.1 699.1 224.9Q697.4 221.7 697.4 217.5L697.4 217.5Q697.4 213.1 699.1 209.9Q700.8 206.7 703.9 204.9Q706.9 203.0 710.9 203.0Q714.9 203.0 717.8 204.8Q720.6 206.6 722.2 209.6Q723.8 212.5 723.8 216.1L723.8 216.1Q723.8 216.6 723.8 217.3Q723.7 217.9 723.7 218.6L723.7 218.6L702.7 218.6Q702.9 221.1 703.9 222.9L703.9 222.9Q704.9 225.0 706.8 226.1Q708.6 227.1 710.8 227.1L710.8 227.1Q713.4 227.1 715.1 226.0Q716.7 224.9 717.6 222.9L717.6 222.9L723.0 222.9Q722.3 225.4 720.6 227.4Q718.9 229.4 716.4 230.5Q714.0 231.6 710.8 231.6ZM702.8 214.8L702.8 214.8L718.4 214.8Q718.2 211.4 716.1 209.5Q714.0 207.5 710.8 207.5L710.8 207.5Q708.6 207.5 706.8 208.5Q704.9 209.5 703.9 211.4L703.9 211.4Q703.0 212.8 702.8 214.8ZM735.2 231.0L729.8 231.0L729.8 192L735.2 192L735.2 231.0ZM748.4 231.0L743.0 231.0L743.0 203.7L748.4 203.7L748.4 231.0ZM745.8 198.6L745.8 198.6Q744.2 198.6 743.2 197.6Q742.2 196.6 742.2 195.1L742.2 195.1Q742.2 193.6 743.2 192.7Q744.2 191.7 745.8 191.7L745.8 191.7Q747.3 191.7 748.3 192.7Q749.3 193.6 749.3 195.1L749.3 195.1Q749.3 196.6 748.3 197.6Q747.3 198.6 745.8 198.6ZM767.3 243.6L767.3 243.6Q763.5 243.6 760.7 242.6Q757.8 241.7 756.2 239.7Q754.7 237.8 754.7 234.9L754.7 234.9Q754.7 233.5 755.3 232.0Q756.0 230.5 757.4 229.1L757.4 229.1Q757.8 228.8 758.4 228.4L758.4 228.4Q757.4 228.0 756.7 227.5L756.7 227.5Q755.6 226.8 754.9 226.1L754.9 226.1L754.9 224.9L759.6 220.1Q758.4 219.1 757.7 217.8L757.7 217.8Q756.4 215.6 756.4 212.8L756.4 212.8Q756.4 210.1 757.7 207.9Q759.0 205.7 761.4 204.4Q763.9 203.0 767.3 203.0L767.3 203.0Q769.7 203.0 771.5 203.7L771.5 203.7L781.6 203.7L781.6 207.4L776.6 207.7Q776.7 207.8 776.8 207.9L776.8 207.9Q778.0 210.1 778.0 212.8L778.0 212.8Q778.0 215.6 776.8 217.8Q775.5 220.0 773.1 221.3Q770.7 222.6 767.3 222.6L767.3 222.6Q765.1 222.6 763.4 222.1L763.4 222.1L760.8 224.4Q761.0 224.5 761.1 224.5L761.1 224.5Q761.6 224.9 762.6 225.2Q763.5 225.5 765.0 225.7Q766.6 225.9 769.2 226.1L769.2 226.1Q772.8 226.4 775.1 227.4Q777.3 228.4 778.4 230.2Q779.4 231.9 779.4 234.3L779.4 234.3Q779.4 236.6 778.1 238.7Q776.9 240.8 774.2 242.2Q771.5 243.6 767.3 243.6ZM763.2 229.6L763.2 229.6Q761.4 230.5 760.7 231.6L760.7 231.6Q759.7 233.0 759.7 234.4L759.7 234.4Q759.7 236.0 760.7 237.1Q761.7 238.2 763.4 238.7Q765.1 239.3 767.3 239.3L767.3 239.3Q769.4 239.3 771.0 238.7Q772.5 238.1 773.4 237.0Q774.3 235.9 774.3 234.5L774.3 234.5Q774.3 232.7 773.0 231.6Q771.7 230.4 768.0 230.2L768.0 230.2Q765.2 230.0 763.2 229.6ZM767.3 218.3Q769.9 218.3 771.5 216.9Q773.1 215.5 773.1 212.8Q773.1 210.2 771.5 208.8Q769.9 207.4 767.3 207.4Q764.6 207.4 763.0 208.8Q761.4 210.2 761.4 212.8Q761.4 215.5 763.0 216.9Q764.6 218.3 767.3 218.3ZM799.4 231.6L799.4 231.6Q795.5 231.6 792.4 229.9Q789.4 228.1 787.7 224.9Q786.0 221.7 786.0 217.5L786.0 217.5Q786.0 213.1 787.7 209.9Q789.4 206.7 792.4 204.9Q795.5 203.0 799.5 203.0Q803.5 203.0 806.4 204.8Q809.2 206.6 810.8 209.6Q812.4 212.5 812.4 216.1L812.4 216.1Q812.4 216.6 812.4 217.3Q812.3 217.9 812.3 218.6L812.3 218.6L791.3 218.6Q791.5 221.1 792.4 222.9L792.4 222.9Q793.5 225.0 795.4 226.1Q797.2 227.1 799.4 227.1L799.4 227.1Q802.0 227.1 803.7 226.0Q805.3 224.9 806.1 222.9L806.1 222.9L811.6 222.9Q810.9 225.4 809.2 227.4Q807.5 229.4 805.0 230.5Q802.6 231.6 799.4 231.6ZM791.4 214.8L791.4 214.8L807.0 214.8Q806.8 211.4 804.7 209.5Q802.6 207.5 799.4 207.5L799.4 207.5Q797.2 207.5 795.4 208.5Q793.5 209.5 792.4 211.4L792.4 211.4Q791.6 212.8 791.4 214.8ZM823.8 231.0L818.4 231.0L818.4 203.7L823.3 203.7L823.6 208.4Q824.9 205.9 827.3 204.5Q829.7 203.0 832.7 203.0L832.7 203.0Q836.0 203.0 838.3 204.3Q840.6 205.6 841.9 208.3Q843.2 210.9 843.2 214.9L843.2 214.9L843.2 231.0L837.8 231.0L837.8 215.4Q837.8 211.6 836.1 209.7Q834.5 207.7 831.3 207.7L831.3 207.7Q829.2 207.7 827.5 208.7Q825.8 209.7 824.8 211.7Q823.8 213.6 823.8 216.4L823.8 216.4L823.8 231.0ZM862.8 231.6L862.8 231.6Q858.8 231.6 855.8 229.8Q852.7 228.0 850.9 224.8Q849.1 221.6 849.1 217.4L849.1 217.4Q849.1 213.1 850.9 209.9Q852.7 206.7 855.8 204.9Q858.8 203.0 862.8 203.0L862.8 203.0Q867.8 203.0 871.1 205.6Q874.5 208.2 875.4 212.7L875.4 212.7L869.8 212.7Q869.2 210.3 867.3 209.0Q865.4 207.7 862.7 207.7L862.7 207.7Q860.6 207.7 858.7 208.8Q856.9 209.9 855.8 212.1Q854.7 214.2 854.7 217.3L854.7 217.3Q854.7 219.7 855.3 221.5Q856.0 223.3 857.1 224.5Q858.2 225.8 859.7 226.4Q861.1 227.0 862.7 227.0L862.7 227.0Q864.5 227.0 866.0 226.5Q867.4 225.9 868.4 224.8Q869.4 223.6 869.8 222.1L869.8 222.1L875.4 222.1Q874.5 226.4 871.1 229.0Q867.8 231.6 862.8 231.6ZM887.5 231.0L882.1 231.0L882.1 203.7L887.5 203.7L887.5 231.0ZM884.9 198.6L884.9 198.6Q883.3 198.6 882.3 197.6Q881.3 196.6 881.3 195.1L881.3 195.1Q881.3 193.6 882.3 192.7Q883.3 191.7 884.9 191.7L884.9 191.7Q886.4 191.7 887.4 192.7Q888.5 193.6 888.5 195.1L888.5 195.1Q888.5 196.6 887.4 197.6Q886.4 198.6 884.9 198.6ZM904.3 231.6L904.3 231.6Q901.0 231.6 898.7 230.5Q896.5 229.4 895.4 227.4Q894.4 225.5 894.4 223.3L894.4 223.3Q894.4 220.6 895.8 218.7Q897.2 216.7 899.8 215.7Q902.4 214.7 906.0 214.7L906.0 214.7L913.1 214.7Q913.1 212.3 912.4 210.7Q911.7 209.2 910.3 208.4Q908.9 207.6 906.8 207.6L906.8 207.6Q904.4 207.6 902.6 208.8Q900.9 209.9 900.5 212.2L900.5 212.2L895.1 212.2Q895.4 209.3 897.0 207.3Q898.7 205.3 901.3 204.2Q903.9 203.0 906.8 203.0L906.8 203.0Q910.7 203.0 913.3 204.4Q915.9 205.8 917.2 208.2Q918.5 210.7 918.5 214.1L918.5 214.1L918.5 231.0L913.8 231.0L913.4 226.4Q912.8 227.5 912.0 228.4Q911.1 229.4 910.0 230.1Q908.9 230.8 907.5 231.2Q906.1 231.6 904.3 231.6ZM905.4 227.3L905.4 227.3Q907.1 227.3 908.5 226.5Q909.9 225.8 910.9 224.6Q911.9 223.4 912.4 221.9Q912.9 220.3 913.0 218.7L913.0 218.7L913.0 218.5L906.5 218.5Q904.2 218.5 902.8 219.1Q901.3 219.7 900.7 220.6Q900.0 221.6 900.0 222.9L900.0 222.9Q900.0 224.3 900.7 225.2Q901.3 226.2 902.5 226.7Q903.7 227.3 905.4 227.3Z" fill="#E8EEF6"/><path d="M948.4 231.6L948.4 231.6Q945.0 231.6 942.8 230.5Q940.6 229.4 939.5 227.4Q938.4 225.5 938.4 223.3L938.4 223.3Q938.4 220.6 939.8 218.7Q941.2 216.7 943.8 215.7Q946.4 214.7 950.0 214.7L950.0 214.7L957.1 214.7Q957.1 212.3 956.4 210.7Q955.7 209.2 954.3 208.4Q953.0 207.6 950.8 207.6L950.8 207.6Q948.4 207.6 946.7 208.8Q944.9 209.9 944.5 212.2L944.5 212.2L939.1 212.2Q939.4 209.3 941.1 207.3Q942.7 205.3 945.3 204.2Q947.9 203.0 950.8 203.0L950.8 203.0Q954.7 203.0 957.3 204.4Q959.9 205.8 961.2 208.2Q962.5 210.7 962.5 214.1L962.5 214.1L962.5 231.0L957.8 231.0L957.4 226.4Q956.8 227.5 956.0 228.4Q955.2 229.4 954.1 230.1Q953.0 230.8 951.5 231.2Q950.1 231.6 948.4 231.6ZM949.4 227.3L949.4 227.3Q951.1 227.3 952.5 226.5Q953.9 225.8 954.9 224.6Q955.9 223.4 956.4 221.9Q957.0 220.3 957.0 218.7L957.0 218.7L957.0 218.5L950.6 218.5Q948.2 218.5 946.8 219.1Q945.4 219.7 944.7 220.6Q944.1 221.6 944.1 222.9L944.1 222.9Q944.1 224.3 944.7 225.2Q945.3 226.2 946.5 226.7Q947.7 227.3 949.4 227.3ZM974.9 231.0L969.5 231.0L969.5 203.7L974.3 203.7L974.8 208.8Q975.8 207.0 977.2 205.7Q978.7 204.5 980.7 203.8Q982.6 203.0 985.2 203.0L985.2 203.0L985.2 208.8L983.2 208.8Q981.5 208.8 980.0 209.2Q978.5 209.6 977.3 210.6Q976.2 211.5 975.5 213.2Q974.9 214.9 974.9 217.4L974.9 217.4L974.9 231.0ZM1005.9 231.0L1001.4 231.0Q998.8 231.0 996.9 230.2Q995.0 229.4 994.0 227.5Q993.0 225.6 993.0 222.3L993.0 222.3L993.0 208.3L988.3 208.3L988.3 203.7L993.0 203.7L993.6 196.9L998.4 196.9L998.4 203.7L1006.1 203.7L1006.1 208.3L998.4 208.3L998.4 222.4Q998.4 224.7 999.4 225.5Q1000.3 226.4 1002.7 226.4L1002.7 226.4L1005.9 226.4L1005.9 231.0ZM1017.9 231.0L1012.5 231.0L1012.5 203.7L1017.9 203.7L1017.9 231.0ZM1015.2 198.6L1015.2 198.6Q1013.7 198.6 1012.7 197.6Q1011.7 196.6 1011.7 195.1L1011.7 195.1Q1011.7 193.6 1012.7 192.7Q1013.7 191.7 1015.2 191.7L1015.2 191.7Q1016.7 191.7 1017.8 192.7Q1018.8 193.6 1018.8 195.1L1018.8 195.1Q1018.8 196.6 1017.8 197.6Q1016.7 198.6 1015.2 198.6ZM1032.5 231.0L1027.1 231.0L1027.1 208.3L1023.1 208.3L1023.1 203.7L1027.1 203.7L1027.1 200.0Q1027.1 197.2 1028.0 195.4Q1029.0 193.6 1030.8 192.8Q1032.7 192 1035.3 192L1035.3 192L1038.5 192L1038.5 196.6L1036.1 196.6Q1034.2 196.6 1033.3 197.4Q1032.5 198.2 1032.5 200.1L1032.5 200.1L1032.5 203.7L1039.1 203.7L1039.1 208.3L1032.5 208.3L1032.5 231.0ZM1050.4 231.0L1045.0 231.0L1045.0 203.7L1050.4 203.7L1050.4 231.0ZM1047.7 198.6L1047.7 198.6Q1046.1 198.6 1045.1 197.6Q1044.1 196.6 1044.1 195.1L1044.1 195.1Q1044.1 193.6 1045.1 192.7Q1046.1 191.7 1047.7 191.7L1047.7 191.7Q1049.2 191.7 1050.3 192.7Q1051.3 193.6 1051.3 195.1L1051.3 195.1Q1051.3 196.6 1050.3 197.6Q1049.2 198.6 1047.7 198.6ZM1070.7 231.6L1070.7 231.6Q1066.8 231.6 1063.7 229.8Q1060.6 228.0 1058.8 224.8Q1057.1 221.6 1057.1 217.4L1057.1 217.4Q1057.1 213.1 1058.8 209.9Q1060.6 206.7 1063.7 204.9Q1066.8 203.0 1070.7 203.0L1070.7 203.0Q1075.7 203.0 1079.1 205.6Q1082.4 208.2 1083.3 212.7L1083.3 212.7L1077.7 212.7Q1077.2 210.3 1075.3 209.0Q1073.3 207.7 1070.7 207.7L1070.7 207.7Q1068.5 207.7 1066.7 208.8Q1064.8 209.9 1063.7 212.1Q1062.6 214.2 1062.6 217.3L1062.6 217.3Q1062.6 219.7 1063.3 221.5Q1063.9 223.3 1065.0 224.5Q1066.1 225.8 1067.6 226.4Q1069.1 227.0 1070.7 227.0L1070.7 227.0Q1072.5 227.0 1073.9 226.5Q1075.3 225.9 1076.3 224.8Q1077.3 223.6 1077.7 222.1L1077.7 222.1L1083.3 222.1Q1082.4 226.4 1079.1 229.0Q1075.7 231.6 1070.7 231.6ZM1095.5 231.0L1090.1 231.0L1090.1 203.7L1095.5 203.7L1095.5 231.0ZM1092.8 198.6L1092.8 198.6Q1091.3 198.6 1090.3 197.6Q1089.3 196.6 1089.3 195.1L1089.3 195.1Q1089.3 193.6 1090.3 192.7Q1091.3 191.7 1092.8 191.7L1092.8 191.7Q1094.3 191.7 1095.4 192.7Q1096.4 193.6 1096.4 195.1L1096.4 195.1Q1096.4 196.6 1095.4 197.6Q1094.3 198.6 1092.8 198.6ZM1112.3 231.6L1112.3 231.6Q1108.9 231.6 1106.7 230.5Q1104.5 229.4 1103.4 227.4Q1102.3 225.5 1102.3 223.3L1102.3 223.3Q1102.3 220.6 1103.7 218.7Q1105.1 216.7 1107.7 215.7Q1110.3 214.7 1113.9 214.7L1113.9 214.7L1121.0 214.7Q1121.0 212.3 1120.3 210.7Q1119.6 209.2 1118.2 208.4Q1116.9 207.6 1114.8 207.6L1114.8 207.6Q1112.3 207.6 1110.6 208.8Q1108.9 209.9 1108.4 212.2L1108.4 212.2L1103.0 212.2Q1103.3 209.3 1105.0 207.3Q1106.6 205.3 1109.2 204.2Q1111.8 203.0 1114.8 203.0L1114.8 203.0Q1118.6 203.0 1121.2 204.4Q1123.8 205.8 1125.1 208.2Q1126.5 210.7 1126.5 214.1L1126.5 214.1L1126.5 231.0L1121.7 231.0L1121.3 226.4Q1120.7 227.5 1119.9 228.4Q1119.1 229.4 1118.0 230.1Q1116.9 230.8 1115.4 231.2Q1114.0 231.6 1112.3 231.6ZM1113.3 227.3L1113.3 227.3Q1115.0 227.3 1116.4 226.5Q1117.8 225.8 1118.8 224.6Q1119.8 223.4 1120.4 221.9Q1120.9 220.3 1120.9 218.7L1120.9 218.7L1120.9 218.5L1114.5 218.5Q1112.2 218.5 1110.7 219.1Q1109.3 219.7 1108.6 220.6Q1108.0 221.6 1108.0 222.9L1108.0 222.9Q1108.0 224.3 1108.6 225.2Q1109.2 226.2 1110.4 226.7Q1111.6 227.3 1113.3 227.3ZM1138.8 231.0L1133.4 231.0L1133.4 192L1138.8 192L1138.8 231.0Z" fill="#E8EEF6"/></g></svg>
+<button id="casaIr" type="button"><span id="casaTxt"><span class="ancho">Toca para comenzar</span><span class="alto">Gira el teléfono y toca para comenzar</span></span></button>
+<button id="casaSon" type="button" hidden>Sonido apagado. Encender</button>
+</div>
 <div id="backdrop"></div>
 
 <div id="stage">
-  <video id="vid" muted playsinline webkit-playsinline preload="none"
+  <video id="vid" muted playsinline webkit-playsinline preload="auto"
          poster="assets/intro-frame0.webp"
-         aria-label="Intro: Santiago en llamas durante el apocalipsis zombi">
-    <source src="assets/apertura.mp4" type="video/mp4">
-    <source src="assets/intro.mp4" type="video/mp4">
-    <source src="assets/intro.webm" type="video/webm">
-  </video>
-  <img id="anim" alt="" aria-hidden="true">
+         aria-label="Intro: Santiago en llamas durante el apocalipsis zombi"></video>
   <img id="still" src="assets/intro-frame0.webp" alt="" aria-hidden="true">
   <canvas id="fx" width="960" height="540" aria-hidden="true"></canvas>
 
@@ -285,14 +297,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 
   <div id="studio">NEURALIA <span>LABORATORIO DE IA · DEMO 05.4 · B137</span></div>
   <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
-  <div id="oir" hidden aria-hidden="true">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
-      <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"
-            stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
-    </svg>
-    <b>TOCA PARA OÍR SANTIAGO</b>
-  </div>
   <div id="medida" hidden role="dialog" aria-label="Medición de la etapa A">
     <h2>MEDICIÓN · ETAPA A</h2>
     <pre id="medidaTxt"></pre>
@@ -723,7 +727,7 @@ var A = {
     var C = window.AudioContext || window.webkitAudioContext;
     if(!C) return false;
     try{ this.ctx = new C(); }catch(e){ return false; }
-    this.ctx.addEventListener("statechange",function(){if(A.live() && A.on && !document.hidden) A.start(); paintSnd();});
+    this.ctx.addEventListener("statechange",function(){if(A.live() && A.on && !document.hidden && !Casa.abierta) A.start(); paintSnd();});
     this.master = this.ctx.createGain(); this.master.gain.value = 0;
     var limiter=this.ctx.createDynamicsCompressor();
     limiter.threshold.value=-9; limiter.knee.value=6; limiter.ratio.value=8;
@@ -800,13 +804,13 @@ var A = {
     this.noise=this.ctx.createBuffer(1,this.ctx.sampleRate,this.ctx.sampleRate);
     const data=this.noise.getChannelData(0);
     for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
-    this.buffer("voces").then(()=>this.announce()).catch(()=>{});
+    this.buffer("voces").catch(()=>{});
     this.scene(this.cue,true);
   },
   cache:new Map(), cue:"cenizas", serial:0, wave:1, paused:false,
   buffer:function(name){
     if(!this.cache.has(name)){
-      const file=name==="voces"?"voces-51":name+"-44";
+      const file=name==="voces"?"voces-58":name+"-44";
       const task=fetch("assets/"+file+".mp3").then(r=>r.arrayBuffer())
         .then(bytes=>this.ctx.decodeAudioData(bytes))
         .catch(err=>{this.cache.delete(name);throw err;});
@@ -863,12 +867,12 @@ var A = {
     if(!this.track)return;
     this.track.gain.cancelScheduledValues(this.ctx.currentTime);
     const v=!$("album").hidden?.72:this.fighting?(this.paused?.085:.215+this.wave*.048):this.cue==="elenco"?.51:.67;
-    // Dejar sitio al nombre del juego incluso si la música acabó de cargar.
-    const speaking=this.narrator && this.cue==="cenizas" && this.titleUntil>this.ctx.currentTime;
+    // Dejar sitio al golpe del logo incluso si la música acabó de cargar.
+    const cae=this.cue==="cenizas" && this.golpeHasta>this.ctx.currentTime;
     // R13: bajo la radio la musica baja 5 dB (×0,56): entrada de 80 ms y salida de 350 ms
     const duck=this.mudo?.02:this.radio?.562:1;
-    this.track.gain.setTargetAtTime(speaking?.29:v*duck,this.ctx.currentTime,speaking?.055:(this.radio?.027:.117));
-    if(speaking)this.track.gain.setTargetAtTime(v,this.titleUntil,.27);
+    this.track.gain.setTargetAtTime(cae?.29:v*duck,this.ctx.currentTime,cae?.055:(this.radio?.027:.117));
+    if(cae)this.track.gain.setTargetAtTime(v,this.golpeHasta,.27);
   },
   scene:function(name,restart=false){
     if(name===this.cue&&!restart)return;
@@ -878,10 +882,9 @@ var A = {
     this.fighting=$("album").hidden && !["cenizas","elenco"].includes(name);
     const epoch=++this.serial;
     if(!this.started)return;
-    if(this.narrator){this.narrator.stop();this.narrator=null;}
     this.buffer(name).then(buffer=>{
       if(epoch!==this.serial)return;
-      if(name==="cenizas"&&!ended&&!playing&&!fallback)return;
+      if(name==="cenizas"&&!ended&&!playing)return;
       const t=this.ctx.currentTime;
       if(this.song){
         this.track.gain.cancelScheduledValues(t);
@@ -894,35 +897,39 @@ var A = {
       const offset=name==="cenizas"&&$("album").hidden?(ended?7.5:vid.currentTime):0;
       this.origin=t-offset;
       src.start(t,offset);
-      if(!ended && !fallback)gain.gain.value=.62;
+      if(!ended)gain.gain.value=.62;
       this.level();
     }).catch(()=>{});
   },
-  announce:function(){
-    if(!ended || !this.pendingTitle || !this.live() || !this.started || !this.on || this.cue!=="cenizas")return;
-    this.pendingTitle=false;
-    this.voice(0,480,1,.82);
+  /* B138 · EL GOLPE DEL LOGO, en vez de una voz que decia el nombre. assets/golpe.mp3 lo arma herramientas/golpe.py: baja el aire y el letrero pega a los
+     PEGA segundos. La animacion `stamp` (demo.css) toca fondo en ese mismo instante; se descuenta lo que tarda el parlante. */
+  PEGA:.43, golpeHasta:0,
+  traeGolpe:function(){
+    if(!this.hierro&&!this.cargaGolpe&&this.init())this.cargaGolpe=fetch("assets/golpe.mp3").then(r=>r.arrayBuffer()).then(b=>this.ctx.decodeAudioData(b)).then(b=>{this.hierro=b;}).catch(()=>{this.cargaGolpe=null;});
+    return this.cargaGolpe;
+  },
+  golpe:function(desde=0){
+    if(!this.on||!this.live())return;
+    if(!this.hierro){this.fx("power");this.clang(.9);return;}      // el archivo no alcanzo a llegar: el golpe de sintesis
+    const ac=this.ctx,t=ac.currentTime,s=ac.createBufferSource(),g=ac.createGain();
+    s.buffer=this.hierro;g.gain.value=.95;s.connect(g);g.connect(this.master);
+    s.start(t,desde+Math.min(.12,(ac.baseLatency||0)+(ac.outputLatency||0)));
+    this.golpeHasta=t+1.25;this.level();
   },
   voice:function(index,x,rate,level,siempre){          /* siempre: suena aunque el juego este detenido (lecturas) */
     if(!this.live()||!this.on||!this.started)return;
     const epoch=this.serial;
     this.buffer("voces").then(buffer=>{
-      if(epoch!==this.serial || !this.on || (index && this.paused && !siempre))return;
+      if(epoch!==this.serial || !this.on || (this.paused && !siempre))return;
       const ac=this.ctx, t=ac.currentTime, src=ac.createBufferSource(),g=ac.createGain();
       src.buffer=buffer; src.playbackRate.value=rate;
       g.gain.value=level;
-      src.connect(g);if(index!==0)g.connect(this.verb);
+      src.connect(g);g.connect(this.verb);
       if(ac.createStereoPanner){
         const pan=ac.createStereoPanner();pan.pan.value=Math.max(-.8,Math.min(.8,(x-480)/700));
         g.connect(pan);pan.connect(this.master);
       }else g.connect(this.master);
-      if(index===0){
-        this.narrator=src;
-        this.titleUntil=t+2.91;
-        this.level();
-        src.onended=()=>{if(this.narrator===src)this.narrator=null;};
-        src.start(t+.23,0,4);
-      }else src.start(t,index,.94);
+      src.start(t,index-5,.94);      // el archivo parte en el quinto segundo del banco original
     }).catch(()=>{});
   },
   duck:function(){
@@ -1131,7 +1138,7 @@ var A = {
     s.connect(f); f.connect(g); g.connect(this.bus);
     s.start(t); s.stop(t+dur+0.15);
   },
-  titleHit:function(){ this.pendingTitle=true;this.announce(); this.fx("power"); if(this.live()) this.clang(.54); },
+
   /* el peso de cada personaje al tocar el suelo: muy bajo, casi polvo */
   step:function(i){
     if(!this.live()) return;
@@ -1265,17 +1272,12 @@ function paintSnd(){
   sndBtn.setAttribute("aria-pressed", son ? "true" : "false");
   sndBtn.setAttribute("aria-label", son ? "Silenciar el sonido" : "Activar el sonido");
   $("enableAudio").hidden = viva || !A.on;
-  /* La invitacion GRANDE solo durante la intro: es cuando el sonido es
-     la mitad de la pieza y cuando una etiqueta en una esquina no la ve
-     nadie. Al entrar al titulo manda el boton de siempre. */
-  var oir = $("oir");
-  if(oir) oir.hidden = viva || !A.on || ended;
   sndBtn.title = son ? "Silenciar" : "Activar sonido";
 }
 /* Se reintenta varias veces por si el visor si concede el permiso: donde
    lo concede, el ambiente arranca junto con el video y nadie toca nada.
    Donde no, ningun codigo puede sonar antes de un toque. */
-function tryUnlock(){ if(!A.on || A.live()) return; wakeAudio(); }
+function tryUnlock(){ if(!A.on || A.live() || Casa.abierta) return; wakeAudio(); }      // en la pantalla de la casa manda su propio toque
 /* resume() es asincrono: lo que dependa de que el audio quedo vivo tiene
    que engancharse a su promesa, no correr en la linea siguiente. */
 function wakeAudio(alQuedarVivo){
@@ -1283,7 +1285,7 @@ function wakeAudio(alQuedarVivo){
   if(!A.unlock()) return;
   function listo(){
     if(A.on){
-      A.start();A.announce();
+      A.start();
       if(ended && A.cue==="cenizas")A.buffer("elenco").catch(()=>{});
     }
     paintSnd();
@@ -1398,7 +1400,7 @@ FX.resize(); SELFX.resize();
 /* ===========================================================
    SECUENCIA
    =========================================================== */
-var vid = $("vid"), anim = $("anim"), still = $("still");
+var vid = $("vid"), still = $("still");
 var PARTS = ["logoWrap","bar","ctaGlow","cta","credits"];
 var ended = false, playing = false, clock = [];
 
@@ -1407,6 +1409,7 @@ function titleOn(on){
   $("credits").disabled=!on; $("roster").disabled=!on; $("listen").disabled=!on;
   if(on)SEL.atajo();
   $("title").classList.toggle("ready", on);
+  stage.classList.toggle("intro", !on && !ended);
   $("skip").hidden=ended;
   $("studio").hidden=SEL.abierta;
   $("replayBtn").hidden=!on;
@@ -1417,98 +1420,99 @@ function clearClock(){ clock.forEach(clearTimeout); clock = []; }
 /* El destello es el corte de esta app: tapa el cambio de escena y da el
    golpe de vista. Estaba escrito tres veces con tres variantes; aqui va
    una sola, y `conAro` decide si ademas sale la onda expansiva. */
-function fogonazo(conAro){
-  var f = $("flash"), r = $("ring");
+function fogonazo(){
+  var f = $("flash");
   f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
-  if(conAro){ r.classList.remove("go"); void r.offsetWidth; r.classList.add("go"); }
 }
+function aro(){ var r = $("ring"); r.classList.remove("go"); void r.offsetWidth; r.classList.add("go"); }
 
+/* B138 · LA CASA PRIMERO. En toda apertura, el logo de Neuralia y UN toque. Mientras se mira llega todo lo de la intro (video, musica y golpe), y ese
+   mismo toque enciende el sonido y la echa a andar: no hay un segundo aviso. Quien silencio el juego a proposito sigue en silencio, y aqui mismo se le
+   ofrece volver a encenderlo. */
+var Casa=(function(){
+  var el=$("casa"), txt=$("casaTxt"), ahorra=!!navigator.connection?.saveData;
+  function entra(){
+    if(!Casa.abierta) return;
+    Casa.abierta=false; Casa.desde=performance.now();
+    wakeAudio();
+    if(ahorra){ toTitle(); return; }
+    startVideo();
+    setTimeout(function(){ if(!el.hidden&&!el.classList.contains("sale")) txt.textContent="Cargando…"; },450);
+  }
+  $("casaIr").onclick=entra;
+  $("casaSon").onclick=function(){ A.on=true; try{localStorage.setItem("18z.sound","on");}catch(e){} paintSnd(); entra(); };
+  return {
+    abierta:!document.documentElement.classList.contains("directo"), desde:-1e9, entra:entra,
+    abre:function(){ Casa.abierta=true; document.documentElement.classList.remove("directo"); el.hidden=false; $("casaSon").hidden=A.on;
+      if(A.on){ A.traeGolpe(); if(A.init()) A.buffer("cenizas").catch(function(){}); }
+      if(!REDUCE&&!ahorra) traeIntro().then(ponIntro); },
+    sale:function(){ Casa.abierta=false; if(el.hidden||el.classList.contains("sale")) return; el.classList.add("sale"); setTimeout(function(){ el.hidden=true; },380); }
+  };
+})();
+
+/* `returning`: true = se entra derecho a la portada, sin golpe de vista ni de sonido; "quieta" = movimiento reducido, el golpe suena cuando el logo ya esta. */
 function toTitle(returning=false){
   if(ended) return;
+  Casa.sale();
   $("skip").hidden = true;
   ended = true; playing = false; clearClock();
-  paintSnd();   /* la invitacion grande es de la intro: aqui ya se fue */
-  prefs.set("intro","seen");
-  if(!returning)fogonazo(true);
+  paintSnd();
+  if(!returning)fogonazo();
   $("prologo").classList.remove("roll");
   if(A.started && (!A.song || vid.currentTime<7.35)) A.scene("cenizas",true);
-  if(!returning)A.titleHit();
   clock.push(setTimeout(function(){
     still.classList.add("on");
-    vid.classList.add("gone"); anim.classList.add("gone");
+    vid.classList.add("gone");
     clock.push(setTimeout(function(){ try{ vid.pause(); }catch(e){} }, 380));
     clock.push(setTimeout(sueltaIntro, 700));
     titleOn(true);
+    if(returning!==true) A.golpe(returning?A.PEGA-.02:0);
+    if(!returning) clock.push(setTimeout(aro, A.PEGA*1000));
     if(window.Arena)Arena.prepare(SEL.last);
     FX.on();
     if(A.started)A.buffer("elenco").catch(()=>{});
-  }, returning?0:90));
+  }, returning===true?0:90));
 }
 
-/* La intro ya se fundio: se DEVUELVE su memoria. El video retiene su decodificador, y la animacion de respaldo —la que
-   usa un iPhone en ahorro de bateria, que no deja reproducir solo— son 60 cuadros de 960 x 540: hasta 124 MB. */
-var fuentesVid=[...vid0().querySelectorAll("source")];
-function vid0(){return document.getElementById("vid");}
-function sueltaIntro(){
-  if(!ended) return;
-  var im=document.getElementById("anim"); im.onload=im.onerror=null; im.removeAttribute("src");
-  if(vid0().querySelector("source")){ fuentesVid.forEach(function(s){s.remove();}); try{vid0().load();}catch(e){} }
+/* El video llega ENTERO antes de usarse y se toca desde la memoria: a 60 cuadros, esperar un trozo a la red es un tiron. Pedido asi, ademas, el service
+   worker lo guarda (una respuesta por trozos no se guarda) y la segunda apertura no baja nada. Terminada la intro se devuelve el decodificador. */
+const INTRO="assets/apertura-60.mp4", ESPERA_INTRO=4000;
+var introUrl=null, introLlega=null;
+function traeIntro(){
+  if(!introLlega) introLlega=fetch(INTRO).then(r=>{if(!r.ok) throw new Error("intro "+r.status); return r.blob();})
+    .then(b=>{introUrl=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));}).catch(()=>{introLlega=null;});
+  return introLlega;
 }
-function rearmaIntro(){ if(!vid0().querySelector("source")){ fuentesVid.forEach(function(s){vid0().appendChild(s);}); try{vid0().load();}catch(e){} } }
+function ponIntro(){ if(introUrl&&!ended&&vid.src!==introUrl){ vid.src=introUrl; try{vid.load();}catch(e){} } }
+function sueltaIntro(){ if(ended&&vid.getAttribute("src")){ vid.removeAttribute("src"); try{vid.load();}catch(e){} } }
 
-function armClock(ms){
-  clearClock();
-  clock.push(setTimeout(function(){ A.riser(); }, Math.max(0, ms - 620)));
-  clock.push(setTimeout(toTitle, ms));
-}
-
-/* --- camino 2: WebP animado. Un <img> no depende del permiso de
-       reproduccion automatica, asi que la intro siempre corre. --- */
-var attempt=0, fallback=false, risen=false;
-function useAnim(){
-  if(ended || fallback) return;
-  fallback=true;
-  vid.pause();
-  var current=attempt;
-  anim.onload=function(){
-    if(ended || current!==attempt) return;
-    playing=true;
-    anim.classList.add("on");
-    armClock(5000);
-  };
-  anim.onerror=function(){if(current===attempt) toTitle();};
-  anim.src="assets/intro-anim.webp";
-  clock.push(setTimeout(toTitle,3500));
-}
-
+var attempt=0, risen=false;
 function startVideo(){
   var current=++attempt;
-  ended=playing=fallback=risen=false;
+  ended=playing=risen=false;
   clearClock();
   titleOn(false); FX.off();
   still.classList.remove("on");
   vid.classList.remove("gone");
-  anim.classList.remove("gone","on");
-  anim.onload=anim.onerror=null; anim.removeAttribute("src");
-  if(REDUCE){ vid.pause(); toTitle(true); return; }
-  rearmaIntro();
+  if(REDUCE){ vid.pause(); toTitle("quieta"); return; }
   $("prologo").classList.remove("roll");
   vid.muted=true; vid.playsInline=true;
-  try{
-    vid.currentTime=0; vid.playbackRate=1; A.pendingTitle=false; A.scene("cenizas",true);
-    // Dar al decodificador una breve ventaja en dispositivos con autoplay.
-    const ready=A.on && A.init()?A.buffer("cenizas").catch(()=>{}):Promise.resolve();
-    var play=Promise.race([ready,new Promise(r=>setTimeout(r,3200))]).then(()=>{
-      if(current===attempt&&!ended&&!document.hidden)return vid.play();
-    });
-    if(play) play.catch(function(){if(current===attempt && !document.hidden) useAnim();});
-  }catch(e){ useAnim(); }
-  clock.push(setTimeout(function(){if(!playing) useAnim();},6800));
+  A.scene("cenizas",true); A.traeGolpe();
+  // Todo a la vez, y con plazo: con mala senal la intro se salta, no se espera.
+  const listos=Promise.all([traeIntro(), A.on&&A.init()?A.buffer("cenizas").catch(()=>{}):0]);
+  Promise.race([listos,new Promise(r=>setTimeout(r,ESPERA_INTRO))]).then(()=>{
+    if(current!==attempt||ended)return;
+    if(!introUrl){toTitle();return;}
+    ponIntro();
+    if(vid.currentTime)vid.currentTime=0;
+    if(!document.hidden)return vid.play();
+  }).catch(()=>{if(current===attempt && !document.hidden) toTitle();});
+  clock.push(setTimeout(function(){if(!playing) toTitle();},ESPERA_INTRO+2500));
   clock.push(setTimeout(toTitle,16500));
 }
 vid.addEventListener("playing",function(){
-  if(ended || fallback){vid.pause();return;}
-  playing=true;
+  if(ended){vid.pause();return;}
+  playing=true; Casa.sale();
   if(A.started && (!A.song || A.stalled || Math.abs(A.ctx.currentTime-A.origin-vid.currentTime)>.10))A.scene("cenizas",true);
   A.stalled=false;
   const prologo=$("prologo");
@@ -1516,7 +1520,7 @@ vid.addEventListener("playing",function(){
   for(const a of prologo.getAnimations()){a.currentTime=vid.currentTime*1000;a.play();}
 });
 vid.addEventListener("waiting",()=>{
-  if(ended || fallback)return;
+  if(ended)return;
   for(const a of $("prologo").getAnimations())a.pause();
   if(playing && A.track){
     A.stalled=true;
@@ -1524,15 +1528,16 @@ vid.addEventListener("waiting",()=>{
   }
 });
 vid.addEventListener("timeupdate",function(){
-  if(ended || fallback || !vid.duration) return;
+  if(ended || !vid.duration) return;
   if(!risen && vid.duration-vid.currentTime<0.62){risen=true; A.riser();}
 });
-vid.addEventListener("ended",function(){if(!fallback) toTitle();});
-vid.addEventListener("error",function(){if(attempt) useAnim();});
+vid.addEventListener("ended",function(){toTitle();});
+vid.addEventListener("error",function(){if(attempt && vid.getAttribute("src")) toTitle();});
 
 /* ---------- toque en cualquier parte ---------- */
 function onTap(e){
   if(!$("arena").hidden || !$("album").hidden) return;
+  if(Casa.abierta || performance.now()-Casa.desde<700) return;      // el toque de la casa —o el segundo de un doble toque— no se salta la intro
   var blocked=A.on && !A.live();
   if(e && e.target && e.target.closest && e.target.closest("#tools")) return;
   /* Destrabar va PRIMERO: un toque es un gesto valido para el navegador
@@ -1556,6 +1561,7 @@ document.addEventListener("pointerdown", onTap);
 document.addEventListener("keydown", function(e){
   if(!$("arena").hidden || !$("album").hidden) return;
   if(SEL.abierta) return;
+  if(Casa.abierta){ if((e.key==="Enter"||e.key===" ")&&!e.target.closest?.("#casa")){ e.preventDefault(); Casa.entra(); } return; }
   var f = document.activeElement;
   if(f && (f.tagName === "BUTTON" || f.tagName === "A")) return;
   if(e.key==="Enter"||e.key===" "){ e.preventDefault(); onTap(null); }
@@ -1724,10 +1730,10 @@ document.addEventListener("visibilitychange", function(){
   if(document.hidden){
     if(A.ctx && A.ctx.state==="running") A.ctx.suspend();
     try{ vid.pause(); }catch(e){}
-  } else {
+  } else if(!Casa.abierta){
     if(A.on && A.ctx && !A.live()) A.ctx.resume().then(function(){ A.start(); paintSnd(); }, function(){});
     else tryUnlock();
-    if(!ended && !fallback){ vid.play().catch(useAnim); }
+    if(!ended && attempt && vid.getAttribute("src")){ vid.play().catch(()=>toTitle()); }
   }
 });
 
@@ -1910,12 +1916,13 @@ document.addEventListener("click",e=>{
 },true);
 /* ---------- arranque ---------- */
 paintSnd();
-if(Rastro.pendiente || laboratorio18 || prefs.get('intro')==='seen' || navigator.connection?.saveData)toTitle(true);
-else startVideo();
-if(A.on && A.init()){
-  if(A.live()) wakeAudio();
-  else A.ctx.resume().then(tryUnlock,paintSnd);
-}
+if(laboratorio18 || Rastro.pendiente && etapaAbierta(Rastro.pendiente.via)){
+  toTitle(true);
+  if(A.on && A.init()){
+    if(A.live()) wakeAudio();
+    else A.ctx.resume().then(tryUnlock,paintSnd);
+  }
+}else{ stage.classList.add("intro"); Casa.abre(); }
 /* UN GESTO ES UN GESTO, VENGA DE DONDE VENGA.
 
    `onTap` ya destrababa el sonido, pero solo cuando el toque LLEGABA a
