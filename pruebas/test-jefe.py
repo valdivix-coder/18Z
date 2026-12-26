@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     pg.add_init_script(ayuda.SIN_AVISO)
     fallos = []; pg.on("pageerror", lambda e: fallos.append(str(e)))
     pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=INY))
-    pg.goto(ayuda.servidor()); pg.tap("#skip"); pg.wait_for_selector("#title.ready")
+    pg.goto(ayuda.servidor()); pg.tap("#casaIr"); pg.tap("#skip"); pg.wait_for_selector("#title.ready")
     run = lambda js: pg.evaluate("s=>probe(s)", "(()=>{cancelAnimationFrame(frame);" + js + "})()")
 
     def abrir(h="pedrito", asis=False, pelea=True):

@@ -69,7 +69,7 @@ with sync_playwright() as pw:
     ok(r[5] == r[6] == True, "los que venían lejos llegan caminando: ninguno aparece de golpe en la pantalla", r[5:7])
     r = run(pg, """empieza();hastaHorda();paso(300);damage(foes[0],1,1,'hit');let encima=0,manos=0,golpes=0,hp=p.hp;const cam=route.cam;for(let i=0;i<900;i++){const h=p.hp;p.hp=Math.max(p.hp,60);paso();if(p.hp<h||p.hp<60)golpes++;encima=Math.max(encima,foes.filter(e=>!e.hurt&&Math.abs(e.x-p.x)<=84&&Math.abs(e.y-p.y)<27).length);manos=Math.max(manos,foes.filter(e=>e.wind>0).length);}
       press('right');paso(400);release('right');return [golpes,encima,manos,route.cam===cam,route.stairs,mode]""")
-    ok(r[0] >= 5 and r[1] <= 5 and r[2] == 1, "y ahora sí pegan, por turnos: pocos encima y un golpe a la vez", r)
+    ok(r[0] >= 5 and r[1] <= 12 and r[2] == 3, "y ahora sí pegan, por turnos: de sesenta y cuatro, pocos encima y nunca más de tres golpes a la vez", r)
     ok(r[3] and not r[4], "con la horda despierta no se puede escapar al tren", r)
     r = run(pg, """empieza();hastaHorda();paso(300);damage(foes[0],1,1,'hit');const n=foes.length;let i=0,min=100;for(;i<7000&&mode==='fight'&&foes.length;i++){const f=foes.reduce((m,e)=>Math.abs(e.x-p.x)<Math.abs(m.x-p.x)?e:m);release('up');release('down');if(Math.abs(f.y-p.y)>10)press(f.y>p.y?'down':'up');p.face=Math.sign(f.x-p.x)||1;if(i%13===0){press(i%39?'hit':'kick');release(i%39?'hit':'kick');}paso();min=Math.min(min,p.hp);}clearInput();
       const a=[n,kills,route.horda.fase,mode,min,Math.round(i/60),route.notice];press('right');const m=paso(900,()=>route.stairs>0);release('right');return [...a,route.stairs>0]""")

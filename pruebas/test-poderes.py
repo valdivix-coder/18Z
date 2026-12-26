@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     pg = b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True).new_page(); pg.set_default_timeout(15000)
     fallos = []; pg.on("pageerror", lambda e: fallos.append(str(e)))
     pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=INY))
-    pg.goto(ayuda.servidor()); pg.tap("#skip"); pg.wait_for_selector("#title.ready")
+    pg.goto(ayuda.servidor()); pg.tap("#casaIr"); pg.tap("#skip"); pg.wait_for_selector("#title.ready")
     run = lambda js: pg.evaluate("s=>probe(s)", "(()=>{cancelAnimationFrame(frame);reset();mode='fight';assisted=false;foes=[];reserve=[];next=1e9;p.x=480;p.y=421;" + Z + js + "})()")
     abre = lambda h: pg.evaluate("async h=>{if(probe('mode')!=='off')probe('exit()');await Arena.open(GRILLA.find(x=>x.id===h),false);}", h)
 

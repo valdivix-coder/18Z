@@ -151,7 +151,7 @@ def main():
                f"{ft} px = {ffrac*100:.3f}%")
 
     # los archivos fijos que la app necesita
-    for n in ["sel-mod.webp", "sel-bg.webp", "logo.webp", "intro-frame0.webp", "intro-anim.webp"]:
+    for n in ["sel-mod.webp", "sel-bg.webp", "logo.webp", "intro-frame0.webp"]:
         ok(os.path.exists(os.path.join(ASSETS, n)), f"existe {n}")
     # nada muerto: todo p-/f- corresponde a alguien de la lista
     sueltos = sorted({f[2:-5] for f in os.listdir(ASSETS)

@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     p.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',
         body=source.replace('  return {open,prepare','window.probe=f=>eval(f); return {open,prepare')))
     p.goto(ayuda.servidor())
-    p.tap('#skip')
+    p.tap('#casaIr'); p.tap('#skip')
     # La pata se elige igual que al cambiar de personaje dentro del vagón,
     # que es el camino que ya existe en produccion (`exit(true)`).
     p.evaluate("SEL.entrar('metro')")
@@ -519,7 +519,7 @@ with sync_playwright() as pw:
         src = (Path(ayuda.RAIZ)/'demo.js').read_text()
         pg.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',
             body=src.replace('  return {open,prepare','window.probe=f=>eval(f); return {open,prepare')))
-        pg.goto(ayuda.servidor()); pg.tap('#skip'); pg.wait_for_selector('#title.ready')
+        pg.goto(ayuda.servidor()); pg.tap('#casaIr'); pg.tap('#skip'); pg.wait_for_selector('#title.ready')
         pg.evaluate("""([h,g,x])=>{localStorage.setItem('18z.hero',h);
           if(g!==null)localStorage.setItem('18z.metro.v1.pedrito',typeof g==='string'?g:JSON.stringify(g));
           for(const [k,v] of Object.entries(x||{}))localStorage.setItem(k,v);}""",[hero,guardado,extra])

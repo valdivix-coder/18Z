@@ -62,7 +62,7 @@ with sync_playwright() as pw:
         for name, passed, *detail in results:
             ok(passed, 'R11 '+name, detail)
     if pg.evaluate("typeof crearPulgar==='function'"):
-        pg.tap('#skip')
+        pg.tap('#casaIr'); pg.tap('#skip')
         pg.wait_for_selector('#title.ready')
         pg.evaluate('void Arena.open(SEL.last,false)')
         pg.wait_for_function("Arena.state.mode==='fight'")

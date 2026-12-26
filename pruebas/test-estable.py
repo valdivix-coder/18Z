@@ -48,7 +48,7 @@ async def main():
         pg.on("pageerror", lambda e: errores.append(str(e)))
         await pg.goto(ayuda.servidor())
         await pg.wait_for_timeout(900)
-        await pg.tap("#skip")
+        await pg.tap("#casaIr"); await pg.tap("#skip")
         await pg.wait_for_selector("#title.ready")
         await pg.evaluate('void Arena.open(SEL.last,false)')
         await pg.wait_for_function("Arena.state.mode==='fight'")

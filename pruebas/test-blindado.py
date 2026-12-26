@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         pg = ctx.new_page(); pg.set_default_timeout(12000)
         fallos = []; pg.on("pageerror", lambda e: fallos.append(str(e)))
         pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=INY))
-        pg.goto(ayuda.servidor()); pg.tap("#skip"); pg.wait_for_selector("#title.ready")
+        pg.goto(ayuda.servidor()); pg.tap("#casaIr"); pg.tap("#skip"); pg.wait_for_selector("#title.ready")
         pg.evaluate("h=>localStorage.setItem('18z.hero',h)", "pedrito"); pg.reload(); pg.wait_for_selector("#title.ready")
         pg.evaluate("h=>{SEL.entrar(true);document.querySelectorAll('#slots .slot')[GRILLA.findIndex(x=>x.id===h)].click()}", "pedrito"); pg.wait_for_timeout(450)
         pg.tap("#goBtn"); pg.wait_for_function("Arena.state.mode==='fight'")

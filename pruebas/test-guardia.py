@@ -46,7 +46,7 @@ async def main():
         pg.on("pageerror", lambda e: errores.append(str(e)))
         await pg.goto(ayuda.servidor())
         await pg.wait_for_timeout(800)
-        await pg.tap("#skip")
+        await pg.tap("#casaIr"); await pg.tap("#skip")
         await pg.wait_for_selector("#title.ready")
         await pg.tap("#cta")
         await pg.wait_for_timeout(1400)

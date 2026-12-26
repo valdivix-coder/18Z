@@ -120,7 +120,7 @@ async def main():
             await liberar_carga.wait()
             await r.continue_()
         await pt.route("**/assets/combate-pedrito.webp*", _tarde)
-        await pt.goto(ayuda.servidor()); await pt.tap("#skip"); await pt.wait_for_selector("#title.ready")
+        await pt.goto(ayuda.servidor()); await pt.tap("#casaIr"); await pt.tap("#skip"); await pt.wait_for_selector("#title.ready")
         ses = await ctx.new_cdp_session(pt)
         async def centro(sel):
             bb = await pt.locator(sel).bounding_box()

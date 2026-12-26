@@ -38,6 +38,10 @@ SIN_AVISO = "try{localStorage.removeItem('18z.viva.v1')}catch{}"
 # El papel de Paco Zombie NO se puede dar por leido asi: quien recorra la etapa entera tiene que leerlo (`LEE`).
 VISTO = ("<script>try{for(const h of ['pedrito','lamon','eltono','tatan','lamami','elboris','tiaevelyn','falzate'])"
          "if(!localStorage.getItem('18z.visto.v1.'+h))localStorage.setItem('18z.visto.v1.'+h,'{\"intro\":1,\"tele\":1,\"kiosco\":1}')}catch{}</script>")
+# B138 · En toda apertura el juego muestra primero la firma de Neuralia y espera UN toque. La PRIMERA vez de cada sesion de prueba eso pasa tal cual
+# —las suites tocan `#casaIr` y despues `#skip`, como una persona—; al RECARGAR, el servidor de pruebas pasa derecho a la portada, para que quien mide
+# guardados no vuelva a ver la intro. El juego publicado no tiene ningun atajo. Quien mide la pantalla de la casa pide `servidor(casa=True)`: test-casa.
+CASA = ("<script>try{if(localStorage.getItem('18z.prueba.casa')){ended||toTitle(true);}else localStorage.setItem('18z.prueba.casa','1');}catch{}</script>")
 # Para los recorridos automaticos: pasa todas las paginas abiertas y deja el juego en marcha.
 LEE = "(()=>{while(Historia.abierta){const r=performance.now;performance.now=()=>r.call(performance)+1e4;Historia.avanzar();performance.now=r;}cancelAnimationFrame(frame);})()"
 
@@ -64,7 +68,7 @@ class _H(http.server.SimpleHTTPRequestHandler):
         # el anfitrion real manda charset; sin esto salen acentos rotos y
         # una prueba de texto falla por el motivo equivocado
         return "text/html; charset=utf-8" if t == "text/html" else t
-    historia = False
+    historia = casa = False
     reglas = ()                       # las cabeceras de vercel.json, cuando se piden: el juego se prueba BAJO su politica real
     def end_headers(self):
         ruta = self.path.split("?")[0]
@@ -74,9 +78,11 @@ class _H(http.server.SimpleHTTPRequestHandler):
                     if k.lower() != "content-type": self.send_header(k, v)
         super().end_headers()
     def do_GET(self):
-        if not self.historia and self.path.split("?")[0] in ("/", "/inicio.html"):
+        if not (self.historia and self.casa) and self.path.split("?")[0] in ("/", "/inicio.html"):
             with open(JUEGO, "rb") as f:
-                d = f.read().replace(b'<script src="identidad.js', VISTO.encode() + b'<script src="identidad.js', 1)
+                d = f.read()
+            if not self.historia: d = d.replace(b'<script src="identidad.js', VISTO.encode() + b'<script src="identidad.js', 1)
+            if not self.casa: d = d.replace(b'<script src="game/historia.js', CASA.encode() + b'<script src="game/historia.js', 1)
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(d))); self.end_headers(); self.wfile.write(d)
             return
@@ -96,11 +102,11 @@ def _reglas():
     with open(os.path.join(RAIZ, "vercel.json"), encoding="utf-8") as f:
         return [(h["source"], [(c["key"], c["value"]) for c in h["headers"]]) for h in json.load(f)["headers"]]
 
-def servidor(historia=False, politica=False):
+def servidor(historia=False, politica=False, casa=False):
     """Levanta el juego en un puerto libre. Uno por proceso, asi que las
     suites no se estorban entre si al correr en serie o en paralelo."""
     s = socket.socket(); s.bind(("127.0.0.1", 0)); puerto = s.getsockname()[1]; s.close()
-    srv = socketserver.TCPServer(("127.0.0.1", puerto), type("_Hs", (_H,), {"historia": historia, "reglas": _reglas() if politica else ()}))
+    srv = socketserver.TCPServer(("127.0.0.1", puerto), type("_Hs", (_H,), {"historia": historia, "casa": casa, "reglas": _reglas() if politica else ()}))
     srv.allow_reuse_address = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{puerto}/inicio.html"
@@ -155,6 +161,7 @@ async def abrir(pw, ancho=844, alto=390, con_audio=False, **kw):
     pg.on("response", lambda r: malas.append((r.status, r.url.rsplit("/", 1)[-1]))
           if r.status >= 400 and "favicon" not in r.url else None)
     await pg.goto(servidor())
+    await pg.click("#casaIr")
     await pg.wait_for_timeout(900)
     return b, pg, errores, malas
 

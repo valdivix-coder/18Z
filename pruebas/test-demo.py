@@ -12,13 +12,11 @@ async def main():
         errors=[]
         pg.on("pageerror",lambda err: errors.append(str(err)))
         await pg.goto(ayuda.servidor())
-        await pg.wait_for_function('vid.currentTime > 0.25 || fallback')
-        ok(await pg.evaluate('playing || fallback'), 'intro sin gesto')
-        before=await pg.evaluate("vid.currentTime")
-        if not await pg.evaluate("A.live()"):
-            await pg.tap("#sndBtn")
-        await pg.wait_for_function("A.live() && !!A.song")
-        ok(await pg.evaluate("vid.currentTime") >= before, "encender no rebobina")
+        await pg.tap("#casaIr")
+        await pg.wait_for_function('vid.currentTime > 0.25')
+        ok(await pg.evaluate('playing && A.live() && !!A.song'), 'un toque: corre la intro y suena la música')
+        await pg.tap("#sndBtn"); await pg.tap("#sndBtn"); before=await pg.evaluate("vid.currentTime"); await pg.wait_for_timeout(200)
+        ok(await pg.evaluate("vid.currentTime") > before and await pg.evaluate("A.on"), "silenciar y encender no detiene ni rebobina la intro")
         await pg.tap("#skip")
         await pg.wait_for_selector("#title.ready")
         ok(await pg.evaluate("!document.querySelector('#cast')"),"portada sin reparto")

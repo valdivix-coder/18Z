@@ -1,4 +1,4 @@
-"""Marca original, intro, narrador y reproductor de las seis composiciones."""
+"""Marca original, intro, golpe del logo y reproductor de las seis composiciones."""
 import asyncio
 from playwright.async_api import async_playwright
 import ayuda
@@ -10,12 +10,11 @@ async def main():
         await pg.wait_for_function('vid.currentTime>0')
         await pg.wait_for_function('!!A.song && vid.currentTime>.45')
         ok(await pg.evaluate('Math.abs(A.ctx.currentTime-A.origin-vid.currentTime)<.20'),"reloj del prólogo")
-        ok(await pg.evaluate('Math.abs(vid.duration-7.5)<.06'),"duración de apertura")
-        await pg.wait_for_function('!!A.narrator',timeout=13000)
-        ok(await pg.evaluate("A.cue==='cenizas' && A.narrator.buffer.duration>=14.9"),"locución del título")
-        await pg.wait_for_timeout(1200)
-        ok(await pg.evaluate("A.track.gain.value<.36 && A.titleUntil>A.ctx.currentTime"),"la música cede a la voz")
-        await pg.wait_for_function("!A.narrator && A.track.gain.value>.60",timeout=6000)
+        ok(await pg.evaluate('Math.abs(vid.duration-7.467)<.03'),"duración de apertura")
+        await pg.wait_for_function('A.golpeHasta>0',timeout=13000)
+        await pg.wait_for_timeout(500)
+        ok(await pg.evaluate("A.cue==='cenizas' && A.track.gain.value<.36 && A.golpeHasta>A.ctx.currentTime"),"la música cede al golpe del logo")
+        await pg.wait_for_function("A.golpeHasta<A.ctx.currentTime && A.track.gain.value>.60",timeout=6000)
         ok(await pg.evaluate("A.cue==='cenizas'"),"regresa la música después del título")
         ok(await pg.evaluate("logoWrap.firstElementChild.src.endsWith('/logo.webp') && !document.querySelector('#cast')"),"logo clásico")
         ok(await pg.evaluate("roster.hidden && cta.textContent.includes('JUGAR') && !document.body.innerText.includes('PRÁCTICA')"),"sin partida guardada no se ofrece seguir, y la practica no existe")

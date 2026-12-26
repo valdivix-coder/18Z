@@ -33,7 +33,7 @@ def contexto(browser, lefty):
     fallos = []; pg.on("pageerror", lambda e: fallos.append(str(e)))
     pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript",
         body=SRC.replace("  return {open,prepare", "window.probe=f=>eval(f); return {open,prepare")))
-    pg.goto(ayuda.servidor()); pg.tap("#skip"); pg.wait_for_selector("#title.ready")
+    pg.goto(ayuda.servidor()); pg.tap("#casaIr"); pg.tap("#skip"); pg.wait_for_selector("#title.ready")
     pg.evaluate("localStorage.setItem('18z.hero','pedrito')"); pg.reload(); pg.wait_for_selector("#title.ready")
     return ctx, pg, fallos
 

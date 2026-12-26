@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     p.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',
         body=source.replace('  return {open,prepare','window.probe=f=>eval(f); return {open,prepare')))
     p.goto(ayuda.servidor())
-    p.tap('#skip')
+    p.tap('#casaIr'); p.tap('#skip')
     p.tap('#cta')
     p.tap('#goBtn')
     p.wait_for_function("Arena.state.mode==='fight'")

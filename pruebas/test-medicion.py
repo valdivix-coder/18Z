@@ -54,7 +54,7 @@ with sync_playwright() as pw:
     pg=browser.new_page(viewport=dict(width=844,height=390))
     pg.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',body=source))
     pg.goto(ayuda.servidor())
-    pg.click('#skip')
+    pg.click('#casaIr'); pg.click('#skip')
     pg.evaluate('void Arena.open(SEL.last,false)')
     pg.wait_for_function("Arena.state.mode==='fight'")
     pg.keyboard.press('j')

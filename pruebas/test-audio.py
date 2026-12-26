@@ -65,7 +65,7 @@ async def main():
         ok(pint["pressed"] == "true", "y lo dice para quien no ve la pantalla", pint["pressed"])
 
         # --- todos los sonidos de la seleccion existen y no revientan ---
-        for s in ["fx", "clang", "pick", "deny", "goHit", "coin", "blip", "titleHit", "step", "riser"]:
+        for s in ["fx", "clang", "pick", "deny", "goHit", "coin", "blip", "golpe", "step", "riser"]:
             tipo = await pg.evaluate(f"typeof A.{s}")
             ok(tipo == "function", f"existe el sonido A.{s}()", tipo)
         err = await pg.evaluate("""(()=>{ try{ A.fx("power"); A.clang(1); A.pick();
@@ -119,15 +119,11 @@ async def main():
            estados)
         await b4.close()
 
-        # Y la invitacion grande solo existe mientras la intro corre.
+        # Y el aviso de encender el sonido se va solo en cuanto suena.
         b3, pg3, _, _ = await abrir_sin_autoplay(pw)
-        ok(not await pg3.evaluate("document.getElementById('oir').hidden"),
-           "durante la intro se invita a oir, en grande y al centro")
-        await pg3.evaluate("A.ctx.resume()")
-        await pg3.wait_for_timeout(400)
-        await pg3.evaluate("paintSnd()")
-        ok(await pg3.evaluate("document.getElementById('oir').hidden"),
-           "y se va sola en cuanto el sonido suena")
+        ok(not await pg3.evaluate("enableAudio.hidden"), "sin gesto todavia, la portada dice como encender el sonido")
+        await pg3.tap("#cta"); await pg3.wait_for_timeout(400)
+        ok(await pg3.evaluate("enableAudio.hidden && A.live()"), "y el aviso se va con el primer toque, sea cual sea")
         await b3.close()
     ayuda.resumen("test-audio")
 
@@ -139,7 +135,8 @@ async def abrir_sin_autoplay(pw):
     err = []
     pg.on("pageerror", lambda e: err.append(str(e)))
     await pg.goto(ayuda.servidor())
-    await pg.wait_for_timeout(900)
+    # como quien vuelve a una partida cortada: la portada sin haber tocado nada todavia (en una apertura normal el toque de la casa ya encendio el sonido)
+    await pg.evaluate("toTitle(true)"); await pg.wait_for_timeout(900)
     return b, pg, err, None
 
 

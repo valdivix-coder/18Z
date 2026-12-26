@@ -20,13 +20,13 @@ with sync_playwright() as pw:
     U = ayuda.servidor(); fallos = []
 
     def contexto():
-        return b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True)
+        c = b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True); c.add_init_script("window.TODO_ABIERTO=true"); return c      # corta tambien en la Fonda, que hoy esta en desarrollo
 
     def pagina(ctx, espera="#title.ready"):
         pg = ctx.new_page(); pg.set_default_timeout(12000); pg.on("pageerror", lambda e: fallos.append(str(e)))
         pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=INY))
         pg.goto(U)
-        if espera == "#title.ready" and pg.evaluate("!skip.hidden"): pg.tap("#skip")
+        if espera == "#title.ready" and pg.evaluate("!skip.hidden"): pg.tap("#casaIr"); pg.tap("#skip")
         pg.wait_for_selector(espera); return pg
 
     def pelea(pg, h="pedrito", via="true"):
@@ -106,10 +106,10 @@ with sync_playwright() as pw:
     # ---------- 4 · la memoria que se devuelve, y la que NO se bota ----------
     ctx = contexto(); pg = ctx.new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: fallos.append(str(e))); pedidos = []
     pg.on("request", lambda q: pedidos.append(q.url.split("/")[-1]))
-    pg.goto(U); pg.wait_for_function("!skip.hidden"); pg.evaluate("useAnim()"); pg.wait_for_function("anim.complete && anim.naturalWidth>0"); pg.tap("#skip"); pg.wait_for_selector("#title.ready"); pg.wait_for_timeout(1000)
-    ok(pg.evaluate("!anim.getAttribute('src') && !vid.querySelector('source')"), "terminada la intro se sueltan el video y la animacion de respaldo")
-    pg.evaluate("startVideo()"); pg.wait_for_timeout(300)
-    ok(pg.evaluate("vid.querySelectorAll('source').length") == 3, "y repetir la intro los vuelve a poner")
+    pg.goto(U); pg.tap("#casaIr"); pg.wait_for_function("vid.currentTime>.2"); pg.tap("#skip"); pg.wait_for_selector("#title.ready"); pg.wait_for_timeout(1000)
+    ok(pg.evaluate("!vid.getAttribute('src') && vid.networkState===0"), "terminada la intro se suelta el decodificador del video")
+    pg.evaluate("startVideo()"); pg.wait_for_function("vid.currentTime>.2")
+    ok(len([x for x in pedidos if x.startswith("apertura")]) == 1, "y repetir la intro la vuelve a tocar desde la memoria, sin bajarla otra vez", pedidos[-5:])
     pg.evaluate("toTitle()"); pg.wait_for_selector("#title.ready")
     pg.evaluate("Arena.open(GRILLA.find(x=>x.id==='eltono'),false)"); pg.wait_for_function("Arena.state.mode==='fight'"); pg.evaluate("document.getElementById('pause').click();document.getElementById('exit').click()")
     n = len([x for x in pedidos if "eltono" in x and x.startswith(("combate", "camina"))]); pg.evaluate("Arena.open(GRILLA.find(x=>x.id==='lamon'),false)"); pg.wait_for_function("Arena.state.mode==='fight'"); pg.evaluate("document.getElementById('pause').click();document.getElementById('exit').click()")

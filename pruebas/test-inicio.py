@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         for name in ids:
             rect=page.locator('#'+name).bounding_box()
             ok(rect and rect['x']>=0 and rect['y']>=0 and rect['x']+rect['width']<=page.viewport_size['width']+.1 and min(rect['width'],rect['height'])>=47.99 and rect['y']+rect['height']<=page.viewport_size['height']+.1,'botón visible de 48 px '+name,rect)
-    page.tap('#skip')
+    page.tap('#casaIr'); page.tap('#skip')
     page.wait_for_selector('#title.ready')
     page.wait_for_timeout(800)
     targets('cta','listen','sndBtn')
@@ -123,7 +123,7 @@ with sync_playwright() as pw:
         fallos=[];pg.on('pageerror',lambda e:fallos.append(str(e)))
         pg.route('**/demo.js*',lambda r:r.fulfill(content_type='application/javascript',
             body=SRC.replace('  return {open,prepare','window.probe=f=>eval(f); return {open,prepare')))
-        pg.goto(ayuda.servidor());pg.tap('#skip');pg.wait_for_selector('#title.ready')
+        pg.goto(ayuda.servidor());pg.tap('#casaIr'); pg.tap('#skip');pg.wait_for_selector('#title.ready')
         pg.evaluate("localStorage.setItem('18z.hero','pedrito')");pg.reload();pg.wait_for_selector('#title.ready')
         pg.tap('#cta');pg.tap('#goBtn');pg.wait_for_function("Arena.state.mode==='fight'")
         pg.evaluate("l=>{arena.classList.toggle('lefty',l)}",lefty)
