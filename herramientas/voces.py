@@ -1,6 +1,6 @@
 """Esfuerzos originales de los luchadores, por síntesis. Python con scipy y ffmpeg.
 
-B138: el banco ya no parte con la voz que decía el nombre del juego; ahí suena `golpe.py`. Quedan diez segundos, un esfuerzo por segundo, y el juego los
+B138: el banco ya no parte con la voz que decía el nombre del juego; ahí suena `trueno.py`. Quedan diez segundos, un esfuerzo por segundo, y el juego los
 sigue llamando 5 a 14 (`A.voice` les resta cinco). El `assets/voces-58.mp3` publicado se recortó del banco anterior para conservar las mismas tomas."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

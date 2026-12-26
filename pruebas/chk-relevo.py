@@ -8,7 +8,7 @@ from ayuda import ok
 sys.path.insert(0, str(Path(ayuda.RAIZ) / "herramientas"))
 import relevo
 
-ok(relevo.comprobar_documentos().startswith("DEMO "), "versión y enlaces locales vigentes")
+ok(relevo.comprobar_documentos().startswith("B1"), "versión y enlaces locales vigentes")
 texto = relevo.FICHAS.read_text(encoding="utf-8")
 fichas = relevo.leer(texto)
 pendientes = sum(not tarea[1] for _, grupo in relevo.PLAN for tarea in grupo)

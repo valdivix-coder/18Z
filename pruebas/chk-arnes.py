@@ -148,15 +148,15 @@ def main():
         ok(mb.group(1) == versiones.pop(),
            "y el BUILD del service worker es el mismo que el `?v=` del juego",
            f"sw {mb.group(1)}")
-    # El numero a la vista en la portada tiene que ser el mismo: es la
+    # El numero a la vista (en la pausa, desde la B140) tiene que ser el mismo: es la
     # primera comprobacion ante cualquier «me sigue apareciendo la
     # version anterior», y un rotulo que miente es peor que ninguno.
-    mv = re.search(r"· B(\d+)", html)
-    ok(bool(mv), "la portada muestra el numero de version")
+    mv = re.search(r'<small id="version">18Z · NEURALIA · B(\d+)</small>', html)
+    ok(bool(mv), "la pausa muestra el numero de version")
     if mv and mb:
         ok(mv.group(1) == mb.group(1),
            "y el numero que se ve es el que corre",
-           f"portada B{mv.group(1)} · sw {mb.group(1)}")
+           f"pausa B{mv.group(1)} · sw {mb.group(1)}")
     ms = re.search(r'var SELLO = "([0-9a-f]+)";', sw)
     ok(bool(ms), "sw.js lleva el sello del armazon")
     if ms:

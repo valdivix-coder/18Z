@@ -198,7 +198,7 @@ async def main():
         # N4 · salir y reabrir 30 veces por las vias de siempre: exactamente una pantalla interactiva
         async def pantallas():
             return await pt.evaluate("""()=>[SEL.abierta,!arena.hidden,!album.hidden,
-              !studio.hidden&&!SEL.abierta&&arena.hidden&&album.hidden].filter(Boolean).length""")
+              title.classList.contains('ready')&&!SEL.abierta&&arena.hidden&&album.hidden].filter(Boolean).length""")
         malos = []; albumes = 0
         for i in range(30):
             if await pt.evaluate("!arena.hidden"):
@@ -210,7 +210,7 @@ async def main():
                 if await pt.evaluate("SEL.abierta"):
                     await pt.tap("#back"); await pt.wait_for_timeout(300)
                 try:
-                    await pt.wait_for_function("!listen.disabled&&!listen.hidden&&!studio.hidden", timeout=5000)
+                    await pt.wait_for_function("!listen.disabled&&!listen.hidden&&!SEL.abierta", timeout=5000)
                     await pt.tap("#listen"); await pt.wait_for_timeout(200)
                     albumes += 1
                     if await pantallas() != 1: malos.append((i, "album"))

@@ -131,12 +131,12 @@ def comprobar_documentos():
             local = ruta.parent / destino.split("#")[0]
             exigir(archivo(local), f"Enlace local roto en {rel}: {destino}")
     portada = (RAIZ / "inicio.html").read_text(encoding="utf-8")
-    version = re.search(r"DEMO [0-9.]+ · B\d+", portada)
-    exigir(version, "No se reconoce la versión en la portada")
-    demo = version[0].split(" · ")[0].title()
+    version = re.search(r"NEURALIA · (B\d+)", portada)      # desde la B140 el número se lee en la pausa: la portada va limpia
+    exigir(version, "No se reconoce la versión en la pausa")
     cabecera = (RAIZ / "README.md").read_text(encoding="utf-8").splitlines()[0]
-    exigir(demo in cabecera and demo in PLAN[1][0], f"Revisar README y PLAN para {demo}")
-    return version[0]
+    demo = re.search(r"Demo [0-9.]+", cabecera)
+    exigir(demo and demo[0] in PLAN[1][0], "Revisar README y PLAN: no nombran la misma etapa")
+    return version[1]
 
 
 def main():

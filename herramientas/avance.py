@@ -121,7 +121,7 @@ def dibuja(destino):
     from PIL import Image, ImageDraw, ImageFont
     import re
     raiz = Path(__file__).resolve().parents[1]
-    version = re.search(r"DEMO [0-9.]+ · B\d+", (raiz / "inicio.html").read_text()).group()
+    version = re.search(r"NEURALIA · (B\d+)", (raiz / "inicio.html").read_text()).group(1)
     hechas = sum(t[1] for _, ts in PLAN for t in ts)
     total = sum(len(ts) for _, ts in PLAN)
     pct = hechas / total

@@ -152,7 +152,7 @@ with sync_playwright() as pw:
 
         def pantallas():
             return pg.evaluate("""()=>[SEL.abierta,!arena.hidden,!album.hidden,
-              !studio.hidden&&!SEL.abierta&&arena.hidden&&album.hidden].filter(Boolean).length""")
+              title.classList.contains('ready')&&!SEL.abierta&&arena.hidden&&album.hidden].filter(Boolean).length""")
         for n in range(NAVEGACIONES):
             tipo = n % 5
             if pg.evaluate("!arena.hidden"):

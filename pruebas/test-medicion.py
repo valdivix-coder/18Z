@@ -85,11 +85,11 @@ with sync_playwright() as pw:
        'el panel de medicion no se ve mientras se juega')
     ok(pg.evaluate("!document.querySelector('#title button#medidaAbrir')"),
        'y no gasta un boton de la portada')
-    pg.evaluate("studio.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+    pg.evaluate("version.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
     ok(pg.evaluate("document.getElementById('medida').hidden"),
        'un toque suelto en el rotulo no lo abre')
     for _ in range(3):
-        pg.evaluate("studio.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+        pg.evaluate("version.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
         pg.wait_for_timeout(90)
     ok(not pg.evaluate("document.getElementById('medida').hidden"),
        'tres toques seguidos en el rotulo lo abren')

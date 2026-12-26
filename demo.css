@@ -2,12 +2,9 @@
 @font-face{font-family:Bungee;src:url(assets/bungee.ttf);font-display:swap}
 @font-face{font-family:"Pixelify Sans";src:url(assets/pixel.ttf);font-display:swap}
 [hidden]{display:none!important}
-#studio,#skip,#roster,#arena button,#report,#enableAudio{
+#skip,#roster,#arena button,#report,#enableAudio{
   font:16px Bungee,system-ui,sans-serif;letter-spacing:.04em
 }
-#studio{position:absolute;top:21px;left:32px;color:white;letter-spacing:.14em;font-size:22px;
-  text-shadow:1px 3px 2px #130716;pointer-events:none;border-left:5px solid #a6ff38;padding-left:13px}
-#studio span{display:block;font:600 12px system-ui,sans-serif;letter-spacing:.16em;color:#caff87}
 #skip,#roster,#arena button{background:#110e21ec;color:white;border:2px solid #ffe1ad;
   box-shadow:0 4px 0 #130b18;border-radius:10px;min-height:50px;padding:0 20px}
 #skip{position:absolute;bottom:24px;right:32px;z-index:12}
@@ -112,9 +109,9 @@
 #prologo span{display:block;color:#ceff77;font-size:14px;letter-spacing:.23em}
 #prologo.roll{animation:locate 7.5s both}
 @keyframes locate{0%,6%{transform:translateX(-40px);opacity:0}15%,49%{transform:none;opacity:1}63%,100%{opacity:0;transform:translateY(15px)}}
-/* B138 · Cae, PEGA a los 0,43 s (58 %) y rebota a los 0,60 y 0,70: los tres golpes de assets/golpe.mp3. Si cambia uno, cambia el otro. */
-#title #logoWrap.in{animation:stamp .74s both}
-@keyframes stamp{0%{transform:scale(2.3) rotate(-6deg);opacity:0;animation-timing-function:cubic-bezier(.6,.02,.9,.4)}20%{opacity:1}58.1%{transform:scale(.96);opacity:1;animation-timing-function:ease-out}69.6%{transform:scale(1.035) rotate(.6deg);animation-timing-function:ease-in}81.1%{transform:scale(.99);animation-timing-function:ease-out}87.8%{transform:scale(1.008);animation-timing-function:ease-in}94.6%,100%{opacity:1;transform:none}}
+/* B140 · Cae y PEGA a los 0,43 s, cuando revienta assets/trueno.mp3; despues se acomoda una sola vez, con peso. Si cambia uno, cambia el otro. */
+#title #logoWrap.in{animation:stamp .9s both}
+@keyframes stamp{0%{transform:scale(2.3) rotate(-6deg);opacity:0;animation-timing-function:cubic-bezier(.6,.02,.9,.4)}20%{opacity:1}47.8%{transform:scale(.96);opacity:1;animation-timing-function:cubic-bezier(.2,.7,.3,1)}66%{transform:scale(1.022) rotate(.3deg);animation-timing-function:cubic-bezier(.4,0,.3,1)}100%{opacity:1;transform:none}}
 #title #bar{height:168px;background:linear-gradient(transparent,#080512d9 60%,#090415)}
 #title #cta,#title #roster,#pg-sel #goBtn,#available,#back,#report #retry{border-radius:4px}
 #title #cta:hover,#title #cta:focus-visible,#pg-sel #goBtn:not(:disabled):hover{filter:brightness(1.14)}
@@ -389,3 +386,10 @@
 /* nueve destinos de PRUEBAS: de a tres, para que VOLVER quepa en 640 x 360 */
 #niveles div{grid-template-columns:repeat(3,1fr)}
 #niveles button{padding:0 4px;font-size:13px}
+/* B140 · Sobre la intro no manda nadie mas que la intro: saltarla es un boton transparente, como la pausa. */
+#stage #skip{background:#0b071659;color:#fff6db;border:2px solid #fff6db66;box-shadow:none;font-size:16px;text-shadow:0 2px 3px #0b0716}
+/* Primero cae el logo; recien cuando pego aparecen los botones, de a poco. JUGAR responde desde antes: esto es solo como se ve. */
+#title #cta.in{animation-delay:.5s}
+#stage #title.ready #credits{transition-delay:.7s}
+@media(prefers-reduced-motion:no-preference){#title.ready #listen,#stage #replayBtn{animation:asoma .45s ease .75s backwards}}
+@keyframes asoma{from{opacity:0}}

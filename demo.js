@@ -617,7 +617,7 @@ window.Arena = (() => {
     Firma.cut(); hero=choice; A.wave=1; A.paused=true; A.scene(via.music);
     const run=++serial;
     mode='loading'; clearClock(); titleOn(false); FX.off(); vid.pause();
-    $('studio').hidden=true; stage.classList.add('fighting'); fit();
+    stage.classList.add('fighting'); fit();
     panel.hidden=false; A.coin();
     message(route?via.title:'BANCO DE PRUEBAS','Preparando la pelea…');
     if(route?.via==='alameda'){
@@ -744,7 +744,7 @@ window.Arena = (() => {
     ++serial; cancelAnimationFrame(frame); clearInput(); Historia.cerrar(); stage.classList.remove('leyendo'); mode='off';
     Rastro.borra();
 
-    panel.hidden=true; stage.classList.remove('fighting'); fit(); $('studio').hidden=false;
+    panel.hidden=true; stage.classList.remove('fighting'); fit();
     const campaign=route?(route.via==='alameda'||route.final?true:route.via):false;route=null;      // tras un final, la campaña empieza en la Alameda
     if(change){SEL.entrar(campaign);return;}
     Firma.cut(); titleOn(true); FX.on(); $('replayBtn').style.display='';
