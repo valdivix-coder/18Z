@@ -26,7 +26,7 @@ Corte B140, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón
 | **5** | **Mostrarlo a cinco o diez personas** que no lo conozcan | Simón elige, Claude prepara tres preguntas | Llegan solas al Metro y quieren seguir |
 | **6** | Dirección propia y lanzamiento | Decisión de Simón: [DOMINIO.md](DOMINIO.md) | Enlace definitivo |
 
-**En qué usar al ilustrador.** El [encargo nº 5](../arte/ENCARGO-5.md) está listo para enviar: siete fases, con el reportaje inicial, la interferencia, los diarios y los poderes primero. Parte por tres muestras que aprueba Simón. Los cuatro luchadores en pausa ([EN-PAUSA.md](EN-PAUSA.md)) quedan fuera.
+**En qué usar al ilustrador.** El [encargo nº 5](../arte/ENCARGO-5.md) ordena su trabajo en ocho fases, con lo que hace Claude en paralelo. Parte por la primera versión de cuatro luchadores —La Soa Jané, El Papito, La Abuela y La Fiera— y cuatro muestras de estilo. Nada sigue sin la aprobación de Simón. La Camilita queda en pausa ([EN-PAUSA.md](EN-PAUSA.md)).
 
 **Lo que dejaría esperando.** Las bandas de La Mami y los cambios al final. Vuelven mejor cuando ya haya gente jugando.
 

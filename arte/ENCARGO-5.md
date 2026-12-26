@@ -2,33 +2,35 @@
 
 Para el modelo ilustrador de **Zombies en el 18**, un juego de peleas arcade chileno para celular en horizontal. Tu trabajo es llevar el arte al siguiente nivel, por fases, y dejar cada fase lista para entrar al juego.
 
-**Se juega en** https://18-z.vercel.app · **Repositorio:** `valdivix-coder/18Z`, rama `arte/maestro` · **Dueño:** Simón, en español de Chile · **Corte:** B140, 26 de diciembre de 2026.
+**Se juega en** https://18-z.vercel.app · **Repositorio:** `valdivix-coder/18Z`, rama `arte/maestro` · **Dueño:** Simón, en español de Chile · **Segunda versión:** 26 de diciembre de 2026, con los cuatro luchadores nuevos, la Alameda y los poderes de El Boris y El Toño.
 
-Este encargo manda sobre los puntos 3, 4 y 5 del [nº 2](ENCARGO-2.md) y el lote 5 del [maestro](ENCARGO-MAESTRO.md). El resto de sus reglas sigue igual.
+Este encargo reemplaza al [nº 4](ENCARGO-4.md), y manda sobre los puntos 3, 4 y 5 del [nº 2](ENCARGO-2.md) y el lote 5 del [maestro](ENCARGO-MAESTRO.md). El resto de sus reglas sigue igual.
 
-## La meta, en tres frases
+## La meta, en cuatro frases
 
-1. **Que el reportaje inicial cuente un día que se descompone.** Hoy sus ocho pantallas parecen la misma noche.
-2. **Que cada poder se entienda sin leer su nombre** y dé risa. Hoy los ocho luchadores hacen el mismo gesto: estirar una palma.
-3. **Que todo parezca hecho por la misma mano.** Hoy conviven dibujos muy buenos con figuras planas hechas en código.
+1. **Que entren cuatro luchadores nuevos** que un chileno reconozca al primer vistazo.
+2. **Que el reportaje inicial cuente un día que se descompone.** Hoy sus ocho pantallas parecen la misma noche.
+3. **Que la Alameda sea un caos** y los zombis salgan de alguna parte. Hoy está limpia, y ellos aparecen de la nada.
+4. **Que cada poder se entienda sin leer su nombre** y dé risa. Hoy los ocho luchadores hacen el mismo gesto: estirar una palma.
 
 ![La vara](referencias/encargo-5/la-vara.webp)
 
 **Esta es la vara:** el quiosco, las manos con el papel y las hojas de los luchadores. Si tu pieza se ve peor al lado de estas, todavía no está.
 
-## Las fases
+## La estructura
 
-| Fase | Qué | Piezas | Se cierra cuando |
-|---|---|---|---|
-| **0** | Tres muestras: el primer reportaje, un cambio de canal y el poder de La Mon | 5 | Simón dice que ese es el nivel |
-| **1** | **El reportaje inicial** | 14 | Alguien ve las ocho pantallas sin leer y cuenta qué pasó ese día |
-| **2** | **Interferencia y transmisiones** | 7 | El cambio de canal da gusto, y cada canal se reconoce en medio segundo |
-| **3** | **Los diarios** | 10 | Cada portada parece un diario distinto y hace reír antes de leerla |
-| **4** | **Poderes nuevos:** La Mon, Tatán y La Tía Evelyn | 10 | En silueta negra se sabe qué lanza cada uno |
-| **5** | Los otros cinco poderes | 10 | Lo mismo, y ninguno repite el gesto de otro |
-| **6** | El siguiente nivel: gestos, impactos y entradas | 11 | Simón los ve en su teléfono y los quiere |
+| Fase | Qué dibujas | Piezas | Se cierra cuando | Mientras tanto, Claude |
+|---|---|---|---|---|
+| **1** | **Primeras versiones:** los cuatro luchadores nuevos y cuatro muestras | 10 | Simón aprueba cada una, o dice qué cambiar | Entradas de zombis y una Alameda más difícil, con el arte de hoy |
+| **2** | **El reportaje inicial** | 14 | Alguien ve las ocho pantallas sin leer y cuenta qué pasó | Integra lo aprobado |
+| **3** | **Interferencia y transmisiones** | 7 | El cambio de canal da gusto y cada canal se reconoce en medio segundo | Integra el reportaje |
+| **4** | **La Alameda: caos y entradas** | 11 | Una captura sin zombis ya dice que algo terrible pasó | Integra la interferencia |
+| **5** | **Los diarios** | 10 | Cada portada parece un diario distinto | Integra la Alameda |
+| **6** | **Los poderes** | 20 | En silueta negra se sabe qué lanza cada uno | Programa los poderes nuevos |
+| **7** | **Los cuatro luchadores, completos** | 36 | Pelean igual de bien que La Mon | Los suma al juego, de a uno |
+| **8** | El siguiente nivel: gestos, impactos y entradas de poder | 10 | Simón los ve en su teléfono y los quiere | Integra y mide |
 
-Van en este orden. **No empieces una fase sin el visto bueno de la anterior.** Dentro de cada fase, termina una pieza, muéstrala y sigue. Cada fase sirve sola, aunque la siguiente no llegue.
+**La fase 1 va primero, siempre.** Con ella aprobada, las fases 2 a 6 van en orden. La 7 puede empezar apenas Simón apruebe a un luchador: no hay que esperar a los cuatro. Termina una pieza, muéstrala y sigue. Cada fase sirve sola, aunque la siguiente no llegue.
 
 ## Cómo se trabaja
 
@@ -38,11 +40,11 @@ Van en este orden. **No empieces una fase sin el visto bueno de la anterior.** D
 
    ```bash
    python3 herramientas/encargo.py                  # qué falta
-   python3 herramientas/encargo.py revisar tatan    # si calza, y qué corregir
+   python3 herramientas/encargo.py revisar papito   # si calza, y qué corregir
    ```
 
 4. **Míralo chico.** Redúcelo a 844 px de ancho, que es un teléfono. Si ahí no se entiende, no se entiende.
-5. Al cerrar cada fase entrega a Simón: antes y después en una sola imagen, y una lista honesta de lo que no te convence. Claude lo integra y lo publica en el enlace de pruebas.
+5. Al cerrar cada fase entrega a Simón: antes y después en una sola imagen, y una lista honesta de lo que no te convence.
 
 Puedes dibujar cada celda por separado y armar la hoja con código. Es lo mejor para que la cara no cambie.
 
@@ -50,16 +52,74 @@ Puedes dibujar cada celda por separado y armar la hoja con código. Es lo mejor 
 
 - **Las caras aprobadas no cambian.** Parte siempre de `arte/entregas/<id>/hoja.png` y `assets/p-<id>.webp`. La de Pedrito es `arte/referencias/ejemplo-hoja-pedrito.png`. Ningún objeto, brazo ni efecto tapa el rostro.
 - **Las reglas del juego no cambian.** Daño, alcance y tiempos quedan como están. El dibujo se adapta a los números de las tablas.
-- **Nadie real, salvo los ocho luchadores.** Periodistas, conductores, parlamentarios y vecinos son inventados. Del presidente no se dibuja ni la sombra: el podio está vacío.
+- **Nadie real, salvo los luchadores.** Periodistas, conductores, parlamentarios y vecinos son inventados. Del presidente no se dibuja ni la sombra: el podio está vacío.
 - **Sin letras en los dibujos.** Titulares, precios, canales y diarios los escribe el juego. Tampoco logos reales. Donde haga falta un cartel, déjalo en blanco.
 - **Sin sangre a chorros ni heridas abiertas.** El tono es de humor: verde, despeinado y torpe.
 - **Estilo:** ilustración arcade de los 90 en alta resolución. Contorno oscuro grueso, dos o tres tonos por zona, luz de arriba a la izquierda. Nada de foto, 3D, acuarela ni vector plano.
 - **Fondo de lo recortado:** transparencia real o magenta liso #FF00FF. Nada fucsia dentro del dibujo.
-- **En pausa, no lo dibujes:** el final del juego, las bandas de La Mami y los cuatro luchadores de [EN-PAUSA](../plan/EN-PAUSA.md).
+- **En pausa, no lo dibujes:** el final del juego, las bandas de La Mami y La Camilita ([EN-PAUSA](../plan/EN-PAUSA.md)).
 
 ---
 
-## Fase 1 · El reportaje inicial
+## Fase 1 · Primeras versiones, para aprobar
+
+### Los cuatro luchadores nuevos
+
+Son caricaturas de personas públicas chilenas. **Primero buscas, después dibujas, y no sigues hasta que Simón apruebe.**
+
+| Orden | Carpeta | Nombre en el juego | Persona | Poder que pidió Simón |
+|---|---|---|---|---|
+| 1 | `soajane` | **La Soa Jané** | Jeannette Jara | Por definir: ver abajo |
+| 2 | `papito` | **El Papito** | Franco Parisi | Pañales sucios |
+| 3 | `abuela` | **La Abuela** | Pamela Jiles | Plumas rosadas |
+| 4 | `fiera` | **La Fiera** | Pamela Díaz | Una gallina blanca que cacarea |
+
+El nombre real sirve solo para buscar. No se escribe en ningún dibujo.
+
+**Paso 1 · Busca.** Al menos **ocho fotos por persona, de 2025 y 2026**: de frente, tres cuartos, perfil y cuerpo entero, y dos videos para ver cómo se mueve. Anota en `<id>/referencias.md` cada enlace y qué sacaste de él: forma de la cara, cejas, nariz, boca, pelo, contextura, ropa que repite y el gesto que la delata. Las fotos se miran, no se calcan ni se suben.
+
+**Paso 2 · Elige tres rasgos.** Los que un chileno reconocería en silueta. Exagera esos tres y deja el resto tranquilo. Eso es una caricatura; exagerar todo es una máscara.
+
+**Paso 3 · Dibuja la lámina.** `<id>/propuesta.png`, 3072 × 2048, una por persona:
+
+- A la izquierda, **cuerpo entero en guardia**, mirando a la derecha, con el estilo de la hoja de La Mon.
+- Al centro, **el busto grande**, donde se juzga el parecido.
+- A la derecha, dos gestos de cara, **su poder en acción** y los colores de su ropa.
+- Abajo, chico, **al lado de La Mon y en silueta negra**, al tamaño del teléfono.
+
+Aquí sí puedes escribir notas en el dibujo: es una lámina de trabajo.
+
+**De dónde partir.** Lo de la segunda columna sale de resúmenes de prensa: ábrelos y compruébalos. Lo de la tercera no está confirmado, y lo decide lo que veas en las fotos.
+
+| | Lo que dice la prensa | Confírmalo con fotos |
+|---|---|---|
+| **La Soa Jané** | Creció en la población El Cortijo, en Conchalí, y tiene fama de cercana y gozadora ([Ex-Ante](https://www.ex-ante.cl/politica/perfil-la-intensa-vida-politica-de-jeannete-jara-pc-que-la-convirtio-en-la-candidata-presidencial-oficialista/)). Pelo sin tinturas y fácil de peinar ([Radio Agricultura](https://www.radioagricultura.cl/entretencion/nelson-el-colombiano-revela-el-radical-cambio-de-look-que-transformo-a-jeannette-jara_20250812/)). Baila cumbia ([El Desconcierto](https://eldesconcierto.cl/2025/06/19/jeanntte-jara-se-esta-apropiando-del-estilo-de-michelle-bachelet-le-esta-sacando-lustre-al-maximo/amp)) y cueca ([El Ciudadano](https://www.elciudadano.com/?p=1128879)) | Largo y color del pelo, lentes, aros, chaqueta que repite, contextura |
+| **El Papito** | Economista, tres campañas presidenciales. Prometió el «tuning» más grande de Chile alrededor de La Moneda ([Emol](https://www.emol.com/noticias/Nacional/2025/11/30/1184533/franco-parisi-campana-tuneo-autos.html)): **ahí hay un chiste para su ropa o su entrada** | Pelo, barba, forma de la cara, si usa corbata |
+| **La Abuela** | Periodista y diputada. Se hizo famosa su ropa con plumas ([El Dínamo](https://www.eldinamo.cl/pais/2018/03/11/asi-respondio-la-diputada-pamela-jiles-a-reportera-que-le-pregunto-por-su-vestuario-con-plumas/)) y su corrida con capa y los brazos hacia atrás ([RT](https://actualidad.rt.com/actualidad/360135-video-politica-chilena-bailar-naruto-celebrar-pensiones)): **ese es su paso** | Color y corte de pelo, lentes, qué usa en 2026 |
+| **La Fiera** | Animadora. En la gala de Viña 2026 llevaba melena corta negro azabache y vestido lila con corsé ([Canal 13](https://www.13.cl/ar13/noticias/pamela-diaz-sorprendio-a-todos-con-jugado-look-en-la-gala-de-vina-2026), [24 Horas](https://www.24horas.cl/festival-de-vina-del-mar/y-el-senador-asi-aparecio-pamela-diaz-en-la-gala-de-vina-2026-)) | Largo actual del pelo, joyas, si el animal print le calza |
+
+**El tono.** Con cariño y con filo, como los ocho que ya están. Nada degradante, nada sexual, ningún defecto físico como chiste. Sin logos de partidos ni de canales.
+
+**El poder de La Soa Jané.** Dibuja las tres ideas en chico en su lámina, y Simón elige:
+
+- **«¡A bailar!»** Prende un parlante, saca el pañuelo y los zombis de alrededor no pueden dejar de bailar.
+- **«Hora de salida»** Toca el timbre: los zombis marcan tarjeta y se quedan quietos, esperando la micro.
+- **«Olla común»** Lanza cucharones de porotos con riendas.
+
+### Las cuatro muestras
+
+Fijan el nivel de todo lo demás. Son la primera pieza de cada fase:
+
+| Muestra | Archivos | Detalle en |
+|---|---|---|
+| El primer reportaje, 08:12 | `noticias/0812-fondo` y `0812-gente` | Fase 2 |
+| Un cambio de canal | `interferencia/rasgado` | Fase 3 |
+| Un zombi que sale de la alcantarilla | `alameda/entra-alcantarilla` | Fase 4 |
+| La Mon con su guitarra | `lamon/poder` y `lamon/poder-efecto` | Fase 6 |
+
+---
+
+## Fase 2 · El reportaje inicial
 
 ![Hoy](referencias/encargo-5/hoy-noticieros.webp)
 
@@ -115,7 +175,7 @@ Cada una trae un **fondo** y una capa de **gente** recortada, del mismo tamaño,
 
 ---
 
-## Fase 2 · Interferencia y transmisiones
+## Fase 3 · Interferencia y transmisiones
 
 ![Hoy, el cambio de canal](referencias/encargo-5/hoy-cambio-de-canal.webp)
 
@@ -163,7 +223,49 @@ Mira noticieros chilenos y copia su **lógica**: jerarquía, ritmo, cómo entra 
 
 ---
 
-## Fase 3 · Los diarios
+## Fase 4 · La Alameda: caos y entradas
+
+![La Alameda, hoy](referencias/encargo-5/hoy-alameda.webp)
+
+**Lo que dijo Simón:** está muy fácil, se ve muy tranquila, y muchas veces los zombis aparecen de golpe. Tiene razón en las tres: la calle está limpia y con las luces encendidas, y el juego pone a cada zombi ya parado dentro de la pantalla.
+
+La dificultad y la lógica de las entradas las programa Claude. **Tú haces que se vea.** Los edificios están bien y no se tocan: el caos va encima.
+
+### Las entradas · `alameda/entra-…`, 2048 × 1280
+
+Ocho celdas de 512 × 640: arriba **el oficinista**, abajo **el obrero**, cuatro cuadros cada uno. Miran a la **izquierda**, igual que `assets/zombi-01.webp`, y en el último cuadro quedan en su pose de caminar, de 440 px de alto y con los pies en y = 600.
+
+| Archivo | Cómo entra | Cuadros |
+|---|---|---|
+| `entra-alcantarilla` | Desde abajo | Tapa que tiembla · mano y brazo · medio cuerpo · de pie. La tapa va dibujada con él |
+| `entra-ventana` | Desde una vitrina o la ventana de una micro | Manos en el marco · medio cuerpo afuera · cae de rodillas · de pie. Vidrios que vuelan, sin el marco |
+| `entra-suelo` | Estaba tirado entre la basura y parecía un muerto cualquiera | Tendido · abre los ojos · se apoya en un codo · de pie |
+
+El primer cuadro es un **aviso**: quien juega tiene que verlo y pensar «ese viene por mí».
+
+### El caos · `alameda/caos-…`, 2400 × 900, recortadas
+
+Cinco piezas grandes, una por tramo. Se apoyan en y = 880, sobre la vereda del fondo. Nada puede bajar de ahí: es donde se pelea. Cada una con su propia luz, porque es lo que más desordena una calle.
+
+| Archivo | Dónde | Qué pasó ahí |
+|---|---|---|
+| `caos-1-moneda` | Frente a La Moneda | Una micro cruzada, con las puertas abiertas y las luces intermitentes. Rejas en el suelo |
+| `caos-2-centro` | Paseo Ahumada | Barricada de sillas, carros y un semáforo caído. Una vitrina saqueada **de puros volantines** |
+| `caos-3-cerro` | Santa Lucía | Dos autos chocados, humo y una bocina pegada. Maletas abiertas |
+| `caos-4-plaza` | Plaza Baquedano | Fogatas en tambores, carpas de una fonda volcada, parrilla todavía encendida |
+| `caos-5-metro` | La boca del Metro | Vallas, cinta de peligro, un carro policial vacío con la baliza girando |
+
+| Archivo | Celdas | Qué es |
+|---|---|---|
+| `alameda/vecinos` | 4 × 2 de 512 | Dos personas vivas que corren hacia la izquierda, cuatro cuadros cada una: una señora con un televisor, y un joven con un carrito de sopaipillas. Cruzan por el fondo |
+| `alameda/humo-y-papeles` | 6 × 2 de 512 | Arriba, humo que sube y se deshace. Abajo, papeles y volantines rotos que arrastra el viento |
+| `zombis/alameda-ideas` | 1536 × 1024 | Tres ideas de zombis típicos de la Alameda, para que Simón elija dos. Las mías: el repartidor con mochila cuadrada, la señora de las sopaipillas, el que reparte volantes. La hoja se hace después, con [estas reglas](ENCARGO-ZOMBIS.md) |
+
+**Listo cuando:** una captura sin zombis ni luchadores da la sensación de que hay que correr.
+
+---
+
+## Fase 5 · Los diarios
 
 ![Hoy](referencias/encargo-5/hoy-diarios.webp)
 
@@ -190,19 +292,30 @@ Cada diario necesita **su propia técnica**. Es lo que los hará distintos de ve
 
 ---
 
-## Fase 4 · Los tres poderes nuevos
+## Fase 6 · Los poderes
 
 ![Hoy](referencias/encargo-5/hoy-poderes.webp)
 
-Lo pidió Simón: **La Mon golpea con una guitarra acústica, Tatán lanza fajos de billetes y La Tía Evelyn tira madejas de lana.** Reemplazan a la voz, al anillo de luz y a la escoba. Los números quedan iguales; lo bueno es que calzan:
+Lo pidió Simón:
 
-| | La Mon · «Guitarrazo» | Tatán · «Lluvia de billetes» | La Tía Evelyn · «Madejazo» |
-|---|---|---|---|
-| Qué hace hoy el poder, y no cambia | 36 a todos alrededor, y los empuja lejos | Dos golpes de 18 a su alrededor, el segundo un cuarto de segundo después | 30 a toda la fila de enfrente, y la bota al suelo |
-| Hasta dónde | 192 unidades a cada lado | 135 a cada lado | 205 hacia adelante |
-| Cómo se cuenta ahora | Toma la guitarra por el mástil, gira entera y barre a los dos lados. Remata con un acorde que se ve | Saca fajos del terno y los lanza a dos manos. Primera tanda, y al tiro la segunda | Bota la bolsa, se agacha y las hace rodar como en los palitroques: madejas contra piernas |
-| El chiste | La guitarra se quiebra en el golpe. Mira el mástil y lo bota con pena | Los billetes le caen a los zombis en la cara, y uno intenta contarlos | Los zombis quedan en el suelo, enredados en lana |
-| Color del luchador | `#FF5B9E` | `#FFC645` | `#9797FF` |
+| Quién | Poder | Reemplaza a |
+|---|---|---|
+| **La Mon** | Golpea con una **guitarra acústica** | Los anillos rosados |
+| **La Tía Evelyn** | Tira **madejas de lana** | La escoba |
+| **El Boris** | Tira **churrascos italianos** | La puerta |
+| **Tatán** | Lanza **fajos de billetes** | El anillo de luz |
+| **El Toño** | **El mismo poder que Falsate:** el rayo morado | El rectángulo celeste |
+| Falsate, Pedrito y La Mami | Conservan el suyo, mejor dibujado | |
+
+El dibujo cuenta otra cosa; el daño de La Mon, Tatán y La Tía Evelyn queda igual:
+
+| | La Mon · «Guitarrazo» | La Tía Evelyn · «Madejazo» | El Boris · «Italiano» | Tatán · «Lluvia de billetes» |
+|---|---|---|---|---|
+| Qué hace | 36 a todos alrededor, y los empuja lejos | 30 a toda la fila de enfrente, y la bota al suelo | 60 al primero que tenga delante | Dos golpes de 18 alrededor, el segundo al tiro |
+| Hasta dónde | 192 unidades a cada lado | 205 hacia adelante | 300 hacia adelante | 135 a cada lado |
+| Cómo se cuenta | Toma la guitarra por el mástil, gira entera y barre a los dos lados | Se agacha y las hace rodar como en los palitroques: madejas contra piernas | Arma el sándwich en el aire y lo tira de atrás, como lanzador de béisbol | Saca fajos del terno y los lanza a dos manos, dos veces |
+| El chiste | La guitarra se quiebra. Mira el mástil y lo bota con pena | Los zombis quedan en el suelo, enredados en lana | Le revienta en la cara al zombi: chorrea palta y mayo. **El zombi se saborea** antes de caer | Uno de los zombis intenta contar los billetes |
+| Color del luchador | `#FF5B9E` | `#9797FF` | `#FE835C` | `#FFC645` |
 
 Los nombres entre comillas son propuestas: los confirma Simón.
 
@@ -214,18 +327,25 @@ Ocho celdas de 768 × 640. Mira a la **derecha**. De pie mide 440 px, los pies p
 
 El juego avanza sesenta pasos por segundo, así que las celdas 3 a 8 duran un tercio de segundo. **La 4 es la que pega:** tiene que verse como el golpe, no como el camino.
 
-| Celda | La Mon | Tatán | La Tía Evelyn |
-|---|---|---|---|
-| 1 · Carga | Guitarra al hombro, pisa fuerte | Se abre el terno: fajos por todos lados | Escarba en la bolsa del tejido |
-| 2 · Carga | Rasguea una vez, mirando fijo | Se moja el dedo y cuenta | Saca dos madejas y las sopesa |
-| 3 · Anticipa | Guitarra atrás, cuerpo enroscado | Brazos cruzados, un fajo en cada mano | Rodilla abajo, brazo atrás |
-| 4 · **Pega** | Brazos estirados, la caja pasa por delante | Los dos brazos abiertos: vuela la primera tanda | Brazo al ras del suelo, suelta |
-| 5 · Sigue | Termina el giro, la falda acompaña | Mete las manos por más | La otra mano lanza la segunda |
-| 6 · Extremo | Clava la guitarra en el piso: se quiebra | **Segunda tanda**, por sobre la cabeza | Mano en la oreja, espera el estruendo |
-| 7 · Vuelve | Mira el mástil roto | Se sacude las manos | Se para y enrolla una hebra |
-| 8 · Guardia | Lo bota y vuelve a la guardia | Se arregla la corbata, guardia | Se acomoda la chaqueta, guardia |
+| Celda | La Mon | La Tía Evelyn | El Boris | Tatán |
+|---|---|---|---|---|
+| 1 · Carga | Guitarra al hombro, pisa fuerte | Escarba en la bolsa del tejido | Marraqueta abierta en una mano | Se abre el terno: fajos por todos lados |
+| 2 · Carga | Rasguea una vez, mirando fijo | Saca dos madejas y las sopesa | Le pone tomate, palta y mayo, muy serio | Se moja el dedo y cuenta |
+| 3 · Anticipa | Guitarra atrás, cuerpo enroscado | Rodilla abajo, brazo atrás | Pierna arriba, brazo bien atrás | Brazos cruzados, un fajo en cada mano |
+| 4 · **Pega** | Brazos estirados, la caja pasa por delante | Brazo al ras del suelo, suelta | Brazo estirado, el churrasco sale de la mano | Los dos brazos abiertos: vuela la primera tanda |
+| 5 · Sigue | Termina el giro, la falda acompaña | La otra mano lanza la segunda | El cuerpo sigue de largo | Mete las manos por más |
+| 6 · Extremo | Clava la guitarra en el piso: se quiebra | Mano en la oreja, espera el estruendo | Se ajusta los lentes para ver si le dio | **Segunda tanda**, por sobre la cabeza |
+| 7 · Vuelve | Mira el mástil roto | Se para y enrolla una hebra | Se chupa un dedo con palta | Se sacude las manos |
+| 8 · Guardia | Lo bota y vuelve a la guardia | Se acomoda la chaqueta, guardia | Se limpia en el pantalón, guardia | Se arregla la corbata, guardia |
 
 La aureola de Tatán la dibuja el juego: deja despejado sobre su cabeza, menos en la 6.
+
+| | Las poses | El efecto |
+|---|---|---|
+| **Falsate** | Mira al cielo, levanta un dedo: «se los dije», y apunta | `poder-efecto`: un haz morado con anillos que baja desde un platillo que apenas se asoma. 36 en línea, hasta 335 |
+| **El Toño** | Se ajusta la corbata dorada, junta los dedos como quien va a dar un discurso y dispara, muy convencido | **Usa el mismo efecto de Falsate:** no dibujes otro |
+| **Pedrito** | Baraja con una mano, cierra los ojos y lanza tres cartas en abanico | `cartas`: cinco arcanos chilenos, el dorso y dos cuadros de estela. El Curado, La Micro, El Feriado, La Fonda y El Perro Vago |
+| **La Mami** | Mano en la cadera, inspira hondo, sopla y baja las palmas: «ya, ya» | Una brisa que rodea y hace bostezar a los zombis |
 
 ### Los efectos y objetos
 
@@ -233,38 +353,44 @@ La aureola de Tatán la dibuja el juego: deja despejado sobre su cabeza, menos e
 |---|---|---|
 | `lamon/poder-efecto` | 8 de 1024 × 640 | El acorde: ondas que salen del suelo, notas, cuerdas que saltan. Del centro hacia afuera |
 | `lamon/guitarra` | 3 de 512 | Entera, trizada y en pedazos. Guitarra de palo, golpeada, con calcomanías sin marca |
-| `tatan/poder-efecto` | 8 de 1024 × 640 | **1 a 4** primera tanda, **5 a 8** segunda: fajos que revientan y billetes que caen |
-| `tatan/fajo` | 8 de 512 | **1 a 4** el fajo girando · **5** se revienta · **6 a 8** billetes sueltos |
 | `tiaevelyn/poder-efecto` | 8 de 1024 × 640 | Tres madejas ruedan hacia la derecha y dejan su hebra en el suelo |
 | `tiaevelyn/madeja` | 8 de 512 | Una vuelta completa de una madeja. Tejido que se note a 3 cm |
 | `tiaevelyn/enredo` | 3 de 512 | Lana para poner sobre un zombi caído: recién enredado, forcejeando, soltándose |
+| `elboris/churrasco` | 8 de 512 | **1 a 4** el sándwich girando: marraqueta tostada, carne, tomate, palta y mayo, **verde, blanco y rojo** · **5** toca · **6 a 8** se desarma |
+| `elboris/poder-efecto` | 8 de 1024 × 640 | La estela del tiro y el estallido: palta, mayo y tomate en abanico |
+| `tatan/poder-efecto` | 8 de 1024 × 640 | **1 a 4** primera tanda, **5 a 8** segunda: fajos que revientan y billetes que caen |
+| `tatan/fajo` | 8 de 512 | **1 a 4** el fajo girando · **5** se revienta · **6 a 8** billetes sueltos |
 
 ![Efecto alrededor](referencias/encargo-5/guia-efecto-centro.png)
 ![Efecto de frente](referencias/encargo-5/guia-efecto-frente.png)
 
 Los efectos calzan con el alcance real, que está en estas dos plantillas. El luchador va para la escala: no lo dibujes. **El billete es inventado:** verde o morado, con un copihue y un 18, sin retrato, sin banco y sin parecerse a uno de verdad. Es la única cifra permitida en un dibujo.
 
-**Listo cuando:** en silueta negra, a 3 cm de alto, alguien dice «guitarra», «plata» y «lana».
+**Listo cuando:** en silueta negra, a 3 cm de alto, alguien dice «guitarra», «lana», «sándwich» y «plata».
 
 ---
 
-## Fase 5 · Los otros cinco poderes
+## Fase 7 · Los cuatro luchadores, completos
 
-Conservan su poder. Cambia que **se vea** lo que hacen. Misma plantilla de poses y de efectos.
+**Solo con la lámina aprobada**, y de a uno. Cuando el primero ya pelee en el juego, sigue el segundo.
 
-| | Poder, igual que hoy | Hoy se ve | Las poses | El efecto |
-|---|---|---|---|---|
-| **El Toño** | Onda de choque: 54 de frente, hasta 300 | Un rectángulo celeste | Se ajusta la corbata dorada, levanta el puño y golpea el suelo | El pavimento se levanta en una ola de adoquines que corre hacia adelante |
-| **Pedrito** | Tarot: 48 a toda la fila | Tres cuadrados morados | Baraja con una mano, cierra los ojos y lanza tres cartas en abanico | `cartas`: cinco cartas con dibujo propio, el dorso y dos cuadros de estela. Inventa los arcanos: El Curado, La Micro, El Feriado, La Fonda, El Perro Vago |
-| **La Mami** | Respiro: 18 alrededor, y los calma | Un óvalo turquesa | Mano en la cadera, inspira hondo, sopla y baja las palmas: «ya, ya» | Una brisa que rodea y hace bostezar a los zombis |
-| **El Boris** | Portazo: 60 al primero que tenga delante | Una puerta de dibujo simple | Se arremanga, toma la manilla y la cierra con todo el cuerpo | Puerta de palacio antigua, maciza. Aparece, se abre, se cierra y saltan astillas |
-| **Falsate** | Rayo morado: 36 en línea, hasta 335 | Un rayo en zigzag | Mira al cielo, levanta un dedo: «se los dije», y apunta | Un haz con anillos que baja desde un platillo que apenas se asoma |
+| Archivo en `<id>/` | Mide | Qué trae |
+|---|---|---|
+| `retrato` | 1024 × 1536 | Cuerpo entero en guardia, para el selector |
+| `hoja` | 1536 × 1024 | Seis poses: guardia, paso, rodilla, puño, patada, poder |
+| `caminar` | 1536 × 1024 | Seis cuadros de marcha |
+| `torsos`, `brazos`, `agarres` | Según el [nº 3](ENCARGO-3.md) | El cuerpo por piezas, para que tome armas |
+| `bateo-piernas` | 3072 × 1024 | Piernas para golpear con armas largas |
+| `poder` | 3072 × 1280 | Ocho poses, con la plantilla de la fase 6 |
+| `objeto` | 2048 × 1024 | Lo que lanza, ocho celdas de 512: cuatro de vuelo, el golpe y tres de caída |
 
-**Listo cuando:** los ocho poderes, lado a lado y en silueta, son ocho gestos distintos.
+Las medidas finas de `retrato`, `hoja` y `caminar` están en el [ENCARGO](ENCARGO.md), secciones 5 a 7, y las mide `python3 herramientas/hoja.py`.
+
+**Detalles que los hacen únicos:** El Papito esquiva silbando. La gallina de La Fiera la espera a su lado. La esquiva de La Abuela es su corrida. La Soa Jané celebra bailando.
 
 ---
 
-## Fase 6 · El siguiente nivel
+## Fase 8 · El siguiente nivel
 
 Lo que yo sumaría para que se sienta como un juego grande. Es propuesta: Simón elige.
 
@@ -272,40 +398,59 @@ Lo que yo sumaría para que se sienta como un juego grande. Es propuesta: Simón
 |---|---|
 | `<id>/gestos` · 4 celdas de 512, los ocho luchadores | Quien juega comenta cada noticia y cada diario **siempre con la misma cara**. Con cuatro gestos reacciona de verdad: **tranquilo, se ríe, no lo puede creer, se asusta**. Mismo encuadre y fondo que `assets/f-<id>.webp`. Es lo más barato y lo que más se va a notar |
 | `efectos/impactos` · 6 × 3 celdas de 512 | Golpes con peso. Fila 1: puño. Fila 2: patada. Fila 3: objeto que se rompe. Seis cuadros cada uno, de estallido a polvo |
-| `lamon/entrada` · 3200 × 900, recortada | **Muestra:** una franja con su cara y la guitarra que cruza la pantalla al lanzar el poder, como en las peleas clásicas. Si gusta, se hacen las otras siete |
-| `zombis/alameda-ideas` · 1536 × 1024 | Tres siluetas de zombis típicos de la Alameda, para que Simón elija dos. Mis ideas: el repartidor con mochila cuadrada, la señora de las sopaipillas, el que reparte volantes. La hoja se hace después, con [estas reglas](ENCARGO-ZOMBIS.md) |
+| `lamon/entrada` · 3200 × 900, recortada | **Muestra:** una franja con su cara y la guitarra que cruza la pantalla al lanzar el poder, como en las peleas clásicas. Si gusta, se hacen las otras |
 
 ---
 
 ## Lo que tiene que confirmar Simón
 
-1. Los nombres: «Guitarrazo», «Lluvia de billetes» y «Madejazo».
-2. Que **El Toño conserva su Onda de choque**. Así se entendió el pedido.
-3. Los cinco arcanos chilenos de Pedrito.
-4. Qué entra de la fase 6.
+1. Las cuatro láminas de la fase 1, una por una.
+2. El poder de La Soa Jané, con las tres ideas dibujadas.
+3. Los nombres: «Guitarrazo», «Madejazo», «Italiano» y «Lluvia de billetes».
+4. Que el churrasco llegue más lejos que la puerta: 300 en vez de 180. Con el alcance de hoy no alcanza a volar.
+5. Los dos zombis nuevos de la Alameda, y qué entra de la fase 8.
 
 ## Mensaje para copiar
 
 ```text
 Eres el ilustrador de «Zombies en el 18» (18Z), un juego de peleas arcade chileno para celular.
-Tu tarea es llevar su arte al siguiente nivel.
+Tu tarea es llevar su arte al siguiente nivel, por fases. Nada avanza sin mi aprobación.
 
 Repositorio: https://github.com/valdivix-coder/18Z, rama arte/maestro. Se juega en https://18-z.vercel.app
 Lee completo arte/ENCARGO-5.md y mira las imágenes de arte/referencias/encargo-5/.
 Si no puedes abrir el repositorio, usa el kit adjunto: trae el encargo en PDF, las plantillas,
 las hojas de los ocho luchadores y cómo se ve todo hoy.
 
-Trabaja por fases y no pases a la siguiente sin mi visto bueno. Parte por la FASE 0, tres muestras:
-1. La primera pantalla del reportaje, 08:12: noticias/0812-fondo.png y 0812-gente.png. Mañana fresca,
-   una fila de oficinistas con el celular; uno está verde y el de atrás le ofrece su café.
-2. La interferencia entre canales: interferencia/rasgado.png.
-3. El poder de La Mon: golpea con una guitarra acústica. lamon/poder.png y lamon/poder-efecto.png.
+Parte por la FASE 1, las primeras versiones.
 
-Reglas: no cambies las caras aprobadas. Nadie real aparte de los ocho luchadores. Sin letras ni logos
-en los dibujos. Respeta las medidas y las zonas de cada plantilla. No cambies nada del código.
+A) Cuatro luchadores nuevos. Son caricaturas de personas públicas chilenas:
+   1. La Soa Jané: Jeannette Jara. Dibuja en chico tres ideas de poder: hace bailar a los zombis,
+      les toca la hora de salida, o les lanza porotos con cucharón.
+   2. El Papito: Franco Parisi. Lanza pañales sucios.
+   3. La Abuela: Pamela Jiles. Lanza plumas rosadas.
+   4. La Fiera: Pamela Díaz. Lanza una gallina blanca que cacarea.
+   Antes de dibujar, busca al menos ocho fotos de 2025 y 2026 de cada persona y dos videos. Anota los
+   enlaces, elige los tres rasgos que un chileno reconocería al tiro y exagera solo esos.
+   Muéstrame una lámina por persona, en el estilo del juego: cuerpo entero en guardia, busto grande,
+   dos gestos, su poder, sus colores, y en chico al lado de La Mon. Caricatura con cariño: nada
+   degradante ni sexual, sin logos ni nombres reales. Espera mi visto bueno en cada una.
+
+B) Cuatro muestras, para fijar el nivel:
+   1. La primera pantalla del reportaje, 08:12: mañana fresca, oficinistas en fila con el celular;
+      uno está verde y el de atrás le ofrece su café.
+   2. La interferencia al cambiar de canal.
+   3. Un zombi que sale de una alcantarilla en la Alameda.
+   4. La Mon golpeando con una guitarra acústica.
+
+Después vienen, en orden: el reportaje completo, la interferencia y las transmisiones, la Alameda hecha
+un caos, los diarios y los poderes. La Tía Evelyn tira madejas de lana, El Boris tira churrascos
+italianos, Tatán lanza fajos de billetes y El Toño usa el mismo rayo morado que Falsate.
+
+Reglas: no cambies las caras ya aprobadas. Sin letras ni logos en los dibujos del juego. Respeta las
+medidas y las zonas de cada plantilla. No cambies nada del código.
 Sube a una rama nueva, arte/encargo-5, solo dentro de arte/entregas/. Nunca a main.
-Antes de mostrarme algo, pásalo por: python3 herramientas/encargo.py revisar
-Muéstrame cada pieza al tamaño de un teléfono, junto a la de hoy, y dime qué no te convence.
+Antes de mostrarme una pieza, pásala por: python3 herramientas/encargo.py revisar
+Muéstrame todo al tamaño de un teléfono, junto a lo de hoy, y dime qué no te convence.
 ```
 
 ## Para quien integre (Claude, no el ilustrador)
@@ -313,6 +458,8 @@ Muéstrame cada pieza al tamaño de un teléfono, junto a la de hoy, y dime qué
 1. `git fetch origin arte/encargo-5`, revisar que solo cambie `arte/entregas/` y correr `python3 herramientas/encargo.py revisar`.
 2. **Noticias:** reducir a 1600 × 675 y guardar con nombre **nuevo** (el arte se guarda por nombre en los teléfonos). `fondo()` y `precarga` en `game/historia.js`; la capa de gente va después de los zombis. Subir «ENLACE PENDIENTE» al cielo de la 22:30. `final()` usa los mismos fondos: dejarle los de hoy mientras siga en pausa.
 3. **Interferencia:** `#lecEstatica` y `.h-nieve` en `historia.css` **no tienen `background-image`**: por eso no se ve nada. Agregar a `test-historia` que la capa tenga dibujo y se vea, no solo que suene. Con movimiento reducido, corte directo.
-4. **Diarios:** cambiar `foto(...)` y `figura(...)` por la imagen de cada portada. El papel, con `mix-blend-mode:multiply` sobre `.h-diario`; medir otra vez el contraste de las letras.
-5. **Poderes:** los números de `powers` no se tocan. Cambian `power`, `ability` y `tip` en `PERSONAJES` solo si Simón confirma los nombres, y las funciones `dibuja…` de `demo.js`. Reducir las poses a la mitad. El daño del Madejazo llega de una vez: la madeja tiene que cruzar en seis pasos o menos, o el zombi cae antes de que lo toque.
-6. Medir memoria en WebKit (tope 1.000 MB), sellar, regresión completa, partidas guardadas y enlace de pruebas.
+4. **Alameda:** el caos se dibuja en `back` de `game/stages.js`, detrás del piso jugable. Las entradas, donde nace cada rival. Vecinos y humo, a la distancia y sin tapar un aviso.
+5. **Diarios:** cambiar `foto(...)` y `figura(...)` por la imagen de cada portada. El papel, con `mix-blend-mode:multiply` sobre `.h-diario`; medir otra vez el contraste de las letras.
+6. **Poderes:** los números de `powers` no se tocan, salvo el alcance de El Boris si Simón lo confirma. El Toño pasa a `ability:'rayo'`. El daño del Madejazo llega de una vez: la madeja tiene que cruzar en seis pasos o menos, o el zombi cae antes de que lo toque.
+7. **Luchadores nuevos:** lista de alta en [EN-PAUSA.md](../plan/EN-PAUSA.md). La grilla pasa a 6 × 2.
+8. Medir memoria en WebKit (tope 1.000 MB), sellar, regresión completa, partidas guardadas y enlace de pruebas.

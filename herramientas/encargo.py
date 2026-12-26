@@ -92,7 +92,7 @@ def guias():
         im, d = lienzo(1024, 640); d.line((0, 450, 1024, 450), fill=T, width=3); d.ellipse((cx - 10, 440, cx + 10, 460), fill="#17141a"); d.rectangle((cx - 70, 10, cx + 70, 450), outline="#17141a", width=3); d.text((cx - 62, 16), "Luchador", fill="#17141a", font=letra(26))
         for j, (rx, ry, t) in enumerate(elipses): d.ellipse((cx - rx, 450 - ry, cx + rx, 450 + ry), outline=(V, "#2f7fa0", "#c98b1b")[j], width=4); d.text((700, 60 + j * 40), t, fill=(V, "#2f7fa0", "#c98b1b")[j], font=letra(30))
         if not elipses:
-            for j, (al, fo, t) in enumerate(((335, 34, "Falsate 335"), (300, 42, "El Toño 300"), (205, 45, "La Tía Evelyn 205"), (180, 33, "El Boris 180"))): d.rectangle((cx, 450 - fo * 2.5, cx + al * 2.5, 450 + fo * 2.5), outline=("#8a6fd0", "#2f7fa0", V, "#c98b1b")[j], width=4); d.text((620, 60 + j * 40), t, fill=("#8a6fd0", "#2f7fa0", V, "#c98b1b")[j], font=letra(30))
+            for j, (al, fo, t) in enumerate(((335, 34, "Falsate y El Toño 335"), (300, 33, "El Boris 300"), (205, 45, "La Tía Evelyn 205"))): d.rectangle((cx, 450 - fo * 2.5, cx + al * 2.5, 450 + fo * 2.5), outline=("#8a6fd0", "#2f7fa0", V, "#c98b1b")[j], width=4); d.text((620, 60 + j * 40), t, fill=("#8a6fd0", "#2f7fa0", V, "#c98b1b")[j], font=letra(30))
         im.save(f"{sal}/{nombre}.png")
     print("plantillas en", os.path.relpath(sal, RAIZ))
 

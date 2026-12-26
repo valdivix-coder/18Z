@@ -4,7 +4,8 @@ Lo que Simón detuvo. Nada de esto se programa, se dibuja ni se encarga hasta qu
 
 | Qué | Desde | Cómo queda hoy |
 |---|---|---|
-| **Cuatro luchadores:** El Papito, La Abuela, La Camilita y La Fiera, con sus poderes | 25 dic 2026 | En el selector sale solo su nombre. No se pueden elegir. Sus poderes no están en el juego |
+| **La Camilita**, con su poder | 25 dic 2026 | En el selector sale solo su nombre |
+| **El Papito, La Abuela y La Fiera** | Vuelven el 26 dic 2026, **solo a diseño** | El ilustrador presenta una primera versión y Simón aprueba: [encargo nº 5](../arte/ENCARGO-5.md), fases 1 y 7. Con ellos entra una luchadora nueva, La Soa Jané. Nada se programa todavía |
 | **El final del juego** | 25 dic 2026 | Sigue en la rama tal como estaba en B127 |
 | **Las bandas presidenciales de La Mami** | 25 dic 2026 | Sin empezar: necesitan otro diseño |
 | **El dominio** | 24 dic 2026 | Evaluado en [DOMINIO.md](DOMINIO.md), sin respuesta |
