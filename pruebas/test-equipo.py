@@ -78,7 +78,7 @@ with sync_playwright() as pw:
         # (22 de 456 es el borde suavizado de la silueta: el arma pasa por detras de la cabeza)
         ok(all(v["toca"] > T for v, T in zip(r, (100, 100, 128, 128, 145, 145, 105, 105))), h + ": en el paso en que cae el daño, la punta ya está adelante", [(v["id"], v["toca"]) for v in r])
         ok(all(v["muneca"] <= .95 for v in r), h + ": en el golpe la muñeca no gira más de lo que gira una muñeca", [(v["id"], round(v["muneca"], 2)) for v in r])
-        # ---------- COMO SE TOMA: quieto, usando, caminando (un ciclo entero) y saltando, con las seis cosas de dos manos ----------
+        # ---------- COMO SE TOMA: quieto, usando, caminando (un ciclo entero) y esquivando, con las seis cosas de dos manos ----------
         # La mano cae en SU empuñadura, cierra atravesada, se ve entera, y la pieza asoma por los dos lados del puño.
         r = run("""const o=[];via=Alameda;for(const id of ['terremoto','bazuca','parrilla','bate','letrero','semaforo'])for(const cara of [1,-1]){
           const v={id,cara,n:0,lejos:0,cierra:0,muneca:0,visible:999,asoma:999,codo:0};let ant=null;
@@ -92,9 +92,9 @@ with sync_playwright() as pw:
             const c=m.manos.map(q=>[q.E[0]-p.x,q.E[1]-p.y]);if(ant&&foto2!==0)for(const k of [0,1])v.codo=Math.max(v.codo,Math.hypot(c[k][0]-ant[k][0],c[k][1]-ant[k][1]));ant=c;};
           const ladoA=13,ladoB=-13;nace(421,cara);if(Equipo.TIPOS[id])p.eq=Equipo.nuevo(id);else p.arma={id,usos:2};
           mide(true);if(id==='terremoto'){press('hit');for(let i=0;i<10;i++){tick();now+=1/60;}mide(true);release('hit');for(let i=0;i<12;i++)tick();}
-          ant=null;const d=cara>0?'right':'left';press(d);for(let i=0;i<50;i++){tick();if(i%5===4)mide(i%10===9);}release(d);ant=null;for(let i=0;i<3;i++)tick();press('kick');for(let i=0;i<7;i++)tick();mide(true);o.push(v);p.eq=null;p.arma=null;}return o""")
+          ant=null;const d=cara>0?'right':'left';press(d);for(let i=0;i<50;i++){tick();if(i%5===4)mide(i%10===9);}release(d);ant=null;press('dodge');release('dodge');for(let i=0;i<5;i++)tick();mide(true);ant=null;for(let i=0;i<20;i++)tick();mide(true);o.push(v);p.eq=null;p.arma=null;}return o""")
         ver = [(v["id"], v["cara"], {k: round(v[k], 2) for k in ("lejos", "cierra", "muneca", "visible", "asoma", "codo")}) for v in r]
-        ok(all(v["n"] >= 11 and v["lejos"] < 1.6 for v in r), h + ": cada mano cae en su empuñadura, quieto, caminando y al patear", ver)
+        ok(all(v["n"] >= 11 and v["lejos"] < 1.6 for v in r), h + ": cada mano cae en su empuñadura, quieto, caminando y esquivando", ver)
         ok(all(v["cierra"] < (.72 if v["id"] in ("letrero", "semaforo") else .5) and v["muneca"] <= .76 for v in r), h + ": el puño cierra atravesado sobre lo que toma, con la muñeca en su rango", ver)
         ok(all(v["visible"] > 130 for v in r), h + ": los puños se ven enteros, nada los tapa", ver)
         ok(all(v["asoma"] > 9 for v in r), h + ": lo que se empuña asoma por los dos lados del puño", ver)
