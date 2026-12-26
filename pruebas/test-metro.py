@@ -50,10 +50,10 @@ with sync_playwright() as pw:
       for(const izquierda of [false,true]){
         panel.classList.toggle('lefty',izquierda);
         btn.classList.add('available');btn.classList.remove('overlap');
-        const a=btn.getBoundingClientRect(),normal=getComputedStyle(btn).backgroundColor;
+        const a=btn.getBoundingClientRect(),fondo=()=>Math.max(...[...getComputedStyle(btn).backgroundImage.matchAll(/rgba\\(([^)]+)\\)/g)].map(m=>+m[1].split(',')[3])),normal=fondo();
         btn.classList.add('overlap');
-        const b=btn.getBoundingClientRect(),color=getComputedStyle(btn).backgroundColor;
-        resultados.push([normal!==color&&color.startsWith('rgba(')&&parseFloat(color.split(',')[3])<=.4,
+        const b=btn.getBoundingClientRect(),color=fondo();
+        resultados.push([color<normal&&color>0&&color<=.4,
           a.x===b.x&&a.y===b.y&&a.width===b.width&&a.height===b.height&&b.width>=48]);
       }
       btn.className=antes;panel.classList.toggle('lefty',mano);return resultados;

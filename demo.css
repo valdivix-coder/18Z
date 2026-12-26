@@ -331,6 +331,7 @@
 #arena #grab:not(.available,:active){border-color:rgb(var(--c)/.42);--f:.03;--b:.12}
 #arena #grab:not(.available,:active) .ic{opacity:.55}
 #arena #grab.available,#arena #dodge.recover{--c:255 214 74;border-color:#ffd64a;box-shadow:0 0 0 1.5px #0b0716a0,0 0 18px #ffd64a80;--f:.22;--b:.62}
+#arena #grab.available.overlap{--f:.05;--b:.34}      /* encendido y con un rival detras: manda el aro, y al rival se lo ve */
 #arena #grab.available .ic,#arena #dodge.recover .ic{fill:#ffe27a;opacity:1}
 /* la esquiva se recarga: el aro se vuelve a llenar */
 #arena #dodge.waiting{border-color:rgb(var(--c)/.25);--f:.02;--b:.08}
