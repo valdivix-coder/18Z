@@ -585,7 +585,7 @@ const Alameda=(()=>{
     // R13: la pista de la ruta tambien existe SIN audio
     if(r.safe.index===2)return 'LA ESTÁTICA SE VUELVE UN PULSO   /   SIGUE AL ORIENTE  ▸';
     if(r.safe.index===3)return 'RE · LA · FA   /   LAS MISMAS TRES NOTAS OTRA VEZ  ▸';
-    return tactil?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON D O FLECHA DERECHA  ▸';
+    return tactil?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON LA FLECHA DERECHA  ▸';
   }
   function aviso(r,sector){
     // El Kioskito: 260 pasos, dos mitades, descartable sin inmovilizar. La flecha sigue hacia el oriente.

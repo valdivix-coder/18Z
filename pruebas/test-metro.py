@@ -1140,8 +1140,8 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
       for(let i=0;i<30;i++)tick();draw();
       const quieto=[d.fase,d.v>1,route.doors,!!d.tira];release('hit');
       press('right');for(let i=0;i<400&&!enMando();i++)tick();release('right');for(let i=0;i<20;i++)tick();draw();
-      return [...inicio,...quieto,enMando(),!!d.tira,$('hit').lastChild.textContent];""")
-    ok(r==[3600,1240,0,0,'freno',True,0,False,True,False,'FRENAR'],'reintenta desde cabina; el golpe final no frena: hay que caminar a la palanca',r)
+      return [...inicio,...quieto,enMando(),!!d.tira,$('hit').getAttribute('aria-label')];""")
+    ok(r==[3600,1240,0,0,'freno',True,0,False,True,False,'Frenar, tocar muchas veces'],'reintenta desde cabina; el golpe final no frena: hay que caminar a la palanca',r)
     r=cab("""let avisos=0;const fx=A.fx.bind(A);A.fx=(tipo,...args)=>{if(tipo==='freno'||tipo==='frenazo')avisos++;fx(tipo,...args);};
       const d=route.tren;for(let i=0;i<900&&d.fase==='freno';i++){if(i%8===0){press('hit');release('hit');}tick();}
       for(let i=0;i<520;i++)tick();return [route.speed,route.doors,route.safe.index,avisos,route.stairs];""")

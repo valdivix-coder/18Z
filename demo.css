@@ -34,13 +34,7 @@
 #stage.fighting #sndBtn{height:56px;width:56px}
 #stage.fighting #replayBtn{display:none}
 #arena #pause{position:absolute;right:21px;top:10px;border-radius:50%;width:56px;height:56px;padding:0;font-size:22px}
-#pad,#arena #kick,#arena #hit{position:absolute;border-radius:50%;border:3px solid #fff9;bottom:14px;
-  touch-action:none;text-shadow:0 2px 3px #000;box-shadow:0 3px 0 #0009,inset 0 0 0 4px #19122977}
-#pad{left:28px;width:132px;height:132px;background:#0b091955}
-#pad div{width:56px;height:56px;border-radius:50%;margin:35px;background:#fffd;border:4px solid #ffffff66;pointer-events:none}
-#arena #hit{width:106px;height:106px;right:23px;background:#bc2035df;padding:0;font-size:17px}
-#arena #kick{width:87px;height:87px;right:146px;background:#532c95e0;padding:0;font-size:15px}
-#arena button:active{filter:brightness(1.4)}
+#arena button:not(.mando):active{filter:brightness(1.4)}
 #report{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
   align-content:center;text-align:center;gap:18px;background:#0c0819d9;color:white}
 #report h1,#report p,#report small{flex-basis:100%;margin:0}
@@ -89,10 +83,6 @@
 #pg-sel #alameda{margin-top:8px;border:2px solid #fff2c6;border-radius:4px;height:52px;width:94%;background:#241635;color:#fff2b0;font-size:17px;box-shadow:0 4px #160921}
 #pg-sel #alameda[hidden]{display:none}
 #pg-sel #goBtn:disabled{background:#211934;color:#e4ddeb;border-color:#8e829f;font-size:15px;cursor:default}
-#arena #hit,#arena #kick{width:102px;height:102px;font-size:16px;line-height:1.3}
-#arena #kick{right:140px;background:#2548b7e6}
-#arena #hit b,#arena #kick b{font-size:25px;color:#ffef96}
-#arena .pressed{filter:brightness(1.35);transform:translateY(3px)}
 #report:not([hidden])~*{pointer-events:none}
 #stage.fighting #selBg{animation:none}
 #stage.fighting~#crt{display:none}
@@ -185,9 +175,6 @@
 #report.settings #retry{margin-left:10%}
 #report.settings #exit{margin-right:10%}
 #report p{line-height:1.48}
-#arena.lefty #pad{left:auto;right:28px}
-#arena.lefty #kick{right:auto;left:140px}
-#arena.lefty #hit{right:auto;left:23px}
 #stage #tools button,#stage.fighting #sndBtn,#arena #pause{width:74px;height:74px}
 #stage.fighting #tools{right:108px}
 #stage #tools button::after{inset:-4px}
@@ -252,44 +239,6 @@
   padding:9px 16px;margin-right:8px;cursor:pointer;min-height:40px}
 #medida button:first-child{border-color:#caff41;color:#caff41}
 
-/* El tercer control mantiene libre el centro del carril. */
-#arena #dodge{position:absolute;bottom:14px;right:257px;width:90px;height:90px;
- border:3px solid #9ce6f5;border-radius:50%;background:#0a4354ef;color:#e3fdff;
- font-size:13px;padding:0;line-height:1.15;text-shadow:1px 2px #110e21;touch-action:none;
- box-shadow:inset 0 0 0 4px #07152b66,0 4px #080615aa}
-#arena #dodge b{font:700 27px/1.2 system-ui}
-#arena #dodge.waiting{background:#1c2134df;border-color:#8895ad}
-#arena.lefty #dodge{left:257px;right:auto}
-
-/* Sobre la fila principal, entre la esquiva y la patada. */
-#arena #grab{position:absolute;bottom:125px;width:88px;height:88px;
- border-radius:50%;border:3px solid #fff9;font-size:13px;line-height:1.15;
- padding:0;touch-action:none;text-shadow:0 2px 2px #100d23;
- box-shadow:inset 0 0 0 4px #100d2366,0 3px #080615aa}
-#arena #grab b{font-size:22px}
-#arena #grab{right:199px;background:#67421bcb}
-#arena #grab.available,#arena #dodge.recover{background:#fbd451;color:#180921;text-shadow:none;border-color:#fff7cb}
-/* Boton contextual del equipo: solo aparece cuando hay una recogida para sustituir.
-   Centrado abajo, entre la palanca y la esquiva. Mide 76 en el escenario para que el
-   dedo lo encuentre aunque el telefono lo reduzca a ~0,72 (844x390): 54 px reales. */
-#arena #equip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);min-width:124px;height:76px;
- border:3px solid #fff7cb;border-radius:12px;background:#ff8fb8e6;color:#2a0f1c;font-size:13px;line-height:1.1;
- padding:0 12px;touch-action:none;box-shadow:0 3px #080615aa}
-#arena #equip[hidden]{display:none}
-#arena #equip b{font-size:19px}
-#arena.lefty #grab{right:auto;left:199px}
-#arena #grab.overlap:not(.available):not(:active){background:#14092860;border-color:#ffffff91;
- box-shadow:none;text-shadow:1px 1px 2px #000,-1px -1px 2px #000}
-
-/* La señal de agarre vive en el aro. El centro deja ver al rival
-   incluso durante la pulsación. El área táctil no se desplaza. */
-#arena #grab.overlap.available{
- background:rgba(30,14,36,.27);border-color:#ffdb59;color:#fff1ad;
- box-shadow:0 0 0 2px #27152b,inset 0 0 0 2px #30132eb0;
- text-shadow:0 2px 1px #100d23,1px 0 2px #100d23,-1px 0 2px #100d23}
-#arena #grab.overlap.available b{color:#ffdc59}
-#arena #grab.overlap.available:active{border-color:#fff6ca;filter:none}
-
 /* E03 · final alternativo del Toño */
 #pg-sel :is(#p1Final,#p1Espera){display:block;margin-top:3px;color:#ffb952;font-size:.82em;letter-spacing:.12em}
 #report #vineta{flex:0 0 100%;width:100%;height:84px;margin:0;display:block}
@@ -297,7 +246,6 @@
 #report #omitir{background:transparent;color:#d6d0e8;border-color:#8a82a8}
 
 /* R12 · esquema de gestos: se esconden los controles clasicos y la superficie recibe los toques */
-#arena.gestos #pad,#arena.gestos #hit,#arena.gestos #kick,#arena.gestos #dodge,#arena.gestos #grab,#arena.gestos #equip{display:none!important}
 
 #gestoEtiqueta{position:absolute;left:50%;top:66%;transform:translateX(-50%);pointer-events:none;z-index:5;
   font:700 22px 'Bungee',system-ui,sans-serif;color:#ffe597;text-shadow:0 2px 0 #12072b;letter-spacing:.06em;white-space:nowrap}
@@ -342,32 +290,82 @@
 #niveles button:is(:focus,:hover){background:#bcff41;color:#181522}
 #niveles #volverNivel{margin-top:8px;padding:0 22px}
 /* C08 · con la mano en la palanca, el puño es FRENAR y lo demás se aparta. */
-#arena.frena #hit{background:#e01d3a;border-color:#fff3a9;box-shadow:0 0 0 5px #fff3a955,0 0 26px #ffda57;font-size:15px;transform:scale(1.14);transform-origin:100% 100%}
+/* B139 · LOS MANDOS. Pedido de Simón: en el telefono, sin letras, solo un simbolo, y transparentes para ver el escenario.
+   Cada uno es un aro de vidrio con su color (--c) y el simbolo entero: el centro deja ver lo que hay detras, y el borde oscuro del simbolo y del aro lo
+   sostiene sobre cualquier fondo. Al apretarlo se llena. Si alguien pasa por detras (`overlap`) se aclara mas. Nada de filtros: todo es fondo y opacidad.
+   Las medidas y los lugares son los de siempre: los dedos ya los conocen. */
+#arena .mando,#pad{position:absolute;border-radius:50%;touch-action:none;box-sizing:border-box}
+#arena .mando{--c:255 84 104;--f:.12;--b:.30;padding:0;min-height:0;display:grid;place-items:center;overflow:visible;text-shadow:none;color:#fff6db;
+  border:3px solid rgb(var(--c)/.82);background:radial-gradient(circle,rgb(var(--c)/var(--f)) 48%,rgb(var(--c)/var(--b)) 100%);box-shadow:0 0 0 1.5px #0b071670,inset 0 0 0 1.5px #0b071640}
+#arena .mando[hidden]{display:none}
+#arena #hit{width:102px;height:102px;right:23px;bottom:14px}
+#arena #kick{--c:92 142 255;width:102px;height:102px;right:140px;bottom:14px}
+#arena #dodge{--c:98 226 240;width:90px;height:90px;right:257px;bottom:14px}
+#arena #grab{--c:255 206 92;width:88px;height:88px;right:199px;bottom:125px}
+#arena #equip{--c:202 255 65;width:92px;height:92px;left:50%;margin-left:-46px;bottom:12px;--f:.30;--b:.55}
+#pad{left:28px;bottom:14px;width:132px;height:132px;border:2.5px solid #fff6db66;background:radial-gradient(circle,#0b071618 40%,#0b071650);box-shadow:0 0 0 1.5px #0b071650}
+#pad div{width:56px;height:56px;border-radius:50%;margin:35.5px;background:#fff6db8c;border:3px solid #fff6dbb0;box-shadow:0 0 0 1.5px #0b071660;pointer-events:none}
+#arena.lefty #pad{left:auto;right:28px}
+#arena.lefty #hit{right:auto;left:23px}
+#arena.lefty #kick{right:auto;left:140px}
+#arena.lefty #dodge{right:auto;left:257px}
+#arena.lefty #grab{right:auto;left:199px}
+
+.ic{display:block;height:auto;fill:#fff6db;stroke:#17101f;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round;paint-order:stroke;pointer-events:none}
+.ic .t{fill:none;stroke-width:2.6}
+.ic .v{fill:none;stroke:#fff6db;stroke-width:3.2}
+.ic.mini{display:inline-block;width:1.7em;height:1.7em;vertical-align:middle;margin:-.5em 0 -.35em}
+#arena .mando .ic{width:66%;opacity:.96}
+#arena #dodge .ic,#arena #grab .ic{width:62%}
+#arena .mando .ic.otro,#arena .mando.otro .ic:not(.otro){display:none}
+#arena .mando.otro .ic.otro{display:block}
+#arena .mando b{display:none;pointer-events:none}
+#arena #equip canvas{width:84px;height:84px;pointer-events:none}
+
+/* se llenan al apretarlos */
+#arena .mando:active,#arena .mando.pressed{--f:.62;--b:.85;transform:scale(.95)}
+/* alguien pasa por detras: queda el contorno */
+#arena .mando.overlap:not(:active,.pressed,.available,.recover){--f:.02;--b:.14;border-color:rgb(var(--c)/.55)}
+#arena .mando.overlap:not(:active,.pressed,.available,.recover) .ic{opacity:.72}
+/* el agarre descansa hasta que hay a quien agarrar */
+#arena #grab:not(.available,:active){border-color:rgb(var(--c)/.42);--f:.03;--b:.12}
+#arena #grab:not(.available,:active) .ic{opacity:.55}
+#arena #grab.available,#arena #dodge.recover{--c:255 214 74;border-color:#ffd64a;box-shadow:0 0 0 1.5px #0b0716a0,0 0 18px #ffd64a80;--f:.22;--b:.62}
+#arena #grab.available .ic,#arena #dodge.recover .ic{fill:#ffe27a;opacity:1}
+/* la esquiva se recarga: el aro se vuelve a llenar */
+#arena #dodge.waiting{border-color:rgb(var(--c)/.25);--f:.02;--b:.08}
+#arena #dodge.waiting .ic{opacity:.38}
+#arena #dodge.waiting::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(rgb(var(--c)/.95) calc(var(--q,1)*360deg),transparent 0);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(closest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+/* C08 · con la mano en la palanca, el puño es la palanca del freno y lo demas se aparta */
+#arena.frena #hit{--c:255 58 82;--f:.45;--b:.8;border-color:#fff3a9;box-shadow:0 0 0 5px #fff3a955,0 0 26px #ffda57;transform:scale(1.14);transform-origin:100% 100%}
 #arena.frena.lefty #hit{transform-origin:0 100%}
 #arena.frena :is(#kick,#dodge,#grab),#arena.espera :is(#hit,#kick,#dodge,#grab,#pad){opacity:.2}
+/* la pausa y el sonido, en el mismo vidrio mientras se pelea */
+#arena #pause,#stage.fighting #tools #sndBtn{background:#0b071640;border:2.5px solid #fff6db80;box-shadow:0 0 0 1.5px #0b071660}
+#stage.fighting #tools #sndBtn.muted{border-color:#ff8a5c}
 
-/* B126 · LOS MANDOS. En el telefono, un dibujo grande y su palabra; con teclado, la letra que hay que apretar. Nunca los dos. */
-#arena .mando{overflow:visible}
-#arena .mando b,#arena .mando .ic{display:none;pointer-events:none}
-#arena .mando span{display:block;pointer-events:none}
-#arena:not(.teclado) .mando .ic:not(.otro),#arena:not(.teclado) .mando.otro .ic.otro{display:block}
-#arena:not(.teclado) .mando.otro .ic:not(.otro){display:none}
-#arena.teclado .mando b{display:block}
-.ic{margin:0 auto -1px;width:52%;height:auto;fill:#fff6db;stroke:#17101f;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round;paint-order:stroke}
-.ic .t{fill:none;stroke-width:2.6}
-.ic .v{fill:none;stroke:#fff6db;stroke-width:3}
-#arena #hit .ic,#arena #kick .ic{width:56%}
-#arena:not(.teclado) #hit span,#arena:not(.teclado) #kick span{font-size:14px;line-height:1}
-#arena:not(.teclado) :is(#dodge,#grab) span{font-size:12px;line-height:1}
-#arena #equip .ic{width:34px}
-/* La espera de la esquiva: la cuenta ocupa el lugar del dibujo, en los dos casos. */
-#arena:not(.teclado) #dodge.waiting:not(.otro) .ic{display:none}
-#arena:not(.teclado) #dodge.waiting:not(.otro) b{display:block}
-#arena #grab.available .ic,#arena #dodge.recover .ic{fill:#180921;stroke:none}
-#arena #grab.available .ic .t,#arena #dodge.recover .ic .t{stroke:#fbd451}
-#arena #grab.overlap.available .ic{fill:#ffdc59;stroke:#27152b}
-#arena #grab.overlap.available .ic .t{stroke:#27152b}
-#arena #grab.overlap:not(.available):not(:active) .ic{fill:#fff6dbd0}
+/* CON TECLADO: ordenados como estan en el teclado —A, S, D y la espaciadora abajo—, mas chicos, y cada uno con su tecla. Las flechas mueven. */
+#arena.teclado .mando{border-width:2.5px}
+#arena.teclado .mando b{display:block;position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);min-width:22px;padding:0 6px;border-radius:5px;background:#fff6db;color:#17101f;font:15px/21px Bungee,Impact,sans-serif;text-align:center;box-shadow:0 2px 0 #0b0716b0}
+#arena.teclado :is(#hit,#kick,#dodge){width:70px;height:70px;bottom:70px}
+#arena.teclado #hit{right:180px}
+#arena.teclado #kick{right:98px}
+#arena.teclado #dodge{right:16px}
+#arena.teclado #grab{width:234px;height:40px;right:16px;bottom:12px;border-radius:12px;grid-template-columns:auto auto;justify-content:center;gap:10px}
+#arena.teclado #grab .ic{width:26px}
+#arena.teclado #grab b{position:static;transform:none}
+#arena.teclado #pad{border-color:#0000;background:none;box-shadow:none;opacity:.7}
+#arena.teclado #pad div{visibility:hidden}
+#arena.teclado #pad::before{content:"";position:absolute;inset:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%230b0716' fill-opacity='.45' stroke='%23fff6db' stroke-width='2.500'%3E%3Crect x='35' y='18' width='30' height='30' rx='6'/%3E%3Crect x='2' y='51' width='30' height='30' rx='6'/%3E%3Crect x='35' y='51' width='30' height='30' rx='6'/%3E%3Crect x='68' y='51' width='30' height='30' rx='6'/%3E%3Cpath fill='%23fff6db' fill-opacity='1' stroke='none' d='M50 26l7 11H43zM50 73l7-11H43zM10 66l11-7v14zM90 66l-11-7v14z'/%3E%3C/svg%3E") center/contain no-repeat}
+#arena.teclado.lefty #hit{left:16px;right:auto}
+#arena.teclado.lefty #kick{left:98px;right:auto}
+#arena.teclado.lefty #dodge{left:180px;right:auto}
+#arena.teclado.lefty #grab{left:16px;right:auto}
+#arena.teclado.frena #hit{transform:scale(1.2);transform-origin:50% 100%}
+
+/* R12 · en Gestos no hay botones que ver */
+#arena.gestos #pad,#arena.gestos .mando{display:none!important}
 
 /* Lo que no se ve no ocupa memoria: una capa escondida con `opacity` o `visibility` sigue viva; con `display`, no. */
 #pg-sel:not(.on){display:none}

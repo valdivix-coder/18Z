@@ -110,8 +110,8 @@ with sync_playwright() as pw:
     tecla = lambda t, k, **m: pg.evaluate(TECLA, [t, k, m])
     r = [tecla("keydown", "l", ctrlKey=True), tecla("keydown", "d", metaKey=True), tecla("keydown", "a", altKey=True)]
     ok(r == [[False, ""]] * 3, "Ctrl+L, Cmd+D y Alt+A quedan para el navegador", r)
-    r = [tecla("keydown", "d"), tecla("keydown", "Meta", metaKey=True), tecla("keyup", "Meta")]
-    ok(r[0] == [True, "right"] and r[2][1] == "", "si se suelta D con Cmd apretado, nadie sigue caminando", r); pg.context.close()
+    r = [tecla("keydown", "ArrowRight"), tecla("keydown", "Meta", metaKey=True), tecla("keyup", "Meta")]
+    ok(r[0] == [True, "right"] and r[2][1] == "", "si se suelta la flecha con Cmd apretado, nadie sigue caminando", r); pg.context.close()
 
     # ---------- 5 ----------
     pg = nueva(); n = []; pg.route("**/assets/riel.mp3*", lambda q: (n.append(1), q.abort() if len(n) == 1 else q.continue_())[1])

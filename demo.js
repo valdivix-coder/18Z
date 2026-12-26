@@ -136,6 +136,7 @@ window.Arena = (() => {
     $(id).onchange=()=>{prefs.set(id,$(id).checked?'1':'0');A.pick();};
   }
   const buttons=['hit','kick','dodge','grab'];
+  const MANDOS_X={dedo:[['hit',74],['kick',191],['dodge',302],['grab',243]],teclado:[['hit',215],['kick',133],['dodge',51],['grab',133]]};      // centro de cada mando, medido desde su borde: para aclararlo cuando alguien pasa por detras
   const throwTime=20;
   let route=null;
   // La pata de campaña que se está jugando. Las dos —la Alameda y la Línea 1—
@@ -261,7 +262,7 @@ window.Arena = (() => {
     boton.hidden=!id;
     if(id&&boton.dataset.lugar!==id){
       boton.dataset.lugar=id;
-      boton.textContent=(touch.matches?'':'E  ·  ')+({tele:'VER TRANSMISIÓN',kiosco:'LEER PORTADAS',papel:'LEER LA CARTA'})[id];
+      boton.textContent=(dedo()?'':'ESPACIO  ·  ')+({tele:'VER TRANSMISIÓN',kiosco:'LEER PORTADAS',papel:'LEER LA CARTA'})[id];
     }
     if(route?.papelT!=null&&!route.safe.papel&&steps-route.papelT===CARTA.sale+CARTA.cae)A.fx('carta',papelX()-route.cam);
   }
@@ -314,20 +315,32 @@ window.Arena = (() => {
       if(!(route.banner>0))notice('VUELTO RESCATADO   /   +$'+g.v,70);
     }
   }
-  const rotulo=(id,t)=>{const e=$(id).querySelector('span');if(e.textContent!==t)e.textContent=t;};
+  // B139 · Los mandos no llevan palabras: solo su simbolo. Quien no ve la pantalla recibe el nombre por `aria-label`.
+  const rotulo=(id,t)=>{const e=$(id);if(e.getAttribute('aria-label')!==t)e.setAttribute('aria-label',t);};
+  const dedo=()=>!panel.classList.contains('teclado');      // se esta jugando con el dedo (y no solo «es un telefono»)
+  // Las indicaciones para el dedo muestran, junto a la palabra, el MISMO simbolo del boton: asi se aprende cual es cual sin ponerle letras encima.
+  const SIMBOLO=/(PUÑO|PATADA|ESQUIVA|AGARRE|FRENAR)/;
+  const simbolo=t=>{const [id,otro]={PUÑO:['hit'],PATADA:['kick'],ESQUIVA:['dodge',p.recover],AGARRE:['grab'],FRENAR:['hit',true]}[t],s=$(id).querySelector(otro?'.ic.otro':'.ic:not(.otro)').cloneNode(true);s.setAttribute('class','ic mini');return s;};
+  function dicta(t){
+    const clave=t+'|'+(dedo()&&!G()?1:0)+(p.recover?1:0);
+    if(coach.dataset.clave===clave)return;
+    coach.dataset.clave=clave;
+    if(clave.endsWith('|00')||clave.endsWith('|01')||!SIMBOLO.test(t)){coach.textContent=t;return;}
+    coach.replaceChildren(...t.split(SIMBOLO).filter(Boolean).flatMap(x=>SIMBOLO.test(x)&&x.length<8?[simbolo(x),' '+x]:[x]));
+  }
   function guidance(){
     let hint='';
     if(!active() || next)hint='';
-    else if(p.recover)hint=touch.matches?'¡TOCA ESQUIVA PARA LEVANTARTE!':'¡ESPACIO PARA LEVANTARTE!';
+    else if(p.recover)hint=dedo()?'¡TOCA ESQUIVA PARA LEVANTARTE!':'¡D PARA LEVANTARTE!';
     else if(p.grip)hint='¡LANZAMIENTO!';
     else if(steps<p.missUntil)hint='ACÉRCATE A UN ZOMBI SIN ESCUDO';
     else if(route&&!route.locked){
       // En la Alameda la pista es «avanza»; en el vagón no hay a dónde
       // avanzar, así que cada pata dice la suya y aquí solo se pregunta.
       if(route.banner>0)hint=route.noticeSegunda&&route.banner<=route.noticeMitad?route.noticeSegunda:route.notice;
-      else if(p.ofrece?.urbano)hint=(touch.matches?'TOCA CAMBIAR':'E')+'   /   '+(p.arma||p.eq?'CAMBIA POR ':'TOMA ')+nombreOferta(p.ofrece);   // R15: se ofrece al acercarse
+      else if(p.ofrece?.urbano)hint=(dedo()?'TOCA SU DIBUJO':'ESPACIO')+'   /   '+(p.arma||p.eq?'CAMBIA POR ':'TOMA ')+nombreOferta(p.ofrece);   // R15: se ofrece al acercarse
       else{
-        hint=Horda.pista(route.horda,foes,p.x)||via.pista(route,touch.matches);
+        hint=Horda.pista(route.horda,foes,p.x)||via.pista(route,dedo());
         if(hint.endsWith('LEERLA')){const d=papelX()-route.cam-p.x;hint=d<-40?'◂   '+hint:d>40?hint+'   ▸':hint;}      // el papel puede quedar a la espalda
       }
     }
@@ -339,24 +352,24 @@ window.Arena = (() => {
     else if(foes.some(e=>e.paco&&steps<e.saluda))hint='PACO ZOMBIE   /   CUIDADO CON EL ESCUDO';
     else if(foes.some(e=>e.paco&&steps<e.pierde&&!e.warn&&!e.dash&&!e.esc))hint='¡PERDIÓ EL ESCUDO!   /   TOMA SU BASTÓN';
     else if(foes.some(e=>e.esc?.fase==='aviso'))hint='¡EMPUJÓN!   /   CAMBIA DE CARRIL';
-    else if(foes.some(e=>e.warn))hint=p.dodgeCool?'¡SAL DE LA FRANJA ROJA!   ↕':touch.matches?'TOCA ESQUIVA   ↕':'ESPACIO   /   ESQUIVA';
+    else if(foes.some(e=>e.warn))hint=p.dodgeCool?'¡SAL DE LA FRANJA ROJA!   ↕':dedo()?'TOCA ESQUIVA   ↕':'D   /   ESQUIVA';
     else if(foes.some(e=>(e.runner||e.paco)&&(e.rest||e.esc?.fase==='expuesto')))hint='¡AHORA!   /   CONTRAATACA';
     else if(route?.aliado?.aviso>0)hint=route.aliado.texto;
-    else if(steps<p.evadeUntil)hint=touch.matches?'FRENA AL CORREDOR CON PATADA':'K   /   FRENA AL CORREDOR';
+    else if(steps<p.evadeUntil)hint=dedo()?'FRENA AL CORREDOR CON PATADA':'S   /   FRENA AL CORREDOR';
     else if(steps<p.breakUntil)hint='¡GUARDIA ROTA!   /   ATACA';
     else if(!assisted && foes.some(e=>e.guard && Math.abs(e.x-p.x)<310))
-      hint=touch.matches?'ROMPE LA GUARDIA CON PUÑO O ESPECIAL':'ROMPE LA GUARDIA CON J O ESPECIAL';
-    else if(p.ofrece&&!p.eq&&!p.arma)hint=(touch.matches?'TOCA CAMBIAR':'E')+'   /   ELIGE '+nombreOferta(p.ofrece);
-    else if(p.arma&&!p.eq)hint=(touch.matches?'TOCA PUÑO':'J')+'   /   '+armaDe(p.arma.id).nombre+' · '+p.arma.usos+(p.arma.usos===1?' USO':' USOS')+(p.ofrece?'   /   '+(touch.matches?'TOCA CAMBIAR':'E')+' CAMBIA':'');
-    else if(p.eq)hint=(Equipo.TIPOS[p.eq.tipo].uso==='pulsar'?(p.eq.municion?(touch.matches?'TOCA PUÑO':'J')+'   /   LANZA '+({bazuca:'EMPANADA',cobre:'LINGOTE'}[p.eq.tipo]||'CHORIPÁN'):p.eq.tipo==='cobre'?'¡EL ÚLTIMO!':'COCINANDO   /   ESPERA EL SIGUIENTE'):(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+'   /   '+Equipo.TIPOS[p.eq.tipo].nombre)+(p.ofrece?'   /   '+(touch.matches?'TOCA CAMBIAR':'E CAMBIA'):'');
-    else if(!p.usedGrab && canGrab())hint=touch.matches?'TOCA AGARRE PARA LANZAR':'I   /   AGARRA Y LANZA';
+      hint=dedo()?'ROMPE LA GUARDIA CON PUÑO O ESPECIAL':'ROMPE LA GUARDIA CON A O ESPECIAL';
+    else if(p.ofrece&&!p.eq&&!p.arma)hint=(dedo()?'TOCA SU DIBUJO':'ESPACIO')+'   /   ELIGE '+nombreOferta(p.ofrece);
+    else if(p.arma&&!p.eq)hint=(dedo()?'TOCA PUÑO':'A')+'   /   '+armaDe(p.arma.id).nombre+' · '+p.arma.usos+(p.arma.usos===1?' USO':' USOS')+(p.ofrece?'   /   '+(dedo()?'TOCA EL OTRO':'ESPACIO')+' CAMBIA':'');
+    else if(p.eq)hint=(Equipo.TIPOS[p.eq.tipo].uso==='pulsar'?(p.eq.municion?(dedo()?'TOCA PUÑO':'A')+'   /   LANZA '+({bazuca:'EMPANADA',cobre:'LINGOTE'}[p.eq.tipo]||'CHORIPÁN'):p.eq.tipo==='cobre'?'¡EL ÚLTIMO!':'COCINANDO   /   ESPERA EL SIGUIENTE'):(dedo()?'MANTÉN PUÑO':'MANTÉN A')+'   /   '+Equipo.TIPOS[p.eq.tipo].nombre)+(p.ofrece?'   /   '+(dedo()?'TOCA EL OTRO':'ESPACIO CAMBIA'):'');
+    else if(!p.usedGrab && canGrab())hint=dedo()?'TOCA AGARRE PARA LANZAR':'ESPACIO   /   AGARRA Y LANZA';
     else if(!route && steps<105 && !p.attacks)hint='RESISTE 3 OLEADAS';
     else if(wave===1 && steps<600){
-      if(!p.stride && !p.attacks && steps<180)hint=touch.matches?'MUEVE LA PALANCA':'MUÉVETE CON WASD O FLECHAS';
+      if(!p.stride && !p.attacks && steps<180)hint=dedo()?'MUEVE LA PALANCA':'MUÉVETE CON LAS FLECHAS   ← ↑ ↓ →';
       else if(held>6)hint='SIGUE PULSANDO PARA CARGAR';
-      else if(!p.usedHit)hint=touch.matches?'TOCA PUÑO PARA GOLPEAR':'J   /   PUÑO';
-      else if(!p.usedKick)hint=touch.matches?'TOCA PATADA PARA ALEJARLOS':'K   /   PATADA';
-      else if(!p.usedPower)hint=(touch.matches?'MANTÉN PUÑO':'MANTÉN J')+' 1,2 S   /   '+hero.power.toUpperCase();
+      else if(!p.usedHit)hint=dedo()?'TOCA PUÑO PARA GOLPEAR':'A   /   PUÑO';
+      else if(!p.usedKick)hint=dedo()?'TOCA PATADA PARA ALEJARLOS':'S   /   PATADA';
+      else if(!p.usedPower)hint=(dedo()?'MANTÉN PUÑO':'MANTÉN A')+' 1,2 S   /   '+hero.power.toUpperCase();
     }
     if(route?.tren)hint=pistaTren(route.tren);
     if(!$('mirar').hidden)hint='';
@@ -365,7 +378,7 @@ window.Arena = (() => {
     if(G()&&hint)hint=hint.replace('PALANCA','DESLIZA').replace('MUEVE LA DESLIZA','DESLIZA PARA MOVERTE').replace('TOCA ESQUIVA','↓ ESQUIVA').replace('TOCA PUÑO PARA GOLPEAR','TOCA PARA PEGAR').replace('TOCA PATADA PARA ALEJARLOS','↔ PATADA PARA ALEJARLOS').replace('MANTÉN PUÑO','MANTÉN PARA CARGAR').replace('TOCA AGARRE PARA LANZAR','↓ AGARRA').replace('TOCA CAMBIAR','↓ TOMA');
     coach.classList.toggle('bajo',route?.tren?.fase==='conductor');      // arriba manda el reloj
     coach.classList.toggle('paseo',route?.via==='alameda'&&!route.locked&&!route.banner&&!p.ofrece);
-    if(coach.textContent!==hint)coach.textContent=hint;
+    dicta(hint);
     if(coach.hidden===Boolean(hint))coach.hidden=!hint;
   }
   const art = [], images=new Map(), nacidas=new Map();
@@ -474,7 +487,7 @@ window.Arena = (() => {
     if(name==='hit'||name==='kick') $(name).classList.remove('pressed');
   }
   function press(name,src='tecla'){
-    if(!active()||route?.stairs)return;
+    if(!name||!active()||route?.stairs)return;
     if(route?.tren){
       const d=route.tren;
       if(d.fase==='intro'||d.fase==='llega')return;
@@ -740,8 +753,8 @@ window.Arena = (() => {
   function pause(){
     if(!active()) return;
     cancelAnimationFrame(frame); mode='pause';
-    const how=G()?'Desliza a un lado para moverte · Toca para pegar · ↔ patada · ↑ esquiva · ↓ esquiva, toma o agarra · Mantén para cargar':touch.matches?'Puño, puño, puño: remate · Agarre de cerca · Esquiva para cambiar de carril o levantarte':'WASD · J puño · K patada · I agarre · Espacio esquiva';
-    message('PAUSA',hero.nom+'  /  '+(route?via.sectors[via.visible(route)].name+' · '+route.safe.lives+' vidas':'Oleada '+wave+' de 3')+'  /  '+score+' pts\n'+how+'\nMantén '+(touch.matches?'puño':'J')+' 1,2 s para '+hero.power+' · '+hero.tip,'SEGUIR');
+    const how=G()?'Desliza a un lado para moverte · Toca para pegar · ↔ patada · ↑ esquiva · ↓ esquiva, toma o agarra · Mantén para cargar':dedo()?'Puño, puño, puño: remate · Agarre de cerca · Esquiva para cambiar de carril o levantarte':'Flechas para moverte · A puño · S patada · D esquiva · Espacio toma, lee o agarra';
+    message('PAUSA',hero.nom+'  /  '+(route?via.sectors[via.visible(route)].name+' · '+route.safe.lives+' vidas':'Oleada '+wave+' de 3')+'  /  '+score+' pts\n'+how+'\nMantén '+(dedo()?'puño':'A')+' 1,2 s para '+hero.power+' · '+hero.tip,'SEGUIR');
   }
   function spawn(){
     wave++; if(wave>1)Firma.sound(wave===3?"last":"wave"); next=0; A.wave=wave;A.level();
@@ -1162,7 +1175,7 @@ window.Arena = (() => {
     p.eq=Equipo.nuevo(tipo);p.arma=null;                 // el puño hace una sola cosa: o tira lingotes o usa el arma de la calle
     cancelCharge();queued=null;fired=keys.has('hit');   // el dedo que ya estaba en J no carga el especial
     A.fx('power',p.x);
-    notice('¡'+Equipo.TIPOS[tipo].nombre+'!   /   '+(Equipo.TIPOS[tipo].uso==='mantener'?'MANTÉN ':'TOCA ')+(touch.matches?'PUÑO':'J'),120);
+    notice('¡'+Equipo.TIPOS[tipo].nombre+'!   /   '+(dedo()?(Equipo.TIPOS[tipo].uso==='mantener'?'MANTÉN ':'TOCA ')+'PUÑO':(Equipo.TIPOS[tipo].uso==='mantener'?'MANTÉN ':'PULSA ')+'A'),120);
   }
   function tomarArma(it){
     const tipo=via.tomarArma?.(route,it.id);
@@ -1170,7 +1183,7 @@ window.Arena = (() => {
     const T=armaDe(tipo);
     p.eq=null;p.arma={id:tipo,usos:T.usos};            // reemplaza la anterior sin duplicarla
     cancelCharge();queued=null;fired=keys.has('hit');
-    A.fx('toma',p.x);notice('¡'+T.nombre+'!   /   '+T.usos+' USOS   /   '+(touch.matches?'TOCA PUÑO':'J'),120);
+    A.fx('toma',p.x);notice('¡'+T.nombre+'!   /   '+T.usos+' USOS   /   '+(dedo()?'TOCA PUÑO':'PULSA A'),120);
   }
   const armaDe=id=>via.armas?.[id];
   const nombreOferta=it=>it.urbano?armaDe(it.tipo).nombre:Equipo.TIPOS[it.tipo].nombre;
@@ -1920,7 +1933,7 @@ window.Arena = (() => {
     ctx.textAlign='center';ctx.font='84px Bungee,Impact,sans-serif';ctx.lineWidth=16;ctx.strokeText('¡CRASH!',0,30);ctx.fillStyle='#d8132e';ctx.fillText('¡CRASH!',0,30);ctx.restore();
   }
   function pistaTren(d){
-    const boton=G()?'TOCA LA PANTALLA':touch.matches?'TOCA FRENAR':'PULSA J';
+    const boton=G()?'TOCA LA PANTALLA':dedo()?'TOCA FRENAR':'PULSA A';
     if(d.fase==='entrada')return 'MC ZOMBIE   /   «¡ÚLTIMA RIMA ANTES DEL PARQUE!»';
     if(d.fase==='paso')return foes.length?'DESPEJA EL PASILLO':enMando()?'EL TREN VA DESBOCADO   /   '+boton:route.sueltas?.some(q=>q.tipo==='completo')&&p.hp<100?'TOMA EL COMPLETO   /   TE LLENA LA VIDA':d.t<105?'¡SEGUNDO AIRE!   ·   ESPECIAL LISTO':d.t<330?'CENTRAL: «¡FRENE! ¡HAY UN TREN DETENIDO ADELANTE!»':'SI NADIE LO FRENA, CHOCA   /   VE A LA CABINA  ▸';
     if(d.fase==='intro'||d.fase==='choque')return '';
@@ -2999,6 +3012,16 @@ window.Arena = (() => {
   }
   // Recogidas en el piso y espuma: se dibujan ANTES de las franjas de aviso y de los
   // cuerpos, asi nunca tapan un rostro ni el aviso de un ataque.
+  /* El boton de tomar lleva el dibujo de lo que se toma, y no la palabra «cambiar». Se pinta una vez por oferta. */
+  let ofertaVista='';
+  function muestraOferta(it){
+    if(ofertaVista===it.tipo)return;
+    ofertaVista=it.tipo;rotulo('equip','Tomar '+nombreOferta(it).toLowerCase());
+    const c=$('equip').querySelector('canvas'),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
+    g.translate(c.width/2,c.height/2);g.scale(c.width/112,c.width/112);
+    if(it.urbano){g.rotate(-.7);g.scale(.78,.78);const L=Cuerpos.LARGAS?.[it.tipo];g.translate(L?-L.c*.6:-34,0);via.dibujaArma?.(g,it.tipo,armaDe(it.tipo).usos,1);}
+    else{g.translate(0,it.tipo==='terremoto'?26:it.tipo==='cobre'?20:18);g.scale(1.55,1.55);Armas.recogida(g,it.tipo,0,true);}
+  }
   function dibujarEquipo(){
     const lista=route?enPiso():null;
     if(lista)for(const it of lista){
@@ -3227,28 +3250,28 @@ window.Arena = (() => {
     if(route?.tren?.fase==='choque'){dibujaChoque(route.tren);coach.hidden=true;return;}
     const frena=enMando()||(!!route?.tren?.tira&&route.tren.fase==='freno');
     panel.classList.toggle('espera',route?.tren?.fase==='llega');
-    if(panel.classList.contains('frena')!==frena){panel.classList.toggle('frena',frena);$('hit').classList.toggle('otro',frena);rotulo('hit',frena?'FRENAR':'PUÑO');$('hit').setAttribute('aria-label',frena?'Frenar, tocar muchas veces':'Puño, mantener para especial');}
+    if(panel.classList.contains('frena')!==frena){panel.classList.toggle('frena',frena);$('hit').classList.toggle('otro',frena);rotulo('hit',frena?'Frenar, tocar muchas veces':'Puño, mantener para especial');}
     guidance();
     const dodge=$('dodge');
     // Deja ver las piernas detrás de la segunda fila sin mover su área táctil.
     const left=panel.classList.contains('lefty');
-    for(const [id,x] of [['grab',243]]){
+    for(const [id,x] of MANDOS_X[dedo()?'dedo':'teclado']){
       // Los botones se anclan al borde del escenario. El lienzo de
       // combate mantiene sus 960 unidades centradas en pantallas anchas.
       const margen=(STAGE_W-960)/2;
       const center=left?x-margen:960-x+margen;
-      const near=a=>Math.abs((M?(a.x-M.izq)*M.z:a.x)-center)<102;
+      const near=a=>Math.abs((M?(a.x-M.izq)*M.z:a.x)-center)<(id==='grab'?102:84);
       $(id).classList.toggle('overlap',near(p)||foes.some(near));
     }
-    $('grab').classList.toggle('available',!!canGrab());
+    const ag=canGrab();$('grab').classList.toggle('available',!!ag&&!(ag.horda&&enCelular(ag)));      // a la horda dormida no se invita a tocarla
     dodge.classList.toggle('recover',!!p.recover);
     const remaining=p.recover?0:p.dodgeCool?Math.ceil(p.dodgeCool/6)/10:0;
     if(dodge.dataset.wait!==String(remaining)||dodge.classList.contains('otro')!==!!p.recover){
       dodge.dataset.wait=remaining;dodge.classList.toggle('otro',!!p.recover);
-      rotulo('dodge',p.recover?'LEVANTA':'ESQUIVA');
+      rotulo('dodge',p.recover?'Levantarse':'Esquivar');
       dodge.classList.toggle('waiting',!!remaining);
-      dodge.querySelector('b').textContent=remaining?remaining.toFixed(1).replace('.',','):'↕';
     }
+    const q=remaining?Math.round((1-p.dodgeCool/66)*33):33;if(dodge.dataset.q!==String(q)){dodge.dataset.q=q;dodge.style.setProperty('--q',(q/33).toFixed(3));}      // el aro se va llenando
     ctx.fillStyle='#120d20da';ctx.fillRect(14,12,244,65);
     ctx.drawImage(art[3],64,0,200,200,17,14,60,60);
     text(hero.nom.toUpperCase(),80,36,18);
@@ -3342,8 +3365,8 @@ window.Arena = (() => {
         }
       }
     }
-    $('equip').hidden=!(p.ofrece&&mode==='fight');
-    if(!p.arma&&!p.eq)text(p.magic?'RECARGA '+(p.magic/60).toFixed(1)+' S':fired?'SUELTA EL PUÑO':held>6?'CARGANDO '+hero.power.toUpperCase():'MANTÉN PUÑO · 1,2 S',22,91,11,hero.color);
+    $('equip').hidden=!(p.ofrece&&mode==='fight');if(p.ofrece)muestraOferta(p.ofrece);
+    if(!p.arma&&!p.eq)text(p.magic?'RECARGA '+(p.magic/60).toFixed(1)+' S':fired?(dedo()?'SUELTA EL PUÑO':'SUELTA A'):held>6?'CARGANDO '+hero.power.toUpperCase():(dedo()?'MANTÉN PUÑO':'MANTÉN A')+' · 1,2 S',22,91,11,hero.color);
   }
   /* ---------- R12 · el esquema de GESTOS (opcional; «Botones» es el predeterminado) ----------
      Dos pulgares sin buscar botones. A la izquierda el movimiento libre de R11; a la derecha el
@@ -3550,12 +3573,14 @@ window.Arena = (() => {
       'Recuperamos desde tu último control guardado.\nNo se pierde tu partida.','REINTENTAR');
   }
   $('fight').addEventListener('contextlost',e=>{e.preventDefault();if(active())falloDeBucle('contexto gráfico',e);});
-  const bindings={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowdown:'down',
-    arrowleft:'left',arrowright:'right',j:'hit',k:'kick',i:'grab',e:'equip',' ':'dodge'};
+  /* B139 · Una mano en las flechas y la otra en A, S y D. La espaciadora hace lo que haya a mano: leer, tomar o agarrar. J, K, I y E, las teclas de
+     antes, siguen respondiendo, pero ya no se anuncian. W no se usa: con A, S y D para pegar, moverse con WASD ya no se puede. */
+  const bindings={arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right',a:'hit',s:'kick',d:'dodge',' ':'usar',
+    j:'hit',k:'kick',i:'grab',e:'usar'};
   document.addEventListener('keydown',e=>{
     if($('postal').open||mode==='off'||e.defaultPrevented)return;
     if(mode==='lectura'){                     // leer: Enter, espacio o flecha pasan UNA pagina; Escape salta (si se puede)
-      if(['Enter',' ','ArrowRight','j','J'].includes(e.key)){e.preventDefault();if(!e.repeat){wakeAudio();Historia.avanzar();}}
+      if(['Enter',' ','ArrowRight','a','A','j','J'].includes(e.key)){e.preventDefault();if(!e.repeat){wakeAudio();Historia.avanzar();}}
       else if(e.key==='Escape'&&!e.repeat)Historia.saltar();
       return;
     }
@@ -3566,11 +3591,17 @@ window.Arena = (() => {
       if(!$('retry').hidden&&!$('retry').disabled&&mode!=='loading'&&mode!=='off')$('retry').click();
     }else if(active()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){      // Ctrl+L o Cmd+D son del navegador
       const key=bindings[e.key.toLowerCase()];
-      if(key){if(!e.repeat){if(key==='equip'&&lugarLectura()&&!p.ofrece)mirar();else press(key);}e.preventDefault();}
+      if(key){if(!e.repeat)press(key==='usar'?usar():key);e.preventDefault();}
     }
   });
   // Con Cmd apretado, macOS nunca avisa que se solto la otra tecla: quedaba caminando sola.
-  document.addEventListener('keyup',e=>{if(e.key==='Meta')for(const n of [...origen.keys()])release(n,'tecla');else release(bindings[e.key.toLowerCase()],'tecla');});
+  document.addEventListener('keyup',e=>{if(e.key==='Meta')for(const n of [...origen.keys()])release(n,'tecla');else{const k=bindings[e.key.toLowerCase()];release(k==='usar'?'grab':k,'tecla');if(k==='usar'&&active())e.preventDefault();}});
+  // Lo que hace la espaciadora aqui y ahora. Leer y tomar van primero; si no hay nada, es el agarre.
+  function usar(){
+    if(p.ofrece)return 'equip';
+    if(lugarLectura()){mirar();return '';}
+    return 'grab';
+  }
   function move(e){
     if(stick!==e.pointerId)return;
     const r=pad.getBoundingClientRect();
@@ -3633,7 +3664,7 @@ window.Arena = (() => {
     const id=masCercano(e.clientX,e.clientY);
     if(id)$(id).onpointerdown(e);
   });
-  // Las letras J, K, L, I y E solo se muestran a quien esta usando un teclado.
+  // Las letras A, S, D y ESPACIO solo se muestran a quien esta usando un teclado. En el telefono, puro simbolo.
   const conTeclado=v=>panel.classList.toggle('teclado',v);
   conTeclado(!touch.matches);
   document.addEventListener('keydown',e=>{if(bindings[e.key.toLowerCase()])conTeclado(true);},true);

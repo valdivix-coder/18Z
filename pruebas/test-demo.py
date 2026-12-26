@@ -23,9 +23,9 @@ async def main():
         await pg.evaluate('void Arena.open(SEL.last,false)')
         await pg.wait_for_function("Arena.state.mode==='fight'")
         ok(await pg.evaluate("report.hidden"),"juego rápido directo")
-        await pg.keyboard.down("d")
+        await pg.keyboard.down("ArrowRight")
         await pg.wait_for_timeout(310)
-        await pg.keyboard.up("d")
+        await pg.keyboard.up("ArrowRight")
         ok(await pg.evaluate("Arena.state.x>306"),"se mueve")
         await pg.tap("#kick")
         await pg.wait_for_function("Arena.state.attack==='kick'")
@@ -53,22 +53,22 @@ async def main():
         await pg.click("#cerrarPostal")
         await pg.tap("#retry")
         ok(await pg.evaluate("Arena.state.wave===1 && Arena.state.hp===100"),"reintento limpio")
-        await pg.keyboard.down("k")
+        await pg.keyboard.down("s")
         await pg.wait_for_function("Arena.state.steps>=180")
         ok(await pg.evaluate("Arena.state.attacks===1"),"K sostenida solo inicia una patada")
         await pg.wait_for_function("Arena.state.mode==='result'",timeout=60000)
-        ok(await pg.evaluate("Arena.state.hp===0"),"sin victoria sosteniendo K")
-        await pg.keyboard.up("k")
+        ok(await pg.evaluate("Arena.state.hp===0"),"sin victoria sosteniendo S")
+        await pg.keyboard.up("s")
         await pg.tap("#retry")
         await pg.evaluate("""()=>{
           let last=-40,turn=0;
           function play(){
             const s=Arena.state;
             if(s.mode!=='fight')return;
-            if(s.steps<13)document.dispatchEvent(new KeyboardEvent('keydown',{key:'d'}));
-            else document.dispatchEvent(new KeyboardEvent('keyup',{key:'d'}));
+            if(s.steps<13)document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));
+            else document.dispatchEvent(new KeyboardEvent('keyup',{key:'ArrowRight'}));
             if(s.steps-last>=17){
-              const key=s.wave===1 || turn++%3===0?'k':'j';
+              const key=s.wave===1 || turn++%3===0?'s':'a';
               for(const type of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(type,{key}));
               last=s.steps;
             }

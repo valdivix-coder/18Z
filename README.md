@@ -18,13 +18,13 @@ La campaña continúa en Línea 1 hasta Los Héroes. Tras la combinación, toma 
 **Planificación B78.** El tablero acredita 42 de 56 tareas. El [plan de estabilidad](plan/ESTABILIDAD.md), los [gestos](plan/GESTOS.md) y la [nueva historia y objetos](plan/HISTORIA.md) son propuestas para desarrollar a partir de R06. La demo sigue con los controles actuales.
 Juego rápido recuerda al último luchador de la sesión.
 
-- Movimiento con WASD, flechas o palanca táctil.
-- J da un puñetazo. Mantén J o Puño 1,2 s para lanzar un especial. Suelta para volver a cargar. La recarga dura 2,4 s.
-- K o Patada tiene más alcance y empuja al enemigo.
-- Espacio o Esquiva cambia de carril. Orienta con arriba o abajo, o deja que elija el lado libre. La recarga dura 1,1 segundos. Sigues expuesto si no sales de la trayectoria.
+- En computador, las flechas mueven y A, S y D pegan, patean y esquivan. La espaciadora hace lo que haya a mano: leer, tomar o agarrar (B139). J, K, I y E siguen respondiendo. En el teléfono, la palanca y los botones, que llevan solo un símbolo.
+- A o Puño da un puñetazo. Mantenlo 1,2 s para lanzar un especial. Suelta para volver a cargar. La recarga dura 2,4 s.
+- S o Patada tiene más alcance y empuja al enemigo.
+- D o Esquiva cambia de carril. Orienta con arriba o abajo, o deja que elija el lado libre. La recarga dura 1,1 segundos. Sigues expuesto si no sales de la trayectoria.
 - El salto se quitó en B137: no cumplía ninguna función propia. Todo ataque se evita cambiando de carril, alejándose o con la esquiva.
-- I o Agarre se enciende al tener cerca un zombi vulnerable en tu carril. Lo lanzas detrás de ti y el impacto puede alcanzar a otro. Primero quita la guardia del pesado con puño. Un golpe de otro enemigo interrumpe el lanzamiento.
-- Si un corredor o un pesado te golpea, el botón Esquiva cambia a Levanta durante 0,45 segundos. Tócalo o pulsa Espacio para salir de la trayectoria antes. La salud perdida se mantiene.
+- La espaciadora o Agarre: se enciende al tener cerca un zombi vulnerable en tu carril. Lo lanzas detrás de ti y el impacto puede alcanzar a otro. Primero quita la guardia del pesado con puño. Un golpe de otro enemigo interrumpe el lanzamiento.
+- Si un corredor o un pesado te golpea, el botón Esquiva cambia de símbolo durante 0,45 segundos. Tócalo o pulsa D para salir de la trayectoria antes. La salud perdida se mantiene.
 - Escape pausa o reanuda. Cambiar abre el selector.
 - El menú Banda sonora permite escuchar los seis temas. Santa Lucía atenúa la música durante golpes y pausa. Si el navegador bloquea el audio, toca el altavoz.
 - La composición se puede regenerar con `python3 herramientas/partitura.py` usando FluidSynth 3, TimGM6mb, NumPy, SciPy y ffmpeg. El banco de esfuerzos se regenera con `python3 herramientas/voces.py`.

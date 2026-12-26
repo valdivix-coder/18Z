@@ -116,7 +116,7 @@ const Ramadas=(()=>{
   function pista(r,tactil){
     if(r.stairs)return 'GRAN FONDA GRAN   /   LA FIESTA ES AHORA';
     if(r.safe.index>last)return 'AL ARCO DE LA GRAN FONDA GRAN  ▸';
-    return tactil?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON D O FLECHA DERECHA  ▸';
+    return tactil?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON LA FLECHA DERECHA  ▸';
   }
   function aviso(r){
     const next=sectors[r.safe.index];

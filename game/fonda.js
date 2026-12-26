@@ -169,7 +169,7 @@ const Fonda=(()=>{
       if(!c.includes('corazon')||!c.includes('arma'))return 'TOMA EL CORAZÓN Y ELIGE UN ARMA   /   LUEGO, A LA GRIETA  ▸';
       return 'AL FONDO, LA GRIETA  ▸';
     }
-    return tactil?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON D O FLECHA DERECHA  ▸';
+    return tactil?'PALANCA   /   AVANZA A LA DERECHA  ▸':'AVANZA CON LA FLECHA DERECHA  ▸';
   }
   function aviso(r){
     const next=sectors[r.safe.index];

@@ -1,5 +1,16 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B139 · Los controles (26 dic).** Pedido de Simón mientras se cerraba la B138, para hacer antes que cualquier otra cosa. Se entregan juntas.
+
+- **Teclado** (`bindings` y `usar()` en `demo.js`): las flechas mueven, **A** puño (mantenida, el especial), **S** patada, **D** esquiva y levantarse. La **espaciadora** hace lo que haya a mano, en este orden: tomar, leer, agarrar. Moverse con WASD ya no es posible, porque A, S y D pegan. J, K, I y E siguen respondiendo sin anunciarse.
+- **En pantalla, con teclado,** los mandos son más chicos y están como en el teclado: A, S y D en fila, la espaciadora abajo y la cruz de flechas a la izquierda.
+- **En el teléfono, cada botón es un solo símbolo.** Sin palabras, sin letras y sin números: la espera de la esquiva es un aro que se llena, levantarse es otro símbolo, frenar es una palanca, y el botón de tomar muestra el dibujo de lo que se toma. El nombre queda en `aria-label`.
+- **Transparencia:** aros de vidrio con un color por acción. En reposo dejan ver dos tercios del escenario o más; se llenan al apretarlos y se aclaran más si alguien pasa por detrás. Pausa y sonido, igual. Todo el estilo vive en un solo bloque de `demo.css` («LOS MANDOS»). Lugares y medidas no cambiaron.
+- **Se aprende sin letras:** cuando una indicación nombra un botón, muestra al lado su mismo símbolo (`dicta` y `simbolo` en `demo.js`).
+- **`dedo()`** dice si se está jugando con el dedo ahora, y no solo si el aparato es un teléfono. Las indicaciones se guían por eso.
+- **Decidido por mí, sin confirmar:** que la espaciadora también agarre, que J, K, I y E sigan sirviendo, y los colores de cada aro.
+@@CIERRE139@@
+
 **B138 · El primer minuto y el primer cierre (26 dic).** Ocho pedidos de Simón después de publicar la B137 en `main`. El plan, con un indicador medible para cada uno, está en [B138.md](B138.md).
 
 - **Al abrir se ve la firma de Neuralia** (`#casa` en `inicio.html`), siempre, salvo al volver a una partida cortada o en el selector de pruebas. Es el SVG oficial del repositorio `neuralia-marca`, escrito dentro del documento para no esperar a la red; `test-casa` compara sus trazos con la huella del archivo. **No se redibuja ni se retoca:** si la marca cambia, se copia el archivo nuevo y se cambia la huella.

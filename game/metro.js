@@ -368,7 +368,7 @@ const trenDe=cfg=>{
     if(r.safe&&r.safe.index>last)return r.detenido?'LA PUERTA ESTÁ ABIERTA   /   BAJA AL ANDÉN':'BAJA POR LA PUERTA DE LA DERECHA  ▸';
     if(r.apagon&&r.apagon.fase===1)return 'FALLA ELÉCTRICA   /   PREPÁRATE';
     if(r.apagon&&(r.apagon.fase===2||r.apagon.fase===3)&&r.speed>.1)
-      return tactil?'SAL DEL CARRIL ↕   /   O ESQUIVA':'SAL DEL CARRIL ↕   /   ESPACIO ESQUIVA';
+      return tactil?'SAL DEL CARRIL ↕   /   O ESQUIVA':'SAL DEL CARRIL ↕   /   D ESQUIVA';
     if(r.abordo)return r.speed>.1?'EL TREN SIGUE   /   VENCE AL PASAJERO':'PASAJERO A BORDO   /   NO ABREN HASTA VENCERLO';
     if(r.doors>0)return '¡SUBEN POR LAS PUERTAS!';
     if(r.locked)return '';
@@ -743,7 +743,7 @@ const Combinacion=(()=>{
     if(r.cam>1840)return 'ENTRA AL TREN   ▸';
     if(r.cam>980)return 'ANDÉN L2   /   HOSPITAL EL PINO   ▸';
     if(r.cam>230)return 'SUBE A LA MEZANINA   ▸';
-    return tactil?'PALANCA   /   SIGUE LA FLECHA AMARILLA  ▸':'D O FLECHA DERECHA   /   SIGUE LA FLECHA AMARILLA  ▸';
+    return tactil?'PALANCA   /   SIGUE LA FLECHA AMARILLA  ▸':'AVANZA CON LA FLECHA DERECHA   /   SIGUE LA AMARILLA  ▸';
   }
   const aviso=()=>['PASILLO LIBRE   /   L2 · HOSPITAL EL PINO  ▸',130];
   // La altura de cámara se calcula en el mismo punto que la huella del jugador.

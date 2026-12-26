@@ -1,23 +1,23 @@
 {
  "fecha": "26 de diciembre de 2026",
  "aqui": "Metro",
- "titulo": "El inicio, la horda y el cierre",
+ "titulo": "Inicio, horda y controles nuevos",
  "hecho": [
   "Al abrir, el logo de Neuralia; un toque y suena.",
   "Intro a 60 cuadros, y un golpe en vez de la voz.",
-  "La carta de Paco se lee con un botón.",
-  "Horda de 64: 52 a la vista a la vez.",
-  "Etapas 3 y 4 cerradas; directo al conductor."
+  "Carta con botón y horda de 64 escolares.",
+  "Etapas 3 y 4 cerradas; directo al conductor.",
+  "Teléfono: solo símbolos. PC: flechas, A, S, D."
  ],
- "ahora": "B138 en el enlace de pruebas. La pública está en B137.",
+ "ahora": "B139 en el enlace de pruebas. La pública está en B137.",
  "falta": {
   "cod": "",
   "arte": "",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "Abre, toca una vez y mira la intro. La horda: PRUEBAS → LOS HÉROES.",
+ "probar": "Abre, toca una vez y juega. En computador: flechas, A, S, D y espacio.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B138",
+ "boton": "JUGAR B139",
  "pausa": "El Papito, La Abuela, La Camilita y La Fiera.",
  "cerradas": [
   "Ramadas",
