@@ -12,7 +12,7 @@
 - **El conductor:** al reintentar, el completo de MC Zombie está siempre en el vagón, a un segundo de camino, y se conserva la colación que se traía antes de vencer a MC. El **reloj** ocupa el centro de arriba, con el tren acercándose al que está detenido; bajo quince segundos se pone rojo y suena.
 - **El choque:** la central avisa desde Toesca que hay un tren detenido adelante, lo repite camino a la cabina, y si el tiempo se acaba el tren choca en pantalla antes del mensaje. No cuesta una vida, igual que antes.
 - **Decidido por mí, sin confirmar:** la colación, los 500 puntos por no tocar la horda, los textos de la máquina, que el barrido ↑ sea esquiva, y que no se pueda huir de la horda despierta.
-- @@CIERRE@@
+- **38 mutaciones,** todas caen. **Regresión completa:** 52 de 52 suites, 4020 comprobaciones, sobre `a43dbef`; `test-equipo` cayó por un reemplazo mal elegido en la propia prueba y se repitió corregida, sin tocar el juego. **Memoria** (WebKit): Fonda 862 MB y combinación 685, bajo 1.000. **42 partidas guardadas en la B136** se abren iguales. **NO hecho:** teléfono real, y nadie ha escuchado los sonidos: se midieron, no se oyeron. **Solo en el enlace de pruebas:** la pública está en B136.
 
 **B136 · La combinación de Los Héroes, pintada (25 dic).** Con esto el Metro queda cerrado: no le quedan fondos provisionales. [Cómo se ve](../arte/maquetas/metro/combinacion.webp).
 
@@ -23,7 +23,7 @@
 - **Sin las hojas** se dibuja la combinación de antes.
 - **Memoria** (WebKit, una sesión con los seis escenarios): Metro 808 MB y Fonda 858, bajo el límite de 1.000. Viene subiendo (780 en B132, 815 en B134): antes de sumar otro escenario conviene buscar qué queda retenido entre uno y otro.
 - **Decidido por mí, sin confirmar:** los jinetes, el puesto de completos y los carteles.
-- **4 mutaciones,** todas caen. **Regresión completa:** 50 de 50 suites, 3956 comprobaciones, sobre `20d80d1`. **NO hecho:** teléfono real. **B135 y B136, solo en el enlace de pruebas:** la pública está en B134.
+- **4 mutaciones,** todas caen. **Regresión completa:** 50 de 50 suites, 3956 comprobaciones, sobre `20d80d1`. **NO hecho:** teléfono real. **Publicada en `main` el 25 de diciembre,** con autorización de Simón.
 
 **B135 · El que baila, mejorado, y los diarios con su choque (25 dic).** Correcciones de Simón después de jugar la B134, que además autorizó publicar: **la B134 está en `main`** (`b8fc366`) y es la versión pública. Antes se comprobó que 42 partidas guardadas en B131 se abren iguales.
 
