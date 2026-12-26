@@ -1,12 +1,16 @@
 // 18Z · La posición del jugador en el mundo equivale a cámara + x de pantalla.
 const Alameda=(()=>{
+  // B141: quien no llega caminando por el borde sale de la calle misma (game/entradas.js). `x` es del mundo: el tendido y la tapa se ven desde antes.
+  const SALE=(role,de,x,y,espera=0)=>({role,de,x,y,espera});
   const map=[
-    ['moneda','La Moneda',1600,570,0,[['walk','walk','walk']]],
-    ['kiosco','Centro',1400,610,1,[['walk','walk'],['walk','heavy']]],
-    ['cerro','Santa Lucía',1800,800,-1,[['walk','runner','walk'],['heavy','walk','runner']]],
-    ['plaza','Plaza Baquedano',2200,1170,2,[['walk','runner','walk'],['heavy','walk','runner','walk']]],
-    ['metro','Metro Baquedano',1100,410,3,[['walk','runner','heavy'],['paco']]]
+    ['moneda','La Moneda',1600,570,0,[['walk','walk','walk'],['walk',SALE('walk','suelo',840,446),'walk']]],
+    ['kiosco','Centro',1400,610,1,[['walk',SALE('walk','suelo',2430,444),'walk','walk'],['walk','heavy',SALE('walk','tapa',2150,436),'walk']]],
+    ['cerro','Santa Lucía',1800,800,-1,[['walk','runner',SALE('walk','techo',3690,430),'walk','walk'],['heavy',SALE('walk','techo',3560,414),'runner','walk','walk']]],
+    ['plaza','Plaza Baquedano',2200,1170,2,[['walk','runner',SALE('walk','suelo',6190,446),'walk',SALE('heavy','suelo',5770,410)],['heavy',SALE('walk','tapa',5980,440),'runner','walk','runner'],['runner','walk','heavy','runner','walk','walk']]],
+    ['metro','Metro Baquedano',1100,410,3,[['walk','runner',SALE('walk','suelo',7690,448),'heavy','walk','runner'],['paco',SALE('walk','tapa',7330,446,200),SALE('walk','suelo',7810,408,420),'walk']]]
   ];
+  // Las bajas que puede traer un control de cada tramo: desde las de antes de la B141, que eran menos, hasta las de ahora.
+  const BAJAS=[[0,3,7,13,20,23],map.reduce((v,m)=>[...v,v.at(-1)+m[5].flat().length],[0])];
   let length=0;
   const sectors=map.map(([id,name,width,gate,tile,waves],i)=>{
     const start=length;
@@ -17,6 +21,7 @@ const Alameda=(()=>{
   const get=id=>sectors.find(s=>s.id===id)??null;
   const BOCA=7538;      // centro de la escalera del Metro en el dibujo
   const last=sectors.length-1,limit=length-960;
+  const ASSETS=['alameda-oriente','alameda-comercio','alameda-centro','caos-01','publico-01'];
   const key='18z.run.v1.';
   const memory=new Map();
   function fresh(id){
@@ -27,9 +32,9 @@ const Alameda=(()=>{
       const s=memory.has(id)?memory.get(id):JSON.parse(localStorage.getItem(key+id));
       const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
       if(s?.version===1&&s.id===id&&integer(s.index,0,5)&&integer(s.hp,1,100)&&integer(s.lives,1,3)
-        &&integer(s.score,0,10000)&&integer(s.best,0,200)&&typeof s.assist==='boolean'
+        &&integer(s.score,0,99000)&&integer(s.best,0,200)&&typeof s.assist==='boolean'
         &&Number.isFinite(s.elapsed)&&s.elapsed>=0&&s.elapsed<86400
-        &&(s.kills===[0,3,7,13,20,24][s.index]||(s.index===5&&s.kills===23))){      // 23: controles de antes de Paco Zombie
+        &&integer(s.kills,BAJAS[0][s.index],BAJAS[1][s.index])){
         const r={...s};if(r.papel!==true)delete r.papel;if(r.comio!==true)delete r.comio;
         if(!Number.isInteger(r.visita)||!Aliados.valida(r.visita,VISITA.plazas))delete r.visita;      // F03: el tramo sorteado; sin el, se sortea de nuevo
         if(r.cobre!==true)delete r.cobre;                       // F02: el casco ya se tomo
@@ -547,6 +552,7 @@ const Alameda=(()=>{
     }
     if(origin+960>BCD.x-64&&origin<BCD.x+204)bcd(ctx,BCD.x-origin);
     if(origin+960>MURO.x&&origin<MURO.x+MURO.w)muro(ctx,MURO.x-origin,art);
+    Calle.fondo(ctx,r,art[4+ASSETS.indexOf('caos-01')]);
     const shade=ctx.createLinearGradient(0,0,0,540);
     shade.addColorStop(0,'#0f082c80');shade.addColorStop(.38,'#13072710');shade.addColorStop(1,'#1508267a');
     ctx.fillStyle=shade;ctx.fillRect(0,0,960,540);
@@ -555,6 +561,9 @@ const Alameda=(()=>{
       ctx.fillStyle='#d8916977';ctx.fillRect(x,489,151,3);
       ctx.fillStyle='#e7bb96aa';ctx.fillRect(x+21,506,52,5);
     }
+    Calle.suelo(ctx,r);
+    for(const q of tapas(r)){const x=q.x-origin;if(x>-60&&x<1080)Entradas.alcantarilla(ctx,x,q.y+3,.98,q.desde==null?null:(r.paso||0)-q.desde);}
+    Calle.fuego(ctx,r);
     dibujaDecorado(ctx,r);
     if(r.stairs>75){
       ctx.globalAlpha=Math.min(1,(r.stairs-75)/21);
@@ -574,11 +583,22 @@ const Alameda=(()=>{
   }
   // Como suben las oleadas: por el canto de la pantalla, alternando lado.
   // Vivia en `spawn()`, y ahi no podia ser de otra manera para un vagon.
-  function wave(r,n,side,steps){
-    const group=(sectors[r.safe.index].waves[n-1]||[]).slice();
-    return group.map((role,i)=>({role,edge:i%2&&r.safe.index? -side:side,
-      at:steps+[0,36,94,135][i],y:[408,450,390,429][i]}));
+  // B141: con asistencia vienen a lo más tres por oleada, como antes.
+  function wave(r,n,side,steps,facil){
+    const i0=r.safe.index,todos=sectors[i0].waves[n-1]||[],fijos=todos.filter(q=>q.de).length;
+    let libres=facil?Math.max(1,3-fijos):9;const group=todos.filter(q=>q.de||libres-->0);
+    return group.map((q,i)=>({role:q.role||q,edge:i%2&&i0? -side:side,
+      at:steps+[0,36,82,120,156,190][i]+(q.espera||0),y:q.y||[408,450,390,429,440,400][i],...(q.de?{de:q.de,mx:q.x,clave:i0+'.'+q.x}:null)}));
   }
+  // Cuántos caben a la vez y cuántos pueden atacar a la vez. Entre dos avisos pasan siempre SEPARA pasos (demo.js): los dos se pueden esquivar.
+  const TOPE=[3,4,5,6,5,3],MANOS=[1,2,2,3,2,1];
+  // El paso de los que caminan, por tramo, y desde dónde ya no basta con el puño para cortarles el golpe (damage() en demo.js).
+  const RITMO=[1,1.2,1.35,1.45,1.4,1];
+  const tope=r=>TOPE[r.safe.index]||3,manos=r=>MANOS[r.safe.index]||1,ritmo=r=>RITMO[r.safe.index]||1,firmes=r=>r.safe.index>1,abalanza=r=>r.safe.index>0;
+  // Los que todavía están tirados en la vereda y las alcantarillas, con el paso en que se abrió cada una.
+  const calle=sectors.flatMap((s,i)=>s.waves.flat().filter(q=>q.de).map(q=>({...q,i,clave:i+'.'+q.x})));
+  const tendidos=r=>calle.filter(q=>q.de==='suelo'&&q.i>=r.safe.index&&!r.salio?.[q.clave]);
+  const tapas=r=>calle.filter(q=>q.de==='tapa').map(q=>({x:q.x,y:q.y,desde:r.salio?.[q.clave]??null}));
   function pista(r,tactil){
     if(r.stairs)return 'LÍNEA 1   /   DIRECCIÓN SAN PABLO';
     if(r.safe.index===5)return r.safe.papel?'ACÉRCATE A LAS ESCALERAS DEL METRO   ▾':'SE LE CAYÓ UNA CARTA   /   ACÉRCATE A LEERLA';
@@ -595,9 +615,9 @@ const Alameda=(()=>{
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
   return {id:'alameda',etapa:1,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,recogidas,cobre:COBRE,visita:VISITA,ofertas,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
-    back,front,wave,pista,aviso,avance,
+    back,front,wave,tope,manos,ritmo,firmes,abalanza,tendidos,tapas,BAJAS,pista,aviso,avance,publico:'calle',
     senal:{cerro:{tipo:'pulso'},plaza:{tipo:'motivo',claridad:0}},
-    assets:['alameda-oriente','alameda-comercio','alameda-centro'],music:'cerro',title:'ALAMEDA',
+    assets:ASSETS,music:'cerro',title:'ALAMEDA',
     aria:'Campaña de la Alameda',goal:'Avanza hasta el Metro Baquedano',
     salida:{x:398,y:345},sigue:'metro',bono:true,conserva:false,
     final:['STAGE 1 CLEAR','RUMBO AL METRO   /   EL TREN TE ESPERA','LÍNEA 1  ▸']};

@@ -1,0 +1,62 @@
+// 18Z · Por dónde llega cada zombi (B141). Antes aparecían de golpe, parados en el borde de la pantalla.
+//
+// Ahora TODOS llegan caminando desde fuera del cuadro y, en la Alameda, algunos salen de la calle misma:
+//   suelo   estaba tendido en la vereda, a la vista desde antes, y se levanta.
+//   tapa    levanta la tapa de una alcantarilla y sube.
+//   techo   se asoma arriba de la micro, salta y cae.
+//   puerta  baja por la puerta del vagón, desde el fondo.
+//
+// Mientras llega NO ataca, no se puede agarrar y no carga; recién empieza a pelear cuando ya está de pie y dentro del cuadro. Se le puede pegar
+// en cuanto se ve: el golpe lo termina de levantar. Aquí no hay azar ni reglas de daño. Con movimiento reducido dura lo mismo y solo aparece de a poco.
+const Entradas=(()=>{
+  const FUERA=80,DENTRO=60,PASO={corre:205,anda:165,pesa:125},SUELE=[36,924],AFUERA=[-90,1050];
+  const DURA={suelo:64,tapa:66,techo:72,puerta:24},BLANCO={suelo:0,tapa:24,techo:54,puerta:0};
+  const SUENA={suelo:[[2,'drag']],tapa:[[3,'fierro']],techo:[[34,'metal'],[55,'boot']],puerta:[]};
+  const suave=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+  const avance=e=>Math.min(1,e.nace.t/DURA[e.nace.de]);
+  // Si quien juega está pegado a ese borde, entra por el otro: nadie le nace encima.
+  function borde(edge,px){const l=edge===1?px>800?-1:1:px<160?1:-1;return {x:l===1?960+FUERA:-FUERA,face:-l,entra:l===1?960-DENTRO:DENTRO};}
+  const llega=e=>!!e.nace||e.entra!=null;
+  const topes=e=>llega(e)?AFUERA:SUELE;
+  function anda(e,dt){                          // true: todavía está llegando
+    if(e.nace){if(++e.nace.t<DURA[e.nace.de])return true;delete e.nace;return false;}
+    if(e.entra==null)return false;
+    const l=Math.sign(e.entra-e.x),v=PASO[e.runner?'corre':e.heavy?'pesa':'anda'];
+    if(l){e.face=l;e.x+=l*v*dt;e.stride+=dt*v/82;}
+    if((e.entra-e.x)*l<=0)delete e.entra;
+    return true;
+  }
+  const suena=e=>e.nace?SUENA[e.nace.de].find(s=>s[0]===e.nace.t)?.[1]:undefined;
+  const blanco=e=>!e.nace||e.nace.t>=BLANCO[e.nace.de];
+  // ---- dibujo: cuánto está tendido, cuánta sombra tiene y cómo se corre el cuerpo ----
+  const tendido=e=>e.nace?.de==='suelo'?1-suave((avance(e)-.42)/.58):0;
+  const sombra=e=>!e.nace?1:e.nace.de==='tapa'?suave((avance(e)-.7)/.3):e.nace.de==='techo'?.3+.7*suave((avance(e)-.45)/.3):e.nace.de==='puerta'?suave(avance(e)*1.6):1;
+  const ataca=e=>e.nace?.de==='tapa'&&avance(e)<.8||e.nace?.de==='techo'&&e.nace.t>18&&e.nace.t<54;      // con los brazos arriba
+  function postura(ctx,e,z,h,quieto){            // el lienzo ya está en los pies de `e`, sin girar
+    const n=e.nace,u=avance(e);
+    if(quieto){ctx.globalAlpha*=suave(u*1.4);return;}
+    if(n.de==='suelo'){if(u<.42)ctx.rotate(Math.sin(n.t*.8)*.035*Math.min(1,n.t/8));return;}
+    if(n.de==='puerta'){ctx.globalAlpha*=suave(u*1.7);const k=.84+.16*suave(u);ctx.translate(0,-(e.y-368)*(1-suave(u)));ctx.scale(k,k);return;}
+    if(n.de==='tapa'){ctx.beginPath();ctx.rect(-140,-420,280,423);ctx.clip();ctx.translate(Math.sin(n.t*.9)*2*(1-u),h*1.02*(1-suave((u-.32)/.6)));return;}
+    // techo: se asoma (hasta 18), espera arriba (hasta 34), salta (hasta 54) y se endereza
+    const t=n.t,dx=n.x0-e.x,dy=n.y0-e.y;
+    if(t<34){ctx.beginPath();ctx.rect(dx-140,dy-420,280,423);ctx.clip();ctx.translate(dx,dy+h*.96*(1-suave(t/18)));ctx.scale(.92,.92);return;}
+    if(t<54){const k=(t-34)/20;ctx.translate(dx*(1-k),dy*(1-k*k)-62*Math.sin(Math.PI*k)*(1-k*.4));ctx.rotate(Math.sin(k*Math.PI)*.16*e.face);return;}
+    const k=suave((t-54)/18);ctx.scale(1.1-.1*k,.82+.18*k);
+  }
+  // La tapa de la alcantarilla: cerrada, corriéndose, y otra vez cerrada cuando ya salió. `t` son pasos desde que se abrió (o null).
+  function alcantarilla(ctx,x,y,z,t){
+    const a=t==null?0:t<20?suave(t/20):t<72?1:1-suave((t-72)/34),tirita=t!=null&&t<20?Math.sin(t*2.1)*2:0;
+    ctx.save();ctx.translate(x,y);ctx.scale(z,z);
+    ctx.fillStyle='#140d1c';ctx.beginPath();ctx.ellipse(0,0,43,12.5,0,0,7);ctx.fill();
+    if(a){ctx.fillStyle='#05030a';ctx.beginPath();ctx.ellipse(0,1,38,10,0,0,7);ctx.fill();ctx.strokeStyle='#7d5f78';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,0,40,11,0,Math.PI,0);ctx.stroke();}
+    ctx.translate(62*a+tirita,-3*Math.sin(Math.PI*a)-(tirita?2:0));ctx.rotate(.05*a);
+    ctx.fillStyle='#140d1c';ctx.beginPath();ctx.ellipse(0,2.5,41,11.5,0,0,7);ctx.fill();
+    ctx.fillStyle='#57435a';ctx.beginPath();ctx.ellipse(0,0,37,9.5,0,0,7);ctx.fill();
+    ctx.strokeStyle='#2a1c30';ctx.lineWidth=2;for(const [rx,ry] of [[29,7],[17,4]]){ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.stroke();}
+    ctx.beginPath();for(let i=0;i<8;i++){const g=i*Math.PI/4;ctx.moveTo(Math.cos(g)*17,Math.sin(g)*4);ctx.lineTo(Math.cos(g)*29,Math.sin(g)*7);}ctx.stroke();
+    ctx.strokeStyle='#a58a9f';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,36,9,0,Math.PI*1.08,Math.PI*1.7);ctx.stroke();
+    ctx.restore();
+  }
+  return {borde,llega,topes,anda,suena,blanco,tendido,sombra,ataca,postura,alcantarilla,DURA,BLANCO,FUERA};
+})();

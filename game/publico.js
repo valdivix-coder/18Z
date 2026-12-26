@@ -78,24 +78,33 @@ const Publico=(()=>{
     for(const q of P.l)if(q.modo==='mira'){if(q.x>1536){if(r.horda&&r.horda.t>(2700-q.x)/14)corre(q,-1);}else if(r.locked&&++q.miedo>q.ve||yo>q.x-90)corre(q,1);}
   }
 
-  // `via.publico` dice si el lugar tiene gente y cómo se mueve: 'tren' o 'pasillo'. Donde no está, no pasa nada.
+  // La Alameda: la gente arranca por detrás de los autos quemados, de a uno, dos o tres. Mientras más cerca de la plaza, más seguido.
+  function alameda(P,r){
+    if(--P.espera>0)return;
+    const k=Calle.cuanto(r.cam+480);P.espera=Math.round((130+azar(P,150))/k);
+    if(r.stairs||P.l.length>=TOPE.corren)return;
+    const dir=azar(P,3)?-1:1,n=1+azar(P,k>.8?3:2);      // casi todos se arrancan de la plaza
+    for(let i=0;i<n;i++)corre(alguien(P,{sitio:'calle',x:r.cam+(dir>0?-70:1030)-dir*i*(46+azar(P,34)),y:377-azar(P,3)*4}),dir);
+  }
+
+  // `via.publico` dice si el lugar tiene gente y cómo se mueve: 'tren', 'pasillo' o 'calle'. Donde no está, no pasa nada.
   function paso(r,via,foes,p){
     if(!via.publico)return;
     const P=r.publico||nuevo(r);
     if(r.reducido){                                      // están, quietos; no entra ni sale nadie
       if(via.publico==='tren'){const id=r.anden<.02?null:via.parada(r).id;if(P.est!==id){P.est=id;P.l=P.l.filter(q=>q.sitio!=='anden');if(id)for(const [x,y] of [LUGARES[0],LUGARES[4],LUGARES[7]])alguien(P,{sitio:'anden',modo:'mira',x,y});}
         P.l=P.l.filter(q=>q.sitio!=='coche'||!(r.tren||r.detenido));}
-      else if(!P.puestos)pasillo(P,r,[],{x:-9e9});
+      else if(via.publico==='pasillo'&&!P.puestos)pasillo(P,r,[],{x:-9e9});
       return;
     }
-    if(via.publico==='tren')tren(P,r,via,foes,p);else pasillo(P,r,foes,p);
+    if(via.publico==='tren')tren(P,r,via,foes,p);else if(via.publico==='calle')alameda(P,r);else pasillo(P,r,foes,p);
     for(const q of P.l){
       q.t++;if(q.modo!=='corre')continue;
       if(q.salta>0){q.salta--;q.y=PIE.coche-(PIE.coche-PIE.asiento)*(q.salta/9)**2;}
       if(q.cruza>0){q.cruza--;q.y=338+(PIE.coche-338)*q.cruza/16;continue;}
       q.x+=q.dir*q.v;q.f+=q.v/18;
     }
-    P.l=P.l.filter(q=>q.modo!=='corre'||(q.sitio==='pasillo'?q.dir<0?q.x-r.cam>-120:q.x<TREN2&&q.x-r.cam<1040:q.x>-150&&q.x<1110));
+    P.l=P.l.filter(q=>q.modo!=='corre'||(q.sitio==='calle'?q.x-r.cam>-190&&q.x-r.cam<1190:q.sitio==='pasillo'?q.dir<0?q.x-r.cam>-120:q.x<TREN2&&q.x-r.cam<1040:q.x>-150&&q.x<1110));
   }
 
   function figura(c,hoja,q,x,y,k,quieto){
@@ -119,6 +128,9 @@ const Publico=(()=>{
   function pinta(c,r,via,art){
     const P=r.publico,hoja=via.publico&&art[4+via.assets.indexOf('publico-01')];if(!P||!hoja||!P.l.length)return;
     const quieto=!!r.reducido,L=[...P.l].sort((a,b)=>a.y-b.y);
+    if(via.publico==='calle'){
+      c.save();c.translate(-Math.round(r.cam),0);c.globalAlpha=.94;for(const q of L)figura(c,hoja,q,q.x,q.y,.82,quieto);c.restore();return;
+    }
     if(via.publico==='pasillo'){
       c.save();c.translate(-Math.round(r.cam),Math.round(r.nivel||0));
       for(const q of L)if(q.x-r.cam>-90&&q.x-r.cam<1050){c.globalAlpha=Math.min(1,(TREN2-q.x)/40);figura(c,hoja,q,q.x,q.y-via.altura(q.x),1,quieto);}
