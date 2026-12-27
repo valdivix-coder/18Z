@@ -1,6 +1,6 @@
 # 18Z · Estrategia para seguir
 
-Corte B144, 27 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
+Corte B145, 27 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
 
 ## Dónde estamos
 
@@ -10,9 +10,9 @@ Corte B144, 27 de diciembre de 2026. Es una propuesta: el orden lo decide Simón
 
 | Etapa | Se juega | Se ve |
 |---|---|---|
-| Alameda | **Más dura desde B141**, y con la estatua viviente desde B142; publicadas | Más larga, con lugares reales y caótica. En B143 entran la estatua y la alcantarilla del ilustrador; los lugares y el caos siguen provisionales hasta la fase 4 del encargo |
+| Alameda | **Más dura desde B141**, con la estatua viviente desde B142 (publicadas) y **pantalla por pantalla desde B145**: nadie llega al final solo caminando | Más larga, con lugares reales y caótica. En B143 entran la estatua y la alcantarilla del ilustrador; los lugares y el caos siguen provisionales hasta la fase 4 del encargo |
 | Metro | **Cerrado en B136, ajustado en B137** | Nueve paradas distintas, gente que huye, la combinación pintada con su horda de 64 escolares y su máquina de bebidas, y el choque del tren |
-| Ramadas del parque | **Al nivel de la Alameda desde B144**, cerrada al público | Terminada (B132) |
+| Ramadas del parque | **Al nivel de la Alameda desde B144**, cerrada al público | Terminada (B132). Desde B145 se reconoce el Parque O'Higgins; el dibujo de los lugares es provisional |
 | Gran Fonda | Completa, **cerrada al público** | Terminada (B132). La grieta y el final no cambian: están en pausa |
 
 ## El orden que propongo
@@ -26,7 +26,7 @@ Corte B144, 27 de diciembre de 2026. Es una propuesta: el orden lo decide Simón
 | **5** | **Mostrarlo a cinco o diez personas** que no lo conozcan | Simón elige, Claude prepara tres preguntas | Llegan solas al Metro y quieren seguir |
 | **6** | Dirección propia y lanzamiento | Decisión de Simón: [DOMINIO.md](DOMINIO.md) | Enlace definitivo |
 
-**En qué usar al ilustrador.** El [encargo nº 5](../arte/ENCARGO-5.md) ordena su trabajo en ocho fases, con lo que hace Claude en paralelo. La fase 1 está entregada: cinco muestras que ya se juegan (B143) y las láminas de cuatro luchadores —La Soa Jané, El Papito, La Abuela y La Fiera—. Lo que más rinde ahora es el reportaje inicial (fase 2) y completar a un luchador (fase 7). Nada sigue sin la aprobación de Simón. La Camilita queda en pausa ([EN-PAUSA.md](EN-PAUSA.md)).
+**En qué usar al ilustrador.** El [encargo nº 6](../arte/ENCARGO-6.md) ordena su trabajo en ocho fases. Del anterior ya se juegan cinco muestras (B143) y están aprobadas las láminas de cuatro luchadores —La Soa Jané, El Papito, La Abuela y La Fiera—. Lo que más rinde ahora es completar a esos cuatro (fase 1) y el reportaje inicial (fase 2). Nada sigue sin la aprobación de Simón. La Camilita queda en pausa ([EN-PAUSA.md](EN-PAUSA.md)).
 
 **Lo que dejaría esperando.** Las bandas de La Mami y los cambios al final. Vuelven mejor cuando ya haya gente jugando.
 

@@ -68,7 +68,7 @@ with sync_playwright() as pw:
        'con asistencia vienen a lo mas tres por oleada')
     # R05: las Ramadas dejaron de cerrar la cadena; continuan a la Gran Fonda (etapa 4).
     ok(p.evaluate("Ramadas.etapa===3 && Ramadas.bono===true && Ramadas.sigue==='fonda' && Ramadas.music==='ramadas'"
-                  " && !Ramadas.provisional && Ramadas.assets.join()==='ramadas-cielo,ramadas-01'"),
+                  " && !Ramadas.provisional && Ramadas.assets.join()==='ramadas-cielo,ramadas-01,ramadas-02'"),
        'etapa 3 con bono, musica propia y el parque pintado (ya no es provisional)')
     ranuras = p.evaluate("Ramadas.sectors.map(s=>s.ranuras)")
     bien = all(len(r) == 3 and all(381 <= q['y'] <= 467 for q in r)
@@ -89,7 +89,7 @@ with sync_playwright() as pw:
     # ---------- 2 · el parque pintado ----------
     # `foto(cam, extra)`: el fondo con sus dibujos reales. `sin`: piezas que se quitan de la hoja para saber que hacia cada una.
     p.evaluate("""async()=>{const trae=n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='assets/'+n+'.webp';});
-      window.ART=[,,,,await trae('ramadas-cielo'),await trae('ramadas-01')];
+      window.ART=[,,,,await trae('ramadas-cielo'),await trae('ramadas-01'),await trae('ramadas-02')];
       window.foto=(cam,{sin=[],...extra}={})=>{const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
         const P=Ramadas.piezas,g={};for(const n of sin){g[n]=P[n];delete P[n];}
         Ramadas.back(l,Object.assign(Ramadas.create('pedrito',false),{cam,tema:3},extra),ART);Object.assign(P,g);return l;};
@@ -173,19 +173,21 @@ with sync_playwright() as pw:
     pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);route=Ramadas.create('pedrito',false,{hp:100,lives:3,kills:0,score:0});via=Ramadas;reset();mode='fight';})()`)")
     rec = pr.evaluate("""probe(`(()=>{
       cancelAnimationFrame(frame);p.inv=9999;
-      const puertas=[],grupos=[],pagos=[];let n=0,idx=0;
+      const puertas=[],grupos=[],pagos=[],cercos=[];let n=0,idx=0;
       press('right');
       while(n++<40000&&mode==='fight'){
         if(route.locked){
           // al cerrarse la puerta: registrar y vencer a todos los del grupo
-          if(!grupos[route.safe.index]){grupos[route.safe.index]=reserve.length+foes.length;puertas.push(route.safe.index);}
+          if(route.cerco){if(!cercos.includes(route.cerco.id))cercos.push(route.cerco.id);}      // B145: una pantalla más entre puerta y puerta
+          else if(!grupos[route.safe.index]){grupos[route.safe.index]=reserve.length+foes.length;puertas.push(route.safe.index);}
           release('right');foes=[];reserve=[];
         }else press('right');
         tick();
         if(route.safe.index>idx){idx=route.safe.index;pagos.push([idx,mode,!!route.stairs,window.__c.filter(x=>x==='win').length]);}
       }
       release('right');
-      return {puertas,grupos,pagos,mode,idx:route.safe.index,n};})()`)""")
+      return {puertas,grupos,pagos,cercos,mode,idx:route.safe.index,n};})()`)""")
+    ok(rec['cercos'] == ['c1450', 'c2850', 'c4250'], 'entre puerta y puerta se cierra una pantalla mas, una vez cada una, y no paga nada', rec['cercos'])
     ok(rec['puertas'] == [0, 1, 2, 3] and [g for g in rec['grupos']] == [3, 4, 5, 5],
        'las cuatro puertas se cruzan en orden, y la primera oleada trae 3, 4, 5 y 5', rec)
     ok(all(pg[1] == 'fight' and not pg[2] and pg[3] == 0 for pg in rec['pagos'][:3]),
@@ -218,7 +220,7 @@ with sync_playwright() as pw:
       const k=kills,idx=route.safe.index;
       let spawns=0;
       press('left');for(let i=0;i<500;i++){tick();spawns+=foes.length+reserve.length;}release('left');
-      press('right');for(let i=0;i<500;i++){tick();spawns+=foes.length+reserve.length;}release('right');
+      press('right');for(let i=0;i<330;i++){tick();spawns+=foes.length+reserve.length;}release('right');
       return {k,idx,spawns,idx2:route.safe.index,locked:route.locked,kills};})()`)""")
     ok(vuelta['spawns'] == 0 and vuelta['idx2'] == vuelta['idx'] and vuelta['kills'] == vuelta['k'] and not vuelta['locked'],
        'retroceder y volver no repite la oleada ni vuelve a cerrar la puerta', vuelta)

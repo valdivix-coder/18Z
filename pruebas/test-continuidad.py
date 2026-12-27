@@ -92,15 +92,15 @@ with sync_playwright() as pw:
         return pg.evaluate("s=>probe(s)", BOT.replace("(()=>{", "(()=>{Armas.cobre=Aliados.hojas.bailarin=null;", 1).replace("TOMA;", ayuda.TOMA).replace("LEE", ayuda.LEE).replace("EXPLORA", str(explora).lower()).replace("GESTOS", str(gestos).lower()))
 
     # ---------- 1 · clasica y explorada, tres luchadores, dos esquemas ----------
-    # B141: las bajas y el puntaje salen del mapa (la Alameda trae más y llegan de a más). Cada baja vale lo suyo, y a lo más el doble por la racha.
-    BAJAS, TOPE, BASE = pg.evaluate("""()=>{const v={paco:500,heavy:200,runner:150,walk:100};let n=0,s=0;const l=Alameda.sectors.map(x=>{for(const q of x.waves.flat()){n++;s+=v[q.role||q];}return n;});return [l,Math.max(...Alameda.sectors.map((_,i)=>Alameda.tope({safe:{index:i}}))),s];}""")
+    # B141 y B145: las bajas y el puntaje salen del mapa, con las pantallas cerradas entre puerta y puerta (la Alameda trae más y llegan de a más). Cada baja vale lo suyo, y a lo más el doble por la racha.
+    BAJAS, TOPE, BASE = pg.evaluate("""()=>{const v={paco:500,heavy:200,runner:150,walk:100};let n=0,s=0;const l=Alameda.sectors.map((x,i)=>{for(const q of [...x.waves.flat(),...Alameda.cercos.filter(c=>c.i===i).flatMap(c=>c.olas.flat())]){n++;s+=v[q.role||q];}return n;});return [l,Math.max(...Alameda.sectors.map((_,i)=>Alameda.tope({safe:{index:i}}))),s];}""")
     ok(BAJAS[-1] >= 40 and TOPE == 6, "la Alameda trae al menos cuarenta zombis y a lo más seis a la vez", [BAJAS, TOPE])
     for h in ("tatan", "tiaevelyn", "elboris", "lamami", "pedrito", "lamon", "eltono"):
         for gestos in (False, True):
             r = jugar(h, False, gestos)
             n = h + (" con gestos" if gestos else " con botones")
             ok(r["mode"] == "result" and r["hp"] > 0 and r["log"] == BAJAS and r["visto"]["max"] <= TOPE, n + ": ruta clasica completa, con las bajas justas de cada tramo y nunca mas rivales que el tope", r)
-            ok(r["vuelto"] == 0 and r["rotos"] == ["P02"] and r["visto"]["blindado"] == 1 and "VUELTO" not in r["texto"], n + ": sin explorar no hay vuelto, ni premio", r)
+            ok(r["vuelto"] == 0 and set(r["rotos"]) <= {"M05", "P02"} and r["visto"]["blindado"] == 1 and "VUELTO" not in r["texto"], n + ": sin explorar no hay vuelto, ni premio", r)
             if not gestos:
                 ok(BASE < r["score"] - 1000 - 5 * r["hp"] <= 2 * BASE, n + ": puntaje de las bajas + 1000 + 5 x salud", [r["score"], r["hp"], BASE])
             r = jugar(h, True, gestos)

@@ -36,7 +36,7 @@ with sync_playwright() as pw:
         return ctx, pg, fallos
 
     def ir(pg, mundo_x, y=421, index=None, detras=60):
-        pg.evaluate("""a=>probe(`(()=>{cancelAnimationFrame(frame);foes=[];reserve=[];route.locked=false;
+        pg.evaluate("""a=>probe(`(()=>{cancelAnimationFrame(frame);foes=[];reserve=[];route.locked=false;route.cerco=null;""" + ayuda.HECHOS + """
           if(${a.index}!==null)route.safe.index=${a.index};route.cam=${a.x}-${a.d}-400;p.x=400;p.y=${a.y};p.face=1;p.hurt=0;p.cool=0;p.attack=0;})()`)""",
                     {"x": mundo_x, "y": y, "index": "null" if index is None else index, "d": detras})
 

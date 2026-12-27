@@ -1,5 +1,21 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B145 · Pantalla por pantalla, el árbol de El Boris y un parque que se reconoce (27 dic).** Simón: «El Boris debe tirar arbolitos mejor, tipo bonsái, como referencia a su árbol de campaña. […] No abras las ramadas aún. Programa las etapas para que nadie pueda solo avanzar hasta el final (formato beat em up clásico). Al finalizar, haz un nuevo encargo […] Perfecciona reportajes, sonidos, música, animación del fuego, lugares reconocibles en las ramadas, carteles…». **Va en el enlace de pruebas; la pública sigue siendo la B143.**
+
+- **Nadie llega al final solo caminando** (`game/cercos.js`). Ya nadie pasaba la primera puerta sin pelear, pero había hasta once segundos de calle vacía entre una y otra, y en Los Héroes se podía subir al tren sin tocar a nadie. Ahora, entre puerta y puerta se cierra otra pantalla: la cámara se detiene, hay que vencer a todos, y recién ahí aparece la flecha «SIGUE». La Alameda pasa de 50 a **72** zombis; las Ramadas, de 49 a 58.
+  - Un cerco **no es un punto de control**: al perder una vida se vuelve a la puerta anterior. Despejarlo devuelve 14 de vida. Lo guardado no cambia de forma.
+  - A pie nunca hay más de cuatro segundos sin pelea; en el tren, ocho (`cfg.otros`: pasajeros que se levantan). La única pausa larga es la antesala del jefe de la Fonda, que tiene el corazón y las armas.
+  - La horda de Los Héroes se sigue pudiendo dejar pasar, pero en el andén de la Línea 2 hay que pelear.
+- **El Boris, «Arbolazo»:** lanza un bonsái del ciprés de su campaña. El macetero revienta en el primero y el árbol crece con el zombi arriba, que dice «¡QUÉ VISTA!». Abajo, el letrero «NO SUBIR», que existe de verdad. Pega 60, igual que antes, pero **llega a 300 y no a 180**, el daño entra cuando el árbol toca, y ya no empuja. Se fue el churrasco.
+- **Fuego nuevo** (`game/fuego.js`), el mismo para la calle, las parrillas y los carriles de La Vieja Lucía: antes saltaba cada seis cuadros; ahora crece, se inclina y suelta puntas. Quieto con movimiento reducido.
+- **El sonido sigue a la pelea** (`game/ritmo.js`): con zombis entra una percusión en el compás del tema, más fuerte con la pantalla cerrada y con un jefe, y se retira cuando la calle queda libre. Se arma por código: dos compases exactos, porque los temas duran 16 justos. Cada lugar suena distinto: el fuego se oye según qué tan cerca está; en el Metro hay gotas y ya no helicópteros; en el parque, grillos y la rueda que rechina; en la fonda, copas. Tres puños distintos por turno, un golpe final propio y el cuerpo que cae.
+- **Las Ramadas son el Parque O'Higgins** (`arte/maquetas/ramadas/lugares.py` → `assets/ramadas-02.webp`): la arena techada, la Elipse con el desfile suspendido, La Cúpula, El Pueblito y los juegos detenidos, cada uno en su tramo; ocho ramadas con nombre, cinco pizarras, un baño ocupado desde el 17, avisos en la reja y el letrero municipal. **Siguen cerradas al público.** La Elipse y El Pueblito están dibujados sin fotos.
+- **Reportajes:** la sala del Congreso, la mano con el micrófono de SHV y el conductor de T13 Noche dejaron de ser figuras planas (`arte/maquetas/reportajes/notas.py`). Provisionales.
+- **Encargo nº 6 para el ilustrador:** [ENCARGO-6.md](../arte/ENCARGO-6.md), 135 piezas en ocho fases (`arte/encargo-6.json`). Primero, los cuatro luchadores que faltan, con los trece archivos que necesita cada uno. Trae el mensaje para copiar.
+- **Decidido por mí, sin confirmar:** el nombre «Arbolazo», su alcance, el letrero y el globo; cuántos zombis trae cada cerco y los 14 de vida; los nombres de las ramadas y los chistes de las pizarras; todos los sonidos.
+- **Pruebas:** `test-cercos` y `test-ritmo` son nuevas; `test-poderes` y `test-lanzados` cambiaron con El Boris. @@REG@@
+- **Sin verificar:** ningún teléfono real, y nadie ha escuchado los sonidos. La dificultad se midió con jugadores simulados.
+
 **B144 · Madejas, churrascos y billetes; y unas Ramadas con gente (27 dic).** Simón: «Publica y sigamos avanzando mientras puedo acceder de nuevo al modelo ilustrador». **Va en el enlace de pruebas; la pública es la B143.**
 
 - **Los tres poderes que pidió Simón** ya no son la escoba, la puerta y el anillo de luz (`game/poderes.js`):

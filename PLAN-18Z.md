@@ -20,13 +20,13 @@ Desde la raíz, ejecuta `python3 herramientas/relevo.py`. Lee la ficha que devue
 
 ## Corte auditado · Demo 05.4 · B78 · dfa3a34
 
-**55 de 61 tareas acreditadas, 90,2 %** (corte B144). Quedan las seis mediciones en teléfono. Las cuatro etapas están pintadas, y desde B138 las dos últimas quedan cerradas al público mientras se desarrollan (`ETAPAS_LISTAS`); nada de eso mueve el porcentaje, que cuenta reglas hechas. Cuatro luchadores en pausa están fuera de la cuenta ([EN-PAUSA.md](plan/EN-PAUSA.md)). Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
+**55 de 61 tareas acreditadas, 90,2 %** (corte B145). Quedan las seis mediciones en teléfono. Las cuatro etapas están pintadas, y desde B138 las dos últimas quedan cerradas al público mientras se desarrollan (`ETAPAS_LISTAS`); nada de eso mueve el porcentaje, que cuenta reglas hechas. Cuatro luchadores en pausa están fuera de la cuenta ([EN-PAUSA.md](plan/EN-PAUSA.md)). Las fichas de integración R01–R17 están cerradas y se informan aparte. Este porcentaje usa pesos iguales y no estima horas ni estabilidad en móviles. Actualizar documentos no completa una fase. [Tablero de la compilación](avance.png). El informe sonoro B61 es histórico.
 
 | Bloque | Avance | Lo que hay y lo pendiente |
 |---|---:|---|
 | Base y demo | 6/6 y 10/10 | Ocho jugables. Cuatro en pausa: en el selector sale solo su nombre |
 | A · Dispositivos | 5/11 | A06–A11 requieren iPhone y Android reales, incluida la vuelta de segundo plano |
-| B · Alameda | 9/9 | Cinco sectores, once oleadas, 50 bajas, Paco Zombie y bajada al Metro. R13–R17 cerradas; historia nueva en B106 (plan/vispera/PLAN.md) |
+| B · Alameda | 9/9 | Cinco sectores, once oleadas y seis pantallas cerradas entre medio (B145), 72 bajas, Paco Zombie y bajada al Metro. R13–R17 cerradas; historia nueva en B106 (plan/vispera/PLAN.md) |
 | C · Metro | 8/8 | Ambas líneas, combinación, apagón, La Mami, El Boris y el jefe final: MC Zombie, el conductor y la frenada |
 | D · Ramadas | 7/7 | Fiesta, equipo, Tatán, La Tía Evelyn y las armas en los siete cuerpos |
 | E · Gran Fonda Gran | 6/6 | Banda, mesas, los dos duelos, la victoria y el final alternativo |

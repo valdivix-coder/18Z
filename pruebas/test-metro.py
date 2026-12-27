@@ -748,7 +748,7 @@ with sync_playwright() as pw:
     pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);window.__cortes=[];p.inv=9999;})()`)""")
     pr.evaluate("""()=>{window.__cortes=[];const o=Firma.cut;Firma.cut=function(...a){window.__cortes.push(a[0]||'');return o.apply(this,a)}}""")
     sc = pr.evaluate("probe('Math.round(score)')")
-    pr.evaluate("probe(`(()=>{press('right');let n=0;while(n++<1500&&mode==='fight')tick();release('right');})()`)")
+    pr.evaluate("probe(`(()=>{press('right');let n=0;while(n++<1500&&mode==='fight'){" + ayuda.DESPEJA + "tick();}release('right');})()`)")
     pr.wait_for_function("Arena.state.mode==='result'")
     fin2 = pr.evaluate("""()=>({t:document.getElementById('result').textContent,
         c:!document.getElementById('share').hidden,w:window.__cortes,
@@ -918,7 +918,7 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
     pr.tap('#cta')
     ok('COMBINACI' in pr.locator('#goBtn').inner_text().upper(),'con combinacion guardada Campaña la ofrece')
     pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
-    pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;press('right');let n=0;while(n++<1500&&mode==='fight')tick();release('right');})()`)")
+    pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;press('right');let n=0;while(n++<1500&&mode==='fight'){" + ayuda.DESPEJA + "tick();}release('right');})()`)")
     pr.wait_for_function("Arena.state.mode==='result'")
     ok(pr.locator('#retry').inner_text().startswith('LÍNEA 2'),'el parte de la combinacion ofrece la Linea 2')
     pr.evaluate("()=>{window.__s=[];const f=A.fx;A.fx=function(k,...r){window.__s.push(k);return f.call(this,k,...r)};const c=A.coin;A.coin=function(...r){window.__s.push('coin');return c.apply(this,r)}}")

@@ -44,7 +44,7 @@ ROBOT = r"""(()=>{cancelAnimationFrame(frame);let sem=SEM;const az=()=>{sem=(sem
     if(!Number.isInteger(p.hp)||p.hp<0||p.hp>100)dice('salud',p.hp);
     if(mode==='fight'&&!route?.stairs&&(p.x<0||p.x>(route?.vista?Cabina.MANDO+17:960)||p.y<379||p.y>469))dice('jugador fuera',[p.x,p.y]);
     if(!Number.isInteger(score)||score<s0)dice('puntaje',[s0,score]);
-    if(cards.some(c=>c.age>90))dice('un poder que no termina',cards.length);
+    if(cards.some(c=>c.age>Math.max(90,(Poderes.VIDA[c.type]||0)+2)))dice('un poder que no termina',cards.length);
     // la horda de la combinación (B137) es la excepción declarada: 64 como máximo (B138), y llegan caminando desde fuera de la vista
     const horda=foes.filter(e=>e.horda).length;if(horda>64||tragos.length>4||(route?.sueltas||[]).length>8)dice('horda o comida de más',[horda,tragos.length]);
     if(horda&&route.horda.fase==='furia'&&route.horda.t>900&&foes.some(e=>e.horda&&(e.x<0||e.x>960)))dice('horda que no llega',[route.horda.t]);

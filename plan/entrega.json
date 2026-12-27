@@ -1,23 +1,23 @@
 {
  "fecha": "27 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "Tres poderes nuevos y unas Ramadas con gente",
+ "titulo": "Pantalla por pantalla, y el árbol de El Boris",
  "hecho": [
-  "La Tía Evelyn hace rodar madejas de lana: los zombis quedan enredados.",
-  "El Boris tira un churrasco italiano a la cara. El zombi se saborea.",
-  "Tatán lanza dos tandas de fajos de billetes.",
-  "Ramadas: 49 zombis en vez de 11. Se levantan del pasto y saltan de los techos.",
-  "Publicada la B143, con lo que dibujó el ilustrador."
+  "Nadie llega al final solo caminando: la pantalla se cierra y hay que vencer a todos.",
+  "El Boris lanza un bonsái que crece con el zombi arriba. Abajo, el letrero «NO SUBIR».",
+  "Fuego nuevo, y una percusión que entra cuando hay pelea.",
+  "Las Ramadas ya parecen el Parque O'Higgins, con carteles. Siguen cerradas.",
+  "Encargo nº 6: los cuatro luchadores que faltan, completos."
  ],
- "ahora": "B144 en el enlace de pruebas. La pública es la B143.",
+ "ahora": "B145 en el enlace de pruebas. La pública es la B143.",
  "falta": {
   "cod": "",
-  "arte": "El reportaje inicial completo y las hojas de pelea de los cuatro luchadores nuevos.",
+  "arte": "Las hojas de pelea de los cuatro luchadores nuevos y el reportaje inicial.",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "Prueba a los tres con el puño mantenido, y las Ramadas desde ELEGIR NIVEL. ¿Se abren al público?",
+ "probar": "Juega la Alameda con El Boris y con sonido. ¿La publico para todos?",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B144",
+ "boton": "JUGAR B145",
  "pausa": "La Camilita. Con lámina aprobada, faltan sus hojas: La Soa Jané, El Papito, La Abuela y La Fiera.",
  "cerradas": [
   "Ramadas",

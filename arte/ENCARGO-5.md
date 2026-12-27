@@ -1,5 +1,7 @@
 # 18Z · Encargo nº 5: el siguiente nivel
 
+> **Reemplazado el 27 de diciembre por el [encargo nº 6](ENCARGO-6.md)**, que manda sobre el orden, la lista de piezas, los cuatro luchadores nuevos y El Boris, que ya no lanza churrascos. Este queda para las descripciones de sus fases 2, 3, 4, 5, 6 y 8.
+
 Para el modelo ilustrador de **Zombies en el 18**, un juego de peleas arcade chileno para celular en horizontal. Tu trabajo es llevar el arte al siguiente nivel, por fases, y dejar cada fase lista para entrar al juego.
 
 **Se juega en** https://18-z.vercel.app · **Repositorio:** `valdivix-coder/18Z`, rama `arte/maestro` · **Dueño:** Simón, en español de Chile · **Cuarta versión:** 27 de diciembre de 2026. La fase 1 está entregada y dentro del juego, en el enlace de pruebas. Siguen la 2 y la 7.
