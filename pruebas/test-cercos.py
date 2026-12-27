@@ -19,12 +19,12 @@ VIAS = ("Alameda", "Metro", "Combinacion", "Linea2", "Ramadas", "Fonda")
 CAMINA = """(()=>{cancelAnimationFrame(frame);press('right');let t=0;const k=kills,x0=route.cam+p.x;for(;t<5400;t++){if(mode==='lectura'){release('right');LEE;press('right');}if(route.stairs||route.cleared||mode==='result')break;p.hp=100;p.inv=9;freeze=0;tick();}
   release('right');return {sale:!!(route.stairs||route.cleared||mode==='result'),avanzo:Math.round(route.cam+p.x-x0),pasa:route.safe.index,mata:kills-k,cierra:!!route.locked,gente:foes.length+reserve.length};})()"""
 # Pelea de mentira: borra a cada rival apenas aparece y camina. Lo que queda es la calle vacía entre una pelea y otra.
-VACIO = """(()=>{cancelAnimationFrame(frame);press('right');let t=0,libre=0,peor=0,cerradas=0,antes=false;
-  for(;t<60000;t++){if(mode==='lectura'){release('right');LEE;press('right');}if(route.stairs||route.cleared||mode==='result'||route.duelo||(route.tren&&t>600))break;p.hp=100;p.inv=9;
+VACIO = """(()=>{cancelAnimationFrame(frame);press('right');let t=0,libre=0,peor=0,cerradas=0,antes=false,ante=0;
+  for(;t<60000;t++){if(mode==='lectura'){release('right');LEE;press('right');}if(route.stairs||route.cleared||mode==='result'||route.duelo||(route.tren&&t>600))break;p.hp=100;p.inv=9;if(via===Fonda&&route.safe.index===4&&!foes.length){ante++;libre=0;}
     if((route.via==='metro'||route.via==='linea2')&&foes.some(e=>e.pasajero||e.apagon)&&t%40===0)foes=foes.filter(e=>!e.pasajero&&!e.apagon);
     if(route.locked){if(!antes)cerradas++;peor=Math.max(peor,libre);libre=0;foes=[];reserve=[];release('right');}else{press('right');if(foes.length){peor=Math.max(peor,libre);libre=0;}else libre++;}
     antes=route.locked;freeze=0;TOMA;tick();}
-  release('right');return [Math.max(peor,libre)/60,cerradas,Math.round(t/60)];})()"""
+  release('right');return [Math.max(peor,libre)/60,cerradas,Math.round(t/60),ante/60];})()"""
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox"]); fallos = []
     def nueva(**k):
@@ -41,8 +41,9 @@ with sync_playwright() as pw:
     r = {}
     for v in VIAS: abre(pg, v); r[v] = [round(x, 1) for x in pg.evaluate("s=>probe(s)", VACIO.replace("LEE", ayuda.LEE).replace("TOMA;", ayuda.TOMA))]
     ok(all(r[v][0] <= 4.3 for v in ("Alameda", "Ramadas", "Fonda")) and r["Combinacion"][0] <= 5.5, "a pie, nunca hay más de cuatro segundos de calle vacía (en la combinación, cinco: la horda ya se ve al fondo)", r)
+    ok(0 < r["Fonda"][3] < 8.5 and pg.evaluate("Fonda.recogidas(Fonda.create('lamon',false)).filter(q=>q.x>5600).length") >= 1, "la única pausa larga es la antesala del jefe de la Fonda, que tiene el corazón y las armas", r["Fonda"])
     ok(all(r[v][0] <= 8.2 for v in ("Metro", "Linea2")), "arriba del tren, nunca más de ocho", r)
-    ok(r["Alameda"][1] >= 11 and r["Ramadas"][1] >= 7 and r["Fonda"][1] >= 5, "la pantalla se cierra muchas veces por etapa", {k: v[1] for k, v in r.items()})
+    ok(r["Alameda"][1] >= 11 and r["Ramadas"][1] >= 7 and r["Fonda"][1] >= 7, "la pantalla se cierra muchas veces por etapa", {k: v[1] for k, v in r.items()})
 
     # ---------- una pantalla cerrada, paso a paso ----------
     LLEGA = "const A1=via.cercos.find(q=>q.i===1);route.safe.index=1;route.hechos=new Set();route.cerco=null;route.locked=false;mode='fight';cards=[];route.banner=0;foes=[];reserve=[];route.wait=0;route.cam=A1.x-420;p.x=400;p.y=424;const paso=n=>{for(let i=0;i<n;i++){p.hp=Math.max(p.hp,1);p.inv=9;freeze=0;tick();}};press('right');paso(20);release('right');"
