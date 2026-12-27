@@ -1,36 +1,45 @@
-# 18Z · La mancha verde
-### Anexo a [Encargo 5](../ENCARGO-5.md) · dirección de arte y relato
+# 18Z · El caso de la lechuga
+### Anexo a [Encargo 5](../ENCARGO-5.md) · revisión del hilo V-17
 
-**Para decisión de Simón.** Esta es una propuesta de ficción para el viernes 17 de septiembre de 2027. La muestra 4 de 5 y el hilo V-17 se pueden aprobar por separado. Están en `arte/encargo-5`. No se han integrado al juego.
+**Decisión de Simón.** Aprobadas la muestra de alcantarilla y la pista ambiental. Esta revisión sustituye el guion anterior del derrame. El reportaje inicial sigue íntegro y sin menciones del químico. El testimonio aparece exclusivamente en una tele de BCD y en una portada del quiosquito. Las dos maquetas están para revisión en `arte/encargo-5`. El juego publicado todavía no las usa.
 
-[Comparar con la versión actual](alameda/alcantarilla-comparacion.png) · [Ver los dos ciclos](alameda/alcantarilla-prueba.webp) · [Seguir la pista por Santiago](alameda/derrame-v17.png)
+[Comparación móvil con la versión actual](alameda/caso-lechuga.png) · [Prueba a 640 × 360](alameda/caso-lechuga-640.png) · [Rastro en la calle y en el Metro](alameda/derrame-v17.png) · [Entrada por alcantarilla](alameda/alcantarilla-comparacion.png) · [Dos ciclos](alameda/alcantarilla-prueba.webp)
 
-## Lo que descubre quien juega
+## El chiste en dos tiempos
 
-A las 06:40 una vecina le saca una foto a una cuneta porque cree que alguien botó pintura. A las 08:12, mientras un oficinista le ofrece café a un compañero que está verde, la foto ya circula. Al mediodía aparece una segunda imagen tomada en la precordillera. En el borde de un canal hay un tambor volcado y una etiqueta de lote, **V-17**. De noche, al levantar una tapa de la Alameda, una mano verde sale de la misma espuma. Por primera vez, la noticia pasa a los pies del jugador.
+Viernes 17 de septiembre de 2027. En la vitrina, un agricultor asegura que algo anda mal en su parcela. Muestra una lechuga mordida. Detrás, en la puerta iluminada, se asoma alguien con un pañuelo de lunares. Más adelante, en el quiosquito, una foto en blanco y negro muestra a la mujer del pañuelo a punto de darle otro mordisco a la lechuga. El marido acaba de verla. Quien miró las teles la vio antes que él.
 
-El guiño es al temor que produce un derrame industrial y a la demora en informar. Empresa, lugar preciso, compuesto y emergencia son inventados. No reproducir marcas, nombres, instalaciones, imágenes de prensa, víctimas ni citas reales. V-17 identifica un lote industrial ficticio. Se investiga si el líquido aceleró la infección, si la delata o si son incidentes distintos. Ningún narrador confirma una causa. La pista de las tres notas que conduce a la banda de la Gran Fonda se conserva.
+El caso, la edición y la emisión son ficticios. El agricultor sospecha una relación entre las lechugas y el brote. Nadie la confirma. Quedan fuera nombres de empresas, emplazamientos reales del derrame, logos, rostros de conductores, grabaciones reales y afirmaciones de que estos medios difundieron la noticia. Mantener visible el aviso de ficción. Preservar la pista de las tres notas y el camino a la Gran Fonda.
 
-## Guion para producción, por orden de aparición
+## Dos apariciones editoriales, nada más
 
-| Lugar | Texto exacto para la interfaz | Dirección |
-|---|---|---|
-| Reportaje 08:12 | «¿Alguien más vio espuma verde en la cuneta?» | Un mensaje del chat ocupa el lugar de un comentario secundario. Conservar el café, la fila y la hora aprobados. |
-| Reportaje 13:05 | «Investigan si el V-17 aceleró el brote» | Una pasada de la cinta inferior. Mantener la noticia de las fondas y a los vendedores en primer plano. |
-| Vitrina BCD | «V-17 · Aún no hay resultados» | Una vez en el pie de una pantalla antes del enlace. Desaparece al mostrar el podio vacío. |
-| Alameda, Casa Central | Sin texto | El hilo verde remata en la cuneta. La primera tapa salpica al levantarse. Sin pausa. |
-| Quiosquito, entre Santa Lucía y la plaza | «La espuma llegó antes que el informe» | Cambiar únicamente el breve de Economía de La Segundas por Ciudad. Mantener la portada, el titular principal y la apertura voluntaria. |
-| Plaza Baquedano | «AGUA LIMPIA / ¡AHORA!» | Cartón pegado al cierre de obra. La barra significa cambio de línea. La misma gota, sin agregar otra ventana de contexto. |
-| Combinación Los Héroes | «V-17 / ¿ESPUMA? / DA AVISO» | Papel junto al mural. Dejar libres el caballo, la flecha amarilla, nombres, puertas y equipaje. |
-| L2, Toesca | «V-17 / ¿Y EL / INFORME?» | Mismo afiche intervenido a mano en el andén. Solo visible al detenerse. Mantener despejado Parque O’Higgins para el frenado. |
+**Inicio.** Conservar las ocho pantallas de la víspera. Nada de espuma ni de V-17 en chat, zócalos, reloj, locución o mensajes de cierre. A las 08:12 se ve el café. A las 13:05 hablan los fonderos. No anticipar la lechuga.
 
-**Locución propuesta para el bloque de las 13:05**, en lugar de una frase secundaria y solo si cabe sin alargar el montaje.
+**Vitrina de BCD.** Al aceptar mirar, conservar el orden de `Historia.tele` en `game/historia.js`. El televisor 1 mantiene el podio vacío. El 2, id `uno`, sustituye solo la señal de Turno Noche. El 3 conserva la estática y las tres notas. Ninguna pantalla nueva ni toque adicional.
 
-> Esta madrugada hubo un derrame en la precordillera. La espuma verde ya apareció en el centro. Investigan si el producto del lote ve diecisiete aceleró los contagios. Por ahora, nadie ha demostrado una relación.
+- Identificación en texto vivo «Semanario Paranormal» y «Multiverso Media · Ficción 18Z». Sección «Breves insólitos».
+- Pregunta en verde ácido «¿Brote zombi en la parcela?». Atribución en blanco «Testimonio de un agricultor».
+- Si se incorpora voz, el agricultor dice «Yo venía a denunciar un brote, poh. ¿Me están escuchando?». Sin imitar voces reales ni exigir audio. Guardar la causa que él sospecha para la portada.
+- Comentario de La Mon «¿Vieron quién se asomó a la puerta?». Dejar a la figura inmóvil. No acercamiento, flecha ni círculo. Se puede salir inmediatamente.
 
-**Cuerpo del breve en el quiosco.** «Una vecina fotografió la cuneta a las 06:40. El agua ya era verde.» La foto en la futura portada muestra la misma grieta de la vereda de la Universidad y el reflejo de un farol. Si se abre el breve, reutilizar el espacio de comentario del personaje. «Esa es la esquina por donde pasé.» Sin diálogo obligatorio.
+**Quiosquito.** Un solo titular en el Semanario de lo Insólito, con atribución «Testimonio de un agricultor», sin bajada, sumario, otras portadas sobre el tema ni segundo chiste escrito.
 
-**Remate reservado para la Gran Fonda.** Al llegar al escenario, una gota tiembla encima del amplificador al sonar las tres notas. No explicar aún por qué. No cambiar el final, los jefes ni los poderes. Si se descarta la hipótesis, quitar las menciones a V-17 y conservar el agua verdosa como indicio ambiental.
+> ¡LECHUGA CONTAMINADA DEJÓ ZOMBI A MI SEÑORA!
+
+Pronuncia el titular el agricultor. En lectura accesible, anteponer «Un agricultor dice». Conservar el singular colectivo “lechuga” para entrar en 44 caracteres. La foto hace el remate. Conservar la sección Economía de La Segundas sin cambios.
+
+Para la integración futura, ofrecer «Ver extra» únicamente al llegar a la última hoja, junto al control para volver a la calle. No cambiar el avance normal, los ocho identificadores, los logros ni los guardados. El extra no entra en la cuenta de pistas y se puede cerrar con un toque. No sustituir el cómic. Si la persona vio la segunda tele en esta sesión, comentario «¡Es la señora del agricultor!». Si se la saltó, «¡Y todavía le quedó hambre!». No deducir que vio la segunda tele por haber abierto la vitrina. Si no hay constancia, usar el segundo comentario. Las maquetas muestran el extra ya abierto, sin implementar la navegación.
+
+**Pistas ambientales aprobadas.** En la Alameda se mantiene el hilo en la cuneta, el charco al pasar por el GAM, las gotas y «AGUA LIMPIA / ¡AHORA!» en Plaza Baquedano. En Los Héroes, afiche «V-17 / ¿ESPUMA? / DA AVISO». En Toesca, el mismo papel con «V-17 / ¿Y EL / INFORME?» escrito encima. Sin alusiones a la familia ni explicaciones adicionales. V-17 es el código de un lote industrial ficticio. Para la Gran Fonda queda reservada una gota que tiembla al sonar las tres notas. No resolver la causa en esta fase.
+
+## Referencias y decisiones gráficas
+
+- [Plaza Italia, Rock & Pop, registro archivado](https://archive.org/details/tele91-maor4WTt7nY?t=143) · Entre 02:23 y 02:30 la cámara se acerca al ejemplar. Hacia 03:00 se ve de nuevo la cabecera. Tomar del papel el recuadro verde, la letra condensada clara, la banda amarilla y la foto tramada. Suprimir los titulares laterales. Para el formato horizontal del juego, agrupar cabecera y titular en una franja alta. Conservar el papel crema y la impresión algo corrida.
+- [Multiverso Media](https://www.instagram.com/multiversomedia.cl/) · Referencia visual de las **miniaturas**, no del estudio en vivo. [El registro del dormitorio](https://www.youtube.com/watch?v=78UBDPsZ9PM) combina verde, figura a contraluz y primer plano de reacción. [Desclasificación OVNI](https://www.youtube.com/watch?v=D9xwGx-6_SQ) usa una pregunta visual central, contornos fuertes y acentos fucsia. [Capítulo 43](https://www.youtube.com/watch?v=7DVRZLLI4Po) da protagonismo a la sección de breves. La nueva toma, las frases y la diagramación son originales. Usar texto común, sin copiar las marcas gráficas.
+- [Agricultor para la pantalla](transmisiones/agricultor.png) y [foto para la portada](diarios/insolito.png) · Originales limpios RGB, 1536 × 504 cada uno. No importar las capturas con texto como fondos. La toma va en el interior de la tele, no reemplaza la plantilla calada de vitrina. Conservar ambos extremos de la imagen, en especial la figura en el umbral derecho.
+- Tele en unidades de diseño de `historia.css` · Zona interior de 784 × 366. Cabecera en los primeros 36, testimonio a ancho completo desde y = 36, pie de 84 abajo. Acentos lima #C4F538 y fucsia #AC106D sobre violeta #120922. Barlow18 800 en 46 para la pregunta. Mantener el barrido suave del CRT. Sin parpadeos añadidos.
+- Extra de 860 × 416 · Dejar 15 arriba para las pinzas y 10 a los lados. Cabecera verde #146048 de 234 × 110. Titular de dos líneas en tinta #1D1521 sobre amarillo #F2CF60, Barlow18 800 de 55. Cortar tras «CONTAMINADA». Foto a 840 × 254 con recorte vertical centrado. Fecha y «Edición ficticia de 18Z» abajo. Comprobar a 844 × 390 y 640 × 360 con el sonido apagado.
+- Control de aceptación · Localizar pañuelo, sombrero y mordisco sin ampliar. Eliminar la locución y comprobar que la escena funciona. Saltarse BCD y confirmar que el extra se entiende por sí mismo. Saltar el extra y comprobar que se conserva la salida directa a la calle, el recuento y la pista musical. La navegación se comprobará al integrar. Las dos hojas nuevas son material adicional fuera del catálogo de `herramientas/encargo.py`.
 
 ## Material ilustrado y colocación futura
 
@@ -59,4 +68,4 @@ La tapa y la boca ya están dibujadas con el cuerpo. En el futuro reemplazar sol
 
 **Prueba de aceptación.** Comparar el paso 41 al mismo tamaño de teléfono. Revisar la salida a ambos lados con controles, que los zapatos no patinen al entregar el paso a la marcha y que el charco no se confunda con botín. La prueba animada muestra los cuatro dibujos durante 1,10 s por variante con cámara fija. El cierre y las interrupciones quedan para la integración. Verificar también sin sonido, en escala de grises y con el chat omitido. El relato principal debe entenderse sin leer ningún cartel.
 
-**Pendiente de aprobación.** Tras el visto bueno a la muestra, la siguiente pieza de la fase 1 es La Mon golpeando con la guitarra acústica. No iniciar la producción completa de los noticieros ni la integración durante esta revisión.
+**Siguiente muestra de la fase 1.** La Mon golpeando con la guitarra acústica. Esperar el visto bueno de Simón para continuar. Mantener esta revisión separada de la integración.
