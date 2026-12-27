@@ -135,15 +135,23 @@ const Ramadas=(()=>{
      qué se mueve. Con movimiento reducido el humo, las brasas y los volantines quedan quietos.
      PIEZAS: [x, y, ancho, alto] en la hoja; borde izquierdo y altura sobre su apoyo, en unidades; y px por unidad. */
   /*piezas*/const PIEZAS={"arbol0":[0,0,325,557,-122.1,392.0,1.4],"arbol1":[327,0,360,557,-128.6,392.0,1.4],"poste":[689,0,80,535,-25.0,328.5,1.6],"arco":[771,0,656,509,-205.0,312.0,1.6],"porton":[1429,0,598,377,-186.9,232.0,1.6],"ramada-cocina":[0,559,480,358,-150.0,218.0,1.6],"ramada-barra":[482,559,480,358,-150.0,218.0,1.6],"ramada-volantin":[964,559,480,358,-150.0,218.0,1.6],"rueda":[1446,559,316,347,-131.7,285.2,1.2],"metro":[0,919,502,270,-156.9,162.9,1.6],"suelo":[514,919,1249,206,0.0,0.0,1.3],"bosque":[10,1191,1249,203,0.0,156.2,1.3],"reja":[1429,379,269,172,-84.0,104.0,1.6],"vol0":[1764,559,73,147,-22.8,22.9,1.6],"vol1":[1774,919,73,147,-22.8,22.9,1.6],"vol2":[1700,379,73,147,-22.8,22.9,1.6],"vol3":[1839,559,73,147,-22.8,22.9,1.6],"parrilla":[1764,708,175,115,-54.5,68.2,1.6],"banca":[1849,919,172,98,-54.0,60.4,1.6],"humo":[1774,1068,96,96,-48.0,48.0,1.0],"charco":[1270,1191,311,77,-155.0,38.0,1.0],"charcofrio":[1270,1270,311,77,-155.0,38.0,1.0],"guirnalda":[514,1127,513,61,0.0,-3.0,1.6],"foco":[1775,379,58,58,-14.5,14.5,2.0],"pasto":[10,1396,1537,37,0.0,16.0,1.6]};/*fin*/
+  // Lo reconocible del parque y los carteles (B145): `arte/maquetas/ramadas/lugares.py`, en art[6]. Mismos datos por pieza.
+  /*lugares*/const LUGARES={"cupula":[0,0,483,332,-193.2,260.0,1.25],"elipse":[485,0,691,327,-244.4,255.6,1.25],"arena":[1178,0,652,307,-217.3,198.7,1.5],"senal":[1832,0,184,272,-50.1,155.4,1.7],"montana":[0,334,507,256,-230.5,229.3,1.1],"pueblito":[509,334,767,252,-273.9,173.9,1.4],"bano":[1278,334,112,236,-35.0,145.0,1.6],"z-terremoto":[1392,334,193,164,-53.6,86.4,1.8],"z-pino":[1587,334,193,164,-53.6,86.4,1.8],"z-fia":[1782,334,193,164,-53.6,86.4,1.8],"z-hilo":[0,592,193,164,-53.6,86.4,1.8],"z-choripan":[195,592,193,164,-53.6,86.4,1.8],"p-marido":[390,592,172,104,-47.1,60.4,1.8],"p-muertos":[564,592,172,104,-47.1,60.4,1.8],"n-replica":[738,592,238,85,-74.6,34.0,1.6],"n-mordida":[978,592,283,85,-88.4,34.0,1.6],"n-trago":[1263,592,321,85,-100.2,34.0,1.6],"n-cometa":[1586,592,251,85,-78.4,34.0,1.6],"n-vegano":[0,758,385,85,-120.2,34.0,1.6],"n-emboque":[387,758,359,85,-112.1,34.0,1.6],"n-cacho":[748,758,327,85,-102.1,34.0,1.6],"n-choripan":[1077,758,302,85,-94.6,34.0,1.6]};/*fin*/
   const BASE=386;          // donde se apoyan los puestos: el fondo de la tierra
-  // [pieza, x en el parque, 1 si va invertida]. De atrás hacia adelante. El porton y el arco dicen dónde se está sin leer el marcador.
+  // [pieza, x en el parque, 1 si va invertida, nombre de la ramada]. De atrás hacia adelante. El porton y el arco dicen dónde se está sin leer el marcador.
   const PUESTOS=[
-    ['reja',250],['reja',410],['reja',570],['reja',730],['arbol0',90],['metro',420],['arbol1',740],['ramada-barra',950],['banca',1165],
-    ['reja',1272],['reja',1430],['porton',1640],['arbol0',1935],['ramada-cocina',2120],['parrilla',2320],['ramada-barra',2530,1],['arbol1',2745,1],
-    ['ramada-volantin',2965],['banca',3175],['ramada-cocina',3390,1],['parrilla',3585],['ramada-volantin',3790,1],['arbol0',4010,1],
-    ['ramada-barra',4240],['parrilla',4435],['ramada-cocina',4640],['arbol1',4870],['arco',ARCO]];
+    ['reja',250],['reja',410],['reja',570],['reja',730],['arbol0',90],['metro',420],['arbol1',822],['ramada-barra',950,0,'n-replica'],['banca',1165],
+    ['reja',1272],['reja',1430],['porton',1640],['arbol0',1935],['ramada-cocina',2120,0,'n-mordida'],['parrilla',2320],['ramada-barra',2530,1,'n-trago'],['arbol1',2745,1],
+    ['ramada-volantin',2965,0,'n-cometa'],['ramada-cocina',3390,1,'n-vegano'],['parrilla',3585],['ramada-volantin',3790,1,'n-emboque'],['arbol0',4010,1],
+    ['ramada-barra',4240,0,'n-cacho'],['parrilla',4435],['ramada-cocina',4640,0,'n-choripan'],['arbol1',4866],['arco',ARCO]];
+  // B145 · Lo que dice que esto es el Parque O'Higgins y no otro: un lugar por sector, detrás de las ramadas y con su propia profundidad.
+  // [pieza, x, cuánto corre con la cámara, tamaño]. La x está puesta para que el lugar asome entre dos ramadas cuando se pelea en ese sector.
+  const JUEGOS=[['montana',1050,.45],['rueda',1500,.45]];
+  const LEJOS=[['arena',612,.72,1.24],['elipse',1843,.72,1],['cupula',2716,.72,1],['pueblito',3702,.72,1]];
+  // Carteles en el suelo o pegados en la reja: [pieza, x, altura].
+  const CARTELES=[['senal',612,0],['z-terremoto',1118,0],['p-marido',1322,18],['p-muertos',1436,18],['z-pino',1956,0],['z-fia',2696,0],['z-hilo',3126,0],['bano',3222,0],['z-choripan',4806,0]];
   // Los cables con ampolletas: de poste a poste. Los que llevan un número tienen un volantín enredado.
-  const POSTES=[1130,1800,2430,2870,3270,3690,4110,4540,5010];
+  const POSTES=[1130,1800,2430,2870,3270,3690,4110,4540,5075];
   const ENREDADOS=[[2700,2],[3010,0],[3120,3],[3480,1],[3560,2],[3930,0],[4330,3]];
   const alea=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);};
   // `tabla`: la Gran Fonda usa estas mismas dos funciones con sus hojas.
@@ -158,7 +166,7 @@ const Ramadas=(()=>{
     const o=Math.round(corre*2)/2;
     for(let x=-(((o%ancho)+ancho)%ancho);x<960;x+=ancho)pinta(ctx,hoja,n,x,y,1,0,tabla);
   }
-  const visto=(n,x)=>{const q=PIEZAS[n];return !!q&&x+q[2]/q[6]+60>0&&x-q[2]/q[6]-60<960;};
+  const visto=(n,x)=>{const q=PIEZAS[n]||LUGARES[n];return !!q&&x+q[2]/q[6]+60>0&&x-q[2]/q[6]-60<960;};
   function humo(ctx,hoja,x,y,t,seed){                       // cinco bocanadas que suben, crecen y se deshacen
     for(let i=0;i<5;i++){
       const f=(t*.17+i/5+alea(seed))%1,k=.32+f*1.15;
@@ -190,7 +198,7 @@ const Ramadas=(()=>{
     ctx.globalAlpha=1;
   }
   function back(ctx,r,art=[]){
-    const cam=r.cam,cielo=art[4],hoja=art[5],quieto=!!r.reducido,t=quieto?.6:(typeof r.tema==='number'?r.tema:0);
+    const cam=r.cam,cielo=art[4],hoja=art[5],lugar=art[6],quieto=!!r.reducido,t=quieto?.6:(typeof r.tema==='number'?r.tema:0);
     ctx.save();
     ctx.fillStyle='#241452';ctx.fillRect(0,0,960,394);
     if(cielo){                                              // la cordillera casi no se mueve
@@ -204,8 +212,11 @@ const Ramadas=(()=>{
       ctx.save();ctx.translate(sx,150+alea(k)*62+(quieto?0:Math.sin(t*1.1+k*2)*7));ctx.rotate(quieto?.1:Math.sin(t*.9+k)*.22);
       pinta(ctx,hoja,'vol'+k%4,0,0,.62);ctx.restore();
     }
-    pinta(ctx,hoja,'rueda',1900-cam*.45,378,.96);           // la rueda, detenida desde que empezó todo
+    for(const [n,wx,corre] of JUEGOS){                      // los juegos, detenidos desde que empezó todo
+      const x=wx-cam*corre;if(visto(n,x))pinta(ctx,n==='rueda'?hoja:lugar,n,x,378,.96,0,n==='rueda'?PIEZAS:LUGARES);
+    }
     franja(ctx,hoja,'bosque',cam*.55,BASE,960);
+    for(const [n,wx,corre,k] of LEJOS){const x=wx-cam*corre;if(visto(n,x))pinta(ctx,lugar,n,x,BASE,k,0,LUGARES);}
     franja(ctx,hoja,'suelo',cam,381,960);
     for(const [n,wx] of PUESTOS){                           // la luz de cada puesto cae en la tierra, y su sombra lo apoya
       const x=wx-cam;if(!visto(n,x))continue;
@@ -213,14 +224,20 @@ const Ramadas=(()=>{
       else if(n!=='reja'&&n!=='banca'&&!n.startsWith('arbol'))pinta(ctx,hoja,'charco',x,412,n==='arco'||n==='porton'?1.5:n==='parrilla'?.7:1.15);
     }
     for(const x of POSTES)if(visto('poste',x-cam))pinta(ctx,hoja,'poste',x-cam,BASE,.94);
-    for(const [n,wx,inv] of PUESTOS){
+    for(const [n,wx,inv,cartel] of PUESTOS){
       const x=wx-cam;if(!visto(n,x))continue;
       const q=PIEZAS[n],m=(q[2]/q[6])*(n==='arco'||n==='porton'?0:.46);
       if(m){ctx.fillStyle='#0d071c8c';ctx.beginPath();ctx.ellipse(x,BASE+1,m,6,0,0,Math.PI*2);ctx.fill();}
       if(n==='parrilla')humo(ctx,hoja,x,BASE-66,t,wx);
       pinta(ctx,hoja,n,x,BASE,1,inv);
-      if(n==='parrilla'&&!quieto)brasas(ctx,x,BASE-54,t,wx);
+      if(n==='parrilla'){                                  // la llama asoma entre la carne: chica, y siempre detrás de la reja
+        const w=quieto?36:t*60;Fuego.luz(ctx,x,BASE-52,58,.9);
+        for(const [dx,z] of [[-24,9],[-3,12],[19,10]])Fuego.llama(ctx,x+dx,BASE-50,z,w,wx+dx,false);
+        if(!quieto)brasas(ctx,x,BASE-54,t,wx);
+      }
+      if(cartel)pinta(ctx,lugar,cartel,x,BASE-176,1,0,LUGARES);
     }
+    for(const [n,wx,y] of CARTELES)if(visto(n,wx-cam))pinta(ctx,lugar,n,wx-cam,BASE+(y?0:3)-y,1,0,LUGARES);
     franja(ctx,hoja,'pasto',cam,BASE+2,960);
     for(let i=1;i<POSTES.length;i++)cable(ctx,hoja,POSTES[i-1],POSTES[i],cam,t,quieto);
     for(const [wx,c] of ENREDADOS){
@@ -255,9 +272,9 @@ const Ramadas=(()=>{
     }
     ctx.restore();
   }
-  return {id:'ramadas',etapa:3,puestos:PUESTOS,piezas:PIEZAS,pinta,franja,sectors,get,length,load,save,create,travel,visible,
+  return {id:'ramadas',etapa:3,puestos:PUESTOS,piezas:PIEZAS,lugares:LUGARES,carteles:CARTELES,lejos:LEJOS,pinta,franja,sectors,get,length,load,save,create,travel,visible,
     avance,wave,cercos:CERCOS,tope,manos,ritmo,firmes,abalanza,tendidos,techo:()=>BASE-204,pista,aviso,recogidas,visita:VISITA,back,front,
-    assets:['ramadas-cielo','ramadas-01'],music:'ramadas',title:'RAMADAS',aria:'Ramadas del Parque O’Higgins',
+    assets:['ramadas-cielo','ramadas-01','ramadas-02'],music:'ramadas',title:'RAMADAS',aria:'Ramadas del Parque O’Higgins',
     goal:'Cruza las cuatro puertas hasta el arco de la Gran Fonda Gran',
     salida:{x:660,y:392},sigue:'fonda',bono:true,conserva:false,
     senal:{feria:{tipo:'motivo',claridad:1,texto:'LA TRANSMISIÓN SE OYE NÍTIDA   /   VIENE DE LA FONDA  ▸'}},

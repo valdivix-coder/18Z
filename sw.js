@@ -36,7 +36,7 @@
      version ni siquiera puede encontrarse.
    =================================================================== */
 var BUILD = "145";
-var SELLO = "4057d1746c29";   /* huella del armazon, ver herramientas/sellar.py */
+var SELLO = "8b8b3f105abe";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar
@@ -52,6 +52,7 @@ var ARMAZON = [
   "game/zombis.js?v=" + BUILD,
   "game/entradas.js?v=" + BUILD,
   "game/cercos.js?v=" + BUILD,
+  "game/fuego.js?v=" + BUILD,
   "game/calle.js?v=" + BUILD,
   "game/stages.js?v=" + BUILD,
   "game/metro.js?v=" + BUILD,
