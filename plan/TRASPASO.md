@@ -14,7 +14,7 @@
 - **Provisional, hecho por mí con código:** la nieve de la interferencia, el apagón del comienzo del cambio de canal, y el cajón y los tarros de la estatua. Llegan con las fases 3 y 4.
 - **Decidido por mí, sin confirmar:** el sonido de la guitarra, que el acorde asome mientras carga, y el lugar exacto de los papeles. En Toesca el papel quedó bajo «EN TOMA» para no tapar el mural.
 - **Falla antigua, corregida** (desde F02): el lingote que sale del puño no se volteaba ni cambiaba de tamaño con la distancia; la orden había quedado dentro de un comentario.
-- **Pruebas:** `test-laminas` es nueva. @@PRUEBAS@@
+- **Pruebas:** `test-laminas` es nueva (40 comprobaciones). **Regresión completa** sobre `3e81be0`: 58 de 58 suites. **27 mutaciones:** a la primera cayeron 22; las otras cinco mostraron que la prueba nueva era floja (miraba lo que se pedía dibujar y no lo que llegaba al lienzo), se reforzó y ahora caen todas. Desde esa regresión el juego no cambió, solo esa prueba. **Memoria** (WebKit): Alameda 655 MB y Fonda 945, bajo 1.000. **42 partidas guardadas en la B142** se abren iguales. **NO hecho:** teléfono real, y nadie ha escuchado la guitarra.
 
 **B142 · La estatua viviente y una calle con lugares reales (26 dic).** Pedido de Simón. **Publicada en `main` el 26 de diciembre** (`d8bb8ed`, sello `fa82b04779cf`), junto con la B141 y con autorización de Simón.
 

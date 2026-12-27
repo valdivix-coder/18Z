@@ -23,7 +23,7 @@ const salvo=()=>{p.hp=100;p.inv=9;p.hurt=0;};
 const uno=(x,y,o={})=>({x,y,face:Math.sign(p.x-x)||1,runner:false,heavy:false,guard:false,traza:null,hp:99,cool:99,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0,...o});
 const pelea=(i,ola)=>{cancelAnimationFrame(frame);clearInput();assisted=false;route=via.create(hero.id,false,{index:i});reset();mode='fight';route.banner=0;route.locked=true;route.cam=via.sectors[i].gate-430;p.x=430;p.y=421;steps=400;wave=ola-1;foes=[];reserve=[];spawn();};
 const solo=(x=480)=>{cancelAnimationFrame(frame);clearInput();assisted=false;route=via.create(hero.id,false,{index:0});reset();mode='fight';route.banner=0;route.locked=true;route.cam=140;p.x=x;p.y=425;steps=500;wave=2;foes=[];reserve=[{role:'walk',edge:1,at:9e9,y:421}];cards=[];};
-const espia=(o,k,f)=>{const v=o[k],l=[];o[k]=(...a)=>{l.push(f?f(...a):1);return v(...a);};return [l,()=>{o[k]=v;}];};
+const espia=(o,k,f)=>{const v=o[k],l=[];o[k]=function(...a){l.push(f?f(...a):1);return v.apply(this,a);};return [l,()=>{o[k]=v;}];};
 const cuadro=()=>{next=0;draw();next=1e9;};
 """
 PESO = {"estatua-02": 270, "alcantarilla-01": 140, "guitarrazo-01": 300, "acorde-01": 300, "v17-01": 90, "vispera/0812-fondo-01": 320, "vispera/0812-gente-01": 120, "vispera/rasgado-01": 430, "vispera/agricultor-01": 220, "vispera/conductores-01": 80, "vispera/insolito-01": 330, "vispera/nieve-01": 40}
@@ -50,14 +50,14 @@ with sync_playwright() as pw:
 
     # ---------- 1 · la alcantarilla ----------
     SALE = "const k='1.2130',edad=()=>route.salio?.[k]==null?-1:steps-route.salio[k],del=()=>foes.find(e=>e.nace?.de==='tapa'),vive=()=>del()?.nace.t??999;"
-    r = run(pg, SALE + """pelea(1,2);const v=[],hierros=[],viejo=espia(Entradas,'alcantarilla');let cara=null;
-      for(let i=0;i<600&&edad()<112;i++){salvo();foes.forEach(e=>{if(!e.nace)e.cool=99;});paso();if(edad()<0)continue;const [s,fin1]=espia(Laminas,'sale',(c,h,t)=>Laminas.cuadroTapa(t)),[h,fin2]=espia(Laminas,'hierro',(c,o,x,y,z,t,l,d)=>[!!d,l,t]);cuadro();fin1();fin2();
-        cara??=route.salioCara?.[k];v.push([vive(),s.length?s[0]:-1,h.filter(q=>!q[0]).length+s.length]);}
-      viejo[1]();const cambios=[];for(const [t,c] of v)if(!cambios.length||cambios.at(-1)[1]!==c)cambios.push([t,c]);
-      return {cambios,una:v.every(q=>q[2]===1),viejo:viejo[0].length,cara,traza:foes.filter(e=>e.clave===k).length};""")
+    r = run(pg, SALE + """const elige=Zombis.elige;Zombis.elige=()=>'senora';pelea(1,2);const hoja=art[4+Alameda.assets.indexOf('alcantarilla-01')],FIERRO=[...Laminas.T.tapa,Laminas.T.hierro[0],Laminas.T.hierro[2]];const v=[],viejo=espia(Entradas,'alcantarilla');let cara=null,quien='nadie';
+      for(let i=0;i<600&&edad()<112;i++){salvo();foes.forEach(e=>{if(!e.nace)e.cool=99;});paso();if(edad()<0)continue;const [s,fin1]=espia(Laminas,'sale',(c,h,t)=>Laminas.cuadroTapa(t)),[d,fin2]=espia(ctx,'drawImage',(...a)=>a);cuadro();fin1();fin2();const h=d.filter(a=>a[0]===hoja&&a.length===9&&FIERRO.some(q=>q[0]===a[1]&&q[1]===a[2]));
+        cara??=route.salioCara?.[k];if(del())quien=del().traza;v.push([vive(),s.length?s[0]:-1,h.length]);}
+      viejo[1]();Zombis.elige=elige;const cambios=[];for(const [t,c] of v)if(!cambios.length||cambios.at(-1)[1]!==c)cambios.push([t,c]);
+      return {cambios,una:v.every(q=>q[2]===1),viejo:viejo[0].length,cara,quien};""")
     c = [q[1] for q in r["cambios"]]; t = [q[0] for q in r["cambios"]]
     ok(c == [0, 1, 2, 3, -1] and t[1:] == [24, 34, 53, 999], "los cuatro cuadros caen en los pasos 0, 24, 34 y 53 de su salida, y después retoma su marcha de siempre", r["cambios"])
-    ok(r["una"] and r["viejo"] == 0, "hay una sola tapa en todo momento, antes, durante y después", r)
+    ok(r["una"] and r["viejo"] == 0, "hay una sola tapa en todo momento, antes, durante y después", r); ok(r["quien"] is None, "de ahí sale siempre el oficinista, que es a quien se dibujó", r["quien"])
     r = run(pg, SALE + """pelea(1,2);for(let i=0;i<600&&edad()<40;i++){salvo();foes.forEach(e=>{if(!e.nace)e.cool=99;});paso();}const e=del(),antes=[!!e,e.traza];damage(e,18,1,'hit');paso(2,salvo);
       const [s,f1]=espia(Laminas,'sale'),[h,f2]=espia(Laminas,'hierro',(c,o,x,y,z,t,l,d)=>!!d);cuadro();f1();f2();return [...antes,e.hp,!e.nace,s.length,h.includes(false)];""")
     ok(r == [True, None, 18, True, 0, True], "si le pegan a medio salir se levanta ahí mismo, y la boca y la tapa se quedan en la calle", r)
@@ -78,7 +78,7 @@ with sync_playwright() as pw:
       solo();press('hit');paso(40,salvo);o.carga=poseGuitarra();release('hit');paso(1,salvo);o.suelta=poseGuitarra();return o;""")
     ok(r["va"] == 3 and r["quieta"] >= 5 and r["golpe"] == r["camina"] == r["esquiva"] == r["suelta"] == -1 and r["carga"] in (0, 1), "al recibir un golpe, caminar, esquivar o soltar el botón no queda ninguna guitarra", r)
     r = run(pg, "return [powers.voz.damage,powers.voz.rx,powers.voz.ry,powers.voz.push,moves.power.wind,moves.power.active,moves.power.recover,hero.power];"); ok(r == [36, 192, 68, 74, 3, 12, 8, "Guitarrazo"], "las reglas del poder son las mismas de siempre", r)
-    x, y, w, h, x0, y0 = T["acorde"][3]; izq, der = -x0, x0 + w / 1.75; ok(185 <= izq <= 215 and 185 <= der <= 215 and abs(izq - der) < 14, "el acorde del golpe mide lo que alcanza de verdad: 192 a cada lado", [izq, der])
+    izq, der = run(pg, "let q;Laminas.pinta({drawImage:(...a)=>{q=a;}},{},'acorde',3);return [-q[5],q[5]+q[7]];"); ok(185 <= izq <= 215 and 185 <= der <= 215 and abs(izq - der) < 14, "el acorde del golpe mide lo que alcanza de verdad: 192 a cada lado", [izq, der])
     r = run(pg, """solo();foes=[];const [a,f]=espia(Laminas,'acorde',(c,h,i,x,y,d,z)=>[i,x,d]);const [g,f2]=espia(Laminas,'guitarra',(c,h,i)=>i);p.face=-1;press('hit');let doble=false;const v=[];
       for(let i=0;i<110;i++){salvo();paso();a.length=g.length=0;cuadro();if(a.length>1||g.length>1)doble=true;if(a.length)v.push([a[0][0],a[0][2],g[0]]);}f();f2();return [doble,v.length>30,v.filter(q=>q[2]!=null&&q[0]!==q[2]).length,[...new Set(v.map(q=>q[1]))]];""")
     ok(r == [False, True, 0, [-1]], "un solo acorde y una sola guitarra a la vez, siempre el mismo cuadro y mirando al mismo lado", r)
@@ -90,8 +90,8 @@ with sync_playwright() as pw:
 
     r = pg.evaluate("""async()=>{const o={};for(const [v,js] of [['combinacion',"route.cam=0;"],['linea2',"route.cam=Linea2.sectors.find(s=>s.id==='toesca').start;route.doors=1;route.anden=1;route.speed=0;route.locked=true;"],['combinacion',"route.cam=1500;"]]){const V={combinacion:Combinacion,linea2:Linea2}[v];
         V.save('lamon',V.create('lamon',false).safe);probe('exit()');await Arena.open(GRILLA.find(x=>x.id==='lamon'),v);probe('cancelAnimationFrame(frame)');
-        o[v+(js.includes('1500')?' lejos':'')]=probe("(()=>{"+js+"mode='fight';foes=[];cards=[];const v=Laminas.papel,l=[];Laminas.papel=(c,h,...a)=>{l.push([!!h,a.at(-1).join(' ')]);return v(c,h,...a);};next=0;draw();next=1e9;Laminas.papel=v;return l;})()");}return o;}""")
-    ok(r == {"combinacion": [[True, "¿ESPUMA? DA AVISO"]], "linea2": [[True, "¿Y EL INFORME?"]], "combinacion lejos": []}, "el papel de la llave está en Los Héroes y en Toesca, y en ninguna otra parte del andén", r)
+        o[v+(js.includes('1500')?' lejos':'')]=probe("(()=>{"+js+"mode='fight';foes=[];cards=[];const v=Laminas.papel,l=[];Laminas.papel=(c,h,...a)=>{l.push([h?.width,a.at(-1).join(' ')]);return v(c,h,...a);};next=0;draw();next=1e9;Laminas.papel=v;return l;})()");}return o;}""")
+    A = HOJAS["v17-01"].width; ok(r == {"combinacion": [[A, "¿ESPUMA? DA AVISO"]], "linea2": [[A, "¿Y EL INFORME?"]], "combinacion lejos": []}, "el papel de la llave está en Los Héroes y en Toesca, y en ninguna otra parte del andén", r)
 
     # ---------- 4 · los noticieros ----------
     LEE = """window.lee=(p,i)=>{$('lectura').parentElement.classList.add('leyendo');Historia.abrir($('lectura'),p.slice(i),{});};window.luz=async t=>{for(const a of document.getAnimations())if(/hCambio|hCorte/.test(a.animationName)){a.pause();a.currentTime=t;}const e=$('lecEstatica'),s=getComputedStyle(e),q=getComputedStyle(e,'::after'),n=getComputedStyle(e,'::before');
@@ -121,7 +121,11 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(400); pg.click("#lecSigue"); ok(not pg.evaluate("Historia.abierta"), "otro toque, y a la calle")
     q = nueva(); q.evaluate(LEE); q.evaluate("localStorage.removeItem('18z.portadas.v1');probe('leer(Historia.kiosco(Alameda.portadas,hero).slice(7))')"); q.wait_for_timeout(400); q.keyboard.press("e"); t = q.inner_text("#lecHoja")
     ok("Y todavía le quedó hambre" in t and q.evaluate("JSON.parse(localStorage.getItem('18z.portadas.v1'))") == ["zelm"], "sin haber visto la tele el chiste es otro, y el extra no cuenta como portada leída", t)
-    q.wait_for_timeout(400); q.keyboard.press("Escape"); ok(q.evaluate("Arena.state.mode") == "fight", "y se sale con Escape como siempre"); q.close()
+    q.wait_for_timeout(400); q.keyboard.press("Escape"); ok(q.evaluate("Arena.state.mode") == "fight", "y se sale con Escape como siempre")
+
+    for tecla in ("Enter", " "):
+        q.evaluate("probe('leer(Historia.kiosco(Alameda.portadas,hero).slice(7))')"); q.wait_for_timeout(400); q.focus("#lecExtra"); q.keyboard.press(tecla); ok(q.evaluate("Historia.pagina") == "insolito", "con el foco en el botón, la tecla también lo abre: " + repr(tecla), q.evaluate("Historia.pagina")); q.wait_for_timeout(400); q.keyboard.press("Escape")
+    q.close()
 
     # ---------- 6 · movimiento reducido, y sin las hojas ----------
     q = nueva(reduced_motion="reduce"); q.wait_for_function("probe('!!guitarrazo')"); q.evaluate(LEE); q.evaluate("lee(Historia.intro(HE),4)"); ok(q.evaluate("luz(100)")[6] == "none", "con movimiento reducido el canal cambia de una vez")
