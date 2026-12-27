@@ -52,3 +52,13 @@ Comprobación adicional sobre RGBA a resolución completa, sin muestreo. Las 45 
 | [Human Statue](https://commons.wikimedia.org/wiki/File:Human_Statue.jpg) | Sombras oscuras de la ceja y la nariz sobre la pintura. |
 | [Statue Vivante 19](https://commons.wikimedia.org/wiki/File:Statue_Vivante_19.JPG) | Pliegues agrupados en diagonales hacia el codo. |
 | [Stillman](https://commons.wikimedia.org/wiki/File:Stillman_living_statue.jpg) | Público orientado hacia una figura quieta sobre una base pequeña. |
+
+## Micro de Santa Lucía · revisión A01
+
+[Comparación sobre el juego y ficha para integración](MICRO.md). Se revisaron las fotos de la flota para decidir formas, interiores y luces. No se incorporaron fotos, marcas ni rotulación al archivo de juego.
+
+- [Acceso delantero en tres cuartos](https://www.red.cl/wp-content/uploads/2025/12/slide_317.jpg). Entrada amplia, pasamanos de seguridad y vidrio oscuro que envuelve el frente.
+- [Flota vista en diagonal](https://www.red.cl/wp-content/uploads/2026/12/slide_457.jpg). Borde rojo, parabrisas alto, limpiaparabrisas y focos bajos.
+- [Presentación de buses en Santiago](https://commons.wikimedia.org/wiki/File:Presentacion_buses_Transporte_Tercer_Milenio.jpg). Banda roja, zócalo marfil y proporción del costado. La ubicación de esa fotografía no es la del sprite.
+- [Interior junto a la puerta](https://www.red.cl/wp-content/uploads/2021/01/carrusel-1.jpg). Separación de los tubos verticales y líneas de la ventana.
+- [Asiento y pasamanos](https://commons.wikimedia.org/wiki/File:Mensaje_en_Transantiago_por_Covid-19.jpg). Respaldo naranja y amarillo de los asideros. El daño, la reja torcida y el fuego son ficción.
