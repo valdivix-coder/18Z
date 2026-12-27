@@ -1,23 +1,23 @@
 {
  "fecha": "27 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "Pantalla por pantalla, y el árbol de El Boris",
+ "titulo": "La Fonda muerde, y cuatro poderes para probar",
  "hecho": [
-  "Nadie llega al final solo caminando: la pantalla se cierra y hay que vencer a todos.",
-  "El Boris lanza un bonsái que crece con el zombi arriba. Abajo, el letrero «NO SUBIR».",
-  "Entró lo de Códex: las 13:05 de día, Falsate en la tele, Rayos verde y morado, y el fuego de la Fonda.",
-  "Fuego y percusión nuevos. Las Ramadas ya parecen el Parque O'Higgins. Siguen cerradas.",
-  "Encargo nº 6 al día, sin repetir lo que Códex ya entregó."
+  "Semanario Paranormal: solo dos conductores, Falsate y el de rulos.",
+  "La Gran Fonda pasó de 23 a 65 zombis. Las parejas de cueca dan la vuelta y salen mordidas.",
+  "Guaguazo, Pañalazo, Plumazo y la gallina ya se pueden probar, con cuerpo prestado.",
+  "Un botón mide el teléfono solo: arranques, cuadros por segundo y salidas.",
+  "Encargo nº 6 al día con estos cambios."
  ],
- "ahora": "B145 en el enlace de pruebas. La pública es la B143.",
+ "ahora": "B146 en el enlace de pruebas. La pública es la B143.",
  "falta": {
   "cod": "",
   "arte": "Las hojas de pelea de los cuatro luchadores nuevos y el reportaje inicial.",
-  "tel": "Seis mediciones en iPhone y Android."
+  "tel": "Seis mediciones en iPhone y Android: ahora con un botón."
  },
- "probar": "Juega la Alameda con El Boris y con sonido. ¿La publico para todos?",
+ "probar": "Prueba los cuatro poderes en ELEGIR NIVEL. ¿Publico la Alameda nueva para todos?",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B145",
+ "boton": "JUGAR B146",
  "pausa": "La Camilita. Con lámina aprobada, faltan sus hojas: La Soa Jané, El Papito, La Abuela y La Fiera.",
  "cerradas": [
   "Ramadas",

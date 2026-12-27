@@ -244,7 +244,7 @@ with sync_playwright() as pw:
     txt = pr.locator('#goBtn').inner_text()
     ok('CONTINUAR' in txt and 'RAMADAS' in txt.upper(), 'Campaña ofrece continuar las Ramadas', txt)
     pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
-    rz = pr.evaluate("probe('[route.via,route.safe.index,route.safe.lives,kills,Math.round(score),p.hp,route.locked,Math.round(route.cam+p.x)]')")
+    rz = pr.evaluate("probe('[route.via,route.safe.index,route.safe.lives,kills,Math.round(score),p.hp,route.locked&&route.cerco?.i!==2,Math.round(route.cam+p.x)]')")      # se retoma dentro de la pantalla cerrada de ese tramo (B145): puede cerrarse en el primer paso
     ok(rz[:6] == ['ramadas', 2, 2, 70, 11000, 80] and rz[6] is False and 2800 <= rz[7] <= 3100,
        'reanudar en el tercer sector conserva vidas, bajas, puntos y salud, sin repetir las dos puertas anteriores', rz)
     ok(pr.evaluate("Linea2.load('pedrito')") is None, 'y no toca otras patas')

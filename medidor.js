@@ -1,7 +1,7 @@
 // 18Z · Medir este teléfono (B146). Se carga SOLO en el sitio de PRUEBAS, desde «ELEGIR NIVEL»: quien juega nunca lo baja.
 //
 // Un botón y el teléfono hace solo lo que antes había que anotar a mano en `plan/mediciones.csv` (fichas A06 a A10):
-//   1 · arranques   diez, de a pares: uno sin nada guardado y otro con todo guardado. En cada uno, cuánto tarda la portada y cuánto una pelea.
+//   1 · arranques   diez, de a pares y sin sonido (el navegador solo lo permite con un toque, y aquí no toca nadie): uno sin nada guardado y otro con todo guardado. En cada uno, cuánto tarda la portada y cuánto una pelea.
 //   2 · pelea       un minuto peleando solo, con especial incluido: cuántos cuadros por segundo da el bucle.
 //   3 · quieto      lo mismo con movimiento reducido.
 // Después pide lo único que necesita una persona (ficha A11): salir del juego treinta segundos y volver, desde tres partes.
@@ -90,7 +90,7 @@ window.Medidor=(()=>{
   function juicio(e){
     const F=e.filas,frios=F.filter(f=>f.frio&&f.red),cal=F.filter(f=>!f.frio),peor=(l,k)=>l.length?Math.max(...l.map(f=>f[k]??1e9)):null,s=n=>n==null?'—':n>=1e9?'falló':(n/1000).toFixed(1).replace('.',',')+' s',S=e.salidas||[];
     const hayQuieto=e.quieto?.fps!=null,hayPelea=e.pelea?.fps!=null,L=[];
-    L.push(['A06 y A07','Arranques',F.length>=PARES*2?frios.length===PARES?true:null:false,`${frios.length} sin nada guardado y ${cal.length} con todo guardado`]);
+    L.push(['A06 y A07','Arranques, sin sonido',F.length>=PARES*2?frios.length===PARES?true:null:false,`${frios.length} sin nada guardado y ${cal.length} con todo guardado`]);
     L.push(['A08','Portada en menos de 1,5 s',frios.length?peor(F.filter(f=>!f.frio||f.red),'portada')<META.portada:cal.length?peor(cal,'portada')<META.portada&&null:null,`peor: ${s(peor(frios,'portada'))} la primera vez, ${s(peor(cal,'portada'))} después`]);
     L.push(['A09','Pelea en menos de 3 s',cal.length?peor(cal,'pelea')<META.pelea:null,`peor: ${s(peor(cal,'pelea'))}`]);
     L.push(['A10','60 cuadros, y 30 con movimiento reducido',hayPelea&&hayQuieto?e.pelea.fps>=META.fps&&e.quieto.fps>=META.quieto:null,`${e.pelea?.fps??'—'} y ${e.quieto?.fps??'—'} · ${e.pelea?.lentos??'—'} tirones`]);

@@ -2,16 +2,16 @@
 
 Para el modelo ilustrador de **Zombies en el 18**, un juego de peleas arcade chileno para celular en horizontal. Tu trabajo es dejar cada pieza lista para entrar al juego.
 
-**Se juega en** https://18-z-pruebas.vercel.app · **Repositorio:** `valdivix-coder/18Z` · **Dueño:** Simón, en español de Chile · **Al día con** tu entrega `2e9d79a` y la B145, 27 de diciembre de 2026.
+**Se juega en** https://18-z-pruebas.vercel.app · **Repositorio:** `valdivix-coder/18Z` · **Dueño:** Simón, en español de Chile · **Al día con** tu entrega `2e9d79a` y la B146, 27 de diciembre de 2026.
 
 Reemplaza al [nº 5](ENCARGO-5.md). Las fases 2, 3, 5, 6 y 7 siguen con las descripciones de ese encargo, que valen igual: aquí está lo nuevo, el orden y la lista completa.
 
 ## Lo que ya entregaste y ya se juega. No lo repitas
 
-| Entrega | Dónde quedó en la B145 |
+| Entrega | Dónde quedó en el juego |
 |---|---|
 | Las 13:05 de día y sus brasas | Segundo canal del reportaje, con tus dos capas y las 48 brasas a 24 cuadros. Un solo cocinero, sin humo extra |
-| Falsate en Semanario Paranormal | Tu panel de tres, el titular en crema y verde ácido, y su línea propia cuando juegas con Falsate |
+| Falsate en Semanario Paranormal | El titular en crema y verde ácido, y su línea propia cuando juegas con Falsate. **Simón dejó dos conductores: Falsate y el de rulos.** El de pelo claro no va más: no lo dibujes en ninguna pieza |
 | Rayos | Verde para Falsate, morado para El Toño. La carga, el destello y el golpe también cambian: con el violeta de antes, un rayo verde salía de una carga morada |
 | La franja de fuego | En los dos carriles que queman de La Vieja Lucía. La prueba mide, píxel a píxel, que el carril libre queda limpio en las tres posiciones y las dos direcciones |
 | Los nombres | «Arbolito», «Lanitas» y «Rayos» |
@@ -125,6 +125,8 @@ Los números son la propuesta de Claude, a la par con los otros ocho. Para dibuj
 | Qué hace | Una burbuja con una guagua muerta de la risa rebota en hasta tres zombis: 20 a cada uno | Un pañal en arco: 18 al caer, y una nube que a los dos segundos quita otros 18 | Un abanicazo suelta cinco plumas: 14 a cada zombi, y las cosquillas le cortan el ataque | La gallina picotea tres veces al primero, 12 cada vez, y vuelve |
 | Hasta dónde | 300 hacia adelante | Cae a 220; la nube mide 90 a cada lado | 260 hacia adelante, en abanico | 300 hacia adelante |
 | El chiste | **La burbuja golpea, la guagua se ríe.** Nunca le pasa nada | Hasta los muertos se tapan la nariz | El zombi se ríe sin querer | La gallina se sacude y vuelve muy digna |
+
+**Ya se pueden jugar**, con cuerpo prestado y recortes de tus láminas: enlace de pruebas → ELEGIR NIVEL. Míralos en movimiento antes de dibujar `objeto` y `poder-efecto`: ahí se ve cuánto dura cada cosa y a qué altura va.
 
 ### Las ocho poses
 
@@ -255,7 +257,9 @@ Todo lo de la [fase 4 del nº 5](ENCARGO-5.md) que falta sigue igual: `lugar-chi
 ```text
 Volvemos. Todo lo que subiste a arte/encargo-5 ya está dentro del juego: las 13:05 de día con sus
 brasas, Falsate en Semanario Paranormal, los Rayos verde y morado, y la franja de fuego de la Gran
-Fonda. Tus dos sospechas sobre el fuego eran ciertas y quedaron corregidas. Juégalo antes de seguir:
+Fonda. Tus dos sospechas sobre el fuego eran ciertas y quedaron corregidas. Ojo: en Semanario
+Paranormal conducen solo dos, Falsate y el de rulos; el de pelo claro no va más. Los poderes de los
+cuatro luchadores nuevos ya se pueden jugar en ELEGIR NIVEL, con cuerpo prestado. Juégalo antes de seguir:
 https://18-z-pruebas.vercel.app/?niveles=1
 
 Sigue en tu rama arte/encargo-5. Trae lo último con: git merge origin/arte/maestro
@@ -290,7 +294,7 @@ Repositorio: https://github.com/valdivix-coder/18Z
 ## Para quien integre (Claude, no el ilustrador)
 
 1. `git fetch origin arte/encargo-5:refs/remotes/origin/arte/encargo-5` (**con el nombre completo:** el fetch general no la trae), revisar que solo cambie `arte/entregas/` y correr `python3 herramientas/encargo.py revisar`.
-2. **Luchadores nuevos:** lista de alta en [EN-PAUSA.md](../plan/EN-PAUSA.md) y receta en [TRASPASO.md](../plan/TRASPASO.md). `cara` → `assets/f-<id>.webp` (329 × 200), `nota` → `assets/vispera/nota-<id>.webp` (793 × 496), `retrato` → `p-<id>`. La grilla pasa a 6 × 2. Cada poder suma su regla en `powers`, su dibujo en `game/poderes.js` y su caso en `test-poderes` y `test-lanzados`.
+2. **Luchadores nuevos:** lista de alta en [EN-PAUSA.md](../plan/EN-PAUSA.md) y receta en [TRASPASO.md](../plan/TRASPASO.md). `cara` → `assets/f-<id>.webp` (329 × 200), `nota` → `assets/vispera/nota-<id>.webp` (793 × 496), `retrato` → `p-<id>`. La grilla pasa a 6 × 2. **Sus poderes ya están** en `game/nuevos.js` (B146): basta el `ability` en su línea de `PERSONAJES`. `objeto` y `poder-efecto` reemplazan los recortes de `arte/maquetas/nuevos/recorta.py`.
 3. **El Boris es de Claude.** Hoy el bonsái y el árbol son una serie de `assets/poderes-01.webp`; si se le hace `poder`, va como el Guitarrazo (`Laminas.pose`). El asiento del zombi es `ALTO=97` en `game/poderes.js`.
 4. **Ramadas:** `lugar-*` y `juegos` reemplazan a los de `arte/maquetas/ramadas/lugares.py` (tabla `LUGARES`, posiciones en `LEJOS` y `JUEGOS`, `game/ramadas.js`). Sobre los tableros en blanco, los textos se pintan con la misma función `letra`. Ojo con la memoria: la hoja 02 pesa 6,5 MB abierta.
 5. **Televisión:** la receta de las 13:05 sirve para las otras escenas: `integra.py 1b` arma las capas, y la página usa `h-lento` para el fondo, `h-fija` para la gente y una hoja de cuadros para el movimiento (`.h-brasas`, en `historia.css`).
