@@ -1,5 +1,7 @@
 # 18Z · 13:05 · El anticucho no se perdona
 
+> **Actualización 1B.** [Montaje y criterios vigentes](../TELEVISION-1B.md). Se recuperaron los originales y Falsate es el conductor del centro. Esta muestra sustituye las instrucciones anteriores que entren en conflicto.
+
 **Control de arte 1A.** Prueba aislada de la parrilla sobre una ampliación de trabajo. Falta el montaje de la escena 1B y su visto bueno. [Base B145](https://github.com/valdivix-coder/18Z/commit/58e05e8d23a6997a93fdc9a169e96f4fb1bff2ff) · [Auditoría previa](../AUDITORIA-B145.md).
 
 ![Detalle animado de prueba. La maqueta de parrilla no es el fondo final.](1305-brasas-prueba.gif)

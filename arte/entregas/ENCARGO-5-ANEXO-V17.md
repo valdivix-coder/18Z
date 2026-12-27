@@ -1,4 +1,6 @@
 # 18Z · El caso de la lechuga
+
+> **Actualización 1B.** [Montaje y criterios vigentes](TELEVISION-1B.md). Se recuperaron los originales y Falsate es el conductor del centro. Esta muestra sustituye las instrucciones anteriores que entren en conflicto.
 ### Anexo a [Encargo 5](../ENCARGO-5.md) · revisión del hilo V-17
 
 **Decisión de Simón.** Aprobadas la muestra de alcantarilla y la pista ambiental. Esta revisión sustituye el guion anterior del derrame. El reportaje inicial sigue íntegro y sin menciones del químico. El testimonio aparece exclusivamente en una tele de BCD y en una portada del quiosquito. Simón aprobó el caso y pidió incorporar a los conductores. La miniatura actualizada está para revisión en `arte/encargo-5`. El juego publicado todavía no las usa.

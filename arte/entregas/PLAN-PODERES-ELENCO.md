@@ -2,7 +2,7 @@
 
 [Informe de una página](informe-poderes.pdf) · [Inventario de 74 rutas](inventario-74.csv) · [Prueba de color en cámara lenta](rayos.gif)
 
-**Para retomar.** El control actual es la elección de color de Rayos. Esperar aprobación antes de pasar a la siguiente pieza. Estas decisiones actualizan los apartados sobre poderes y elenco de [Encargo 5](../../ENCARGO-5.md). No aplicar los nombres provisionales antiguos. Este documento es una entrega de dirección de arte. No cambia el juego.
+**Para retomar.** Simón aprobó Rayos en verde para Falsate y morado para El Toño. El montaje de [televisión 1B](TELEVISION-1B.md) queda para revisión. Esperar aprobación antes de pasar a la siguiente pieza. Estas decisiones actualizan los apartados sobre poderes y elenco de [Encargo 5](../../ENCARGO-5.md). No aplicar los nombres provisionales antiguos. Este documento es una entrega de dirección de arte. No cambia el juego.
 
 ## P01 · Rayos
 
@@ -34,7 +34,7 @@ El contorno verde oscuro mantiene el rayo legible sobre amarillo. El centro clar
 | Luchador | Nombre visto en B145 | Rótulo siguiente | Qué se conserva o queda pendiente |
 |---|---|---|---|
 | El Boris | Arbolazo | **Arbolito** | Solo el rótulo. Conservar el bonsái de ciprés, la maceta y el crecimiento. La ficha del churrasco quedó obsoleta. Reservar su arte a Claude. |
-| Falsate | Rayo morado | **Rayos** | Verde, pendiente de aprobación de la muestra. |
+| Falsate | Rayo morado | **Rayos** | Verde aprobado, pendiente de integración. |
 | El Toño | Rayo morado | **Rayos** | Morado actual. |
 | Tatán | Lluvia de billetes | **Lluvia de billetes** | Dos tandas. No duplicar la función. |
 | La Tía Evelyn | Madejazo | **Lanitas** | Mantener las tres madejas, el enredo y el derribo. |
@@ -46,19 +46,19 @@ El contorno verde oscuro mantiene el rayo legible sobre amarillo. El centro clar
 
 ## Inventario verificado
 
-Se consultaron por ruta las fases 1 (solo cuatro propuestas), 2, 6 y 7 de [la lista original](../../encargo-5.json) en [60b9ecd](https://github.com/valdivix-coder/18Z/commit/60b9ecdcab97a844be199ee3ad7e01af829c8619). El CSV conserva medidas de plantilla, estado y SHA de los archivos presentes. Las 74 rutas no son el denominador del juego. Ninguno de los 12 cambios exclusivos de maestro añadió archivos dentro de arte/entregas. Los archivos privados sin subir quedan fuera del recuento.
+Se consultaron por ruta las fases 1 (solo cuatro propuestas), 2, 6 y 7 de [la lista original](../../encargo-5.json) en [60b9ecd](https://github.com/valdivix-coder/18Z/commit/60b9ecdcab97a844be199ee3ad7e01af829c8619). El inventario se actualizó con los dos originales recuperados de las 13:05. El CSV conserva medidas de plantilla, estado y SHA de los archivos presentes. Las 74 rutas no son el denominador del juego. Ninguno de los 12 cambios exclusivos de maestro añadió archivos dentro de arte/entregas. Los archivos privados sin subir quedan fuera del recuento.
 
 | Grupo | Presentes | Lectura correcta |
 |---|---:|---|
 | Propuestas aprobadas | 4/4 | Las láminas de presentación ya están. No repetir caras. |
-| Reportaje | 2/14 | Las dos capas de las 08:12. Faltan en GitHub las de las 13:05. |
+| Reportaje | 4/14 | Las dos capas de las 08:12 y las dos de las 13:05. Estas últimas esperan integración. |
 | Poderes | 2/20 | Las dos hojas de La Mon. El juego también dibuja poderes por código. La lista incluye un churrasco obsoleto. No crear archivos ficticios para completar un contador. |
 | Cuatro luchadores jugables | 0/36 | Nueve piezas por personaje. No habilitarlo con la propuesta recortada. |
 
 ## Orden de entrega y aprobación
 
-1. **P01, presente.** Aprobar Rayos y sus dos paletas. El siguiente montaje técnico lo realiza el integrador fuera de la rama de ilustración.
-2. **1B, prioridad al recuperar el entorno.** Recuperar los originales del reportaje y montar el [fuego ya entregado](noticias/1305-BRASAS.md). Hoy la rama del juego aún usa Ramadas de noche. Evitar redibujar el plano si vuelve el entorno. Si los originales no aparecen, consignarlo y decidir su reconstrucción antes de avanzar. No anunciar integración sin una captura real.
+1. **P01, aprobado.** Rayos y sus dos paletas confirmados. El siguiente montaje técnico lo realiza el integrador fuera de la rama de ilustración.
+2. **1B, muestra lista.** [Montaje de las 13:05 y continuidad de Falsate en BCD](TELEVISION-1B.md). Esperar el visto bueno antes de integrar.
 3. **Fuego en combate.** Probar la [franja existente](fuego/carril-prueba.gif) en la Gran Fonda y comprobar los tres carriles libres, ambas direcciones y pausa. Revisar después Alameda y Ramadas por separado.
 4. **Reportaje y ciudad.** Seguir por Congreso, La Moneda, Baquedano, estudio, cadena y carta de ajuste. Después interferencia, transmisiones, Alameda y diarios. Mantener el caso del agricultor en BCD y quiosco. Una escena por aprobación.
 5. **Poderes de los ocho.** Verificar la integración de P01. A continuación Lanitas, Lluvia de billetes, Tarot y Guitarrazo, uno por entrega. Arbolito solo requiere verificar el nombre. La Mami espera decisión.
@@ -78,4 +78,4 @@ Se consultaron por ruta las fases 1 (solo cuatro propuestas), 2, 6 y 7 de [la li
 - **Grupo C.** Poder 3072 × 1280 y objeto 2048 × 1024, ambos de ocho celdas. Pies en y 600 para el poder, impacto en la cuarta pose y continuidad entre la mano y el objeto. Comparar el último cuadro con guardia. Conservar las caras aprobadas.
 - **Prueba previa a cada aprobación.** Revisar con `python3 herramientas/encargo.py revisar` y el filtro del personaje, además de `herramientas/hoja.py` según el encargo. Mostrar vista a escala móvil, límites y defectos. Tras integración por Claude, comprobar selector, marcha, puño, patada, agarre, poder, pausa y regreso. Solo entonces contar al luchador como jugable.
 
-**Límite de esta entrega.** La máquina de trabajo no inició. No se pudieron ejecutar las herramientas Python ni abrir el juego local. El esquema de Rayos es documentación de color y movimiento, ajena a las hojas de producción. No se ha tocado código, el tablero de producción, main ni Vercel.
+**Antecedente de P01, anterior a la recuperación del entorno.** La máquina de trabajo no inició. No se pudieron ejecutar las herramientas Python ni abrir el juego local. El esquema de Rayos es documentación de color y movimiento, ajena a las hojas de producción. No se ha tocado código, el tablero de producción, main ni Vercel.

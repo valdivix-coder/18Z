@@ -5,8 +5,8 @@ fase,ruta_en_arte_entregas,ancho,alto,columnas,filas,pies_y,en_github,decision,s
 1,fiera/propuesta.png,3072,2048,,,,si,propuesta_aprobada,3aa1e2b19faa1a90702d67b3fb98febd3db1980a
 2,noticias/0812-fondo.png,3200,1350,,,,si,presente_conservar,bcba64e00c801d8e3e4edda9930960c03845250f
 2,noticias/0812-gente.png,3200,1350,,,,si,presente_conservar,0584fa2fa3b6decc6c8a0b8c20d406b032ced7ec
-2,noticias/1305-fondo.png,3200,1350,,,,no,recuperar_original,
-2,noticias/1305-gente.png,3200,1350,,,,no,recuperar_original,
+2,noticias/1305-fondo.png,3200,1350,,,,si,recuperado_en_revision,2769b02c3f6bdd97c28588f570a7415c9a032816
+2,noticias/1305-gente.png,3200,1350,,,,si,recuperado_en_revision,b48050cd810fc2e9852444ceb919e0bd7553df7f
 2,noticias/1840-fondo.png,3200,1350,,,,no,pendiente,
 2,noticias/1840-gente.png,3200,1350,,,,no,pendiente,
 2,noticias/2015-fondo.png,3200,1350,,,,no,pendiente,
