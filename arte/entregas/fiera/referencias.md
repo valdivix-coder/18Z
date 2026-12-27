@@ -1,6 +1,6 @@
 # La Fiera · propuesta 02
 
-[Ver lámina](propuesta.png) · Fase 1 · Pendiente de aprobación de Simón.
+[Ver lámina](propuesta.png) · Fase 1 · Diseño y Lanzamiento de gallina aprobados por Simón.
 
 Referencia de identidad exclusiva para esta corrección: Pamela Díaz, animadora chilena. En el dibujo solo se utiliza el nombre **La Fiera**. La propuesta 02 sustituye a la del commit `3d18597` en retrato, guardia, gestos, vestuario y poder.
 
