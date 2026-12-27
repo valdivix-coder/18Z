@@ -20,6 +20,8 @@ const Ramadas=(()=>{
     ['arco','Arco de la Gran Fonda Gran',[['heavy','runner',SALE('walk','suelo',5230,446),'walk','walk'],['walk',SALE('walk','techo',4710,430),'runner','heavy','walk','runner'],
       ['heavy','runner','walk',SALE('heavy','suelo',5115,404),'walk','runner']]]
   ];
+  // B145 · una pantalla más entre puerta y puerta (game/cercos.js)
+  const CERCOS=Cercos.lista([[1,1450,['walk','runner','walk']],[2,2850,['walk',SALE('walk','suelo',3240,446),'runner']],[3,4250,['heavy','walk','runner']]]);
   const sectors=map.map(([id,name,group],i)=>{
     const start=i*ANCHO;
     return {id,name,start,width:ANCHO,gate:start+PUERTA,tile:i,waves:group,
@@ -99,6 +101,7 @@ const Ramadas=(()=>{
     r.cam=Math.min(limit,Math.max(0,r.cam+move));
     player.x=world-r.cam;
     const gate=sectors[r.safe.index]?.gate;
+    if(Cercos.llega(CERCOS,r,world))return true;
     if(gate!==undefined&&world>=gate){r.locked=true;return true;}
     if(r.safe.index>last&&world>=SALIDA_ARCO)r.stairs=1;
     return false;
@@ -112,11 +115,11 @@ const Ramadas=(()=>{
   }
   const visible=r=>Math.max(0,Math.min(last,sectors.findIndex(s=>r.cam+480<s.start+s.width)<0?last:sectors.findIndex(s=>r.cam+480<s.start+s.width)));
   const avance=(r,player)=>Math.min(1,(r.cam+player.x)/length);
-  const wave=(r,n,side,steps,facil)=>Entradas.oleada(sectors[r.safe.index].waves[n-1]||[],r.safe.index,side,steps,facil);
+  const wave=(r,n,side,steps,facil)=>Entradas.oleada(Cercos.olas(r,sectors[r.safe.index])[n-1]||[],r.safe.index,side,steps,facil);
   // Lo mismo que en la Alameda (game/stages.js): cuántos caben a la vez, cuántos pueden atacar juntos y a qué paso caminan los que caminan.
   const TOPE=[4,4,5,6],MANOS=[2,2,3,3],RITMO=[1.2,1.3,1.4,1.45];
   const tope=r=>TOPE[r.safe.index]||3,manos=r=>MANOS[r.safe.index]||1,ritmo=r=>RITMO[r.safe.index]||1,firmes=()=>true,abalanza=()=>true;
-  const salidas=Entradas.salidas(sectors),tendidos=r=>Entradas.tendidos(salidas,r);
+  const salidas=Entradas.salidas(sectors,CERCOS),tendidos=r=>Entradas.tendidos(salidas,r);
   function pista(r,tactil){
     if(r.stairs)return 'GRAN FONDA GRAN   /   LA FIESTA ES AHORA';
     if(r.safe.index>last)return 'AL ARCO DE LA GRAN FONDA GRAN  ▸';
@@ -253,7 +256,7 @@ const Ramadas=(()=>{
     ctx.restore();
   }
   return {id:'ramadas',etapa:3,puestos:PUESTOS,piezas:PIEZAS,pinta,franja,sectors,get,length,load,save,create,travel,visible,
-    avance,wave,tope,manos,ritmo,firmes,abalanza,tendidos,techo:()=>BASE-204,pista,aviso,recogidas,visita:VISITA,back,front,
+    avance,wave,cercos:CERCOS,tope,manos,ritmo,firmes,abalanza,tendidos,techo:()=>BASE-204,pista,aviso,recogidas,visita:VISITA,back,front,
     assets:['ramadas-cielo','ramadas-01'],music:'ramadas',title:'RAMADAS',aria:'Ramadas del Parque O’Higgins',
     goal:'Cruza las cuatro puertas hasta el arco de la Gran Fonda Gran',
     salida:{x:660,y:392},sigue:'fonda',bono:true,conserva:false,

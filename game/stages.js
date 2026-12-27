@@ -10,8 +10,17 @@ const Alameda=(()=>{
     ['plaza','Plaza Baquedano',2200,1170,2,[['walk','runner',SALE('walk','suelo',7390,446),'walk',SALE('heavy','suelo',6970,410)],['heavy',SALE('walk','tapa',7180,440),'runner','walk','runner'],['runner','walk','heavy','runner','walk','walk']]],
     ['metro','Metro Baquedano',1100,410,3,[['walk','runner',SALE('walk','suelo',8890,448),'heavy','walk','runner'],['paco',SALE('walk','tapa',8530,446,200),SALE('walk','suelo',9010,408,420),'walk']]]
   ];
+  // B145 · Entre puerta y puerta, una pantalla más (game/cercos.js). Van donde la calle quedaba vacía, lejos de lo que hay que leer.
+  const CERCOS=Cercos.lista([
+    [1,1400,['walk','walk','runner']],
+    [2,3060,['walk','runner',SALE('walk','suelo',3390,446)]],
+    [2,3890,['heavy','walk','runner','walk']],
+    [3,5500,['walk',SALE('walk','tapa',5740,440),'runner','walk']],
+    [3,6330,['runner','walk','heavy','walk']],
+    [4,7890,['walk','runner','walk','runner']]
+  ]);
   // Las bajas que puede traer un control de cada tramo: desde las de antes de la B141, que eran menos, hasta las de ahora.
-  const BAJAS=[[0,3,7,13,20,23],map.reduce((v,m)=>[...v,v.at(-1)+m[5].flat().length],[0])];
+  const BAJAS=[[0,3,7,13,20,23],map.reduce((v,m,i)=>[...v,v.at(-1)+m[5].flat().length+Cercos.gente(CERCOS,i)],[0])];
   let length=0;
   const sectors=map.map(([id,name,width,gate,tile,waves],i)=>{
     const start=length;
@@ -78,6 +87,7 @@ const Alameda=(()=>{
     r.cam=Math.min(limit,Math.max(0,r.cam+move));
     player.x=world-r.cam;
     const gate=sectors[r.safe.index]?.gate;
+    if(Cercos.llega(CERCOS,r,world))return true;
     if(world>=gate){r.locked=true;return true;}
     if(r.respiro>0)r.respiro--;       // tras leer, un momento en la calle: que se vea adónde ir
     else if(r.safe.index>last&&r.safe.papel&&(world>=limit+520||(Math.abs(world-BOCA)<72&&player.y<404)))r.stairs=1;      // sin leer el papel no se baja: nadie sabría adónde ir
@@ -590,14 +600,14 @@ const Alameda=(()=>{
     }
     ctx.restore();
   }
-  const wave=(r,n,side,steps,facil)=>Entradas.oleada(sectors[r.safe.index].waves[n-1]||[],r.safe.index,side,steps,facil);
+  const wave=(r,n,side,steps,facil)=>Entradas.oleada(Cercos.olas(r,sectors[r.safe.index])[n-1]||[],r.safe.index,side,steps,facil);
   // Cuántos caben a la vez y cuántos pueden atacar a la vez. Entre dos avisos pasan siempre SEPARA pasos (demo.js): los dos se pueden esquivar.
   const TOPE=[3,4,5,6,5,3],MANOS=[1,2,2,3,2,1];
   // El paso de los que caminan, por tramo, y desde dónde ya no basta con el puño para cortarles el golpe (damage() en demo.js).
   const RITMO=[1,1.2,1.35,1.45,1.4,1];
   const tope=r=>TOPE[r.safe.index]||3,manos=r=>MANOS[r.safe.index]||1,ritmo=r=>RITMO[r.safe.index]||1,firmes=r=>r.safe.index>1,abalanza=r=>r.safe.index>0;
   // Los que todavía están tirados en la vereda y las alcantarillas, con el paso en que se abrió cada una.
-  const calle=Entradas.salidas(sectors),tendidos=r=>Entradas.tendidos(calle,r);
+  const calle=Entradas.salidas(sectors,CERCOS),tendidos=r=>Entradas.tendidos(calle,r);
   const tapas=r=>calle.filter(q=>q.de==='tapa').map(q=>({x:q.x,y:q.y,clave:q.clave,desde:r.salio?.[q.clave]??null}));
   function pista(r,tactil){
     if(r.stairs)return 'LÍNEA 1   /   DIRECCIÓN SAN PABLO';
@@ -615,7 +625,7 @@ const Alameda=(()=>{
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
   return {id:'alameda',etapa:1,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,recogidas,cobre:COBRE,visita:VISITA,ofertas,billetes,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
-    back,front,wave,tope,manos,ritmo,firmes,abalanza,tendidos,tapas,BAJAS,pista,aviso,avance,publico:'calle',
+    back,front,wave,cercos:CERCOS,tope,manos,ritmo,firmes,abalanza,tendidos,tapas,BAJAS,pista,aviso,avance,publico:'calle',
     senal:{cerro:{tipo:'pulso'},plaza:{tipo:'motivo',claridad:0}},
     assets:ASSETS,music:'cerro',title:'ALAMEDA',
     aria:'Campaña de la Alameda',goal:'Avanza hasta el Metro Baquedano',

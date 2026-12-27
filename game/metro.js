@@ -345,7 +345,15 @@ const trenDe=cfg=>{
   // del asiento del que se levanta; con el pasillo lleno (3 rivales) espera sin
   // consumirse. Nunca entra por una puerta: sale de un asiento, dentro del vagon.
   const {tramo:TRAMO_PASAJERO,umbral:UMBRAL_PASAJERO,asiento:ASIENTO}=cfg.pasajero||{};
-  function pasajero(r,vivos){
+  // B145 · y en los demás tramos, otros que se levantan: nadie viaja sentado hasta la próxima parada. Mismo contrato: una vez cada uno, atados a la
+  // posición, y con el pasillo lleno esperan. El tren no abre hasta que caen (`abordo`).
+  function otro(r,vivos){
+    const q=(cfg.otros||[]).find((q,k)=>q.tramo===r.safe.index&&!r.otros?.has(k)&&(r.cam-sectors[q.tramo-1].start)/sectors[q.tramo].width>=q.umbral);
+    if(!q||r.locked||r.speed<=0||vivos>=3)return null;
+    (r.otros??=new Set()).add(cfg.otros.indexOf(q));return {x:q.x,y:392,otro:true};
+  }
+  function pasajero(r,vivos){return delEvento(r,vivos)||otro(r,vivos);}
+  function delEvento(r,vivos){
     if(!cfg.pasajero||r.pasajero||r.safe.index!==TRAMO_PASAJERO||r.locked||r.speed<=0)return null;
     const a=sectors[TRAMO_PASAJERO-1].start,b=sectors[TRAMO_PASAJERO].start;
     if((r.cam-a)/(b-a)<UMBRAL_PASAJERO||r.cam>=b)return null;
@@ -636,6 +644,7 @@ const Metro=trenDe({
   ],
   key:'18z.metro.v2.',keyV1:'18z.metro.v1.',V1:['baquedano','ucatolica','slucia','uchile','heroes'],
   pasajero:{tramo:2,umbral:.35,asiento:{x:645,y:392}},
+  otros:[{tramo:1,umbral:.3,x:315},{tramo:1,umbral:.55,x:645},{tramo:2,umbral:.68,x:315},{tramo:3,umbral:.28,x:315},{tramo:3,umbral:.5,x:645},{tramo:4,umbral:.4,x:645},{tramo:5,umbral:.4,x:315}],
   color:'#cf2446',lampa:'#ff6a73',lampOsc:'#3b2030',
   andenFin:'LOS HÉROES',pistaFin:'LOS HÉROES   /   COMBINACIÓN LÍNEA 2',avisoFin:'VAGÓN DESPEJADO   /   BAJA EN LOS HÉROES  ▸',
   salida:{x:810,y:392},
@@ -661,6 +670,7 @@ const Linea2=trenDe({
     ['toesca','Toesca',           840,[['heavy','runner']]],
     ['parque','Parque O’Higgins', 780,[]]
   ],
+  otros:[{tramo:1,umbral:.25,x:645},{tramo:1,umbral:.45,x:315},{tramo:1,umbral:.62,x:645}],
   key:'18z.l2.v1.',
   color:'#ffcf61',lampa:'#ffe9a6',lampOsc:'#4a3a1f',
   andenFin:'PARQUE O’HIGGINS',pistaFin:'PARQUE O’HIGGINS   /   LAS RAMADAS TE ESPERAN',
@@ -683,6 +693,8 @@ const Combinacion=(()=>{
   const sectors=[{id:'pasillo',name:'Los Héroes · L2',start:0,width:3072,gate:480,
     waves:[['walk','walk','walk'],['walk','runner','heavy']],exit:'clear',floor:[381,467],music:'tunel'}];
   const length=3072,last=0, puerta=2922;
+  // B145 · La horda se puede dejar pasar, pero al andén de la Línea 2 nadie llega gratis: ahí espera otro grupo, y hay que vencerlo para subir al tren.
+  const CERCOS=Cercos.lista([[1,2560,['walk','runner','walk'],['heavy','walk','runner']]]),pasaron=r=>!r.horda||r.horda.premio||r.horda.fase==='fin';
   const get=id=>sectors.find(s=>s.id===id)??null;
   const key='18z.comb.v1.';
   const memory=new Map();
@@ -726,7 +738,8 @@ const Combinacion=(()=>{
       if(delta<0&&player.x<340)r.cam+=Math.max(delta,player.x-340);
       r.cam=Math.max(0,Math.min(length-960,r.cam));
       player.x=mundo-r.cam;r.anterior=mundo;r.nivel=altura(mundo);
-      if(mundo>=puerta&&!r.stairs)r.stairs=1;
+      if(pasaron(r)&&Cercos.llega(CERCOS,r,mundo))return true;
+      if(mundo>=puerta&&!r.stairs&&!Cercos.falta(CERCOS,r))r.stairs=1;
       return false;
     }
     if(!r.llegado){r.llegado=true;r.locked=true;return true;}
@@ -735,7 +748,7 @@ const Combinacion=(()=>{
   const visible=()=>0;
   const avance=(r,player)=>r.safe.index<1?.1:.5+.5*Math.min(1,Math.max(0,(r.cam+player.x)/puerta));
   function wave(r,n,side,steps){
-    const group=sectors[0].waves[n-1]||[];
+    const group=Cercos.olas(r,sectors[0])[n-1]||[];
     return group.map((role,i)=>({role,edge:i%2?-side:side,at:steps+[0,40,95][i],y:[408,446,425][i]}));
   }
   function pista(r,tactil){

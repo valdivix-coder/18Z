@@ -67,8 +67,8 @@ const Entradas=(()=>{
     return todos.filter(q=>q.de||libres-->0).map((q,i)=>({role:q.role||q,edge:i%2&&i0?-side:side,
       at:steps+[0,36,82,120,156,190][i]+(q.espera||0),y:q.y||[408,450,390,429,440,400][i],...(q.de?{de:q.de,mx:q.x,clave:i0+'.'+q.x}:null)}));
   }
-  const salidas=sectors=>sectors.flatMap((s,i)=>s.waves.flat().filter(q=>q.de).map(q=>({...q,i,clave:i+'.'+q.x})));
+  const salidas=(sectors,cercos=[])=>[...sectors.map((s,i)=>({i,olas:s.waves})),...cercos].flatMap(o=>o.olas.flat().filter(q=>q.de).map(q=>({...q,i:o.i,cerco:o.id,clave:o.i+'.'+q.x})));
   // Los que todavía están tirados: `r.salio` dice quién ya se levantó.
-  const tendidos=(todas,r)=>todas.filter(q=>q.de==='suelo'&&q.i>=r.safe.index&&!r.salio?.[q.clave]);
+  const tendidos=(todas,r)=>todas.filter(q=>q.de==='suelo'&&q.i>=r.safe.index&&!r.salio?.[q.clave]&&!r.hechos?.has(q.cerco));
   return {SALE,oleada,salidas,tendidos,borde,llega,topes,anda,suena,blanco,tendido,sombra,ataca,postura,alcantarilla,DURA,BLANCO,FUERA};
 })();

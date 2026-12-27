@@ -1,13 +1,13 @@
-// 18Z · Lo que lanzan La Tía Evelyn, El Boris y Tatán (B144). Solo DIBUJO: daño, alcance y tiempos viven en `powers`, en demo.js, y son los de siempre.
+// 18Z · Lo que lanzan La Tía Evelyn, El Boris y Tatán (B144 y B145). Solo DIBUJO: daño, alcance y tiempos viven en `powers`, en demo.js.
 //
 //   barrido   «Madejazo»: tres madejas ruedan por el suelo y dejan su hebra; quien cae queda enredado
-//   portazo   «Italiano»: un churrasco con palta, tomate y mayo que revienta en la cara del primero
+//   arbol     «Arbolazo» (B145): un bonsái de ciprés que revienta y crece con el zombi arriba
 //   destello  «Lluvia de billetes»: dos tandas de fajos que se abren alrededor
 // PROVISIONAL: assets/poderes-01.webp y T los escribe `python3 arte/maquetas/poderes/objetos.py juego`; los reemplaza la fase 6 del encargo nº 5.
 // Cada recorte es [x, y, ancho, alto, x0, y0]: x0 e y0, en unidades del juego desde el centro. No editar a mano entre las marcas.
 const Poderes=(()=>{
-  /*objetos*/const T={madeja0:[[0,0,78,78,-17.6,-17.6],[80,0,78,78,-17.6,-17.6],[160,0,78,78,-17.6,-17.6],[240,0,78,78,-17.6,-17.6],[320,0,78,78,-17.6,-17.6],[400,0,78,78,-17.6,-17.6],[480,0,78,78,-17.6,-17.6],[560,0,78,78,-17.6,-17.6]],madeja1:[[640,0,78,78,-17.6,-17.6],[720,0,78,78,-17.6,-17.6],[800,0,78,78,-17.6,-17.6],[880,0,78,78,-17.6,-17.6],[0,80,78,78,-17.6,-17.6],[80,80,78,78,-17.6,-17.6],[160,80,78,78,-17.6,-17.6],[240,80,78,78,-17.6,-17.6]],madeja2:[[320,80,78,78,-17.6,-17.6],[400,80,78,78,-17.6,-17.6],[480,80,78,78,-17.6,-17.6],[560,80,78,78,-17.6,-17.6],[640,80,78,78,-17.6,-17.6],[720,80,78,78,-17.6,-17.6],[800,80,78,78,-17.6,-17.6],[880,80,78,78,-17.6,-17.6]],churrasco:[[0,160,132,71,-29.6,-16.9],[134,160,104,108,-22.8,-25.1],[240,160,74,130,-16.0,-29.6],[316,160,113,109,-25.1,-23.7],[431,160,132,70,-30.5,-15.1],[565,160,101,107,-23.3,-24.2],[668,160,74,130,-17.8,-29.6],[744,160,117,106,-27.4,-24.2]],fajo0:[[863,160,89,49,-20.2,-11.1],[0,292,59,67,-13.4,-15.2],[61,292,89,67,-20.2,-15.2],[152,292,59,49,-13.4,-11.1],[213,292,83,87,-18.8,-19.7],[298,292,57,87,-12.9,-19.7]],fajo1:[[357,292,89,49,-20.2,-11.1],[448,292,59,67,-13.4,-15.2],[509,292,89,67,-20.2,-15.2],[600,292,59,49,-13.4,-11.1],[661,292,83,87,-18.8,-19.7],[746,292,57,87,-12.9,-19.7]],billete0:[[805,292,69,42,-14.5,-9.9],[876,292,68,39,-14.0,-7.6],[0,381,66,73,-15.4,-17.2],[68,381,30,55,-5.8,-12.6],[100,381,75,57,-17.2,-12.2]],billete1:[[177,381,69,42,-14.5,-9.9],[248,381,68,39,-14.0,-7.6],[318,381,66,73,-15.4,-17.2],[386,381,30,55,-5.8,-12.6],[418,381,75,57,-17.2,-12.2]],suelto:[[495,381,109,67,-24.6,-13.7],[606,381,110,55,-25.1,-14.2],[718,381,49,45,-11.0,-10.1],[769,381,52,46,-11.9,-10.1],[823,381,54,44,-12.4,-10.5]]};/*fin*/
-  const DENS=2.2,VIDA={barrido:46,portazo:44,destello:56},QUIEN={tiaevelyn:'barrido',elboris:'portazo',tatan:'destello'};      // cuánto dura el DIBUJO, en pasos
+  /*objetos*/const T={madeja0:[[0,0,78,78,-17.6,-17.6],[80,0,78,78,-17.6,-17.6],[160,0,78,78,-17.6,-17.6],[240,0,78,78,-17.6,-17.6],[320,0,78,78,-17.6,-17.6],[400,0,78,78,-17.6,-17.6],[480,0,78,78,-17.6,-17.6],[560,0,78,78,-17.6,-17.6]],madeja1:[[640,0,78,78,-17.6,-17.6],[720,0,78,78,-17.6,-17.6],[800,0,78,78,-17.6,-17.6],[880,0,78,78,-17.6,-17.6],[0,80,78,78,-17.6,-17.6],[80,80,78,78,-17.6,-17.6],[160,80,78,78,-17.6,-17.6],[240,80,78,78,-17.6,-17.6]],madeja2:[[320,80,78,78,-17.6,-17.6],[400,80,78,78,-17.6,-17.6],[480,80,78,78,-17.6,-17.6],[560,80,78,78,-17.6,-17.6],[640,80,78,78,-17.6,-17.6],[720,80,78,78,-17.6,-17.6],[800,80,78,78,-17.6,-17.6],[880,80,78,78,-17.6,-17.6]],bonsai:[[0,160,95,116,-17.2,-27.6],[97,160,124,97,-24.9,-19.5],[223,160,115,95,-24.9,-17.2],[340,160,97,124,-24.5,-24.9],[439,160,95,115,-25.8,-24.9],[536,160,124,97,-31.7,-24.5],[662,160,116,95,-27.6,-25.8],[780,160,97,124,-19.5,-31.7]],fajo0:[[879,160,89,49,-20.2,-11.1],[0,286,59,67,-13.4,-15.2],[61,286,89,67,-20.2,-15.2],[152,286,59,49,-13.4,-11.1],[213,286,83,87,-18.8,-19.7],[298,286,57,87,-12.9,-19.7]],fajo1:[[357,286,89,49,-20.2,-11.1],[448,286,59,67,-13.4,-15.2],[509,286,89,67,-20.2,-15.2],[600,286,59,49,-13.4,-11.1],[661,286,83,87,-18.8,-19.7],[746,286,57,87,-12.9,-19.7]],billete0:[[805,286,69,42,-14.5,-9.9],[876,286,68,39,-14.0,-7.6],[0,375,66,73,-15.4,-17.2],[68,375,30,55,-5.8,-12.6],[100,375,75,57,-17.2,-12.2]],billete1:[[177,375,69,42,-14.5,-9.9],[248,375,68,39,-14.0,-7.6],[318,375,66,73,-15.4,-17.2],[386,375,30,55,-5.8,-12.6],[418,375,75,57,-17.2,-12.2]],pedazo:[[495,375,61,50,-18.0,-12.5],[558,375,51,60,-8.5,-18.0],[611,375,54,51,-18.0,-14.8],[667,375,48,32,-10.7,-7.5]],arbol:[[0,450,470,456,-86.8,-201.0],[472,450,317,88,-67.7,-117.4]]};/*fin*/
+  const DENS=2.2,VIDA={barrido:46,arbol:126,destello:56},QUIEN={tiaevelyn:'barrido',elboris:'arbol',tatan:'destello'};      // cuánto dura el DIBUJO, en pasos
   let hoja=null;
   const LANA=['#a3a0ff','#f585c4','#74d8dd'],TINTA='#140d1c';
   function pinta(ctx,serie,i,x,y,k=1,a=0){
@@ -49,34 +49,40 @@ const Poderes=(()=>{
   }
 
   /* ---------- El Boris ----------
-     Vuela a la cara del primero, que ya fue empujado, o cae al suelo donde se acaba el alcance. */
-  const VUELO=5,PEDAZOS=[['suelto',0,-1.6,-6.4,.16],['suelto',1,.9,-3.6,-.2],['suelto',2,-3.1,-5.2,.3],['suelto',2,2.4,-6.6,-.24],['suelto',3,-2.3,-3.2,.1],['suelto',4,1.7,-4.9,.12],['suelto',3,3.2,-2.4,-.1],['suelto',4,-3.6,-3.9,0]];
-  function italiano(ctx,c,spec,z,delante,quieto){
-    if(!delante)return;
-    const hay=c.toco!=null,X=hay?Math.max(64,(c.toco+spec.push)/z-16):spec.reach-14,Y=hay?-128:-14,t=quieto?1:(c.age+1)/VUELO;
-    if(t<1){                                       // en el aire, girando
-      const x=62+(X-62)*t,y=-122+(Y+122)*t*t-(hay?0:20*t*(1-t)*4);
-      ctx.globalAlpha=.55;ctx.lineCap='round';ctx.strokeStyle='#fff3c8';for(const [o,l] of [[-13,34],[0,50],[12,30]]){ctx.lineWidth=o?3:5;ctx.beginPath();ctx.moveTo(x-24,y+o);ctx.lineTo(x-24-l*t,y+o);ctx.stroke();}
-      ctx.globalAlpha=1;pinta(ctx,'churrasco',c.age*2+7,x,y,1.34);return;
-    }
-    const n=quieto?60:c.age-VUELO+1,a=apaga(c,10);ctx.globalAlpha=a;
-    if(!quieto&&n<8){                              // el reventón: palta, mayo y tomate en abanico
-      const u=sale(n/7);ctx.globalAlpha=a*(1-n/8);
-      for(let j=0;j<14;j++){const f=j*Math.PI/7+.2,r=(20+44*u)*(j%2?1:.7);ctx.lineWidth=j%2?9:6;ctx.lineCap='round';ctx.strokeStyle=['#aedb52','#fffbee','#f5563a'][j%3];ctx.beginPath();ctx.moveTo(X+Math.cos(f)*r*.45,Y+Math.sin(f)*r*.45);ctx.lineTo(X+Math.cos(f)*r,Y+Math.sin(f)*r);ctx.stroke();}
-      ctx.globalAlpha=a;
-    }
-    PEDAZOS.forEach(([s,i,vx,vy,g],j)=>{           // los pedazos caen por su peso y se quedan en el suelo
-      const suelo=-6-azar(j)*9,cae=hay?1:.45,g0=.62;let y=Y+vy*cae*n+g0*n*n/2,m=n;
-      if(y>suelo){m=(-vy*cae+Math.sqrt(Math.max(0,vy*vy*cae*cae+2*g0*(suelo-Y))))/g0;y=suelo;}
-      pinta(ctx,s,i,X+vx*m,y,i>1?1.05:1.12,m<n&&i<2?0:g*m);
-    });
+     El árbol de su campaña era un ciprés de Punta Arenas al que se subía de niño; después le pusieron un letrero de «No subir». Aquí lanza uno chico, en su
+     macetero. Vuela hasta el primero, revienta y crece de golpe con el zombi arriba. `c.llega`: el paso en que toca. `c.X`, `c.Y`: dónde quedó plantado. */
+  const ARRIBA=50,CRECE=11,SECA=96,ALTO=97,TROZOS=[['pedazo',0,-3.2,-6.2,.3],['pedazo',1,2.6,-7.1,-.26],['pedazo',2,4.2,-4.4,.34],['pedazo',0,-4.6,-3.8,-.3],['pedazo',3,-1.4,-4.9,.2],['pedazo',3,1.5,-5.6,-.2],['pedazo',2,.4,-7.6,.4]];
+  const brota=(n,quieto)=>{if(quieto)return 1;const t=Math.max(0,Math.min(1,n/CRECE)),q=t-1;return Math.max(.02,1+2.2*q*q*q+1.2*q*q);};      // se pasa un poco y vuelve
+  const seca=n=>Math.max(0,Math.min(1,(SECA+22-n)/22));
+  // Cuánto sube quien quedó arriba, en unidades. `m`: pasos desde que empezó a caer; antes es negativo.
+  const altura=(n,m,quieto)=>ALTO*(m<0?Math.max(0,brota(n,quieto)):quieto?0:Math.max(0,1-(m/11)**2));
+  function vuelo(ctx,c,z,quieto){
+    if(quieto)return;const t=(c.age+1)/(c.llega+1),X=c.d/z,Y=c.blanco?-104:-16,x=56+(X-56)*t,y=-122+(Y+122)*t-Math.sin(Math.PI*t)*Math.min(46,X*.16);
+    ctx.globalAlpha=.6;ctx.lineCap='round';ctx.strokeStyle='#b9d86a';for(const [o,l] of [[-14,30],[2,48],[15,26]]){ctx.lineWidth=o===2?5:3;ctx.beginPath();ctx.moveTo(x-24,y+o);ctx.lineTo(x-24-l*t,y+o+4);ctx.stroke();}
+    ctx.globalAlpha=1;pinta(ctx,'bonsai',c.age,x,y,1.22);
   }
-  // La palta en la cara. `mira`: hacia dónde da la cara en el lienzo del cuerpo.
-  function untado(ctx,h,k){
-    const x=-h*.1,y=-h*.86;ctx.save();ctx.globalAlpha*=Math.min(1,k*4);
-    for(const [dx,dy,r,c] of [[0,0,10,'#7fb52c'],[-7,6,6.5,'#aedb52'],[6,7,5.5,'#7fb52c'],[-2,-5,5.5,'#fffbee'],[4,2,4,'#f5efdc'],[-6,-2,3.2,'#d92c20']]){ctx.beginPath();ctx.ellipse(x+dx,y+dy,r+1.8,r*.8+1.8,0,0,7);ctx.fillStyle=TINTA;ctx.fill();}
-    for(const [dx,dy,r,c] of [[0,0,10,'#7fb52c'],[-7,6,6.5,'#aedb52'],[6,7,5.5,'#7fb52c'],[-2,-5,5.5,'#fffbee'],[4,2,4,'#f5efdc'],[-6,-2,3.2,'#d92c20']]){ctx.beginPath();ctx.ellipse(x+dx,y+dy,r,r*.8,0,0,7);ctx.fillStyle=c;ctx.fill();}
-    ctx.lineCap='round';for(const [dx,l] of [[-5,11],[2,15],[7,8]]){for(const [w,c] of [[5.6,TINTA],[3,'#aedb52']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(x+dx,y+6);ctx.lineTo(x+dx,y+6+l*Math.min(1,(1-k)*4+.35));ctx.stroke();}}
+  // Los cascos del macetero, la tierra y unas ramitas. El origen es el pie del árbol.
+  function reviento(ctx,c,n,quieto){
+    if(n<0)return;const m0=quieto?70:n,Y=c.victima||c.blanco?-92:-14;ctx.globalAlpha=seca(n);
+    if(!quieto&&n<9){const u=sale(n/8);ctx.globalAlpha=1-n/9;for(let j=0;j<12;j++){const f=j*Math.PI/6+.2,r=(18+46*u)*(j%2?1:.7);ctx.lineWidth=j%2?8:5;ctx.lineCap='round';ctx.strokeStyle=['#b9d86a','#fff6db','#5b9be0'][j%3];ctx.beginPath();ctx.moveTo(Math.cos(f)*r*.5,Y+Math.sin(f)*r*.5);ctx.lineTo(Math.cos(f)*r,Y+Math.sin(f)*r);ctx.stroke();}ctx.globalAlpha=1;}
+    TROZOS.forEach(([s,i,vx,vy,g],j)=>{const suelo=2+azar(j)*9,g0=.62;let m=m0,y=Y+vy*m+g0*m*m/2;if(y>suelo){m=(-vy+Math.sqrt(vy*vy+2*g0*(suelo-Y)))/g0;y=suelo;}pinta(ctx,s,i,vx*m,y,1.1,g*m);});
+    for(let j=0;j<11;j++){                          // hojitas que caen meciéndose mientras el árbol está de pie
+      const p=(m0*.013+azar(j*5))%1;if(quieto||n<6)continue;ctx.globalAlpha=seca(n)*Math.min(1,p*6)*(1-p**4);ctx.fillStyle=j%2?'#418544':'#8dbb58';ctx.save();ctx.translate((azar(j+3)-.45)*170+Math.sin(p*13+j)*9,-190+p*186);ctx.rotate(p*9+j);ctx.fillRect(-4,-1.5,8,3);ctx.restore();
+    }
+  }
+  function letrero(ctx,n,quieto){                    // el que de verdad le pusieron
+    const u=quieto?1:Math.max(0,Math.min(1,(n-15)/7));if(!u)return;ctx.save();ctx.globalAlpha*=seca(n);ctx.translate(58,6);ctx.scale(1,u);ctx.rotate(-.05);
+    ctx.fillStyle=TINTA;ctx.fillRect(-5,-44,10,46);ctx.fillStyle='#8a5a2e';ctx.fillRect(-2.6,-42,5.2,42);
+    ctx.lineJoin='round';ctx.beginPath();ctx.roundRect(-39,-79,78,42,5);ctx.lineWidth=6;ctx.strokeStyle=TINTA;ctx.stroke();ctx.fillStyle='#fff6db';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#d8132e';ctx.strokeRect(-34.5,-74.5,69,33);
+    ctx.fillStyle='#d8132e';ctx.textAlign='center';ctx.font='16px Bungee,Impact,sans-serif';ctx.fillText('NO',0,-61,62);ctx.fillText('SUBIR',0,-46,62);ctx.restore();
+  }
+  // El árbol va en la fila de los cuerpos: detrás del zombi que quedó arriba, y con una rama por delante de sus pies.
+  function planta(ctx,c,x,z,delante,quieto){
+    const n=c.age-c.llega;if(n<0)return;const u=brota(n,quieto),k=(c.victima?1:.62)*z,mece=quieto?0:Math.sin(n*.09)*.012*Math.min(1,n/20);
+    ctx.save();ctx.translate(x,c.Y);
+    if(!delante){ctx.fillStyle='#120c1e8c';ctx.globalAlpha=seca(n);ctx.beginPath();ctx.ellipse(0,1,56*k*u,9*k,0,0,7);ctx.fill();}
+    ctx.save();ctx.globalAlpha=seca(n);ctx.scale(c.dir*k*(.3+.7*u),k*u);ctx.rotate(mece);if(delante?c.victima:true)pinta(ctx,'arbol',delante?1:0,0,0);ctx.restore();
+    if(delante){ctx.scale(z,z);letrero(ctx,n,quieto);}
     ctx.restore();
   }
 
@@ -103,13 +109,13 @@ const Poderes=(()=>{
   function enMano(ctx,tipo,n,x,y,k,quieto){
     const u=Math.min(1,.4+n/14),b=quieto?0:Math.sin(n*.16)*3*u;
     if(tipo==='barrido'){pinta(ctx,'madeja1',quieto?0:Math.floor(n/14),x+27*k,y+(18-b)*k,.9*u*k);pinta(ctx,'madeja0',quieto?0:Math.floor(n/10),x+16*k,y+(-12+b)*k,1.2*u*k);}
-    else if(tipo==='portazo')pinta(ctx,'churrasco',quieto||n%40<32?0:Math.floor(n%40-32),x+15*k,y+(-9+b*.6)*k,1.24*u*k);
+    else if(tipo==='arbol')pinta(ctx,'bonsai',0,x+17*k,y+(-20+b*.7)*k,1.2*u*k);
     else{pinta(ctx,'fajo1',4,x+24*k,y+(8-b)*k,1.2*u*k);pinta(ctx,'fajo0',0,x+13*k,y+(-13+b)*k,1.34*u*k);}
   }
   function dibuja(ctx,c,spec,z,delante,quieto){
     ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir*z,z);
-    if(c.type==='barrido')madejazo(ctx,c,spec,delante,quieto);else if(c.type==='portazo')italiano(ctx,c,spec,z,delante,quieto);else lluvia(ctx,c,spec,delante,quieto);
+    if(c.type==='barrido')madejazo(ctx,c,spec,delante,quieto);else if(c.type==='arbol'){if(delante&&c.age<c.llega)vuelo(ctx,c,z,quieto);}else lluvia(ctx,c,spec,delante,quieto);
     ctx.restore();
   }
-  return {VIDA,QUIEN,PISTAS,dibuja,enMano,enredo,untado,rueda,pinta,es:t=>!!hoja&&t in VIDA,get hoja(){return hoja;},set hoja(v){hoja=v;},get T(){return T;}};
+  return {VIDA,QUIEN,PISTAS,ARRIBA,altura,planta,reviento,dibuja,enMano,enredo,rueda,pinta,es:t=>!!hoja&&t in VIDA,get hoja(){return hoja;},set hoja(v){hoja=v;},get T(){return T;}};
 })();

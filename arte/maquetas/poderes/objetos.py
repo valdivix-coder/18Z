@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Lo que lanzan La Tía Evelyn, El Boris y Tatán (B144): madejas de lana, churrascos italianos y fajos de billetes.
+"""Lo que lanzan La Tía Evelyn, El Boris y Tatán (B144 y B145): madejas de lana, bonsáis de ciprés y fajos de billetes.
     python3 objetos.py muestra salida.png [nombre ...]     mira las piezas, grandes
     python3 objetos.py juego                               escribe assets/poderes-01.webp y la tabla de game/poderes.js
-PROVISIONAL: los reemplaza la fase 6 del encargo nº 5 (`tiaevelyn/madeja`, `elboris/churrasco`, `tatan/fajo`). Mismo pintor que el casco. El billete es inventado:
+PROVISIONAL: los reemplaza la fase 6 del encargo nº 5 (`tiaevelyn/madeja`, `elboris/bonsai` y `elboris/cipres`, `tatan/fajo`). Mismo pintor que el casco. El billete es inventado:
 morado o verde, con un copihue y un 18, sin retrato ni banco."""
 import os, re, sys
 from multiprocessing import Pool
@@ -35,31 +35,61 @@ def madeja(col, g):
     return P
 
 
-def _onda(c, R, rx, rz, alto, mat, g, n, vuelo, s=0.):
-    """Una capa de relleno: chata, con el borde ondulado que asoma del pan."""
-    def d(p):
-        q = (p - c) @ R; a = np.arctan2(q[:, 2] / rz, q[:, 0] / rx); k = np.sqrt((q[:, 0] / rx) ** 2 + (q[:, 2] / rz) ** 2) - 1 - vuelo * np.sin(a * n + s); y = np.abs(q[:, 1] - 1.1 * np.sin(a * n * .7 + s)) - alto
-        h = np.maximum(k * min(rx, rz), 0); return (np.sqrt(h * h + np.maximum(y, 0) ** 2) + np.minimum(np.maximum(k * min(rx, rz), y), 0) - 1.1) * .62
-    return Prim(d, c, max(rx, rz) * (1 + vuelo) + alto + 2, mat, g, 1.)
+rampa('cipres', ['#06201c', '#0f3b2c', '#1f5c3a', '#418544', '#8dbb58'], .0); rampa('cipresc', ['#0c2f22', '#1b5234', '#357a40', '#66a84a', '#b9d86a'], .0)
+rampa('corteza', ['#21100d', '#472519', '#754326', '#a56a3b', '#d6a062'], .05); rampa('greda', ['#4b160f', '#8a2f1a', '#c65430', '#ea8450', '#ffc08a'], .55, 18); rampa('esmalte', ['#0d2448', '#173f7c', '#2a68b8', '#5b9be0', '#c4e2ff'], .9, 20)
+rampa('tierra', ['#1c0f0c', '#38201a', '#58372a', '#7c5540', '#a57b5c'], .0)
 
 
-def _pan(R, c, arriba):
-    """Media marraqueta: dos lomos con su surco. Por dentro, miga."""
-    def m(p):
-        q = (p - c) @ R; y = q[:, 1] * (1 if arriba else -1); n = np.where(y < .9, 'miga', 'corteza'); t = np.ones(len(p), F); t *= 1 + .1 * ruido(q, .35, 1); t[(np.abs(q[:, 0]) < 1.3) & (y > 3)] = .66
-        for x in (-11, 11): u = (q[:, 0] - x) * .8 + q[:, 2] * .5; t[(np.abs(u) < .8) & (y > 5.6)] = 1.28
-        return n, t.astype(F)
-    s = 1 if arriba else -1; L = []
-    for x in (-10.4, 10.4):
-        e = elip(c + R @ v(x, 0, 0), (13.6, 10.4 if arriba else 7.6, 12.6), m, 'pa' if arriba else 'pb', 3.2, R); d0 = e.d; e.d = lambda p, d0=d0: np.maximum(d0(p), -((p - c) @ R)[:, 1] * s); L.append(e)
-    return L
+def _copa(P, c, r, g, claro=False, R=None):
+    """Una almohada de follaje de ciprés: chata, de borde picado, más clara donde da el sol."""
+    mat = 'cipresc' if claro else 'cipres'
+
+    def m(p): n = ruido(p, .55, 3); return np.where(n > (.12 if claro else .42), 'cipresc', 'cipres'), (1 + .16 * ruido(p, 1.3, 0)).astype(F)
+    q = elip(c, r, m, g, 2.4, R); d0 = q.d; e = min(1.9, .16 * min(r)); q.d = lambda p: (d0(p) + e * ruido(p, 2.6 / min(r) + .16, 1) + .8 * e * ruido(p, .62, 2)) * .72; q.r += 3; q.rel = lambda p: 1.05 * ruido(p, .42, 1) + .75 * ruido(p, 1.05, 2); P.append(q)
 
 
-def churrasco(g, R=None):
-    """Marraqueta, carne, tomate, palta y mayo. `g`: cuánto ha girado."""
-    R = giro(16, 20, -g) if R is None else R; A_ = lambda *a: R @ v(*a)
-    return _pan(R, A_(0, 4.6, 0), True) + _pan(R, A_(0, -5.4, 0), False) + [
-        _onda(A_(0, -4.2, 0), R, 24.5, 13.2, 1., 'carne', 'c', 7, .05), _onda(A_(0, -1.4, 0), R, 24., 13.4, .8, 'tomate', 't', 5, .07, 1.), _onda(A_(0, 1.3, 0), R, 25.2, 14., 1.1, 'palta', 'p', 9, .08, 2.), _onda(A_(0, 4.1, 0), R, 24.6, 13.8, .8, 'mayo', 'y', 8, .09, .5)]
+def _tronco(P, pts, r0, r1, g='tr', k=2.):
+    n = len(pts) - 1
+    for i in range(n):
+        q = cono(v(*pts[i]), v(*pts[i + 1]), r0 + (r1 - r0) * i / n, r0 + (r1 - r0) * (i + 1) / n, 'corteza', g, k); q.rel = lambda p: .55 * ruido(p * np.array([1., .25, 1.], F), .9, 1); P.append(q)
+
+
+def bonsai(g):
+    """El ciprés en chico, peinado por el viento de Magallanes, en su macetero esmaltado. `g`: cuánto ha girado."""
+    Q = giro(20, 14, 0); G = giro(0, 0, -g); P = []; A_ = lambda *a: v(*a)
+    P += [rueda(A_(0, -15.5, 0), 12.6, 4.6, 1.6, 'esmalte', 'ma', 1, giro(0, 90, 0)), rueda(A_(0, -11.2, 0), 14.2, 1.7, 1.2, 'esmalte', 'ma2', 1, giro(0, 90, 0)), rueda(A_(0, -10.2, 0), 11.8, 1.5, 1.2, 'tierra', 'ti', 1, giro(0, 90, 0))]
+    for s in (1, -1): P.append(caja(A_(s * 7.5, -21, 3), (2.4, 1.6, 3.2), .8, 'esmalte', 'pa', 1))
+    for q in P: q.rel = 0
+    _tronco(P, [(-2, -10, 0), (-4.5, -4, 1), (-1.5, 1.5, 0), (4.5, 6, 0), (8, 11, -1)], 3.6, 1.7); _tronco(P, [(-2, 0, 0), (-8, 4, 2)], 2., 1.2); _tronco(P, [(3, 5, 0), (12, 4.5, 3)], 1.9, 1.1)
+    for x, y, z, a, b_, c, cl in ((-9, 6.5, 2, 8, 4.4, 7, 0), (13, 6.5, 3, 10, 4.2, 7.6, 1), (2, 12, -2, 11, 5.4, 8.4, 0), (11, 17, 0, 12.5, 5.6, 9, 1), (3, 21.5, 0, 8, 4.4, 6.6, 1)): _copa(P, A_(x, y, z), (a, b_, c), f'f{x}{y}', cl)
+    R = G @ Q                                                                 # todo gira junto
+    for q in P: q.c = R @ q.c; q.d = (lambda d: lambda p: d(p @ R))(q.d); q.rel = (lambda e: (lambda p: e(p @ R)) if callable(e) else e)(q.rel); q.mat = (lambda m: (lambda p: m(p @ R)) if callable(m) else m)(q.mat)
+    return P
+
+
+def cipres(capa):
+    """El mismo árbol, crecido: 200 de alto. `capa`: 'atras' es el árbol entero; 'delante', la rama que tapa los pies de quien quedó arriba. Origen: el pie del tronco."""
+    P = []
+    if capa == 'atras':
+        _tronco(P, [(-2, 9, 0), (-9, 28, 2), (-6, 52, 2), (6, 78, 0), (22, 104, -2), (30, 132, -4), (34, 160, -4)], 13., 4., k=5)
+        for a in ((-22, 1, 8), (17, 0, 10), (-14, -1, 14), (8, -2, 15)): P.append(cono(v(-4, 12, 2), v(*a), 7., 2.4, 'corteza', 'tr', 6)); P[-1].rel = lambda p: .5 * ruido(p, .5, 1)
+        _tronco(P, [(-6, 50, 2), (-30, 70, 6), (-52, 80, 6)], 6.5, 3.); _tronco(P, [(4, 74, 0), (38, 84, 6), (70, 92, 6)], 6.5, 3.); _tronco(P, [(18, 98, -2), (-12, 116, -4), (-34, 124, -4)], 5.4, 2.4); _tronco(P, [(28, 126, -4), (62, 136, 0), (88, 140, 0)], 4.8, 2.2)
+        for i, (x, y, z, a, b_, c, cl) in enumerate(((-58, 84, 4, 27, 12, 20, 0), (-40, 94, 0, 24, 12, 18, 1), (76, 96, 6, 32, 12, 22, 0), (54, 106, 0, 26, 12, 18, 1), (-42, 128, -6, 29, 13, 20, 0), (-20, 140, -8, 26, 13, 20, 1), (92, 146, -4, 32, 13, 20, 0), (66, 156, -6, 30, 14, 20, 1), (30, 150, -12, 32, 15, 20, 0),
+                                                          (8, 162, -8, 26, 13, 18, 0), (46, 176, -8, 34, 14, 20, 1), (20, 186, -10, 26, 12, 18, 1), (66, 188, -8, 22, 9, 14, 1))): _copa(P, v(x, y, z), (a, b_, c), f'f{i}', cl)
+    else:
+        _tronco(P, [(4, 84, 20), (-24, 92, 26), (-44, 96, 26)], 4.6, 2.2); _tronco(P, [(6, 84, 20), (36, 92, 26), (56, 98, 26)], 4.6, 2.2)
+        for i, (x, y, z, a, b_, c, cl) in enumerate(((-42, 100, 28, 23, 10, 16, 1), (-14, 97, 34, 21, 9.5, 14, 0), (18, 98, 34, 22, 9.5, 14, 1), (50, 104, 28, 25, 10.5, 16, 0))): _copa(P, v(x, y, z), (a, b_, c), f'd{i}', cl)
+    return P
+
+
+def pedazo(q):
+    """Lo que queda del macetero, y un terrón."""
+    if q == 'terron': P = [elip(v(0, 0, 0), (7.4, 5.4, 6), 'tierra', 't', 3), elip(v(5, 2, 1), (4.2, 3.6, 4), 'tierra', 't', 3), elip(v(-5, -1.6, 2), (4, 3.4, 4), 'tierra', 't', 3)]; [setattr(e, 'rel', lambda p: .6 * ruido(p, .7, 1)) for e in P]; return P
+    R = giro(*{'t0': (24, 24, 18), 't1': (-40, 10, -36), 't2': (70, 30, 70)}[q]); c = v(0, 0, -13)
+
+    def d(p):                                                                   # un casco: cáscara curva, cortada en punta
+        u = (p @ R) - c; r = np.sqrt(u[:, 0] ** 2 + u[:, 2] ** 2); e = np.abs(r - 13) - 1.5; corte = np.maximum(np.abs(u[:, 0]) - 7.5 - .45 * u[:, 1], np.abs(u[:, 1]) - 6.5 + .25 * u[:, 0]); return np.maximum(np.maximum(e, corte), -u[:, 2]) * .8 - .3
+    return [Prim(d, v(0, 0, 0), 15, 'esmalte' if q != 't1' else 'greda', 'c', 1)]
 
 
 def _cara_billete(x, z, col, w, h):
@@ -91,27 +121,15 @@ def billete(i, col='verdeb'):
     return [Prim(d, v(0, 0, 0), 17.5, lambda p: _cara_billete((p @ R)[:, 0], (p @ R)[:, 2], col, w, h), 'b', 1)]
 
 
-def suelto(q):
-    """Lo que queda cuando el churrasco revienta."""
-    if q in ('panA', 'panB'): R = giro(20, 34 if q == 'panA' else -30, 24 if q == 'panA' else -16); return _pan(R, v(0, -3 if q == 'panA' else 3, 0), q == 'panA')
-    if q == 'tomate':
-        R = giro(20, 58, 10)
-        def m(p): u = p @ R; r = np.hypot(u[:, 0], u[:, 2]); a = np.arctan2(u[:, 2], u[:, 0]) * 5 / (2 * np.pi) % 1; n = np.where((r < 6.6) & (r > 2.2) & (np.abs(a - .5) < .32), 'corteza', 'tomate'); return n, np.where((r < 6.6) & (r > 2.2) & (np.abs(a - .5) < .32), 1.05, 1.).astype(F)
-        return [rueda(v(0, 0, 0), 9.4, 1.5, .8, m, 't', 1, R @ giro(0, 90, 0))]
-    c = 'palta' if q == 'palta' else 'mayo'; r = np.random.RandomState(3 if q == 'palta' else 8)
-    P = [elip(v(0, 0, 0), (8.2, 6.4, 5.), c, 'g', 4)] + [elip(v(np.cos(a) * 7.4, np.sin(a) * 5.8, r.uniform(-1, 1)), (s, s * .85, s * .8), c, 'g', 3.4) for a, s in zip(np.arange(6) * 1.05 + r.uniform(0, 1), r.uniform(2.1, 4.1, 6))]
-    return P
-
-
 def lista():
     L = [(f'madeja{c}', (lambda col, g: lambda: madeja(col, g))(col, k * 45), 19) for c, col in enumerate(('lila', 'rosada', 'calipso')) for k in range(8)]
-    L += [('churrasco', (lambda g: lambda: churrasco(g))(k * 45), 31) for k in range(8)] + [(f'fajo{c}', (lambda g, col: lambda: fajo(g, col))(k * 60, col), 22) for c, col in enumerate(('verdeb', 'moradob')) for k in range(6)]
+    L += [('bonsai', (lambda g: lambda: bonsai(g))(k * 45), 34) for k in range(8)] + [(f'fajo{c}', (lambda g, col: lambda: fajo(g, col))(k * 60, col), 22) for c, col in enumerate(('verdeb', 'moradob')) for k in range(6)]
     L += [(f'billete{c}', (lambda i, col: lambda: billete(i, col))(i, col), 19) for c, col in enumerate(('verdeb', 'moradob')) for i in range(5)]
-    return L + [('suelto', (lambda q: lambda: suelto(q))(q), 26 if q[0:3] == 'pan' else 16) for q in ('panA', 'panB', 'tomate', 'palta', 'mayo')]
+    return L + [('pedazo', (lambda q: lambda: pedazo(q))(q), 18) for q in ('t0', 't1', 't2', 'terron')] + [('arbol', (lambda q: lambda: cipres(q))(q), (-100, -8, 134, 206)) for q in ('atras', 'delante')]
 
 
 def uno(i):
-    n, f, r = lista()[i]; im = pinta(f(), -r, -r, r, r, ESC, 2, contorno=1.5); return n, r, im
+    n, f, r = lista()[i]; r = r if isinstance(r, tuple) else (-r, -r, r, r); im = pinta(f(), *r, ESC, 2, contorno=1.5); return n, r, im
 
 
 def juego():
@@ -120,7 +138,7 @@ def juego():
     for n, r, im in T:
         b = im.getbbox(); c = im.crop(b); w, h = c.size
         if x + w > ancho: x = 0; y += alto + 2; alto = 0
-        P.append((n, x, y, w, h, b[0] / ESC - r, b[1] / ESC - r, c)); x += w + 2; alto = max(alto, h)
+        P.append((n, x, y, w, h, b[0] / ESC + r[0], b[1] / ESC - r[3], c)); x += w + 2; alto = max(alto, h)
     W = Image.new('RGBA', (ancho, y + alto)); D = {}
     for n, x, y, w, h, x0, y0, c in P: W.paste(c, (x, y)); D.setdefault(n, []).append([x, y, w, h, round(x0, 1), round(y0, 1)])
     s = RAIZ + '/assets/poderes-01.webp'; W.save(s, quality=88, method=6); print(W.size, os.path.getsize(s) // 1024, 'KB')
@@ -136,5 +154,5 @@ if __name__ == '__main__':
     L = [i for i, q in enumerate(lista()) if len(sys.argv) < 4 or any(q[0].startswith(a) for a in sys.argv[3:])]
     with Pool(4) as po: T = po.map(uno, L)
     n = 8; c = 200; W = Image.new('RGB', (n * c, (len(T) + n - 1) // n * c), (92, 74, 118))
-    for i, (_, r, im) in enumerate(T): k = c / 62 / ESC; j = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS); W.paste(j, (i % n * c + (c - j.width) // 2, i // n * c + (c - j.height) // 2), j)
+    for i, (_, r, im) in enumerate(T): k = c / max(62, r[2] - r[0]) / ESC; j = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS); W.paste(j, (i % n * c + (c - j.width) // 2, i // n * c + (c - j.height) // 2), j)
     W.save(sys.argv[2])
