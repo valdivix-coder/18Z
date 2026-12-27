@@ -1,7 +1,7 @@
 """La Gran Fonda Gran: entrada a la etapa 4 (R05).
 
-Escenario de interior; desde B132 se prueba con sus dibujos de verdad. Cuatro grupos de 4, 4, 3 y 3 con
-reserva y como maximo tres activos a la vez; un corredor libre de 70 unidades; control
+Escenario de interior; desde B132 se prueba con sus dibujos de verdad. Desde B146, cuatro puertas de 7, 15, 15
+y 16 en dos y tres oleadas, hasta cinco activos a la vez, y entradas propias de una fiesta; un corredor libre de 70 unidades; control
 previo a la grieta; un corazon que suma 30 (hasta 100) y una eleccion de arma antes del
 duelo. Mientras no haya jefe, se detiene EXPLICITAMENTE como prueba: sin victoria, sin
 bono y sin postal final.
@@ -55,10 +55,10 @@ with sync_playwright() as pw:
     # ---------- 1 · forma del escenario ----------
     ok(p.evaluate("Fonda.sectors.map(s=>s.id).join()") == 'puerta,pista,mesas,escenario,grieta',
        'cinco sectores: la puerta, la pista, las mesas, el escenario y la grieta')
-    ok(p.evaluate("Fonda.sectors.slice(0,4).map(s=>s.waves.reduce((n,w)=>n+w.length,0)).join()") == '4,4,3,3'
+    ok(p.evaluate("Fonda.sectors.slice(0,4).map(s=>s.waves.reduce((n,w)=>n+w.length,0)).join()") == '7,15,15,16'
        and p.evaluate("Fonda.sectors[4].waves.length") == 0,
-       'cuatro grupos de 4, 4, 3 y 3, y la grieta sin pelea')
-    ok(p.evaluate("Fonda.sectors.every(s=>s.waves.every(w=>w.every(r=>['walk','heavy','runner'].includes(r))))"),
+       'cuatro puertas de 7, 15, 15 y 16, y la grieta sin pelea')
+    ok(p.evaluate("Fonda.sectors.every(s=>s.waves.every(w=>w.every(r=>['walk','heavy','runner'].includes(r.role||r)&&(!r.de||['baile','techo','suelo'].includes(r.de)))))"),
        'solo caminante, pesado y corredor')
     ok(p.evaluate("Fonda.etapa===4 && Fonda.bono===false && Fonda.sigue===null && Fonda.conserva===true"
                   " && Fonda.music==='fonda' && !Fonda.provisional && Fonda.assets.join()==='fonda-01,fonda-gente,carril-01' && Fonda.interior===true"),
@@ -116,23 +116,24 @@ with sync_playwright() as pw:
            nombre+': la semilla queda guardada antes de pelear y las Ramadas se liberan')
         ctx.close()
 
-    # ---------- 3 · cuatro grupos, con reserva y maximo tres activos ----------
+    # ---------- 3 · cuatro puertas, con reserva y a lo mas cinco activos ----------
     ctx, pr, fallos = a_la_fonda({})   # Campaña sin guardados: arranca la Alameda; se reemplaza la ruta a mano
     pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);route=Fonda.create('pedrito',false,{hp:100,lives:3,kills:0,score:0,best:0});via=Fonda;reset();mode='fight';})()`)")
     g = pr.evaluate("""probe(`(()=>{
       cancelAnimationFrame(frame);p.inv=9999;
-      const grupos=[],maxActivos=[],muertos=[];let n=0,idx=0,max=0;
+      const grupos=[0,0,0,0],vistos=new Set(),maxActivos=[];let n=0,max=0,de=-1;
       press('right');
       while(n++<60000&&mode==='fight'&&route.safe.index<4){
         if(route.cerco){release('right');foes=[];reserve=[];}      // las pantallas cerradas entre puertas (B145) se miden en test-cercos
         else if(route.locked){
-          if(grupos[route.safe.index]===undefined){grupos[route.safe.index]=reserve.length+foes.length;max=0;}
+          if(de!==route.safe.index){de=route.safe.index;max=0;}
+          for(const e of foes)if(!vistos.has(e)){vistos.add(e);grupos[de]++;}
           release('right');
           // pelea de verdad: el jugador los vence uno a uno (los mas cercanos)
           max=Math.max(max,foes.length);
-          // se les vence de a uno cada 20 pasos (con el poder, que ni el corredor esquiva ni el pesado bloquea),
-          // asi la reserva tiene tiempo de llenar el tope de tres activos
-          if(foes.length&&n%20===0){damage(foes[0],999,1,'power');}
+          // se vence a uno (con el poder, que ni el corredor esquiva ni el pesado bloquea) recien cuando la pista esta llena
+          // o ya no queda reserva: asi se ve el tope de cada tramo
+          if(n%20===0&&(!reserve.length||foes.length>=Fonda.tope(route))){const e=foes.find(Entradas.blanco);if(e)damage(e,999,1,'power');}
           maxActivos[route.safe.index]=max;
         }else press('right');
         tick();
@@ -140,14 +141,40 @@ with sync_playwright() as pw:
       }
       release('right');
       return {grupos,maxActivos,idx:route.safe.index,n};})()`)""")
-    ok(g['grupos']==[4,4,3,3],'las cuatro puertas traen grupos de 4, 4, 3 y 3', g)
-    ok(all(m<=3 for m in g['maxActivos']) and len(g['maxActivos'])==4,
-       'y nunca hay mas de tres rivales activos a la vez: el resto espera en reserva', g)
+    ok(g['grupos']==[7,15,15,16],'las cuatro puertas sueltan a 7, 15, 15 y 16, y no falta ninguno', g)
+    ok(g['maxActivos']==[4,4,5,5],
+       'hasta cuatro a la vez en la entrada y la pista, y cinco despues: el resto espera en reserva', g)
     ok(g['idx']==4, 'despejados los cuatro, se llega a la grieta', g)
     ok(pr.evaluate("Fonda.load('pedrito')?.index")==4,
        'se crea el control previo a la grieta (el guardado queda en «grieta»)')
     ok(pr.evaluate("JSON.parse(localStorage.getItem('18z.fonda.v1.pedrito')).sector")=='grieta','y se guarda por ID de sector, no por posicion')
     ctx.close()
+
+    # ---------- 3b · B146: la fiesta muerde ----------
+    ctx, pr, fallos = a_la_fonda({})
+    pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);route=Fonda.create('pedrito',false,{hp:100,lives:3,kills:0,score:0,best:0});via=Fonda;reset();mode='fight';})()`)"); pr.evaluate("async()=>{await Zombis.trae('fonda',n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='assets/'+n+'.webp';}))}")
+    q = pr.evaluate("""(()=>{const l=Entradas.salidas(Fonda.sectors,Fonda.cercos),b=l.filter(q=>q.de==='baile').map(q=>q.x),t=l.filter(q=>q.de==='techo'),P=Fonda.banda.parejas,barra=Fonda.puestos.find(q=>q[0]==='barra')[1],E=Fonda.banda.x;
+      return {par:b.length===8&&b.every(x=>P.some(c=>Math.abs(c-x)===31)),libre:P.filter(c=>b.includes(c-31)).every(c=>!Fonda.sectors.some(s=>(s.reservas||[]).some(m=>c+62>m.x&&c-62<m.x+m.w))),
+        salta:t.length===5&&t.every(q=>{const x=q.x-70;return Math.abs(x-barra)<216||x>E-61&&x<E+445;}),traje:l.filter(q=>q.de==='baile').map(q=>q.traza).join()};})()""")
+    ok(q['par'] and q['libre'] and q['traje'] == ','.join(['huaso', 'china'] * 4), 'cada pareja que se convierte es una que ya bailaba, sin una mesa delante: huaso y china', q)
+    ok(q['salta'], 'los que saltan parten desde el meson o desde la tarima, no del aire', q)
+    q = pr.evaluate("""probe(`(()=>{const o={};for(const reducido of [false,true]){route.safe.index=0;route.cerco=null;route.salio={};route.cam=320;route.locked=true;p.x=430;p.y=430;p.inv=1e9;foes=[];reserve=[];restos=[];cards=[];route.reducido=reducido;wave=1;spawn();
+        const l=[],hum=document.createElement('canvas').getContext('2d');hum.canvas.width=960;hum.canvas.height=540;
+        const uno=t=>{const v=hum.drawImage;let h=0;hum.drawImage=function(...a){if(a[0]===ART[5]){const m=hum.getTransform(),x=m.e+m.a*(a[5]+a[7]/2);if(Math.abs(x-(900-31-320))<34&&m.f>370)h=Math.max(h,Math.abs(m.a));}return v.apply(this,a);};route.paso=steps;Fonda.back(hum,route,ART);hum.drawImage=v;
+          const e=foes.find(e=>e.nace&&e.nace.clave==='0.869'),c={globalAlpha:1,s:1,translate(){},scale(a){this.s*=a;},rotate(){}};let z=0;if(e){Entradas.postura(c,e,1,170,reducido);z=reducido?+(c.globalAlpha>0):c.s;}return [t,+h.toFixed(2),+z.toFixed(2)];};
+        for(let t=0;t<47;t++){l.push(uno(t));freeze=0;tick();}o[reducido?'quieto':'mueve']=l;route.salio={};}
+      return o;})()`)""")
+    m = q['mueve']; giro = next(i for i, v in enumerate(m) if v[1] < .1)
+    ok(m[0][1] == 1 and m[0][2] == 0 and 10 <= giro <= 15 and all(a[1] >= b[1] for a, b in zip(m, m[1:])) and all(v[1] == 0 for v in m[giro + 1:]), 'quien baila da la vuelta hasta quedar de canto y no vuelve a aparecer', m[:18])
+    ok(all((v[1] > 0) != (v[2] > 0) for v in m if v[0] != giro) and all(a[2] <= b[2] + .001 for a, b in zip(m[:30], m[1:30])) and .95 < m[44][2] <= 1, 'y de esa misma vuelta sale el zombi: nunca se ven los dos, ni falta alguno', [v for v in m if (v[1] > 0) == (v[2] > 0)])
+    ok(all(v[1] == 0 for v in q['quieto']), 'con movimiento reducido no hay giro: uno reemplaza al otro', q['quieto'][:4])
+    q = pr.evaluate("""probe(`(()=>{const f=(i,h)=>{route.safe.index=i;route.salio={};route.hechos=new Set(h);route.cam=2460;const v=ctx.drawImage;let n=0;ctx.drawImage=function(...a){if(a[0]===ART[5]&&Math.abs(ctx.getTransform().e/scale-(3280-2460))<45)n++;return v.apply(this,a);};route.reducido=false;Fonda.back(ctx,route,ART);delete ctx.drawImage;return n;};
+      const T=i=>({safe:{index:i}});return {antes:f(2,[]),despues:f(2,['c2850']),luego:f(3,[]),jefe:[Fonda.tope(T(4)),Fonda.manos(T(4)),Fonda.ritmo(T(4)),Fonda.firmes(T(4))],
+        armas:[0,3,4].map(i=>Fonda.recogidas(Fonda.create('pedrito',false,{index:i})).map(q=>q.tipo).sort().join())};})()`)""")
+    ok(q['antes'] >= 1 and q['despues'] == 0 and q['luego'] == 0, 'quien ya se fue a pelear no aparece bailando despues', q)
+    ok(q['jefe'] == [3, 1, 1, False], 'con los jefes nada cambia: las reglas nuevas son solo del salon', q['jefe'])
+    ok(q['armas'] == ['bazuca,bazuca,corazon,parrilla,parrilla,terremoto,terremoto'] * 2 + ['bazuca,corazon,parrilla,terremoto'], 'en el salon hay tres cosas para defenderse; en la antesala, lo de siempre', q['armas'])
+    ok(not fallos, 'sin errores en la fiesta', fallos[:3]); ctx.close()
 
     # ---------- 4 · en la grieta: corazon, eleccion de arma y la parada explicita ----------
     ctx, pr, fallos = a_la_fonda(fonda('pedrito', hp=50, best=11))
@@ -267,7 +294,7 @@ with sync_playwright() as pw:
        'el receptor descarta una carga imposible SIN tirar salud, puntaje, bajas ni vidas', san)
     ok(san['bueno'] == 'terremoto' and san['pasos'] == 300, 'y una carga valida llega entera', san)
     segue = pr.evaluate("""(()=>{
-      const r=Fonda.create('pedrito',false,{consumos:['corazon']});
+      const r=Fonda.create('pedrito',false,{consumos:['corazon'],index:4});
       return Fonda.recogidas(r).map(i=>i.tipo).sort();})()""")
     ok(segue == ['bazuca', 'parrilla', 'terremoto'],
        'con el corazon ya consumido no se vuelve a ofrecer (solo queda la eleccion de arma)', segue)

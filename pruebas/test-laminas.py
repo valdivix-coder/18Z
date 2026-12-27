@@ -103,7 +103,7 @@ with sync_playwright() as pw:
     ok(all(v[0][2] == 0 and v[4][2] == 0 and v[5][1] < .02 for v in d.values()), "las bandas duran del 0,06 al 0,26, y a los 0,42 segundos no queda nada", {k: [v[0][2], v[4][2], v[5][1]] for k, v in d.items()})
     grupo = {k: tuple(q[5] for q in v[1:4]) for k, v in d.items()}
     ok(grupo["fonderos"] == grupo["congreso"] and grupo["anuncio"] == grupo["plaza"] and grupo["estudio"] == grupo["cadena"] == grupo["corte"] and len(set(grupo.values())) == 3, "de día la señal se corta limpia, al atardecer se ensucia y de noche se rompe", grupo)
-    faltan = pg.evaluate("Promise.all(['rasgado-01','nieve-01','0812-fondo-01','0812-gente-01','agricultor-01','conductores-02','insolito-01','1305-fondo-01','1305-gente-01','1305-brasas-01'].map(n=>fetch('assets/vispera/'+n+'.webp').then(r=>r.ok)))"); ok(all(faltan), "todas las imágenes existen", faltan)
+    faltan = pg.evaluate("Promise.all(['rasgado-01','nieve-01','0812-fondo-01','0812-gente-01','agricultor-01','conductores-03','insolito-01','1305-fondo-01','1305-gente-01','1305-brasas-01'].map(n=>fetch('assets/vispera/'+n+'.webp').then(r=>r.ok)))"); ok(all(faltan), "todas las imágenes existen", faltan)
     ok(max(Image.open(R / "assets/vispera/nieve-01.webp").convert("L").getextrema()) < 245, "la nieve no llega a blanco: no hay destello")
     pg.evaluate("lee(Historia.intro(HE),0)"); r = pg.evaluate("[...document.querySelectorAll('.h-video .h-esc,.h-video .h-z')].map(e=>e.classList.contains('h-z')?'zombi':e.style.backgroundImage.match(/0812-\\w+/)[0])")
     ok(r == ["0812-fondo", "zombi", "0812-gente"], "08:12: la calle, un solo zombi y, delante, la fila de oficinistas", r)

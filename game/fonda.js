@@ -13,11 +13,16 @@
 // campaña YA terminada cuyo final falta mirar: al mostrarlo se borra y queda en `game/finales.js`.
 const Fonda=(()=>{
   const ANCHO=1400,PUERTA=750,CORREDOR=70,SUELO=86;     // 467 − 381
+  // B146: 65 en total. Eran 23 y nunca más de tres a la vez: la última etapa era la más fácil del juego. Los jefes y el final no cambian.
+  // Aquí los zombis salen de la fiesta: PAR es una pareja de cueca que da la vuelta y termina la vuelta mordida; por el mesón y la tarima saltan otros
+  // (la x es donde caen), y algunos curados duermen en el piso desde antes.
+  const {SALE}=Entradas,PAR=x=>[SALE('walk','baile',x-31,408,0,'huaso'),SALE('walk','baile',x+31,440,-30,'china')];
   const map=[
-    ['puerta','Puerta de la Fonda',[['walk','walk','runner','walk']]],
-    ['pista','Pista de baile',[['walk','heavy','walk','runner']]],
-    ['mesas','Entre las mesas',[['heavy','runner','walk']]],
-    ['escenario','Frente al escenario',[['heavy','runner','heavy']]]
+    ['puerta','Puerta de la Fonda',[['walk','walk','runner'],[...PAR(900),'heavy','walk']]],
+    ['pista','Pista de baile',[['walk','heavy','runner','walk'],['runner',...PAR(2314),'walk','heavy'],[...PAR(2040),'runner','walk','heavy','walk']]],
+    ['mesas','Entre las mesas',[['walk',SALE('walk','techo',3400,414),'runner','walk'],['heavy',SALE('walk','techo',3690,430),'walk','runner',SALE('walk','suelo',3960,446)],
+      [SALE('runner','techo',3420,404),'heavy','walk','runner','walk','walk']]],
+    ['escenario','Frente al escenario',[['heavy','runner','walk','walk','walk'],[SALE('walk','techo',4870,414),'heavy','runner',SALE('walk','techo',5290,430),'walk'],['heavy','runner','walk','heavy','walk','runner']]]
   ];
   const sectors=map.map(([id,name,group],i)=>{
     const start=i*ANCHO;
@@ -28,7 +33,7 @@ const Fonda=(()=>{
       reservas:[{id:id+':0',x:start+260,w:130,y0:381,y1:392},{id:id+':1',x:start+1000,w:130,y0:381,y1:392}]};
   });
   // B145 · una pantalla más entre puerta y puerta (game/cercos.js)
-  const CERCOS=Cercos.lista([[1,1450,['walk','runner','walk']],[2,2850,['walk','walk','heavy']],[3,4250,['runner','walk','heavy']]]);      // hacia la grieta no: ahí están el corazón y las armas, la pausa antes del jefe
+  const CERCOS=Cercos.lista([[1,1450,['walk',SALE('walk','suelo',1800,446),'runner','walk']],[2,2850,[...PAR(3280),'runner','walk']],[3,4250,['runner',SALE('walk','suelo',4520,446),'walk','heavy']]]);      // hacia la grieta no: ahí están el corazón y las armas, la pausa antes del jefe
   const GRIETA=sectors.length*ANCHO;                      // donde empieza el sector de la grieta
   sectors.push({id:'grieta',name:'La grieta',start:GRIETA,width:ANCHO,gate:GRIETA+ANCHO,tile:4,waves:[],
     exit:'clear',floor:[381,467],music:'fonda',reservas:[]});
@@ -158,12 +163,11 @@ const Fonda=(()=>{
     return Math.max(0,Math.min(last,i<0?last:i));
   };
   const avance=(r,player)=>Math.min(1,(r.cam+player.x)/length);
-  // Grupos de 4: el cuarto espera en RESERVA hasta que haya sitio (maximo tres activos).
-  function wave(r,n,side,steps){
-    const group=Cercos.olas(r,sectors[r.safe.index])[n-1]||[];
-    return group.map((role,i)=>({role,edge:i%2&&r.safe.index?-side:side,
-      at:steps+[0,36,94,135][i],y:[408,450,390,429][i]}));
-  }
+  const wave=(r,n,side,steps,facil)=>Entradas.oleada(Cercos.olas(r,sectors[r.safe.index])[n-1]||[],r.safe.index,side,steps,facil);
+  // Las mismas reglas de la Alameda y las Ramadas. Con los jefes no hay ninguna: `demo.js` vuelve a los tres de siempre.
+  const TOPE=[4,4,5,5],MANOS=[2,2,3,3],RITMO=[1.2,1.3,1.4,1.4],MESON=306;      // 306: el alto del mesón y el de la tarima
+  const tope=r=>TOPE[r.safe.index]||3,manos=r=>MANOS[r.safe.index]||1,ritmo=r=>RITMO[r.safe.index]||1,firmes=r=>r.safe.index<last,abalanza=firmes;
+  const salidas=Entradas.salidas(sectors,CERCOS),tendidos=r=>Entradas.tendidos(salidas,r);
   function pista(r,tactil){
     if(r.stairs)return 'LA GRIETA   /   ALGUIEN TE LLAMA';
     const c=r.safe.consumos||[];
@@ -188,9 +192,12 @@ const Fonda=(()=>{
     if(!c.includes('arma'))for(const [t,dx,y] of [['terremoto',560,405],['parrilla',720,445],['bazuca',880,425]])
       L.push({id:'arma-'+t,tipo:t,x:g+dx,y,elige:true,consume:'arma'});
     // E04: el corazon del relevo NO escribe el control: si se recarga, se vuelve al control previo entero.
+    // B146: camino a la grieta también hay con qué defenderse. No se guardan: al retomar un control vuelven, como en las Ramadas.
+    if(r.safe.index<last)L.push(...SALON);
     if(r.duelo?.jefe==='lucia')return r.tomadas?.has('corazon-relevo')?[]:[{id:'corazon-relevo',tipo:'corazon',x:g+800,y:425}];
     return L.filter(it=>!r.tomadas?.has(it.id));
   }
+  const SALON=[['pista','terremoto',1700,445],['barra','parrilla',3180,405],['tarima','bazuca',4600,425]].map(([id,tipo,x,y])=>({id:'salon-'+id,tipo,x,y}));
   function consumir(r,it){
     r.safe.consumos=limpiarConsumos([...(r.safe.consumos||[]),it.consume]);
   }
@@ -212,7 +219,7 @@ const Fonda=(()=>{
      la musica no se detiene —solo baja— y los pasos no avanzan. */
   const COMPAS=1.5,CORCHEA=.25,BUCLE=24,MOTIVO=[0,1,3,5],MIEMBROS=['pandero','guitarra','acordeon'];
   const ESCENARIO_X=sectors[3].start+640,BASE_ESCENARIO=308;
-  const PAREJAS=sectors.slice(0,4).flatMap((s,i)=>[310,640,1060].map((d,j)=>s.start+d+((i*3+j)%2)*14));
+  const PAREJAS=[310,654,900,1894,2040,2314,3280,3454,3700,4694,4840,5274];      // B146: las que dan la vuelta (PAR) quedaron con el piso libre delante
   function pulso(t){
     t=Number.isFinite(t)?((t%BUCLE)+BUCLE)%BUCLE:0;
     const compas=Math.floor(t/COMPAS),b=(t%COMPAS)/CORCHEA,corchea=Math.min(5,Math.floor(b));
@@ -236,11 +243,25 @@ const Fonda=(()=>{
     ctx.globalAlpha=1;
   }
   // Una pareja de cueca, frente a frente. El pañuelo nunca baja.
-  function pareja(ctx,gente,x,k,p,quieto){
+  // `vuelta`: pasos desde que cada uno empezó su última vuelta, o null si sigue bailando.
+  function pareja(ctx,gente,x,k,p,quieto,vuelta=[null,null]){
+    if(vuelta.some(t=>t!=null)){                                   // gira en su sitio hasta quedar de canto; de ahí en adelante lo dibuja `demo.js`
+      const c=k%2;[['huaso'+c+'.1',-31,0],['china'+(1-c)+'.3',31,1]].forEach(([n,dx,inv],i)=>{
+        const t=vuelta[i],f=t==null?1:quieto||t>=Entradas.GIRA?0:Entradas.gira(t);if(!f)return;
+        ctx.save();ctx.translate(x+dx,375);ctx.scale(f,1);pinta(ctx,gente,n,0,0,1,inv,GENTE);ctx.restore();});
+      return;
+    }
     const n=quieto?1:Math.floor(((p.fase+k*.29)%1)*6),salto=quieto||!p.acento?0:-2.5*(1-p.frac),va=quieto?0:Math.sin(p.fase*Math.PI*2+k)*7,c=k%2;
     ctx.fillStyle='#12061466';ctx.beginPath();ctx.ellipse(x,374,62,5,0,0,Math.PI*2);ctx.fill();      // sin pisar el piso de combate (y>=381)
     pinta(ctx,gente,'china'+(1-c)+'.'+(n+2)%6,x+31+va*.5,375+salto,1,1,GENTE);
     pinta(ctx,gente,'huaso'+c+'.'+n,x-31-va*.5,375+salto,1,0,GENTE);
+  }
+  // Pasos desde que quien baila en `x` empezó su última vuelta; null si sigue bailando. Quien ya se fue a pelear no vuelve a la pista.
+  const deBaile=salidas.filter(q=>q.de==='baile');
+  function salioEn(r,x){
+    const q=deBaile.find(q=>q.x===x);if(!q)return null;
+    if(r.safe.index>q.i||r.hechos?.has(q.cerco))return 99;
+    const t=r.salio?.[q.clave];return t==null?null:r.paso-t;
   }
   function back(ctx,r,art=[]){
     const cam=r.cam,quieto=!!r.reducido,p=pulso(quieto?0:(typeof r.tema==='number'?r.tema:0)),hoja=art[4],gente=art[5];
@@ -263,7 +284,7 @@ const Fonda=(()=>{
     const ex=ESCENARIO_X-cam;                                                // el escenario de la banda, frente al cual se pelea en el cuarto sector
     if(ex>-460&&ex<1030){pinta(ctx,hoja,'escenario',ex,BASE,1,0,PIEZAS);luces(ctx,hoja,ex,p);banda(ctx,gente,ex,p,quieto);}
     // las parejas bailan DETRAS de las mesas: se dibujan antes y el mobiliario las tapa en parte
-    PAREJAS.forEach((wx,k)=>{const sx=wx-cam;if(cerca(sx,110))pareja(ctx,gente,sx,k,p,quieto);});
+    PAREJAS.forEach((wx,k)=>{const sx=wx-cam;if(cerca(sx,110))pareja(ctx,gente,sx,k,p,quieto,[-31,31].map(d=>salioEn(r,wx+d)));});
     // las mesas RESERVADAS (E02), pegadas al fondo y fuera del corredor
     for(const s of sectors)for(const q of s.reservas||[]){
       const sx=q.x+q.w/2-cam;if(!cerca(sx,110))continue;
@@ -304,7 +325,7 @@ const Fonda=(()=>{
     ctx.restore();
   }
   return {id:'fonda',etapa:4,puestos:PUESTOS,piezas:PIEZAS,gente:GENTE,interior:true,corredor:CORREDOR,corredorLibre,
-    sectors,get,length,load,save,create,travel,visible,avance,wave,pista,aviso,recogidas,consumir,back,front,
+    sectors,get,length,load,save,create,travel,visible,avance,wave,cercos:CERCOS,tope,manos,ritmo,firmes,abalanza,tendidos,techo:()=>MESON,pista,aviso,recogidas,consumir,back,front,
     assets:['fonda-01','fonda-gente','carril-01'],music:'fonda',title:'GRAN FONDA',aria:'La Gran Fonda Gran',
     goal:'Despeja la pista hasta la grieta',
     golpeMesa,fotografiar,estadoMesa,MESA_VIDA,mesasIds:IDS_MESA,

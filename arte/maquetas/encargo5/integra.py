@@ -64,15 +64,32 @@ def noticias():
     V = "vispera/"
     guarda(Image.open(E + "noticias/0812-fondo.png").convert("RGB").resize((1600, 675), Image.LANCZOS), V + "0812-fondo-01", 82); guarda(reduce_(abre("noticias/0812-gente.png"), .5), V + "0812-gente-01", 86)
     r = reduce_(abre("interferencia/rasgado.png"), .4); guarda(r, V + "rasgado-01", 80)
-    guarda(Image.open(E + "transmisiones/agricultor.png").convert("RGB"), V + "agricultor-01", 84); guarda(reduce_(abre("transmisiones/conductores.png"), .62), V + "conductores-01", 86); guarda(Image.open(E + "diarios/insolito.png").convert("L").convert("RGB"), V + "insolito-01", 72)
+    guarda(Image.open(E + "transmisiones/agricultor.png").convert("RGB"), V + "agricultor-01", 84); guarda(Image.open(E + "diarios/insolito.png").convert("L").convert("RGB"), V + "insolito-01", 72)
     # la nieve no la entregó: grano gris hecho aquí, provisional, hasta `interferencia/ruido`
     g = np.random.default_rng(18); n = np.kron(g.integers(0, 255, (180, 160)), np.ones((1, 2)))[:180, :320] * .55 + g.integers(0, 115, (180, 320)); guarda(Image.fromarray(n.clip(0, 205).astype(np.uint8)).convert("RGB"), V + "nieve-01", 55)
+
+def dupla():
+    """El Semanario Paranormal tiene DOS conductores (Simón, 27 dic): Falsate y el de rulos. El panel del ilustrador traía tres; aquí se rearma con los dos
+    que quedan, más grandes. Las caras no se tocan: Falsate sale de su retrato aprobado y el otro, recortado de `conductores.png`."""
+    from PIL import ImageDraw, ImageFilter
+    f = np.asarray(Image.open(E + "falzate/retrato.png").convert("RGB")).astype(np.float32); R, G, B = f[..., 0], f[..., 1], f[..., 2]; k = np.minimum(R, B) - G      # el magenta, con el borde suave y sin tinte
+    a = (255 - (k - 40) * 255 / 120).clip(0, 255); lim = np.maximum(k, 0) * (a < 255); q = np.dstack([R - lim, G, B - lim, a]).clip(0, 255).astype(np.uint8)
+    f = reduce_(Image.fromarray(q, "RGBA").crop((150, 155, 860, 760)), 1.5)
+    c = abre("transmisiones/conductores.png").crop((20, 290, 440, 838)); m = Image.new("L", (840, 1096))
+    ImageDraw.Draw(m).polygon([(0, 0), (520, 0), (560, 44), (606, 84), (630, 134), (652, 150), (638, 236), (648, 296), (684, 332), (684, 402), (660, 462), (656, 560), (640, 700), (690, 744), (766, 794), (766, 1096), (0, 1096)], fill=255); c = np.asarray(c).copy()
+    c[..., 3] = np.minimum(c[..., 3], np.asarray(m.resize((420, 548), Image.BOX)))
+    v = Image.new("L", (840, 1096)); ImageDraw.Draw(v).polygon([(634, 300), (684, 330), (684, 404), (634, 432)], fill=255); v = np.asarray(v.resize((420, 548), Image.BOX)) > 127; c[v & (c[..., :3].max(-1) > 60)] = (112, 40, 118, 255)      # por el lente se ve el fondo del panel, no la camisa de quien ya no está
+    c = reduce_(Image.fromarray(c, "RGBA"), 1.25); T = Image.new("RGBA", (880, 868))
+    for im, x, y in ((f, -277, 14), (c, 362, 205)):      # cada uno con su filo verde, como en el panel original
+        o = Image.new("L", T.size); o.paste(im.getchannel("A"), (x, y)); o = o.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.GaussianBlur(1)); L = Image.new("RGBA", T.size, "#b8ff30"); L.putalpha(o); T.alpha_composite(L)
+        w = Image.new("RGBA", T.size); w.paste(im, (x, y)); T.alpha_composite(w)
+    return T
 
 def entrega_1b():
     """arte/entregas/TELEVISION-1B.md y AUDITORIA-B145.md. Las dos hojas animadas son pixeles contados: van sin pérdida y sin cambiarles el tamaño."""
     V = "vispera/"
     guarda(Image.open(E + "noticias/1305-fondo.png").convert("RGB").resize((1600, 675), Image.LANCZOS), V + "1305-fondo-01", 82); guarda(reduce_(abre("noticias/1305-gente.png"), .5), V + "1305-gente-01", 86)
-    guarda(reduce_(abre("transmisiones/conductores-falsate.png"), .62), V + "conductores-02", 86)
+    guarda(reduce_(dupla(), .62), V + "conductores-03", 86)
     for de, a, mide in (("noticias/1305-brasas.png", V + "1305-brasas-01", (1280, 384)), ("fuego/carril-18.png", "carril-01", (1380, 192))):
         im = abre(de); assert im.size == mide, (de, im.size); im.save(A + a + ".webp", lossless=True, quality=100, method=6, exact=True); print(a, im.size, os.path.getsize(A + a + ".webp") // 1024, "KB")
 

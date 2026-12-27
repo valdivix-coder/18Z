@@ -46,7 +46,7 @@ with sync_playwright() as pw:
     # ---------- 1 · nadie aparece de golpe ----------
     for via in ("alameda", "ramadas", "fonda"):
         abre(pg, via)
-        r = run(pg, "const id='" + via + """';const malos=[],n={borde:0,suelo:0,tapa:0,techo:0};
+        r = run(pg, "const id='" + via + """';const malos=[],n={borde:0,suelo:0,tapa:0,techo:0,baile:0};
           for(let i=0;i<via.sectors.length;i++)for(let ola=1;ola<=via.sectors[i].waves.length;ola++){
             const vistos=new Set(),antes=new Map();pelea(id,i,ola);
             for(let t=0;t<900&&(reserve.length||foes.length);t++){
@@ -68,6 +68,7 @@ with sync_playwright() as pw:
           return [malos.slice(0,6),n];""")
         ok(not r[0] and r[1]["borde"] > 5, via + ": todos llegan desde fuera del cuadro o de algo que ya se veía, y ninguno ataca mientras llega", r)
         if via == "alameda": ok(r[1]["suelo"] >= 4 and r[1]["tapa"] >= 2 and r[1]["techo"] >= 2, "en la Alameda además se levantan de la vereda, salen de las alcantarillas y saltan de la micro", r[1])
+        if via == "fonda": ok(r[1]["baile"] == 6 and r[1]["techo"] == 5 and r[1]["suelo"] >= 1, "en la Fonda salen de la pista de cueca, saltan el mesón y la tarima, y se levantan del piso", r[1])
     abre(pg, "combinacion"); r = run(pg, "pelea('combinacion',0,1);return foes.map(e=>[e.x,e.entra]);")
     ok(all(q[0] in (-80, 1040) and q[1] in (60, 900) for q in r) and r, "en Los Héroes también entran caminando", r)
     abre(pg, "metro"); r = run(pg, "pelea('metro',0,1);const a=foes.map(e=>[e.nace?.de,[150,480,810].includes(e.x)]),x=foes[0].x;let quieto=true,ataca=false;const n=paso(60,()=>{salvo();const e=foes[0];if(e.nace&&e.x!==x)quieto=false;if(e.nace&&(e.wind||e.warn))ataca=true;return !e.nace;});return [a,n,quieto,ataca];")
@@ -92,12 +93,12 @@ with sync_playwright() as pw:
       const td=[];const n=paso(100,()=>{salvo();td.push(Entradas.tendido(e));return !e.nace;});o.push(td[0],td.at(-1),Math.max(...td.map((v,i)=>i?Math.abs(v-td[i-1]):0)),n);return o;""")
     ok(r[0] is True and r[1] is False and r[2] == 1 and r[3] == 0 and r[4] < .08 and 60 <= r[5] <= 66, "el tendido se ve desde antes, en el mismo lugar, y se levanta de a poco en un segundo", r)
     r = run(pg, """const o=[];pelea('alameda',0,2);foes=[];reserve=[];const pega=(de,t)=>{const e=uno(600,421,{nace:{de,t,x0:560,y0:203}});foes=[e];damage(e,18,1,'hit');return [e.hp,!e.nace];};
-      return [pega('suelo',3),pega('tapa',10),pega('tapa',40),pega('techo',40),pega('techo',60),pega('puerta',2)];""")
+      return [pega('suelo',3),pega('tapa',10),pega('tapa',40),pega('techo',40),pega('techo',60),pega('puerta',2),pega('baile',18),pega('baile',30)];""")
     q = run(pg, """const o=[];for(const [de,t] of [['tapa',6],['techo',36]])for(const f of [
         e=>{p.eq=Equipo.nuevo('cobre');proy=[{tipo:'cobre',fase:'vuela',x0:e.x-60,x:e.x-60,y:e.y,dir:1,edad:8,alt:90}];},e=>{castPower();},e=>{proy=[{tipo:'bazuca',x0:e.x-40,x:e.x-40,y:e.y,dir:1,edad:0,vel:9,alc:200,alt:60}];}]){
         pelea('alameda',1,1);foes=[];reserve=[];const e=uno(560,421,{nace:{de,t,x0:560,y0:203}});delete e.push;foes=[e];f(e);paso(14,()=>{salvo();});o.push([e.hp,Number.isFinite(e.x),e.x]);p.eq=null;proy=[];expl=[];cards=[];}return o;""")
     ok(all(x[0] == 36 and x[1] and x[2] == 560 for x in q), "tampoco lo tocan un lingote, el poder ni una explosión, y no se corre de su lugar", q)
-    ok(r == [[18, True], [36, False], [18, True], [36, False], [18, True], [18, True]], "se le pega en cuanto se ve: el golpe lo levanta; bajo la tapa o en el aire todavía no", r)
+    ok(r == [[18, True], [36, False], [18, True], [36, False], [18, True], [18, True], [36, False], [18, True]], "se le pega en cuanto se ve: el golpe lo levanta; bajo la tapa, en el aire o a media vuelta de cueca todavía no", r)
     r = run(pg, """const c=via.create(hero.id,false);const m=Calle.COSAS.find(q=>q[1]==='micro'),w=Calle.PIEZAS.micro,out=[];
       for(const ola of [1,2]){pelea('alameda',2,ola);paso(300,()=>{salvo();return foes.some(e=>e.nace?.de==='techo');});const e=foes.find(e=>e.nace?.de==='techo'),x=route.cam+e.nace.x0;out.push(x>m[0]-w[2]/2+40&&x<m[0]+w[2]/2-20,e.nace.y0>Calle.PIE-w[3]&&e.nace.y0<Calle.PIE-w[3]+40);}
       const t=via.tapas(c);return [out,t.length>=3,t.every(q=>q.desde===null)];""")

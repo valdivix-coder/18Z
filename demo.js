@@ -792,7 +792,7 @@ window.Arena = (() => {
   function reinforce(){
     const caben=route&&!assisted&&via.tope?.(route)||3;
     while(foes.length<caben && reserve.length && reserve[0].at<=steps){
-      const {role,edge,y,entrada,de,mx,clave}=reserve.shift();
+      const {role,edge,y,entrada,de,mx,clave,traza}=reserve.shift();
       // `entrada` es la puerta por la que sube: sin ella se llega caminando desde fuera del cuadro, que en un vagón seria atravesar el
       // testero. `de` es de donde sale en la calle (game/entradas.js). El primerísimo ya está ahí cuando se abre la pelea.
       const sale=de?{x:mx-route.cam,face:Math.sign(p.x-mx+route.cam)||1,nace:{de,t:0,x0:mx-route.cam+(de==='techo'?-70:0),y0:via.techo?.()??Calle.TECHO,clave}}
@@ -800,7 +800,7 @@ window.Arena = (() => {
         :wave===1&&steps===0?{x:656,face:-edge}:Entradas.borde(edge,p.x);
       if(clave){(route.salio??={})[clave]=steps;(route.salioCara??={})[clave]=sale.face;}
       foes.push({...sale,y,dir:de==='suelo'?1:undefined,runner:role==='runner',heavy:role==='heavy'||role==='paco',guard:role==='heavy'||(role==='paco'&&!assisted),blindado:role==='paco',
-        ...(role==='paco'?{paco:1,abre:0,golpes:0,ultimo:-999,saluda:steps+150}:null),agente:role==='agente'||role==='seguidora',dama:role==='seguidora',traza:de==='suelo'||de==='tapa'?null:['walk','runner','heavy'].includes(role)?Zombis.elige(role):null,
+        ...(role==='paco'?{paco:1,abre:0,golpes:0,ultimo:-999,saluda:steps+150}:null),agente:role==='agente'||role==='seguidora',dama:role==='seguidora',traza:traza||(de==='suelo'||de==='tapa')?traza||null:['walk','runner','heavy'].includes(role)?Zombis.elige(role):null,
         hp:{walk:36,heavy:60,runner:32,paco:PACO.hp,agente:36,seguidora:36}[role],cool:.5,wind:0,hurt:0,push:0,stride:0,attack:0,dash:0,warn:0,rest:0});
       if(role==='paco'){A.sirena();Firma.sound('last');}
     }

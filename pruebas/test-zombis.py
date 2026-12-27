@@ -90,7 +90,7 @@ with sync_playwright() as pw:
     SIM = """async()=>{const V={alameda:Alameda,metro:Metro,combinacion:Combinacion,linea2:Linea2,ramadas:Ramadas,fonda:Fonda},o={},carga=()=>Promise.resolve({});
       for(let n=0;n<40;n++)for(const k in V){await Zombis.trae(k,carga);const g=Zombis.gente,c=o[k]=o[k]||{casa:g.filter(z=>z.casa).map(z=>z.id),max:0,sale:{},falta:[],mal:[]},u={};
         c.max=Math.max(c.max,g.filter(z=>!z.casa).length);
-        for(const s of V[k].sectors)for(const w of s.waves)for(const r of w){if(r==='paco')continue;const z=Zombis.elige(r)||'siempre';u[z]=c.sale[z]=(c.sale[z]||0)+1;if(z!=='siempre'&&!Zombis.LISTA[z].papel.includes(r))c.mal.push([z,r]);}
+        for(const s of V[k].sectors)for(const w of s.waves)for(const r of w){const rol=r.role||r;if(rol==='paco')continue;const z=r.traza||(['suelo','tapa'].includes(r.de)?null:Zombis.elige(rol))||'siempre';u[z]=c.sale[z]=(c.sale[z]||0)+1;if(z!=='siempre'&&!Zombis.LISTA[z].papel.includes(rol))c.mal.push([z,rol]);}
         c.falta.push(...c.casa.filter(z=>!u[z]));}
       await Zombis.trae('practica',carga);o.practica={sale:Object.fromEntries(Zombis.gente.map(z=>[z.id,1])),casa:[],falta:[],mal:[],max:2};return o;}"""
     o = pg.evaluate(SIM); tipicos = {"huaso", "china"}
