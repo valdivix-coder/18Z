@@ -1,6 +1,6 @@
 # Alameda · Estatua viviente
 
-Simón aprobó el diseño y las poses 01 y 07. Muestra 3 de 5, ciclo completo pendiente de aprobación.
+Simón aprobó el diseño y las poses 01 y 07. Simón aprobó también el ciclo completo de la muestra 3 de 5. El aviso técnico del validador se mantiene documentado más abajo.
 
 [Ver ciclo con La Mon](estatua-ciclo.webp) · [Lámina de las diez poses](estatua-lamina.png) · [Hoja para integrar](estatua.png) · [Comparación inicial](estatua-comparacion.png) · [Escena anterior](estatua-hoy.webp) · [01 quieta](estatua-01.png) · [07 saludo](estatua-07.png)
 
