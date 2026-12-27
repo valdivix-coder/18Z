@@ -1,6 +1,13 @@
 # 18Z · ¿Dentro de neuralia.cl?
 
-Evaluación del 24 de diciembre de 2026, pedida por Simón. Solo se consultó: no se cambió ningún dominio.
+**Decidido por Simón y hecho el 27 de diciembre de 2026: `www.neuralia.cl/18z` redirige al juego**, igual que `/pulso` con la agenda.
+
+- Es una regla de ruta del proyecto `neuralia-web` en Vercel («18Z»: `^/18[zZ]/?$` → `https://18-z.vercel.app/`, 307). **No está en ningún repositorio:** se cambia en Vercel, en las reglas de ese proyecto. No depende de volver a publicar el sitio ni el juego.
+- Sirve con y sin «www», con minúscula o mayúscula y con barra final. La opción «sin distinguir mayúsculas» de Vercel no funcionó en la prueba; por eso la expresión acepta las dos.
+- **El juego sigue viviendo en `18-z.vercel.app`:** al entrar, esa es la dirección que muestra el navegador, y ahí quedan las partidas y la app instalada. No cambió nada para quien ya juega.
+- Va con 307 (temporal) para que ningún teléfono la guarde para siempre: si el juego se muda, basta cambiar la regla.
+
+Lo que sigue es la evaluación del 24 de diciembre, por si algún día se quiere que el juego viva dentro de neuralia.cl.
 
 **Recomendación: `18z.neuralia.cl`, y que `neuralia.cl/18z` redirija ahí.** Se comparte la dirección corta y el juego queda en su propia casa.
 

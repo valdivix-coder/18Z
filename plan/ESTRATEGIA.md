@@ -39,4 +39,4 @@ Corte B142, 26 de diciembre de 2026. Es una propuesta: el orden lo decide Simón
 ## Decisiones que necesito de Simón
 
 1. ¿Quiénes serían las primeras cinco a diez personas en probarlo?
-2. ¿Va en `18z.neuralia.cl` o en una dirección aparte?
+2. ¿Basta con `www.neuralia.cl/18z`, que ya lleva al juego, o además tiene que vivir en `18z.neuralia.cl`? [Lo que cambia](DOMINIO.md)
