@@ -69,11 +69,12 @@
 /* T13 */
 .h-t13 .h-logo{background:#fff;color:#c4112a}.h-t13 .h-logo em{color:#16161d}
 .h-t13 .h-gc .a{background:#fff;color:#c4112a}.h-t13 .h-gc .b{background:#c4112a}.h-t13 .h-gc .c{background:#1a1a22}.h-t13 .h-cinta{background:#0a0a0e}
-.h-conductor{position:absolute;left:50%;top:44px;width:430px;height:330px;margin-left:-215px;overflow:hidden}
-.h-conductor i{position:absolute;inset:0;background:url(assets/zombi-01.webp) -704px -26px/1920px auto no-repeat;animation:hCabecea 2.3s infinite ease-in-out}
-@keyframes hCabecea{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(2deg) translateY(5px)}}
+.h-conductor{position:absolute;left:50%;top:34px;width:340px;height:310px;margin-left:-170px}.h-conductor.manos{clip-path:polygon(-6% 74%,25% 74%,25% 104%,77% 104%,77% 74%,106% 74%,106% 120%,-6% 120%)}
+.h-conductor i{position:absolute;inset:0;background:url(assets/vispera/conductor-01.webp) 50% 100%/auto 100% no-repeat;transform-origin:50% 100%;animation:hCabecea 2.3s infinite ease-in-out}
+@keyframes hCabecea{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.4deg) translateY(3px)}}
 .h-mesa{position:absolute;left:50%;top:296px;width:680px;height:170px;margin-left:-340px;background:linear-gradient(#f4f1ee,#bfb8b4 12%,#8d1424 13%,#5b0c18);clip-path:polygon(4% 0,96% 0,100% 100%,0 100%)}
 .h-mesa b{position:absolute;left:0;right:0;top:38px;text-align:center;font:800 42px/1 Barlow18,sans-serif}
+.h-mesa s{position:absolute;left:150px;top:4px;width:120px;height:13px;background:#fbf7f0;transform:skewX(-38deg);box-shadow:9px 3px 0 #d9d2cb,0 2px 0 #0003}
 .h-mesa u{position:absolute;right:84px;top:-2px;width:34px;height:22px;background:#eee;border-radius:3px 3px 9px 9px;box-shadow:inset 0 5px #5a2f16}
 
 /* MEGANOTICIAS */
@@ -93,7 +94,7 @@
 .h-chv .h-gc{right:20%}.h-chv .h-gc .b{background:#5b12a8;border-left:14px solid #ff2e88;font-size:47px}.h-chv .h-gc .c{background:#ff2e88;padding-left:44px}.h-chv .h-cinta{background:#2a0650}
 .h-ataque{position:absolute;left:50%;top:8px;width:640px;height:532px;margin-left:-170px;background:url(assets/zombi-01.webp) -1110px -16px/1755px auto no-repeat;filter:drop-shadow(0 0 22px #000);animation:hViene 5s both cubic-bezier(.5,0,.9,.6)}
 @keyframes hViene{from{transform:translate(180px,90px) scale(.42)}55%{transform:translate(90px,40px) scale(.62)}to{transform:none}}
-.h-micro{position:absolute;left:50%;top:116px;width:330px;margin-left:-384px}
+.h-micro{position:absolute;left:50%;top:24px;width:290px;height:470px;margin-left:-370px;background:url(assets/vispera/micro-01.webp) 50% 0/auto 100% no-repeat}
 
 /* CADENA NACIONAL */
 .h-cadena .h-faja{position:absolute;left:0;right:0;top:0;padding:14px 26px 11px;font:800 28px/1 Barlow18,sans-serif;letter-spacing:.06em;background:#0a2f78;border-bottom:4px solid #fff}

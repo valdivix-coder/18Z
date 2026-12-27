@@ -45,7 +45,7 @@ const Historia=(()=>{
       <div class="h-logo">T13 <em>TARDE</em></div>${vivo()}${hora('13:05')}
       ${gc('PARQUE O’HIGGINS','«Con virus o sin virus, abrimos»','Fonderos: «La carne ya está comprada»')}
       ${cinta('AUTORIDAD PIDE NO COMPARTIR EL VASO','TERREMOTO SIGUE EN TRES LUCAS','METRO OPERA NORMAL, SEGÚN METRO','SUSPENDEN LAS CLASES, NO LAS PRUEBAS')}</div>${lineas}`},
-    {id:'congreso',tipo:'tv',tele:true,con:1,html:comenta(h,'Nueve horas para saber si es feriado. Para ellos, van rápido.')+`<div class="h-mega">${fondo('congreso','h-lento')}
+    {id:'congreso',tipo:'tv',tele:true,con:1,html:comenta(h,'Nueve horas para saber si es feriado. Para ellos, van rápido.')+`<div class="h-mega">${fondo('congreso-02','h-lento')}
       <div class="h-tablero"><h4>VOTACIÓN EN SALA</h4><p><span>CATÁSTROFE</span><b>1</b></p><p><span>FERIADO</span><b>71</b></p><p><span>DURMIENDO</span><b>71</b></p><p class="r"><span>MORDIDOS</span><b>12</b></p></div>
       <div class="h-logo"><span>MEGA</span><em>NOTICIAS</em></div>${vivo('SESIÓN ESPECIAL')}${hora('18:40')}
       ${gc('NUEVE HORAS DE SESIÓN','El Congreso vota: ¿catástrofe o feriado?','La comisión pidió más plazo. La mordieron')}
@@ -59,7 +59,7 @@ const Historia=(()=>{
       <div class="h-logo">SHV <em>NOTICIAS</em></div>${vivo('EN VIVO · PLAZA BAQUEDANO')}${hora('21:03')}
       ${gc('','«¿Me escuchan en el estudio?»','Periodista pide ayuda en vivo')}
       ${cinta('PIDEN CALMA: LOS ZOMBIS NO CORREN… CASI NINGUNO','CANAL BUSCA PERIODISTA, INICIO INMEDIATO')}</div>${lineas}`},
-    {id:'estudio',tipo:'tv',tele:true,con:1,html:comenta(h,'Ese conductor lleva años así. Recién hoy es noticia.')+`<div class="h-t13 noche h-falla">${fondo('estudio')}<div class="h-conductor"><i></i></div><div class="h-mesa"><b>T13</b><u></u></div>
+    {id:'estudio',tipo:'tv',tele:true,con:1,html:comenta(h,'Ese conductor lleva años así. Recién hoy es noticia.')+`<div class="h-t13 noche h-falla">${fondo('estudio')}<div class="h-conductor"><i></i></div><div class="h-mesa"><b>T13</b><u></u><s></s></div><div class="h-conductor manos"><i></i></div>
       <div class="h-logo">T13 <em>NOCHE</em></div>${vivo()}${hora('21:50')}
       ${gc('DESDE EL ESTUDIO','Nadie sabe qué va a pasar','El conductor no pestañea hace veinte minutos')}
       ${cinta('SEÑAL INESTABLE','SEÑAL INEST','SEÑAL','SI NOS ESTÁ VIENDO, CIERRE CON LLAVE')}</div><div class="h-nieve suave"></div>${lineas}`},
@@ -73,7 +73,7 @@ const Historia=(()=>{
   function podio(){
     return `${fondo('podio','h-sube')}${zombi(-470,412,205,150,9)}${zombi(330,416,215,-60,8,{tipo:'o',traza:'borracho'})}${zombi(-262,428,232,0,0,{ataca:true,clase:'sube'})}${zombi(52,432,236,0,0,{ataca:true,tipo:'o',clase:'sube tarde'})}`;
   }
-  const micro=`<svg class="h-micro" viewBox="0 0 330 310"><g stroke="#120c14" stroke-width="7" stroke-linejoin="round"><path d="M0 310 40 226 118 268 92 310Z" fill="#273a63"/><path d="M36 232q-6-34 22-50l64-18q26-4 30 14 12 6 6 22 10 10 0 24 4 16-12 22l-54 18z" fill="#d98b57"/><path d="m96 176 46 72" fill="none" stroke-width="5"/><path d="M116 238 206 92l32 20-88 150Z" fill="#23222c"/><circle cx="238" cy="74" r="42" fill="#3b3a48"/><path d="m168 118 66-32 34 58-66 34z" fill="#ff2e88"/><path d="M110 190q22-8 36 4M116 212q22-8 36 2M112 234q20-6 32 2" fill="none" stroke-width="5"/></g><text transform="translate(192 141) rotate(-27)" font-family="Barlow18" font-weight="800" font-size="30" fill="#fff">SHV</text></svg>`;
+  const micro='<div class="h-micro"></div>';
 
   /* ---------- 2 · EL TELEVISOR DE LA VITRINA ---------- */
   const contexto=(h,titulo,texto)=>`<div class="h-ctx" style="--c:${h.color}"><img src="assets/f-${h.id}.webp" alt=""><h4>${titulo}</h4><p>${texto}</p></div>`;
@@ -185,7 +185,7 @@ const Historia=(()=>{
       <div class="h-logo">T13 <em>MADRUGADA</em></div>${vivo()}${hora('00:18')}
       ${gc('PARQUE O’HIGGINS','La señal era la banda','Tocó tres notas toda la noche. Faltaba una')}
       ${cinta('ZOMBIS SUELTAN EL BRAZO Y SACAN EL PAÑUELO','FONDEROS CONFIRMAN QUE QUEDA CARNE','TERREMOTO BAJA A DOS LUCAS')}</div>${lineas}`},
-    {id:'acuerdo',tipo:'tv',tele:true,html:`<div class="h-mega">${fondo('congreso','h-lento')}
+    {id:'acuerdo',tipo:'tv',tele:true,html:`<div class="h-mega">${fondo('congreso-02','h-lento')}
       <div class="h-tablero"><h4>VOTACIÓN FINAL</h4><p><span>FERIADO</span><b>84</b></p><p><span>BAILANDO</span><b>71</b></p><p><span>CATÁSTROFE</span><b>0</b></p></div>
       <div class="h-logo"><span>MEGA</span><em>NOTICIAS</em></div>${vivo('SESIÓN ESPECIAL')}${hora('00:40')}
       ${gc('QUINCE HORAS DE SESIÓN','El Congreso ya votó: fue feriado','Los mordidos votaron. Nadie notó la diferencia')}
@@ -251,6 +251,6 @@ const Historia=(()=>{
   function cerrar(){if(!caja)return;estado=null;caja.hidden=true;caja.classList.remove('cambia');caja.querySelector('#lecHoja').innerHTML='';}
   // Adelanta los fondos mientras carga la pelea: así ningún canal aparece en negro.
   let adelantado=false;
-  function precarga(){if(adelantado)return;adelantado=true;for(const n of ['0812-fondo-01','0812-gente-01','rasgado-01','nieve-01','ramadas','congreso','moneda','plaza','estudio','podio']){const i=new Image();i.src=V+n+'.webp';}for(const f of ['800 20px Barlow18','900 40px Titular18','40px Sangre18'])document.fonts?.load?.(f).catch(()=>{});}
+  function precarga(){if(adelantado)return;adelantado=true;for(const n of ['0812-fondo-01','0812-gente-01','rasgado-01','nieve-01','ramadas','congreso-02','moneda','plaza','micro-01','estudio','conductor-01','podio']){const i=new Image();i.src=V+n+'.webp';}for(const f of ['800 20px Barlow18','900 40px Titular18','40px Sangre18'])document.fonts?.load?.(f).catch(()=>{});}
   return {intro,tele,kiosco,papel,final,imagenNota,abrir,avanzar,saltar,verExtra,cerrar,precarga,get abierta(){return !!estado;},get pagina(){return estado?estado.paginas[estado.i].id:null;},get indice(){return estado?estado.i:-1;}};
 })();
