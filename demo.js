@@ -411,7 +411,8 @@ window.Arena = (() => {
     // D02 · La Tía Evelyn (B144, «Lanitas»): hace rodar tres madejas de lana. A quien alcanza de frente lo bota y lo deja `bota` segundos en el
     // piso (no a jefes): pega menos que el rayo, pero compra tiempo contra un grupo.
     rayo:{damage:36,reach:335,width:34,push:12,vida:12},
-    barrido:{damage:30,reach:205,width:45,push:26,bota:.7}
+    barrido:{damage:30,reach:205,width:45,push:26,bota:.7},
+    ...Nuevos.PODERES      // B146 · los cuatro que vienen: reglas y dibujo en game/nuevos.js. Nadie los tiene todavía; se prueban en PRUEBAS
   };
   let hero, queued, held=0, fired=false, scale, lastImpact=-1, proy=[], expl=[];
   const moves={
@@ -576,7 +577,7 @@ window.Arena = (() => {
     if(action)$('retry').focus({preventScroll:true});
   }
   // los cuatro primeros tienen puesto fijo en `art`; la marcha viaja al final y se guarda aparte (via.assets empieza en 4)
-  const assetsFor=h=>['emblema','combate-'+h.id,'zombi-01','f-'+h.id];      // el primero solo guarda el puesto
+  const assetsFor=h=>['emblema','combate-'+h.id,'zombi-01',h.nuevo?'nuevo-'+h.nuevo:'f-'+h.id];      // el primero solo guarda el puesto
   /* BANCO DE PRUEBAS. La practica de Santa Lucia se retiro (B126). Las suites siguen midiendo golpes, poderes y equipo en una
      arena sin escenario, tres oleadas y sin guardado: `open(heroe,false)`. Solo existe en la maquina de desarrollo. */
   const BANCO=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -649,6 +650,7 @@ window.Arena = (() => {
     }
     guitarrazo=null;                                          // B143: sin sus hojas, La Mon pelea con el dibujo de antes
     Poderes.hoja=null;if(Poderes.QUIEN[hero.id]===hero.ability)load('poderes-01').then(img=>{if(run===serial)Poderes.hoja=img;}).catch(()=>{});      // B144: sin ella se ve la franja o el óvalo de siempre
+    Nuevos.hoja=null;if(Nuevos.es(hero.ability))load('nuevos-01').then(img=>{if(run===serial)Nuevos.hoja=img;}).catch(()=>{});
     if(hero.ability==='voz')Promise.all([load('guitarrazo-01'),load('acorde-01')]).then(([cuerpo,acorde])=>{if(run===serial)guitarrazo={cuerpo,acorde};}).catch(()=>{});
     if(hero.id!=='falzate')load('piezas-'+hero.id+'-01').then(img=>{if(run===serial)piezas=img;}).catch(()=>{});
     try{
@@ -687,6 +689,8 @@ window.Arena = (() => {
     // «El que baila» y «Chinchineros» de PRUEBAS: llegan en la primera pelea.
     if(laboratorio18&&via===Alameda&&laboratorio18.punto==='baile'){route=via.create(choice.id,false,{index:2,kills:7,visita:2});route.pronto=true;reset();}
     if(laboratorio18&&via===Ramadas&&laboratorio18.punto==='chinchin'){route=via.create(choice.id,false,{index:1,visita:1});route.pronto=true;reset();}
+    // «Poderes nuevos» de PRUEBAS: con cuerpo prestado, y con gente al tiro.
+    if(laboratorio18&&via===Alameda&&hero.nuevo){route=via.create(choice.id,false,{index:1});reset();notice(hero.power.toUpperCase()+'   /   CUERPO PRESTADO: FALTA SU DIBUJO',260);}
     // «Final» de PRUEBAS: la ultima jefa, a punto de caer. El Toño aparece junto a la grieta, que es el suyo.
     if(laboratorio18&&via===Fonda&&laboratorio18.punto==='final'){
       route=via.create(choice.id,false,{index:4,score:12000,kills:96,elapsed:900,consumos:['corazon','arma']});reset();
@@ -1498,7 +1502,7 @@ window.Arena = (() => {
       if(p.age!==m.wind)return;
       p.magic=recharge;
       p.usedPower=true;castPower();
-      A.fx({voz:'guitarra',barrido:'lana',arbol:'arbolito',destello:'billetes'}[hero.ability]||'power',p.x); return;
+      A.fx({voz:'guitarra',barrido:'lana',arbol:'arbolito',destello:'billetes',guagua:'guagua',panal:'panal',plumas:'plumas',gallina:'cocoroco'}[hero.ability]||'power',p.x); return;
     }
     const alcance=m.range*hondo(p.y);
     const dano=p.mv?m.damage:p.kind==='hit'&&p.combo===2?32:m.damage;
@@ -1550,16 +1554,19 @@ window.Arena = (() => {
   const ocupado=()=>!!(p.hurt||p.recover||p.grip||p.dodge||p.eq||p.arma||route?.tren?.tira||route?.fin),cargando=()=>held>10&&!fired&&!p.magic&&!p.attack&&!p.moving;
   // B144 · Lo que La Tía Evelyn, El Boris y Tatán sostienen mientras cargan, hasta el paso en que lo sueltan. -1: nada en la mano.
   function manoPoder(){
-    if(!Poderes.es(hero.ability)||ocupado())return -1;
+    if(!Poderes.es(hero.ability)&&!Nuevos.listo(hero.ability)||ocupado())return -1;
     return p.kind==='power'&&p.attack&&p.age<moves.power.wind?chargeTime-11:cargando()?held-11:-1;
   }
   function castPower(){
     const type=hero.ability, spec=powers[type];
     cards.push({type,base:p.x,x:p.x,y:p.y,dir:p.face,seen:new Set(),age:0,piso:piso()});
     if(type==='tarot')return;
+    if(Nuevos.es(type)){Nuevos.lanza(cards.at(-1),mundoPoder);return;}
     if(spec.vuelo){lanzaArbol(spec,cards.at(-1));return;}
     pegaPoder(spec);
   }
+  // Lo que ve un poder nuevo: dónde está quien lanza, a quién se puede tocar y cómo se le pega (sin empujón, como los demás).
+  const mundoPoder={get x(){return p.x;},get y(){return p.y;},get piso(){return piso();},get paso(){return steps;},hondo,rivales:alcanzables,suena:(q,x)=>A.fx(q,x),pega(e,n,dir){damage(e,n,dir,'power');e.push=0;}};
   // El primero de frente, dentro del alcance y del carril.
   const primeroDe=(spec,zz)=>alcanzables().filter(e=>e.hp>0&&(e.x-p.x)*p.face>=0&&(e.x-p.x)*p.face<=spec.reach*zz&&Math.abs(e.y-p.y)<=spec.width).sort((a,b)=>(a.x-b.x)*p.face)[0];
   function lanzaArbol(spec,c){
@@ -1595,6 +1602,7 @@ window.Arena = (() => {
     const spec=powers.tarot;
     for(const card of cards){
       card.age++;
+      if(Nuevos.es(card.type)){Nuevos.paso(card,mundoPoder);continue;}
       if(card.age===card.llega)plantaArbol(powers[card.type],card);
       if(card.age===powers[card.type].otra)pegaPoder(powers[card.type]);      // el segundo anillo sale de donde este quien lo lanzo
       if(card.type!=='tarot')continue;
@@ -1607,7 +1615,7 @@ window.Arena = (() => {
         }
       }
     }
-    cards=cards.filter(c=>c.type==='tarot'?c.age*spec.speed*dt<spec.length:c.age<(Poderes.es(c.type)||c.type==='arbol'?Poderes.VIDA[c.type]:powers[c.type].vida||16));
+    cards=cards.filter(c=>Nuevos.es(c.type)?Nuevos.vive(c):c.type==='tarot'?c.age*spec.speed*dt<spec.length:c.age<(Poderes.es(c.type)||c.type==='arbol'?Poderes.VIDA[c.type]:powers[c.type].vida||16));
   }
   function hurtPlayer(e,amount){
     if(p.inv)return;
@@ -2869,7 +2877,7 @@ window.Arena = (() => {
       if(!REDUCE)ctx.transform(1,0,tira<TIRO.estira?.07*(tira+1)/3:tira<TIRO.suelta?-.05:-.05*(TIRO.fin-tira)/5,1,0,0);      // se echa atras y se va adelante; los pies no se mueven
       const e=h/box[3];if(tira>=1&&tira<TIRO.suelta)enPuño(estira,([x,y])=>[-w/2+adjust+(x-(estira?0:box[0]))*e,-h+4+(y-(estira?0:box[1]))*e],h/177);
     }
-    if(player&&idx===0){const n=manoPoder(),e=h/box[3],q=PUNO[hero.id];if(n>=0)Poderes.enMano(ctx,hero.ability,n,-w/2+adjust+(q[0]-box[0])*e,-h+4+(q[1]-box[1])*e,h/177,REDUCE);}
+    if(player&&idx===0){const n=manoPoder(),e=h/box[3],q=PUNO[hero.id];if(n>=0)(Nuevos.es(hero.ability)?Nuevos:Poderes).enMano(ctx,hero.ability,n,-w/2+adjust+(q[0]-box[0])*e,-h+4+(q[1]-box[1])*e,h/177,REDUCE);}
     ctx.drawImage(traje?traje.img:marcha?marcha.hoja:player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
     if(player)dibujaTocado(!!marcha,idx,cuadro,w,h,box,adjust);
     else if(!a.jefe&&steps<a.lana)Poderes.enredo(ctx,h,Math.min(1,(a.lana-steps)/12),Math.abs(Math.round(a.y))%5);
@@ -3206,6 +3214,7 @@ window.Arena = (() => {
     for(const c of cards){
       if(c.type==='tarot')continue;
       const spec=powers[c.type];
+      if(Nuevos.es(c.type)){Nuevos.dibuja(ctx,c,mundoPoder,false,REDUCE);continue;}
       if(c.type==='respiro'){dibujaRespiro(c,spec);continue;}
       if(Poderes.es(c.type)){Poderes.dibuja(ctx,enSuelo(c),spec,hondo(c.y),false,REDUCE);continue;}
       if(c.type==='rayo'){dibujaRayo(c,spec);continue;}
@@ -3278,6 +3287,11 @@ window.Arena = (() => {
         if(c.victima&&n>14&&n<Poderes.ARRIBA)Horda.globo(ctx,x+c.dir*34,c.Y-262*h,'¡QUÉ VISTA!',REDUCE?.86:.86*Math.min(1,.5+(n-14)/9));
       }
     }
+    for(const c of cards)if(Nuevos.es(c.type)){
+      Nuevos.dibuja(ctx,c,mundoPoder,true,REDUCE);
+      if(c.type==='gallina'&&c.age<34)Horda.globo(ctx,p.x+p.face*30,p.y-196*hondo(p.y),'¡COCOROCÓ!',REDUCE?.86:.86*Math.min(1,.5+c.age/9));
+    }
+    {let n=0;for(const e of foes)if(e.hp>0&&steps<e.cosquillas&&n++<3)Horda.globo(ctx,e.x,e.y-(e.heavy?196:186)*hondo(e.y),'¡JA, JA!',REDUCE?.74:.74+.05*Math.sin(steps*.5));}      // las cosquillas de La Abuela
     for(const x of expl){ctx.save();ctx.translate(x.x,x.y-46*hondo(x.y));ctx.scale(hondo(x.y),hondo(x.y));Armas.estallido(ctx,x.t/16,REDUCE);ctx.restore();}
     for(const c of cards){
       if(c.type!=='tarot')continue;

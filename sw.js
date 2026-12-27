@@ -71,6 +71,7 @@ var ARMAZON = [
   "game/estatua.js?v=" + BUILD,
   "game/laminas.js?v=" + BUILD,
   "game/poderes.js?v=" + BUILD,
+  "game/nuevos.js?v=" + BUILD,
   "game/horda.js?v=" + BUILD,
   "game/ritmo.js?v=" + BUILD,
   "demo.js?v=" + BUILD,

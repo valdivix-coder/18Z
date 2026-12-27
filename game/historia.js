@@ -25,7 +25,7 @@ const Historia=(()=>{
   /* La ventana de quien juega. Es UNA sola para noticieros, televisor y portadas: abajo, con los botones adentro, y entra
      despues de la imagen para que primero se mire y despues se comente. Dos lineas como maximo (86 letras). */
   const NADIE={id:'pedrito',color:'#beff38',nom:''};
-  const comenta=(h=NADIE,texto,rotulo='')=>`<div class="h-ctx fija" style="--c:${h.color}"><img src="assets/f-${h.id}.webp" alt=""><h4>${[(h.nom||'').toUpperCase(),rotulo].filter(Boolean).join(' · ')||'YO'}</h4><p>${texto}</p></div>`;
+  const comenta=(h=NADIE,texto,rotulo='')=>`<div class="h-ctx fija" style="--c:${h.color}"><img src="assets/${h.nuevo?'nuevo-'+h.nuevo:'f-'+h.id}.webp" alt=""><h4>${[(h.nom||'').toUpperCase(),rotulo].filter(Boolean).join(' · ')||'YO'}</h4><p>${texto}</p></div>`;
   // Una figura recortada de las hojas del juego: `r` es el recuadro del dibujo, `alto` lo que mide en la pagina.
   const OFICINISTA={hoja:'zombi-01',ancho:1536,r:[[45,17,403,454],[556,22,328,450],[971,14,560,457]]},OBRERO={hoja:'zombi-01',ancho:1536,r:[[38,526,414,475],[549,528,322,472],[970,525,563,476]]};
   const figura=(de,i,alto,estilo='',clase='')=>{
@@ -76,7 +76,7 @@ const Historia=(()=>{
   const micro='<div class="h-micro"></div>';
 
   /* ---------- 2 · EL TELEVISOR DE LA VITRINA ---------- */
-  const contexto=(h,titulo,texto)=>`<div class="h-ctx" style="--c:${h.color}"><img src="assets/f-${h.id}.webp" alt=""><h4>${titulo}</h4><p>${texto}</p></div>`;
+  const contexto=(h,titulo,texto)=>`<div class="h-ctx" style="--c:${h.color}"><img src="assets/${h.nuevo?'nuevo-'+h.nuevo:'f-'+h.id}.webp" alt=""><h4>${titulo}</h4><p>${texto}</p></div>`;
   const aparato=(dentro,rotulo)=>`<div class="h-fondo-mesa"></div><div class="h-tv"><div class="h-pantalla">${dentro}${lineas}</div><b>${rotulo}</b><i></i></div>`;
   const tele=(h=NADIE)=>[
     {id:'repite',tipo:'tele',tele:true,con:1,html:aparato(`<div class="h-cadena mini h-falla">${podio()}<div class="h-faja">CADENA NACIONAL · 22:31</div>${gc('','Todo va a estar bien','')}</div><div class="h-nieve suave"></div>`,'BCD · 48 CUOTAS')+comenta(h,'¿Y el presidente? Dejaron el micrófono prendido.','TELEVISOR 1 DE 3')},

@@ -1047,6 +1047,15 @@ var A = {
       case 'guitarra': [147,185,220,294,370].forEach((f,i)=>{layer(0,f,f*.985,.1,.62,.004,i*.012);layer(0,f*2,f*1.97,.036,.3,.003,i*.012);});layer(1,900,260,.28,.16);layer(0,150,60,.3,.2);layer(1,2700,700,.22,.18,.003,.14);layer(1,1500,300,.2,.26,.004,.19);break;
       /* B144 · tres golpes blandos que ruedan · el silbido del bonsái · (brota: loza, tronco que cruje, hojas y un pajarito) · papel que se abre en abanico, y la caja registradora */
       case 'lana': layer(1,900,260,.17,.3,.03);[0,.075,.15].forEach((d,i)=>{layer(0,168-i*14,66,.3,.15,.004,d);layer(1,620,200,.13,.09,.004,d);});break;
+      /* B146 · los cuatro que vienen: burbuja y risa de guagua · «plop» · pañal que silba · «plaf» y su eco · aleteo de plumas · cacareo · picotazo */
+      case 'guagua': layer(0,330,760,.14,.16,.02);[0,.13,.26].forEach((d,i)=>layer(0,620+i*70,880+i*60,.075,.1,.012,.1+d));break;
+      case 'burbuja': layer(0,300,980,.24,.09,.002);layer(1,2600,900,.12,.08,.002);[.05,.15].forEach((d,i)=>layer(0,760+i*90,1010+i*60,.06,.08,.01,d));break;
+      case 'panal': layer(1,620,1900,.17,.3,.05);layer(0,240,150,.09,.16,.01);break;
+      case 'plaf': layer(1,420,130,.44,.2,.002);layer(0,120,46,.34,.18,.003);[.12,.2,.31].forEach((d,i)=>layer(1,300+i*70,150,.16,.12,.02,d));break;
+      case 'plaf2': layer(1,300,110,.26,.26,.03);layer(0,98,52,.2,.24,.02);break;
+      case 'plumas': [0,.05,.1,.15,.2].forEach((d,i)=>layer(1,2400+i*340,1200,.12,.08,.012,d));layer(0,900,1500,.05,.2,.03);break;
+      case 'cocoroco': [[0,520,640,.08],[.1,640,700,.08],[.2,700,1180,.2],[.42,1120,560,.26]].forEach(([d,a,b,l])=>{layer(0,a,b,.2,l,.008,d);layer(0,a*2.02,b*2.02,.07,l,.008,d);layer(1,a*3,b*3,.06,l,.01,d);});break;
+      case 'pico': layer(1,3100,1300,.24,.05,.001);layer(0,720,430,.16,.06,.002);break;
       case 'arbolito': layer(1,1700,520,.2,.16,.02);layer(0,210,120,.12,.14,.01);break;
       case 'brota': layer(1,3900,1500,.34,.1,.002);[2430,3120,1870].forEach((f,i)=>layer(0,f,f*.97,.05,.12,.002,.008*i));layer(0,150,54,.34,.16,.003);[0,.05,.1,.16,.22].forEach((d,i)=>layer(1,520+i*160,900+i*260,.13,.09,.012,.05+d));layer(0,96,236,.12,.3,.03,.05);layer(1,5200,3600,.1,.42,.05,.12);[.5,.58,.7].forEach((d,i)=>layer(0,[2900,3400,3100][i],[3300,2800,3500][i],.03,.06,.004,d));break;
       case 'billetes': [0,.05,.1,.25,.3,.35].forEach((d,i)=>layer(1,5200-i*330,2600,.17,.07,.004,d));[.03,.28].forEach(d=>{layer(0,1976,1976,.055,.42,.003,d);layer(0,2637,2637,.05,.5,.003,d+.06);});break;
@@ -1756,6 +1765,12 @@ if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
     b.onclick=()=>{menu.close();laboratorio18.punto=id;SEL.entrar({mc:'linea2',cabina:'linea2',final:'fonda',casco:'alameda',baile:'alameda',chinchin:'ramadas'}[id]||id);};
     menu.querySelector('div').append(b);
   }
+  // B146 · los cuatro poderes que vienen, con el cuerpo de quien ya pelea: entran directo, sin pasar por el selector.
+  for(const id of Object.keys(Nuevos.GENTE)){
+    const g=Nuevos.GENTE[id],b=document.createElement('button');b.textContent=g.power+' · '+g.nom;b.dataset.poder=id;
+    b.onclick=()=>{menu.close();laboratorio18.punto='poder';wakeAudio();Arena.open(Nuevos.prestado(id,GRILLA),'alameda');};
+    menu.querySelector('div').append(b);
+  }
   $('volverNivel').onclick=()=>menu.close();
   $('volverJuego').onclick=()=>location.assign('/');
   if(location.hash==='#elegir')menu.showModal();
@@ -2077,6 +2092,7 @@ if("serviceWorker" in navigator &&
 <script src="game/estatua.js?v=146"></script>
 <script src="game/laminas.js?v=146"></script>
 <script src="game/poderes.js?v=146"></script>
+<script src="game/nuevos.js?v=146"></script>
 <script src="game/horda.js?v=146"></script>
 <script src="game/ritmo.js?v=146"></script>
 <script src="demo.js?v=146"></script>

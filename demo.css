@@ -384,8 +384,9 @@
 #pg-sel #verFinal[hidden]{display:none}
 #pg-sel #choice.dos #p1Box{height:186px}
 /* nueve destinos de PRUEBAS: de a tres, para que VOLVER quepa en 640 x 360 */
-#niveles div{grid-template-columns:repeat(3,1fr)}
-#niveles button{padding:0 4px;font-size:13px}
+#niveles{width:min(780px,94vw)}
+#niveles div{grid-template-columns:repeat(4,1fr)}
+#niveles button{padding:0 4px;font-size:12px}
 /* B140 · Sobre la intro no manda nadie mas que la intro: saltarla es un boton transparente, como la pausa. */
 #stage #skip{background:#0b071659;color:#fff6db;border:2px solid #fff6db66;box-shadow:none;font-size:16px;text-shadow:0 2px 3px #0b0716}
 /* Primero cae el logo; recien cuando pego aparecen los botones, de a poco. JUGAR responde desde antes: esto es solo como se ve. */
