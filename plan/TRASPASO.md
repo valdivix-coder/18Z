@@ -1,6 +1,22 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**B143 · Entra la primera entrega del ilustrador (27 dic).** Pedido de Simón: «Códex realizó cambios con su modelo ilustrador. ¿Crees responsable el implementarlos? Si es así, hazlo». **Va en el enlace de pruebas; la pública sigue en la B142 hasta que Simón lo autorice.**
+**B144 · Madejas, churrascos y billetes; y unas Ramadas con gente (27 dic).** Simón: «Publica y sigamos avanzando mientras puedo acceder de nuevo al modelo ilustrador». **Va en el enlace de pruebas; la pública es la B143.**
+
+- **Los tres poderes que pidió Simón** ya no son la escoba, la puerta y el anillo de luz (`game/poderes.js`):
+  - **La Tía Evelyn, «Madejazo»:** tres madejas ruedan y dejan su hebra. Quien cae queda enredado en lana hasta que se levanta.
+  - **El Boris, «Italiano»:** un churrasco vuela y revienta en la cara del primero. Le queda la palta puesta y dice «¡MMM!».
+  - **Tatán, «Lluvia de billetes»:** dos tandas de siete fajos que revientan en billetes. El billete es inventado: un copihue, sin retrato ni banco.
+  - Lo que lanzan se ve en el puño mientras cargan, y nunca tapa la cara. **Daño, alcance y tiempos no cambiaron:** `powers` es el mismo.
+- **Es arte provisional**, pintado aquí: `python3 arte/maquetas/poderes/objetos.py juego` escribe `assets/poderes-01.webp` y la tabla de recortes. Las poses siguen siendo las de siempre. Todo lo reemplaza la fase 6 del encargo.
+- **Las Ramadas estaban vacías:** 11 zombis, un minuto de juego y 8 de daño a quien juega bien. Después de la Alameda de la B141, la tercera etapa era la más corta y fácil. Ahora son **49**, en dos y tres oleadas por puerta, hasta seis a la vez, con las mismas reglas de la Alameda (`TOPE`, `MANOS`, `RITMO`, zarpazo y puño que no corta un golpe ya avisado). Algunos curados están tirados en el pasto y se levantan; otros saltan del techo de una ramada.
+- **Cuánto cambió, con jugadores simulados:** quien juega mal recibe 145 de daño (96 en la Alameda) y quien juega bien, 54 (66). Los dos terminan. No usan las armas que hay en el suelo, así que una persona la tendrá más fácil. **Son robots, no personas.**
+- **Las Ramadas siguen cerradas al público** (`ETAPAS_LISTAS=2`): se juegan desde el selector de PRUEBAS. Abrirlas lo decide Simón.
+- **Ordenado:** cómo se arma una oleada y quién sale de la calle vive ahora en `game/entradas.js` (`oleada`, `salidas`, `tendidos`), y lo usan la Alameda y las Ramadas.
+- **Decidido por mí, sin confirmar:** los nombres «Madejazo», «Italiano» y «Lluvia de billetes», los tres sonidos, el «¡MMM!» y cuántos zombis trae cada puerta. El tramo «Feria de volantines y comida» se llama «Feria de volantines»: el nombre largo se salía del marcador.
+- **Por confirmar con Simón:** que el churrasco llegue a 300 en vez de 180. Con el alcance de hoy casi no alcanza a volar. Es un número: `powers.portazo.reach`.
+- **Pruebas:** `test-lanzados` es nueva. **Regresión completa:** 57 de 59 suites. `test-metro` y `test-fonda` avisaron que el motor usaba un dato de las Ramadas sin marcarlo como opcional (`techo`); se corrigió y se repitieron esas dos, `test-ramadas`, `test-entradas` y `test-lanzados`, y pasan. Las otras 54 no se repitieron: desde entonces, del juego solo cambió esa línea. **37 mutaciones:** a la primera cayeron 33. Por tres se reforzó `test-lanzados`, y una no cambiaba nada, porque otra condición ya lo impedía. **Memoria** (WebKit): Ramadas 847 MB y Fonda 937, bajo 1.000. **42 partidas guardadas en la B143** se abren iguales. **NO hecho:** teléfono real, y nadie ha escuchado los sonidos nuevos.
+
+**B143 · Entra la primera entrega del ilustrador (27 dic).** Pedido de Simón: «Códex realizó cambios con su modelo ilustrador. ¿Crees responsable el implementarlos? Si es así, hazlo». **Publicada en `main` el 27 de diciembre** (`142ed49`, sello `d3fb0c93ba0e`), con autorización de Simón.
 
 - **Veredicto: sí, con un límite.** La rama `arte/encargo-5` solo cambia `arte/entregas/`, y sus piezas calzan con las plantillas. Entra lo terminado. **Los cuatro luchadores nuevos no:** de cada uno hay una lámina aprobada, y para pelear faltan sus hojas (fase 7).
 - **Todo se integra con un comando:** `python3 arte/maquetas/encargo5/integra.py` lee `arte/entregas/`, escribe las hojas en `assets/` y las tablas de recortes entre marcas en `game/estatua.js` y `game/laminas.js`. El dibujo de las piezas nuevas vive en `game/laminas.js`, sin ninguna regla.

@@ -341,6 +341,8 @@ Cada diario necesita **su propia técnica**. Es lo que los hará distintos de ve
 
 ## Fase 6 · Los poderes
 
+**Ya se juegan con arte provisional** (B143 y B144): el Guitarrazo es tuyo; las madejas, el churrasco y los fajos los pintó Claude con código, sin poses nuevas. Juégalos antes de dibujar: lo que funciona es el ritmo y el chiste. Tú pones las poses y el dibujo.
+
 ![Hoy](referencias/encargo-5/hoy-poderes.webp)
 
 Lo pidió Simón:
@@ -498,6 +500,6 @@ Repositorio: https://github.com/valdivix-coder/18Z
 3. **Interferencia:** hecha en la B143 con `rasgado` (`hCambio` y `hCorteA`, `B` y `C` en `historia.css`; `CORTE` en `game/historia.js`). `ruido` reemplaza a `assets/vispera/nieve-01.webp`, y `apagon` a la línea dibujada con un degradado al comienzo de `hCambio`. `test-laminas` vigila que se vea y que no haya destellos.
 4. **Alameda:** la estatua y la alcantarilla ya entraron (B143, `arte/maquetas/encargo5/integra.py`). `estatua-cosas` reemplaza al cajón y los tarros de `arte/maquetas/alameda/estatua-cosas.png`. Los lugares entran por `views` en `game/stages.js`; `lugar-chile` reemplaza a `assets/alameda-chile-01.webp` a 1254 × 413, y `lugar-uc` pide correr otra vez la calle: subir `MAPA` y migrar lo tirado, como en la B142. El caos provisional vive en `game/calle.js` (`COSAS` dice qué hay y dónde; `test-entradas` vigila que no tape diarios, letreros ni la bajada al Metro). La micro `caos-1` va donde hoy está la de `COSAS`, o se corre también `Calle.TECHO`, porque de ahí saltan. Las dos entradas que faltan van como la alcantarilla: una serie en `game/laminas.js` y una rama en `sprite()`. Sacar `assets/caos-01.webp` al final.
 5. **Diarios:** cambiar `foto(...)` y `figura(...)` por la imagen de cada portada. El papel, con `mix-blend-mode:multiply` sobre `.h-diario`; medir otra vez el contraste de las letras.
-6. **Poderes:** el Guitarrazo es el molde: `guitarrazo`, `poseGuitarra` y `pasosPoder` en `demo.js`, y sus series en `game/laminas.js`. Los números de `powers` no se tocan, salvo el alcance de El Boris si Simón lo confirma. El Toño ya usa `rayo` (B141). El daño del Madejazo llega de una vez: la madeja tiene que cruzar en seis pasos o menos, o el zombi cae antes de que lo toque.
+6. **Poderes:** el Guitarrazo es el molde: `guitarrazo`, `poseGuitarra` y `pasosPoder` en `demo.js`, y sus series en `game/laminas.js`. Las madejas, el churrasco y los fajos viven en `game/poderes.js` con arte provisional: reemplazar `assets/poderes-01.webp` y su tabla, y sumar las poses. Los números de `powers` no se tocan, salvo el alcance de El Boris si Simón lo confirma. El Toño ya usa `rayo` (B141). El daño del Madejazo llega de una vez: la madeja tiene que cruzar en seis pasos o menos, o el zombi cae antes de que lo toque.
 7. **Luchadores nuevos:** lista de alta en [EN-PAUSA.md](../plan/EN-PAUSA.md). La grilla pasa a 6 × 2.
 8. Medir memoria en WebKit (tope 1.000 MB), sellar, regresión completa, partidas guardadas y enlace de pruebas.

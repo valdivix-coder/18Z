@@ -60,9 +60,9 @@ with sync_playwright() as pw:
     # ---------- la mano: lo que sostiene mientras carga ----------
     for h, serie in (("tiaevelyn", "madeja"), ("elboris", "churrasco"), ("tatan", "fajo")):
         abre(pg, h); pg.wait_for_function("Poderes.hoja")
-        r = run(pg, "press('hit');for(let i=0;i<40;i++){freeze=0;p.inv=1e9;tick();}const o={};o.carga=mira();const g=(k,f)=>{const a={...p};f();o[k]=mira().filter(q=>q[0]!=='cuerpo').length;Object.assign(p,a);};g('golpe',()=>{p.hurt=.2;});g('esquiva',()=>{p.dodge=5;});g('camina',()=>{p.moving=true;});g('casco',()=>{p.eq={tipo:'cobre',municion:3,pasos:1};});g('recarga',()=>{p.magic=50;});release('hit');freeze=0;tick();o.suelta=mira().filter(q=>q[0]!=='cuerpo').length;return o;")
+        r = run(pg, "press('hit');for(let i=0;i<40;i++){freeze=0;p.inv=1e9;tick();}const o={};o.carga=mira();const g=(k,f)=>{const a={...p};f();o[k]=mira().filter(q=>q[0]!=='cuerpo').length;for(const q in p)if(!(q in a))delete p[q];Object.assign(p,a);o.vuelve=(o.vuelve??true)&&mira().length>1;};g('golpe',()=>{p.hurt=.2;});g('esquiva',()=>{p.dodge=5;});g('camina',()=>{p.moving=true;});g('casco',()=>{p.eq={tipo:'cobre',municion:3,pasos:1};});g('recarga',()=>{p.magic=50;});release('hit');freeze=0;tick();o.suelta=mira().filter(q=>q[0]!=='cuerpo').length;return o;")
         c = [q[0] for q in r["carga"]]; ok(serie in c[0] and c.index("cuerpo") == len(c) - 1 and all(20 <= q[1] <= 95 and -160 <= q[2] <= -75 for q in r["carga"][:-1]), h + ": lo lleva en el puño y el cuerpo se dibuja encima, así que la cara no se tapa", r["carga"])
-        ok([r[k] for k in ("golpe", "esquiva", "camina", "casco", "recarga", "suelta")] == [0] * 6, h + ": al recibir un golpe, esquivar, caminar o soltar no queda nada en la mano", r)
+        ok([r[k] for k in ("golpe", "esquiva", "camina", "casco", "recarga", "suelta")] == [0] * 6 and r["vuelve"], h + ": al recibir un golpe, esquivar, caminar o soltar no queda nada en la mano", r)
         r = run(pg, "p.inv=1e9;press('hit');let n=0;const v=[];while(n<120&&!cards.length){n++;freeze=0;tick();if(p.kind==='power')v.push(mira().filter(q=>q[0]!=='cuerpo').length>0);}release('hit');const s=[];const f=A.fx;return [v,cards.length];")
         ok(r[1] == 1 and all(r[0]), h + ": no desaparece ni un paso entre la mano y el aire", r)
 

@@ -1,6 +1,6 @@
 # 18Z · Estrategia para seguir
 
-Corte B143, 27 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
+Corte B144, 27 de diciembre de 2026. Es una propuesta: el orden lo decide Simón.
 
 ## Dónde estamos
 
@@ -12,7 +12,7 @@ Corte B143, 27 de diciembre de 2026. Es una propuesta: el orden lo decide Simón
 |---|---|---|
 | Alameda | **Más dura desde B141**, y con la estatua viviente desde B142; publicadas | Más larga, con lugares reales y caótica. En B143 entran la estatua y la alcantarilla del ilustrador; los lugares y el caos siguen provisionales hasta la fase 4 del encargo |
 | Metro | **Cerrado en B136, ajustado en B137** | Nueve paradas distintas, gente que huye, la combinación pintada con su horda de 64 escolares y su máquina de bebidas, y el choque del tren |
-| Ramadas del parque | Completa, **cerrada al público** | Terminada (B132) |
+| Ramadas del parque | **Al nivel de la Alameda desde B144**, cerrada al público | Terminada (B132) |
 | Gran Fonda | Completa, **cerrada al público** | Terminada (B132). La grieta y el final no cambian: están en pausa |
 
 ## El orden que propongo
@@ -20,7 +20,7 @@ Corte B143, 27 de diciembre de 2026. Es una propuesta: el orden lo decide Simón
 | Orden | Qué | Quién | Cómo sabremos que está |
 |---|---|---|---|
 | **1** | **Diez minutos en tu teléfono** con la última versión | Simón | El toque inicial enciende el sonido, la intro corre fluida, la horda no se traba y la Alameda cuesta sin ser injusta |
-| **2** | **Repasar las Ramadas jugándolas enteras** y abrirlas; después, la Gran Fonda | Claude | Cada una se abre con su lista de faltas en cero |
+| **2** | **Abrir las Ramadas:** repasadas en B144, falta que Simón las juegue y diga que sí. Después, el mismo repaso a la Gran Fonda | Simón, y luego Claude | Cada una se abre con su lista de faltas en cero |
 | **3** | Las seis mediciones en iPhone y Android | Simón, con el panel de medición | Cierran las tareas A06 a A11 |
 | **4** | **El ilustrador, para personajes** | Simón se lo pide, Claude integra | Ver abajo |
 | **5** | **Mostrarlo a cinco o diez personas** que no lo conozcan | Simón elige, Claude prepara tres preguntas | Llegan solas al Metro y quieren seguir |

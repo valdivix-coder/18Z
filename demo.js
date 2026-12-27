@@ -793,7 +793,7 @@ window.Arena = (() => {
       const {role,edge,y,entrada,de,mx,clave}=reserve.shift();
       // `entrada` es la puerta por la que sube: sin ella se llega caminando desde fuera del cuadro, que en un vagón seria atravesar el
       // testero. `de` es de donde sale en la calle (game/entradas.js). El primerísimo ya está ahí cuando se abre la pelea.
-      const sale=de?{x:mx-route.cam,face:Math.sign(p.x-mx+route.cam)||1,nace:{de,t:0,x0:mx-route.cam+(de==='techo'?-70:0),y0:via.techo??Calle.TECHO,clave}}
+      const sale=de?{x:mx-route.cam,face:Math.sign(p.x-mx+route.cam)||1,nace:{de,t:0,x0:mx-route.cam+(de==='techo'?-70:0),y0:via.techo?.()??Calle.TECHO,clave}}
         :entrada!=null?{x:entrada,face:Math.sign(p.x-entrada)||1,nace:{de:'puerta',t:0}}
         :wave===1&&steps===0?{x:656,face:-edge}:Entradas.borde(edge,p.x);
       if(clave){(route.salio??={})[clave]=steps;(route.salioCara??={})[clave]=sale.face;}

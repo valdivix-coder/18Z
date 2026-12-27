@@ -1,23 +1,23 @@
 {
  "fecha": "27 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "Entra lo que dibujó el ilustrador",
+ "titulo": "Tres poderes nuevos y unas Ramadas con gente",
  "hecho": [
-  "Estatua viviente ilustrada, que ahora también se arregla la corona.",
-  "La Mon pega con su guitarra acústica: Guitarrazo. Mismo daño de siempre.",
-  "Zombi que sale de la alcantarilla, cuadro a cuadro.",
-  "Noticiero de las 08:12 nuevo, y la interferencia por fin se ve al cambiar de canal.",
-  "El caso de la lechuga: en la segunda tele y en un extra del quiosco. Y un rastro verde sin explicación."
+  "La Tía Evelyn hace rodar madejas de lana: los zombis quedan enredados.",
+  "El Boris tira un churrasco italiano a la cara. El zombi se saborea.",
+  "Tatán lanza dos tandas de fajos de billetes.",
+  "Ramadas: 49 zombis en vez de 11. Se levantan del pasto y saltan de los techos.",
+  "Publicada la B143, con lo que dibujó el ilustrador."
  ],
- "ahora": "B143 en el enlace de pruebas. La pública sigue en la B142.",
+ "ahora": "B144 en el enlace de pruebas. La pública es la B143.",
  "falta": {
   "cod": "",
   "arte": "El reportaje inicial completo y las hojas de pelea de los cuatro luchadores nuevos.",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "Prende el Guitarrazo manteniendo el puño, mira las teles de la Alameda y abre el extra del quiosco. ¿Da risa?",
+ "probar": "Prueba a los tres con el puño mantenido, y las Ramadas desde ELEGIR NIVEL. ¿Se abren al público?",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B143",
+ "boton": "JUGAR B144",
  "pausa": "La Camilita. Con lámina aprobada, faltan sus hojas: La Soa Jané, El Papito, La Abuela y La Fiera.",
  "cerradas": [
   "Ramadas",
