@@ -36,7 +36,7 @@
      version ni siquiera puede encontrarse.
    =================================================================== */
 var BUILD = "145";
-var SELLO = "8b8b3f105abe";   /* huella del armazon, ver herramientas/sellar.py */
+var SELLO = "971278b9fb08";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar
@@ -72,6 +72,7 @@ var ARMAZON = [
   "game/laminas.js?v=" + BUILD,
   "game/poderes.js?v=" + BUILD,
   "game/horda.js?v=" + BUILD,
+  "game/ritmo.js?v=" + BUILD,
   "demo.js?v=" + BUILD,
   "assets/logo.webp",
   "assets/intro-frame0.webp",

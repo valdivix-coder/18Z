@@ -273,7 +273,7 @@ const Ramadas=(()=>{
     ctx.restore();
   }
   return {id:'ramadas',etapa:3,puestos:PUESTOS,piezas:PIEZAS,lugares:LUGARES,carteles:CARTELES,lejos:LEJOS,pinta,franja,sectors,get,length,load,save,create,travel,visible,
-    avance,wave,cercos:CERCOS,tope,manos,ritmo,firmes,abalanza,tendidos,techo:()=>BASE-204,pista,aviso,recogidas,visita:VISITA,back,front,
+    avance,wave,cercos:CERCOS,tope,manos,ritmo,firmes,abalanza,tendidos,techo:()=>BASE-204,lumbre:(r,p)=>Math.max(0,...PUESTOS.filter(q=>q[0]==='parrilla').map(q=>.75*(1-Math.abs(q[1]-r.cam-p.x)/420))),pista,aviso,recogidas,visita:VISITA,back,front,
     assets:['ramadas-cielo','ramadas-01','ramadas-02'],music:'ramadas',title:'RAMADAS',aria:'Ramadas del Parque O’Higgins',
     goal:'Cruza las cuatro puertas hasta el arco de la Gran Fonda Gran',
     salida:{x:660,y:392},sigue:'fonda',bono:true,conserva:false,

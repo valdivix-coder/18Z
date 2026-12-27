@@ -775,11 +775,11 @@ var A = {
     for(var i=0;i<n;i++){ var w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.2; }
     return b;
   },
-  loopNoise:function(gain,type,freq,q){
+  loopNoise:function(gain,type,freq,q,donde){
     var s=this.ctx.createBufferSource(); s.buffer=this.noiseBuf(4); s.loop=true;
     var f=this.ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq; if(q) f.Q.value=q;
     var g=this.ctx.createGain(); g.gain.value=gain;
-    s.connect(f); f.connect(g); g.connect(this.bus); s.start();
+    s.connect(f); f.connect(g); g.connect(donde||this.bus); s.start();
     return {gain:g, filt:f};
   },
   lfo:function(target,rate,depth,base){
@@ -805,14 +805,16 @@ var A = {
     var t=this.ctx.currentTime;
     this.master.gain.setValueAtTime(0.0001,t);
     this.master.gain.linearRampToValueAtTime(this.on?0.85:0, t+0.28);
-    var fire=this.loopNoise(0.30,"lowpass",520);
+    // B145 · el fuego y el viento pasan cada uno por su propia llave: `lugar()` las abre o las cierra según dónde se está (game/ritmo.js)
+    this.fogon=this.ctx.createGain(); this.fogon.connect(this.bus); this.viento=this.ctx.createGain(); this.viento.connect(this.bus);
+    var fire=this.loopNoise(0.30,"lowpass",520,0,this.fogon);
     this.lfo(fire.gain.gain,0.13,0.11,0.30); this.lfo(fire.filt.frequency,0.09,190,520);
-    var far=this.loopNoise(0.085,"bandpass",1500,0.7); this.lfo(far.gain.gain,0.06,0.04,0.085);
+    var far=this.loopNoise(0.085,"bandpass",1500,0.7,this.fogon); this.lfo(far.gain.gain,0.06,0.04,0.085);
     var rum=this.ctx.createOscillator(), rg=this.ctx.createGain();
     rum.type="sine"; rum.frequency.value=34; rg.gain.value=0.11;
     rum.connect(rg); rg.connect(this.bus); rum.start();
     this.lfo(rg.gain,0.077,0.07,0.11);
-    var wind=this.loopNoise(0.05,"highpass",900); this.lfo(wind.gain.gain,0.041,0.035,0.05);
+    var wind=this.loopNoise(0.05,"highpass",900,0,this.viento); this.lfo(wind.gain.gain,0.041,0.035,0.05);
     var self=this;
     function every(min,max,fn){
       (function go(){
@@ -820,11 +822,18 @@ var A = {
           (min+Math.random()*(max-min))*1000); self.timers.add(id);
       })();
     }
-    every(0.10,0.55,function(){ self.crackle(); });
+    const pelea=()=>self.fighting&&!self.paused, en=(...c)=>c.includes(self.cue), afuera=()=>!en("tunel","ramadas","fonda");
+    every(0.10,0.55,function(){ if(Math.random()<self.lumbre)self.crackle(.6+.9*self.lumbre); if(self.lumbre>.85&&Math.random()<.5)self.crackle(1.3); });
     every(6.5,14,function(){ if(self.fighting && !self.paused) self.voice(13,Math.random()*960,.8,.16); });
-    every(9,20,function(){ self.siren(); });
-    every(13,26,function(){ self.chopper(); });
-    every(7,17,function(){ self.boomFar(); if(self.fighting&&!self.paused)self.fx("thunder",130); });
+    every(9,20,function(){ if(afuera())self.siren(); });
+    every(13,26,function(){ if(afuera())self.chopper(); });
+    every(7,17,function(){ if(afuera()){ self.boomFar(); if(pelea())self.fx("thunder",130); } });
+    // Lo que solo se oye en cada lugar, siempre bajito y nunca encima de un aviso
+    every(2.6,6.5,function(){ if(en("tunel")&&pelea())self.fx("gota",120+Math.random()*720); });
+    every(1.8,4.2,function(){ if(en("ramadas")&&pelea())self.fx("grillo",Math.random()<.5?90:870); });
+    every(12,24,function(){ if(en("ramadas")&&pelea())self.fx("chirrido",700); });
+    every(4,9,function(){ if(en("fonda")&&pelea())self.fx("copas",140+Math.random()*680); });
+    this.lugar();
     this.noise=this.ctx.createBuffer(1,this.ctx.sampleRate,this.ctx.sampleRate);
     const data=this.noise.getChannelData(0);
     for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
@@ -887,6 +896,7 @@ var A = {
     if(dura>2){this.largo=s;s.onended=()=>{if(this.largo===s)this.largo=null;};}      // la frenada larga se corta si se pausa o se sale
   },
   level:function(tau=.117){
+    this.alNivel?.();                                  // la percusión de la pelea calla en la pausa y bajo la radio (game/ritmo.js)
     if(this.paused){this.rodar(0);if(this.largo){try{this.largo.stop();}catch{}this.largo=null;}}
     if(!this.track)return;
     this.track.gain.cancelScheduledValues(this.ctx.currentTime);
@@ -906,6 +916,7 @@ var A = {
     this.fighting=$("album").hidden && !["cenizas","elenco"].includes(name);
     const epoch=++this.serial;
     if(!this.started)return;
+    this.lugar();this.alNivel?.();
     this.buffer(name).then(buffer=>{
       if(epoch!==this.serial)return;
       if(name==="cenizas"&&!ended&&!playing)return;
@@ -1090,9 +1101,20 @@ var A = {
         layer(1,780,200,.51,.29);layer(0,146,44,.57,.27);
         layer(1,4200,920,.23,.105);layer(0,220,73,.17,.19,.01,.029);break;
       case 'hurt': layer(1,630,120,.54,.38);layer(0,119,31,.48,.36);break;
-      case 'punch':
-        layer(1,2450,310,.48,.145);layer(0,196,65,.5,.14);
+      case 'punch': {                                         // B145 · tres puños distintos por turno: en una racha ya no suena siempre el mismo
+        const m=[1,.84,1.17][this.puño=((this.puño??-1)+1)%3];
+        layer(1,2450*m,310,.48,.145);layer(0,196*m,65,.5,.14);
         layer(1,4900,1500,.16,.058,.002,.011);break;
+      }
+      case 'remate':                                          // B145 · el golpe que lo bota: más grave, con el crujido y sin tapar lo que sigue
+        layer(1,1500,190,.46,.24);layer(0,124,36,.56,.34);
+        for(const [f,d] of [[2300,.012],[1700,.036],[2700,.058]])layer(1,f,f*.5,.2,.03,.002,d);
+        layer(1,4200,920,.18,.09);break;
+      case 'desploma':layer(0,92,38,.3,.2);layer(1,420,110,.26,.16,.006);layer(1,1500,520,.08,.14,.01,.05);break;      // B145 · el cuerpo llega al suelo
+      case 'gota':layer(0,1250,2350,.05,.055,.004);layer(0,1500,2700,.022,.05,.004,.11);break;
+      case 'grillo':for(const d of [0,.055,.11,.34,.395,.45])layer(0,4350,4290,.013,.034,.006,d);break;
+      case 'copas':layer(0,2793,2780,.034,.5,.002);layer(0,4186,4170,.02,.36,.002,.004);layer(0,3136,3120,.026,.42,.002,.13);break;
+      case 'chirrido':layer(0,560,820,.02,.42,.12);layer(0,1130,1610,.009,.4,.12);layer(0,790,520,.017,.5,.14,.5);break;      // la rueda, que nadie paró
       case 'click': {
         const root=293.665*2**(({tunel:-2,ramadas:3}[this.cue]||0)/12);
         layer(1,3100,850,.16,.047);layer(0,root,root/2,.14,.081);
@@ -1101,14 +1123,22 @@ var A = {
       }
     }
   },
-  crackle:function(){
+  // B145 · cuánto fuego y cuánto viento hay donde se está. `lumbre` va de 0 a 1 y la pone el juego según el fuego más cercano.
+  lumbre:1,
+  lugar:function(cerca){
+    const base={tunel:0,fonda:.12,ramadas:.25,cerro:.4}[this.cue],k=base===undefined?1:cerca===undefined?base:Math.max(base,Math.min(1,cerca));
+    this.lumbre=k;if(!this.fogon)return;
+    this.fogon.gain.setTargetAtTime(k*(this.cue==="cerro"?1.25:1),this.ctx.currentTime,.35);
+    this.viento.gain.setTargetAtTime({tunel:0,fonda:0}[this.cue]??1,this.ctx.currentTime,.5);
+  },
+  crackle:function(k=1){
     var t=this.ctx.currentTime, n=Math.floor(this.ctx.sampleRate*0.06);
     var b=this.ctx.createBuffer(1,n,this.ctx.sampleRate), d=b.getChannelData(0);
     for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,6);
     var s=this.ctx.createBufferSource(); s.buffer=b;
     var f=this.ctx.createBiquadFilter(); f.type="bandpass";
     f.frequency.value=1200+Math.random()*3200; f.Q.value=1.4;
-    var g=this.ctx.createGain(); g.gain.value=0.05+Math.random()*0.10;
+    var g=this.ctx.createGain(); g.gain.value=(0.05+Math.random()*0.10)*k;
     s.connect(f); f.connect(g); g.connect(this.bus); s.start(t);
   },
   siren:function(){
@@ -2048,5 +2078,6 @@ if("serviceWorker" in navigator &&
 <script src="game/laminas.js?v=145"></script>
 <script src="game/poderes.js?v=145"></script>
 <script src="game/horda.js?v=145"></script>
+<script src="game/ritmo.js?v=145"></script>
 <script src="demo.js?v=145"></script>
 </body></html>

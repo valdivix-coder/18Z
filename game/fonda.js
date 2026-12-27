@@ -28,7 +28,7 @@ const Fonda=(()=>{
       reservas:[{id:id+':0',x:start+260,w:130,y0:381,y1:392},{id:id+':1',x:start+1000,w:130,y0:381,y1:392}]};
   });
   // B145 · una pantalla más entre puerta y puerta (game/cercos.js)
-  const CERCOS=Cercos.lista([[1,1450,['walk','runner','walk']],[2,2850,['walk','walk','heavy']],[3,4250,['runner','walk','heavy']]]);
+  const CERCOS=Cercos.lista([[1,1450,['walk','runner','walk']],[2,2850,['walk','walk','heavy']],[3,4250,['runner','walk','heavy']],[4,5780,['walk','runner','heavy']]]);
   const GRIETA=sectors.length*ANCHO;                      // donde empieza el sector de la grieta
   sectors.push({id:'grieta',name:'La grieta',start:GRIETA,width:ANCHO,gate:GRIETA+ANCHO,tile:4,waves:[],
     exit:'clear',floor:[381,467],music:'fonda',reservas:[]});

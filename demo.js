@@ -921,7 +921,7 @@ window.Arena = (() => {
     if(e.hp<=0)bajaDe(e);
     if(kind==='hit')p.connected=true;
     if(now-lastImpact>.06){
-      A.fx(kind==='hit'&&!finisher?'punch':'kick',e.x);
+      A.fx(e.hp<=0&&!e.arbol?'remate':kind==='hit'&&!finisher?'punch':'kick',e.x);
       lastImpact=now;
     }
   }
@@ -1148,9 +1148,16 @@ window.Arena = (() => {
     return [{y:Estatua.LUGAR.y,estatua:()=>Estatua.dibuja(ctx,art[4+via.assets.indexOf('estatua-02')],route.estatua,Math.round(x),Estatua.LUGAR.y,hondo(Estatua.LUGAR.y),steps,REDUCE,route.propina)}];
   };
   const tirados=()=>(route&&via.tendidos?.(route)||[]).map(q=>({cuerpo:true,x:q.x,y:q.y,face:1,dir:1,heavy:q.role==='heavy',traza:null,stride:0,attack:0,desde:steps-30}));
+  // B145 · la música y el fuego siguen a la pelea (game/ritmo.js). Solo se avisa cuando algo cambió.
+  let lumbre=-1;
+  function sonidoTick(){
+    Ritmo.tension(!foes.length&&!reserve.length?0:route?.duelo||route?.tren||foes.some(e=>e.jefe||e.paco)?3:route?.cerco||foes.some(e=>e.horda)?2:1);
+    const v=route?Math.round((via.lumbre?.(route,p)??0)*10)/10:0;if(v!==lumbre){lumbre=v;A.lugar(v);}
+  }
   function caidosTick(){
     if(!restos.length)return;
     const c=piso();
+    if(restos.some(q=>steps-q.desde===CAIDO.baja))A.fx('desploma',restos.find(q=>steps-q.desde===CAIDO.baja).x-c);      // varios a la vez suenan una sola vez
     for(const q of restos)if(steps>=q.desde&&steps-q.desde<CAIDO.baja+6){q.x=capped(q.x+q.push*dt,c+36,c+924);q.push*=.86;}
     restos=restos.filter(q=>steps-q.desde<CAIDO.baja+CAIDO.queda+CAIDO.va&&q.x-c>-160&&q.x-c<1120);
   }
@@ -2212,7 +2219,7 @@ window.Arena = (() => {
     aliadoTick();
     advanceEffects();
     for(const q of tragos)q.k++;tragos=tragos.filter(q=>q.k<16);
-    foes=foes.filter(e=>e.hp>0||(yace(e),false));caidosTick();if(route)Publico.paso(route,via,foes,p);
+    foes=foes.filter(e=>e.hp>0||(yace(e),false));caidosTick();if(steps%12===0)sonidoTick();if(route)Publico.paso(route,via,foes,p);
     estatuaTick();const embobados=route?.via==='alameda'&&Estatua.hechiza(route.estatua);
     const ritmo=route&&!assisted&&via.ritmo?.(route)||1;
     for(const e of foes){

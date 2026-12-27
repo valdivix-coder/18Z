@@ -88,5 +88,7 @@ const Calle=(()=>{
       ctx.globalAlpha=.8;ctx.save();ctx.translate(x,y);ctx.rotate(g);ctx.scale(1,.35+.65*Math.abs(Math.sin(paso*.07+i)));ctx.fillStyle='#1a101e90';ctx.fillRect(-8,-5.5,16,11);ctx.fillStyle='#e6d7bd';ctx.fillRect(-7,-4.5,14,9);ctx.restore();}
     ctx.restore();
   }
-  return {fondo,suelo,fuego,cuanto,COSAS,PIEZAS,TECHO,PIE};
+  // Cuánto se oye el fuego desde aquí: manda la fogata más cercana, y las grandes se oyen de más lejos.
+  const lumbre=(r,p)=>Math.max(0,...COSAS.map(([x,,,f])=>f[0][2]/42*(1-Math.abs(x-r.cam-p.x)/620)));
+  return {fondo,suelo,fuego,lumbre,cuanto,COSAS,PIEZAS,TECHO,PIE};
 })();
