@@ -1,6 +1,6 @@
 # 18Z · Encargo nº 5: el siguiente nivel
 
-> **Reemplazado el 27 de diciembre por el [encargo nº 6](ENCARGO-6.md)**, que manda sobre el orden, la lista de piezas, los cuatro luchadores nuevos y El Boris, que ya no lanza churrascos. Este queda para las descripciones de sus fases 2, 3, 4, 5, 6 y 8.
+> **Reemplazado el 27 de diciembre por el [encargo nº 6](ENCARGO-6.md)**, que manda sobre el orden, la lista de piezas, los cuatro luchadores nuevos y los nombres de los poderes. El Boris ya no lanza churrascos: su arte lo hace Claude. Las 13:05 ya están en el juego. Este queda para las descripciones de sus fases 2, 3, 4, 5, 6 y 8.
 
 Para el modelo ilustrador de **Zombies en el 18**, un juego de peleas arcade chileno para celular en horizontal. Tu trabajo es llevar el arte al siguiente nivel, por fases, y dejar cada fase lista para entrar al juego.
 
@@ -125,6 +125,8 @@ Fijan el nivel de todo lo demás. Son la primera pieza de cada fase:
 ---
 
 ## Fase 2 · El reportaje inicial
+
+> **Al día (27 dic):** las 08:12 y las 13:05 ya están entregadas y dentro del juego. Las capturas de abajo son de antes.
 
 ![Hoy](referencias/encargo-5/hoy-noticieros.webp)
 
@@ -342,6 +344,8 @@ Cada diario necesita **su propia técnica**. Es lo que los hará distintos de ve
 ---
 
 ## Fase 6 · Los poderes
+
+> **Al día (27 dic):** manda la tabla de la fase 3 del [nº 6](ENCARGO-6.md). Lo de El Boris ya no vale: su arte es de Claude. El rayo de Falsate y El Toño lo dibuja el código. El poder de La Mami espera a Simón.
 
 **Ya se juegan con arte provisional** (B143 y B144): el Guitarrazo es tuyo; las madejas, el churrasco y los fajos los pintó Claude con código, sin poses nuevas. Juégalos antes de dibujar: lo que funciona es el ritmo y el chiste. Tú pones las poses y el dibujo.
 

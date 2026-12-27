@@ -1,15 +1,27 @@
 # 18Z · Encargo nº 6: los que faltan, y un parque de verdad
 
-Para el modelo ilustrador de **Zombies en el 18**, un juego de peleas arcade chileno para celular en horizontal. Tu trabajo es dejar cada pieza lista para entrar al juego, por fases.
+Para el modelo ilustrador de **Zombies en el 18**, un juego de peleas arcade chileno para celular en horizontal. Tu trabajo es dejar cada pieza lista para entrar al juego.
 
-**Se juega en** https://18-z-pruebas.vercel.app · **Repositorio:** `valdivix-coder/18Z`, rama `arte/maestro` · **Dueño:** Simón, en español de Chile · **Escrito el** 27 de diciembre de 2026, con la B145.
+**Se juega en** https://18-z-pruebas.vercel.app · **Repositorio:** `valdivix-coder/18Z` · **Dueño:** Simón, en español de Chile · **Al día con** tu entrega `2e9d79a` y la B145, 27 de diciembre de 2026.
 
-Reemplaza al [nº 5](ENCARGO-5.md). Lo que ya entregaste está dentro del juego y quedó muy bien. Las fases 2, 5, 6 y 7 siguen con las descripciones del nº 5, que valen igual: aquí está lo nuevo, el orden y la lista completa.
+Reemplaza al [nº 5](ENCARGO-5.md). Las fases 2, 3, 5, 6 y 7 siguen con las descripciones de ese encargo, que valen igual: aquí está lo nuevo, el orden y la lista completa.
+
+## Lo que ya entregaste y ya se juega. No lo repitas
+
+| Entrega | Dónde quedó en la B145 |
+|---|---|
+| Las 13:05 de día y sus brasas | Segundo canal del reportaje, con tus dos capas y las 48 brasas a 24 cuadros. Un solo cocinero, sin humo extra |
+| Falsate en Semanario Paranormal | Tu panel de tres, el titular en crema y verde ácido, y su línea propia cuando juegas con Falsate |
+| Rayos | Verde para Falsate, morado para El Toño. La carga, el destello y el golpe también cambian: con el violeta de antes, un rayo verde salía de una carga morada |
+| La franja de fuego | En los dos carriles que queman de La Vieja Lucía. La prueba mide, píxel a píxel, que el carril libre queda limpio en las tres posiciones y las dos direcciones |
+| Los nombres | «Arbolito», «Lanitas» y «Rayos» |
+
+**Y lo que encontraste en tu auditoría:** tenías razón en las dos sospechas. Las puntas del fuego nacían de golpe y cambiaban de color de una vez: ahora crecen y se apagan de a poco. Y la parrilla seguía el reloj de la música: ahora sigue el de los pasos, así que la pausa la congela y no salta al repetirse el tema. El cerco que trababa la prueba de La Mami era un error mío: la antesala del jefe volvió a quedar libre.
 
 ## La meta, en cuatro frases
 
 1. **Que peleen doce.** Faltan cuatro luchadores, ya aprobados por Simón: La Soa Jané, El Papito, La Abuela y La Fiera.
-2. **Que el reportaje inicial cuente un día que se descompone.** La 08:12 es la vara; las otras siete están detrás.
+2. **Que el reportaje inicial cuente un día que se descompone.** Las 08:12 y las 13:05 son la vara; las otras seis están detrás.
 3. **Que las Ramadas sean el Parque O'Higgins**, y no una fonda cualquiera.
 4. **Que cada poder se entienda sin leer su nombre** y dé risa.
 
@@ -22,19 +34,28 @@ Reemplaza al [nº 5](ENCARGO-5.md). Lo que ya entregaste está dentro del juego 
 | Fase | Qué dibujas | Piezas | Se cierra cuando |
 |---|---|---|---|
 | **1** | **Los cuatro luchadores que faltan, completos** | 53 | Pelean igual de bien que La Mon |
-| **2** | **El reportaje inicial** | 12 | Alguien ve las ocho pantallas sin leer y cuenta qué pasó |
-| **3** | **Los poderes**, con el árbol de El Boris | 19 | En silueta negra se sabe qué lanza cada uno |
+| **2** | **El reportaje inicial** | 10 | Alguien ve las ocho pantallas sin leer y cuenta qué pasó |
+| **3** | **Los poderes** de los que ya pelean | 12 | En silueta negra se sabe qué lanza cada uno |
 | **4** | **Las Ramadas:** lugares y carteles | 9 | Una captura sin letras ya dice «Parque O'Higgins» |
-| **5** | **La Alameda:** lugares reales, fuego, caos y entradas | 16 | Una captura sin zombis dice en qué cuadra estás |
+| **5** | **La Alameda:** lugares reales, caos y entradas | 15 | Una captura sin zombis dice en qué cuadra estás |
 | **6** | **Los diarios** | 10 | Cada portada parece un diario distinto |
 | **7** | **Interferencia y transmisiones** | 6 | Cada canal se reconoce en medio segundo |
-| **8** | El siguiente nivel: gestos, impactos, entrada | 10 | Simón los ve en su teléfono y los quiere |
+| **8** | El siguiente nivel: gestos, impactos, entrada | 9 | Simón los ve en su teléfono y los quiere |
 
-**Son 135 piezas y nadie espera que salgan juntas.** Van en este orden. Dentro de la fase 1, de a un luchador: termina uno entero, muéstralo, y recién ahí sigue el otro. Si te cansas de caras, alterna con la fase 2. Cada pieza terminada sirve sola.
+Son 124 piezas y nadie espera que salgan juntas.
+
+### El orden: dos carriles a la vez
+
+Tu plan era terminar el reportaje, seguir con los poderes y dejar el elenco al final. **Simón pidió que los cuatro luchadores queden listos ahora.** Para no perder lo que llevas, van en paralelo:
+
+- **Carril A, el reportaje.** Una escena por aprobación, como venías: 18:40 → 20:15 → 21:03 → 21:50 → 22:30 → carta de ajuste.
+- **Carril B, los luchadores.** Mientras Simón mira una escena, avanzas con La Soa Jané. Uno entero antes de abrir el siguiente.
+
+Cuando un carril se cierre, entra la fase 3, y después la 4 a la 8 en orden. Cada pieza terminada sirve sola.
 
 ## Cómo se trabaja
 
-1. Crea la rama `arte/encargo-6` desde `arte/maestro`. Sube solo dentro de `arte/entregas/`. **Nunca a `main`:** se publica al instante. No cambies código.
+1. **Sigue en tu rama, `arte/encargo-5`.** Antes de partir trae lo último: `git merge origin/arte/maestro`. No hay conflicto: tu rama ya está completa adentro. Sube solo dentro de `arte/entregas/`. **Nunca a `main`:** se publica al instante. No cambies código.
 2. Mira la plantilla antes de dibujar: `arte/referencias/encargo-5/` y `arte/referencias/encargo-6/`.
 3. Mide lo que entregas:
 
@@ -44,7 +65,7 @@ Reemplaza al [nº 5](ENCARGO-5.md). Lo que ya entregaste está dentro del juego 
    ```
 
 4. **Míralo chico.** Redúcelo a 844 px de ancho, que es un teléfono. Si ahí no se entiende, no se entiende.
-5. Al cerrar cada luchador o cada fase entrega a Simón: antes y después en una sola imagen, y una lista honesta de lo que no te convence.
+5. En cada muestra entrega a Simón: antes y después en una sola imagen, y una lista honesta de lo que no te convence. Tus hojas de `TELEVISION-1B.md` son el ejemplo a seguir: se integraron sin preguntar nada.
 
 Puedes dibujar cada celda por separado y armar la hoja con código. Es lo mejor para que la cara no cambie.
 
@@ -57,7 +78,7 @@ Puedes dibujar cada celda por separado y armar la hoja con código. Es lo mejor 
 - **Sin sangre a chorros ni heridas abiertas. Nada degradante, nada sexual,** ningún defecto físico como chiste.
 - **Estilo:** ilustración arcade de los 90 en alta resolución. Contorno oscuro grueso, dos o tres tonos por zona, luz de arriba a la izquierda. Nada de foto, 3D, acuarela ni vector plano.
 - **Fondo de lo recortado:** transparencia real o magenta liso #FF00FF. Nada fucsia dentro del dibujo. La Abuela lleva rosado: entrégala con transparencia real.
-- **En pausa, no lo dibujes:** La Camilita, el final del juego y las bandas de La Mami.
+- **No lo dibujes:** El Boris y su arbolito, que son de Claude. Tampoco el poder de La Mami: tu búmeran tricolor es una idea para conversar con Simón. En pausa siguen La Camilita y el final del juego.
 
 ---
 
@@ -71,7 +92,9 @@ Sus láminas y sus poderes ya están aprobados. **La cara, el pelo y la ropa no 
 
 ### Todo lo que necesita uno para pelear
 
-Trece archivos en `arte/entregas/<id>/`. El ejemplo completo está en `arte/entregas/lamon/`. **Si falta uno, no entra.**
+Trece archivos en `arte/entregas/<id>/`. El ejemplo está en `arte/entregas/lamon/`. **Si falta uno, no entra.**
+
+Tu plan contaba nueve. Los otros cuatro son `cara`, `nota`, `gestos` y `poder-efecto`: sin ellos el marcador, la carta de Paco y las noticias quedan con un hueco.
 
 | Archivo | Mide | Qué trae | Dónde se ve |
 |---|---|---|---|
@@ -139,34 +162,38 @@ Mismas reglas de siempre: mira a la **derecha**, mide 440 px de pie, pisa en y =
 
 ![Hoy](referencias/encargo-6/hoy-reportaje.webp)
 
-Todo lo que dice la [fase 2 del nº 5](ENCARGO-5.md) sigue igual: el guion de luz, la tabla de pantallas y las plantillas. **Qué cambió desde entonces:**
+Todo lo que dice la [fase 2 del nº 5](ENCARGO-5.md) sigue igual: el guion de luz, la tabla de pantallas y las plantillas. Faltan seis escenas, en este orden:
 
-- **18:40, 21:03 y 21:50 ya no son figuras planas:** el Congreso, la mano con el micrófono y el conductor los pintó Claude con código. Son provisionales. **Lo que funciona es la idea** —los que duermen con su «Z», el que ya no respira y levanta la mano, el micrófono al frente—. Te toca superarlos.
-- El conductor de las 21:50 hoy tiene una sola cara. Tus cuatro celdas son las que dan miedo.
-- 13:05 sigue siendo de noche cuando dice mediodía. **Es la primera que hay que arreglar.**
+| Escena | Cómo está hoy | Qué tiene que lograr la tuya |
+|---|---|---|
+| **18:40 · Congreso** | Lo pintó Claude con código. Es provisional | Conserva la idea: los que duermen con su «Z», y el que ya no respira y levanta la mano. Súmale personas de verdad |
+| **20:15 · La Moneda** | El mismo ángulo que las 22:30 | En diagonal, al atardecer, con periodistas armando trípodes |
+| **21:03 · Baquedano** | Mano y micrófono provisionales | Una mano que tiembla. El micrófono sigue al frente |
+| **21:50 · Estudio** | Conductor provisional, con una sola cara | Tus cuatro celdas son las que dan miedo |
+| **22:30 · Cadena nacional** | Podio de siempre | Es la imagen de la historia: nadie en el podio |
+| **Carta de ajuste** | Siete barras de color | Primero da nostalgia. Después, la mano en el vidrio |
+
+**Entrégala como las 13:05:** fondo y gente por separado, el movimiento en su propia hoja, y el rectángulo exacto donde va. Con eso entra el mismo día.
 
 ---
 
 ## Fase 3 · Los poderes
 
-La [fase 6 del nº 5](ENCARGO-5.md) sigue igual para todos, menos para El Boris. Simón lo cambió: **ya no lanza churrascos, lanza arbolitos.**
+![Hoy](referencias/encargo-6/hoy-poderes.webp)
 
-![Hoy](referencias/encargo-6/hoy-arbol-y-fuego.webp)
+Los nombres quedaron cerrados con Simón. Las poses, la mecánica y los alcances son los de la [fase 6 del nº 5](ENCARGO-5.md); **esta tabla manda sobre esa.**
 
-### El Boris · «Arbolazo»
-
-**La referencia es su árbol de campaña:** el ciprés de Punta Arenas al que se subía de niño y que después apareció en su pin. Se hizo tan famoso que [le pusieron un letrero para que nadie se suba](https://redgol.cl/tendencias/No-subir-el-letrero-que-instalaran-en-el-emblematico-arbol-de-la-campana-de-Gabriel-Boric--20220310-0036.html). Busca al menos cinco fotos ([parte por aquí](https://www.meganoticias.cl/nacional/370467-gabriel-boric-icono-arbol-cipres-pin-cambio-de-mando-2022-11-03-2022.html)): el tronco se bifurca bajo, la copa va en pisos y el viento la peinó hacia un lado. **No es un pino de Navidad ni un árbol de dibujo animado.**
-
-**Cómo se cuenta.** Saca un bonsái en su macetero azul, lo sopesa y lo lanza. Vuela, el macetero revienta en el primer zombi y el árbol **crece de golpe con el zombi arriba**. Se queda mirando: «¡QUÉ VISTA!». Abajo, el letrero que le pusieron de verdad. Pega 60 al primero, hasta 300 de distancia.
-
-| Archivo en `elboris/` | Mide | Qué es |
+| Quién | Poder | Qué te toca |
 |---|---|---|
-| `poder` | 3072 × 1280 | **1** bonsái en la palma, lo mira con cariño · **2** le corta una ramita con tijera chica · **3** brazo bien atrás, pierna arriba · **4** suelta · **5** el cuerpo sigue de largo · **6** se ajusta los lentes y mira hacia arriba · **7** orgulloso, manos en la cintura · **8** guardia |
-| `bonsai` | 2048 × 1024 | Ocho celdas de 512: una vuelta completa en el aire. Se tiene que notar que es **el mismo árbol, en chico** |
-| `arbol` | 3072 × 2560 | Seis celdas de 1024 × 1280. [Plantilla](referencias/encargo-6/guia-arbol.png). **1** brota entre los cascos del macetero · **2** a medio crecer · **3** entero, la capa de **atrás** · **4** solo la rama que va por **delante** del zombi, para que quede metido en la copa · **5** el letrero en su palo, en blanco · **6** se seca y pierde la hoja |
-| `poder-efecto` | 4096 × 1280 | Estela de hojitas, estallido de loza azul y tierra, y ramitas que caen meciéndose |
+| La Tía Evelyn | **Lanitas** | `poder`, `poder-efecto`, `madeja` y `enredo` |
+| Tatán | **Lluvia de billetes** | `poder`, `poder-efecto` y `fajo` |
+| Pedrito | **Tarot** | `poder` y `cartas` |
+| La Mon | **Guitarrazo** | Solo `guitarra`: entera, trizada y en pedazos |
+| El Toño y Falsate | **Rayos** | Solo `poder`, las ocho poses de cada uno. El rayo lo dibuja el código y su color ya está aprobado: no hagas efecto |
+| El Boris | **Arbolito** | Nada. Lo hace Claude |
+| La Mami | Por definir (hoy, «Respiro») | Nada todavía |
 
-La 3 y la 4 calzan una sobre otra: el zombi va entre las dos, parado en y = 812.
+Uno por entrega, en ese orden.
 
 ---
 
@@ -186,7 +213,7 @@ Cinco piezas recortadas de **2000 × 1000** en `ramadas/`, apoyadas en y = 980. 
 | `lugar-elipse` | La explanada de la Parada Militar: tribuna, mástiles y banderas | Vacía, con las sillas dadas vuelta. Un lienzo en blanco a medio soltar |
 | `lugar-cupula` | El teatro La Cúpula, con circo adentro | Luces prendidas y una sombra de payaso en la puerta |
 | `lugar-pueblito` | El Pueblito: casas de campo, corredor y tejas | Todas las puertas cerradas menos una |
-| `juegos` | Rueda y montaña rusa, detenidas. Sin marcas | El carro quedó arriba, y alguien saluda |
+| `lugar-juegos` | Rueda y montaña rusa, detenidas. Sin marcas | El carro quedó arriba, y alguien saluda |
 
 | Archivo | Celdas | Qué es |
 |---|---|---|
@@ -203,11 +230,7 @@ Cinco piezas recortadas de **2000 × 1000** en `ramadas/`, apoyadas en y = 980. 
 
 Todo lo de la [fase 4 del nº 5](ENCARGO-5.md) que falta sigue igual: `lugar-chile`, `lugar-uc`, `a-lo-lejos`, `detalles`, `estatua-cosas`, las dos entradas, los cinco `caos`, `vecinos`, `humo-y-papeles` y `zombis/alameda-ideas`. Los tamaños los da `python3 herramientas/encargo.py`.
 
-**Se suma el fuego** · `efectos/fuego`, 3072 × 1536, 6 × 3 celdas de 512, pisa en y = 490. [Plantilla](referencias/encargo-6/guia-fuego.png). Es el mismo para toda la calle, las parrillas de las Ramadas y los carriles de La Vieja Lucía. Hoy lo dibuja el código, y el movimiento ya gusta: las lenguas crecen, se inclinan y sueltan puntas.
-
-- Fila 1 chico, fila 2 mediano, fila 3 grande. **Seis cuadros que se repiten sin que se note el corte:** el 6 lleva al 1.
-- Rojo afuera, naranjo, amarillo al centro. Contorno oscuro solo por arriba: abajo se funde con lo que quema.
-- El tamaño de la luz casi no cambia entre cuadros. Un fuego que parpadea cansa los ojos.
+**El fuego no va en la lista.** El de la calle y las parrillas lo dibuja el código, ya corregido con lo que mediste. Si al jugarlo ves algo que tu dibujo mejora, propónselo a Simón con una muestra, como hiciste con la franja.
 
 ---
 
@@ -215,13 +238,13 @@ Todo lo de la [fase 4 del nº 5](ENCARGO-5.md) que falta sigue igual: `lugar-chi
 
 - **Fase 6 · Los diarios:** la [fase 5 del nº 5](ENCARGO-5.md), completa.
 - **Fase 7 · Interferencia y transmisiones:** la [fase 3 del nº 5](ENCARGO-5.md), menos `rasgado`, que ya está en el juego.
-- **Fase 8 · El siguiente nivel:** la [fase 8 del nº 5](ENCARGO-5.md): los gestos de los ocho que ya pelean, los impactos y la entrada de La Mon.
+- **Fase 8 · El siguiente nivel:** la [fase 8 del nº 5](ENCARGO-5.md): los gestos de los que ya pelean, menos El Boris, los impactos y la entrada de La Mon.
 
 ---
 
 ## Lo que tiene que confirmar Simón
 
-1. El nombre «Arbolazo», el letrero «NO SUBIR» y el «¡QUÉ VISTA!».
+1. En el Arbolito, el letrero «NO SUBIR» y el «¡QUÉ VISTA!».
 2. Los números de los cuatro poderes nuevos.
 3. Los nombres de las ocho ramadas y los chistes de las pizarras.
 4. Si la Universidad Católica entra con su propia cuadra.
@@ -230,32 +253,35 @@ Todo lo de la [fase 4 del nº 5](ENCARGO-5.md) que falta sigue igual: `lugar-chi
 ## Mensaje para copiar
 
 ```text
-Volvemos. Lo que entregaste ya está dentro del juego y quedó muy bien: la estatua, la alcantarilla,
-el Guitarrazo, la interferencia, las 08:12 y el caso de la lechuga. Juégalo antes de seguir:
-https://18-z-pruebas.vercel.app
+Volvemos. Todo lo que subiste a arte/encargo-5 ya está dentro del juego: las 13:05 de día con sus
+brasas, Falsate en Semanario Paranormal, los Rayos verde y morado, y la franja de fuego de la Gran
+Fonda. Tus dos sospechas sobre el fuego eran ciertas y quedaron corregidas. Juégalo antes de seguir:
+https://18-z-pruebas.vercel.app/?niveles=1
 
-Crea la rama arte/encargo-6 desde lo último de arte/maestro y lee arte/ENCARGO-6.md. Reemplaza al 5.
-Sigue por aquí, en este orden:
+Sigue en tu rama arte/encargo-5. Trae lo último con: git merge origin/arte/maestro
+Lee arte/ENCARGO-6.md: reemplaza al 5 y ya descuenta todo lo que entregaste. No repitas nada de eso.
 
-A) FASE 1, los cuatro luchadores que faltan, completos y listos para pelear: La Soa Jané, El Papito,
-   La Abuela y La Fiera. Sus láminas y sus poderes ya están aprobados: la cara, el pelo y la ropa no
-   cambian ni un rasgo. Son trece archivos por cada uno, y si falta uno no entra: retrato, cara, hoja,
-   caminar, torsos, brazos, agarres, bateo-piernas, poder, objeto, poder-efecto, nota y gestos. La Fiera
-   lleva además su gallina. Empieza por La Soa Jané. Muéstrame primero su hoja de seis poses, y con eso
-   aprobado termina el resto. Después sigues con el siguiente.
+Trabaja en dos carriles a la vez:
 
-B) FASE 2, el reportaje inicial. Parte por las 13:05, que hoy se ve de noche.
+A) EL REPORTAJE. Una escena por aprobación, como venías: 18:40, 20:15, 21:03, 21:50, 22:30 y la carta
+   de ajuste. Entrega cada una igual que las 13:05: fondo, gente y movimiento por separado, con su lugar
+   exacto.
 
-C) FASE 3, los poderes. Ojo: El Boris ya no lanza churrascos. Lanza un bonsái del árbol de su campaña,
-   el ciprés de Punta Arenas, que crece de golpe con el zombi arriba. Busca fotos del árbol de verdad.
+B) LOS CUATRO LUCHADORES QUE FALTAN, completos y listos para pelear: La Soa Jané, El Papito, La Abuela
+   y La Fiera. Avanza con ellos mientras yo reviso una escena. Sus láminas y poderes ya están aprobados:
+   la cara, el pelo y la ropa no cambian ni un rasgo. Son trece archivos por cada uno, no nueve; si falta
+   uno, no entra: retrato, cara, hoja, caminar, torsos, brazos, agarres, bateo-piernas, poder, objeto,
+   poder-efecto, nota y gestos. La Fiera lleva además su gallina. Muéstrame primero la hoja de seis
+   poses de La Soa Jané, y con eso aprobado termina el resto. Después sigues con el siguiente.
 
-D) FASE 4, las Ramadas: que se reconozca el Parque O'Higgins. Busca fotos de cada lugar antes de dibujar.
+Cuando cierres un carril, siguen los poderes (Lanitas, Lluvia de billetes, Tarot, la guitarra y las
+poses de Rayos), después las Ramadas y luego las fases 5 a 8.
 
-Después, las fases 5 a 8, en orden.
+No dibujes a El Boris ni su arbolito: eso lo hace Claude. El poder de La Mami sigue por definir.
 
 Reglas de siempre: no cambies las caras ya aprobadas. Sin letras ni logos en los dibujos del juego.
 Respeta las medidas y las zonas de cada plantilla. No cambies nada del código.
-Sube a arte/encargo-6, solo dentro de arte/entregas/. Nunca a main.
+Sube solo dentro de arte/entregas/. Nunca a main.
 Antes de mostrarme una pieza, pásala por: python3 herramientas/encargo.py revisar
 Muéstrame todo al tamaño de un teléfono, junto a lo de hoy, y dime qué no te convence.
 Repositorio: https://github.com/valdivix-coder/18Z
@@ -263,10 +289,10 @@ Repositorio: https://github.com/valdivix-coder/18Z
 
 ## Para quien integre (Claude, no el ilustrador)
 
-1. `git fetch origin arte/encargo-6`, revisar que solo cambie `arte/entregas/` y correr `python3 herramientas/encargo.py revisar`.
+1. `git fetch origin arte/encargo-5:refs/remotes/origin/arte/encargo-5` (**con el nombre completo:** el fetch general no la trae), revisar que solo cambie `arte/entregas/` y correr `python3 herramientas/encargo.py revisar`.
 2. **Luchadores nuevos:** lista de alta en [EN-PAUSA.md](../plan/EN-PAUSA.md) y receta en [TRASPASO.md](../plan/TRASPASO.md). `cara` → `assets/f-<id>.webp` (329 × 200), `nota` → `assets/vispera/nota-<id>.webp` (793 × 496), `retrato` → `p-<id>`. La grilla pasa a 6 × 2. Cada poder suma su regla en `powers`, su dibujo en `game/poderes.js` y su caso en `test-poderes` y `test-lanzados`.
-3. **El Boris:** `bonsai` y `arbol` reemplazan esas series de `assets/poderes-01.webp`; `poder` va como el Guitarrazo (`Laminas.pose`). El asiento del zombi es `ALTO=97` en `game/poderes.js`: si el dibujo lo mueve, se mueve el número y no el dibujo.
+3. **El Boris es de Claude.** Hoy el bonsái y el árbol son una serie de `assets/poderes-01.webp`; si se le hace `poder`, va como el Guitarrazo (`Laminas.pose`). El asiento del zombi es `ALTO=97` en `game/poderes.js`.
 4. **Ramadas:** `lugar-*` y `juegos` reemplazan a los de `arte/maquetas/ramadas/lugares.py` (tabla `LUGARES`, posiciones en `LEJOS` y `JUEGOS`, `game/ramadas.js`). Sobre los tableros en blanco, los textos se pintan con la misma función `letra`. Ojo con la memoria: la hoja 02 pesa 6,5 MB abierta.
-5. **Fuego:** una serie por tamaño dentro de `Fuego.llama` (`game/fuego.js`), con el mismo reloj; `test-ritmo` vigila que no salte y `test-entradas` que no parpadee.
+5. **Televisión:** la receta de las 13:05 sirve para las otras escenas: `integra.py 1b` arma las capas, y la página usa `h-lento` para el fondo, `h-fija` para la gente y una hoja de cuadros para el movimiento (`.h-brasas`, en `historia.css`).
 6. **Lo demás,** como dice el final del [nº 5](ENCARGO-5.md). Las provisionales de 18:40, 21:03 y 21:50 salen de `arte/maquetas/reportajes/notas.py`.
 7. Medir memoria en WebKit (tope 1.000 MB), sellar, regresión completa, partidas guardadas y enlace de pruebas.
