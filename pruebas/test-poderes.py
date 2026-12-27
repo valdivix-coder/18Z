@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     ok(r == [36, .55, 164], "la habilidad de una no contamina a la siguiente: La Mon sigue igual", r)
     r = run("p.inv=1e9;foes=[Z(70,{cool:99})];press('hit');let n=0;while(n<200&&!p.usedPower&&!p.magic){n++;tick();}release('hit');return p.magic")
     ok(r == lam, "la recarga es la comun", [r, lam])
-    # ---------- C02 · El Boris, «Portazo»: 60 al primero a 180 de frente, fondo 33, 12 pasos mas de recuperacion ----------
+    # ---------- C02 · El Boris, «Italiano» (hasta la B143, «Portazo»): 60 al primero a 180 de frente, fondo 33, 12 pasos mas de recuperacion ----------
     abre("elboris")
     for f in (1, -1):
         r = run("p.face=%d;const f=p.face;foes=[Z(f*150),Z(f*90),Z(f*-40),Z(f*60,{y:p.y+34})];castPower();return foes.map(e=>[100-e.hp,Math.round((e.x-p.x)*f)])" % f)
@@ -57,16 +57,16 @@ with sync_playwright() as pw:
     r = run("foes=[Z(80,{y:p.y+33}),Z(70,{y:p.y+34})];castPower();return foes.map(e=>100-e.hp)")
     ok(r == [60, 0], "el fondo es 33", r)
     r = run("foes=[Z(60,{hp:0}),Z(90)];castPower();return [100-foes[1].hp,kills]")
-    ok(r == [60, 0], "un caido no hace de puerta", r)
+    ok(r == [60, 0], "un caido no ataja el churrasco", r)
     r = run("foes=[Z(90,{heavy:true,guard:true,hp:60})];castPower();return [foes[0].guard,foes[0].hp]")
     ok(r == [False, 0], "rompe la guardia y tumba a un pesado", r)
     cb = run("attack('power');const a=p.cool-p.attack;p.attack=p.cool=0;attack('hit');const b=p.cool-p.attack;p.attack=p.cool=0;attack('kick');return [a,b,p.cool-p.attack]")
     ok(cb == [20, 7, 13], "12 pasos mas de recuperacion SOLO en el especial; puño y patada no cambian", cb)
-    r = run("for(const toco of [0,1]){foes=toco?[Z(90)]:[];cards=[];castPower();for(let i=0;i<16;i++){draw();advanceEffects();}}return cards.length")
-    ok(r == 0, "la puerta se dibuja, con y sin blanco, y desaparece", r)
-    # ---------- D01 · Tatán, «Destello»: dos anillos de 18 separados 15 pasos, radio 135; la aureola es solo dibujo ----------
+    r = run("for(const toco of [0,1]){foes=toco?[Z(90)]:[];cards=[];castPower();for(let i=0;i<44;i++){draw();advanceEffects();}}return cards.length")
+    ok(r == 0, "el churrasco se dibuja, con y sin blanco, y desaparece", r)
+    # ---------- D01 · Tatán, «Lluvia de billetes» (antes «Destello»): dos tandas de 18 separados 15 pasos, radio 135; la aureola es solo dibujo ----------
     abre("tatan")
-    r = run("p.inv=1e9;foes=[Z(90,{cool:99}),Z(-130,{cool:99}),Z(137,{cool:99}),Z(20,{y:p.y+52,cool:99})];castPower();freeze=0;const o=[foes.map(e=>100-e.hp)];for(let i=0;i<14;i++){advanceEffects();}o.push(foes.map(e=>100-e.hp));advanceEffects();o.push(foes.map(e=>100-e.hp));for(let i=0;i<40;i++)advanceEffects();o.push(foes.map(e=>100-e.hp),cards.length);return o")
+    r = run("p.inv=1e9;foes=[Z(90,{cool:99}),Z(-130,{cool:99}),Z(137,{cool:99}),Z(20,{y:p.y+52,cool:99})];castPower();freeze=0;const o=[foes.map(e=>100-e.hp)];for(let i=0;i<14;i++){advanceEffects();}o.push(foes.map(e=>100-e.hp));advanceEffects();o.push(foes.map(e=>100-e.hp));for(let i=0;i<41;i++)advanceEffects();o.push(foes.map(e=>100-e.hp),cards.length);return o")
     ok(r == [[18, 18, 0, 0], [18, 18, 0, 0], [36, 36, 0, 0], [36, 36, 0, 0], 0], "dos golpes de 18 a los dos lados, el segundo justo a los 15 pasos, y nunca un tercero; fuera de 135 nada", r)
     r = run("foes=[Z(60,{hp:18}),Z(-60,{hp:30})];castPower();const a=kills;for(let i=0;i<30;i++)advanceEffects();return [a,kills]")
     ok(r == [1, 2], "no duplica bajas: quien cae con el primero no vuelve a caer con el segundo", r)
@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     ok(co == [6, 8, True, True], "la aureola tiene su lugar medido en las seis poses y los ocho cuadros de la marcha", co)
     r = run("for(const k of ['hit','kick','power']){cards=[];attack(k);for(let i=0;i<30;i++){draw();advanceEffects();}}return cards.length")
     ok(r == 0, "se dibuja y termina solo", r)
-    # ---------- D02 · La Tía Evelyn, «Barrido»: 30 de frente hasta 205, fondo 45; bota ----------
+    # ---------- D02 · La Tía Evelyn, «Madejazo» (antes «Barrido»): 30 de frente hasta 205, fondo 45; bota ----------
     abre("tiaevelyn")
     for f in (1, -1):
         r = run("p.face=%d;const f=p.face;foes=[Z(f*90),Z(f*204),Z(f*207),Z(f*-40),Z(f*60,{y:p.y+44}),Z(f*60,{y:p.y+47})];castPower();return foes.map(e=>[100-e.hp,e.botado>steps])" % f)
@@ -90,7 +90,7 @@ with sync_playwright() as pw:
     r = run("foes=[Z(60,{runner:true,dash:9})];castPower();return [foes[0].dash,foes[0].hp]"); ok(r == [0, 70], "tumba a un corredor en plena carrera", r)
     r = run("foes=[Z(60,{heavy:true,guard:true})];castPower();return [foes[0].guard,foes[0].hp]"); ok(r == [False, 70], "rompe la guardia", r)
     r = run("foes=[Z(60,{paco:1,heavy:true,blindado:true,guard:false,hp:240,abre:0,golpes:0,ultimo:-999})];castPower();return [foes[0].hp,!!foes[0].botado]"); ok(r == [210, False], "a Paco Zombie le duele, pero no lo bota", r)
-    r = run("foes=[Z(60)];castPower();for(let i=0;i<50;i++){draw();advanceEffects();steps++;}return cards.length"); ok(r == 0, "la escoba y la caída se dibujan y terminan solas", r)
+    r = run("foes=[Z(60)];castPower();for(let i=0;i<50;i++){draw();advanceEffects();steps++;}return cards.length"); ok(r == 0, "las madejas y la caída se dibujan y terminan solas", r)
     ok(pg.evaluate("GRILLA.length===8 && GRILLA.every(h=>h.power) && GRILLA.find(h=>h.id==='falzate').ability==='rayo'"), "ocho fichas jugables")
     abre("falzate")
     for lado in (1,-1):

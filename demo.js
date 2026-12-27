@@ -403,12 +403,12 @@ window.Arena = (() => {
     // C01 · La Mami: pega poco y manda a todos a tomar aire. A quien alcanza le corta el ataque que preparaba y no
     // vuelve a empezar otro hasta `calma` segundos despues. No cura ni cambia la recarga.
     respiro:{damage:18,rx:155,ry:55,push:0,calma:1.5},
-    // C02 · El Boris: le cierra la puerta en la cara al PRIMERO que tenga delante. El mas fuerte de todos, a uno solo, y
+    // C02 · El Boris (B144, «Italiano»): le revienta un churrasco en la cara al PRIMERO que tenga delante. El mas fuerte de todos, a uno solo, y
     // deja 12 pasos mas de recuperacion: si no hay nadie, se nota.
     portazo:{damage:60,reach:180,width:33,push:60,primero:true,recupera:12},
-    // D01 · Tatán: la aureola se enciende y suelta DOS anillos de luz, el segundo 15 pasos despues. Cada uno pega una vez.
+    // D01 · Tatán (B144, «Lluvia de billetes»): dos tandas de fajos alrededor, la segunda 15 pasos despues. Cada una pega una vez.
     destello:{damage:18,rx:135,ry:50,push:0,otra:15,vida:27},
-    // D02 · La Tía Evelyn: pasa la escoba a ras de suelo. A quien alcanza de frente lo bota y lo deja `bota` segundos en el
+    // D02 · La Tía Evelyn (B144, «Madejazo»): hace rodar tres madejas de lana. A quien alcanza de frente lo bota y lo deja `bota` segundos en el
     // piso (no a jefes): pega menos que el rayo, pero compra tiempo contra un grupo.
     rayo:{damage:36,reach:335,width:34,push:12,vida:12},
     barrido:{damage:30,reach:205,width:45,push:26,bota:.7}
@@ -648,6 +648,7 @@ window.Arena = (() => {
       else if(Aliados.lista(q)){Aliados.hojas[q]=null;images.delete(f);listas.delete(f);}      // y al irse a otro lado, se suelta
     }
     guitarrazo=null;                                          // B143: sin sus hojas, La Mon pelea con el dibujo de antes
+    Poderes.hoja=null;if(Poderes.QUIEN[hero.id]===hero.ability)load('poderes-01').then(img=>{if(run===serial)Poderes.hoja=img;}).catch(()=>{});      // B144: sin ella se ve la franja o el óvalo de siempre
     if(hero.ability==='voz')Promise.all([load('guitarrazo-01'),load('acorde-01')]).then(([cuerpo,acorde])=>{if(run===serial)guitarrazo={cuerpo,acorde};}).catch(()=>{});
     if(hero.id!=='falzate')load('piezas-'+hero.id+'-01').then(img=>{if(run===serial)piezas=img;}).catch(()=>{});
     try{
@@ -1131,9 +1132,10 @@ window.Arena = (() => {
   const CAIDO={baja:11,queda:60,va:24,tope:6};
   let restos=[];
   const piso=()=>route&&via!==Metro&&via!==Linea2?route.cam:0;
+  const enSuelo=c=>({...c,x:c.x+c.piso-piso()});      // B144: lo que queda en el suelo no camina con la cámara
   function yace(e){
     if(e.paco||e.jefe||e.tren)return;
-    restos.push({cuerpo:true,x:piso()+e.x,y:e.y,face:e.face,dir:Math.sign(e.push)||-e.face||1,push:e.push||0,heavy:e.heavy,blindado:e.blindado,agente:e.agente,dama:e.dama,traza:e.traza,stride:0,attack:0,desde:steps});
+    restos.push({cuerpo:true,x:piso()+e.x,y:e.y,face:e.face,dir:Math.sign(e.push)||-e.face||1,push:e.push||0,heavy:e.heavy,blindado:e.blindado,agente:e.agente,dama:e.dama,traza:e.traza,lana:e.lana,palta:e.palta,stride:0,attack:0,desde:steps});
     if(restos.length>CAIDO.tope)restos.shift();
   }
   // Los que están tirados en la Alameda desde antes de llegar: el mismo dibujo, quieto, hasta que les toca levantarse.
@@ -1485,7 +1487,7 @@ window.Arena = (() => {
       if(p.age!==m.wind)return;
       p.magic=recharge;
       p.usedPower=true;castPower();
-      A.fx(hero.ability==='voz'?'guitarra':'power',p.x); return;
+      A.fx({voz:'guitarra',barrido:'lana',portazo:'churrasco',destello:'billetes'}[hero.ability]||'power',p.x); return;
     }
     const alcance=m.range*hondo(p.y);
     const dano=p.mv?m.damage:p.kind==='hit'&&p.combo===2?32:m.damage;
@@ -1530,13 +1532,19 @@ window.Arena = (() => {
   let guitarrazo=null;
   const pasosPoder=()=>p.kind==='power'&&p.cool>0?moves.power.wind+moves.power.active+moves.power.recover+(powers[hero.ability].recupera||0)-p.cool+1:-1;
   function poseGuitarra(){
-    if(!guitarrazo||hero.ability!=='voz'||p.hurt||p.recover||p.grip||p.dodge||p.eq||p.arma||route?.tren?.tira||route?.fin)return -1;
+    if(!guitarrazo||hero.ability!=='voz'||ocupado())return -1;
     const n=pasosPoder();if(n>0&&(p.attack||!p.moving))return Laminas.pose(n);
-    return held>10&&!fired&&!p.magic&&!p.attack&&!p.moving?Laminas.carga(held-11,REDUCE):-1;
+    return cargando()?Laminas.carga(held-11,REDUCE):-1;
+  }
+  const ocupado=()=>!!(p.hurt||p.recover||p.grip||p.dodge||p.eq||p.arma||route?.tren?.tira||route?.fin),cargando=()=>held>10&&!fired&&!p.magic&&!p.attack&&!p.moving;
+  // B144 · Lo que La Tía Evelyn, El Boris y Tatán sostienen mientras cargan, hasta el paso en que lo sueltan. -1: nada en la mano.
+  function manoPoder(){
+    if(!Poderes.es(hero.ability)||ocupado())return -1;
+    return p.kind==='power'&&p.attack&&p.age<moves.power.wind?chargeTime-11:cargando()?held-11:-1;
   }
   function castPower(){
     const type=hero.ability, spec=powers[type];
-    cards.push({type,base:p.x,x:p.x,y:p.y,dir:p.face,seen:new Set(),age:0});
+    cards.push({type,base:p.x,x:p.x,y:p.y,dir:p.face,seen:new Set(),age:0,piso:piso()});
     if(type==='tarot')return;
     pegaPoder(spec);
   }
@@ -1555,6 +1563,7 @@ window.Arena = (() => {
       damage(e,spec.damage,dir,'power');
       if(spec.calma&&!e.jefe)e.cool=Math.max(e.cool,spec.calma);
       if(spec.bota&&!e.jefe&&!e.paco&&e.hp>0){e.hurt=spec.bota;e.botado=steps+Math.round(spec.bota*60);e.haciaDonde=dir;}
+      if(spec===powers.barrido&&!e.jefe&&!e.paco)e.lana=steps+Math.round(spec.bota*60);if(spec===powers.portazo)e.palta=steps+150;      // B144: solo dibujo
       e.push=0;
       e.x=capped(e.x+dir*spec.push,...Entradas.topes(e));
     }
@@ -1574,7 +1583,7 @@ window.Arena = (() => {
         }
       }
     }
-    cards=cards.filter(c=>c.type==='tarot'?c.age*spec.speed*dt<spec.length:c.age<(powers[c.type].vida||16));
+    cards=cards.filter(c=>c.type==='tarot'?c.age*spec.speed*dt<spec.length:c.age<(Poderes.es(c.type)?Poderes.VIDA[c.type]:powers[c.type].vida||16));
   }
   function hurtPlayer(e,amount){
     if(p.inv)return;
@@ -2517,32 +2526,12 @@ window.Arena = (() => {
   const CASCO={elboris:[-18,13,.82,-.06],eltono:[-17,10,.8,-.06],falzate:[-19,13,.86,-.06],lamami:[-18,10,.84,-.06],lamon:[-18,12,.84,-.06],tiaevelyn:[-18,10,.82,-.06],pedrito:[-17,10,.8,-.06],tatan:[-18,13,.82,-.06]};
   function corona([x,y],k=1){
     if(hero.id!=='tatan')return;
-    const luz=cards.some(c=>c.type==='destello'),rx=(luz?27:23)*k,ry=6.5*k;
+    const luz=cards.some(c=>c.type==='destello'&&c.age<27),rx=(luz?27:23)*k,ry=6.5*k;
     ctx.save();ctx.translate(x,y-9*k);ctx.rotate(-.06);
     if(!REDUCE){ctx.globalAlpha=luz?.55:.28;ctx.fillStyle='#ffd84a';ctx.beginPath();ctx.ellipse(0,0,rx*1.35,ry*2.3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
     for(const [g,col] of [[7,'#5a3208'],[4.4,luz?'#fff6c0':'#ffc93a'],[1.6,'#fffbe0']]){ctx.lineWidth=g*k;ctx.strokeStyle=col;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.stroke();}
     ctx.restore();
   }
-  // El destello: dos anillos dorados con rayos cortos. Sin velo de pantalla: nada parpadea. En movimiento reducido, contorno fijo.
-  function dibujaDestello(c,spec){
-    const z=hondo(c.y);
-    ctx.save();ctx.translate(c.x,c.y);
-    ctx.lineWidth=3;ctx.strokeStyle='#fff0b0';ctx.globalAlpha=REDUCE?.9:.5*(1-c.age/spec.vida);ctx.beginPath();ctx.ellipse(0,0,spec.rx*z,spec.ry*z,0,0,Math.PI*2);ctx.stroke();
-    if(REDUCE){ctx.globalAlpha=.25;ctx.fillStyle=hero.color;ctx.fill();ctx.restore();return;}
-    for(const ini of [0,spec.otra]){
-      const t=(c.age-ini)/12;if(t<0||t>1)continue;
-      const u=1-(1-t)**2.4,a=1-t*t,rx=spec.rx*z*u,ry=spec.ry*z*u;
-      ctx.globalAlpha=a*.42;ctx.fillStyle=hero.color;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.fill();
-      ctx.globalAlpha=a;for(const [g,col] of [[11,'#7a4a08'],[7,'#ffc645'],[3,'#fffbe0']]){ctx.lineWidth=g;ctx.strokeStyle=col;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.stroke();}
-      ctx.lineCap='round';
-      for(let j=0;j<12;j++){                                      // rayos que se levantan desde el anillo
-        const f=j*Math.PI/6+(ini?.26:0),x=Math.cos(f)*rx,y=Math.sin(f)*ry,l=(26+26*(1-t))*z*(j%2?1:.6);
-        for(const [g,col] of [[8,'#7a4a08'],[4,j%2?'#fff3bd':'#ffc645']]){ctx.lineWidth=g;ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(x,y-8*z);ctx.lineTo(x*1.1,y-8*z-l);ctx.stroke();}
-      }
-    }
-    ctx.restore();
-  }
-  // El barrido: la escoba sale de la mano, cruza el piso hasta el alcance y deja la estela con la basura que levanta.
   function dibujaRayo(c,spec){
     const z=hondo(c.y),fase=REDUCE?0:Math.floor(c.age/3);
     ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir*z,z);
@@ -2564,24 +2553,6 @@ window.Arena = (() => {
     }
     ctx.restore();
   }
-  function dibujaBarrido(c,spec){
-    const z=hondo(c.y),t=REDUCE?.8:Math.min(1,c.age/9),u=1-(1-t)**2,a=c.age<10?1:Math.max(0,1-(c.age-10)/6),L=spec.reach,x=40+(L-52)*u;
-    ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir*z,z);ctx.globalAlpha=a;
-    ctx.fillStyle=hero.color+'66';ctx.beginPath();ctx.moveTo(18,-spec.width*.55);ctx.quadraticCurveTo(x*.75,-spec.width*1.05,x,-10);ctx.quadraticCurveTo(x*.8,spec.width*1.05,18,spec.width*.62);ctx.quadraticCurveTo(58,4,18,-spec.width*.55);ctx.fill();
-    ctx.lineCap='round';for(const [k,col] of [[-.62,'#e9e4ff'],[-.1,hero.color],[.42,'#e9e4ff'],[.8,hero.color]]){ctx.lineWidth=4;ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(30+x*.12,k*spec.width);ctx.quadraticCurveTo(x*.6,k*spec.width*1.25,x-20,k*spec.width*.55);ctx.stroke();}
-    for(let j=0;j<9;j++){                                          // tierra, hojas y un papel
-      const f=(j*37%100)/100,px=x-14+f*44,py=-6-(16+f*54)*u+(j%3)*9,r=j%4?4+f*5:7;
-      ctx.fillStyle='#140d1c';ctx.beginPath();ctx.arc(px,py,r+2.5,0,7);ctx.fill();ctx.fillStyle=['#c9b291','#8d7355','#caa94e','#f5efe0'][j%4];ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.fill();
-    }
-    // la escoba
-    const mx=80,my=-139,bx=x-6,by=-22,g=Math.atan2(by-my,bx-mx);ctx.lineCap='round';
-    for(const [w,col] of [[12,'#140d1c'],[7,'#c98a3c'],[2.5,'#f2c47a']]){ctx.lineWidth=w;ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(bx,by);ctx.stroke();}
-    ctx.translate(bx,by);ctx.rotate(g*.45-.1);ctx.lineJoin='round';
-    ctx.beginPath();ctx.moveTo(-10,-14);ctx.lineTo(14,-12);ctx.quadraticCurveTo(28,8,40,26);ctx.lineTo(-22,28);ctx.quadraticCurveTo(-16,4,-10,-14);ctx.lineWidth=8;ctx.strokeStyle='#140d1c';ctx.stroke();ctx.fillStyle='#e3b23f';ctx.fill();
-    ctx.lineWidth=2.5;ctx.strokeStyle='#9a6a1c';for(let j=0;j<5;j++){ctx.beginPath();ctx.moveTo(-5+j*4,-4);ctx.lineTo(-14+j*12,25);ctx.stroke();}
-    ctx.fillStyle=hero.color;ctx.fillRect(-11,-10,26,7);
-    ctx.restore();
-  }
   // El respiro: una bocanada que sale del pecho y se abre a ras de suelo, sin puas ni destello.
   function dibujaRespiro(c,spec){
     const z=hondo(c.y),u=REDUCE?1:1-(1-c.age/16)**3,a=1-c.age/16;
@@ -2595,26 +2566,6 @@ window.Arena = (() => {
         if(capa){ctx.strokeStyle=j%2?'#eafffb':hero.color;ctx.lineWidth=4;}
         ctx.beginPath();ctx.moveTo(x-s*30*z,y+4*z);ctx.quadraticCurveTo(x-s*6*z,y+6*z,x,y);ctx.arc(x-s*r*.2,y-r*.7,r*.7,s>0?.9:Math.PI-.9,s>0?-2.6:Math.PI+2.6,s>0);ctx.stroke();
       }
-    }
-    ctx.restore();
-  }
-  // El portazo: una puerta de casa vieja que gira sobre su bisagra y se cierra justo delante del primero.
-  function dibujaPortazo(c,spec){
-    const z=hondo(c.y),t=REDUCE?1:Math.min(1,c.age/5),a=c.age<11?1:Math.max(0,1-(c.age-11)/5);
-    const x=(c.toco===null?spec.reach*.62:Math.max(58,c.toco-34)),alto=172,ancho=Math.max(9,96*Math.cos(t*Math.PI*.42));
-    ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir*z,z);ctx.globalAlpha=a;
-    ctx.fillStyle='#120c1e80';ctx.beginPath();ctx.ellipse(x+20,-2,64,9,0,0,Math.PI*2);ctx.fill();
-    ctx.translate(x,0);ctx.lineJoin='round';
-    const d=24*Math.sin(t*Math.PI*.42),hoja=(u0,v0,u1,v1,f)=>{                    // trapecio en perspectiva
-      const P=(u,v)=>[u*ancho,-(v*(alto+d*u)-d*u*.5)];ctx.beginPath();for(const [i,q] of [P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)].entries())i?ctx.lineTo(...q):ctx.moveTo(...q);ctx.closePath();ctx.fillStyle=f;ctx.fill();};
-    ctx.lineWidth=8;ctx.strokeStyle='#160d10';hoja(0,0,1,1,'#8a4a22');ctx.stroke();
-    hoja(0,0,1,1,'#a65a2a');hoja(.08,.02,.94,.98,'#b9692f');
-    for(const v of [.08,.4,.7]){hoja(.16,v,.86,v+.22,'#6f3917');hoja(.2,v+.015,.84,v+.2,'#c97c3d');}
-    ctx.fillStyle='#ffd35c';ctx.beginPath();ctx.arc(ancho*.88,-alto*.47,5.5,0,7);ctx.fill();ctx.lineWidth=2;ctx.stroke();
-    ctx.fillStyle='#160d10';ctx.fillRect(-7,-alto-4,8,alto+6);ctx.fillStyle='#d8b07a';ctx.fillRect(-5,-alto-1,3,alto);
-    if(c.toco!==null&&c.age>=3){                                                    // el golpe: rayas cortas del otro lado
-      ctx.strokeStyle='#fff3c8';ctx.lineWidth=5;ctx.lineCap='round';
-      for(let j=0;j<5;j++){const y=-28-j*30,l=20+c.age*2;ctx.beginPath();ctx.moveTo(ancho+12,y);ctx.lineTo(ancho+12+l,y-(j-2)*5);ctx.stroke();}
     }
     ctx.restore();
   }
@@ -2889,8 +2840,10 @@ window.Arena = (() => {
       if(!REDUCE)ctx.transform(1,0,tira<TIRO.estira?.07*(tira+1)/3:tira<TIRO.suelta?-.05:-.05*(TIRO.fin-tira)/5,1,0,0);      // se echa atras y se va adelante; los pies no se mueven
       const e=h/box[3];if(tira>=1&&tira<TIRO.suelta)enPuño(estira,([x,y])=>[-w/2+adjust+(x-(estira?0:box[0]))*e,-h+4+(y-(estira?0:box[1]))*e],h/177);
     }
+    if(player&&idx===0){const n=manoPoder(),e=h/box[3],q=PUNO[hero.id];if(n>=0)Poderes.enMano(ctx,hero.ability,n,-w/2+adjust+(q[0]-box[0])*e,-h+4+(q[1]-box[1])*e,h/177,REDUCE);}
     ctx.drawImage(traje?traje.img:marcha?marcha.hoja:player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
     if(player)dibujaTocado(!!marcha,idx,cuadro,w,h,box,adjust);
+    else if(!a.jefe){if(steps<a.lana)Poderes.enredo(ctx,h,Math.min(1,(a.lana-steps)/12),Math.abs(Math.round(a.y))%5);if(steps<a.palta)Poderes.untado(ctx,h,(a.palta-steps)/150);}
     if(!player&&a.blindado&&!a.fase2)dibujaEscudo(a,box,w,h,adjust);
     if(porta&&puños)conEquipoDelante(porta,puños,art[1],box,w,h,adjust,larga,idx);
     if(player&&route?.fin)dibujaPanuelo(h/box[3],box,-w/2+adjust,-h+4);
@@ -3225,21 +3178,19 @@ window.Arena = (() => {
       if(c.type==='tarot')continue;
       const spec=powers[c.type];
       if(c.type==='respiro'){dibujaRespiro(c,spec);continue;}
-      if(c.type==='portazo'){dibujaPortazo(c,spec);continue;}
-      if(c.type==='destello'){dibujaDestello(c,spec);continue;}
+      if(Poderes.es(c.type)){Poderes.dibuja(ctx,enSuelo(c),spec,hondo(c.y),false,REDUCE);continue;}
       if(c.type==='rayo'){dibujaRayo(c,spec);continue;}
-      if(c.type==='barrido'){dibujaBarrido(c,spec);continue;}
       if(c.type==='voz'&&guitarrazo){Laminas.acorde(ctx,guitarrazo.acorde,Laminas.pose(c.age+2),c.x,c.y,c.dir,hondo(c.y));continue;}
       ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir,1);
       ctx.globalAlpha=Math.max(0,1-c.age/16);ctx.fillStyle=hero.color+'77';ctx.strokeStyle='#fff';ctx.lineWidth=3;
       ctx.beginPath();
-      if(c.type==='voz')ctx.ellipse(0,0,spec.rx,spec.ry,0,0,Math.PI*2);
+      if(spec.rx)ctx.ellipse(0,0,spec.rx,spec.ry,0,0,Math.PI*2);
       else ctx.rect(0,-spec.width,spec.reach,2*spec.width);
       ctx.fill();ctx.stroke();
       ctx.strokeStyle=hero.color;ctx.lineWidth=5;
       for(let j=0;j<3;j++){
         ctx.beginPath();
-        if(c.type==='voz')ctx.ellipse(0,-18*j,spec.rx-12*j,spec.ry-6*j,0,0,Math.PI*2);
+        if(spec.rx)ctx.ellipse(0,-18*j,spec.rx-12*j,spec.ry-6*j,0,0,Math.PI*2);
         else {const x=spec.reach-j*36;ctx.moveTo(x-22,-90);ctx.lineTo(x,-38);ctx.lineTo(x-22,16);}
         ctx.stroke();
       }
@@ -3290,6 +3241,10 @@ window.Arena = (() => {
       if(!REDUCE)Armas.rastro(ctx,pan?'pan':'empanada',Math.max(0,n),q.vel?q.vel:q.alc/q.vuelo);
       ctx.rotate(gira);pan?Armas.choripan(ctx):Armas.empanada(ctx,1.1);
       ctx.restore();
+    }
+    for(const c of cards)if(Poderes.es(c.type)){      // B144: lo que vuela pasa por delante de todos
+      const q=enSuelo(c),spec=powers[c.type],z=hondo(c.y);Poderes.dibuja(ctx,q,spec,z,true,REDUCE);
+      if(c.type==='portazo'&&c.toco!=null&&c.age>7&&c.age<40)Horda.globo(ctx,q.x+c.dir*(c.toco+spec.push),c.y-(REDUCE?206:200+Math.min(8,c.age-7))*z,'¡MMM!',REDUCE?.9:.9*Math.min(1,.5+(c.age-7)/9));
     }
     for(const x of expl){ctx.save();ctx.translate(x.x,x.y-46*hondo(x.y));ctx.scale(hondo(x.y),hondo(x.y));Armas.estallido(ctx,x.t/16,REDUCE);ctx.restore();}
     for(const c of cards){

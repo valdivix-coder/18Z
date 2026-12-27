@@ -55,7 +55,7 @@ const Horda=(()=>{
   }
   // Lo que piensa quien juega: susto al verlos venir, y puntos suspensivos cuando pasa el primero.
   function globo(g,x,y,que,k){
-    const w=que==='…'?46:62;g.save();g.translate(x,y);g.scale(k,k);g.lineJoin='round';g.beginPath();g.roundRect(-w/2,-34,w,34,12);g.moveTo(-8,-2);g.lineTo(-3,13);g.lineTo(8,-2);
+    const w=que==='…'?46:que.length>4?98:62;g.save();g.translate(x,y);g.scale(k,k);g.lineJoin='round';g.beginPath();g.roundRect(-w/2,-34,w,34,12);g.moveTo(-8,-2);g.lineTo(-3,13);g.lineTo(8,-2);
     g.lineWidth=6;g.strokeStyle='#120c1e';g.stroke();g.fillStyle='#fff6db';g.fill();g.fillStyle=que==='…'?'#4a3f63':'#d8132e';g.font='22px Bungee,Impact,sans-serif';g.textAlign='center';g.fillText(que,0,-9);g.restore();
   }
   return {REGLA,TEXTO,nueva,anda,despierta,turnos,ronda,temblor,pista,aqui,globo};

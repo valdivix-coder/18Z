@@ -62,6 +62,7 @@ SUITES = [
     "test-entradas.py",     # B141: por donde llegan los zombis, la Alameda mas dura y caotica, y El Toño con el rayo
     "test-estatua.py",      # B142: la estatua viviente, los zombis que la miran, y la calle larga con lugares reales
     "test-laminas.py",      # B143: la primera entrega del ilustrador: alcantarilla, Guitarrazo, interferencia, noticieros y la pista del V-17
+    "test-lanzados.py",     # B144: madejas de La Tía Evelyn, churrascos de El Boris y billetes de Tatán: el dibujo dice la verdad y no estorba
     "test-horda.py",        # B137: la horda que no ataca hasta que la tocan, la maquina de bebidas y el choque del tren
     "test-casco.py",        # F02: el casco de minero en los ocho personajes, sus reglas y lo que se guarda
     "test-aliados.py",      # F03 y F04: el que baila en la Alameda y los chinchineros en las Ramadas
