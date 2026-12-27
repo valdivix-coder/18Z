@@ -38,7 +38,10 @@ with sync_playwright() as pw:
     a = run(pasa + "foes=[];reserve=[];pasa(24);return [Ritmo.nivel,Ritmo.suena]")
     ok(a == [0, False], "con la calle vacía no hay percusión, ni siquiera armada", a)
     Z = "foes=[{x:900,y:424,hp:36,face:-1,runner:false,heavy:false,guard:false,cool:9,wind:0,hurt:9,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];"
+    # se anota a qué hora se manda a sonar: tiene que ser justo donde el tema empieza un compás par
+    pg.evaluate("()=>{const P=AudioScheduledSourceNode.prototype,o=P.start;window.sale=[];const f=function(t,...r){if(this.loop&&Math.abs(this.buffer?.duration-2*Ritmo.COMPAS.cerro)<1e-3)sale.push([t,(t-A.origin)/(2*Ritmo.COMPAS.cerro),t-A.ctx.currentTime]);return o.call(this,t,...r)};AudioBufferSourceNode.prototype.start=f}")
     a = run(pasa + Z + "route.locked=true;pasa(24);return [Ritmo.nivel,Ritmo.suena]")
+    s = pg.evaluate("sale"); ok(len(s) == 1 and abs(s[0][1] - round(s[0][1])) < 1e-4 and 0 < s[0][2] < 3.8, "la percusión entra en el próximo compás par del tema, ni antes ni corrida", s)
     c = run(pasa + "route.cerco={x:0};" + Z + "steps+=12-steps%12-1;sonidoTick();const n=Ritmo.nivel;route.cerco=null;return n")
     d = run(pasa + Z + "foes[0].jefe=true;sonidoTick();const n=Ritmo.nivel;foes=[];reserve=[];sonidoTick();return [n,Ritmo.nivel]")
     ok(a == [1, True] and c == 2 and d == [3, 0], "entra con los zombis, sube con la pantalla cerrada, más con un jefe, y se retira cuando no queda nadie", [a, c, d])
