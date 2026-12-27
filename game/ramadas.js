@@ -198,7 +198,7 @@ const Ramadas=(()=>{
     ctx.globalAlpha=1;
   }
   function back(ctx,r,art=[]){
-    const cam=r.cam,cielo=art[4],hoja=art[5],lugar=art[6],quieto=!!r.reducido,t=quieto?.6:(typeof r.tema==='number'?r.tema:0);
+    const cam=r.cam,cielo=art[4],hoja=art[5],lugar=art[6],quieto=!!r.reducido,t=quieto?.6:(r.paso||0)/60;      // el reloj del combate y no el del tema: ese vuelve a cero cada 27 segundos, y el humo y la llama daban un salto
     ctx.save();
     ctx.fillStyle='#241452';ctx.fillRect(0,0,960,394);
     if(cielo){                                              // la cordillera casi no se mueve

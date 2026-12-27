@@ -305,7 +305,7 @@ const Fonda=(()=>{
   }
   return {id:'fonda',etapa:4,puestos:PUESTOS,piezas:PIEZAS,gente:GENTE,interior:true,corredor:CORREDOR,corredorLibre,
     sectors,get,length,load,save,create,travel,visible,avance,wave,pista,aviso,recogidas,consumir,back,front,
-    assets:['fonda-01','fonda-gente'],music:'fonda',title:'GRAN FONDA',aria:'La Gran Fonda Gran',
+    assets:['fonda-01','fonda-gente','carril-01'],music:'fonda',title:'GRAN FONDA',aria:'La Gran Fonda Gran',
     goal:'Despeja la pista hasta la grieta',
     golpeMesa,fotografiar,estadoMesa,MESA_VIDA,mesasIds:IDS_MESA,
     duelo,reta,alterno:ALTERNO,

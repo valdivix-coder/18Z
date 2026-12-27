@@ -21,6 +21,8 @@
 .h-esc{position:absolute;left:50%;top:0;width:1280px;height:540px;margin-left:-640px;background:#0b0716 50% 50%/cover no-repeat}
 .h-esc.h-sube{top:-46px}
 .h-esc.h-gente{background-color:#0000;animation:hGente 7s infinite alternate ease-in-out}@keyframes hGente{from{transform:translateX(-3px)}to{transform:translateX(3px)}}      /* la fila respira: el café no se separa nunca de quien lo ofrece */
+.h-esc.h-fija{background-color:#0000}      /* las 13:05: se acerca el parque, la entrevista no se mueve */
+.h-brasas{position:absolute;left:50%;top:152px;width:192px;height:76.8px;margin-left:-157.2px;background:url(assets/vispera/1305-brasas-01.webp) 0 0/1536px 460.8px no-repeat;image-rendering:pixelated;animation:hBrasaX .33333s steps(8) infinite,hBrasaY 2s steps(6) infinite}@keyframes hBrasaX{to{background-position-x:-1536px}}@keyframes hBrasaY{to{background-position-y:-460.8px}}      /* 48 cuadros a 24 por segundo, pegados a la parrilla */
 .h-lento{animation:hZoom 16s ease-out both}@keyframes hZoom{to{transform:scale(1.09)}}
 .h-mano{animation:hMano 2.6s infinite ease-in-out}@keyframes hMano{0%,100%{transform:scale(1.05)}22%{transform:scale(1.05) translate(-6px,4px) rotate(-.4deg)}47%{transform:scale(1.06) translate(5px,-5px) rotate(.35deg)}71%{transform:scale(1.05) translate(-3px,-4px)}}
 .h-z{position:absolute;animation:hAnda var(--t) linear both}
@@ -143,10 +145,10 @@
 .h-para .toma{position:absolute;left:177px;top:36px;width:625px;height:238px;background:url(assets/vispera/agricultor-01.webp) 0 0/100% 100%}
 .h-para .panel{position:absolute;left:0;top:36px;width:259px;height:240px;background:#ff3fa8;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
 .h-para .panel div{position:absolute;inset:0 4px 0 0;clip-path:polygon(0 0,100% 0,86% 100%,0 100%);background:repeating-conic-gradient(from 0deg at 45% 62%,#4b0e4f 0 7deg,#6d1466 7deg 14deg)}
-.h-para .panel i{position:absolute;left:0;bottom:19px;width:220px;height:217px;background:url(assets/vispera/conductores-01.webp) 0 0/100% 100%}
+.h-para .panel i{position:absolute;left:0;bottom:19px;width:220px;height:217px;background:url(assets/vispera/conductores-02.webp) 0 0/100% 100%}
 .h-para .panel b{position:absolute;left:0;right:0;bottom:0;padding:4px 0 3px 16px;font:italic 800 21px/1 Barlow18,sans-serif;letter-spacing:.05em;color:#fff;background:#ac106d}
-.h-para footer{position:absolute;left:0;right:0;top:274px;bottom:0;background:#120922;border-top:3px solid #ac106d;text-align:center}
-.h-para h2{font:italic 800 49px/1 Barlow18,sans-serif;color:#c4f538;margin-top:6px;letter-spacing:.005em}.h-para footer p{font:800 21px/1 Barlow18,sans-serif;letter-spacing:.09em;color:#e9e2f2;margin-top:3px}
+.h-para footer{position:absolute;left:0;right:0;top:270px;bottom:0;background:#120922;border-top:3px solid #ac106d;text-align:center}
+.h-para h2{font:italic 800 56px/1.04 Barlow18,sans-serif;color:#fff6e4;letter-spacing:-.02em;transform:rotate(-1.2deg);-webkit-text-stroke:6px #120922;paint-order:stroke fill;white-space:nowrap}.h-para h2 em{font-style:inherit;color:#b8ff30}.h-para footer p{font:800 23px/1 Barlow18,sans-serif;letter-spacing:.09em;color:#e9e2f2}
 
 /* papel y decisión */
 .h-metro{position:absolute;inset:0;background:#140c22 url(assets/alameda-comercio.webp) 50% -1240px/1280px auto no-repeat;filter:brightness(.42)}

@@ -103,11 +103,19 @@ with sync_playwright() as pw:
     ok(all(v[0][2] == 0 and v[4][2] == 0 and v[5][1] < .02 for v in d.values()), "las bandas duran del 0,06 al 0,26, y a los 0,42 segundos no queda nada", {k: [v[0][2], v[4][2], v[5][1]] for k, v in d.items()})
     grupo = {k: tuple(q[5] for q in v[1:4]) for k, v in d.items()}
     ok(grupo["fonderos"] == grupo["congreso"] and grupo["anuncio"] == grupo["plaza"] and grupo["estudio"] == grupo["cadena"] == grupo["corte"] and len(set(grupo.values())) == 3, "de día la señal se corta limpia, al atardecer se ensucia y de noche se rompe", grupo)
-    faltan = pg.evaluate("Promise.all(['rasgado-01','nieve-01','0812-fondo-01','0812-gente-01','agricultor-01','conductores-01','insolito-01'].map(n=>fetch('assets/vispera/'+n+'.webp').then(r=>r.ok)))"); ok(all(faltan), "todas las imágenes existen", faltan)
+    faltan = pg.evaluate("Promise.all(['rasgado-01','nieve-01','0812-fondo-01','0812-gente-01','agricultor-01','conductores-02','insolito-01','1305-fondo-01','1305-gente-01','1305-brasas-01'].map(n=>fetch('assets/vispera/'+n+'.webp').then(r=>r.ok)))"); ok(all(faltan), "todas las imágenes existen", faltan)
     ok(max(Image.open(R / "assets/vispera/nieve-01.webp").convert("L").getextrema()) < 245, "la nieve no llega a blanco: no hay destello")
     pg.evaluate("lee(Historia.intro(HE),0)"); r = pg.evaluate("[...document.querySelectorAll('.h-video .h-esc,.h-video .h-z')].map(e=>e.classList.contains('h-z')?'zombi':e.style.backgroundImage.match(/0812-\\w+/)[0])")
     ok(r == ["0812-fondo", "zombi", "0812-gente"], "08:12: la calle, un solo zombi y, delante, la fila de oficinistas", r)
     r = pg.evaluate("[...document.querySelectorAll('.h-video .h-esc')].map(e=>{const q=e.getBoundingClientRect();return [Math.round(q.y),Math.round(q.width),Math.round(q.height)]})"); ok(r[0] == r[1], "las dos capas calzan", r)
+
+    # B145 · las 13:05, de día (arte/entregas/TELEVISION-1B.md): el parque se acerca, la entrevista no se mueve y las brasas van pegadas a la parrilla
+    r = pg.evaluate('''()=>{lee(Historia.intro(HE),1);const q=[...document.querySelectorAll('.h-t13 .h-esc')].map(e=>[e.style.backgroundImage.match(/1305-\\w+/)?.[0],getComputedStyle(e).animationName,getComputedStyle(e).backgroundColor]),b=document.querySelector('.h-brasas'),s=getComputedStyle(b);
+      return {q,zombis:document.querySelectorAll('.h-t13 .h-z').length,x:b.offsetLeft-document.querySelector('.h-t13 .h-esc').offsetLeft,y:b.offsetTop,w:b.offsetWidth,anima:s.animationName,dura:s.animationDuration,vueltas:s.animationTimingFunction};}''')
+    ok([v[:2] for v in r["q"]] == [["1305-fondo", "hZoom"], ["1305-gente", "none"]] and r["q"][1][2] == "rgba(0, 0, 0, 0)" and r["zombis"] == 0, "13:05: es de día, con un solo cocinero que ya se convirtió, y sin los zombis sueltos de antes", r)
+    ok(abs(r["x"] - 483) <= 1 and r["y"] == 152 and r["w"] == 192 and r["dura"] == "0.33333s, 2s" and "steps(8" in r["vueltas"] and "steps(6" in r["vueltas"], "las brasas caen en su parrilla: 48 cuadros a 24 por segundo", r)
+    r = pg.evaluate('''()=>{const t=h=>Historia.tele(GRILLA.find(x=>x.id===h))[1].html,f=t('falzate'),l=t('lamon');return [f.includes('¡Ese soy yo! ¿Vieron quién se asomó?'),l.includes('¿Vieron quién se asomó a la puerta?')&&!l.includes('Ese soy yo'),f.replace(/<div class="h-ctx[\\s\\S]*$/,'')===l.replace(/<div class="h-ctx[\\s\\S]*$/,'')];}''')
+    ok(r == [True, True, True], "Falsate se reconoce en la tele; los demás ven lo mismo y comentan otra cosa", r)
 
     # ---------- 5 · el caso de la lechuga ----------
     pg.evaluate("lee(Historia.tele(HE),1)"); t = pg.inner_text("#lecHoja")
@@ -128,7 +136,7 @@ with sync_playwright() as pw:
     q.close()
 
     # ---------- 6 · movimiento reducido, y sin las hojas ----------
-    q = nueva(reduced_motion="reduce"); q.wait_for_function("probe('!!guitarrazo')"); q.evaluate(LEE); q.evaluate("lee(Historia.intro(HE),4)"); ok(q.evaluate("luz(100)")[6] == "none", "con movimiento reducido el canal cambia de una vez")
+    q = nueva(reduced_motion="reduce"); q.wait_for_function("probe('!!guitarrazo')"); q.evaluate(LEE); q.evaluate("lee(Historia.intro(HE),4)"); ok(q.evaluate("luz(100)")[6] == "none", "con movimiento reducido el canal cambia de una vez"); q.evaluate("lee(Historia.intro(HE),1)"); ok(q.evaluate("['.h-brasas','.h-t13 .h-lento'].map(s=>getComputedStyle(document.querySelector(s)).animationName)") == ["none", "none"], "y a las 13:05 las brasas y el parque quedan quietos")
     r = run(q, "solo();press('hit');const v=new Set();paso(60,()=>{salvo();const i=poseGuitarra();if(i>=0)v.add(i);});return [...v];"); ok(r == [0], "y la carga es una sola pose quieta", r); q.close()
     q = nueva(corta=re.compile(r"guitarrazo-01|acorde-01")); q.wait_for_timeout(400)
     r = run(q, "solo();foes=[uno(640,430)];press('hit');for(let i=0;i<200&&!(p.kind==='power'&&p.age>=3);i++){salvo();paso();}cuadro();return [guitarrazo,poseGuitarra(),foes[0].hp];"); ok(r == [None, -1, 63], "sin su hoja, La Mon pelea igual con el dibujo de antes", r); q.close()

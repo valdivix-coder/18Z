@@ -403,12 +403,12 @@ window.Arena = (() => {
     // C01 · La Mami: pega poco y manda a todos a tomar aire. A quien alcanza le corta el ataque que preparaba y no
     // vuelve a empezar otro hasta `calma` segundos despues. No cura ni cambia la recarga.
     respiro:{damage:18,rx:155,ry:55,push:0,calma:1.5},
-    // C02 · El Boris (B145, «Arbolazo»): le planta un cipres al PRIMERO que tenga delante. El mas fuerte de todos, a uno solo, y deja 12 pasos mas de
+    // C02 · El Boris (B145, «Arbolito»): le planta un cipres al PRIMERO que tenga delante. El mas fuerte de todos, a uno solo, y deja 12 pasos mas de
     // recuperacion: si no hay nadie, se nota. Vuela `vuelo` unidades por paso y pega al llegar; a quien vence lo deja arriba del arbol un momento.
     arbol:{damage:60,reach:300,width:33,push:0,primero:true,recupera:12,vuelo:46},
     // D01 · Tatán (B144, «Lluvia de billetes»): dos tandas de fajos alrededor, la segunda 15 pasos despues. Cada una pega una vez.
     destello:{damage:18,rx:135,ry:50,push:0,otra:15,vida:27},
-    // D02 · La Tía Evelyn (B144, «Madejazo»): hace rodar tres madejas de lana. A quien alcanza de frente lo bota y lo deja `bota` segundos en el
+    // D02 · La Tía Evelyn (B144, «Lanitas»): hace rodar tres madejas de lana. A quien alcanza de frente lo bota y lo deja `bota` segundos en el
     // piso (no a jefes): pega menos que el rayo, pero compra tiempo contra un grupo.
     rayo:{damage:36,reach:335,width:34,push:12,vida:12},
     barrido:{damage:30,reach:205,width:45,push:26,bota:.7}
@@ -910,7 +910,7 @@ window.Arena = (() => {
     const room=Math.max(0,moves.hit.range*hondo(p.y)-Math.abs(e.x-p.x));
     const speed=kind==='kick'?630:finisher?720:kind==='hit'?Math.min(65,room*(1-.86)/dt):240;
     e.push=dir*speed*(e.heavy?.65:1);
-    const color=kind==='power'?hero.color:kind==='kick'?'#75cfff':'#ffb323';
+    const color=kind==='power'?tonoPoder():kind==='kick'?'#75cfff':'#ffb323';
     impact(e.x-dir*24,e.y-(kind==='kick'?104:119)*hondo(e.y),color,finisher?4:kind==='hit'?2:3);
     if(finisher)p.finishUntil=steps+32;
     // Contar contactos reales (también un golpe a varios objetivos).
@@ -2470,7 +2470,7 @@ window.Arena = (() => {
     if(!e)return;
     if(esLucia()){
       const L=Jefes.LUCIA;
-      if(f==='aire'||f==='fuego')Jefes.dibujaCarriles(ctx,e.x,d.dir,d.libre,f==='fuego',f==='aire'?(d.t+1)/L.fuego.aviso:1,steps,REDUCE);
+      if(f==='aire'||f==='fuego')Jefes.dibujaCarriles(ctx,e.x,d.dir,d.libre,f==='fuego',f==='aire'?(d.t+1)/L.fuego.aviso:1,steps,REDUCE,art[4+via.assets.indexOf('carril-01')],d.t-L.fuego.aviso);
       if(f==='recupera')aroJefe(e,1-(d.t-L.fuego.aviso-L.fuego.activo)/L.fuego.recupera);
       return;
     }
@@ -2559,6 +2559,9 @@ window.Arena = (() => {
     for(const [g,col] of [[7,'#5a3208'],[4.4,luz?'#fff6c0':'#ffc93a'],[1.6,'#fffbe0']]){ctx.lineWidth=g*k;ctx.strokeStyle=col;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.stroke();}
     ctx.restore();
   }
+  // Los colores los aprobó Simón (arte/entregas/PLAN-PODERES-ELENCO.md): verde para Falsate, morado para El Toño. El trazo y las reglas son los mismos.
+  const RAYO={morado:['#832aff55','#6923ef','#d279ff','#fffbff'],verde:['#16ff8855','#006540','#48ff83','#f4fff6']},rayoDe=()=>RAYO[hero.id==='falzate'?'verde':'morado'];
+  const tonoPoder=()=>hero.id==='falzate'?RAYO.verde[2]:hero.color;      // el anillo de carga, el destello y el golpe: si no, un rayo verde salía de una carga violeta
   function dibujaRayo(c,spec){
     const z=hondo(c.y),fase=REDUCE?0:Math.floor(c.age/3);
     ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir*z,z);
@@ -2575,9 +2578,7 @@ window.Arena = (() => {
         arco.lineTo(x+44,y+lado*35);arco.moveTo(x,y);
       }
     }
-    for(const [w,color] of [[22,'#832aff55'],[11,'#6923ef'],[6,'#d279ff'],[2,'#fffbff']]){
-      ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke(arco);
-    }
+    rayoDe().forEach((color,i)=>{ctx.lineWidth=[22,11,6,2][i];ctx.strokeStyle=color;ctx.stroke(arco);});
     ctx.restore();
   }
   // El respiro: una bocanada que sale del pecho y se abre a ras de suelo, sin puas ni destello.
@@ -3165,12 +3166,12 @@ window.Arena = (() => {
     if(route?.duelo?.fase==='relevo'){if(relevoPag!==null)Jefes.escena(ctx,relevoPag,art[2]);coach.hidden=true;return;}
     if(route?.stairs>=96){coach.hidden=true;return;}
     if(!REDUCE && p.attack && p.kind==='power' && p.age>=3){
-      ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=hero.color;
+      ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=tonoPoder();
       ctx.fillRect(0,0,960,540);ctx.globalAlpha=1;
     }
     dibujarGestos();
     if(held>10){
-      ctx.beginPath();ctx.strokeStyle=hero.color;ctx.lineWidth=5;
+      ctx.beginPath();ctx.strokeStyle=tonoPoder();ctx.lineWidth=5;
       const zc=hondo(p.y);
       ctx.arc(p.x,p.y-85*zc,92*zc,-Math.PI/2,Math.PI*(held/chargeTime*2-.5));ctx.stroke();
     }

@@ -41,7 +41,7 @@ const Historia=(()=>{
       <div class="h-gc"><div class="b">¿CAÑA O VIRUS?</div><div class="c">Oficinistas llegan sin pulso. RR. HH. pide licencia</div></div>${lineas}</div>
       <div class="h-ficha"><i class="h-play"></i><div><b>¿Caña o virus? Lo que se sabe</b><small>TURNO AM · 18.418 personas viendo ahora</small></div><span>EMISIÓN FICTICIA DE 18Z</span></div>
       <div class="h-chat"><h4>CHAT EN VIVO</h4>${chat.map(([n,t,c],i)=>`<p style="--i:${i-4}" class="c${c}"><b>${n}</b> ${t}</p>`).join('')}</div></div>`},
-    {id:'fonderos',tipo:'tv',tele:true,con:1,html:comenta(h,'El anticucho no se perdona ni con apocalipsis.')+`<div class="h-t13">${fondo('ramadas','h-lento')}${zombi(20,384,176,120,20,{tipo:'o',traza:'flaite'})}${zombi(430,388,214,-190,17)}
+    {id:'fonderos',tipo:'tv',tele:true,con:1,html:comenta(h,'El anticucho no se perdona ni con apocalipsis.')+`<div class="h-t13">${fondo('1305-fondo-01','h-lento')}${fondo('1305-gente-01','h-fija')}<i class="h-brasas"></i>
       <div class="h-logo">T13 <em>TARDE</em></div>${vivo()}${hora('13:05')}
       ${gc('PARQUE O’HIGGINS','«Con virus o sin virus, abrimos»','Fonderos: «La carne ya está comprada»')}
       ${cinta('AUTORIDAD PIDE NO COMPARTIR EL VASO','TERREMOTO SIGUE EN TRES LUCAS','METRO OPERA NORMAL, SEGÚN METRO','SUSPENDEN LAS CLASES, NO LAS PRUEBAS')}</div>${lineas}`},
@@ -82,7 +82,7 @@ const Historia=(()=>{
     {id:'repite',tipo:'tele',tele:true,con:1,html:aparato(`<div class="h-cadena mini h-falla">${podio()}<div class="h-faja">CADENA NACIONAL · 22:31</div>${gc('','Todo va a estar bien','')}</div><div class="h-nieve suave"></div>`,'BCD · 48 CUOTAS')+comenta(h,'¿Y el presidente? Dejaron el micrófono prendido.','TELEVISOR 1 DE 3')},
     {id:'uno',tipo:'tele',tele:true,con:1,html:aparato(`<div class="h-para"><header><b>SEMANARIO <em>PARANORMAL</em></b><span>MULTIVERSO MEDIA <i>•</i> FICCIÓN 18Z</span></header>
       <div class="toma" role="img" aria-label="De noche, un agricultor muestra una lechuga mordida. Atrás, en la puerta de su casa, se asoma alguien con un pañuelo de lunares."></div>
-      <div class="panel"><div><i></i><b>BREVES INSÓLITOS</b></div></div><footer><h2>¿BROTE ZOMBI EN LA PARCELA?</h2><p>TESTIMONIO DE UN AGRICULTOR</p></footer></div>`,'BCD · 48 CUOTAS')+comenta(h,'¿Vieron quién se asomó a la puerta?','TELEVISOR 2 DE 3')},
+      <div class="panel"><div><i></i><b>BREVES INSÓLITOS</b></div></div><footer><h2>¿BROTE ZOMBI <em>EN LA PARCELA?</em></h2><p>TESTIMONIO DE UN AGRICULTOR</p></footer></div>`,'BCD · 48 CUOTAS')+comenta(h,h.id==='falzate'?'¡Ese soy yo! ¿Vieron quién se asomó?':'¿Vieron quién se asomó a la puerta?','TELEVISOR 2 DE 3')},
     {id:'ajuste',tipo:'tele',tele:true,con:1,html:aparato('<div class="h-barras alta"></div><div class="h-nieve"></div><div class="h-perdida chica">SIN SEÑAL</div>','BCD · LLÉVELO SIN PIE')+comenta(h,'Debajo de la estática suenan tres notas. Se repiten. Eso no lo hace una máquina.','TELEVISOR 3 DE 3')}
   ];
 
@@ -251,6 +251,6 @@ const Historia=(()=>{
   function cerrar(){if(!caja)return;estado=null;caja.hidden=true;caja.classList.remove('cambia');caja.querySelector('#lecHoja').innerHTML='';}
   // Adelanta los fondos mientras carga la pelea: así ningún canal aparece en negro.
   let adelantado=false;
-  function precarga(){if(adelantado)return;adelantado=true;for(const n of ['0812-fondo-01','0812-gente-01','rasgado-01','nieve-01','ramadas','congreso-02','moneda','plaza','micro-01','estudio','conductor-01','podio']){const i=new Image();i.src=V+n+'.webp';}for(const f of ['800 20px Barlow18','900 40px Titular18','40px Sangre18'])document.fonts?.load?.(f).catch(()=>{});}
+  function precarga(){if(adelantado)return;adelantado=true;for(const n of ['0812-fondo-01','0812-gente-01','rasgado-01','nieve-01','1305-fondo-01','1305-gente-01','1305-brasas-01','congreso-02','moneda','plaza','micro-01','estudio','conductor-01','podio']){const i=new Image();i.src=V+n+'.webp';}for(const f of ['800 20px Barlow18','900 40px Titular18','40px Sangre18'])document.fonts?.load?.(f).catch(()=>{});}
   return {intro,tele,kiosco,papel,final,imagenNota,abrir,avanzar,saltar,verExtra,cerrar,precarga,get abierta(){return !!estado;},get pagina(){return estado?estado.paginas[estado.i].id:null;},get indice(){return estado?estado.i:-1;}};
 })();

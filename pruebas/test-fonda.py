@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     ok(p.evaluate("Fonda.sectors.every(s=>s.waves.every(w=>w.every(r=>['walk','heavy','runner'].includes(r))))"),
        'solo caminante, pesado y corredor')
     ok(p.evaluate("Fonda.etapa===4 && Fonda.bono===false && Fonda.sigue===null && Fonda.conserva===true"
-                  " && Fonda.music==='fonda' && !Fonda.provisional && Fonda.assets.join()==='fonda-01,fonda-gente' && Fonda.interior===true"),
+                  " && Fonda.music==='fonda' && !Fonda.provisional && Fonda.assets.join()==='fonda-01,fonda-gente,carril-01' && Fonda.interior===true"),
        'etapa 4, interior, pintada, sin bono de parte (la victoria la paga el duelo) y con el control conservado')
     libre = p.evaluate("""(()=>{let min=999;
       for(const s of Fonda.sectors)for(let x=s.start;x<s.start+s.width;x+=10)min=Math.min(min,Fonda.corredorLibre(s,x));
@@ -124,7 +124,8 @@ with sync_playwright() as pw:
       const grupos=[],maxActivos=[],muertos=[];let n=0,idx=0,max=0;
       press('right');
       while(n++<60000&&mode==='fight'&&route.safe.index<4){
-        if(route.locked){
+        if(route.cerco){release('right');foes=[];reserve=[];}      // las pantallas cerradas entre puertas (B145) se miden en test-cercos
+        else if(route.locked){
           if(grupos[route.safe.index]===undefined){grupos[route.safe.index]=reserve.length+foes.length;max=0;}
           release('right');
           // pelea de verdad: el jugador los vence uno a uno (los mas cercanos)
@@ -135,7 +136,7 @@ with sync_playwright() as pw:
           maxActivos[route.safe.index]=max;
         }else press('right');
         tick();
-        if(route.locked)max=Math.max(max,foes.length),maxActivos[route.safe.index]=max;
+        if(route.locked&&!route.cerco)max=Math.max(max,foes.length),maxActivos[route.safe.index]=max;
       }
       release('right');
       return {grupos,maxActivos,idx:route.safe.index,n};})()`)""")

@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     ok(r == [36, .55, 164], "la habilidad de una no contamina a la siguiente: La Mon sigue igual", r)
     r = run("p.inv=1e9;foes=[Z(70,{cool:99})];press('hit');let n=0;while(n<200&&!p.usedPower&&!p.magic){n++;tick();}release('hit');return p.magic")
     ok(r == lam, "la recarga es la comun", [r, lam])
-    # ---------- C02 · El Boris, «Arbolazo» (B145; antes «Portazo» e «Italiano»): 60 al primero a 300 de frente, fondo 33, 12 pasos mas de recuperacion ----------
+    # ---------- C02 · El Boris, «Arbolito» (B145; antes «Portazo» e «Italiano»): 60 al primero a 300 de frente, fondo 33, 12 pasos mas de recuperacion ----------
     CAE = "const cae=()=>{const n=cards.at(-1).llega;for(let i=0;i<n;i++){freeze=0;steps++;advanceEffects();}return n;};"
     abre("elboris")
     for f in (1, -1):
@@ -83,7 +83,7 @@ with sync_playwright() as pw:
     ok(co == [6, 8, True, True], "la aureola tiene su lugar medido en las seis poses y los ocho cuadros de la marcha", co)
     r = run("for(const k of ['hit','kick','power']){cards=[];attack(k);for(let i=0;i<30;i++){draw();advanceEffects();}}return cards.length")
     ok(r == 0, "se dibuja y termina solo", r)
-    # ---------- D02 · La Tía Evelyn, «Madejazo» (antes «Barrido»): 30 de frente hasta 205, fondo 45; bota ----------
+    # ---------- D02 · La Tía Evelyn, «Lanitas» (antes «Barrido»): 30 de frente hasta 205, fondo 45; bota ----------
     abre("tiaevelyn")
     for f in (1, -1):
         r = run("p.face=%d;const f=p.face;foes=[Z(f*90),Z(f*204),Z(f*207),Z(f*-40),Z(f*60,{y:p.y+44}),Z(f*60,{y:p.y+47})];castPower();return foes.map(e=>[100-e.hp,e.botado>steps])" % f)
@@ -102,6 +102,13 @@ with sync_playwright() as pw:
     abre("eltono")
     r = run("foes=[Z(90),Z(150)];castPower();attack('power');return [foes.map(e=>100-e.hp),p.cool-p.attack]")
     ok(r == [[36, 36], 8], "El Toño alcanza a toda la fila con el rayo de Falsate, con su recuperacion", r)
+
+    # B145 · los colores que aprobo Simon: verde para Falsate, morado para El Toño. Mismo trazo, mismo paso; y al cambiar de luchador no queda nada del otro.
+    TRAZO = "foes=[];castPower();const c=cards[0],v=[],f=ctx.stroke;ctx.stroke=function(a){if(a instanceof Path2D&&[22,11,6,2].includes(this.lineWidth)&&this.lineJoin==='round')v.push([this.lineWidth,this.strokeStyle]);return f.apply(this,arguments);};const m=[];for(let i=0;i<12;i++){v.length=0;dibujaRayo(c,powers.rayo);m.push(JSON.stringify(v));c.age++;}delete ctx.stroke;cards=[];return [new Set(m).size,JSON.parse(m[0]),tonoPoder(),hero.power];"
+    T_ = {}
+    for h in ("eltono", "falzate", "eltono"): abre(h); T_.setdefault(h, []).append(run(TRAZO))
+    ok(T_["eltono"][0] == T_["eltono"][1] == [1, [[22, "rgba(131, 42, 255, 0.333)"], [11, "#6923ef"], [6, "#d279ff"], [2, "#fffbff"]], "#6ecaff", "Rayos"], "El Toño lanza el rayo morado de siempre, tambien despues de Falsate", T_["eltono"])
+    ok(T_["falzate"][0] == [1, [[22, "rgba(22, 255, 136, 0.333)"], [11, "#006540"], [6, "#48ff83"], [2, "#f4fff6"]], "#48ff83", "Rayos"], "Falsate lo lanza verde, y su carga y su destello tambien", T_["falzate"])
 
     # contra las jefas tambien pega, sin tocar su reloj
     pg.evaluate("""async()=>{if(probe('mode')!=='off')probe('exit()');Fonda.save('lamami',{version:1,id:'lamami',hp:100,lives:3,kills:14,score:1000,elapsed:1,best:0,assist:false,index:4,consumos:['corazon','arma'],mesas:{}});

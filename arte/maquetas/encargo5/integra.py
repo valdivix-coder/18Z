@@ -2,6 +2,7 @@
 """Del encargo nº 5 al juego: reduce, recorta y escribe los recortes de lo que entrega el ilustrador (B143).
 
     python3 arte/maquetas/encargo5/integra.py        # todo; tarda menos de un minuto
+    python3 arte/maquetas/encargo5/integra.py 1b     # solo lo del 27 de diciembre: las 13:05, Falsate en la tele y la franja de fuego (B145)
 
 Lee `arte/entregas/`, escribe `assets/` y las tablas entre marcas de `game/estatua.js` y `game/laminas.js`. No dibuja nada: si el ilustrador corrige una
 hoja, se cambia el PNG y se corre de nuevo. Los nombres llevan número porque los teléfonos guardan el arte por nombre: si cambia el dibujo, sube el número.
@@ -67,6 +68,15 @@ def noticias():
     # la nieve no la entregó: grano gris hecho aquí, provisional, hasta `interferencia/ruido`
     g = np.random.default_rng(18); n = np.kron(g.integers(0, 255, (180, 160)), np.ones((1, 2)))[:180, :320] * .55 + g.integers(0, 115, (180, 320)); guarda(Image.fromarray(n.clip(0, 205).astype(np.uint8)).convert("RGB"), V + "nieve-01", 55)
 
+def entrega_1b():
+    """arte/entregas/TELEVISION-1B.md y AUDITORIA-B145.md. Las dos hojas animadas son pixeles contados: van sin pérdida y sin cambiarles el tamaño."""
+    V = "vispera/"
+    guarda(Image.open(E + "noticias/1305-fondo.png").convert("RGB").resize((1600, 675), Image.LANCZOS), V + "1305-fondo-01", 82); guarda(reduce_(abre("noticias/1305-gente.png"), .5), V + "1305-gente-01", 86)
+    guarda(reduce_(abre("transmisiones/conductores-falsate.png"), .62), V + "conductores-02", 86)
+    for de, a, mide in (("noticias/1305-brasas.png", V + "1305-brasas-01", (1280, 384)), ("fuego/carril-18.png", "carril-01", (1380, 192))):
+        im = abre(de); assert im.size == mide, (de, im.size); im.save(A + a + ".webp", lossless=True, quality=100, method=6, exact=True); print(a, im.size, os.path.getsize(A + a + ".webp") // 1024, "KB")
+
 if __name__ == "__main__":
-    estatua(); t, u = tapa(); g, f = guitarra(); d, k = pista(); noticias()
+    if sys.argv[1:] == ["1b"]: entrega_1b(); sys.exit()
+    estatua(); t, u = tapa(); g, f = guitarra(); d, k = pista(); noticias(); entrega_1b()
     escribe("game/laminas.js", "laminas", "const T={tapa:" + tabla(t) + ",hierro:" + tabla(u) + ",guitarra:" + tabla(g) + ",acorde:" + tabla(f) + ",derrame:" + tabla(d) + ",cartel:" + tabla(k) + "};")

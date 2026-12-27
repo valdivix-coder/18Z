@@ -92,7 +92,7 @@ with sync_playwright() as pw:
       window.ART=[,,,,await trae('ramadas-cielo'),await trae('ramadas-01'),await trae('ramadas-02')];
       window.foto=(cam,{sin=[],...extra}={})=>{const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
         const P=Ramadas.piezas,g={};for(const n of sin){g[n]=P[n];delete P[n];}
-        Ramadas.back(l,Object.assign(Ramadas.create('pedrito',false),{cam,tema:3},extra),ART);Object.assign(P,g);return l;};
+        Ramadas.back(l,Object.assign(Ramadas.create('pedrito',false),{cam,paso:180},extra),ART);Object.assign(P,g);return l;};
       window.cambia=(a,b,x,y,w,h)=>{const A=a.getImageData(x,y,w,h).data,B=b.getImageData(x,y,w,h).data;let n=0;for(let i=0;i<A.length;i+=4)if(Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])>30)n++;return n;};}""")
     capas = p.evaluate("""(()=>{
       const out={huecos:[],garlandas:0,papeles:0,frenteCentro:0,sinCielo:[]};
@@ -131,7 +131,7 @@ with sync_playwright() as pw:
     ok(all(donde[n] > 15000 for n in ('metro', 'porton', 'ramada-volantin', 'arco')),
        'cada sector se reconoce sin leer el marcador: la salida del Metro, el porton, los volantines y el arco', donde)
     ok(donde['tapan'] == [] and donde['enSuSitio'], 'el arco esta donde se cruza y nada tapa su letrero', donde)
-    vivo = p.evaluate("""(()=>{const n=(e)=>cambia(foto(3200,{tema:1,...e}),foto(3200,{tema:2.3,...e}),0,0,960,390);
+    vivo = p.evaluate("""(()=>{const n=(e)=>cambia(foto(3200,{paso:60,...e}),foto(3200,{paso:138,...e}),0,0,960,390);
       let peor=0,malo=0;for(let c=700;c<=1240;c+=60){const l=foto(c);for(const y of [430,470,520]){const f=l.getImageData(0,y,960,1).data;let s=0;for(let i=4;i<f.length;i+=4){const d=Math.abs(f[i]-f[i-4]);s=Math.max(s,d);}peor=Math.max(peor,s);}
         const x=((960-c%960)%960);if(x>3&&x<957){let a=0;for(let y=400;y<530;y++){const q=l.getImageData(x-2,y,5,1).data;a+=Math.min(q[0],q[16])-q[8];}malo=Math.max(malo,a/130);}}
       return {mueve:n({}),quieto:n({reducido:true}),malo};})()""")
@@ -139,8 +139,20 @@ with sync_playwright() as pw:
     ok(vivo['quieto'] == 0, 'con movimiento reducido no se mueve nada', vivo)
     ok(vivo['malo'] < 5, 'el piso se repite sin una linea oscura en la union', vivo)
     capas2 = p.evaluate("""(()=>{const cuenta=cam=>{const l=document.createElement('canvas').getContext('2d');l.canvas.width=960;l.canvas.height=540;let n=0;const d=l.drawImage;l.drawImage=function(...a){n++;return d.apply(this,a);};
-      Ramadas.back(l,Object.assign(Ramadas.create('pedrito',false),{cam,tema:3}),ART);return n;};let m=0;for(let c=0;c<=4640;c+=80)m=Math.max(m,cuenta(c));return m;})()""")
+      Ramadas.back(l,Object.assign(Ramadas.create('pedrito',false),{cam,paso:180}),ART);return n;};let m=0;for(let c=0;c<=4640;c+=80)m=Math.max(m,cuenta(c));return m;})()""")
     ok(capas2 <= 110, 'el fondo pide pocos dibujos por cuadro', capas2)
+
+    # B145 · los lugares del Parque O'Higgins y los carteles (assets/ramadas-02.webp)
+    r = p.evaluate('''(()=>{const L=Ramadas.lugares,H=ART[6],c=document.createElement('canvas');c.width=H.width;c.height=H.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(H,0,0);
+      const llena=([x,y,w,h])=>{const d=g.getImageData(x,y,w,h).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>200)n++;return n/(d.length/16);},o={vacias:Object.entries(L).filter(([n,q])=>q[0]+q[2]>H.width||q[1]+q[3]>H.height||llena(q)<.08).map(q=>q[0])};
+      const ramadas=Ramadas.puestos.filter(q=>q[0].startsWith('ramada')),N=ramadas.map(q=>q[3]);o.sinNombre=N.filter(n=>!L[n]).length;o.repite=N.length-new Set(N).size;o.sueltos=Ramadas.carteles.filter(q=>!L[q[0]]).map(q=>q[0]);
+      const sin=(cam,ns)=>{const g={};for(const n of ns){g[n]=L[n];delete L[n];}const l=foto(cam);Object.assign(L,g);return l;};
+      o.ve=Ramadas.lejos.map(([n])=>[n,...Ramadas.sectors.map(s=>cambia(foto(s.gate-430),sin(s.gate-430,[n]),0,40,960,346))]);
+      o.piso=[0,900,1700,2600,3120,3900,4640].map(cam=>cambia(foto(cam),sin(cam,Object.keys(L)),0,396,960,144));
+      const art=ART[6];ART[6]=undefined;try{foto(1720);o.sinHoja=true;}catch(e){o.sinHoja=String(e);}ART[6]=art;return o;})()''')
+    ok(r['vacias'] == [] and r['sinNombre'] == 0 and r['repite'] == 0 and r['sueltos'] == [], 'cada ramada tiene su propio nombre, y cada lugar y cartel existe y tiene dibujo', r)
+    ok([q[0] for q in r['ve']] == ['arena', 'elipse', 'cupula', 'pueblito'] and all(q[1 + i] > 6000 and q[1 + i] == max(q[1:]) for i, q in enumerate(r['ve'])), 'en cada tramo asoma su lugar: la arena, la Elipse, La Cupula y El Pueblito', r['ve'])
+    ok(max(r['piso']) == 0 and r['sinHoja'] is True, 'ninguno se mete en el piso donde se pelea, y sin esa hoja el parque se dibuja igual', [r['piso'], r['sinHoja']])
     ctx.close()
 
     # ---------- 3 · desde la portada: del final de la Linea 2 a las Ramadas ----------

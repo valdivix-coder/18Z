@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     run = lambda pg, js: pg.evaluate("s=>probe(s)", "(()=>{clearInput();assisted=false;route=via.create(hero.id,false,{index:0});reset();mode='fight';route.banner=0;route.locked=true;route.cam=140;p.x=480;p.y=421;steps=500;wave=2;foes=[];cards=[];restos=[];reserve=[{role:'walk',edge:1,at:9e9,y:421}];" + BASE + js + "})()")
 
     pg = nueva("tiaevelyn"); pg.wait_for_function("Poderes.hoja")
-    ok(pg.evaluate("['tatan','elboris','tiaevelyn'].map(i=>GRILLA.find(h=>h.id===i).power)") == ["Lluvia de billetes", "Arbolazo", "Madejazo"], "se llaman por lo que lanzan")
+    ok(pg.evaluate("['tatan','elboris','tiaevelyn'].map(i=>GRILLA.find(h=>h.id===i).power)") == ["Lluvia de billetes", "Arbolito", "Lanitas"], "se llaman por lo que lanzan")
 
     # ---------- La Tía Evelyn ----------
     for f in (1, -1):
