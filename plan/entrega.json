@@ -1,24 +1,24 @@
 {
- "fecha": "26 de diciembre de 2026",
+ "fecha": "27 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "Una estatua viviente y una Alameda más larga",
+ "titulo": "Entra lo que dibujó el ilustrador",
  "hecho": [
-  "Estatua viviente frente a la Universidad de Chile: le dejas un billete, saluda y los zombis se quedan mirándola.",
-  "Calle más larga, con la Casa Central, Andrés Bello y San Francisco. Estaciones más separadas.",
-  "Los zombis llegan caminando, se levantan del suelo, salen de alcantarillas y saltan de una micro.",
-  "Alameda más dura y caótica: 50 zombis en vez de 24, fuego, humo y autos quemados.",
-  "El Toño tiene el rayo de Falsate."
+  "Estatua viviente ilustrada, que ahora también se arregla la corona.",
+  "La Mon pega con su guitarra acústica: Guitarrazo. Mismo daño de siempre.",
+  "Zombi que sale de la alcantarilla, cuadro a cuadro.",
+  "Noticiero de las 08:12 nuevo, y la interferencia por fin se ve al cambiar de canal.",
+  "El caso de la lechuga: en la segunda tele y en un extra del quiosco. Y un rastro verde sin explicación."
  ],
- "ahora": "B142 publicada: es la que se juega e instala.",
+ "ahora": "B143 en el enlace de pruebas. La pública sigue en la B142.",
  "falta": {
   "cod": "",
-  "arte": "El encargo nº 5: cuatro luchadores nuevos, la estatua y los lugares reales definitivos.",
+  "arte": "El reportaje inicial completo y las hojas de pelea de los cuatro luchadores nuevos.",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "Rompe la caja y los televisores del comienzo, déjale los billetes a la estatua y dime si la Alameda quedó difícil o injusta.",
- "enlace": "https://18-z.vercel.app/",
- "boton": "JUGAR B142",
- "pausa": "La Camilita. En diseño: La Soa Jané, El Papito, La Abuela y La Fiera.",
+ "probar": "Prende el Guitarrazo manteniendo el puño, mira las teles de la Alameda y abre el extra del quiosco. ¿Da risa?",
+ "enlace": "https://18-z-pruebas.vercel.app/",
+ "boton": "JUGAR B143",
+ "pausa": "La Camilita. Con lámina aprobada, faltan sus hojas: La Soa Jané, El Papito, La Abuela y La Fiera.",
  "cerradas": [
   "Ramadas",
   "Gran Fonda"

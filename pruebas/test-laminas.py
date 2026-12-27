@@ -88,6 +88,11 @@ with sync_playwright() as pw:
     ok(r[0] and r[1] == [True], "el rastro no pasa por nada que se use: ni objetos, ni la estatua, ni la bajada al Metro", r)
     r = run(pg, "solo();route.cam=6560;foes=[];const foto=()=>{cuadro();return ctx.getImageData(0,ctx.canvas.height*.86|0,ctx.canvas.width,30).data;};const a=foto();const b=foto();let n=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])n++;return n;"); ok(r == 0, "y no se mueve ni brilla", r)
 
+    r = pg.evaluate("""async()=>{const o={};for(const [v,js] of [['combinacion',"route.cam=0;"],['linea2',"route.cam=Linea2.sectors.find(s=>s.id==='toesca').start;route.doors=1;route.anden=1;route.speed=0;route.locked=true;"],['combinacion',"route.cam=1500;"]]){const V={combinacion:Combinacion,linea2:Linea2}[v];
+        V.save('lamon',V.create('lamon',false).safe);probe('exit()');await Arena.open(GRILLA.find(x=>x.id==='lamon'),v);probe('cancelAnimationFrame(frame)');
+        o[v+(js.includes('1500')?' lejos':'')]=probe("(()=>{"+js+"mode='fight';foes=[];cards=[];const v=Laminas.papel,l=[];Laminas.papel=(c,h,...a)=>{l.push([!!h,a.at(-1).join(' ')]);return v(c,h,...a);};next=0;draw();next=1e9;Laminas.papel=v;return l;})()");}return o;}""")
+    ok(r == {"combinacion": [[True, "¿ESPUMA? DA AVISO"]], "linea2": [[True, "¿Y EL INFORME?"]], "combinacion lejos": []}, "el papel de la llave está en Los Héroes y en Toesca, y en ninguna otra parte del andén", r)
+
     # ---------- 4 · los noticieros ----------
     LEE = """window.lee=(p,i)=>{$('lectura').parentElement.classList.add('leyendo');Historia.abrir($('lectura'),p.slice(i),{});};window.luz=async t=>{for(const a of document.getAnimations())if(/hCambio|hCorte/.test(a.animationName)){a.pause();a.currentTime=t;}const e=$('lecEstatica'),s=getComputedStyle(e),q=getComputedStyle(e,'::after'),n=getComputedStyle(e,'::before');
       return [s.visibility,+s.opacity,+q.opacity,q.backgroundImage.includes('rasgado-01'),n.backgroundImage.includes('nieve-01'),q.backgroundPosition,s.display];};window.HE=GRILLA.find(x=>x.id==='lamon');"""
@@ -108,6 +113,7 @@ with sync_playwright() as pw:
     pg.evaluate("lee(Historia.tele(HE),1)"); t = pg.inner_text("#lecHoja")
     ok(pg.evaluate("Historia.pagina") == "uno" and "¿BROTE ZOMBI EN LA PARCELA?" in t and "TESTIMONIO DE UN AGRICULTOR" in t and "FICCIÓN 18Z" in t and "V-17" not in t, "la segunda tele cuenta la denuncia, dice de quién es y que es ficción", t)
     intro = pg.evaluate("Historia.intro(HE).map(p=>p.html).join(' ')").lower(); ok(not re.search(r"lechuga|v-17|espuma|agricultor", intro), "el reportaje inicial no anticipa nada")
+    r = [pg.evaluate("i=>{lee(Historia.kiosco(Alameda.portadas,HE),i);return [$('lecExtra').hidden,Historia.verExtra()]}", i) for i in range(7)]; ok(r == [[True, False]] * 7, "antes de la última hoja nadie ofrece nada", r)
     pg.evaluate("lee(Historia.kiosco(Alameda.portadas,HE),7)"); ok(pg.is_visible("#lecExtra") and pg.is_hidden("#lecSalta") and "CALLE" in pg.inner_text("#lecSigue"), "en la última hoja se puede ver el extra o irse a la calle")
     pg.wait_for_timeout(400); caja = pg.locator("#lecExtra").bounding_box(); pg.click("#lecExtra"); t = pg.inner_text("#lecHoja")
     ok(pg.evaluate("Historia.pagina") == "insolito" and "¡LECHUGA CONTAMINADA" in t and "FICTICIA DE 18Z" in t and "Es la señora del agricultor" in t and min(caja["width"], caja["height"]) >= 44, "un toque lo abre, y quien vio la tele la reconoce", t)
