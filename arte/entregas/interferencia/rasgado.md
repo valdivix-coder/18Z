@@ -1,6 +1,6 @@
 # Cambio de canal · muestra 2 de 5
 
-Fase 1, pendiente de aprobación de Simón. La señal se contagia a medida que avanza el día.
+Fase 1. Muestra aprobada por Simón. La señal se contagia a medida que avanza el día.
 
 - [Hoja del juego](rasgado.png) · PNG RGBA de 3200 × 2700. Solo las bandas con transparencia. Leer de izquierda a derecha y de arriba abajo. Cada celda mide 1600 × 675, sin separación.
 - [Prueba en movimiento](rasgado-prueba.webp) · tres cortes de 0,42 s en una maqueta de 844 px. Se dejan pausas entre ejemplos. Sin sonido.
