@@ -686,7 +686,7 @@ window.Arena = (() => {
     if(laboratorio18&&via===Alameda&&laboratorio18.punto==='casco'){route=via.create(choice.id,false,{index:2,kills:7});route.cam=Alameda.cobre.x-870;route.x=400;reset();}
     // «El que baila» y «Chinchineros» de PRUEBAS: llegan en la primera pelea.
     if(laboratorio18&&via===Alameda&&laboratorio18.punto==='baile'){route=via.create(choice.id,false,{index:2,kills:7,visita:2});route.pronto=true;reset();}
-    if(laboratorio18&&via===Ramadas&&laboratorio18.punto==='chinchin'){route=via.create(choice.id,false,{index:1,visita:1});reset();}
+    if(laboratorio18&&via===Ramadas&&laboratorio18.punto==='chinchin'){route=via.create(choice.id,false,{index:1,visita:1});route.pronto=true;reset();}
     // «Final» de PRUEBAS: la ultima jefa, a punto de caer. El Toño aparece junto a la grieta, que es el suyo.
     if(laboratorio18&&via===Fonda&&laboratorio18.punto==='final'){
       route=via.create(choice.id,false,{index:4,score:12000,kills:96,elapsed:900,consumos:['corazon','arma']});reset();
@@ -793,7 +793,7 @@ window.Arena = (() => {
       const {role,edge,y,entrada,de,mx,clave}=reserve.shift();
       // `entrada` es la puerta por la que sube: sin ella se llega caminando desde fuera del cuadro, que en un vagón seria atravesar el
       // testero. `de` es de donde sale en la calle (game/entradas.js). El primerísimo ya está ahí cuando se abre la pelea.
-      const sale=de?{x:mx-route.cam,face:Math.sign(p.x-mx+route.cam)||1,nace:{de,t:0,x0:mx-route.cam+(de==='techo'?-70:0),y0:Calle.TECHO,clave}}
+      const sale=de?{x:mx-route.cam,face:Math.sign(p.x-mx+route.cam)||1,nace:{de,t:0,x0:mx-route.cam+(de==='techo'?-70:0),y0:via.techo??Calle.TECHO,clave}}
         :entrada!=null?{x:entrada,face:Math.sign(p.x-entrada)||1,nace:{de:'puerta',t:0}}
         :wave===1&&steps===0?{x:656,face:-edge}:Entradas.borde(edge,p.x);
       if(clave){(route.salio??={})[clave]=steps;(route.salioCara??={})[clave]=sale.face;}

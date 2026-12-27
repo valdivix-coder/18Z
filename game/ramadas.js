@@ -9,12 +9,16 @@
 // que el motor no sabe cuál está jugando.
 const Ramadas=(()=>{
   const ANCHO=1400,PUERTA=750;
-  // [id, nombre, grupo inicial]. Dos, tres, tres y tres; solo caminante, pesado y corredor.
+  // [id, nombre, oleadas]. B144: 49 en total. Eran 11, y la etapa se acababa en un minuto: más corta y más fácil que la Alameda.
+  // Algunos curados están tirados en el pasto desde antes, y otros saltan del techo de una ramada (la x es donde caen; PUESTOS dice dónde está cada una).
+  const {SALE}=Entradas;
   const map=[
-    ['salida','Salida del Metro',[['walk','walk']]],
-    ['entrada','Entrada al parque',[['walk','walk','runner']]],
-    ['feria','Feria de volantines y comida',[['walk','heavy','runner']]],
-    ['arco','Arco de la Gran Fonda Gran',[['heavy','runner','walk']]]
+    ['salida','Salida del Metro',[['walk','walk','runner'],['walk',SALE('walk','suelo',1010,446),'heavy','walk']]],
+    ['entrada','Entrada al parque',[['walk','runner',SALE('walk','suelo',2480,446),'walk'],['heavy',SALE('walk','techo',2600,414),'walk','runner','walk']]],
+    ['feria','Feria de volantines',[['walk','heavy','runner',SALE('walk','suelo',3850,446),'walk'],['runner',SALE('walk','techo',3460,430),'walk','heavy','runner'],
+      ['walk',SALE('walk','techo',3860,414),'runner','walk','heavy','walk']]],
+    ['arco','Arco de la Gran Fonda Gran',[['heavy','runner',SALE('walk','suelo',5230,446),'walk','walk'],['walk',SALE('walk','techo',4710,430),'runner','heavy','walk','runner'],
+      ['heavy','runner','walk',SALE('heavy','suelo',5115,404),'walk','runner']]]
   ];
   const sectors=map.map(([id,name,group],i)=>{
     const start=i*ANCHO;
@@ -108,11 +112,11 @@ const Ramadas=(()=>{
   }
   const visible=r=>Math.max(0,Math.min(last,sectors.findIndex(s=>r.cam+480<s.start+s.width)<0?last:sectors.findIndex(s=>r.cam+480<s.start+s.width)));
   const avance=(r,player)=>Math.min(1,(r.cam+player.x)/length);
-  function wave(r,n,side,steps){
-    const group=sectors[r.safe.index].waves[n-1]||[];
-    return group.map((role,i)=>({role,edge:i%2&&r.safe.index?-side:side,
-      at:steps+[0,36,94][i],y:[408,450,390][i]}));
-  }
+  const wave=(r,n,side,steps,facil)=>Entradas.oleada(sectors[r.safe.index].waves[n-1]||[],r.safe.index,side,steps,facil);
+  // Lo mismo que en la Alameda (game/stages.js): cuántos caben a la vez, cuántos pueden atacar juntos y a qué paso caminan los que caminan.
+  const TOPE=[4,4,5,6],MANOS=[2,2,3,3],RITMO=[1.2,1.3,1.4,1.45];
+  const tope=r=>TOPE[r.safe.index]||3,manos=r=>MANOS[r.safe.index]||1,ritmo=r=>RITMO[r.safe.index]||1,firmes=()=>true,abalanza=()=>true;
+  const salidas=Entradas.salidas(sectors),tendidos=r=>Entradas.tendidos(salidas,r);
   function pista(r,tactil){
     if(r.stairs)return 'GRAN FONDA GRAN   /   LA FIESTA ES AHORA';
     if(r.safe.index>last)return 'AL ARCO DE LA GRAN FONDA GRAN  ▸';
@@ -249,7 +253,7 @@ const Ramadas=(()=>{
     ctx.restore();
   }
   return {id:'ramadas',etapa:3,puestos:PUESTOS,piezas:PIEZAS,pinta,franja,sectors,get,length,load,save,create,travel,visible,
-    avance,wave,pista,aviso,recogidas,visita:VISITA,back,front,
+    avance,wave,tope,manos,ritmo,firmes,abalanza,tendidos,techo:BASE-204,pista,aviso,recogidas,visita:VISITA,back,front,
     assets:['ramadas-cielo','ramadas-01'],music:'ramadas',title:'RAMADAS',aria:'Ramadas del Parque O’Higgins',
     goal:'Cruza las cuatro puertas hasta el arco de la Gran Fonda Gran',
     salida:{x:660,y:392},sigue:'fonda',bono:true,conserva:false,

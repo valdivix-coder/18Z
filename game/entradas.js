@@ -58,5 +58,17 @@ const Entradas=(()=>{
     ctx.strokeStyle='#a58a9f';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,36,9,0,Math.PI*1.08,Math.PI*1.7);ctx.stroke();
     ctx.restore();
   }
-  return {borde,llega,topes,anda,suena,blanco,tendido,sombra,ataca,postura,alcantarilla,DURA,BLANCO,FUERA};
+  // ---- quién viene en cada oleada (Alameda y Ramadas) ----
+  // Una oleada mezcla papeles sueltos, que llegan por los bordes, y SALE(...): quien sale de un lugar del mundo. `x` es del mundo: se ve desde antes.
+  const SALE=(role,de,x,y,espera=0)=>({role,de,x,y,espera});
+  // `i0`: el tramo; en el primero todos vienen del mismo lado. Con asistencia (`facil`) vienen a lo más tres por oleada.
+  function oleada(todos,i0,side,steps,facil){
+    const fijos=todos.filter(q=>q.de).length;let libres=facil?Math.max(1,3-fijos):9;
+    return todos.filter(q=>q.de||libres-->0).map((q,i)=>({role:q.role||q,edge:i%2&&i0?-side:side,
+      at:steps+[0,36,82,120,156,190][i]+(q.espera||0),y:q.y||[408,450,390,429,440,400][i],...(q.de?{de:q.de,mx:q.x,clave:i0+'.'+q.x}:null)}));
+  }
+  const salidas=sectors=>sectors.flatMap((s,i)=>s.waves.flat().filter(q=>q.de).map(q=>({...q,i,clave:i+'.'+q.x})));
+  // Los que todavía están tirados: `r.salio` dice quién ya se levantó.
+  const tendidos=(todas,r)=>todas.filter(q=>q.de==='suelo'&&q.i>=r.safe.index&&!r.salio?.[q.clave]);
+  return {SALE,oleada,salidas,tendidos,borde,llega,topes,anda,suena,blanco,tendido,sombra,ataca,postura,alcantarilla,DURA,BLANCO,FUERA};
 })();

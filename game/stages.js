@@ -1,7 +1,7 @@
 // 18Z · La posición del jugador en el mundo equivale a cámara + x de pantalla.
 const Alameda=(()=>{
-  // B141: quien no llega caminando por el borde sale de la calle misma (game/entradas.js). `x` es del mundo: el tendido y la tapa se ven desde antes.
-  const SALE=(role,de,x,y,espera=0)=>({role,de,x,y,espera});
+  // B141: quien no llega caminando por el borde sale de la calle misma (game/entradas.js): el tendido y la tapa se ven desde antes.
+  const {SALE}=Entradas;
   const map=[
     ['moneda','La Moneda',1600,570,0,[['walk','walk','walk'],['walk',SALE('walk','suelo',840,446),'walk']]],
     // B142: 1.200 más de calle, con la Casa Central y San Francisco. La pelea del Centro es frente a la Universidad de Chile, donde está la estatua viviente.
@@ -590,23 +590,14 @@ const Alameda=(()=>{
     }
     ctx.restore();
   }
-  // Como suben las oleadas: por el canto de la pantalla, alternando lado.
-  // Vivia en `spawn()`, y ahi no podia ser de otra manera para un vagon.
-  // B141: con asistencia vienen a lo más tres por oleada, como antes.
-  function wave(r,n,side,steps,facil){
-    const i0=r.safe.index,todos=sectors[i0].waves[n-1]||[],fijos=todos.filter(q=>q.de).length;
-    let libres=facil?Math.max(1,3-fijos):9;const group=todos.filter(q=>q.de||libres-->0);
-    return group.map((q,i)=>({role:q.role||q,edge:i%2&&i0? -side:side,
-      at:steps+[0,36,82,120,156,190][i]+(q.espera||0),y:q.y||[408,450,390,429,440,400][i],...(q.de?{de:q.de,mx:q.x,clave:i0+'.'+q.x}:null)}));
-  }
+  const wave=(r,n,side,steps,facil)=>Entradas.oleada(sectors[r.safe.index].waves[n-1]||[],r.safe.index,side,steps,facil);
   // Cuántos caben a la vez y cuántos pueden atacar a la vez. Entre dos avisos pasan siempre SEPARA pasos (demo.js): los dos se pueden esquivar.
   const TOPE=[3,4,5,6,5,3],MANOS=[1,2,2,3,2,1];
   // El paso de los que caminan, por tramo, y desde dónde ya no basta con el puño para cortarles el golpe (damage() en demo.js).
   const RITMO=[1,1.2,1.35,1.45,1.4,1];
   const tope=r=>TOPE[r.safe.index]||3,manos=r=>MANOS[r.safe.index]||1,ritmo=r=>RITMO[r.safe.index]||1,firmes=r=>r.safe.index>1,abalanza=r=>r.safe.index>0;
   // Los que todavía están tirados en la vereda y las alcantarillas, con el paso en que se abrió cada una.
-  const calle=sectors.flatMap((s,i)=>s.waves.flat().filter(q=>q.de).map(q=>({...q,i,clave:i+'.'+q.x})));
-  const tendidos=r=>calle.filter(q=>q.de==='suelo'&&q.i>=r.safe.index&&!r.salio?.[q.clave]);
+  const calle=Entradas.salidas(sectors),tendidos=r=>Entradas.tendidos(calle,r);
   const tapas=r=>calle.filter(q=>q.de==='tapa').map(q=>({x:q.x,y:q.y,clave:q.clave,desde:r.salio?.[q.clave]??null}));
   function pista(r,tactil){
     if(r.stairs)return 'LÍNEA 1   /   DIRECCIÓN SAN PABLO';

@@ -51,9 +51,10 @@ with sync_playwright() as pw:
         ok(all(q[1] >= 138 for q in v[4]) and all(sum(a[1] for a in v[i]) < sum(a[1] for a in v[i + 1]) for i in range(4)), "cruzan toda la fila en cinco pasos: antes de que el zombi termine de caer", v[:5])
         tope = max(q[1] + q[3] for w in v for q in w); ok(185 <= tope <= 208, "y se frenan donde se acaba el alcance, 205", tope)
         ok(len({q[2] for q in v[20]}) == 3 and max(q[2] for q in v[30]) <= 25, "cada una por su carril, a ras de suelo", v[30])
-    r = run(pg, "foes=[Z(90),Z(150,{hp:20}),Z(-60),Z(120,{paco:1,heavy:true,blindado:true,hp:240,abre:0,golpes:0,ultimo:-999})];castPower();const L=foes.map(e=>[e.lana>steps,e.botado>steps]);let n=0;const v=Poderes.enredo;Poderes.enredo=(...a)=>{n++;v(...a);};const m=[];for(let i=0;i<60;i++){n=0;next=0;draw();next=1e9;m.push(n);avanza(1);}Poderes.enredo=v;return [L,m[1],m[30],m[45]];")
+    r = run(pg, "foes=[Z(90),Z(150,{hp:20}),Z(-60),Z(120,{paco:1,heavy:true,blindado:true,hp:240,abre:0,golpes:0,ultimo:-999})];castPower();const L=foes.map(e=>[e.lana>steps,e.botado>steps]);if(foes.some(e=>e.palta))L.push('palta');let n=0;const v=Poderes.enredo;Poderes.enredo=(...a)=>{n++;v(...a);};const m=[];for(let i=0;i<60;i++){n=0;next=0;draw();next=1e9;m.push(n);avanza(1);}Poderes.enredo=v;return [L,m[1],m[30],m[45]];")
     ok(r[0][0] == [True, True] and r[0][2] == [None, None] or r[0][2] == [False, False], "la lana amarra a quien cae y a nadie más", r)
-    ok(not r[0][-1][0], "a Paco no lo amarra: tampoco lo bota", r[0])
+    ok(len(r[0]) == 4 or "palta" not in r[0], "y de lana no sale palta", r[0])
+    ok(not [q for q in r[0] if q != "palta"][-1][0], "a Paco no lo amarra: tampoco lo bota", r[0])
     ok(r[1] >= 1 and r[2] >= 1 and r[3] == 0, "y se suelta cuando el zombi se levanta", r[1:])
 
     # ---------- la mano: lo que sostiene mientras carga ----------
@@ -106,6 +107,6 @@ with sync_playwright() as pw:
     q.close()
     q = nueva("elboris", corta="**/poderes-01.webp*"); q.wait_for_timeout(400)
     for h, d in (("elboris", 60), ("tiaevelyn", 30), ("tatan", 18)):
-        abre(q, h); q.wait_for_timeout(150); r = run(q, "press('hit');for(let i=0;i<30;i++){freeze=0;tick();}next=0;draw();next=1e9;foes=[Z(90)];const h=foes[0].hp;castPower();const d=h-foes[0].hp;for(let i=0;i<20;i++){next=0;draw();next=1e9;avanza(1);}return [Poderes.hoja,d];"); ok(r == [None, d], h + ": sin su hoja pelea igual, con la marca de siempre en el suelo", r)
+        abre(q, h); q.wait_for_timeout(150); r = run(q, "press('hit');for(let i=0;i<30;i++){freeze=0;tick();}next=0;draw();next=1e9;foes=[Z(90)];const h=foes[0].hp;castPower();const d=h-foes[0].hp;for(let i=0;i<20;i++){next=0;draw();next=1e9;avanza(1);}return [Poderes.hoja,d,Poderes.es(hero.ability)];"); ok(r == [None, d, False], h + ": sin su hoja pelea igual, con la marca de siempre en el suelo", r)
     q.close(); ok(not fallos, "sin errores", fallos[:3]); b.close()
 ayuda.resumen("test-lanzados")
