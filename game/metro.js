@@ -174,7 +174,7 @@ const trenDe=cfg=>{
       exit:map[i+1]?.[0]||'clear',floor:[381,467],music:'tunel'};
   });
   const last=sectors.length-1;
-  const assets=[...(cfg.id==='linea2'?['rapero-01','parlante-01','ondas-01','conductor-01','caidos-01','andenes-l2']:['andenes-l1']),'publico-01'];
+  const assets=[...(cfg.id==='linea2'?['rapero-01','parlante-01','ondas-01','conductor-01','caidos-01','andenes-l2','v17-01']:['andenes-l1']),'publico-01'];
   const get=id=>sectors.find(s=>s.id===id)??null;
   // Las tres puertas del costado. De aquí salen los que suben: entrar por
   // el canto de la pantalla sería atravesar el testero del vagón.
@@ -440,7 +440,9 @@ const trenDe=cfg=>{
       // Al llegar frenando, el andén entra por la derecha y se detiene en su lugar; en las otras paradas aparece y se va con el tren.
       const lim=i===last?Cabina.ANDEN:[];
       ctx.save();ctx.globalAlpha=r.llega==null?r.anden:1;
-      if(!Andenes.pinta(ctx,hoja,q.id,q.off,0,960,q.nombre,2,...lim))anden2(q.off,0,960,q.nombre,...lim);ctx.restore();
+      if(!Andenes.pinta(ctx,hoja,q.id,q.off,0,960,q.nombre,2,...lim))anden2(q.off,0,960,q.nombre,...lim);
+      if(q.id==='toesca')Laminas.papel(ctx,art[4+assets.indexOf('v17-01')],q.off+478,214,.6,-.03,['¿Y EL','INFORME?']);      // B143: el mismo papel de Los Héroes, y alguien ya preguntó
+      ctx.restore();
     }else if(r.anden>0&&hoja){
       ctx.save();ctx.globalAlpha=r.anden;Andenes.pinta(ctx,hoja,q.id,q.off,0,960,q.nombre,1);ctx.restore();
     }else if(r.anden>0){                                      // sin la hoja pintada, el andén de antes
@@ -748,7 +750,7 @@ const Combinacion=(()=>{
   const aviso=()=>['PASILLO LIBRE   /   L2 · HOSPITAL EL PINO  ▸',130];
   // La altura de cámara se calcula en el mismo punto que la huella del jugador.
   const altura=x=>Math.max(0,Math.min(216,(x-960)*.375));
-  const ASSETS=['publico-01','combina-01','combina-02','maquina-01'];
+  const ASSETS=['publico-01','combina-01','combina-02','maquina-01','v17-01'];
   const maquina=(ctx,r,art)=>{if(r.cam>1500)Maquina.pinta(ctx,art[7],r.maquina,Maquina.REGLA.y-10-altura(Maquina.REGLA.x),r.paso||0,!!r.reducido,r.cam>1780&&r.cam<2200);};
   function back(ctx,r,art=[]){
     const {b,grad,line,label,pane,pole,glow,badge,ciudad,afiche,baldosas,maleta}=tallerMetro(ctx);
@@ -764,6 +766,7 @@ const Combinacion=(()=>{
     }
     if(Andenes.combinacion(ctx,[art[5],art[6]],r.cam)){      // pintada; los nombres los escribe el código, colgados debajo del marcador
       for(const [x,y,n,s] of [[367,76,1,'Los Héroes'],[748,76,2,'Combinación  →'],[1822,-140,2,'Hospital El Pino  →'],[2500,-140,2,'Los Héroes'],[2884,-140,2,'Hospital El Pino  →']])if(Math.abs(x-480-r.cam)<650)cartel(x,y,n,s);
+      if(r.cam<960)Laminas.papel(ctx,art[8],843,236,.93,.02,['¿ESPUMA?','DA AVISO']);      // B143: la pista que nadie explica
       maquina(ctx,r,art);ctx.restore();sale(ctx,r);return;
     }
     function tren(x,n){

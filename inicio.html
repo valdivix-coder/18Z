@@ -24,7 +24,7 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 
 <!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="game/pantalla.js?v=142"></script>
+<script src="game/pantalla.js?v=143"></script>
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
 <meta property="og:title" content="18-Z: Zombies en el 18">
@@ -49,9 +49,9 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=142">
-<link rel="stylesheet" href="historia.css?v=142">
-<link rel="preload" href="demo.js?v=142" as="script">
+<link rel="stylesheet" href="demo.css?v=143">
+<link rel="stylesheet" href="historia.css?v=143">
+<link rel="preload" href="demo.js?v=143" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -341,7 +341,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="ctaGlow" aria-hidden="true"></div>
     <button id="cta" disabled>▶ JUGAR</button><button id="roster" disabled hidden></button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
-    <button id="credits" disabled hidden><b>PRUEBAS · B142</b><br>ELEGIR NIVEL</button>
+    <button id="credits" disabled hidden><b>PRUEBAS · B143</b><br>ELEGIR NIVEL</button>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -407,12 +407,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <button id="retry">REINTENTAR</button><button id="omitir" hidden>OMITIR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
       <!-- El numero de version vive aqui, en la pausa: la portada queda limpia. Tres toques encima abren la medicion del aparato. -->
-      <small id="version">18Z · NEURALIA · B142</small>
+      <small id="version">18Z · NEURALIA · B143</small>
     </section>
     <button type="button" id="mirar" hidden></button>
     <div id="lectura" role="dialog" aria-modal="true" aria-label="Lectura: toca para seguir" hidden>
       <div id="lecHoja" class="h-pag" aria-live="polite"></div><div id="lecEstatica" aria-hidden="true"></div>
-      <div id="lecPie"><button id="lecSalta" type="button">SALTAR</button><button id="lecSigue" type="button">TOCA PARA SEGUIR  ▸</button></div>
+      <div id="lecPie"><button id="lecSalta" type="button">SALTAR</button><button id="lecExtra" type="button" hidden>VER EXTRA</button><button id="lecSigue" type="button">TOCA PARA SEGUIR  ▸</button></div>
     </div>
   </section>
   <div id="flash" aria-hidden="true"></div>
@@ -453,7 +453,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=142"></script>
+<script src="identidad.js?v=143"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -467,7 +467,7 @@ var STAGE_W = 960, STAGE_H = 540;
    =========================================================== */
 var PERSONAJES = [
   {id:"pedrito", nom:"Pedrito", w:426,h:530,sexo:"h", power:"Tarot",ability:"tarot",tip:"Perfora una fila", color:"#cb77ff"},
-  {id:"lamon", nom:"La Mon", w:418,h:515,sexo:"m", power:"Voz de trueno",ability:"voz",tip:"Empuja a ambos lados",color:"#ff5b9e"},
+  {id:"lamon", nom:"La Mon", w:418,h:515,sexo:"m", power:"Guitarrazo",ability:"voz",tip:"Empuja a ambos lados",color:"#ff5b9e"},
   {id:"eltono", nom:"El Toño", w:357,h:513,sexo:"h", power:"Rayo morado",ability:"rayo",tip:"Descarga eléctrica en línea",color:"#6ecaff"},
   {id:"tatan", nom:"Tatán", w:410,h:477,sexo:"h", power:"Destello",ability:"destello",tip:"Dos golpes de luz a tu alrededor",color:"#ffc645"},
   {id:"lamami", nom:"La Mami", w:343,h:485,sexo:"m", power:"Respiro",ability:"respiro",tip:"Corta ataques a tu alrededor",color:"#59cbc3"},
@@ -1031,6 +1031,8 @@ var A = {
       case 'swish': layer(1,1250,220,.15,.15,.037);break;
       case 'sweep': layer(1,460,2700,.18,.21,.08);break;
       case 'charge': layer(1,240,2600,.085,.72,.6);break;
+      /* B143 · el Guitarrazo: un re mayor rasgueado, el golpe de la caja y, un instante después, la madera que se quiebra */
+      case 'guitarra': [147,185,220,294,370].forEach((f,i)=>{layer(0,f,f*.985,.1,.62,.004,i*.012);layer(0,f*2,f*1.97,.036,.3,.003,i*.012);});layer(1,900,260,.28,.16);layer(0,150,60,.3,.2);layer(1,2700,700,.22,.18,.003,.14);layer(1,1500,300,.2,.26,.004,.19);break;
       case 'power': layer(1,3500,290,.3,.68,.024);layer(0,174,41,.5,.5);break;
       case 'apagon': layer(0,240,42,.7,.5);layer(1,1500,180,.3,.2,.03);break;   /* la falla: un descenso grave, sin destello */
       case 'block': layer(1,3200,960,.24,.075);layer(0,1174,880,.13,.19);layer(0,587,440,.14,.14);break;
@@ -2016,25 +2018,26 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=142"></script>
-<script src="game/zombis.js?v=142"></script>
-<script src="game/entradas.js?v=142"></script>
-<script src="game/calle.js?v=142"></script>
-<script src="game/stages.js?v=142"></script>
-<script src="game/metro.js?v=142"></script>
-<script src="game/equipo.js?v=142"></script>
-<script src="game/armas.js?v=142"></script>
-<script src="game/cuerpos.js?v=142"></script>
-<script src="game/andenes.js?v=142"></script>
-<script src="game/publico.js?v=142"></script>
-<script src="game/ramadas.js?v=142"></script>
-<script src="game/jefes.js?v=142"></script>
-<script src="game/cabina.js?v=142"></script>
-<script src="game/fonda.js?v=142"></script>
-<script src="game/finales.js?v=142"></script>
-<script src="game/cuadros.js?v=142"></script>
-<script src="game/aliados.js?v=142"></script>
-<script src="game/estatua.js?v=142"></script>
-<script src="game/horda.js?v=142"></script>
-<script src="demo.js?v=142"></script>
+<script src="game/historia.js?v=143"></script>
+<script src="game/zombis.js?v=143"></script>
+<script src="game/entradas.js?v=143"></script>
+<script src="game/calle.js?v=143"></script>
+<script src="game/stages.js?v=143"></script>
+<script src="game/metro.js?v=143"></script>
+<script src="game/equipo.js?v=143"></script>
+<script src="game/armas.js?v=143"></script>
+<script src="game/cuerpos.js?v=143"></script>
+<script src="game/andenes.js?v=143"></script>
+<script src="game/publico.js?v=143"></script>
+<script src="game/ramadas.js?v=143"></script>
+<script src="game/jefes.js?v=143"></script>
+<script src="game/cabina.js?v=143"></script>
+<script src="game/fonda.js?v=143"></script>
+<script src="game/finales.js?v=143"></script>
+<script src="game/cuadros.js?v=143"></script>
+<script src="game/aliados.js?v=143"></script>
+<script src="game/estatua.js?v=143"></script>
+<script src="game/laminas.js?v=143"></script>
+<script src="game/horda.js?v=143"></script>
+<script src="demo.js?v=143"></script>
 </body></html>

@@ -4,12 +4,13 @@
 //   · Con el billete saluda: mira, hace una venia y mueve la mano. Mientras saluda, todos los zombis dejan de atacar y la miran; cuando termina, vuelven.
 //   · Es invisible para ellos: no está entre los rivales ni entre los blancos, así que nadie la ataca, y quien juega tampoco puede pegarle.
 //   · Se puede repetir mientras queden billetes. Cuántos se dejaron viaja en el control (`safe.propina`), igual que el vuelto.
-// Los dibujos y CUADROS los escribe `python3 arte/maquetas/alameda/estatua.py juego`. No editar a mano entre las marcas.
+// B143: las diez poses son del ilustrador (arte/entregas/alameda/estatua.png); el cajón y el tarro siguen siendo provisionales. La hoja y CUADROS los
+// escribe `python3 arte/maquetas/encargo5/integra.py`. No editar a mano entre las marcas.
 const Estatua=(()=>{
-  /*estatua*/const CUADROS={"quieta0":[137,0,132,402,-33.0,198.5],"quieta1":[271,0,132,402,-33.0,198.5],"mira0":[0,0,135,402,-33.5,198.5],"venia0":[1067,0,174,306,-31.5,149.5],"venia1":[1243,0,186,275,-33.0,134.0],"saluda0":[908,0,157,328,-36.0,161.0],"saluda1":[574,0,165,335,-40.0,164.5],"saluda2":[405,0,167,340,-41.0,166.5],"saluda3":[741,0,165,335,-40.0,164.5],"cajon":[1243,277,132,59,-33.0,27.5],"tarro0":[1067,308,48,48,-12.0,22.0],"tarro1":[1377,277,53,72,-13.0,34.0]};/*fin*/
+  /*estatua*/const CUADROS={"quieta0":[0,0,148,445,-25.2,-177.6,2.5],"quieta1":[150,0,148,445,-25.2,-177.6,2.5],"mira0":[300,0,148,445,-25.2,-177.6,2.5],"venia0":[165,447,167,423,-26.4,-168.8,2.5],"venia1":[334,447,177,396,-28.0,-158.0,2.5],"saluda0":[450,0,202,445,-46.8,-177.6,2.5],"saluda1":[654,0,152,445,-26.8,-177.6,2.5],"saluda2":[808,0,173,445,-35.2,-177.6,2.5],"saluda3":[983,0,192,445,-42.8,-177.6,2.5],"arregla":[0,447,163,445,-31.2,-177.6,2.5],"cajon":[0,894,132,59,-33,-27.5,2],"tarro0":[134,894,48,48,-12,-22,2],"tarro1":[184,894,53,72,-13,-34,2]};/*fin*/
   const LUGAR={x:2440,y:394},CERCA={x:80,y:52},DURA=372,MIRAN=[16,348],CAJON=24,TARRO={x:50,y:10},TALLA=1.16;      // un poco más grande que quien pelea: tiene que verse por encima de la gresca
   // El saludo, por pasos: [hasta, cuadro]. La mano va y viene a tirones, como un robot.
-  const GUION=[[26,'quieta1'],[64,'mira0'],[82,'venia0'],[128,'venia1'],[146,'venia0'],[318,'saluda'],[346,'quieta1'],[DURA,'quieta0']],MANO=[0,1,2,3];
+  const GUION=[[26,'quieta1'],[64,'mira0'],[82,'venia0'],[128,'venia1'],[146,'venia0'],[318,'saluda'],[346,'arregla'],[DURA,'quieta0']],MANO=[0,1,2,3];
   const nueva=()=>({k:null,desde:0});
   const saluda=q=>q?.k!=null;
   const hechiza=q=>saluda(q)&&q.k>=MIRAN[0]&&q.k<MIRAN[1];      // los zombis la están mirando
@@ -20,7 +21,7 @@ const Estatua=(()=>{
     if(!saluda(q))return !quieto&&pasos%310<9?'quieta1':'quieta0';      // cada cinco segundos se le escapa un pestañeo
     const c=GUION.find(g=>q.k<g[0])[1];return c==='saluda'?'saluda'+(quieto?0:MANO[Math.floor((q.k-146)/8)%4]):c;
   }
-  function pinta(ctx,hoja,n,x,y,k){const q=CUADROS[n];if(!q||!hoja)return;const [sx,sy,w,h,x0,y0]=q;ctx.drawImage(hoja,sx,sy,w,h,x+x0*k,y-y0*k,w/2*k,h/2*k);}
+  function pinta(ctx,hoja,n,x,y,k){const q=CUADROS[n];if(!q||!hoja)return;const [sx,sy,w,h,x0,y0,d]=q;ctx.drawImage(hoja,sx,sy,w,h,x+x0*k,y+y0*k,w/d*k,h/d*k);}
   // `x`, `y`: los pies del cajón en pantalla. `billetes`: cuántos lleva ya el tarro.
   function dibuja(ctx,hoja,q,x,y,z,pasos,quieto,billetes){
     ctx.save();ctx.translate(x,y);ctx.scale(z*TALLA,z*TALLA);

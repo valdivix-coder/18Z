@@ -20,6 +20,7 @@
 /* fondos y zombis */
 .h-esc{position:absolute;left:50%;top:0;width:1280px;height:540px;margin-left:-640px;background:#0b0716 50% 50%/cover no-repeat}
 .h-esc.h-sube{top:-46px}
+.h-esc.h-gente{background-color:#0000;animation:hGente 7s infinite alternate ease-in-out}@keyframes hGente{from{transform:translateX(-3px)}to{transform:translateX(3px)}}      /* la fila respira: el café no se separa nunca de quien lo ofrece */
 .h-lento{animation:hZoom 16s ease-out both}@keyframes hZoom{to{transform:scale(1.09)}}
 .h-mano{animation:hMano 2.6s infinite ease-in-out}@keyframes hMano{0%,100%{transform:scale(1.05)}22%{transform:scale(1.05) translate(-6px,4px) rotate(-.4deg)}47%{transform:scale(1.06) translate(5px,-5px) rotate(.35deg)}71%{transform:scale(1.05) translate(-3px,-4px)}}
 .h-z{position:absolute;animation:hAnda var(--t) linear both}
@@ -101,13 +102,22 @@
 
 /* corte, nieve y estática entre canales */
 .h-barras{position:absolute;inset:0 0 170px;background:linear-gradient(90deg,#c9c9c9 0 14.3%,#c9c400 0 28.6%,#00c4c4 0 42.9%,#00c400 0 57.2%,#c400c4 0 71.5%,#c40000 0 85.8%,#0000c4 0)}.h-barras.alta{inset:0}
-.h-nieve,#lecEstatica{position:absolute;inset:0;background-size:320px 180px;image-rendering:pixelated;opacity:.22;animation:hNieve .28s steps(1) infinite;pointer-events:none}
+/* B143: hasta aquí la nieve y el cambio de canal sonaban y no se veían: nunca tuvieron dibujo. */
+.h-nieve,#lecEstatica:before{position:absolute;inset:0;background:url(assets/vispera/nieve-01.webp) 0 0/320px 180px;image-rendering:pixelated;opacity:.22;animation:hNieve .28s steps(1) infinite;pointer-events:none}
 .h-nieve.suave{opacity:.09}
 @keyframes hNieve{0%{background-position:0 0}25%{background-position:-97px 61px}50%{background-position:43px -120px}75%{background-position:-180px -33px}}
-#lecEstatica{z-index:8;opacity:0;visibility:hidden}
-#lectura.cambia #lecEstatica{animation:hNieve .16s steps(1) infinite,hCambio .42s both}
-@keyframes hCambio{0%{opacity:1;visibility:visible}70%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
-.h-perdida{position:absolute;left:50%;top:150px;transform:translateX(-50%);background:#000;padding:12px 34px;font:46px/1.2 Bungee,sans-serif;white-space:nowrap}.h-turno.mini .h-chat h4{padding:12px 14px}
+/* El cambio dura 0,42 s: la imagen se aplasta en una línea (hasta 0,06), la señal se rompe (hasta 0,26) y se asienta. Ocho cuadros del ilustrador en una hoja
+   de 2 x 4, cada uno se ve una sola vez; `data-corte` dice cuáles, según la hora. Nada llega a blanco completo y no hay ningún destello. */
+#lecEstatica{position:absolute;inset:0;z-index:8;opacity:0;visibility:hidden;overflow:hidden;pointer-events:none}
+#lecEstatica:before{content:"";animation-duration:.16s}
+#lecEstatica:after{content:"";position:absolute;inset:0;background:url(assets/vispera/rasgado-01.webp) 0 0/200% 400% no-repeat;opacity:0}
+#lectura.cambia #lecEstatica{animation:hCambio .42s both}
+#lectura.cambia[data-corte=a] #lecEstatica:after{animation:hCorteA .42s steps(1) both}#lectura.cambia[data-corte=b] #lecEstatica:after{animation:hCorteB .42s steps(1) both}#lectura.cambia[data-corte=c] #lecEstatica:after{animation:hCorteC .42s steps(1) both}
+@keyframes hCambio{0%{opacity:1;visibility:visible;background:linear-gradient(#05040a 49.4%,#cfe6ff 49.7%,#cfe6ff 50.3%,#05040a 50.6%)}14.2%{background:linear-gradient(#05040a 49.4%,#cfe6ff 49.7%,#cfe6ff 50.3%,#05040a 50.6%)}14.3%{background:#05040a8c}62%{opacity:1;visibility:visible;background:#05040a59}100%{opacity:0;visibility:hidden;background:#05040a00}}
+@keyframes hCorteA{0%{opacity:0}14.3%{opacity:1;background-position:0 0}38.1%{opacity:1;background-position:100% 0}61.9%,100%{opacity:0}}
+@keyframes hCorteB{0%{opacity:0}14.3%{opacity:1;background-position:0 33.333%}28.6%{opacity:1;background-position:100% 33.333%}45.2%{opacity:1;background-position:0 66.667%}61.9%,100%{opacity:0}}
+@keyframes hCorteC{0%{opacity:0}14.3%{opacity:1;background-position:100% 66.667%}28.6%{opacity:1;background-position:0 100%}45.2%{opacity:1;background-position:100% 100%}61.9%,100%{opacity:0}}
+.h-perdida{position:absolute;left:50%;top:150px;transform:translateX(-50%);background:#000;padding:12px 34px;font:46px/1.2 Bungee,sans-serif;white-space:nowrap}
 .h-perdida.chica{font-size:32px;top:120px}
 .h-pag.corte{background:#000}
 .h-fecha,.h-solo{position:absolute;left:0;right:0;text-align:center}.h-fecha{bottom:114px;font:36px/1 Bungee,sans-serif;color:#fff6db}.h-solo{bottom:78px;font:700 27px/1 Barlow18,sans-serif;color:#ffcf61}
@@ -126,9 +136,16 @@
 .h-tv>b{position:absolute;left:32px;bottom:11px;font:15px/1 Bungee,sans-serif;color:#c9b98f}.h-tv>i{position:absolute;right:32px;bottom:11px;width:96px;height:16px;background:repeating-linear-gradient(90deg,#0b0910 0 5px,#4a4551 5px 9px)}
 .h-cadena.mini{inset:0;overflow:hidden}.h-cadena.mini .h-esc,.h-cadena.mini .h-z{zoom:.76}
 .h-cadena.mini .h-gc .b{font-size:44px;padding:11px 20px 14px}.h-cadena.mini .h-faja{font-size:20px;padding:9px 18px 7px;background:#0a2f78}
-.h-turno.mini .h-video{left:0;top:0;right:236px;bottom:0;height:auto;border-radius:0}.h-turno.mini .h-chat{right:8px;top:8px;width:220px;height:316px}.h-turno.mini .h-gc{bottom:20px}.h-turno.mini .h-gc .b{font-size:30px;margin-left:10px;padding:7px 14px 5px}
-.h-turno.mini .h-chat p{animation-delay:.3s}
-.h-silla{position:absolute;left:50%;top:116px;width:104px;height:146px;margin-left:-52px;border-radius:26px 26px 8px 8px;background:#1d1a24;border:6px solid #0b0910;box-shadow:0 92px 0 -30px #0b0910}
+/* B143 · la segunda tele: Semanario Paranormal. 784 x 366; la toma no se recorta por los lados, porque el chiste está en la puerta del fondo */
+.h-para{position:absolute;inset:0;background:#120922;overflow:hidden}.h-para header{position:absolute;left:0;right:0;top:0;height:36px;display:flex;justify-content:space-between;align-items:center;padding:2px 18px 0;font:800 23px/1 Barlow18,sans-serif;letter-spacing:.05em;border-bottom:3px solid #ac106d;color:#e9e2f2}
+.h-para header b{font-weight:800;font-style:italic}.h-para header em,.h-para header i{color:#c4f538;font-style:inherit}.h-para header i{color:#ff3fa8}.h-para header span{font-size:20px}
+.h-para .toma{position:absolute;left:177px;top:36px;width:625px;height:238px;background:url(assets/vispera/agricultor-01.webp) 0 0/100% 100%}
+.h-para .panel{position:absolute;left:0;top:36px;width:259px;height:240px;background:#ff3fa8;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+.h-para .panel div{position:absolute;inset:0 4px 0 0;clip-path:polygon(0 0,100% 0,86% 100%,0 100%);background:repeating-conic-gradient(from 0deg at 45% 62%,#4b0e4f 0 7deg,#6d1466 7deg 14deg)}
+.h-para .panel i{position:absolute;left:0;bottom:19px;width:220px;height:217px;background:url(assets/vispera/conductores-01.webp) 0 0/100% 100%}
+.h-para .panel b{position:absolute;left:0;right:0;bottom:0;padding:4px 0 3px 16px;font:italic 800 21px/1 Barlow18,sans-serif;letter-spacing:.05em;color:#fff;background:#ac106d}
+.h-para footer{position:absolute;left:0;right:0;top:274px;bottom:0;background:#120922;border-top:3px solid #ac106d;text-align:center}
+.h-para h2{font:italic 800 49px/1 Barlow18,sans-serif;color:#c4f538;margin-top:6px;letter-spacing:.005em}.h-para footer p{font:800 21px/1 Barlow18,sans-serif;letter-spacing:.09em;color:#e9e2f2;margin-top:3px}
 
 /* papel y decisión */
 .h-metro{position:absolute;inset:0;background:#140c22 url(assets/alameda-comercio.webp) 50% -1240px/1280px auto no-repeat;filter:brightness(.42)}
@@ -209,6 +226,14 @@
 .zelm section{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin:18px 26px 18px 34px;padding:16px 22px 14px;background:#f7ecd2;box-shadow:3px 5px 0 #0003;transform:rotate(.5deg)}
 .zelm small{align-self:flex-start;font:400 18px/1 Bungee,sans-serif;background:#17141a;color:#ffe94a;padding:7px 11px}.zelm h1{font:900 47px/.96 Titular18,Georgia,serif}.zelm section p{font-size:26px;line-height:1.1}.zelm .nota{font:400 37px/1 Sangre18,cursive;color:#7a0c16}.zelm footer{border-top:2px solid #17141a;padding-top:8px;font:800 19px/1 Barlow18,sans-serif}
 
+/* el extra del quiosco: una sola foto y un solo titular */
+.insolito{padding:15px 10px 0;background:#f0e4c4;gap:8px}.insolito header{height:110px;gap:8px;align-items:stretch}.insolito header div{flex:none;width:234px;background:#146048;color:#fff6db;box-shadow:inset 0 0 0 3px #146048,inset 0 0 0 5px #f0e4c4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.insolito small{font:800 23px/1 Barlow18,sans-serif;letter-spacing:.08em}.insolito h1{font:800 63px/.86 Barlow18,sans-serif;letter-spacing:-.01em}
+.insolito h2{flex:1;background:#f2cf60;color:#1d1521;border-top:4px solid #1d1521;display:flex;align-items:center;justify-content:center;text-align:center;font:800 53px/.95 Barlow18,sans-serif;letter-spacing:-.005em;white-space:nowrap}
+.insolito main{border:3px solid #1d1521;background:#f0e4c4 url(assets/vispera/insolito-01.webp) 50% 50%/cover;background-blend-mode:multiply}.insolito main b{position:absolute;left:0;bottom:0;background:#1d1521;color:#fff6db;font:800 19px/1 Barlow18,sans-serif;padding:7px 12px 6px;letter-spacing:.03em}
+.insolito footer{flex:none;display:flex;justify-content:space-between;font:800 18px/1 Barlow18,sans-serif;padding:0 2px 8px}
+#stage #lecPie #lecExtra{border-color:#ffcf61;color:#ffcf61}
+
 /* ---------- 5 · el cierre: el pañuelo, y la madrugada que aclara ---------- */
 .h-z.baila{animation:hBaila 1.5s infinite alternate ease-in-out;transform-origin:50% 100%}.h-z.baila.tarde{animation-delay:-.75s}
 @keyframes hBaila{from{transform:translateX(-22px) rotate(-4deg)}to{transform:translateX(22px) rotate(4deg)}}
@@ -260,11 +285,10 @@
 .con .h-cinta{bottom:113px;height:36px;font-size:21px;line-height:36px}.con .h-cinta::after{display:none}.con .h-cinta span{padding-left:40px;animation-duration:42s}
 .con .h-gc{bottom:149px;right:auto;max-width:min(80%,820px);min-width:460px}.con .h-gc .b{padding:9px 30px 7px 26px;font-size:42px;text-wrap:wrap}.con .h-gc .c{padding:7px 30px 7px 26px}.con .h-gc .a{padding-left:26px}
 .con .h-mega .h-gc{right:auto;bottom:157px}.con .h-24 .h-gc .b{font-size:50px}.con .h-chv .h-gc{right:auto}.con .h-cadena .h-gc{bottom:113px;max-width:none;right:0}.con .h-cadena .h-gc .b{font-size:56px;padding:13px 30px 14px}
-.con .h-turno:not(.mini) .h-video{top:12px;left:14px;right:332px;height:330px}.con .h-turno:not(.mini) .h-ficha{top:356px;left:18px}.con .h-ficha>span{position:static;margin-left:auto;white-space:nowrap}.con .h-ficha b{white-space:nowrap}.con .h-mesa{background:none;clip-path:none}.con .h-mesa:before{content:"";position:absolute;inset:0;background:linear-gradient(#f4f1ee,#bfb8b4 12%,#8d1424 13%,#5b0c18);clip-path:polygon(4% 0,96% 0,100% 100%,0 100%)}.con .h-mesa b{left:auto;right:150px}.con .h-mesa u{top:-22px;height:30px}.con .h-chv .h-micro{top:14px}.con .h-turno:not(.mini) .h-chat{top:12px;height:414px}.con .h-turno .h-gc{bottom:0;min-width:0;max-width:none}
-.con .h-turno .h-gc .b{font-size:52px}.con .h-turno.mini .h-gc{bottom:16px}.con .h-turno.mini .h-gc .b{font-size:38px;white-space:nowrap}
+.con .h-turno .h-video{top:12px;left:14px;right:332px;height:330px}.con .h-turno .h-ficha{top:356px;left:18px}.con .h-ficha>span{position:static;margin-left:auto;white-space:nowrap}.con .h-ficha b{white-space:nowrap}.con .h-mesa{background:none;clip-path:none}.con .h-mesa:before{content:"";position:absolute;inset:0;background:linear-gradient(#f4f1ee,#bfb8b4 12%,#8d1424 13%,#5b0c18);clip-path:polygon(4% 0,96% 0,100% 100%,0 100%)}.con .h-mesa b{left:auto;right:150px}.con .h-mesa u{top:-22px;height:30px}.con .h-chv .h-micro{top:14px}.con .h-turno .h-chat{top:12px;height:414px}.con .h-turno .h-gc{bottom:0;min-width:0;max-width:none}
+.con .h-turno .h-gc .b{font-size:52px}
 /* el televisor de la vitrina, a lo ancho */
 .con .h-tv{top:5px;left:calc(50% - 410px - max(0px,(964px - 100%)/2));margin-left:0;width:820px;height:419px;border-radius:24px}.con .h-pantalla{left:18px;right:18px;top:16px;height:366px}.con .h-tv>b,.con .h-tv>i{bottom:10px}
-.con .h-turno.mini .h-chat{height:350px}
 .con .h-cadena.mini .h-gc{bottom:0}.con .h-cadena.mini .h-gc .b{font-size:42px;padding:9px 22px 12px}.con .h-cadena.mini .h-esc,.con .h-cadena.mini .h-z{zoom:.68}
 /* detras del aparato, la tienda: otros televisores del muro, cada uno con su estatica y su cartel */
 .con .h-fondo-mesa:before,.con .h-fondo-mesa:after{content:"48 CUOTAS\A OFERTA 18";white-space:pre;position:absolute;top:104px;width:152px;height:300px;color:#1b1200;font:17px/150px Bungee,sans-serif;text-align:center;padding-top:52px;box-sizing:border-box;filter:drop-shadow(0 0 16px #4f7fc066);background:

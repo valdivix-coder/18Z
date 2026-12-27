@@ -27,8 +27,8 @@ const uno=(x,y,o={})=>({x,y,face:Math.sign(p.x-x)||1,runner:false,heavy:false,gu
 const boton=()=>$('mirar').hidden?'':$('mirar').textContent.replace(/^ESPACIO  ·  /,'');
 """
 CUADROS = re.search(r"/\*estatua\*/const CUADROS=(\{.*?\});/\*fin\*/", (R / "game/estatua.js").read_text(encoding="utf-8")).group(1)
-HOJA, CALLE = Image.open(R / "assets/estatua-01.webp").convert("RGBA"), Image.open(R / "assets/alameda-chile-01.webp")
-ok((R / "assets/estatua-01.webp").stat().st_size < 130_000 and (R / "assets/alameda-chile-01.webp").stat().st_size < 230_000 and CALLE.size == (1254, 413), "las dos hojas son livianas y miden lo que el juego espera", [HOJA.size, CALLE.size])
+HOJA, CALLE = Image.open(R / "assets/estatua-02.webp").convert("RGBA"), Image.open(R / "assets/alameda-chile-01.webp")
+ok((R / "assets/estatua-02.webp").stat().st_size < 270_000 and (R / "assets/alameda-chile-01.webp").stat().st_size < 230_000 and CALLE.size == (1254, 413), "las dos hojas son livianas y miden lo que el juego espera", [HOJA.size, CALLE.size])
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox"]); fallos = []
@@ -109,9 +109,9 @@ with sync_playwright() as pw:
     ok(not r[1] and r[2] < 420, "la pelea del Centro es ahí mismo, y nada que se rompa queda encima de la estatua", r)
 
     # ---------- 7 · el dibujo ----------
-    r = pg.evaluate("Estatua.CUADROS"); ok(len(r) == 12 and all(q[0] + q[2] <= HOJA.width and q[1] + q[3] <= HOJA.height and HOJA.crop((q[0], q[1], q[0] + q[2], q[1] + q[3])).getchannel("A").getbbox() for q in r.values()), "cada cuadro existe y tiene dibujo", r)
+    r = pg.evaluate("Estatua.CUADROS"); ok(len(r) == 13 and all(q[0] + q[2] <= HOJA.width and q[1] + q[3] <= HOJA.height and HOJA.crop((q[0], q[1], q[0] + q[2], q[1] + q[3])).getchannel("A").getbbox() for q in r.values()), "cada cuadro existe y tiene dibujo", r)
     r = run(pg, "const v=[],s=[];for(let k=0;k<Estatua.DURA;k++){const n=Estatua.cuadro({k},0,false);if(v.at(-1)!==n)v.push(n);s.push(Estatua.cuadro({k},0,true));}return [v,[...new Set(s)],v.every(n=>Estatua.CUADROS[n])];")
-    ok(r[0][:6] == ["quieta1", "mira0", "venia0", "venia1", "venia0", "saluda0"] and r[0][-2:] == ["quieta1", "quieta0"] and {"saluda0", "saluda1", "saluda2", "saluda3"} <= set(r[0]) and r[2], "mira el tarro, hace la venia, mueve la mano y vuelve a su pose", r[0])
+    ok(r[0][:6] == ["quieta1", "mira0", "venia0", "venia1", "venia0", "saluda0"] and r[0][-2:] == ["arregla", "quieta0"] and {"saluda0", "saluda1", "saluda2", "saluda3"} <= set(r[0]) and r[2], "mira el tarro, hace la venia, mueve la mano, se arregla la corona y vuelve a su pose", r[0])
     ok([n for n in r[1] if n.startswith("saluda")] == ["saluda0"], "con movimiento reducido saluda con la mano quieta", r[1])
     r = run(pg, """frente();foes=[];const luz=()=>{next=0;draw();const w=ctx.canvas.width,h=ctx.canvas.height,d=ctx.getImageData(420*w/960,150*h/540,280*w/960,250*h/540).data;let s=0;for(let i=0;i<d.length;i+=64)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;return s/(d.length/64)/255;};
       mirar();const v=[];paso(Estatua.DURA,i=>{salvo();if(i%3===0)v.push(luz());});let salto=0;for(let i=1;i<v.length;i++)salto=Math.max(salto,Math.abs(v[i]-v[i-1]));return [salto,Math.max(...v)-Math.min(...v)];""")

@@ -37,7 +37,7 @@ const Historia=(()=>{
   const chat=[['Caro_dlF','mi jefe llegó verde y nadie le dijo nada',0],['elnico18','eso es caña, no más',1],['TíaRosa','mijito, tómese un caldito',2],
     ['pancho.v','me mordió mi primo jajaja',0],['Caro_dlF','ahora mi jefe quiere abrazarme',3],['elnico18','¿alguien más tiene hambre?',1],['pancho.v','jajaj grrr',0],['pancho.v','grrrhh',0]];
   const intro=(h=NADIE)=>[
-    {id:'turno',tipo:'tv',tele:true,con:1,html:comenta(h,'Caña, dicen. A mí la caña nunca me mordió de vuelta.')+`<div class="h-turno"><div class="h-video">${fondo('calle','h-sube')}${zombi(30,336,246,120,15)}${zombi(214,338,232,-70,18,{tipo:'o',traza:'escolar'})}${vivo('EN VIVO')}${hora('08:12')}
+    {id:'turno',tipo:'tv',tele:true,con:1,html:comenta(h,'Caña, dicen. A mí la caña nunca me mordió de vuelta.')+`<div class="h-turno"><div class="h-video">${fondo('0812-fondo-01','h-sube')}${zombi(-392,372,276,34,15)}${fondo('0812-gente-01','h-sube h-gente')}${vivo('EN VIVO')}${hora('08:12')}
       <div class="h-gc"><div class="b">¿CAÑA O VIRUS?</div><div class="c">Oficinistas llegan sin pulso. RR. HH. pide licencia</div></div>${lineas}</div>
       <div class="h-ficha"><i class="h-play"></i><div><b>¿Caña o virus? Lo que se sabe</b><small>TURNO AM · 18.418 personas viendo ahora</small></div><span>EMISIÓN FICTICIA DE 18Z</span></div>
       <div class="h-chat"><h4>CHAT EN VIVO</h4>${chat.map(([n,t,c],i)=>`<p style="--i:${i-4}" class="c${c}"><b>${n}</b> ${t}</p>`).join('')}</div></div>`},
@@ -80,8 +80,9 @@ const Historia=(()=>{
   const aparato=(dentro,rotulo)=>`<div class="h-fondo-mesa"></div><div class="h-tv"><div class="h-pantalla">${dentro}${lineas}</div><b>${rotulo}</b><i></i></div>`;
   const tele=(h=NADIE)=>[
     {id:'repite',tipo:'tele',tele:true,con:1,html:aparato(`<div class="h-cadena mini h-falla">${podio()}<div class="h-faja">CADENA NACIONAL · 22:31</div>${gc('','Todo va a estar bien','')}</div><div class="h-nieve suave"></div>`,'BCD · 48 CUOTAS')+comenta(h,'¿Y el presidente? Dejaron el micrófono prendido.','TELEVISOR 1 DE 3')},
-    {id:'uno',tipo:'tele',tele:true,con:1,html:aparato(`<div class="h-turno mini"><div class="h-video">${fondo('estudio')}<div class="h-silla"></div>${vivo('EN VIVO')}<div class="h-gc"><div class="b">VOLVEMOS EN CINCO MINUTOS</div></div></div>
-      <div class="h-chat"><h4>TURNO NOCHE</h4><p><b>1 persona viendo ahora</b></p><p class="c0"><b>pancho.v</b> grrhh</p><p class="c1"><b>elnico18</b> grrrr</p><p class="c2"><b>TíaRosa</b> cerebrito, mijito</p></div></div>`,'BCD · 48 CUOTAS')+comenta(h,'Un espectador. Soy yo. ¿Quién está escribiendo?','TELEVISOR 2 DE 3')},
+    {id:'uno',tipo:'tele',tele:true,con:1,html:aparato(`<div class="h-para"><header><b>SEMANARIO <em>PARANORMAL</em></b><span>MULTIVERSO MEDIA <i>•</i> FICCIÓN 18Z</span></header>
+      <div class="toma" role="img" aria-label="De noche, un agricultor muestra una lechuga mordida. Atrás, en la puerta de su casa, se asoma alguien con un pañuelo de lunares."></div>
+      <div class="panel"><div><i></i><b>BREVES INSÓLITOS</b></div></div><footer><h2>¿BROTE ZOMBI EN LA PARCELA?</h2><p>TESTIMONIO DE UN AGRICULTOR</p></footer></div>`,'BCD · 48 CUOTAS')+comenta(h,'¿Vieron quién se asomó a la puerta?','TELEVISOR 2 DE 3')},
     {id:'ajuste',tipo:'tele',tele:true,con:1,html:aparato('<div class="h-barras alta"></div><div class="h-nieve"></div><div class="h-perdida chica">SIN SEÑAL</div>','BCD · LLÉVELO SIN PIE')+comenta(h,'Debajo de la estática suenan tres notas. Se repiten. Eso no lo hace una máquina.','TELEVISOR 3 DE 3')}
   ];
 
@@ -133,9 +134,15 @@ const Historia=(()=>{
     'Un clásico de ficción. Ya no parece tanta ficción.'
   ];
   let surtido=false;      // las hojas de zombis que usan las portadas, pedidas una vez al acercarse
+  /* B143 · EL CASO DE LA LECHUGA, en dos tiempos. En la segunda tele un agricultor denuncia y alguien se asoma atrás; en el quiosco, un extra que
+     nadie está obligado a abrir muestra quién era. No cuenta como portada ni como pista, y se entiende igual sin haber visto la tele. */
+  let vioTele=false;
+  const extra=h=>({id:'insolito',tipo:'diario',con:1,extra:true,html:`<div class="h-puesto"></div><article class="h-diario insolito" aria-label="Extra del Semanario de lo Insólito. Un agricultor dice: ¡Lechuga contaminada dejó zombi a mi señora!">
+      <header><div><small>SEMANARIO DE LO</small><h1>INSÓLITO</h1></div><h2>¡LECHUGA CONTAMINADA<br>DEJÓ ZOMBI A MI SEÑORA!</h2></header><main><b>TESTIMONIO DE UN AGRICULTOR</b></main><footer><span>VIERNES ${F}</span><span>${E}</span></footer></article><div class="h-pinzas"></div>`
+    +comenta(h,vioTele?'¡Es la señora del agricultor!':'¡Y todavía le quedó hambre!','EXTRA DEL QUIOSCO')});
   const kiosco=(portadas,h=NADIE)=>{
-    if(!surtido){surtido=true;for(const z of ['senora','escolar','escolara','flaite','flaita'])new Image().src='assets/'+Zombis.DATOS[z].hoja+'.webp';for(const v of ['moneda','plaza','calle','quiosco-01'])new Image().src=V+v+'.webp';}
-    return portadas.map((p,i)=>({id:p.id,tipo:'diario',con:1,html:
+    if(!surtido){surtido=true;for(const z of ['senora','escolar','escolara','flaite','flaita'])new Image().src='assets/'+Zombis.DATOS[z].hoja+'.webp';for(const v of ['moneda','plaza','calle','quiosco-01','insolito-01'])new Image().src=V+v+'.webp';}
+    return portadas.map((p,i)=>({id:p.id,tipo:'diario',con:1,...(i===portadas.length-1?{ofrece:()=>extra(h)}:null),html:
       `<div class="h-puesto"></div><article class="h-diario ${p.id}" aria-label="${p.cab}">${DIARIOS[p.id]()}</article><div class="h-pinzas"></div>`+comenta(h,comentarios[i],'PORTADA '+(i+1)+' DE '+portadas.length)}));
   };
 
@@ -195,11 +202,14 @@ const Historia=(()=>{
   let caja=null,estado=null;
   const quieto=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
   function abrir(el,paginas,{alVer,alFin,saltable=true}={}){
-    caja=el;estado={paginas,i:-1,alVer,alFin,desde:0};
-    caja.querySelector('#lecSalta').hidden=!saltable;
+    caja=el;estado={paginas,i:-1,alVer,alFin,desde:0,saltable};
     caja.classList.toggle('quieto',quieto());
     caja.hidden=false;pasa(0);
   }
+  // Cuánto se ensucia el cambio de canal, según la hora a la que se LLEGA: la señal también se está convirtiendo.
+  const CORTE={anuncio:'b',plaza:'b',estudio:'c',cadena:'c',corte:'c',repite:'c',uno:'c',ajuste:'c'};
+  // Abre el extra que ofrece esta página: queda como la última hoja, y de ahí se sale a la calle como siempre.
+  function verExtra(){const p=estado?.paginas[estado.i];if(!p?.ofrece||performance.now()-estado.desde<350)return false;estado.paginas=[...estado.paginas.slice(0,estado.i+1),p.ofrece()];pasa(estado.i+1);return true;}
   function pasa(i){
     const p=estado.paginas[i];
     estado.i=i;estado.desde=performance.now();
@@ -223,7 +233,9 @@ const Historia=(()=>{
       };
       img.src='assets/'+datos.hoja+'.webp';
     }
-    caja.classList.remove('cambia');
+    if(p.id==='uno')vioTele=true;
+    caja.querySelector('#lecExtra').hidden=!p.ofrece;caja.querySelector('#lecSalta').hidden=!estado.saltable||!!p.ofrece;      // saltar la última hoja es lo mismo que salir: ahí va el extra
+    caja.dataset.corte=CORTE[p.id]||'a';caja.classList.remove('cambia');
     if(p.tele){void caja.offsetWidth;caja.classList.add('cambia');}       // la estática vuelve a empezar en cada canal
     caja.querySelector('#lecSigue').textContent=i<estado.paginas.length-1?'TOCA PARA SEGUIR  ▸':p.cierra||(p.tipo==='decision'?'¡VAMOS!  ▸':'A LA CALLE  ▸');
     estado.alVer?.(p,i);
@@ -234,11 +246,11 @@ const Historia=(()=>{
     if(estado.i<estado.paginas.length-1)pasa(estado.i+1);else termina(false);
     return true;
   }
-  function saltar(){if(estado&&!caja.querySelector('#lecSalta').hidden)termina(true);}
+  function saltar(){if(estado?.saltable)termina(true);}
   function termina(saltado){const f=estado.alFin;cerrar();f?.(saltado);}
   function cerrar(){if(!caja)return;estado=null;caja.hidden=true;caja.classList.remove('cambia');caja.querySelector('#lecHoja').innerHTML='';}
   // Adelanta los fondos mientras carga la pelea: así ningún canal aparece en negro.
   let adelantado=false;
-  function precarga(){if(adelantado)return;adelantado=true;for(const n of ['calle','ramadas','congreso','moneda','plaza','estudio','podio']){const i=new Image();i.src=V+n+'.webp';}for(const f of ['800 20px Barlow18','900 40px Titular18','40px Sangre18'])document.fonts?.load?.(f).catch(()=>{});}
-  return {intro,tele,kiosco,papel,final,imagenNota,abrir,avanzar,saltar,cerrar,precarga,get abierta(){return !!estado;},get pagina(){return estado?estado.paginas[estado.i].id:null;},get indice(){return estado?estado.i:-1;}};
+  function precarga(){if(adelantado)return;adelantado=true;for(const n of ['0812-fondo-01','0812-gente-01','rasgado-01','nieve-01','ramadas','congreso','moneda','plaza','estudio','podio']){const i=new Image();i.src=V+n+'.webp';}for(const f of ['800 20px Barlow18','900 40px Titular18','40px Sangre18'])document.fonts?.load?.(f).catch(()=>{});}
+  return {intro,tele,kiosco,papel,final,imagenNota,abrir,avanzar,saltar,verExtra,cerrar,precarga,get abierta(){return !!estado;},get pagina(){return estado?estado.paginas[estado.i].id:null;},get indice(){return estado?estado.i:-1;}};
 })();

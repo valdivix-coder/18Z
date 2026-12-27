@@ -22,7 +22,7 @@ const Alameda=(()=>{
   const get=id=>sectors.find(s=>s.id===id)??null;
   const BOCA=8738;      // centro de la escalera del Metro en el dibujo
   const last=sectors.length-1,limit=length-960;
-  const ASSETS=['alameda-oriente','alameda-comercio','alameda-centro','caos-01','publico-01','alameda-chile-01','estatua-01'];
+  const ASSETS=['alameda-oriente','alameda-comercio','alameda-centro','caos-01','publico-01','alameda-chile-01','estatua-02','alcantarilla-01','v17-01'];
   const key='18z.run.v1.',MAPA=2,CORRE=1200;      // `mapa` 2: la calle de la B142. Lo que un control viejo dejó tirado más allá de la Biblioteca se corre con ella
   const memory=new Map();
   function fresh(id){
@@ -559,7 +559,7 @@ const Alameda=(()=>{
     }
     if(origin+960>BCD.x-64&&origin<BCD.x+204)bcd(ctx,BCD.x-origin);
     if(origin+960>MURO.x&&origin<MURO.x+MURO.w)muro(ctx,MURO.x-origin,art);
-    const caos=art[4+ASSETS.indexOf('caos-01')];Calle.fondo(ctx,r,caos);
+    const caos=art[4+ASSETS.indexOf('caos-01')];Calle.fondo(ctx,r,caos);Laminas.letrero(ctx,art[4+ASSETS.indexOf('v17-01')],origin);
     const shade=ctx.createLinearGradient(0,0,0,540);
     shade.addColorStop(0,'#0f082c80');shade.addColorStop(.38,'#13072710');shade.addColorStop(1,'#1508267a');
     ctx.fillStyle=shade;ctx.fillRect(0,0,960,540);
@@ -569,7 +569,9 @@ const Alameda=(()=>{
       ctx.fillStyle='#e7bb96aa';ctx.fillRect(x+21,506,52,5);
     }
     Calle.suelo(ctx,r);
-    for(const q of tapas(r)){const x=q.x-origin;if(x>-60&&x<1080)Entradas.alcantarilla(ctx,x,q.y+3,.98,q.desde==null?null:(r.paso||0)-q.desde);}
+    const pista=art[4+ASSETS.indexOf('v17-01')],hierro=art[4+ASSETS.indexOf('alcantarilla-01')];Laminas.rastro(ctx,pista,origin);
+    for(const q of tapas(r)){const x=q.x-origin;if(x<-110||x>1080)continue;const t=q.desde==null?null:(r.paso||0)-q.desde;
+      if(hierro)Laminas.hierro(ctx,hierro,x,q.y,.98,t,r.salioCara?.[q.clave]||-1,r.saliendo?.includes(q.clave));else Entradas.alcantarilla(ctx,x,q.y+3,.98,t);}
     Calle.fuego(ctx,r,caos);
     dibujaDecorado(ctx,r);
     if(r.stairs>75){
@@ -605,7 +607,7 @@ const Alameda=(()=>{
   // Los que todavía están tirados en la vereda y las alcantarillas, con el paso en que se abrió cada una.
   const calle=sectors.flatMap((s,i)=>s.waves.flat().filter(q=>q.de).map(q=>({...q,i,clave:i+'.'+q.x})));
   const tendidos=r=>calle.filter(q=>q.de==='suelo'&&q.i>=r.safe.index&&!r.salio?.[q.clave]);
-  const tapas=r=>calle.filter(q=>q.de==='tapa').map(q=>({x:q.x,y:q.y,desde:r.salio?.[q.clave]??null}));
+  const tapas=r=>calle.filter(q=>q.de==='tapa').map(q=>({x:q.x,y:q.y,clave:q.clave,desde:r.salio?.[q.clave]??null}));
   function pista(r,tactil){
     if(r.stairs)return 'LÍNEA 1   /   DIRECCIÓN SAN PABLO';
     if(r.safe.index===5)return r.safe.papel?'ACÉRCATE A LAS ESCALERAS DEL METRO   ▾':'SE LE CAYÓ UNA CARTA   /   ACÉRCATE A LEERLA';
