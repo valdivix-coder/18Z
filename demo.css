@@ -394,3 +394,15 @@
 #stage #title.ready #credits{transition-delay:.7s}
 @media(prefers-reduced-motion:no-preference){#title.ready #listen,#stage #replayBtn{animation:asoma .45s ease .75s backwards}}
 @keyframes asoma{from{opacity:0}}
+
+/* B146 · «Medir este teléfono» (medidor.js), solo en PRUEBAS */
+#medidor{position:fixed;inset:0;margin:auto;z-index:90;width:min(620px,94vw);height:max-content;max-height:94dvh;overflow:auto;box-sizing:border-box;padding:14px 18px;background:#120f25f7;color:#fff;border:2px solid #c1ff48;border-radius:14px;font:15px/1.35 sans-serif}
+#medidor h2{margin:0 0 8px;color:#c1ff48;font:22px Bungee,sans-serif;text-align:center}
+#medidor ul{list-style:none;margin:0 0 8px;padding:0}#medidor li{display:grid;grid-template-columns:22px 1fr;gap:0 8px;padding:5px 0;border-top:1px solid #ffffff1f}#medidor li:before{grid-row:1/3;font:16px Bungee,sans-serif}
+#medidor .si:before{content:"✓";color:#c1ff48}#medidor .no:before{content:"✕";color:#ff6a73}#medidor .nose:before{content:"?";color:#ffcf61}#medidor li b{font-weight:700}#medidor li span{color:#d8cfee;font-size:13px}
+#medidor p{margin:4px 0 8px;text-align:center;flex-basis:100%}#medidor div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#medidor button{min-height:42px;padding:0 18px;background:#2c2549;border:1px solid #77639d;border-radius:7px;color:#fff;font:14px Bungee,sans-serif;cursor:pointer}#medidor button:first-of-type{background:#bcff41;color:#181522}
+#medidor.chica{inset:auto auto 8px 50%;transform:translateX(-50%);width:min(430px,70vw);padding:8px 14px;text-align:center;border-width:1px;pointer-events:none}
+#medidor.chica b{display:block;color:#c1ff48;font:13px Bungee,sans-serif}#medidor.chica span{font-size:14px}#medidor.chica em{display:block;font:12px sans-serif;color:#cfc4ea}
+#medidor.chica i{display:block;height:5px;margin:5px 0 4px;border-radius:3px;background:linear-gradient(#c1ff48,#c1ff48) 0/calc(var(--k)*100%) 100% no-repeat #ffffff24}
+#niveles #medirTel{margin:8px 0 0 8px;padding:0 22px;border-color:#c1ff48;color:#c1ff48}

@@ -1,0 +1,1 @@
+Vacía la caché de archivos del sitio de pruebas. No toca las partidas.

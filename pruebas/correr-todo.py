@@ -62,6 +62,8 @@ SUITES = [
     "test-entradas.py",     # B141: por donde llegan los zombis, la Alameda mas dura y caotica, y El Toño con el rayo
     "test-estatua.py",      # B142: la estatua viviente, los zombis que la miran, y la calle larga con lugares reales
     "test-laminas.py",      # B143: la primera entrega del ilustrador: alcantarilla, Guitarrazo, interferencia, noticieros y la pista del V-17
+    "test-nuevos.py",       # B146: los cuatro poderes que vienen, con cuerpo prestado y solo en PRUEBAS
+    "test-medidor.py",      # B146: medir el telefono con un boton
     "test-lanzados.py",     # B144 y B145: madejas de La Tía Evelyn, el árbol de El Boris y billetes de Tatán: el dibujo dice la verdad y no estorba
     "test-cercos.py",       # B145: formato beat em up: nadie llega al final de una etapa solo caminando
     "test-ritmo.py",        # B145: la percusión sigue a la pelea, cada lugar suena distinto, y el fuego nuevo

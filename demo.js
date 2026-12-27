@@ -691,6 +691,8 @@ window.Arena = (() => {
     if(laboratorio18&&via===Ramadas&&laboratorio18.punto==='chinchin'){route=via.create(choice.id,false,{index:1,visita:1});route.pronto=true;reset();}
     // «Poderes nuevos» de PRUEBAS: con cuerpo prestado, y con gente al tiro.
     if(laboratorio18&&via===Alameda&&hero.nuevo){route=via.create(choice.id,false,{index:1});reset();notice(hero.power.toUpperCase()+'   /   CUERPO PRESTADO: FALTA SU DIBUJO',260);}
+    // «Medir este teléfono»: gente de sobra y nadie que caiga, para que el minuto sea un minuto (medidor.js).
+    if(laboratorio18&&via===Alameda&&laboratorio18.punto==='medir'){route=via.create(choice.id,false,{index:2,kills:7});reset();p.inv=1e9;}
     // «Final» de PRUEBAS: la ultima jefa, a punto de caer. El Toño aparece junto a la grieta, que es el suyo.
     if(laboratorio18&&via===Fonda&&laboratorio18.punto==='final'){
       route=via.create(choice.id,false,{index:4,score:12000,kills:96,elapsed:900,consumos:['corazon','arma']});reset();
@@ -2629,7 +2631,7 @@ window.Arena = (() => {
   }
   // Al parpadear, quien lleva algo esta hecho de varias piezas: se junta entero en un lienzo y se aclara de una vez, sin transparentarse.
   let capa=null,enCapa=false;
-  const parpadea=()=>p.inv>0&&Math.floor(now*14)%2;
+  const parpadea=()=>p.inv>0&&p.inv<1e6&&Math.floor(now*14)%2;
   function dibujoTren(e){
     const h=199*hondo(e.y),mc=e.tren==='mc';      // de pie miden 184 y 172: los luchadores, 177. Es solo el dibujo; alcances y franjas no dependen de esto
     ctx.save();ctx.fillStyle='#0e0a20aa';ctx.beginPath();ctx.ellipse(e.x,e.y-3,65,10,0,0,Math.PI*2);ctx.fill();

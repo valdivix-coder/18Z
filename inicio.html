@@ -457,7 +457,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
-var REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!laboratorio18 && /[?&]quieto=1/.test(location.search);      // `quieto`: solo en PRUEBAS, para medir con movimiento reducido
 
 var stage = $("stage");
 var STAGE_W = 960, STAGE_H = 540;
@@ -600,7 +600,7 @@ window.Rastro=(()=>{
 addEventListener('pagehide',()=>Rastro.fin(window.Arena&&Arena.state.mode==='fight'?'oculta':'cierre'));      // irse EN PLENA pelea casi nunca es a proposito
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Rastro.fin('oculta');});
 window.MEDIDA=(()=>{
-  const d={fcp:null, toque:null, pelea:null, cuadros:[], errores:[],
+  const d={fcp:null, portada:null, toque:null, pelea:null, cuadros:[], errores:[],
            reanudaciones:0, arranque:null};
   try{
     new PerformanceObserver(l=>{
@@ -656,6 +656,7 @@ window.MEDIDA=(()=>{
     L.push('18-Z · B'+build()+'  ·  '+innerWidth+'x'+innerHeight);
     L.push('arranque: '+(d.arranque||'—'));
     L.push('primer cuadro: '+(d.fcp!=null?d.fcp+' ms':'—')+'   (meta 1500)');
+    L.push('portada a la vista: '+(d.portada!=null?d.portada+' ms':'—')+'   (meta 1500, sin contar la casa)');
     L.push('retardo del toque: '+(d.toque!=null?d.toque+' ms':'—'));
     L.push('hasta la pelea: '+(d.pelea!=null?d.pelea+' ms':'—')+'   (meta 3000)');
     L.push('cuadros medidos: '+c.length);
@@ -673,6 +674,7 @@ window.MEDIDA=(()=>{
     datos:d,
     cuadro(ms){ if(d.cuadros.length<6000 && ms>0 && ms<2000) d.cuadros.push(ms); },
     pelea(ms){ if(d.pelea==null) d.pelea=Math.round(ms); },
+    portada(ms){ if(d.portada==null) d.portada=Math.round(ms); },
     texto:texto,
     abrir(){
       $('medidaTxt').textContent=texto();
@@ -1490,6 +1492,8 @@ function titleOn(on){
   stage.classList.toggle("intro", !on && !ended);
   $("skip").hidden=ended;
   $("replayBtn").hidden=!on;
+  // El primer cuadro en que la portada se reconoce: su dibujo ya decodificado y pintado. Solo cuando se llega directo; con la casa manda el toque.
+  if(on&&document.documentElement.classList.contains("directo")){const q=still.decode?still.decode().catch(()=>{}):Promise.resolve();q.then(()=>requestAnimationFrame(()=>requestAnimationFrame(t=>MEDIDA.portada(performance.now()))));}
   PARTS.forEach(function(id){ $(id).classList.toggle("in", on); });
 }
 function clearClock(){ clock.forEach(clearTimeout); clock = []; }
@@ -1753,6 +1757,7 @@ $("closeAlbum").onclick=closeAlbum;
 document.addEventListener("keydown",e=>{if(!$("album").hidden&&e.key==="Escape"){e.preventDefault();closeAlbum();}});
 alTocar($("skip"),function(){wakeAudio(); A.pick(); toTitle();});
 alTocar($("enableAudio"),function(){wakeAudio();});
+const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=146";s.onload=ok;s.onerror=no;document.head.append(s);});
 if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
   const menu=document.createElement('dialog');
   menu.id='niveles';
@@ -1765,6 +1770,9 @@ if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
     b.onclick=()=>{menu.close();laboratorio18.punto=id;SEL.entrar({mc:'linea2',cabina:'linea2',final:'fonda',casco:'alameda',baile:'alameda',chinchin:'ramadas'}[id]||id);};
     menu.querySelector('div').append(b);
   }
+  // B146 · medir el teléfono: un botón, y hace solo lo que pide `plan/mediciones.csv`. El guion se baja recién aquí.
+  {const b=document.createElement('button');b.id='medirTel';b.textContent='MEDIR ESTE TELÉFONO';$('volverJuego').before(b);b.onclick=()=>{b.textContent='UN MOMENTO…';traeMedidor().then(()=>Medidor.parte());};}
+  if(new URLSearchParams(location.search).get('medir')==='1'){menu.close();traeMedidor();}
   // B146 · los cuatro poderes que vienen, con el cuerpo de quien ya pelea: entran directo, sin pasar por el selector.
   for(const id of Object.keys(Nuevos.GENTE)){
     const g=Nuevos.GENTE[id],b=document.createElement('button');b.textContent=g.power+' · '+g.nom;b.dataset.poder=id;

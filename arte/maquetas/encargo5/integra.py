@@ -80,7 +80,7 @@ def dupla():
     c[..., 3] = np.minimum(c[..., 3], np.asarray(m.resize((420, 548), Image.BOX)))
     v = Image.new("L", (840, 1096)); ImageDraw.Draw(v).polygon([(634, 300), (684, 330), (684, 404), (634, 432)], fill=255); v = np.asarray(v.resize((420, 548), Image.BOX)) > 127; c[v & (c[..., :3].max(-1) > 60)] = (112, 40, 118, 255)      # por el lente se ve el fondo del panel, no la camisa de quien ya no está
     c = reduce_(Image.fromarray(c, "RGBA"), 1.25); T = Image.new("RGBA", (880, 868))
-    for im, x, y in ((f, -277, 14), (c, 362, 205)):      # cada uno con su filo verde, como en el panel original
+    for im, x, y in ((f, -277, 14), (c, 412, 200)):      # cada uno con su filo verde, como en el panel original
         o = Image.new("L", T.size); o.paste(im.getchannel("A"), (x, y)); o = o.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.GaussianBlur(1)); L = Image.new("RGBA", T.size, "#b8ff30"); L.putalpha(o); T.alpha_composite(L)
         w = Image.new("RGBA", T.size); w.paste(im, (x, y)); T.alpha_composite(w)
     return T

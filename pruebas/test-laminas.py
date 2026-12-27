@@ -26,7 +26,7 @@ const solo=(x=480)=>{cancelAnimationFrame(frame);clearInput();assisted=false;rou
 const espia=(o,k,f)=>{const v=o[k],l=[];o[k]=function(...a){l.push(f?f(...a):1);return v.apply(this,a);};return [l,()=>{o[k]=v;}];};
 const cuadro=()=>{next=0;draw();next=1e9;};
 """
-PESO = {"estatua-02": 270, "alcantarilla-01": 140, "guitarrazo-01": 300, "acorde-01": 300, "v17-01": 90, "vispera/0812-fondo-01": 320, "vispera/0812-gente-01": 120, "vispera/rasgado-01": 430, "vispera/agricultor-01": 220, "vispera/conductores-01": 80, "vispera/insolito-01": 330, "vispera/nieve-01": 40}
+PESO = {"estatua-02": 270, "alcantarilla-01": 140, "guitarrazo-01": 300, "acorde-01": 300, "v17-01": 90, "vispera/0812-fondo-01": 320, "vispera/0812-gente-01": 120, "vispera/rasgado-01": 430, "vispera/agricultor-01": 220, "vispera/conductores-03": 80, "vispera/insolito-01": 330, "vispera/nieve-01": 40}
 ok(all((R / f"assets/{n}.webp").stat().st_size < k * 1024 for n, k in PESO.items()), "ninguna hoja pesa de más", {n: (R / f"assets/{n}.webp").stat().st_size // 1024 for n in PESO})
 JS = (R / "game/laminas.js").read_text(encoding="utf-8")
 T = json.loads(re.sub(r"(\w+):", r'"\1":', re.search(r"/\*laminas\*/const T=(\{.*?\});/\*fin\*/", JS).group(1)))
@@ -114,6 +114,10 @@ with sync_playwright() as pw:
       return {q,zombis:document.querySelectorAll('.h-t13 .h-z').length,x:b.offsetLeft-document.querySelector('.h-t13 .h-esc').offsetLeft,y:b.offsetTop,w:b.offsetWidth,anima:s.animationName,dura:s.animationDuration,vueltas:s.animationTimingFunction};}''')
     ok([v[:2] for v in r["q"]] == [["1305-fondo", "hZoom"], ["1305-gente", "none"]] and r["q"][1][2] == "rgba(0, 0, 0, 0)" and r["zombis"] == 0, "13:05: es de día, con un solo cocinero que ya se convirtió, y sin los zombis sueltos de antes", r)
     ok(abs(r["x"] - 483) <= 1 and r["y"] == 152 and r["w"] == 192 and r["dura"] == "0.33333s, 2s" and "steps(8" in r["vueltas"] and "steps(6" in r["vueltas"], "las brasas caen en su parrilla: 48 cuadros a 24 por segundo", r)
+    # Simón, 27 dic: conducen dos, Falsate y el de rulos. El panel se arma con esos dos y nada más; el de pelo claro quedaba a la derecha de x 440 en `conductores.png`
+    import sys; sys.path.insert(0, str(R / "arte/maquetas/encargo5")); import integra, inspect, numpy as np
+    hecho = np.asarray(integra.reduce_(integra.dupla(), .62)).astype(int); va = Image.open(R / "assets/vispera/conductores-03.webp").convert("RGBA"); va = np.asarray(va).astype(int); m = hecho[..., 3] > 200
+    ok(hecho.shape == va.shape and np.abs(hecho - va)[m][:, :3].mean() < 5 and "crop((20, 290, 440, 838))" in inspect.getsource(integra.dupla) and "conductores-03" in (R / "historia.css").read_text(encoding="utf-8") and not list((R / "assets/vispera").glob("conductores-0[12].webp")), "en el Semanario Paranormal conducen dos: el tercero ya no está", [hecho.shape, va.shape])
     r = pg.evaluate('''()=>{const t=h=>Historia.tele(GRILLA.find(x=>x.id===h))[1].html,f=t('falzate'),l=t('lamon');return [f.includes('¡Ese soy yo! ¿Vieron quién se asomó?'),l.includes('¿Vieron quién se asomó a la puerta?')&&!l.includes('Ese soy yo'),f.replace(/<div class="h-ctx[\\s\\S]*$/,'')===l.replace(/<div class="h-ctx[\\s\\S]*$/,'')];}''')
     ok(r == [True, True, True], "Falsate se reconoce en la tele; los demás ven lo mismo y comentan otra cosa", r)
 
