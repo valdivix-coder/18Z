@@ -1,5 +1,12 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B152 · El logo definitivo de Neuralia en la apertura (28 dic).** Pedido de Simón: «si puedes ajustarlo la imagen que se muestra en el juego de 18Z también reemplázalo». **Va en el enlace de pruebas, sobre la B150. La pública es la B151, con esta misma firma y nada más.**
+
+- **Solo cambian los trazos de la firma** (`#casa` en `inicio.html`), copiados con `herramientas/firma.py` desde la guía 2.7 de la marca. Las letras de NEURALIA son Montserrat ExtraBold sin retoques: los pies de las A terminan en punta y ya no en un corte recto. La bajada va en DM Sans SemiBold y entra 6 unidades por lado (antes, Medium y 2). La marea, sus tiempos y el resto del documento son idénticos.
+- **`pruebas/dmsans-600.ttf`** (licencia OFL, la misma de `assets/dmsans-licencia.txt`) solo la usa `test-casa`. El juego no la pide y Vercel no la sirve.
+- **Al publicar lo de pruebas:** `main` tiene un commit propio con este logo. `inicio.html` y `sw.js` van a chocar solo en los números de versión: gana el mayor.
+- **Pruebas:** pasan `test-casa` (56), `chk-arnes`, `chk-relevo`, `chk-textos`, `test-portada`, `test-estable`, `test-sw`, `test-memoria` (con WebKit), `test-inicio` y `test-actualiza`. **No se repitió la regresión completa aquí:** se corrió en la pública con este mismo cambio (58 de 58). **NO hecho:** teléfono real.
+
 **B150 · El logo nuevo de Neuralia en la apertura (28 dic).** Pedido de Simón: «Me preocupa especialmente la animación […] en la que también lo ocupa el videojuego 18Z, en la intro […] que se mantenga la animación tal cual y todo tal cual». **Va en el enlace de pruebas, sobre la B148. La pública es la B149: la B143 con este mismo logo y nada más.**
 
 - **Solo cambia el dibujo de la firma** (`#casa` en `inicio.html`): la bajada se ve en línea con la N y con la A (entra 2 unidades por lado: con los bordes exactos el trazo fino se ve salido), las A terminan en un corte recto, y la bajada va en #C6D0DF. Es la guía 2.5 de la marca. **La marea y sus tiempos no cambiaron:** mismas 18 animaciones, con iguales duraciones y partidas, y los mismos trazos de ola.
