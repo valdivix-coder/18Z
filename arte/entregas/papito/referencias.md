@@ -1,6 +1,6 @@
 # El Papito · propuesta 01
 
-[Ver la lámina](propuesta.png) · Fase 1 · Diseño y Pañalazo aprobados por Simón.
+[Ver la lámina](propuesta.png) · Fase 1 · Diseño y Pañal sucio aprobados por Simón.
 
 ## Tres rasgos para la caricatura
 
@@ -34,6 +34,6 @@ Fechas de publicación de las notas, sin atribuir fecha de captura a las fotogra
 ## Lectura en teléfono
 
 - El azul petróleo, la corbata plata y el reloj rojo separan al personaje de El Toño. La corbata vuela hacia atrás para despejar la palma. La mano izquierda abierta de la guardia coincide con la del lanzamiento.
-- **Pañalazo.** El pañal blanco tiene cierres turquesa y una estela verde. La reacción del zombi, que se tapa la nariz, cuenta el chiste incluso si se pierden las moscas en la reducción.
+- **Pañal sucio.** El pañal blanco tiene cierres turquesa y una estela verde. La reacción del zombie, que se tapa la nariz, cuenta el chiste incluso si se pierden las moscas en la reducción.
 - La comparación utiliza la figura original de `assets/p-lamon.webp`. A 844 px de ancho ambas figuras rondan los 92 px de alto. La mano abierta se lee bien en negro. A esa escala se pierde parte del mechón sobre la ceja. El retrato da al pelo algo más de volumen que las fotos de diciembre.
 - La lámina es una propuesta estática. Los rótulos son de revisión y quedan fuera de los dibujos del juego. No hay cambios de código ni integración.
