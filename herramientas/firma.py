@@ -5,7 +5,7 @@ Todo el dibujo sale del archivo oficial (kit/1_logos/svg/neuralia_horizontal_con
 Si la marca cambia ese archivo, el juego NO se entera solo: hay que volver a correr esto, poner al día las huellas de `test-casa` y sellar.
 La marea es la de kit/3_marea/marea.html en su versión horizontal: tres olas por color, del oscuro al de la marca, con las alturas 9/8/7 que pide la guía (sección 7).
 Hasta la B148 la bajada se dibujaba aquí, porque la oficial iba en minúscula. Desde la guía 2.3 la oficial es la que pidió Simón: con las dos iniciales en mayúscula,
-y a la vista en línea con la N y con la A (guía 2.5: entra 2 unidades por lado, un ajuste óptico)."""
+y a la vista en línea con la N y con la A (guía 2.7: DM Sans SemiBold, 6 unidades adentro por lado, un ajuste óptico). Las letras de NEURALIA son Montserrat ExtraBold sin retoques."""
 import math, os, re, sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

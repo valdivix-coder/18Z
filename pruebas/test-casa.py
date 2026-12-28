@@ -27,11 +27,11 @@ svg = re.search(r'<div id="casa">\n<div>(<svg .*?</svg>)', HTML, re.S).group(1)
 def firma(trozo):      # los diez trazos del isotipo y las letras, cada uno con su color
     por = {c: sorted(re.findall(r'<path d="([^"]+)"', t)) for c, t in re.findall(r'<g fill="(#\w+)">(.*?)</g>', trozo, re.S)}
     return [len(por.get(c, [])) for c in ("#3EE08F", "#2BD4F0")], hashlib.sha256("|".join(sorted(sum(por.values(), []))).encode()).hexdigest()
-OFICIAL = ([7, 3], "3818be5b67ad4dfc781ae41fdbd15a23701753e85571d745ae11c2b074135be8")      # guía 2.5 de la marca (28 de diciembre)
+OFICIAL = ([7, 3], "a38a3720f9b17eea6d588c85d6bcbff27047fb2242e759ca4ab04912fc21f6b9")      # guía 2.7 de la marca (28 de diciembre)
 ok('viewBox="0 0 1140 244"' in svg and all(firma(re.search(rf'<g class="{c}">(.*?)</g></g>', svg, re.S).group(1) + "</g>") == OFICIAL for c in ("tenue", "llena")),
    "los trazos y colores del isotipo y de NEURALIA son los del archivo oficial (neuralia-marca · kit/1_logos/svg/neuralia_horizontal_con_bajada_color_sobre_oscuro.svg)")
 baj = re.search(r'<g class="bajada" fill="(#\w+)">(.*?)</g>', svg, re.S); palabras = re.findall(r' d="([^"]+)"', baj.group(2))
-ok(baj.group(1) == "#C6D0DF" and len(palabras) == 4 and hashlib.sha256("|".join(sorted(palabras)).encode()).hexdigest() == "f8f3e376d72e60eb76b7da3ea576a33752df0ac678c7a40d53ba9c6e20ea39fd",
+ok(baj.group(1) == "#C6D0DF" and len(palabras) == 4 and hashlib.sha256("|".join(sorted(palabras)).encode()).hexdigest() == "1dc457b2011fdc8cc586b68241097170efed39708b0f4311f3c45d68c55ab812",
    "y la bajada también es la oficial, palabra por palabra y en su color", [baj.group(1), len(palabras)])
 ok(set(re.findall(r'class="ola o\d"[^>]*fill="(#\w+)"', svg)) == {"#1D7F58", "#27B873", "#3EE08F", "#16708F", "#1AA3C9", "#2BD4F0"}, "las olas usan los seis tonos de la marea oficial")
 RECORTE = dict(re.findall(r'<clipPath id="(\w+)">(.*?)</clipPath>', svg, re.S))
@@ -88,24 +88,24 @@ with sync_playwright() as pw:
     pg.evaluate("casa.getAnimations({subtree:true}).forEach(a=>{if(a.effect.getTiming().iterations===Infinity)a.play();else a.finish();})"); pg.wait_for_function("casa.classList.contains('quieta')"); a = foto(); pg.wait_for_timeout(1500); c = foto()
     ok(lleno(a) > .99 * n[-1] and (abs(a - serie[-1]).max(2) > 40).mean() < .002, "al cubrirse, la firma llena toma el relevo sin parpadeo", [lleno(a), float((abs(a - serie[-1]).max(2) > 40).mean())])
     ok((a == c).all() and pg.evaluate("[casa.getAnimations({subtree:true}).filter(a=>a.playState==='running').length,!!casa.querySelector('.mar'),!casa.hidden&&Casa.abierta]") == [0, False, True], "y se queda fija, sin reiniciarse ni gastar nada, hasta que se toque")
-    # la bajada, contra la misma frase escrita con la letra de la marca
-    r = pg.evaluate("""async()=>{await document.fonts.load('500 54px "DM Sans"');const W=1140,H=60,cv=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d',{willReadFrequently:true})};
+    # la bajada, contra la misma frase escrita con la letra de la marca: DM Sans SemiBold con su kerning. El juego no usa ese grosor, así que la fuente vive en pruebas/
+    r = pg.evaluate("""async()=>{document.fonts.add(await new FontFace('Bajada','url(pruebas/dmsans-600.ttf)').load());const W=1140,H=60,cv=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d',{willReadFrequently:true})};
       const tinta=g=>{const d=g.getImageData(0,0,W,H).data,o=[];for(let i=3;i<d.length;i+=4)o.push(d[i]>127);return o},g=cv();g.translate(0,-190);for(const p of casa.querySelectorAll('.bajada path'))g.fill(new Path2D(p.getAttribute('d')));const A=tinta(g);
-      const igual=txt=>{const h=cv();h.font='500 100px "DM Sans"';h.fontKerning='none';h.letterSpacing='0.01px';const m=h.measureText(txt),k=(W-244)/(m.actualBoundingBoxRight+m.actualBoundingBoxLeft);h.setTransform(k,0,0,k,242+m.actualBoundingBoxLeft*k,230.77-190);h.fillText(txt,0,0);const B=tinta(h);let y=0,o=0;A.forEach((a,i)=>{if(a&&B[i])y++;if(a||B[i])o++;});return +(y/o).toFixed(3)};
+      const igual=txt=>{const h=cv();h.font='100px Bajada';h.fontKerning='normal';h.letterSpacing='0.01px';const m=h.measureText(txt),k=(W-252)/(m.actualBoundingBoxRight+m.actualBoundingBoxLeft);h.setTransform(k,0,0,k,246+m.actualBoundingBoxLeft*k,229.35-190);h.fillText(txt,0,0);const B=tinta(h);let y=0,o=0;A.forEach((a,i)=>{if(a&&B[i])y++;if(a||B[i])o++;});return +(y/o).toFixed(3)};
       return [igual('Laboratorio de Inteligencia Artificial'),igual('Laboratorio de inteligencia artificial'),casa.querySelector('svg').getAttribute('aria-label')]}""")
     ok(r[0] > .9 > .6 > r[1] and r[2] == "Neuralia, Laboratorio de Inteligencia Artificial", "la bajada dice «Laboratorio de Inteligencia Artificial», con sus dos mayúsculas", r); pg.context.close()
     # los bordes, medidos en los puntos de la pantalla y no en el dibujo: L bajo N, y la l final bajo la A (pedido de Simón, 28 de diciembre).
-    # La bajada entra 2 unidades por lado: con los bordes exactos el trazo fino se ve salido (ajuste óptico de la marca)
+    # La bajada entra 6 unidades por lado: con los bordes exactos, y también con 2, el trazo fino se ve salido (ajuste óptico de la marca)
     corre = []
     for an, al, d in ((844, 390, 3), (667, 375, 2), (932, 430, 3), (390, 844, 3), (1366, 768, 1), (1920, 1080, 1)):
         pg = nueva(an, al, device_scale_factor=d, reduced_motion="reduce"); pg.wait_for_timeout(250); q = pg.evaluate("(()=>{const r=casa.querySelector('svg').getBoundingClientRect();return [r.left,r.top,r.width]})()"); u = q[2] / 1140
         m = np.asarray(Image.open(io.BytesIO(pg.screenshot())).convert("RGB")).astype(int); tinta = abs(m - (11, 18, 32)).max(2) > 90; x0 = int((q[0] + 225 * u) * d)
         lados = []
         for a, z in ((40, 150), (185, 238)): t = tinta[int((q[1] + a * u) * d):int((q[1] + z * u) * d), x0:]; c = np.flatnonzero(t.any(0)); lados.append((int(c[0]), int(c[-1]), t))
-        # la A termina en un corte recto de 6 unidades: con una punta, el último punto se borra y la bajada parece más larga
-        corre.append([lados[0][0] - lados[1][0], lados[0][1] - lados[1][1], round(int(lados[0][2][:, lados[0][1] - 1].sum()) / (u * d), 1), 2 * u * d]); pg.context.close()
+        # la A es la de Montserrat, sin retoques: termina en punta. Hasta la guía 2.6 llevaba un corte recto de 6 unidades, que en la pantalla se veía redondeado
+        corre.append([lados[0][0] - lados[1][0], lados[0][1] - lados[1][1], round(int(lados[0][2][:, lados[0][1] - 1].sum()) / (u * d), 1), 6 * u * d]); pg.context.close()
     ok(all(abs(-c[0] - c[3]) <= 1 and abs(c[1] - c[3]) <= 1 and c[0] <= 0 <= c[1] for c in corre), "la bajada entra lo justo por los dos lados y nunca sale de NEURALIA, en seis pantallas", corre)
-    ok(all(c[2] >= 6 for c in corre), "y la última A termina en un corte recto, que no se borra en una pantalla chica", [c[2] for c in corre])
+    ok(all(0 < c[2] < 6 for c in corre), "y la última A termina en punta, como la letra original: sin el corte recto de antes", [c[2] for c in corre])
 
     # ---------- 6 · se va de a poco ----------
     pg = nueva(); pg.wait_for_function(CARGADO); pg.wait_for_timeout(1300)
@@ -166,7 +166,7 @@ with sync_playwright() as pw:
     r = pg.evaluate("()=>new Promise(s=>{const m=()=>{const a=logoWrap.getAnimations()[0];if(a?.currentTime>=430)s([casa.hidden?0:+getComputedStyle(casa).opacity,a.currentTime]);else requestAnimationFrame(m)};m()})")
     ok(r[0] < .1, "sin intro, el logo espera a que la firma se vaya: cuando pega, ya no hay nada delante", r)
     ok(pg.evaluate("casa.hidden||casa.classList.contains('sale')") and pg.evaluate("SUENA.some(s=>s[1]>4.2&&s[1]<4.6)"), "si el video falla se entra derecho a la portada, con su trueno"); pg.context.close()
-    colgada = []; pg = nueva(red=lambda p: p.route("**/apertura-60.mp4", colgada.append)); pg.wait_for_function("!!A.trueno"); pg.tap("#casaIr"); pg.wait_for_timeout(700); t = pg.inner_text("#casaTxt"); pg.wait_for_selector("#title.ready", timeout=4600)
+    colgada = []; pg = nueva(red=lambda p: p.route("**/apertura-60.mp4", lambda r: colgada.append(r))); pg.wait_for_function("!!A.trueno"); pg.tap("#casaIr"); pg.wait_for_timeout(700); t = pg.inner_text("#casaTxt"); pg.wait_for_selector("#title.ready", timeout=4600)
     ok("Cargando" in t, "con mala señal avisa que carga, y a los cuatro segundos entra igual", t); colgada[0].abort(); pg.context.close()
     pg = nueva(antes="Object.defineProperty(navigator,'connection',{value:{saveData:true}})"); pg.wait_for_function("!!A.trueno"); pg.tap("#casaIr"); pg.wait_for_selector("#title.ready", timeout=1500)
     ok(not [x for x in pg.pedidos if "apertura" in x], "con ahorro de datos el video ni se pide"); pg.context.close()
