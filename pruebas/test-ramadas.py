@@ -105,18 +105,18 @@ with sync_playwright() as pw:
         if(cambia(l,foto(cam,{sin:['guirnalda']}),0,0,960,34)>1500)out.garlandas++;
         const cielo=ART[4];ART[4]=null;const nc=cambia(l,foto(cam),0,110,960,190);if(nc<20000)out.sinCielo.push([cam,nc]);ART[4]=cielo;
         const r=Object.assign(Ramadas.create('pedrito',false),{cam}),c=document.createElement('canvas');c.width=960;c.height=540;const f=c.getContext('2d');Ramadas.front(f,r);
-        const d=f.getImageData(200,100,560,400).data;for(let i=3;i<d.length;i+=4)if(d[i]>0)out.frenteCentro++;
-        const e=f.getImageData(0,380,80,160).data,g=f.getImageData(880,380,80,160).data;let q=0;
-        for(let i=3;i<e.length;i+=4)if(e[i]>0)q++;for(let i=3;i<g.length;i+=4)if(g[i]>0)q++;
-        if(q>200)out.papeles++;
+        const d=f.getImageData(0,0,960,540).data;for(let i=3;i<d.length;i+=4)if(d[i]>0)out.frenteCentro++;
+        // B147: esta prueba EXIGIA papeles en los bordes de la pantalla, y asi protegia el error: no se quedaban atras. Ahora van en el suelo.
+        f.clearRect(0,0,960,540);Ramadas.challa(f,cam,Ramadas.length);const e=f.getImageData(0,392,960,144).data;let q=0;for(let i=3;i<e.length;i+=4)if(e[i]>0)q++;
+        if(q>150)out.papeles++;
       }
       return out;})()""")
     ok(capas['huecos'] == [], 'el fondo se dibuja entero, sin agujeros', capas['huecos'])
     ok(capas['sinCielo'] == [], 'la cordillera y el cielo se ven en los cuatro sectores', capas)
     ok(capas['garlandas'] == 4, 'guirnaldas arriba en los cuatro sectores', capas)
-    ok(capas['papeles'] == 4, 'papeles en los bordes del piso en los cuatro sectores', capas)
+    ok(capas['papeles'] == 4, 'papel picado en el suelo en los cuatro sectores', capas)
     ok(capas['frenteCentro'] == 0,
-       'humo, rueda y vendedores quedan DETRAS: delante del jugador no hay nada en la zona de combate', capas)
+       'humo, rueda y vendedores quedan DETRAS: delante del jugador no hay nada, en toda la pantalla', capas)
     hoja = p.evaluate("""(()=>{const P=Ramadas.piezas,W=ART[5].width,H=ART[5].height;return {W,H,mb:(W*H+ART[4].width*ART[4].height)*4/1048576,
       fuera:Object.entries(P).filter(([n,[x,y,w,h]])=>x<0||y<0||x+w>W||y+h>H).map(q=>q[0]),
       faltan:[...new Set(Ramadas.puestos.map(q=>q[0]))].filter(n=>!P[n]),

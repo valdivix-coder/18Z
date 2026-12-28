@@ -327,13 +327,13 @@ with sync_playwright() as pw:
           for(let i=3;i<f.length;i+=4)if(f[i]!==255){out.huecos.push([cam,y]);break;}
         }
         const f=mk();Fonda.front(f,r);
-        const d=f.getImageData(200,100,560,400).data;let o=0;
+        const d=f.getImageData(0,0,960,540).data;let o=0;      // B147: toda la pantalla; el error vivia justo en los bordes que no se miraban
         for(let i=3;i<d.length;i+=4)if(d[i]>0)o++;
         out.frenteCentro+=o;
       }
       return out;})()""")
     ok(capas['huecos']==[],'el interior se dibuja entero, sin agujeros', capas['huecos'])
-    ok(capas['frenteCentro']==0,'delante de la zona de combate no hay nada', capas)
+    ok(capas['frenteCentro']==0,'delante de quien pelea no hay nada, en toda la pantalla', capas)
     hoja = p.evaluate("""(()=>{const P=Fonda.piezas,G=Fonda.gente,o={mb:(ART[4].width*ART[4].height+ART[5].width*ART[5].height)*4/1048576,lado:Math.max(ART[4].width,ART[4].height,ART[5].width,ART[5].height)};
       const fuera=(T,I)=>Object.entries(T).filter(([n,[x,y,w,h]])=>x<0||y<0||x+w>I.width||y+h>I.height).map(q=>q[0]);
       const pisan=T=>{const L=Object.entries(T),m=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i][1],b=L[j][1];if(a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3])m.push(L[i][0]+'/'+L[j][0]);}return m;};

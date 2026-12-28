@@ -9,7 +9,7 @@
   - **En la portada** aparece «HAY UNA VERSIÓN NUEVA · ACTUALIZAR» cuando ya está bajada. Solo cambia si se toca, y en plena pelea no se ve.
   - Quien venga de la B146 o antes necesita **abrir el enlace, esperar unos segundos y recargar una vez**.
 - **Decidido por mí, sin confirmar:** dejar los papeles en el suelo en vez de quitarlos, y el texto y el lugar del aviso.
-- **Pruebas:** nuevas `test-suelo` y `test-actualiza`; `test-sw` cambió a propósito S4 y suma S5 a S7 (paquete a medio bajar, volver atrás y el caso de Simón). @@REG@@
+- **Pruebas:** nuevas `test-suelo` y `test-actualiza`; `test-sw` cambió a propósito S4 y suma S5 a S7 (paquete a medio bajar, volver atrás y el caso de Simón). Regresión completa: 64 de 65 suites a la primera. La otra, `test-ramadas`, **exigía papeles en los bordes de la pantalla** —o sea, protegía el error—; ahora los exige en el suelo y nada delante, en toda la pantalla, y pasa (143). `test-fonda` miraba solo el centro y se extendió igual (143). 22 mutaciones, todas detectadas.
 - **Sin verificar:** el iPhone de verdad. La actualización se reprodujo y se arregló en Chromium y en WebKit, el motor de Safari (`test-actualiza`), que no es lo mismo que el teléfono.
 
 **B146 · La Fonda muerde, cuatro poderes para probar y el teléfono se mide solo (27 dic).** Simón: «En la miniatura del semanario paranormal solo deben aparecer dos conductores […] el de pelo claro no debe aparecer. Continúa con las siguientes tres tareas que consideres estratégicas y detente al completar para consultar cómo seguir». **Va en el enlace de pruebas; la pública sigue siendo la B143.**
