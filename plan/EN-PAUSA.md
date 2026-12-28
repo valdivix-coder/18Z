@@ -5,7 +5,7 @@ Lo que Simón detuvo. Nada de esto se programa, se dibuja ni se encarga hasta qu
 | Qué | Desde | Cómo queda hoy |
 |---|---|---|
 | **La Camilita**, con su poder | 25 dic 2026 | En el selector sale solo su nombre |
-| **El Papito, La Abuela y La Fiera** | Vuelven el 26 dic 2026, **solo a diseño** | Sus láminas y sus poderes están aprobados (27 dic), igual que los de una luchadora nueva, La Soa Jané: `arte/entregas/<id>/propuesta.png`. Para programarlos faltan sus hojas, la fase 7 del [encargo nº 5](../arte/ENCARGO-5.md) |
+| **El Papito, La Abuela y La Fiera** | Vuelven el 26 dic 2026, **solo a diseño** | Sus láminas y sus poderes están aprobados (27 dic), igual que los de una luchadora nueva, La Soa Jané: `arte/entregas/<id>/propuesta.png`. **Sus poderes ya se prueban en PRUEBAS, con cuerpo prestado (B146, `game/nuevos.js`).** Para que peleen faltan sus trece archivos, la fase 4 del [encargo nº 7](../arte/ENCARGO-7.md) |
 | **El final del juego** | 25 dic 2026 | Sigue en la rama tal como estaba en B127 |
 | **Las bandas presidenciales de La Mami** | 25 dic 2026 | Sin empezar: necesitan otro diseño |
 | **El dominio** | 24 dic 2026 | Evaluado en [DOMINIO.md](DOMINIO.md), sin respuesta |

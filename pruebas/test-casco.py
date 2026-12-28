@@ -177,7 +177,7 @@ with sync_playwright() as pw:
     m.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=INY))
     m.goto(ayuda.servidor() + "?niveles=1#elegir"); m.evaluate("ended||toTitle()"); m.wait_for_selector("#title.ready")
     r = m.evaluate("()=>{const d=document.getElementById('niveles');if(!d.open)d.showModal();const c=d.getBoundingClientRect(),B=[...d.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return [B.length,B.every(r=>r.top>=c.top&&r.bottom<=c.bottom&&r.bottom<=innerHeight&&r.height>=36),d.scrollHeight<=d.clientHeight+1];}")
-    ok(r[0] == 14 and r[1] and r[2], "los doce destinos de PRUEBAS caben sin desplazar en 640 x 360", r)
+    ok(r[0] == 19 and r[1] and r[2], "los doce destinos de PRUEBAS, los cuatro poderes y la medición caben sin desplazar en 640 x 360", r)
     m.evaluate("()=>{document.querySelector('[data-nivel=casco]').click();}"); m.evaluate("document.getElementById('goBtn').click()")
     m.wait_for_function("Arena.state.mode==='fight'"); m.wait_for_function("!!Armas.cobre")
     r = m.evaluate("probe(\"[route.via,route.safe.index,kills,via.recogidas(route).length,Math.round(3960-route.cam-p.x),!localStorage.getItem('18z.run.v1.'+hero.id)]\")")

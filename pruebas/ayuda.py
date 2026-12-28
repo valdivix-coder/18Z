@@ -46,6 +46,10 @@ CASA = ("<script>try{if(localStorage.getItem('18z.prueba.casa')){ended||toTitle(
 LEE = "(()=>{while(Historia.abierta){const r=performance.now;performance.now=()=>r.call(performance)+1e4;Historia.avanzar();performance.now=r;}cancelAnimationFrame(frame);})()"
 
 # B138 · La carta de Paco Zombie ya no se abre sola: los recorridos automaticos llegan a ella y aprietan LEER LA CARTA, como cualquiera.
+# B145 · Los recorridos que solo miran la ruta despejan las pantallas cerradas entre puertas sin sumar bajas ni puntos.
+# Para probar un punto de la calle: las pantallas de antes ya se dieron por peleadas.
+HECHOS = "route.hechos=new Set((via.cercos||[]).map(q=>q.id));"
+DESPEJA = "if(route?.cerco){foes=[];reserve=[];}"
 TOMA = "if(route&&!route.locked&&lugarLectura()==='papel')mirar();"
 
 # B141 · El guion de pelea de los recorridos de continuidad. En la Alameda ya no basta con apretar puño: esquiva lo avisado, corta con patada lo que

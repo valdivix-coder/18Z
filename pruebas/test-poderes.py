@@ -47,23 +47,26 @@ with sync_playwright() as pw:
     ok(r == [36, .55, 164], "la habilidad de una no contamina a la siguiente: La Mon sigue igual", r)
     r = run("p.inv=1e9;foes=[Z(70,{cool:99})];press('hit');let n=0;while(n<200&&!p.usedPower&&!p.magic){n++;tick();}release('hit');return p.magic")
     ok(r == lam, "la recarga es la comun", [r, lam])
-    # ---------- C02 · El Boris, «Italiano» (hasta la B143, «Portazo»): 60 al primero a 180 de frente, fondo 33, 12 pasos mas de recuperacion ----------
+    # ---------- C02 · El Boris, «Arbolito» (B145; antes «Portazo» e «Italiano»): 60 al primero a 300 de frente, fondo 33, 12 pasos mas de recuperacion ----------
+    CAE = "const cae=()=>{const n=cards.at(-1).llega;for(let i=0;i<n;i++){freeze=0;steps++;advanceEffects();}return n;};"
     abre("elboris")
     for f in (1, -1):
-        r = run("p.face=%d;const f=p.face;foes=[Z(f*150),Z(f*90),Z(f*-40),Z(f*60,{y:p.y+34})];castPower();return foes.map(e=>[100-e.hp,Math.round((e.x-p.x)*f)])" % f)
-        ok(r == [[0, 150], [60, 150], [0, -40], [0, 60]], "solo el PRIMERO de frente: ni el de atras, ni el de la espalda, ni el de otro carril", r)
-        r = run("p.face=%d;const f=p.face;foes=[Z(f*179)];castPower();const a=100-foes[0].hp;foes=[Z(f*182)];castPower();return [a,100-foes[0].hp]" % f)
-        ok(r == [60, 0], "alcanza hasta 180", r)
-    r = run("foes=[Z(80,{y:p.y+33}),Z(70,{y:p.y+34})];castPower();return foes.map(e=>100-e.hp)")
+        r = run(CAE + "p.face=%d;const f=p.face;foes=[Z(f*150),Z(f*90),Z(f*-40),Z(f*60,{y:p.y+34})];castPower();const a=foes.map(e=>e.hp).join(),n=cae();return [a,n,...foes.map(e=>[100-e.hp,Math.round((e.x-p.x)*f)])]" % f)
+        ok(r[0] == "100,100,100,100" and 3 <= r[1] <= 7 and r[2:] == [[0, 150], [60, 90], [0, -40], [0, 60]], "solo el PRIMERO de frente, y recien cuando el arbol toca: ni el de atras, ni el de la espalda, ni el de otro carril", r)
+        r = run(CAE + "p.face=%d;const f=p.face;foes=[Z(f*299)];castPower();cae();const a=100-foes[0].hp;foes=[Z(f*302)];castPower();const n=cae();return [a,100-foes[0].hp,n]" % f)
+        ok(r[:2] == [60, 0] and r[2] <= 7, "alcanza hasta 300, y llega en siete pasos o menos", r)
+    r = run(CAE + "foes=[Z(80,{y:p.y+33}),Z(70,{y:p.y+34})];castPower();cae();return foes.map(e=>100-e.hp)")
     ok(r == [60, 0], "el fondo es 33", r)
-    r = run("foes=[Z(60,{hp:0}),Z(90)];castPower();return [100-foes[1].hp,kills]")
-    ok(r == [60, 0], "un caido no ataja el churrasco", r)
-    r = run("foes=[Z(90,{heavy:true,guard:true,hp:60})];castPower();return [foes[0].guard,foes[0].hp]")
+    r = run(CAE + "foes=[Z(60,{hp:0}),Z(90)];castPower();cae();return [100-foes[1].hp,kills]")
+    ok(r == [60, 0], "un caido no ataja el arbol", r)
+    r = run(CAE + "foes=[Z(120)];const e=foes[0];castPower();foes=[];cae();const a=e.hp;foes=[Z(200,{hp:60})];const q=foes[0];castPower();q.hp=0;foes=foes.filter(e=>e.hp>0);cae();return [a,kills,cards.at(-1).victima??false]")
+    ok(r == [100, 0, False], "si el blanco ya no esta cuando llega, el arbol crece vacio: ni dano ni una baja de mas", r)
+    r = run(CAE + "foes=[Z(90,{heavy:true,guard:true,hp:60})];castPower();cae();return [foes[0].guard,foes[0].hp]")
     ok(r == [False, 0], "rompe la guardia y tumba a un pesado", r)
     cb = run("attack('power');const a=p.cool-p.attack;p.attack=p.cool=0;attack('hit');const b=p.cool-p.attack;p.attack=p.cool=0;attack('kick');return [a,b,p.cool-p.attack]")
     ok(cb == [20, 7, 13], "12 pasos mas de recuperacion SOLO en el especial; puño y patada no cambian", cb)
-    r = run("for(const toco of [0,1]){foes=toco?[Z(90)]:[];cards=[];castPower();for(let i=0;i<44;i++){draw();advanceEffects();}}return cards.length")
-    ok(r == 0, "el churrasco se dibuja, con y sin blanco, y desaparece", r)
+    r = run("for(const toco of [0,1]){foes=toco?[Z(90)]:[];cards=[];castPower();for(let i=0;i<Poderes.VIDA.arbol+2;i++){draw();steps++;advanceEffects();}}return cards.length")
+    ok(r == 0, "el arbol se dibuja, con y sin blanco, y desaparece", r)
     # ---------- D01 · Tatán, «Lluvia de billetes» (antes «Destello»): dos tandas de 18 separados 15 pasos, radio 135; la aureola es solo dibujo ----------
     abre("tatan")
     r = run("p.inv=1e9;foes=[Z(90,{cool:99}),Z(-130,{cool:99}),Z(137,{cool:99}),Z(20,{y:p.y+52,cool:99})];castPower();freeze=0;const o=[foes.map(e=>100-e.hp)];for(let i=0;i<14;i++){advanceEffects();}o.push(foes.map(e=>100-e.hp));advanceEffects();o.push(foes.map(e=>100-e.hp));for(let i=0;i<41;i++)advanceEffects();o.push(foes.map(e=>100-e.hp),cards.length);return o")
@@ -80,7 +83,7 @@ with sync_playwright() as pw:
     ok(co == [6, 8, True, True], "la aureola tiene su lugar medido en las seis poses y los ocho cuadros de la marcha", co)
     r = run("for(const k of ['hit','kick','power']){cards=[];attack(k);for(let i=0;i<30;i++){draw();advanceEffects();}}return cards.length")
     ok(r == 0, "se dibuja y termina solo", r)
-    # ---------- D02 · La Tía Evelyn, «Madejazo» (antes «Barrido»): 30 de frente hasta 205, fondo 45; bota ----------
+    # ---------- D02 · La Tía Evelyn, «Lanitas» (antes «Barrido»): 30 de frente hasta 205, fondo 45; bota ----------
     abre("tiaevelyn")
     for f in (1, -1):
         r = run("p.face=%d;const f=p.face;foes=[Z(f*90),Z(f*204),Z(f*207),Z(f*-40),Z(f*60,{y:p.y+44}),Z(f*60,{y:p.y+47})];castPower();return foes.map(e=>[100-e.hp,e.botado>steps])" % f)
@@ -99,6 +102,13 @@ with sync_playwright() as pw:
     abre("eltono")
     r = run("foes=[Z(90),Z(150)];castPower();attack('power');return [foes.map(e=>100-e.hp),p.cool-p.attack]")
     ok(r == [[36, 36], 8], "El Toño alcanza a toda la fila con el rayo de Falsate, con su recuperacion", r)
+
+    # B145 · los colores que aprobo Simon: verde para Falsate, morado para El Toño. Mismo trazo, mismo paso; y al cambiar de luchador no queda nada del otro.
+    TRAZO = "foes=[];castPower();const c=cards[0],v=[],f=ctx.stroke;ctx.stroke=function(a){if(a instanceof Path2D&&[22,11,6,2].includes(this.lineWidth)&&this.lineJoin==='round')v.push([this.lineWidth,this.strokeStyle]);return f.apply(this,arguments);};const m=[];for(let i=0;i<12;i++){v.length=0;dibujaRayo(c,powers.rayo);m.push(JSON.stringify(v));c.age++;}delete ctx.stroke;cards=[];return [new Set(m).size,JSON.parse(m[0]),tonoPoder(),hero.power];"
+    T_ = {}
+    for h in ("eltono", "falzate", "eltono"): abre(h); T_.setdefault(h, []).append(run(TRAZO))
+    ok(T_["eltono"][0] == T_["eltono"][1] == [1, [[22, "rgba(131, 42, 255, 0.333)"], [11, "#6923ef"], [6, "#d279ff"], [2, "#fffbff"]], "#6ecaff", "Rayos"], "El Toño lanza el rayo morado de siempre, tambien despues de Falsate", T_["eltono"])
+    ok(T_["falzate"][0] == [1, [[22, "rgba(22, 255, 136, 0.333)"], [11, "#006540"], [6, "#48ff83"], [2, "#f4fff6"]], "#48ff83", "Rayos"], "Falsate lo lanza verde, y su carga y su destello tambien", T_["falzate"])
 
     # contra las jefas tambien pega, sin tocar su reloj
     pg.evaluate("""async()=>{if(probe('mode')!=='off')probe('exit()');Fonda.save('lamami',{version:1,id:'lamami',hp:100,lives:3,kills:14,score:1000,elapsed:1,best:0,assist:false,index:4,consumos:['corazon','arma'],mesas:{}});

@@ -167,7 +167,7 @@ with sync_playwright() as pw:
         abre("tiaevelyn"); r = run("via=Alameda;p.hp=100;" + BOT % n)
         ok(r == ["result", True, pg.evaluate(ayuda.BAJAS), True], f"la Alameda entera con visita en el tramo {n}: mismos rivales, misma salida", r)
         abre("lamon", "ramadas"); r = run(BOT % n)
-        ok(r[0] == "result" and r[1] and r[2] == [7, 16, 32, 49] and r[3], f"las Ramadas enteras con visita en el tramo {n}", r)
+        ok(r[0] == "result" and r[1] and r[2] == [7, 19, 38, 58] and r[3], f"las Ramadas enteras con visita en el tramo {n}", r)
 
     # ---------- PRUEBAS ----------
     ctx = nav.new_context(viewport={"width": 640, "height": 360}, is_mobile=True, has_touch=True)

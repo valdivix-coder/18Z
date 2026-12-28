@@ -1,6 +1,6 @@
 # 18Z · Encargo de dibujos nº 4: cuatro luchadores nuevos
 
-> **Reemplazado el 26 de diciembre por el [encargo nº 5](ENCARGO-5.md), fases 1 y 7:** El Papito, La Abuela y La Fiera vuelven, entra La Soa Jané, y La Camilita sigue en pausa. No enviar este.
+> **Reemplazado el 26 de diciembre por el [encargo nº 5](ENCARGO-5.md) y hoy por el [nº 7](ENCARGO-7.md), fase 4:** El Papito, La Abuela y La Fiera vuelven, entra La Soa Jané, y La Camilita sigue en pausa. No enviar este.
 
 Para el modelo que va a **dibujar**. Lee antes [ENCARGO.md](ENCARGO.md): valen las mismas reglas de estilo, parecido, medidas, subida y revisión. El diseño completo está en [EN-PAUSA.md](../plan/EN-PAUSA.md).
 

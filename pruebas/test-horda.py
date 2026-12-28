@@ -56,8 +56,8 @@ with sync_playwright() as pw:
     ok(r[0]["vista"] >= 48 and r[0]["ancho"] == 8 and r[0]["pisa"] > 240, "es abrumadora: cuarenta o más a la vista durante cuatro segundos o más, de borde a borde de la pantalla", r[0])
     ok(["VIENEN" in r[0]["dichos"][0], "CELULAR" in r[0]["dichos"][1], "NI TE MIRAN" in r[0]["dichos"][2], len(r[0]["dichos"])] == [True, True, True, 3], "primero asusta, después se entiende: tres avisos en orden", r[0]["dichos"])
     ok(r[2] == 500 and r[3] == 0 and r[4] == "fin" and r[5] == 0 and r[6] >= 3 and "PACIENCIA" in r[7], "suenan los celulares; pasó el último, hay premio y no cuentan como bajas", r[2:])
-    r = run(pg, "empieza();hastaHorda();press('right');const n=paso(2000,()=>route.stairs>0);release('right');return [route.stairs>0,p.hp,n,route.cam+p.x>=2920,score]")
-    ok(r[0] and r[1] == 100 and r[2] < 700 and r[3] and r[4] == 500, "no cortan el paso: caminando derecho se llega al tren sin un rasguño, y con el premio", r)
+    r = run(pg, "empieza();hastaHorda();let vi=0,pisa=1e9;press('right');const n=paso(2000,()=>{if(route.cerco){vi++;pisa=Math.min(pisa,route.cam+p.x);foes=[];reserve=[];}return route.stairs>0;});release('right');return [route.stairs>0,p.hp,n-vi,route.cam+p.x>=2920,score,vi>0&&pisa>=2550]")
+    ok(r[0] and r[1] == 100 and r[2] < 700 and r[3] and r[4] == 500 and r[5], "no cortan el paso: caminando derecho se cruza la horda sin un rasguño y con el premio; recién en el andén de la Línea 2 espera otro grupo (B145)", r)
     r = run(pg, "empieza();hastaHorda();paso(150);const a=foes.map(e=>route.cam+e.x);press('right');p.x=490;const c=route.cam;paso(1);const d=route.cam-c,b=foes.map(e=>route.cam+e.x);release('right');return [d,Math.max(...a.map((v,i)=>Math.abs(v-b[i])))]")
     ok(r[0] > 2 and r[1] < 2, "caminan por el pasillo, no por la pantalla: la cámara no los arrastra", r)
     r = run(pg, """empieza();hastaHorda();paso(120);const n=foes.length;route.cam=1000;route.nivel=via.altura(1000+p.x);const D=[],S=ctx.translate;const y={};for(const X of [1100,1300,1700]){foes=[{...foes[0],x:X-route.cam,y:424}];const t=[];ctx.translate=function(a,c){t.push([Math.round(a),Math.round(c)]);return S.call(this,a,c);};next=0;draw();ctx.translate=S;y[X]=t.some(q=>q[0]===0&&Math.abs(q[1]-(route.nivel-via.altura(X)))<=1);}return Object.values(y)""")
@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     r = run(pg, """empieza();hastaHorda();paso(300);damage(foes[0],1,1,'hit');const o=[];for(let i=0;i<700;i++){p.hp=100;p.x=490;paso();if(i>400&&i%20===0)o.push([foes.filter(e=>e.x>p.x-330&&e.x<p.x).length,foes.filter(e=>e.x>p.x&&e.x<p.x+330).length,foes.filter(e=>e.wind>0&&e.x<p.x).length+foes.filter(e=>e.attack>0&&e.x<p.x).length]);}return [Math.min(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),o.some(q=>q[2]>0),foes.every(e=>e.x>=36&&e.x<=924)]""")
     ok(r[0] >= 12 and r[1] >= 12 and r[2] and r[3], "rodean: doce o más por cada lado, y también pegan por la espalda", r)
     r = run(pg, """empieza();hastaHorda();paso(300);damage(foes[0],1,1,'hit');const n=foes.length;let i=0,min=100;for(;i<7000&&mode==='fight'&&foes.length;i++){const f=foes.reduce((m,e)=>Math.abs(e.x-p.x)<Math.abs(m.x-p.x)?e:m);release('up');release('down');if(Math.abs(f.y-p.y)>10)press(f.y>p.y?'down':'up');p.face=Math.sign(f.x-p.x)||1;if(i%13===0){press(i%39?'hit':'kick');release(i%39?'hit':'kick');}paso();min=Math.min(min,p.hp);}clearInput();
-      const a=[n,kills,route.horda.fase,mode,min,Math.round(i/60),route.notice];press('right');const m=paso(900,()=>route.stairs>0);release('right');return [...a,route.stairs>0]""")
+      const a=[n,kills,route.horda.fase,mode,min,Math.round(i/60),route.notice];press('right');let vi=0;const m=paso(1400,()=>{if(route.cerco){vi++;foes=[];reserve=[];}return route.stairs>0;});release('right');return [...a,route.stairs>0]""")
     ok(r[0] == r[1] == 64 and r[2] == "fin" and r[3] == "fight" and r[4] > 0 and 10 < r[5] < 90, "se los puede vencer a golpes, todos cuentan, y queda libre el paso", r)
     ok("CAYÓ LA HORDA" in r[6] and r[7], "se avisa y se sigue hasta el tren", r[6:])
     r = run(pg, "empieza();hastaHorda();paso(200);damage(foes[0],1,1,'hit');route.sueltas=[];p.x=60;const o=[];for(let i=1;i<=64;i++){const e=foes.find(q=>q.hp>0);damage(e,99,1,'kick');if(route.sueltas.length>o.length)o.push(i);}return [o,[...new Set(route.sueltas.map(q=>q.tipo))]]")
@@ -102,7 +102,7 @@ with sync_playwright() as pw:
     ok(r[0] and r[1:5] == [100, 0, True, 0] and "LATA" in r[5] and "LATA" not in r[6], "la lata cae al lado, se bebe al pasar y deja la energía al máximo y el especial listo", r)
     r = run(pg, MAQ + "junto();const a=letras(()=>{next=0;draw();}).map(q=>q[0]),t0=via.pista(route,true);pega('hit',4);const c=letras(()=>draw()),t4=via.pista(route,true);const ver=[...Maquina.DICE];return [a.includes('¡FRÍAS!'),c.find(q=>q[0]==='INSERTE MONEDA')||null,t0,t4,ver.length]")
     ok(r[0] and r[1] and r[1][3] >= 16 and 150 < r[1][2] < 260 and "MÁQUINA" in r[2] and "6 MÁS" in r[3] and r[4] == 11, "la máquina contesta en letra grande y la pista dice cuántos golpes faltan", r)
-    r = run(pg, MAQ + "empieza();route.cam=2200;route.anterior=undefined;route.horda={fase:'fin',t:0};p.x=700;press('right');const n=paso(200,()=>route.stairs>0);release('right');return [route.stairs>0,route.maquina.g]")
+    r = run(pg, MAQ + "empieza();route.cam=2200;route.anterior=undefined;route.horda={fase:'fin',t:0};p.x=700;press('right');let vi=0;const n=paso(700,()=>{if(route.cerco){vi++;foes=[];reserve=[];}return route.stairs>0;});release('right');return [route.stairs>0,route.maquina.g]")
     ok(r == [True, 0], "es opcional: se puede seguir de largo", r)
 
     q = nueva(reduced_motion="reduce"); abre(q, "combinacion", "({...V.create(h,false).safe,index:1})")

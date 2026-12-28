@@ -1,7 +1,7 @@
 {
   "name": "18-Z",
   "short_name": "18-Z",
-  "description": "Juego de pelea arcade de zombis chilenos. Elige a tu personaje y sobrevive al 18.",
+  "description": "Juego de pelea arcade de zombies chilenos. Elige a tu personaje y sobrevive al 18.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

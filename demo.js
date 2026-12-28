@@ -296,7 +296,7 @@ window.Arena = (() => {
     $('cierreFoto').src='assets/p-'+hero.id+'.webp';
     if(route.final){
       const con=GRILLA.filter(h=>h.power&&h.id!=='eltono'),van=con.filter(h=>Finales.leer(h.id).victoria).length;
-      $('cierreTabla').innerHTML=f('ZOMBIS',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
+      $('cierreTabla').innerHTML=f('ZOMBIES',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
         +f('BONO POR SALUD',route.final.bono)+f('GANASTE CON',van+' / '+con.length)
         +f('PUNTAJE',String(score).padStart(6,'0'),'t');
       $('cierreNota').textContent=!Finales.leer('eltono').alterno?'Dicen que El Toño tiene otro final…':van<con.length?'Falta ganar con '+(con.length-van)+' más':'Ganaste con todos. ¡Viva el 18!';
@@ -304,14 +304,14 @@ window.Arena = (() => {
     }
     if(via===Linea2){
       $('cierreTabla').innerHTML=f('¡DETUVISTE EL TREN!','✓')+f('ESTACIÓN','PARQUE O’HIGGINS')
-        +f('ZOMBIS',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
+        +f('ZOMBIES',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
         +f('PUNTAJE',String(score).padStart(6,'0'),'t');
       $('cierreNota').textContent=siguiente()?'Sigue las luces de las ramadas…':'CONTINUARÁ… Pronto, las ramadas.';
       return;
     }
     const plata=route.vueltoOk?Alameda.VUELTO_MAX:Alameda.vuelto(route);
     $('cierreNota').textContent='Próxima parada: Parque O’Higgins';
-    $('cierreTabla').innerHTML=f('ZOMBIS',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
+    $('cierreTabla').innerHTML=f('ZOMBIES',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
       +f('VUELTO RESCATADO','$'+String(plata).replace(/\B(?=(\d{3})+$)/g,'.'))+f('PISTAS LEÍDAS',Math.min(12,leidas('portadas').length+leidas('tele').length+1)+' / 12')
       +f('PUNTAJE',String(score).padStart(6,'0'),'t');
   }
@@ -343,7 +343,7 @@ window.Arena = (() => {
     if(!active() || next)hint='';
     else if(p.recover)hint=dedo()?'¡TOCA ESQUIVA PARA LEVANTARTE!':'¡D PARA LEVANTARTE!';
     else if(p.grip)hint='¡LANZAMIENTO!';
-    else if(steps<p.missUntil)hint='ACÉRCATE A UN ZOMBI SIN ESCUDO';
+    else if(steps<p.missUntil)hint='ACÉRCATE A UN ZOMBIE SIN ESCUDO';
     else if(route&&!route.locked){
       // En la Alameda la pista es «avanza»; en el vagón no hay a dónde
       // avanzar, así que cada pata dice la suya y aquí solo se pregunta.
@@ -403,15 +403,16 @@ window.Arena = (() => {
     // C01 · La Mami: pega poco y manda a todos a tomar aire. A quien alcanza le corta el ataque que preparaba y no
     // vuelve a empezar otro hasta `calma` segundos despues. No cura ni cambia la recarga.
     respiro:{damage:18,rx:155,ry:55,push:0,calma:1.5},
-    // C02 · El Boris (B145, «Arbolazo»): le planta un cipres al PRIMERO que tenga delante. El mas fuerte de todos, a uno solo, y deja 12 pasos mas de
+    // C02 · El Boris (B145, «Arbolito»): le planta un cipres al PRIMERO que tenga delante. El mas fuerte de todos, a uno solo, y deja 12 pasos mas de
     // recuperacion: si no hay nadie, se nota. Vuela `vuelo` unidades por paso y pega al llegar; a quien vence lo deja arriba del arbol un momento.
     arbol:{damage:60,reach:300,width:33,push:0,primero:true,recupera:12,vuelo:46},
     // D01 · Tatán (B144, «Lluvia de billetes»): dos tandas de fajos alrededor, la segunda 15 pasos despues. Cada una pega una vez.
     destello:{damage:18,rx:135,ry:50,push:0,otra:15,vida:27},
-    // D02 · La Tía Evelyn (B144, «Madejazo»): hace rodar tres madejas de lana. A quien alcanza de frente lo bota y lo deja `bota` segundos en el
+    // D02 · La Tía Evelyn (B144, «Lanitas»): hace rodar tres madejas de lana. A quien alcanza de frente lo bota y lo deja `bota` segundos en el
     // piso (no a jefes): pega menos que el rayo, pero compra tiempo contra un grupo.
     rayo:{damage:36,reach:335,width:34,push:12,vida:12},
-    barrido:{damage:30,reach:205,width:45,push:26,bota:.7}
+    barrido:{damage:30,reach:205,width:45,push:26,bota:.7},
+    ...Nuevos.PODERES      // B146 · los cuatro que vienen: reglas y dibujo en game/nuevos.js. Nadie los tiene todavía; se prueban en PRUEBAS
   };
   let hero, queued, held=0, fired=false, scale, lastImpact=-1, proy=[], expl=[];
   const moves={
@@ -576,7 +577,7 @@ window.Arena = (() => {
     if(action)$('retry').focus({preventScroll:true});
   }
   // los cuatro primeros tienen puesto fijo en `art`; la marcha viaja al final y se guarda aparte (via.assets empieza en 4)
-  const assetsFor=h=>['emblema','combate-'+h.id,'zombi-01','f-'+h.id];      // el primero solo guarda el puesto
+  const assetsFor=h=>['emblema','combate-'+h.id,'zombi-01',h.nuevo?'nuevo-'+h.nuevo:'f-'+h.id];      // el primero solo guarda el puesto
   /* BANCO DE PRUEBAS. La practica de Santa Lucia se retiro (B126). Las suites siguen midiendo golpes, poderes y equipo en una
      arena sin escenario, tres oleadas y sin guardado: `open(heroe,false)`. Solo existe en la maquina de desarrollo. */
   const BANCO=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -649,6 +650,7 @@ window.Arena = (() => {
     }
     guitarrazo=null;                                          // B143: sin sus hojas, La Mon pelea con el dibujo de antes
     Poderes.hoja=null;if(Poderes.QUIEN[hero.id]===hero.ability)load('poderes-01').then(img=>{if(run===serial)Poderes.hoja=img;}).catch(()=>{});      // B144: sin ella se ve la franja o el óvalo de siempre
+    Nuevos.hoja=null;if(Nuevos.es(hero.ability))load('nuevos-01').then(img=>{if(run===serial)Nuevos.hoja=img;}).catch(()=>{});
     if(hero.ability==='voz')Promise.all([load('guitarrazo-01'),load('acorde-01')]).then(([cuerpo,acorde])=>{if(run===serial)guitarrazo={cuerpo,acorde};}).catch(()=>{});
     if(hero.id!=='falzate')load('piezas-'+hero.id+'-01').then(img=>{if(run===serial)piezas=img;}).catch(()=>{});
     try{
@@ -687,6 +689,10 @@ window.Arena = (() => {
     // «El que baila» y «Chinchineros» de PRUEBAS: llegan en la primera pelea.
     if(laboratorio18&&via===Alameda&&laboratorio18.punto==='baile'){route=via.create(choice.id,false,{index:2,kills:7,visita:2});route.pronto=true;reset();}
     if(laboratorio18&&via===Ramadas&&laboratorio18.punto==='chinchin'){route=via.create(choice.id,false,{index:1,visita:1});route.pronto=true;reset();}
+    // «Poderes nuevos» de PRUEBAS: con cuerpo prestado, y con gente al tiro.
+    if(laboratorio18&&via===Alameda&&hero.nuevo){route=via.create(choice.id,false,{index:1});reset();notice(hero.power.toUpperCase()+'   /   CUERPO PRESTADO: FALTA SU DIBUJO',260);}
+    // «Medir este teléfono»: gente de sobra y nadie que caiga, para que el minuto sea un minuto (medidor.js).
+    if(laboratorio18&&via===Alameda&&laboratorio18.punto==='medir'){route=via.create(choice.id,false,{index:2,kills:7});reset();p.inv=1e9;}
     // «Final» de PRUEBAS: la ultima jefa, a punto de caer. El Toño aparece junto a la grieta, que es el suyo.
     if(laboratorio18&&via===Fonda&&laboratorio18.punto==='final'){
       route=via.create(choice.id,false,{index:4,score:12000,kills:96,elapsed:900,consumos:['corazon','arma']});reset();
@@ -792,7 +798,7 @@ window.Arena = (() => {
   function reinforce(){
     const caben=route&&!assisted&&via.tope?.(route)||3;
     while(foes.length<caben && reserve.length && reserve[0].at<=steps){
-      const {role,edge,y,entrada,de,mx,clave}=reserve.shift();
+      const {role,edge,y,entrada,de,mx,clave,traza}=reserve.shift();
       // `entrada` es la puerta por la que sube: sin ella se llega caminando desde fuera del cuadro, que en un vagón seria atravesar el
       // testero. `de` es de donde sale en la calle (game/entradas.js). El primerísimo ya está ahí cuando se abre la pelea.
       const sale=de?{x:mx-route.cam,face:Math.sign(p.x-mx+route.cam)||1,nace:{de,t:0,x0:mx-route.cam+(de==='techo'?-70:0),y0:via.techo?.()??Calle.TECHO,clave}}
@@ -800,7 +806,7 @@ window.Arena = (() => {
         :wave===1&&steps===0?{x:656,face:-edge}:Entradas.borde(edge,p.x);
       if(clave){(route.salio??={})[clave]=steps;(route.salioCara??={})[clave]=sale.face;}
       foes.push({...sale,y,dir:de==='suelo'?1:undefined,runner:role==='runner',heavy:role==='heavy'||role==='paco',guard:role==='heavy'||(role==='paco'&&!assisted),blindado:role==='paco',
-        ...(role==='paco'?{paco:1,abre:0,golpes:0,ultimo:-999,saluda:steps+150}:null),agente:role==='agente'||role==='seguidora',dama:role==='seguidora',traza:de==='suelo'||de==='tapa'?null:['walk','runner','heavy'].includes(role)?Zombis.elige(role):null,
+        ...(role==='paco'?{paco:1,abre:0,golpes:0,ultimo:-999,saluda:steps+150}:null),agente:role==='agente'||role==='seguidora',dama:role==='seguidora',traza:traza||(de==='suelo'||de==='tapa')?traza||null:['walk','runner','heavy'].includes(role)?Zombis.elige(role):null,
         hp:{walk:36,heavy:60,runner:32,paco:PACO.hp,agente:36,seguidora:36}[role],cool:.5,wind:0,hurt:0,push:0,stride:0,attack:0,dash:0,warn:0,rest:0});
       if(role==='paco'){A.sirena();Firma.sound('last');}
     }
@@ -910,7 +916,7 @@ window.Arena = (() => {
     const room=Math.max(0,moves.hit.range*hondo(p.y)-Math.abs(e.x-p.x));
     const speed=kind==='kick'?630:finisher?720:kind==='hit'?Math.min(65,room*(1-.86)/dt):240;
     e.push=dir*speed*(e.heavy?.65:1);
-    const color=kind==='power'?hero.color:kind==='kick'?'#75cfff':'#ffb323';
+    const color=kind==='power'?tonoPoder():kind==='kick'?'#75cfff':'#ffb323';
     impact(e.x-dir*24,e.y-(kind==='kick'?104:119)*hondo(e.y),color,finisher?4:kind==='hit'?2:3);
     if(finisher)p.finishUntil=steps+32;
     // Contar contactos reales (también un golpe a varios objetivos).
@@ -1342,7 +1348,7 @@ window.Arena = (() => {
     golpea:golpeAliado,fx:(k,x)=>A.fx(k,x)};
   function aliadoTick(){
     if(!route)return;
-    if(via.visita?.quien&&!route.visitado&&route.locked&&!route.cerco&&route.safe.visita>0&&route.safe.visita===route.safe.index&&wave===(route.pronto?1:via.sectors[route.safe.index].waves.length)&&foes.length&&Aliados.lista(via.visita?.quien)){
+    if(via.visita?.quien&&!route.visitado&&route.locked&&(!route.cerco||route.pronto)&&route.safe.visita>0&&route.safe.visita===route.safe.index&&wave===(route.pronto?1:via.sectors[route.safe.index].waves.length)&&foes.length&&Aliados.lista(via.visita?.quien)){
       if((route.llama=(route.llama||0)+1)>=via.visita?.espera){route.visitado=true;route.aliado=Aliados.nuevo(via.visita?.quien,mundoAliado);}
     }
     if(route.aliado&&!Aliados.paso(route.aliado,mundoAliado))route.aliado=null;
@@ -1498,7 +1504,7 @@ window.Arena = (() => {
       if(p.age!==m.wind)return;
       p.magic=recharge;
       p.usedPower=true;castPower();
-      A.fx({voz:'guitarra',barrido:'lana',arbol:'arbolito',destello:'billetes'}[hero.ability]||'power',p.x); return;
+      A.fx({voz:'guitarra',barrido:'lana',arbol:'arbolito',destello:'billetes',guagua:'guagua',panal:'panal',plumas:'plumas',gallina:'cocoroco'}[hero.ability]||'power',p.x); return;
     }
     const alcance=m.range*hondo(p.y);
     const dano=p.mv?m.damage:p.kind==='hit'&&p.combo===2?32:m.damage;
@@ -1550,16 +1556,19 @@ window.Arena = (() => {
   const ocupado=()=>!!(p.hurt||p.recover||p.grip||p.dodge||p.eq||p.arma||route?.tren?.tira||route?.fin),cargando=()=>held>10&&!fired&&!p.magic&&!p.attack&&!p.moving;
   // B144 · Lo que La Tía Evelyn, El Boris y Tatán sostienen mientras cargan, hasta el paso en que lo sueltan. -1: nada en la mano.
   function manoPoder(){
-    if(!Poderes.es(hero.ability)||ocupado())return -1;
+    if(!Poderes.es(hero.ability)&&!Nuevos.listo(hero.ability)||ocupado())return -1;
     return p.kind==='power'&&p.attack&&p.age<moves.power.wind?chargeTime-11:cargando()?held-11:-1;
   }
   function castPower(){
     const type=hero.ability, spec=powers[type];
     cards.push({type,base:p.x,x:p.x,y:p.y,dir:p.face,seen:new Set(),age:0,piso:piso()});
     if(type==='tarot')return;
+    if(Nuevos.es(type)){Nuevos.lanza(cards.at(-1),mundoPoder);return;}
     if(spec.vuelo){lanzaArbol(spec,cards.at(-1));return;}
     pegaPoder(spec);
   }
+  // Lo que ve un poder nuevo: dónde está quien lanza, a quién se puede tocar y cómo se le pega (sin empujón, como los demás).
+  const mundoPoder={get x(){return p.x;},get y(){return p.y;},get piso(){return piso();},get paso(){return steps;},hondo,rivales:alcanzables,suena:(q,x)=>A.fx(q,x),pega(e,n,dir){damage(e,n,dir,'power');e.push=0;}};
   // El primero de frente, dentro del alcance y del carril.
   const primeroDe=(spec,zz)=>alcanzables().filter(e=>e.hp>0&&(e.x-p.x)*p.face>=0&&(e.x-p.x)*p.face<=spec.reach*zz&&Math.abs(e.y-p.y)<=spec.width).sort((a,b)=>(a.x-b.x)*p.face)[0];
   function lanzaArbol(spec,c){
@@ -1595,6 +1604,7 @@ window.Arena = (() => {
     const spec=powers.tarot;
     for(const card of cards){
       card.age++;
+      if(Nuevos.es(card.type)){Nuevos.paso(card,mundoPoder);continue;}
       if(card.age===card.llega)plantaArbol(powers[card.type],card);
       if(card.age===powers[card.type].otra)pegaPoder(powers[card.type]);      // el segundo anillo sale de donde este quien lo lanzo
       if(card.type!=='tarot')continue;
@@ -1607,7 +1617,7 @@ window.Arena = (() => {
         }
       }
     }
-    cards=cards.filter(c=>c.type==='tarot'?c.age*spec.speed*dt<spec.length:c.age<(Poderes.es(c.type)||c.type==='arbol'?Poderes.VIDA[c.type]:powers[c.type].vida||16));
+    cards=cards.filter(c=>Nuevos.es(c.type)?Nuevos.vive(c):c.type==='tarot'?c.age*spec.speed*dt<spec.length:c.age<(Poderes.es(c.type)||c.type==='arbol'?Poderes.VIDA[c.type]:powers[c.type].vida||16));
   }
   function hurtPlayer(e,amount){
     if(p.inv)return;
@@ -2470,7 +2480,7 @@ window.Arena = (() => {
     if(!e)return;
     if(esLucia()){
       const L=Jefes.LUCIA;
-      if(f==='aire'||f==='fuego')Jefes.dibujaCarriles(ctx,e.x,d.dir,d.libre,f==='fuego',f==='aire'?(d.t+1)/L.fuego.aviso:1,steps,REDUCE);
+      if(f==='aire'||f==='fuego')Jefes.dibujaCarriles(ctx,e.x,d.dir,d.libre,f==='fuego',f==='aire'?(d.t+1)/L.fuego.aviso:1,steps,REDUCE,art[4+via.assets.indexOf('carril-01')],d.t-L.fuego.aviso);
       if(f==='recupera')aroJefe(e,1-(d.t-L.fuego.aviso-L.fuego.activo)/L.fuego.recupera);
       return;
     }
@@ -2559,6 +2569,9 @@ window.Arena = (() => {
     for(const [g,col] of [[7,'#5a3208'],[4.4,luz?'#fff6c0':'#ffc93a'],[1.6,'#fffbe0']]){ctx.lineWidth=g*k;ctx.strokeStyle=col;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.stroke();}
     ctx.restore();
   }
+  // Los colores los aprobó Simón (arte/entregas/PLAN-PODERES-ELENCO.md): verde para Falsate, morado para El Toño. El trazo y las reglas son los mismos.
+  const RAYO={morado:['#832aff55','#6923ef','#d279ff','#fffbff'],verde:['#16ff8855','#006540','#48ff83','#f4fff6']},rayoDe=()=>RAYO[hero.id==='falzate'?'verde':'morado'];
+  const tonoPoder=()=>hero.id==='falzate'?RAYO.verde[2]:hero.color;      // el anillo de carga, el destello y el golpe: si no, un rayo verde salía de una carga violeta
   function dibujaRayo(c,spec){
     const z=hondo(c.y),fase=REDUCE?0:Math.floor(c.age/3);
     ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir*z,z);
@@ -2575,9 +2588,7 @@ window.Arena = (() => {
         arco.lineTo(x+44,y+lado*35);arco.moveTo(x,y);
       }
     }
-    for(const [w,color] of [[22,'#832aff55'],[11,'#6923ef'],[6,'#d279ff'],[2,'#fffbff']]){
-      ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke(arco);
-    }
+    rayoDe().forEach((color,i)=>{ctx.lineWidth=[22,11,6,2][i];ctx.strokeStyle=color;ctx.stroke(arco);});
     ctx.restore();
   }
   // El respiro: una bocanada que sale del pecho y se abre a ras de suelo, sin puas ni destello.
@@ -2620,7 +2631,7 @@ window.Arena = (() => {
   }
   // Al parpadear, quien lleva algo esta hecho de varias piezas: se junta entero en un lienzo y se aclara de una vez, sin transparentarse.
   let capa=null,enCapa=false;
-  const parpadea=()=>p.inv>0&&Math.floor(now*14)%2;
+  const parpadea=()=>p.inv>0&&p.inv<1e6&&Math.floor(now*14)%2;
   function dibujoTren(e){
     const h=199*hondo(e.y),mc=e.tren==='mc';      // de pie miden 184 y 172: los luchadores, 177. Es solo el dibujo; alcances y franjas no dependen de esto
     ctx.save();ctx.fillStyle='#0e0a20aa';ctx.beginPath();ctx.ellipse(e.x,e.y-3,65,10,0,0,Math.PI*2);ctx.fill();
@@ -2868,7 +2879,7 @@ window.Arena = (() => {
       if(!REDUCE)ctx.transform(1,0,tira<TIRO.estira?.07*(tira+1)/3:tira<TIRO.suelta?-.05:-.05*(TIRO.fin-tira)/5,1,0,0);      // se echa atras y se va adelante; los pies no se mueven
       const e=h/box[3];if(tira>=1&&tira<TIRO.suelta)enPuño(estira,([x,y])=>[-w/2+adjust+(x-(estira?0:box[0]))*e,-h+4+(y-(estira?0:box[1]))*e],h/177);
     }
-    if(player&&idx===0){const n=manoPoder(),e=h/box[3],q=PUNO[hero.id];if(n>=0)Poderes.enMano(ctx,hero.ability,n,-w/2+adjust+(q[0]-box[0])*e,-h+4+(q[1]-box[1])*e,h/177,REDUCE);}
+    if(player&&idx===0){const n=manoPoder(),e=h/box[3],q=PUNO[hero.id];if(n>=0)(Nuevos.es(hero.ability)?Nuevos:Poderes).enMano(ctx,hero.ability,n,-w/2+adjust+(q[0]-box[0])*e,-h+4+(q[1]-box[1])*e,h/177,REDUCE);}
     ctx.drawImage(traje?traje.img:marcha?marcha.hoja:player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
     if(player)dibujaTocado(!!marcha,idx,cuadro,w,h,box,adjust);
     else if(!a.jefe&&steps<a.lana)Poderes.enredo(ctx,h,Math.min(1,(a.lana-steps)/12),Math.abs(Math.round(a.y))%5);
@@ -3165,12 +3176,12 @@ window.Arena = (() => {
     if(route?.duelo?.fase==='relevo'){if(relevoPag!==null)Jefes.escena(ctx,relevoPag,art[2]);coach.hidden=true;return;}
     if(route?.stairs>=96){coach.hidden=true;return;}
     if(!REDUCE && p.attack && p.kind==='power' && p.age>=3){
-      ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=hero.color;
+      ctx.globalAlpha=.19*(p.attack/12);ctx.fillStyle=tonoPoder();
       ctx.fillRect(0,0,960,540);ctx.globalAlpha=1;
     }
     dibujarGestos();
     if(held>10){
-      ctx.beginPath();ctx.strokeStyle=hero.color;ctx.lineWidth=5;
+      ctx.beginPath();ctx.strokeStyle=tonoPoder();ctx.lineWidth=5;
       const zc=hondo(p.y);
       ctx.arc(p.x,p.y-85*zc,92*zc,-Math.PI/2,Math.PI*(held/chargeTime*2-.5));ctx.stroke();
     }
@@ -3205,6 +3216,7 @@ window.Arena = (() => {
     for(const c of cards){
       if(c.type==='tarot')continue;
       const spec=powers[c.type];
+      if(Nuevos.es(c.type)){Nuevos.dibuja(ctx,c,mundoPoder,false,REDUCE);continue;}
       if(c.type==='respiro'){dibujaRespiro(c,spec);continue;}
       if(Poderes.es(c.type)){Poderes.dibuja(ctx,enSuelo(c),spec,hondo(c.y),false,REDUCE);continue;}
       if(c.type==='rayo'){dibujaRayo(c,spec);continue;}
@@ -3277,6 +3289,11 @@ window.Arena = (() => {
         if(c.victima&&n>14&&n<Poderes.ARRIBA)Horda.globo(ctx,x+c.dir*34,c.Y-262*h,'¡QUÉ VISTA!',REDUCE?.86:.86*Math.min(1,.5+(n-14)/9));
       }
     }
+    for(const c of cards)if(Nuevos.es(c.type)){
+      Nuevos.dibuja(ctx,c,mundoPoder,true,REDUCE);
+      if(c.type==='gallina'&&c.age<34)Horda.globo(ctx,p.x+p.face*30,p.y-196*hondo(p.y),'¡COCOROCÓ!',REDUCE?.86:.86*Math.min(1,.5+c.age/9));
+    }
+    {let n=0;for(const e of foes)if(e.hp>0&&steps<e.cosquillas&&n++<3)Horda.globo(ctx,e.x,e.y-(e.heavy?196:186)*hondo(e.y),'¡JA, JA!',REDUCE?.74:.74+.05*Math.sin(steps*.5));}      // las cosquillas de La Abuela
     for(const x of expl){ctx.save();ctx.translate(x.x,x.y-46*hondo(x.y));ctx.scale(hondo(x.y),hondo(x.y));Armas.estallido(ctx,x.t/16,REDUCE);ctx.restore();}
     for(const c of cards){
       if(c.type!=='tarot')continue;

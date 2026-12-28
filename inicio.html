@@ -24,7 +24,7 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 
 <!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="game/pantalla.js?v=145"></script>
+<script src="game/pantalla.js?v=148"></script>
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
 <meta property="og:title" content="18-Z: Zombies en el 18">
@@ -49,9 +49,9 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=145">
-<link rel="stylesheet" href="historia.css?v=145">
-<link rel="preload" href="demo.js?v=145" as="script">
+<link rel="stylesheet" href="demo.css?v=148">
+<link rel="stylesheet" href="historia.css?v=148">
+<link rel="preload" href="demo.js?v=148" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -311,7 +311,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <div id="stage">
   <video id="vid" muted playsinline webkit-playsinline preload="auto"
          poster="assets/intro-frame0.webp"
-         aria-label="Intro: Santiago en llamas durante el apocalipsis zombi"></video>
+         aria-label="Intro: Santiago en llamas durante el apocalipsis zombie"></video>
   <img id="still" src="assets/intro-frame0.webp" alt="" aria-hidden="true">
   <canvas id="fx" width="960" height="540" aria-hidden="true"></canvas>
 
@@ -341,7 +341,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <div id="ctaGlow" aria-hidden="true"></div>
     <button id="cta" disabled>▶ JUGAR</button><button id="roster" disabled hidden></button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
-    <button id="credits" disabled hidden><b>PRUEBAS · B145</b><br>ELEGIR NIVEL</button>
+    <button id="nueva" hidden>HAY UNA VERSIÓN NUEVA · <b>ACTUALIZAR</b></button>
+    <button id="credits" disabled hidden><b>PRUEBAS · B148</b><br>ELEGIR NIVEL</button>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -407,7 +408,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <button id="retry">REINTENTAR</button><button id="omitir" hidden>OMITIR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
       <!-- El numero de version vive aqui, en la pausa: la portada queda limpia. Tres toques encima abren la medicion del aparato. -->
-      <small id="version">18Z · NEURALIA · B145</small>
+      <small id="version">18Z · NEURALIA · B148</small>
     </section>
     <button type="button" id="mirar" hidden></button>
     <div id="lectura" role="dialog" aria-modal="true" aria-label="Lectura: toca para seguir" hidden>
@@ -453,11 +454,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=145"></script>
+<script src="identidad.js?v=148"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
-var REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!laboratorio18 && /[?&]quieto=1/.test(location.search);      // `quieto`: solo en PRUEBAS, para medir con movimiento reducido
 
 var stage = $("stage");
 var STAGE_W = 960, STAGE_H = 540;
@@ -468,12 +469,12 @@ var STAGE_W = 960, STAGE_H = 540;
 var PERSONAJES = [
   {id:"pedrito", nom:"Pedrito", w:426,h:530,sexo:"h", power:"Tarot",ability:"tarot",tip:"Perfora una fila", color:"#cb77ff"},
   {id:"lamon", nom:"La Mon", w:418,h:515,sexo:"m", power:"Guitarrazo",ability:"voz",tip:"Empuja a ambos lados",color:"#ff5b9e"},
-  {id:"eltono", nom:"El Toño", w:357,h:513,sexo:"h", power:"Rayo morado",ability:"rayo",tip:"Descarga eléctrica en línea",color:"#6ecaff"},
+  {id:"eltono", nom:"El Toño", w:357,h:513,sexo:"h", power:"Rayos",ability:"rayo",tip:"Descarga eléctrica en línea",color:"#6ecaff"},
   {id:"tatan", nom:"Tatán", w:410,h:477,sexo:"h", power:"Lluvia de billetes",ability:"destello",tip:"Dos golpes a tu alrededor",color:"#ffc645"},
   {id:"lamami", nom:"La Mami", w:343,h:485,sexo:"m", power:"Respiro",ability:"respiro",tip:"Corta ataques a tu alrededor",color:"#59cbc3"},
-  {id:"elboris", nom:"El Boris", w:360,h:517,sexo:"h", power:"Arbolazo",ability:"arbol",tip:"Le planta un árbol al de enfrente",color:"#fe835c"},
-  {id:"tiaevelyn", nom:"La Tía Evelyn", w:292,h:497,sexo:"m", power:"Madejazo",ability:"barrido",tip:"Bota a toda la fila de enfrente",color:"#9797ff"},
-  {id:"falzate", nom:"Falsate", w:339,h:513,sexo:"h",power:"Rayo morado",ability:"rayo",tip:"Descarga eléctrica en línea",color:"#bd7aff"}
+  {id:"elboris", nom:"El Boris", w:360,h:517,sexo:"h", power:"Arbolito",ability:"arbol",tip:"Le planta un árbol al de enfrente",color:"#fe835c"},
+  {id:"tiaevelyn", nom:"La Tía Evelyn", w:292,h:497,sexo:"m", power:"Lanitas",ability:"barrido",tip:"Bota a toda la fila de enfrente",color:"#9797ff"},
+  {id:"falzate", nom:"Falsate", w:339,h:513,sexo:"h",power:"Rayos",ability:"rayo",tip:"Descarga eléctrica en línea",color:"#bd7aff"}
 ];
 /* LA GRILLA VA EN ORDEN ALFABETICO, y se DERIVA del nombre en vez de
    depender del orden en que se escribio la lista de arriba: asi sumar a
@@ -600,7 +601,7 @@ window.Rastro=(()=>{
 addEventListener('pagehide',()=>Rastro.fin(window.Arena&&Arena.state.mode==='fight'?'oculta':'cierre'));      // irse EN PLENA pelea casi nunca es a proposito
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Rastro.fin('oculta');});
 window.MEDIDA=(()=>{
-  const d={fcp:null, toque:null, pelea:null, cuadros:[], errores:[],
+  const d={fcp:null, portada:null, toque:null, pelea:null, cuadros:[], errores:[],
            reanudaciones:0, arranque:null};
   try{
     new PerformanceObserver(l=>{
@@ -656,6 +657,7 @@ window.MEDIDA=(()=>{
     L.push('18-Z · B'+build()+'  ·  '+innerWidth+'x'+innerHeight);
     L.push('arranque: '+(d.arranque||'—'));
     L.push('primer cuadro: '+(d.fcp!=null?d.fcp+' ms':'—')+'   (meta 1500)');
+    L.push('portada a la vista: '+(d.portada!=null?d.portada+' ms':'—')+'   (meta 1500, sin contar la casa)');
     L.push('retardo del toque: '+(d.toque!=null?d.toque+' ms':'—'));
     L.push('hasta la pelea: '+(d.pelea!=null?d.pelea+' ms':'—')+'   (meta 3000)');
     L.push('cuadros medidos: '+c.length);
@@ -673,6 +675,7 @@ window.MEDIDA=(()=>{
     datos:d,
     cuadro(ms){ if(d.cuadros.length<6000 && ms>0 && ms<2000) d.cuadros.push(ms); },
     pelea(ms){ if(d.pelea==null) d.pelea=Math.round(ms); },
+    portada(ms){ if(d.portada==null) d.portada=Math.round(ms); },
     texto:texto,
     abrir(){
       $('medidaTxt').textContent=texto();
@@ -1047,6 +1050,15 @@ var A = {
       case 'guitarra': [147,185,220,294,370].forEach((f,i)=>{layer(0,f,f*.985,.1,.62,.004,i*.012);layer(0,f*2,f*1.97,.036,.3,.003,i*.012);});layer(1,900,260,.28,.16);layer(0,150,60,.3,.2);layer(1,2700,700,.22,.18,.003,.14);layer(1,1500,300,.2,.26,.004,.19);break;
       /* B144 · tres golpes blandos que ruedan · el silbido del bonsái · (brota: loza, tronco que cruje, hojas y un pajarito) · papel que se abre en abanico, y la caja registradora */
       case 'lana': layer(1,900,260,.17,.3,.03);[0,.075,.15].forEach((d,i)=>{layer(0,168-i*14,66,.3,.15,.004,d);layer(1,620,200,.13,.09,.004,d);});break;
+      /* B146 · los cuatro que vienen: burbuja y risa de guagua · «plop» · pañal que silba · «plaf» y su eco · aleteo de plumas · cacareo · picotazo */
+      case 'guagua': layer(0,330,760,.14,.16,.02);[0,.13,.26].forEach((d,i)=>layer(0,620+i*70,880+i*60,.075,.1,.012,.1+d));break;
+      case 'burbuja': layer(0,300,980,.24,.09,.002);layer(1,2600,900,.12,.08,.002);[.05,.15].forEach((d,i)=>layer(0,760+i*90,1010+i*60,.06,.08,.01,d));break;
+      case 'panal': layer(1,620,1900,.17,.3,.05);layer(0,240,150,.09,.16,.01);break;
+      case 'plaf': layer(1,420,130,.44,.2,.002);layer(0,120,46,.34,.18,.003);[.12,.2,.31].forEach((d,i)=>layer(1,300+i*70,150,.16,.12,.02,d));break;
+      case 'plaf2': layer(1,300,110,.26,.26,.03);layer(0,98,52,.2,.24,.02);break;
+      case 'plumas': [0,.05,.1,.15,.2].forEach((d,i)=>layer(1,2400+i*340,1200,.12,.08,.012,d));layer(0,900,1500,.05,.2,.03);break;
+      case 'cocoroco': [[0,520,640,.08],[.1,640,700,.08],[.2,700,1180,.2],[.42,1120,560,.26]].forEach(([d,a,b,l])=>{layer(0,a,b,.2,l,.008,d);layer(0,a*2.02,b*2.02,.07,l,.008,d);layer(1,a*3,b*3,.06,l,.01,d);});break;
+      case 'pico': layer(1,3100,1300,.24,.05,.001);layer(0,720,430,.16,.06,.002);break;
       case 'arbolito': layer(1,1700,520,.2,.16,.02);layer(0,210,120,.12,.14,.01);break;
       case 'brota': layer(1,3900,1500,.34,.1,.002);[2430,3120,1870].forEach((f,i)=>layer(0,f,f*.97,.05,.12,.002,.008*i));layer(0,150,54,.34,.16,.003);[0,.05,.1,.16,.22].forEach((d,i)=>layer(1,520+i*160,900+i*260,.13,.09,.012,.05+d));layer(0,96,236,.12,.3,.03,.05);layer(1,5200,3600,.1,.42,.05,.12);[.5,.58,.7].forEach((d,i)=>layer(0,[2900,3400,3100][i],[3300,2800,3500][i],.03,.06,.004,d));break;
       case 'billetes': [0,.05,.1,.25,.3,.35].forEach((d,i)=>layer(1,5200-i*330,2600,.17,.07,.004,d));[.03,.28].forEach(d=>{layer(0,1976,1976,.055,.42,.003,d);layer(0,2637,2637,.05,.5,.003,d+.06);});break;
@@ -1481,6 +1493,8 @@ function titleOn(on){
   stage.classList.toggle("intro", !on && !ended);
   $("skip").hidden=ended;
   $("replayBtn").hidden=!on;
+  // El primer cuadro en que la portada se reconoce: su dibujo ya decodificado y pintado. Solo cuando se llega directo; con la casa manda el toque.
+  if(on&&document.documentElement.classList.contains("directo")){const q=still.decode?still.decode().catch(()=>{}):Promise.resolve();q.then(()=>requestAnimationFrame(()=>requestAnimationFrame(t=>MEDIDA.portada(performance.now()))));}
   PARTS.forEach(function(id){ $(id).classList.toggle("in", on); });
 }
 function clearClock(){ clock.forEach(clearTimeout); clock = []; }
@@ -1744,6 +1758,7 @@ $("closeAlbum").onclick=closeAlbum;
 document.addEventListener("keydown",e=>{if(!$("album").hidden&&e.key==="Escape"){e.preventDefault();closeAlbum();}});
 alTocar($("skip"),function(){wakeAudio(); A.pick(); toTitle();});
 alTocar($("enableAudio"),function(){wakeAudio();});
+const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=148";s.onload=ok;s.onerror=no;document.head.append(s);});
 if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
   const menu=document.createElement('dialog');
   menu.id='niveles';
@@ -1754,6 +1769,15 @@ if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
     if(['mc','cabina'].includes(id)&&!Jefes.tren)continue;
     const b=document.createElement('button');b.textContent=label;b.dataset.nivel=id;
     b.onclick=()=>{menu.close();laboratorio18.punto=id;SEL.entrar({mc:'linea2',cabina:'linea2',final:'fonda',casco:'alameda',baile:'alameda',chinchin:'ramadas'}[id]||id);};
+    menu.querySelector('div').append(b);
+  }
+  // B146 · medir el teléfono: un botón, y hace solo lo que pide `plan/mediciones.csv`. El guion se baja recién aquí.
+  {const b=document.createElement('button');b.id='medirTel';b.textContent='MEDIR ESTE TELÉFONO';$('volverJuego').before(b);b.onclick=()=>{b.textContent='UN MOMENTO…';traeMedidor().then(()=>Medidor.parte());};}
+  if(new URLSearchParams(location.search).get('medir')==='1'){menu.close();traeMedidor();}
+  // B146 · los cuatro poderes que vienen, con el cuerpo de quien ya pelea: entran directo, sin pasar por el selector.
+  for(const id of Object.keys(Nuevos.GENTE)){
+    const g=Nuevos.GENTE[id],b=document.createElement('button');b.textContent=g.power+' · '+g.nom;b.dataset.poder=id;
+    b.onclick=()=>{menu.close();laboratorio18.punto='poder';wakeAudio();Arena.open(Nuevos.prestado(id,GRILLA),'alameda');};
     menu.querySelector('div').append(b);
   }
   $('volverNivel').onclick=()=>menu.close();
@@ -2049,35 +2073,45 @@ setTimeout(function(){
 if("serviceWorker" in navigator &&
    (location.protocol === "https:" || location.search.indexOf("sw=1") >= 0)){
   window.addEventListener("load", function(){
-    navigator.serviceWorker.register("sw.js").catch(function(){});
+    /* B147: la version nueva entra sola apenas termina de bajar, pero esta pagina sigue con la suya hasta que se vuelva a abrir. En la
+       portada —nunca en plena pelea— se avisa que ya esta lista, y se cambia solo si se toca. Al volver al juego se pregunta si hay otra. */
+    var sw = navigator.serviceWorker, habia = !!sw.controller, boton = document.getElementById("nueva");
+    sw.addEventListener("controllerchange", function(){ if(habia) boton.hidden = false; habia = true; });
+    boton.onclick = function(){ location.reload(); };
+    navigator.serviceWorker.register("sw.js").then(function(g){
+      document.addEventListener("visibilitychange", function(){
+        if(!document.hidden && window.Arena && Arena.state.mode === "off") g.update().catch(function(){});
+      });
+    }).catch(function(){});
   });
 }
 </script>
 
-<script src="game/historia.js?v=145"></script>
-<script src="game/zombis.js?v=145"></script>
-<script src="game/entradas.js?v=145"></script>
-<script src="game/cercos.js?v=145"></script>
-<script src="game/fuego.js?v=145"></script>
-<script src="game/calle.js?v=145"></script>
-<script src="game/stages.js?v=145"></script>
-<script src="game/metro.js?v=145"></script>
-<script src="game/equipo.js?v=145"></script>
-<script src="game/armas.js?v=145"></script>
-<script src="game/cuerpos.js?v=145"></script>
-<script src="game/andenes.js?v=145"></script>
-<script src="game/publico.js?v=145"></script>
-<script src="game/ramadas.js?v=145"></script>
-<script src="game/jefes.js?v=145"></script>
-<script src="game/cabina.js?v=145"></script>
-<script src="game/fonda.js?v=145"></script>
-<script src="game/finales.js?v=145"></script>
-<script src="game/cuadros.js?v=145"></script>
-<script src="game/aliados.js?v=145"></script>
-<script src="game/estatua.js?v=145"></script>
-<script src="game/laminas.js?v=145"></script>
-<script src="game/poderes.js?v=145"></script>
-<script src="game/horda.js?v=145"></script>
-<script src="game/ritmo.js?v=145"></script>
-<script src="demo.js?v=145"></script>
+<script src="game/historia.js?v=148"></script>
+<script src="game/zombis.js?v=148"></script>
+<script src="game/entradas.js?v=148"></script>
+<script src="game/cercos.js?v=148"></script>
+<script src="game/fuego.js?v=148"></script>
+<script src="game/calle.js?v=148"></script>
+<script src="game/stages.js?v=148"></script>
+<script src="game/metro.js?v=148"></script>
+<script src="game/equipo.js?v=148"></script>
+<script src="game/armas.js?v=148"></script>
+<script src="game/cuerpos.js?v=148"></script>
+<script src="game/andenes.js?v=148"></script>
+<script src="game/publico.js?v=148"></script>
+<script src="game/ramadas.js?v=148"></script>
+<script src="game/jefes.js?v=148"></script>
+<script src="game/cabina.js?v=148"></script>
+<script src="game/fonda.js?v=148"></script>
+<script src="game/finales.js?v=148"></script>
+<script src="game/cuadros.js?v=148"></script>
+<script src="game/aliados.js?v=148"></script>
+<script src="game/estatua.js?v=148"></script>
+<script src="game/laminas.js?v=148"></script>
+<script src="game/poderes.js?v=148"></script>
+<script src="game/nuevos.js?v=148"></script>
+<script src="game/horda.js?v=148"></script>
+<script src="game/ritmo.js?v=148"></script>
+<script src="demo.js?v=148"></script>
 </body></html>

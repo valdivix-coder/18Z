@@ -383,12 +383,14 @@ with sync_playwright() as pw:
     # El pasajero se levanta del asiento al cruzar el 35 % del tramo
     # U. Catolica -> Santa Lucia (cam 660 -> 1560, o sea cam 975) y pelea con el
     # tren en marcha. Todo con bucles acotados (CALIDAD 2.4).
-    def tramo(hz_ms=None):
+    # B145 · Además del evento se levantan otros pasajeros (`otros`): aquí van dados por levantados, para medir el evento solo. Ellos se miden al final.
+    SOLO_EVENTO = "route.otros=new Set([...Array(20).keys()]);"
+    def tramo(otros=False):
         return """
           cancelAnimationFrame(frame);
           via=Metro;route=Metro.create('pedrito',false,{hp:100,lives:3,kills:5,score:700});
           route.safe.index=2;route.cam=Metro.sectors[1].start;route.pasajero=0;
-          reset();mode='fight';p.inv=9999;foes=[];reserve=[];"""
+          reset();mode='fight';p.inv=9999;foes=[];reserve=[];""" + ('' if otros else SOLO_EVENTO)
     base = run(tramo()+"""
       const umbral=Metro.sectors[1].start+.35*(Metro.sectors[2].start-Metro.sectors[1].start);
       let n=0, antes=null, apar=0, vistos=new Set();
@@ -500,6 +502,24 @@ with sync_playwright() as pw:
        and sum(1 for f in mundos[60]['foes'] if f[3])==1,
        'a 30, 60 y 120 Hz el mundo es el mismo y hay una sola aparicion',
        {k:(v['steps'],v['flag'],v['cam']) for k,v in mundos.items()})
+
+    # B145 · los otros pasajeros: uno de más en este tramo, una sola vez, también a cualquier frecuencia; y el tren tampoco abre hasta que caen
+    otros = run(tramo(otros=True)+"""
+      let n=0,vistos=new Set(),max=0;
+      while(route.cam<Metro.sectors[2].start-1&&n++<9000){tick();for(const e of foes)if(e.pasajero)vistos.add(e);max=Math.max(max,foes.length);}
+      for(let i=0;i<60;i++)tick();
+      const espera=[route.doors,route.locked,foes.length];
+      damage(foes[0],999,1,'hit');for(let i=0;i<60;i++)tick();const uno=[route.doors,foes.length];
+      damage(foes[0],999,1,'hit');for(let i=0;i<200;i++)tick();
+      return {vistos:vistos.size,max,espera,uno,abre:route.doors>0&&route.locked,de:[...route.otros]};""")
+    ok(otros['vistos']==2 and otros['max']<=3 and otros['espera']==[0,False,2] and otros['uno']==[0,1] and otros['abre'] and otros['de']==[2],
+       'en el tramo del evento se levanta además otro pasajero, una sola vez, y el tren no abre hasta que caen los dos', otros)
+    m2 = [run(tramo(otros=True)+"""
+          const ms=1000/%d; resume(); cancelAnimationFrame(frame); p.inv=9999; clearInput(); debt=0; last=0;
+          for(let i=1;i<=%d && route.cam<Metro.sectors[2].start-2;i++){loop(i*ms);cancelAnimationFrame(frame);}
+          return [steps,foes.map(e=>[Math.round(e.x*1000)/1000,Math.round(e.y*1000)/1000,e.hp,!!e.pasajero])];
+        """ % (hz, hz*9)) for hz in (30,60,120)]
+    ok(m2[0]==m2[1]==m2[2] and len(m2[0][1])>=1, 'y a 30, 60 y 120 Hz se levantan en el mismo paso', m2)
 
     ok(not errores, 'sin errores de pagina', errores[:3])
 
@@ -748,7 +768,7 @@ with sync_playwright() as pw:
     pr.evaluate("""probe(`(()=>{cancelAnimationFrame(frame);window.__cortes=[];p.inv=9999;})()`)""")
     pr.evaluate("""()=>{window.__cortes=[];const o=Firma.cut;Firma.cut=function(...a){window.__cortes.push(a[0]||'');return o.apply(this,a)}}""")
     sc = pr.evaluate("probe('Math.round(score)')")
-    pr.evaluate("probe(`(()=>{press('right');let n=0;while(n++<1500&&mode==='fight')tick();release('right');})()`)")
+    pr.evaluate("probe(`(()=>{press('right');let n=0;while(n++<1500&&mode==='fight'){" + ayuda.DESPEJA + "tick();}release('right');})()`)")
     pr.wait_for_function("Arena.state.mode==='result'")
     fin2 = pr.evaluate("""()=>({t:document.getElementById('result').textContent,
         c:!document.getElementById('share').hidden,w:window.__cortes,
@@ -918,7 +938,7 @@ return {recorrido,salud,tiempos,mal,fin,n,mode,hp:p.hp,index:route.safe.index,ki
     pr.tap('#cta')
     ok('COMBINACI' in pr.locator('#goBtn').inner_text().upper(),'con combinacion guardada Campaña la ofrece')
     pr.tap('#goBtn'); pr.wait_for_function("Arena.state.mode==='fight'")
-    pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;press('right');let n=0;while(n++<1500&&mode==='fight')tick();release('right');})()`)")
+    pr.evaluate("probe(`(()=>{cancelAnimationFrame(frame);p.inv=9999;press('right');let n=0;while(n++<1500&&mode==='fight'){" + ayuda.DESPEJA + "tick();}release('right');})()`)")
     pr.wait_for_function("Arena.state.mode==='result'")
     ok(pr.locator('#retry').inner_text().startswith('LÍNEA 2'),'el parte de la combinacion ofrece la Linea 2')
     pr.evaluate("()=>{window.__s=[];const f=A.fx;A.fx=function(k,...r){window.__s.push(k);return f.call(this,k,...r)};const c=A.coin;A.coin=function(...r){window.__s.push('coin');return c.apply(this,r)}}")

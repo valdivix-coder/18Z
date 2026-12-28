@@ -20,6 +20,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 SUITES = [
     "chk-arnes.py",         # el arnes se mira a si mismo, y va primero
     "chk-relevo.py",        # las tareas pendientes tienen ficha y una ruta de ejecución
+    "chk-textos.py",        # B148: la palabra es «zombie», en todo lo que se lee
     "chk-arte.py",          # integridad de los dibujos, sin navegador
     "chk-hoja.py",          # el revisor de las hojas de pelea que entrega el canal de arte
     "chk-icono.py",         # el icono, el manifiesto y la instalacion
@@ -53,6 +54,7 @@ SUITES = [
     "test-memoria.py",      # el golpe de memoria que cerraba el juego en el telefono, y WebKit si esta
     "test-guardia.py",      # la pose de combate parece un cuerpo, no un pendulo
     "test-sw.py",           # una version entera o ninguna
+    "test-actualiza.py",    # B147: la version nueva llega aunque quede una pestaña vieja, en WebKit
     "test-inicio.py",       # primera partida y reingreso táctil
     "test-clasificador.py", # R12: el esquema de gestos, un contacto una intencion
     "test-energia.py",      # B133: los vencidos caen y se van, y los jefes sueltan comida
@@ -62,6 +64,9 @@ SUITES = [
     "test-entradas.py",     # B141: por donde llegan los zombis, la Alameda mas dura y caotica, y El Toño con el rayo
     "test-estatua.py",      # B142: la estatua viviente, los zombis que la miran, y la calle larga con lugares reales
     "test-laminas.py",      # B143: la primera entrega del ilustrador: alcantarilla, Guitarrazo, interferencia, noticieros y la pista del V-17
+    "test-nuevos.py",       # B146: los cuatro poderes que vienen, con cuerpo prestado y solo en PRUEBAS
+    "test-medidor.py",      # B146: medir el telefono con un boton
+    "test-suelo.py",        # B147: nada pegado a la pantalla, el piso va con la cámara en todas las etapas
     "test-lanzados.py",     # B144 y B145: madejas de La Tía Evelyn, el árbol de El Boris y billetes de Tatán: el dibujo dice la verdad y no estorba
     "test-cercos.py",       # B145: formato beat em up: nadie llega al final de una etapa solo caminando
     "test-ritmo.py",        # B145: la percusión sigue a la pelea, cada lugar suena distinto, y el fuego nuevo

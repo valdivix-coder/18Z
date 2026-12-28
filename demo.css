@@ -94,6 +94,8 @@
 #title #listen{display:none;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);height:48px;
  font:16px Bungee,sans-serif;letter-spacing:.08em;color:#ffebac;text-shadow:0 2px 2px #05020b;padding:0 25px}
 #title.ready #listen{display:block;pointer-events:auto}
+#title #nueva{display:none;position:absolute;z-index:3;top:4px;left:50%;transform:translateX(-50%);height:58px;padding:0 20px;white-space:nowrap;font:15px Bungee,sans-serif;color:#fff6db;background:#130a26ee;border:2px solid #b7ff50;border-radius:8px}#title #nueva b{font-weight:400;color:#b7ff50}
+#title.ready #nueva:not([hidden]){display:block;pointer-events:auto}      /* B147 · la versión nueva ya está bajada: se cambia al tocar */
 #album{position:absolute;inset:0;background:#10081ace;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:27px;font:19px Bungee,sans-serif}
 #album h1{font-size:42px;color:#ffda65;text-shadow:0 4px #bd2c27;margin:0}
 #tracks{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:740px}
@@ -384,8 +386,9 @@
 #pg-sel #verFinal[hidden]{display:none}
 #pg-sel #choice.dos #p1Box{height:186px}
 /* nueve destinos de PRUEBAS: de a tres, para que VOLVER quepa en 640 x 360 */
-#niveles div{grid-template-columns:repeat(3,1fr)}
-#niveles button{padding:0 4px;font-size:13px}
+#niveles{width:min(780px,94vw)}
+#niveles div{grid-template-columns:repeat(4,1fr)}
+#niveles button{padding:0 4px;font-size:12px}
 /* B140 · Sobre la intro no manda nadie mas que la intro: saltarla es un boton transparente, como la pausa. */
 #stage #skip{background:#0b071659;color:#fff6db;border:2px solid #fff6db66;box-shadow:none;font-size:16px;text-shadow:0 2px 3px #0b0716}
 /* Primero cae el logo; recien cuando pego aparecen los botones, de a poco. JUGAR responde desde antes: esto es solo como se ve. */
@@ -393,3 +396,15 @@
 #stage #title.ready #credits{transition-delay:.7s}
 @media(prefers-reduced-motion:no-preference){#title.ready #listen,#stage #replayBtn{animation:asoma .45s ease .75s backwards}}
 @keyframes asoma{from{opacity:0}}
+
+/* B146 · «Medir este teléfono» (medidor.js), solo en PRUEBAS */
+#medidor{position:fixed;inset:0;margin:auto;z-index:90;width:min(620px,94vw);height:max-content;max-height:94dvh;overflow:auto;box-sizing:border-box;padding:14px 18px;background:#120f25f7;color:#fff;border:2px solid #c1ff48;border-radius:14px;font:15px/1.35 sans-serif}
+#medidor h2{margin:0 0 8px;color:#c1ff48;font:22px Bungee,sans-serif;text-align:center}
+#medidor ul{list-style:none;margin:0 0 8px;padding:0}#medidor li{display:grid;grid-template-columns:22px 1fr;gap:0 8px;padding:5px 0;border-top:1px solid #ffffff1f}#medidor li:before{grid-row:1/3;font:16px Bungee,sans-serif}
+#medidor .si:before{content:"✓";color:#c1ff48}#medidor .no:before{content:"✕";color:#ff6a73}#medidor .nose:before{content:"?";color:#ffcf61}#medidor li b{font-weight:700}#medidor li span{color:#d8cfee;font-size:13px}
+#medidor p{margin:4px 0 8px;text-align:center;flex-basis:100%}#medidor div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#medidor button{min-height:42px;padding:0 18px;background:#2c2549;border:1px solid #77639d;border-radius:7px;color:#fff;font:14px Bungee,sans-serif;cursor:pointer}#medidor button:first-of-type{background:#bcff41;color:#181522}
+#medidor.chica{inset:auto auto 8px 50%;transform:translateX(-50%);width:min(430px,70vw);padding:8px 14px;text-align:center;border-width:1px;pointer-events:none}
+#medidor.chica b{display:block;color:#c1ff48;font:13px Bungee,sans-serif}#medidor.chica span{font-size:14px}#medidor.chica em{display:block;font:12px sans-serif;color:#cfc4ea}
+#medidor.chica i{display:block;height:5px;margin:5px 0 4px;border-radius:3px;background:linear-gradient(#c1ff48,#c1ff48) 0/calc(var(--k)*100%) 100% no-repeat #ffffff24}
+#niveles #medirTel{margin:8px 0 0 8px;padding:0 22px;border-color:#c1ff48;color:#c1ff48}

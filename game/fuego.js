@@ -1,4 +1,4 @@
-// 18Z · Fuego (B145). Una sola llama para todo el juego: la calle, las parrillas de las Ramadas y los carriles de La Vieja Lucía.
+// 18Z · Fuego (B145). Una sola llama para todo el juego: la calle, las parrillas de las Ramadas y los carriles de La Vieja Lucía cuando falta la hoja del ilustrador.
 //
 // Antes cada fuego era una silueta nueva cada seis pasos: saltaba. Ahora las lenguas crecen y se inclinan sin cortes, las puntas
 // se sueltan y suben hasta apagarse, y por dentro el amarillo sigue al rojo. Es solo dibujo: no toca el combate.
@@ -45,11 +45,11 @@ const Fuego=(()=>{
     const T=Math.floor(paso/2)/30,L=lenguas(t,T,s*1.7);
     ctx.save();ctx.translate(x,y);ctx.lineJoin='round';
     if(t>=20)for(let i=0;i<3;i++){                    // las puntas que se sueltan
-      const u=(T*(.62+.2*h(s+i))+i/3+h(s*3+i))%1,r=t*.17*Math.sin(Math.PI*Math.min(1,.25+u*.85)),q=(h(s+i*5+.3)-.5)*t*.7;
+      const u=(T*(.62+.2*h(s+i))+i/3+h(s*3+i))%1,r=t*.17*Math.sin(Math.PI*u**.62),q=(h(s+i*5+.3)-.5)*t*.7;
       if(r<1)continue;
       gota(ctx,q+Math.sin(T*3+i*2+s)*t*.16*u,-t*(1.02+u*1.05),r,Math.sin(T*2.4+i+s)*.35);
       if(borde){ctx.strokeStyle='#2a1016';ctx.lineWidth=3;ctx.stroke();}
-      ctx.fillStyle=u<.45?'#f06a1c':'#c4351a';ctx.fill();
+      ctx.fillStyle='#c4351a';ctx.fill();ctx.globalAlpha=Math.max(0,1-u*1.5);ctx.fillStyle='#f06a1c';ctx.fill();ctx.globalAlpha=1;      // nace chica, crece y se enfría de a poco: antes aparecía ya grande y cambiaba de color de golpe
       gota(ctx,q+Math.sin(T*3+i*2+s)*t*.16*u,-t*(1.02+u*1.05)+r*.15,r*.5,Math.sin(T*2.4+i+s)*.35);ctx.fillStyle='#ffac35';ctx.fill();
     }
     if(borde){                                        // el tizne la apoya en lo que quema; la línea de tinta va solo por arriba, que abajo la haría parecer calcomanía

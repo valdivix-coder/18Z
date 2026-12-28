@@ -226,27 +226,25 @@ const Jefes=(()=>{
     ctx.restore();
   }
   // Los carriles del fuego: dos en rojo y UNO libre, marcado en lima con su palabra.
-  function dibujaCarriles(ctx,x,dir,libre,activo,k,paso,quieto){
-    const L=LUCIA.fuego.largo;
-    ctx.save();ctx.translate(x,0);ctx.scale(dir,1);
-    LUCIA.carriles.forEach((y,i)=>{
-      const h=27;
-      if(i===libre){ctx.lineWidth=3;ctx.strokeStyle='#b5f644';ctx.setLineDash([16,10]);ctx.strokeRect(34,y-h/2,L-34,h);ctx.setLineDash([]);return;}
-      ctx.fillStyle='#ed231e44';ctx.fillRect(34,y-h/2,L-34,h);ctx.fillStyle='#ed231e88';ctx.fillRect(34,y-h/2,(L-34)*k,h);
-      ctx.lineWidth=3;ctx.strokeStyle='#ffda65';ctx.strokeRect(34,y-h/2,L-34,h);
-    });
-    ctx.restore();
-    ctx.font='13px Bungee, sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#120e23';ctx.fillStyle='#d9ff7a';
-    ctx.strokeText('LIBRE',x+dir*L*.55,LUCIA.carriles[libre]+5);ctx.fillText('LIBRE',x+dir*L*.55,LUCIA.carriles[libre]+5);
-    if(!activo)return;
+  // B145 · La franja la dibujó el ilustrador (arte/entregas/fuego/carril-18.png: 18 cuadros de 460 x 32). Mis llamas grandes medían hasta 76 y el carril de
+  // arriba está a 29: tapaban el que se podía pisar. Lo midió él. Ahora nada sale de su franja, y lo libre se dibuja al final. `t`: pasos desde que arde.
+  function dibujaCarriles(ctx,x,dir,libre,activo,k,paso,quieto,hoja,t=0){
+    const L=LUCIA.fuego.largo,h=27;
     ctx.save();ctx.translate(x,0);ctx.scale(dir,1);
     LUCIA.carriles.forEach((y,i)=>{
       if(i===libre)return;
-      for(let j=0;j<11;j++){
-        Fuego.llama(ctx,60+j*38,y+3,24+j*2.5,quieto?0:paso,j*1.9+i*7);       // la misma llama de la calle, más alta mientras más lejos
-      }
+      ctx.fillStyle='#ed231e44';ctx.fillRect(34,y-h/2,L-34,h);ctx.fillStyle='#ed231e88';ctx.fillRect(34,y-h/2,(L-34)*k,h);
+      ctx.lineWidth=3;ctx.strokeStyle='#ffda65';ctx.strokeRect(34,y-h/2,L-34,h);
     });
+    if(activo)LUCIA.carriles.forEach((y,i)=>{
+      if(i===libre)return;
+      if(hoja){const c=quieto?0:(Math.floor(Math.max(0,t)/2)+i*5)%18;ctx.drawImage(hoja,c%3*460,Math.floor(c/3)*32,460,32,0,y-16,460,32);return;}
+      ctx.save();ctx.beginPath();ctx.rect(34,y-h/2,L-34,h);ctx.clip();for(let j=0;j<11;j++)Fuego.llama(ctx,60+j*38,y+11,14+j%3*2,quieto?0:paso,j*1.9+i*7);ctx.restore();      // sin la hoja: la llama de la calle, chica y recortada a su franja
+    });
+    const y=LUCIA.carriles[libre];ctx.lineWidth=3;ctx.strokeStyle='#b5f644';ctx.setLineDash([16,10]);ctx.strokeRect(34,y-h/2,L-34,h);ctx.setLineDash([]);
     ctx.restore();
+    ctx.font='13px Bungee, sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#120e23';ctx.fillStyle='#d9ff7a';
+    ctx.strokeText('LIBRE',x+dir*L*.55,y+5);ctx.fillText('LIBRE',x+dir*L*.55,y+5);
   }
   // C08 · El reloj del duelo corre en pasos de combate, nunca en tiempo de pared.
   const tren={

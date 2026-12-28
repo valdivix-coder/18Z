@@ -93,6 +93,14 @@ with sync_playwright() as pw:
     ok(r == [True, True, "¡FUEGO!   /   AL CARRIL LIBRE"], "tras pausar y reanudar el aviso sigue donde estaba, con su texto y el mismo carril", r)
     r = run(SOLO + "const c=f=>{f();draw();const s=ctx.canvas.toDataURL();return s.length+s.slice(9000,9300)};D.orden=['fuego','seguidoras','sacos'];D.i=0;const v=[10,60,80,150].map(t=>c(()=>{D.t=t;D.dir=-1;D.libre=0;}));D.orden=['sacos','seguidoras','fuego'];const q=Jefes.sacos(380,424,0);v.push(c(()=>{D.t=20;D.sacos=q.lista;}),c(()=>{D.t=50;}));return new Set(v).size;")
     ok(r == 6, "cada aviso se dibuja y avanza: la franja se llena, la llama, la recuperacion y la sombra del saco", r)
+    # B145 · el fuego nunca tapa el carril que se puede pisar: lo midio el ilustrador (arte/entregas/AUDITORIA-B145.md). Con su hoja y sin ella.
+    r = pg.evaluate('''async()=>{const h=new Image();h.src='assets/carril-01.webp';await h.decode();const C=Jefes.LUCIA.carriles,o={mide:[h.width,h.height],mancha:0,poco:1e9,igual:0,quieto:0,n:0};
+      const c=document.createElement('canvas');c.width=960;c.height=540;const g=c.getContext('2d',{willReadFrequently:true}),pinta=(hoja,dir,libre,activo,t,q)=>{g.clearRect(0,0,960,540);Jefes.dibujaCarriles(g,480,dir,libre,activo,1,900+t,q,hoja,t);return g.getImageData(0,0,960,540).data;};
+      const dif=(a,b,y,h=13)=>{let n=0;for(let i=(y-h)*3840;i<(y+h)*3840;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])+Math.abs(a[i+3]-b[i+3])>12)n++;return n;};
+      for(const hoja of [h,undefined])for(const dir of [1,-1])for(let libre=0;libre<3;libre++){const nada=pinta(hoja,dir,libre,false,0);let ant=null;for(let t=0;t<36;t+=2){const a=pinta(hoja,dir,libre,true,t);o.n++;o.mancha=Math.max(o.mancha,dif(a,nada,C[libre]));C.forEach((y,i)=>{if(i!==libre)o.poco=Math.min(o.poco,dif(a,nada,y));});if(ant&&!dif(a,ant,424,60))o.igual++;ant=a;}
+        const x=pinta(hoja,dir,libre,true,4,true),y=pinta(hoja,dir,libre,true,20,true);o.quieto+=dif(x,y,424,60);}return o;}''')
+    ok(r["mide"] == [1380, 192] and r["n"] == 216 and r["mancha"] == 0 and r["poco"] > 1500, "el carril libre queda sin una sola llama, en los tres carriles, los dos lados y los 36 pasos; y los otros dos arden", r)
+    ok(r["igual"] == 0 and r["quieto"] == 0, "el fuego se mueve en cada cuadro, y con movimiento reducido queda quieto", r)
     relevo(asis=True); run("$('omitir').click();cancelAnimationFrame(frame);")
     ok(run("return [assisted,foes[0].hp,route.duelo.jefe]") == [True, 850, "lucia"], "con asistencia el duelo es el mismo y los avisos no se acortan")
 

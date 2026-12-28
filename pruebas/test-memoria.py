@@ -67,8 +67,8 @@ if toca("copias") or toca("orden"):
               vacias:probe('art.slice(4)').filter(i=>!i.complete||i.naturalWidth<500).length,art:probe('art.length')-4,pide:probe('via.assets.length')}}""", v)
             ok(r["ajenas"] == [] and r["propias"] == [] and r["vacias"] == 0 and r["art"] == r["pide"] > 0, f"en {v} solo quedan abiertas sus laminas, y enteras", r); sale()
         r = pg.evaluate("""async()=>{const h=GRILLA.find(x=>x.id==='pedrito');await Arena.open(h,'ramadas');cancelAnimationFrame(0);return probe(`(async()=>{cancelAnimationFrame(frame);route.safe.index=4;route.cleared=true;via=Ramadas;mode='result';await traspaso();
-          return {via:via.id,quedan:[...listas].filter(f=>/^(ramadas|alameda|fonda)-/.test(f)).sort(),llenas:art.slice(4).every(i=>i.naturalWidth>500)};})()`)}""")
-        ok(r["via"] == "fonda" and r["quedan"] == ["fonda-01", "fonda-gente"] and r["llenas"], "al pasar de las Ramadas a la Fonda se sueltan las del parque", r); sale()
+          return {via:via.id,quedan:[...listas].filter(f=>/^(ramadas|alameda|fonda|carril)-/.test(f)).sort(),llenas:art.slice(4).every(i=>i.naturalWidth>500)};})()`)}""")
+        ok(r["via"] == "fonda" and r["quedan"] == ["carril-01", "fonda-01", "fonda-gente"] and r["llenas"], "al pasar de las Ramadas a la Fonda se sueltan las del parque", r); sale()
         t = open(ayuda.JUEGO, encoding="utf-8").read() + open(ayuda.RAIZ + "/demo.css", encoding="utf-8").read()
         ok("mix-blend-mode:" not in t.replace("`mix-blend-mode`", ""), "ninguna hoja vuelve a mezclar la pantalla entera"); ok("cerro-01" not in SRC + t, "la lamina de Santa Lucia no se pide en ninguna parte")
     ok(not fallos, "sin errores", fallos[:3]); b.close()
