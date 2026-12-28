@@ -179,7 +179,7 @@ with sync_playwright() as pw:
     pg.evaluate("probe('draw()')"); caja = pg.locator("#mirar").bounding_box(); ok(pg.is_visible("#mirar") and min(caja["width"], caja["height"]) >= 44, "es el mismo botón de las portadas, y se puede tocar con el pulgar", caja)
     pg.tap("#mirar"); r = run(pg, "return [mode,Historia.pagina]"); ok(r == ["lectura", "papel"], "un toque en el botón la abre", r)
     lee = pg.inner_text("#lecHoja") + pg.evaluate("document.querySelector('.h-papel').textContent")
-    ok("Si alguien puede leer" in lee and "Parque O’Higgins…" in lee and "Al parecer el carabinero lo escribió con sus últimas fuerzas, antes de convertirse en zombi." in lee, "el papel y su contexto, con el texto de Simón")
+    ok("Si alguien puede leer" in lee and "Parque O’Higgins…" in lee and "Al parecer el carabinero lo escribió con sus últimas fuerzas, antes de convertirse en zombie." in lee, "el papel y su contexto, con el texto de Simón")
     ok(pg.is_hidden("#lecSalta"), "el papel no se puede saltar"); pg.keyboard.press("Escape"); ok(pag(pg) == "papel", "ni con Escape")
     toca(pg); d = pg.inner_text("#lecHoja").upper(); ok(pag(pg) == "decision" and "BAJA AL METRO" in d and "METRO TODAVÍA TIENE LUZ" in d, "después viene la decisión, con el nuevo objetivo")
     ok(pg.evaluate("JSON.parse(localStorage['18z.run.v1.pedrito']).papel||null") is None, "a medio leer todavía no cuenta")
@@ -204,7 +204,7 @@ with sync_playwright() as pw:
     # ---------- 6 · nada tapado ni cortado, en tres pantallas ----------
     TAPA = """()=>{const pie=[...document.querySelectorAll('#lecPie button:not([hidden]),#sndBtn')].map(e=>e.getBoundingClientRect()),W=innerWidth,H=innerHeight,malo=[];
       const it=document.createNodeIterator(document.getElementById('lecHoja'),NodeFilter.SHOW_TEXT);let n;
-      while(n=it.nextNode()){if(!n.textContent.trim()||n.parentElement.closest('.h-cinta,.h-papel,.h-chat,.h-mesa,.h-micro'))continue;const r=document.createRange();r.selectNodeContents(n);
+      while(n=it.nextNode()){if(!n.textContent.trim()||n.parentElement.closest('.h-cinta,.h-papel,.h-chat,.h-live .chat div,.h-mesa,.h-micro'))continue;const r=document.createRange();r.selectNodeContents(n);
         for(const q of r.getClientRects()){if(q.width<2)continue;if(q.left<-1||q.right>W+1||q.top<-1||q.bottom>H+1||pie.some(b=>q.left<b.right-3&&q.right>b.left+3&&q.top<b.bottom-5&&q.bottom>b.top+5))malo.push(n.textContent.trim().slice(0,40));}}
       return [...new Set(malo)];}"""
     CINTA = """()=>{const c=document.querySelector('.h-cinta');if(!c)return 0;const k=getComputedStyle(c,'::after'),b=document.getElementById('lecSalta').getBoundingClientRect(),r=c.getBoundingClientRect(),e=r.height/72;
@@ -216,6 +216,7 @@ with sync_playwright() as pw:
         const c=document.createRange();c.selectNodeContents(n);// La caja de una letra trae aire arriba y abajo: se mide la tinta (sin el 20 % de cada lado).
         for(const k of c.getClientRects())if(k.width>2){const q={left:k.left,right:k.right,top:k.top+k.height*.2,bottom:k.bottom-k.height*.2,height:k.height*.6};L.push([q,t]);
           if(q.left<H.left||q.right>H.right||q.bottom>H.bottom+1||q.top<H.top-1)o.push('se sale: '+t.slice(0,24));
+          const pie=document.querySelector('.h-diario footer');if(pie&&n.parentElement.closest('main')&&q.bottom>pie.getBoundingClientRect().top)o.push('pisa el pie: '+t.slice(0,24));      // B148: «Zombies» es mas larga y corrio una linea
           if(q.top<P.top+23*E&&g.some(z=>q.left<z[1]&&q.right>z[0]))o.push('gancho encima: '+t.slice(0,24));}}
       for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i][0],b=L[j][0],h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top),w=Math.min(a.right,b.right)-Math.max(a.left,b.left);if(L[i][1]!==L[j][1]&&w>4*E&&h>2*E)o.push('encimado: '+L[i][1].slice(0,20)+' / '+L[j][1].slice(0,20));}
       if(H.bottom>V.top)o.push('la ventana tapa la hoja');if(H.height<410*E)o.push('hoja chica');return o;}"""
@@ -224,7 +225,7 @@ with sync_playwright() as pw:
       if(b.some(k=>k.left<v.left||k.right>v.right-6||k.top<v.top+6||k.bottom>v.bottom-6))o.push('botones fuera');
       if(new Set(q.map(k=>Math.round(k.top))).size>2)o.push('mas de dos lineas');if(q.some(k=>k.bottom>v.bottom-2||k.right>b[0].left-4))o.push('texto fuera');
       if(!im.src.endsWith('f-'+hero.id+'.webp')||!c[0].querySelector('h4').textContent.startsWith(hero.nom.toUpperCase()))o.push('no habla quien juega');
-      const it=document.createNodeIterator(document.getElementById('lecHoja'),NodeFilter.SHOW_TEXT);let n;while(n=it.nextNode()){if(!n.textContent.trim()||n.parentElement.closest('.h-ctx,.h-mesa,.h-micro,.h-chat'))continue;r.selectNodeContents(n);for(const k of r.getClientRects())if(k.width>2&&k.bottom>v.top+2&&k.top<v.bottom)o.push('bajo la ventana: '+n.textContent.trim().slice(0,24));}
+      const it=document.createNodeIterator(document.getElementById('lecHoja'),NodeFilter.SHOW_TEXT);let n;while(n=it.nextNode()){if(!n.textContent.trim()||n.parentElement.closest('.h-ctx,.h-mesa,.h-micro,.h-chat,.h-live .chat div'))continue;r.selectNodeContents(n);for(const k of r.getClientRects())if(k.width>2&&k.bottom>v.top+2&&k.top<v.bottom)o.push('bajo la ventana: '+n.textContent.trim().slice(0,24));}
       return o;}"""
     def vacio(pg):  # la franja lisa mas alta de la hoja, en tanto por ciento de su alto: papel en blanco de verdad, medido en la imagen
         q = pg.evaluate("(()=>{const r=document.querySelector('.h-diario').getBoundingClientRect();return {x:r.left,y:r.top,width:r.width,height:r.height}})()")

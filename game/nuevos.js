@@ -19,7 +19,7 @@ const Nuevos=(()=>{
   };
   // `cuerpo`: quien lo presta mientras se prueba.
   const GENTE={
-    soajane:{nom:'La Soa Jané',power:'Guaguazo',ability:'guagua',tip:'Rebota en tres zombis',color:'#ffcf61',cuerpo:'lamami'},
+    soajane:{nom:'La Soa Jané',power:'Guaguazo',ability:'guagua',tip:'Rebota en tres zombies',color:'#ffcf61',cuerpo:'lamami'},
     papito:{nom:'El Papito',power:'Pañalazo',ability:'panal',tip:'Pega al caer y a los dos segundos',color:'#9be04a',cuerpo:'eltono'},
     abuela:{nom:'La Abuela',power:'Plumazo',ability:'plumas',tip:'Cosquillas en abanico: corta ataques',color:'#ff6fae',cuerpo:'tiaevelyn'},
     fiera:{nom:'La Fiera',power:'Lanzamiento de gallina',ability:'gallina',tip:'Tres picotazos al de enfrente',color:'#ffb24a',cuerpo:'lamon'}

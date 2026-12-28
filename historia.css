@@ -139,16 +139,27 @@
 .h-tv>b{position:absolute;left:32px;bottom:11px;font:15px/1 Bungee,sans-serif;color:#c9b98f}.h-tv>i{position:absolute;right:32px;bottom:11px;width:96px;height:16px;background:repeating-linear-gradient(90deg,#0b0910 0 5px,#4a4551 5px 9px)}
 .h-cadena.mini{inset:0;overflow:hidden}.h-cadena.mini .h-esc,.h-cadena.mini .h-z{zoom:.76}
 .h-cadena.mini .h-gc .b{font-size:44px;padding:11px 20px 14px}.h-cadena.mini .h-faja{font-size:20px;padding:9px 18px 7px;background:#0a2f78}
-/* B143 · la segunda tele: Semanario Paranormal. 784 x 366; la toma no se recorta por los lados, porque el chiste está en la puerta del fondo */
-.h-para{position:absolute;inset:0;background:#120922;overflow:hidden}.h-para header{position:absolute;left:0;right:0;top:0;height:36px;display:flex;justify-content:space-between;align-items:center;padding:2px 18px 0;font:800 23px/1 Barlow18,sans-serif;letter-spacing:.05em;border-bottom:3px solid #ac106d;color:#e9e2f2}
-.h-para header b{font-weight:800;font-style:italic}.h-para header em,.h-para header i{color:#c4f538;font-style:inherit}.h-para header i{color:#ff3fa8}.h-para header span{font-size:20px}
-.h-para .toma{position:absolute;left:177px;top:36px;width:625px;height:238px;background:url(assets/vispera/agricultor-01.webp) 0 0/100% 100%}
-.h-para .panel{position:absolute;left:0;top:36px;width:259px;height:240px;background:#ff3fa8;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
-.h-para .panel div{position:absolute;inset:0 4px 0 0;clip-path:polygon(0 0,100% 0,86% 100%,0 100%);background:repeating-conic-gradient(from 0deg at 45% 62%,#4b0e4f 0 7deg,#6d1466 7deg 14deg)}
-.h-para .panel i{position:absolute;left:0;bottom:19px;width:220px;height:217px;background:url(assets/vispera/conductores-03.webp) 0 0/100% 100%}
-.h-para .panel b{position:absolute;left:0;right:0;bottom:0;padding:4px 0 3px 16px;font:italic 800 21px/1 Barlow18,sans-serif;letter-spacing:.05em;color:#fff;background:#ac106d}
-.h-para footer{position:absolute;left:0;right:0;top:270px;bottom:0;background:#120922;border-top:3px solid #ac106d;text-align:center}
-.h-para h2{font:italic 800 56px/1.04 Barlow18,sans-serif;color:#fff6e4;letter-spacing:-.02em;transform:rotate(-1.2deg);-webkit-text-stroke:6px #120922;paint-order:stroke fill;white-space:nowrap}.h-para h2 em{font-style:inherit;color:#b8ff30}.h-para footer p{font:800 23px/1 Barlow18,sans-serif;letter-spacing:.09em;color:#e9e2f2}
+/* B148 · la segunda tele: Semanario Paranormal, un canal que todavía no empieza. 784 x 366: la miniatura (16:9), el canal abajo y el chat a la derecha.
+   La miniatura definitiva son dos dibujos del ilustrador (encargo nº 7): `.toma` y `.dupla`. El titular lo escribe el juego. */
+.h-live{position:absolute;inset:0;background:#0f0f11;overflow:hidden;font:700 19px/1.1 Barlow18,sans-serif;color:#f4f4f6}
+.h-live .mini{position:absolute;left:0;top:0;width:540px;height:294px;overflow:hidden;background:#0b0a1a}
+.h-live .toma{position:absolute;left:0;top:0;width:636px;height:209px;background:url(assets/vispera/agricultor-01.webp) 0 0/100% 100%}
+.h-live .mini:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#0000 42%,#0b0a1af2 69%,#0b0a1a)}
+.h-live .dupla{position:absolute;right:-10px;bottom:-12px;width:166px;height:163px;z-index:2;background:url(assets/vispera/conductores-03.webp) 0 0/100% 100%;transform:scaleX(-1)}
+.h-live h2{position:absolute;left:12px;top:147px;z-index:3;font:italic 800 47px/.9 Barlow18,sans-serif;letter-spacing:-.02em;color:#fff6e4;transform:rotate(-2deg);-webkit-text-stroke:7px #0b0a1a;paint-order:stroke fill;white-space:nowrap}.h-live h2 em{display:block;font-style:inherit;color:#b8ff30}
+.h-live .parte{position:absolute;left:10px;bottom:8px;z-index:4;height:46px;display:flex;align-items:center;gap:10px;background:#0f0f11e8;border-radius:9px;padding:0 8px 0 12px}
+.h-live .parte i{width:14px;height:14px;border-radius:50%;background:#ff3d4d;box-shadow:0 0 0 4px #ff3d4d44;animation:hPul 1.2s infinite}.h-live .parte p{line-height:1;color:#c9c9d2}.h-live .parte b{display:block;font-weight:800;color:#fff;margin-bottom:3px}
+.h-live u{text-decoration:none;font-weight:800;white-space:nowrap;border-radius:16px;padding:7px 12px;background:#34343c}.h-live .canal u{background:#f4f4f6;color:#0f0f11}
+.h-live .canal{position:absolute;left:0;top:294px;width:540px;bottom:0;padding:0 10px}.h-live .canal>b{display:block;font:800 23px/1 Barlow18,sans-serif;white-space:nowrap;padding-top:5px}
+.h-live .canal>i{position:absolute;left:10px;bottom:5px;width:30px;height:30px;border-radius:50%;background:#b8ff30 url(assets/vispera/conductores-03.webp) -12px -83px/112px auto}
+.h-live .canal p{position:absolute;left:48px;bottom:3px;font:800 19px/.92 Barlow18,sans-serif}.h-live .canal small{display:block;font:700 17px/1 Barlow18,sans-serif;color:#a5a5b0}
+.h-live .canal em{position:absolute;right:138px;bottom:11px;font-style:normal;color:#c9c9d2}.h-live .canal u{position:absolute;right:8px;bottom:3px;padding:6px 12px}
+.h-live .chat{position:absolute;left:546px;right:0;top:0;bottom:0;background:#18181c;border-left:1px solid #34343c}
+.h-live .chat h4{position:absolute;z-index:1;left:0;right:0;top:0;padding:10px 12px 9px;font:800 20px/1 Barlow18,sans-serif;background:#18181c;border-bottom:1px solid #34343c}
+.h-live .chat div{position:absolute;left:12px;right:8px;top:0;bottom:44px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.h-live .chat p{font:700 20px/1.08 Barlow18,sans-serif;margin-top:9px;animation:hMsj .3s calc(.5s + var(--i,0)*.75s) both}.h-live .chat p b{font-weight:800}
+.h-live .c0 b{color:#ff8a65}.h-live .c1 b{color:#6fd3ff}.h-live .c2 b{color:#ff9ad5}.h-live .c3 b{color:#c5ff48}.h-live .cx b{background:#b8ff30;color:#0f0f11;padding:0 5px;border-radius:4px}
+.h-live .chat span{position:absolute;left:10px;right:10px;bottom:8px;height:30px;border-radius:15px;background:#2a2a31;color:#a5a5b0;padding:0 14px;line-height:30px}
 
 /* papel y decisión */
 .h-metro{position:absolute;inset:0;background:#140c22 url(assets/alameda-comercio.webp) 50% -1240px/1280px auto no-repeat;filter:brightness(.42)}
@@ -175,7 +186,7 @@
 .mercurio h1{font:900 60px/.98 Titular18,Georgia,serif;text-align:center;letter-spacing:-.01em}
 .mercurio nav{display:flex;justify-content:space-between;border:solid #17141a;border-width:3px 0 1px;padding:4px 0;font:700 18px/1 Barlow18,sans-serif;margin:4px 0 10px}
 .mercurio main{gap:20px}.mercurio section{flex:1.62;border-right:1px solid #0005;padding-right:20px}.mercurio aside{flex:1;display:flex;flex-direction:column}
-.mercurio h2{font:900 49px/.96 Titular18,Georgia,serif}.mercurio h3{font:700 24px/1.05 Barlow18,sans-serif;color:#5a4a38;margin:6px 0 7px}
+.mercurio h2{font:900 46px/.98 Titular18,Georgia,serif}.mercurio h3{font:700 24px/1.05 Barlow18,sans-serif;color:#5a4a38;margin:6px 0 7px}
 .mercurio .dos{columns:2;column-gap:18px}.mercurio .dos p{font-size:23px;line-height:1.1;margin-bottom:5px;break-inside:avoid}.mercurio .dos p:first-child:first-letter{font:900 50px/.78 Titular18,serif;float:left;padding:5px 6px 0 0}
 .mercurio .h-foto{flex:1;border:1px solid #17141a}.mercurio small{font:700 18px/1.05 Barlow18,sans-serif;color:#5a4a38;margin:3px 0 6px}.mercurio h4{font:900 25px/1 Titular18,Georgia,serif;border-top:3px solid #17141a;padding-top:6px;margin-bottom:4px}
 .mercurio footer{flex:none;display:flex;justify-content:space-between;margin-top:9px;border-top:4px double #17141a;padding:6px 0 8px;font:700 18px/1 Barlow18,sans-serif}.mercurio footer b{font-weight:800;text-transform:uppercase;color:#7a2418;margin-right:5px}

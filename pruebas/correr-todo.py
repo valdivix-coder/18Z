@@ -20,6 +20,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 SUITES = [
     "chk-arnes.py",         # el arnes se mira a si mismo, y va primero
     "chk-relevo.py",        # las tareas pendientes tienen ficha y una ruta de ejecución
+    "chk-textos.py",        # B148: la palabra es «zombie», en todo lo que se lee
     "chk-arte.py",          # integridad de los dibujos, sin navegador
     "chk-hoja.py",          # el revisor de las hojas de pelea que entrega el canal de arte
     "chk-icono.py",         # el icono, el manifiesto y la instalacion

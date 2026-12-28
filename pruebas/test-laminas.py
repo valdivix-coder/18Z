@@ -123,7 +123,13 @@ with sync_playwright() as pw:
 
     # ---------- 5 · el caso de la lechuga ----------
     pg.evaluate("lee(Historia.tele(HE),1)"); t = pg.inner_text("#lecHoja")
-    ok(pg.evaluate("Historia.pagina") == "uno" and "¿BROTE ZOMBI EN LA PARCELA?" in t and "TESTIMONIO DE UN AGRICULTOR" in t and "FICCIÓN 18Z" in t and "V-17" not in t, "la segunda tele cuenta la denuncia, dice de quién es y que es ficción", t)
+    ok(pg.evaluate("Historia.pagina") == "uno" and "¿BROTE ZOMBIE EN LA PARCELA?" in t.replace("\n", " ") and "Testimonio de un agricultor" in t and "FICCIÓN 18Z" in t and "V-17" not in t, "la segunda tele cuenta la denuncia, dice de quién es y que es ficción", t)
+    # B148, Simón: «debe verse como un canal que está en espera de comenzar, con un chat en vivo». El chat sigue al de las 08:12: a quien se contagió se le nota
+    r = pg.evaluate('''()=>{const m=document.querySelector(".h-live .mini").getBoundingClientRect(),c=document.querySelector(".h-live .chat").getBoundingClientRect(),g=e=>getComputedStyle(e),t=[...document.querySelectorAll(".h-live *")].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())).map(e=>parseFloat(g(e).fontSize));
+      return [m.width/m.height,m.right<=c.left+1,Math.min(...t),[...document.querySelectorAll(".h-live .chat p")].length,document.querySelector(".h-live .dupla").getBoundingClientRect().left>m.left+m.width*.6];}''')
+    ok("Esperando el directo" in t and "En vivo en 2 minutos" in t and "CHAT EN VIVO" in t and "1.818 esperando" in t and 1.75 < r[0] < 1.86 and r[1] and r[2] >= 17 and r[3] >= 6 and r[4], "es un directo por empezar: miniatura, cuenta regresiva, gente esperando y chat al lado", [r, t])
+    amanecer = pg.evaluate("[...new DOMParser().parseFromString(Historia.intro(HE)[0].html,'text/html').querySelectorAll('.h-chat b')].map(b=>b.textContent)"); noche = pg.evaluate("[...document.querySelectorAll('.h-live .chat b')].map(b=>b.textContent)")
+    ok(len(set(noche) & set(amanecer)) >= 4, "en el chat está la misma gente de las 08:12", [amanecer, noche])
     intro = pg.evaluate("Historia.intro(HE).map(p=>p.html).join(' ')").lower(); ok(not re.search(r"lechuga|v-17|espuma|agricultor", intro), "el reportaje inicial no anticipa nada")
     r = [pg.evaluate("i=>{lee(Historia.kiosco(Alameda.portadas,HE),i);return [$('lecExtra').hidden,Historia.verExtra()]}", i) for i in range(7)]; ok(r == [[True, False]] * 7, "antes de la última hoja nadie ofrece nada", r)
     pg.evaluate("lee(Historia.kiosco(Alameda.portadas,HE),7)"); ok(pg.is_visible("#lecExtra") and pg.is_hidden("#lecSalta") and "CALLE" in pg.inner_text("#lecSigue"), "en la última hoja se puede ver el extra o irse a la calle")

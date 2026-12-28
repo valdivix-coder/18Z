@@ -14,6 +14,7 @@ suite declarada no está en el disco, **falla** en vez de saltársela.
 |---|---|---|
 | `chk-arnes.py` | El arnés mismo: disco ↔ corredor, que cada suite pueda fallar, que todo esté en git | Las pruebas vivían fuera del repo y se perdieron enteras al reciclarse el entorno. Y una suite imprimía sus fallas saliendo con código 0: la regresión la contaba en verde |
 | `chk-relevo.py` | Tablero, fichas y dependencias | La portada y el plan quedaron en versiones distintas. No sustituye las pruebas del juego |
+| `chk-textos.py` | B148: la palabra es «zombie» | Lo pidió Simón. Mira todo lo que el juego puede mostrar, sin los comentarios ni el código. Con `arregla` lo corrige solo |
 | `test-combate.py` | Contactos, esquiva, agarre y recuperación; el salto ya no existe | Evita cambios de ritmo y repeticiones automáticas involuntarias |
 | `test-inicio.py` | Entrada, segunda visita y encuadre táctil | Comprueba ambas manos, rotación y zoom |
 | `chk-arte.py` | Los dibujos: recorte aplicado, sin fondo colado entre el pelo, rostros en proporción | Quedaban medialunas blancas entre los mechones de La Primera y La Mon |

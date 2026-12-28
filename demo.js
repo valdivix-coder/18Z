@@ -296,7 +296,7 @@ window.Arena = (() => {
     $('cierreFoto').src='assets/p-'+hero.id+'.webp';
     if(route.final){
       const con=GRILLA.filter(h=>h.power&&h.id!=='eltono'),van=con.filter(h=>Finales.leer(h.id).victoria).length;
-      $('cierreTabla').innerHTML=f('ZOMBIS',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
+      $('cierreTabla').innerHTML=f('ZOMBIES',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
         +f('BONO POR SALUD',route.final.bono)+f('GANASTE CON',van+' / '+con.length)
         +f('PUNTAJE',String(score).padStart(6,'0'),'t');
       $('cierreNota').textContent=!Finales.leer('eltono').alterno?'Dicen que El Toño tiene otro final…':van<con.length?'Falta ganar con '+(con.length-van)+' más':'Ganaste con todos. ¡Viva el 18!';
@@ -304,14 +304,14 @@ window.Arena = (() => {
     }
     if(via===Linea2){
       $('cierreTabla').innerHTML=f('¡DETUVISTE EL TREN!','✓')+f('ESTACIÓN','PARQUE O’HIGGINS')
-        +f('ZOMBIS',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
+        +f('ZOMBIES',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
         +f('PUNTAJE',String(score).padStart(6,'0'),'t');
       $('cierreNota').textContent=siguiente()?'Sigue las luces de las ramadas…':'CONTINUARÁ… Pronto, las ramadas.';
       return;
     }
     const plata=route.vueltoOk?Alameda.VUELTO_MAX:Alameda.vuelto(route);
     $('cierreNota').textContent='Próxima parada: Parque O’Higgins';
-    $('cierreTabla').innerHTML=f('ZOMBIS',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
+    $('cierreTabla').innerHTML=f('ZOMBIES',kills)+f('TIEMPO',Math.floor(now/60)+':'+String(Math.floor(now%60)).padStart(2,'0'))
       +f('VUELTO RESCATADO','$'+String(plata).replace(/\B(?=(\d{3})+$)/g,'.'))+f('PISTAS LEÍDAS',Math.min(12,leidas('portadas').length+leidas('tele').length+1)+' / 12')
       +f('PUNTAJE',String(score).padStart(6,'0'),'t');
   }
@@ -343,7 +343,7 @@ window.Arena = (() => {
     if(!active() || next)hint='';
     else if(p.recover)hint=dedo()?'¡TOCA ESQUIVA PARA LEVANTARTE!':'¡D PARA LEVANTARTE!';
     else if(p.grip)hint='¡LANZAMIENTO!';
-    else if(steps<p.missUntil)hint='ACÉRCATE A UN ZOMBI SIN ESCUDO';
+    else if(steps<p.missUntil)hint='ACÉRCATE A UN ZOMBIE SIN ESCUDO';
     else if(route&&!route.locked){
       // En la Alameda la pista es «avanza»; en el vagón no hay a dónde
       // avanzar, así que cada pata dice la suya y aquí solo se pregunta.
