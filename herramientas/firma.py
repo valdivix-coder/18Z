@@ -1,36 +1,17 @@
 #!/usr/bin/env python3
 """La firma de Neuralia con la marea, que abre el juego (B140). `python3 herramientas/firma.py CARPETA_DE_LA_MARCA` la escribe dentro de `#casa`, en inicio.html.
 
-El isotipo y las letras de NEURALIA son los trazos del archivo oficial (kit/1_logos/svg/neuralia_horizontal_con_bajada_color_sobre_oscuro.svg), copiados tal cual.
+Todo el dibujo sale del archivo oficial (kit/1_logos/svg/neuralia_horizontal_con_bajada_color_sobre_oscuro.svg), copiado tal cual: isotipo, letras, bajada, color y medidas.
+Si la marca cambia ese archivo, el juego NO se entera solo: hay que volver a correr esto, poner al día las huellas de `test-casa` y sellar.
 La marea es la de kit/3_marea/marea.html en su versión horizontal: tres olas por color, del oscuro al de la marca, con las alturas 9/8/7 que pide la guía (sección 7).
-La bajada dice «Laboratorio de Inteligencia Artificial», con las dos iniciales en mayúscula: lo pidió Simón el 26 de diciembre. Se dibuja con la DM Sans 500 de la
-marca y calza en los mismos bordes que la oficial. Necesita `fonttools` (pip)."""
+Hasta la B148 la bajada se dibujaba aquí, porque la oficial iba en minúscula. Desde la guía 2.3 la oficial es la que pidió Simón: con las dos iniciales en mayúscula,
+y a la vista en línea con la N y con la A (guía 2.5: entra 2 unidades por lado, un ajuste óptico)."""
 import math, os, re, sys
-from fontTools.misc.transform import Transform
-from fontTools.pens.boundsPen import BoundsPen
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.transformPen import TransformPen
-from fontTools.ttLib import TTFont
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BAJADA, IZQ, DER, BASE = "Laboratorio de Inteligencia Artificial", 240, 1138.83, 231
 VERDE, CIAN = ("#1D7F58", "#27B873", "#3EE08F"), ("#16708F", "#1AA3C9", "#2BD4F0")
 OLAS = ((520, 9, 2, -24), (430, 8, .9, -8), (300, 7, 0, 0))      # largo, altura, fase, adelanto: las de la guía
 FONDO = 330
-
-
-def bajada(fuente):
-    f = TTFont(fuente); gs, cm, av = f.getGlyphSet(), f.getBestCmap(), f["hmtx"]
-    def borde(c, i):
-        p = BoundsPen(gs); gs[cm[ord(c)]].draw(p); return p.bounds[i]
-    largo = sum(av[cm[ord(c)]][0] for c in BAJADA[:-1]); a, z = borde(BAJADA[0], 0), largo + borde(BAJADA[-1], 2)
-    k = (DER - IZQ) / (z - a); x = 0; salen = []
-    for palabra in BAJADA.split(" "):
-        p = SVGPathPen(gs, ntos=lambda n: f"{n:.1f}".rstrip("0").rstrip("."))
-        for c in palabra:
-            g = cm[ord(c)]; gs[g].draw(TransformPen(p, Transform(k, 0, 0, -k, IZQ + (x - a) * k, BASE))); x += av[g][0]
-        salen.append(p.getCommands()); x += av[cm[32]][0]
-    print("cuerpo %.2f" % (k * f["head"].unitsPerEm)); return salen
 
 
 def ola(l, a, f):
@@ -62,10 +43,12 @@ def arma(marca):
     todo = "".join(f'<g fill="{c}">{t}</g>' for c, t in formas.items())
     olas = lambda tonos: "".join(f'<g transform="translate(0,{y})"><path class="ola o{i}" style="--l:{l};--T:{2.7 * math.sqrt(l / 300):.2f}s" fill="{t}" d="{ola(l, a, f)}"/></g>' for i, ((l, a, f, y), t) in enumerate(zip(OLAS, tonos)))
     mar = "".join(f'<g clip-path="url(#casa{n})"><g class="sube"><g class="vaiven"><g class="ladeo">{olas(t)}</g></g></g></g>' for n, t in (("Verde", VERDE), ("Cian", CIAN)))
-    txt = "".join(f'<path style="--i:{i}" d="{d}"/>' for i, d in enumerate(bajada(os.path.join(marca, "kit/tipografias/DMSans-500.ttf"))))
-    return ('<svg role="img" aria-label="Neuralia, Laboratorio de Inteligencia Artificial" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1138.83 244">'
+    palabras = re.findall(r'<path d="([^"]+)" fill="(#\w+)"/>', letras.split('<g transform="translate(0,0)">')[1]); tinta = {c for _, c in palabras}
+    assert len(palabras) == 4 and len(tinta) == 1, "la bajada oficial son cuatro palabras de un solo color"
+    txt = "".join(f'<path style="--i:{i}" d="{d}"/>' for i, (d, _) in enumerate(palabras)); caja = re.search(r'viewBox="([^"]+)"', s).group(1)
+    return (f'<svg role="img" aria-label="Neuralia, Laboratorio de Inteligencia Artificial" xmlns="http://www.w3.org/2000/svg" viewBox="{caja}">'
             f'<defs><clipPath id="casaVerde">{junta(formas[VERDE[2]])}</clipPath><clipPath id="casaCian">{junta(formas[CIAN[2]])}</clipPath></defs>\n'
-            f'<g class="tenue">{todo}</g>\n<g class="mar">{mar}</g>\n<g class="llena">{todo}</g>\n<g class="bajada" fill="#E8EEF6">{txt}</g></svg>')
+            f'<g class="tenue">{todo}</g>\n<g class="mar">{mar}</g>\n<g class="llena">{todo}</g>\n<g class="bajada" fill="{tinta.pop()}">{txt}</g></svg>')
 
 
 if __name__ == "__main__":
