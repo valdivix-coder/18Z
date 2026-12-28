@@ -1,5 +1,13 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B151 · El logo definitivo de Neuralia en la apertura (28 dic).** Pedido de Simón: «si puedes ajustarlo la imagen que se muestra en el juego de 18Z también reemplázalo». La de pruebas lleva el mismo cambio en la B152.
+
+- **Solo cambian los trazos de la firma** (`#casa` en `inicio.html`), copiados con `herramientas/firma.py` desde la guía 2.7 de la marca. Las letras de NEURALIA son Montserrat ExtraBold sin retoques: los pies de las A terminan en punta y ya no en un corte recto, que en la pantalla se veía redondeado. La bajada va en DM Sans SemiBold y entra 6 unidades por lado (antes, Medium y 2).
+- **La marea no cambió:** las seis olas, sus tiempos y todo lo que está fuera de ese dibujo son idénticos a los de la B149.
+- **`pruebas/dmsans-600.ttf`** (licencia OFL, la misma de `assets/dmsans-licencia.txt`) solo la usa `test-casa` para comparar la bajada con la letra de la marca. El juego no la pide y Vercel no la sirve.
+- **Numeración:** la pública salta de la B149 a la B151 porque la B150 es la de pruebas. No trae nada de la B144 a la B148.
+- **Pruebas:** `test-casa` pide ahora la firma de la guía 2.7 (56). Con el logo de la B149 caen cinco. **Regresión completa:** 58 de 58 suites, 4322 comprobaciones, con la memoria medida en WebKit. **NO hecho:** teléfono real.
+
 **B149 · El logo nuevo de Neuralia en la apertura (28 dic).** Pedido de Simón: «Me preocupa especialmente la animación […] en la que también lo ocupa el videojuego 18Z, en la intro […] que se mantenga la animación tal cual y todo tal cual». **Publicada en `main`.** La de pruebas lleva el mismo cambio en la B150.
 
 - **Solo cambia el dibujo de la firma** (`#casa` en `inicio.html`): la bajada se ve en línea con la N y con la A (entra 2 unidades por lado: con los bordes exactos el trazo fino se ve salido), las A terminan en un corte recto, y la bajada va en #C6D0DF. Es la guía 2.5 de la marca. **La marea y sus tiempos no cambiaron:** mismas 18 animaciones, con iguales duraciones y partidas, y los mismos trazos de ola.
