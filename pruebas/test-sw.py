@@ -19,6 +19,10 @@ Lo que se comprueba:
    lectura del codigo—;
  · y la propiedad que lo resume: en la cache de una version no hay ni un
    archivo pedido con el numero de otra.
+ · B147: que la version nueva llegue aunque quede una pestaña vieja abierta
+   —hasta la B146 esperaba a que se cerraran todas, y un telefono se quedo
+   en la B136 con el enlace de la B146—, que cada pagina siga con SU
+   paquete hasta el final y que nadie recargue por su cuenta.
 
 Una mutacion que NO cae, y es correcto: llamar a `skipWaiting()` antes
 de la descarga en vez de despues. Da lo mismo, porque un service worker
@@ -151,8 +155,9 @@ async def main():
 
         claves = await pg.evaluate("caches.keys()")
         ok(CACHE in claves, f"existe la cache de esta version ({CACHE})", claves)
-        ok("z18-00" not in claves,
-           "y la cache de la version anterior se borro al activar", claves)
+        # B147: esta pagina ya estaba abierta, asi que podria ser suya: se suelta al cerrarla (se comprueba en S4)
+        ok("z18-00" in claves,
+           "y la cache de la version anterior se conserva mientras siga abierta una pagina de antes", claves)
 
         guardado = await pg.evaluate("""async(nombre)=>{
           const c = await caches.open(nombre);
@@ -212,7 +217,7 @@ async def main():
         # Un dibujo repintado con el MISMO nombre: el navegador guarda el arte siete dias por su cuenta, asi que lo que
         # falta en una version nueva se pide revalidando. Se mira el codigo, no el efecto (exigiria esperar esos dias).
         trabajador = Path(ayuda.RAIZ, "sw.js").read_text(encoding="utf-8")
-        ok(trabajador.count('fetch(req, {cache:"no-cache"})') == 1, "el arte que falta en esta version se revalida con el servidor")
+        ok(trabajador.count('fetch(req, {cache:"no-cache"})') == 2, "el arte que falta en esta version se revalida con el servidor")
         await pgj.close()
 
         # ---------- R09 · S1 a S4: el paquete instalado manda, con una aplicacion anterior en uso ----------
@@ -282,52 +287,97 @@ async def main():
         tras = await pg.evaluate("caches.keys()")
         ok(CACHE_SIG not in tras, "S3 un trabajador nuevo cuyo documento no es de su compilacion no se instala", tras)
 
-        # S4 · una actualizacion COMPLETA llega con una partida viva en otra pestaña
-        sig_sw = SW.replace('var BUILD = "%s";' % BUILD, 'var BUILD = "%s";' % SIGUIENTE)
-        await pg.evaluate("localStorage.setItem('18z.hero','lamon')")
-        pa, fa, cargo, _ = await abre("?s4=a")
-        ok(cargo, "S4 pestaña A con la aplicacion anterior en uso")
-        await pa.evaluate("localStorage.setItem('18z.hero','lamon')")
-        SUPLANTA["/sw.js"] = sig_sw
-        REEMPLAZA["/inicio.html"] = ("?v=" + BUILD, "?v=" + SIGUIENTE)
-        await pa.evaluate("""(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();
-          await new Promise(ok=>setTimeout(ok,2200));})()""")
-        est = await pa.evaluate("""(async()=>{const r=await navigator.serviceWorker.getRegistration();
-          return {esperando:!!r.waiting,activo:!!r.active,claves:await caches.keys()}})()""")
-        ok(est["esperando"] and est["activo"], "S4 la version nueva queda ESPERANDO mientras haya clientes de la anterior", est)
-        ok(CACHE_SIG in est["claves"] and CACHE in est["claves"], "S4 se conservan los dos paquetes completos mientras tanto", est["claves"])
-        ok(await pa.evaluate("typeof Arena!=='undefined' && !document.hidden") and await construccion(pa) == BUILD,
-           "S4 la pestaña viva sigue con su paquete, sin recarga forzada ni partida reclamada")
-        # una URL versionada de OTRA compilacion no se sirve del paquete en espera ni se guarda en el activo
+        # S4 · una actualizacion COMPLETA llega con una partida viva en otra pestaña.
+        # B147 (cambio DELIBERADO): antes la nueva ESPERABA a que se cerraran todas las pestañas, y en un telefono con una olvidada no
+        # llegaba nunca. La exigencia de fondo no se afloja: la partida viva no se recarga ni cambia de paquete, y nada se mezcla.
+        def publica(numero):
+            SUPLANTA["/sw.js"] = SW.replace('var BUILD = "%s";' % BUILD, 'var BUILD = "%s";' % numero)
+            REEMPLAZA["/inicio.html"] = ("?v=" + BUILD, "?v=" + numero)
+        def retira(): SUPLANTA.pop("/sw.js", None); REEMPLAZA.pop("/inicio.html", None)
+        async def claves_hasta(pgx, cumple, ms=6000):
+            for _ in range(ms // 200):
+                c = await pgx.evaluate("caches.keys()")
+                if cumple(c): break
+                await pgx.wait_for_timeout(200)
+            return c
+        async def marca(pgx): return await pgx.evaluate("fetch('assets/_marca.txt').then(r=>r.text())")
+        async def siembra(numero, texto): await pg.evaluate("([n,t])=>caches.open('z18-'+n).then(c=>c.put('assets/_marca.txt',new Response(t)))", [numero, texto])
+        ACTIVA = """(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();for(let i=0;i<60&&(r.installing||r.waiting);i++)await new Promise(ok=>setTimeout(ok,100));
+          return {esperando:!!r.waiting,activo:!!r.active,claves:await caches.keys()}})()"""
+
+        pa, fa, cargo, _ = await abre("?sw=1&s4=a")
+        ok(cargo and await construccion(pa) == BUILD, "S4 pestaña A con la version anterior en uso")
+        await pa.evaluate("localStorage.setItem('18z.hero','lamon');window.VIVA=1"); await siembra(BUILD, "de la anterior")
+        ok(await pa.evaluate("document.getElementById('nueva').hidden"), "S4 sin version nueva no hay aviso")
+        publica(SIGUIENTE); est = await pa.evaluate(ACTIVA); await siembra(SIGUIENTE, "de la nueva")
+        ok(est["activo"] and not est["esperando"], "S4 la version nueva NO se queda esperando a que se cierre la anterior", est)
+        ok(CACHE_SIG in est["claves"] and CACHE in est["claves"], "S4 se conservan los dos paquetes completos mientras quede una pagina de cada uno", est["claves"])
+        ok(await pa.evaluate("window.VIVA===1") and await construccion(pa) == BUILD, "S4 la pestaña viva sigue: sin recarga forzada ni partida reclamada")
+        ok(await marca(pa) == "de la anterior", "S4 y lee el arte de SU paquete, no del nuevo", await marca(pa))
         SUPLANTA["/demo.js"] = "/*DE-LA-RED*/"
-        busco = await pa.evaluate("fetch('demo.js?v=%s',{cache:'no-store'}).then(r=>r.text())" % SIGUIENTE)
-        SUPLANTA.pop("/demo.js", None)
-        ok(busco.startswith("/*DE-LA-RED*/"), "S4 la lectura activa se acota a SU paquete: no toma archivos del paquete en espera", busco[:40])
-        guardado_ajeno = await pa.evaluate("""async(n)=>{const c=await caches.open('z18-'+n);
-          return (await c.keys()).map(r=>r.url).filter(u=>u.includes('demo.js?v=%s'))}""" % SIGUIENTE, BUILD)
-        ok(guardado_ajeno == [], "S4 y lo pedido de otra compilacion no se guarda en el paquete activo", guardado_ajeno)
+        suyo = await pa.evaluate("fetch('demo.js?v=%s').then(r=>r.text())" % BUILD); SUPLANTA.pop("/demo.js", None)
+        ok(not suyo.startswith("/*DE-LA-RED*/") and len(suyo) > 1000, "S4 sus scripts tambien salen de su paquete aunque el servidor ya tenga otros", suyo[:40])
+        ok(await pa.evaluate("!document.getElementById('nueva').hidden"), "S4 y se entera de que hay otra lista")
         pbb, fb, cargo, _ = await abre("?s4=b")
-        ok(cargo and await construccion(pbb) == BUILD, "S4 una segunda pestaña, con la nueva ya publicada, abre el paquete ACTIVO (sin mezcla)", await construccion(pbb))
-        await pbb.close(); await pa.close()
-        await pg.close()
-        SUPLANTA["/sw.js"] = sig_sw
-        # al cerrarse todos los clientes la nueva toma el mando; se vuelve con y sin red
-        pg = await ctx.new_page(); await pg.goto(raiz + "solo-sw.html?sw=1")
-        await pg.wait_for_timeout(2500)
-        await pg.evaluate("navigator.serviceWorker.register('sw.js')")
-        claves = []
-        for _ in range(20):
-            claves = await pg.evaluate("caches.keys()")
-            if CACHE not in claves: break
-            await pg.wait_for_timeout(400)
-        ok(CACHE_SIG in claves and CACHE not in claves, "S4 cerradas las pestañas, la nueva activa y retira SOLO su paquete anterior", claves)
+        ok(cargo and await construccion(pbb) == SIGUIENTE, "S4 una pestaña que se abre AHORA recibe la nueva aunque la vieja siga abierta", await construccion(pbb))
+        ok(await marca(pbb) == "de la nueva", "S4 y lee el arte del paquete nuevo", await marca(pbb))
+        mezcla = await pbb.evaluate("""async()=>{const out=[];for(const k of await caches.keys()){const n=(/^z18-(\\d+)$/.exec(k)||[])[1];if(!n)continue;
+          for(const r of await (await caches.open(k)).keys()){const v=new URL(r.url).searchParams.get('v');if(v&&v!==n)out.push(k+' '+r.url);}}return out;}""")
+        ok(mezcla == [], "S4 ningun paquete guarda archivos del otro", mezcla[:3])
+        # el navegador apaga al trabajador cuando quiere: al volver tiene que acordarse de quien es cada pagina
+        cdp = await ctx.new_cdp_session(pa); await cdp.send("ServiceWorker.enable"); await cdp.send("ServiceWorker.stopAllWorkers"); await pa.wait_for_timeout(300)
+        ok(await marca(pa) == "de la anterior" and await marca(pbb) == "de la nueva", "S4 reiniciado el trabajador, cada pagina sigue con su paquete", [await marca(pa), await marca(pbb)])
         await pg.evaluate("caches.open('ajena-del-usuario').then(c=>c.put('x',new Response('y')))")
-        pc, fc, cargo, _ = await abre("?s4=c")
-        ok(cargo and await construccion(pc) == SIGUIENTE, "S4 al volver abre el paquete nuevo completo", await construccion(pc))
-        ok(await pc.evaluate("localStorage.getItem('18z.hero')") == "lamon" and "ajena-del-usuario" in await pc.evaluate("caches.keys()"),
-           "S4 el heroe y las caches ajenas siguen intactos (no se limpia el almacenamiento del usuario)")
-        await pc.close()
-        SUPLANTA.pop("/sw.js", None); REEMPLAZA.pop("/inicio.html", None)
+        # el aviso cambia de version solo si se toca
+        await pa.evaluate("document.getElementById('nueva').click()"); await pa.wait_for_function("window.VIVA!==1&&typeof Arena!=='undefined'")
+        ok(await construccion(pa) == SIGUIENTE, "S4 al tocar ACTUALIZAR, esa pestaña abre la nueva", await construccion(pa))
+        claves = await claves_hasta(pa, lambda c: CACHE not in c)
+        # `pg` es una pagina sin juego de la version anterior y sigue abierta: su paquete se queda hasta que se cierre
+        ok(CACHE in claves, "S4 mientras quede UNA pagina de la anterior, su paquete no se toca", claves)
+        await pg.close(); await pbb.close(); pg = await ctx.new_page(); await pg.goto(raiz + "solo-sw.html?sw=1")
+        claves = await claves_hasta(pg, lambda c: CACHE not in c)
+        ok(CACHE_SIG in claves and CACHE not in claves and "z18-00" not in claves and "ajena-del-usuario" in claves, "S4 cerrada la ultima, se retiran SOLO los paquetes propios sin uso", claves)
+        ok(await pa.evaluate("localStorage.getItem('18z.hero')") == "lamon", "S4 lo guardado por quien juega sigue intacto")
+        ok(not fa and not fb, "S4 sin errores en ninguna de las dos", [fa[:1], fb[:1]])
+
+        # S5 · mientras baja otra version, abrir paginas no puede borrarle el paquete a medias
+        TERCERA = str(int(BUILD) + 2); publica(TERCERA)
+        FALLA["/game/fonda.js"] = dict(status=200, tipo="application/javascript", cuerpo="/*lenta*/", demora=2.5)
+        await pa.evaluate("(async()=>{const r=await navigator.serviceWorker.getRegistration();r.update().catch(()=>{});await new Promise(ok=>setTimeout(ok,900));})()")
+        REEMPLAZA.pop("/inicio.html", None); durante = await pa.evaluate("caches.keys()")
+        px = await ctx.new_page(); await px.goto(raiz + "solo-sw.html?s5=1"); await px.wait_for_timeout(500); luego = await px.evaluate("caches.keys()")
+        ok("z18-" + TERCERA in durante and "z18-" + TERCERA in luego, "S5 abrir una pagina no toca el paquete que se esta bajando", [durante, luego])
+        await pa.wait_for_timeout(2600); FALLA.pop("/game/fonda.js", None); await px.close()
+
+        # S6 · volver atras: se publica un numero MENOR (se retiro una version mala). Tambien entra solo, y no deja basura
+        for q in list(ctx.pages):
+            if q is not pg: await q.close()
+        ANTES = str(int(BUILD) - 1); await siembra(SIGUIENTE, "de la retirada"); publica(ANTES); await pg.evaluate(ACTIVA)
+        pc, fc, cargo, _ = await abre("?s6=1")
+        ok(cargo and await construccion(pc) == ANTES, "S6 si se vuelve a una version anterior, tambien llega", await construccion(pc))
+        ok(await marca(pg) == "de la retirada", "S6 y la pagina que quedo abierta sigue con su paquete", await marca(pg))
+        await pc.close(); retira()
+
+        # S7 · EL TELEFONO DE SIMON (27 dic): pestaña olvidada con una version vieja, cuyo trabajador esperaba y no anotaba nada.
+        # Se finge ese trabajador, reducido a lo que hacia, en un perfil aparte.
+        c7 = await b.new_context(viewport={"width": 844, "height": 390})
+        await c7.route("**/solo-sw.html*", lambda r: r.fulfill(content_type="text/html; charset=utf-8", body="<!doctype html><title>sw</title>"))
+        SUPLANTA["/sw.js"] = """var C="z18-90";self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.put("assets/_marca.txt",new Response("de la 90")))));
+          self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
+          self.addEventListener("fetch",e=>{if(e.request.mode==="navigate")e.respondWith(new Response("<!doctype html><title>la 90</title>",{headers:{"Content-Type":"text/html"}}));else e.respondWith(caches.open(C).then(c=>c.match(e.request)).then(h=>h||fetch(e.request)));});"""
+        olvidada = await c7.new_page(); await olvidada.goto(raiz + "solo-sw.html"); await olvidada.evaluate("navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>new Promise(ok=>setTimeout(ok,500)))")
+        SUPLANTA.pop("/sw.js", None)
+        nueva7 = await c7.new_page(); await nueva7.goto(juego + "?s7=1")
+        ok(await nueva7.title() == "la 90", "S7 el caso existe: la primera apertura todavia la atiende la version vieja", await nueva7.title())
+        await nueva7.evaluate(ACTIVA); await nueva7.reload(); await nueva7.wait_for_function("typeof Arena !== 'undefined'")
+        ok(await construccion(nueva7) == BUILD, "S7 y basta recargar una vez para tener la nueva, con la olvidada todavia abierta", await construccion(nueva7))
+        ok(await marca(olvidada) == "de la 90", "S7 la olvidada sigue leyendo de su paquete", await marca(olvidada))
+        await olvidada.close(); await nueva7.reload(); claves = await claves_hasta(nueva7, lambda c: "z18-90" not in c)
+        ok("z18-90" not in claves and CACHE in claves, "S7 y al cerrarla se retira", claves)
+        await c7.close()
+
+        # se vuelve a la version de verdad para lo que sigue
+        await pg.evaluate(ACTIVA); await pg.reload(); await claves_hasta(pg, lambda c: CACHE in c)
 
         # SIN RED DE VERDAD: se apaga el servidor.
         srv.shutdown()

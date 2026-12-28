@@ -153,6 +153,7 @@ const Ramadas=(()=>{
   // Los cables con ampolletas: de poste a poste. Los que llevan un número tienen un volantín enredado.
   const POSTES=[1130,1800,2430,2870,3270,3690,4110,4540,5075];
   const ENREDADOS=[[2700,2],[3010,0],[3120,3],[3480,1],[3560,2],[3930,0],[4330,3]];
+  const PASO_CHALLA=26;
   const alea=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);};
   // `tabla`: la Gran Fonda usa estas mismas dos funciones con sus hojas.
   function pinta(ctx,hoja,n,x,y,k=1,inv=0,tabla=PIEZAS){
@@ -197,6 +198,20 @@ const Ramadas=(()=>{
     }
     ctx.globalAlpha=1;
   }
+  /* B147 · La challa pisada del 18: papel picado tirado en el SUELO. Antes iba delante de todos y con la x sacada de la pantalla (`x%70`):
+     al caminar daba vueltas en el borde y parecía una mancha en el vidrio. Aquí cada papel tiene su lugar en la calle, se queda atrás con
+     ella, lo pisan todos y se achata y achica con la distancia. Lo que esté en el piso se dibuja así: `x del mundo - cam`, y en `back`. */
+  const CHALLA=['#e6d9bd','#b23048','#d3a347','#3b58a3'];
+  function challa(ctx,cam,largo,ancho=9,alto=5){
+    ctx.save();ctx.globalAlpha=.72;
+    for(let k=Math.floor((cam-60)/PASO_CHALLA);k*PASO_CHALLA<cam+1000;k++){
+      if(alea(Math.floor(k/7)+3)<.34)continue;                       // a montones y con claros, como queda donde se bailó
+      const wx=k*PASO_CHALLA+alea(k+.5)*52;if(wx<0||wx>largo+960)continue;
+      const y=396+alea(k+.25)*136,z=.62+.5*(y-392)/140;
+      ctx.save();ctx.translate(wx-cam,y);ctx.scale(z,z*.5);ctx.rotate(alea(k)*6.3);ctx.fillStyle=CHALLA[(k%4+4)%4];ctx.fillRect(-ancho/2,-alto/2,ancho,alto);ctx.restore();
+    }
+    ctx.restore();
+  }
   function back(ctx,r,art=[]){
     const cam=r.cam,cielo=art[4],hoja=art[5],lugar=art[6],quieto=!!r.reducido,t=quieto?.6:(r.paso||0)/60;      // el reloj del combate y no el del tema: ese vuelve a cero cada 27 segundos, y el humo y la llama daban un salto
     ctx.save();
@@ -223,6 +238,7 @@ const Ramadas=(()=>{
       if(n==='metro')pinta(ctx,hoja,'charcofrio',x,410,1.25);
       else if(n!=='reja'&&n!=='banca'&&!n.startsWith('arbol'))pinta(ctx,hoja,'charco',x,412,n==='arco'||n==='porton'?1.5:n==='parrilla'?.7:1.15);
     }
+    challa(ctx,cam,length);
     for(const x of POSTES)if(visto('poste',x-cam))pinta(ctx,hoja,'poste',x-cam,BASE,.94);
     for(const [n,wx,inv,cartel] of PUESTOS){
       const x=wx-cam;if(!visto(n,x))continue;
@@ -259,20 +275,8 @@ const Ramadas=(()=>{
     ctx.fillStyle=sombra;ctx.fillRect(0,0,960,540);
     ctx.restore();
   }
-  // Delante: solo papeles sueltos en los BORDES del piso. La zona de combate
-  // (centro) queda libre: nada tapa al jugador ni a los rivales.
-  function front(ctx,r){
-    ctx.save();
-    for(let k=0;k<26;k++){
-      const side=k%2?1:-1,wx=k*173+30,sx=((wx-r.cam*1.1)%1200+1200)%1200-120;
-      const x=side<0?(sx%70)+4:956-((sx%70)+4)-10;
-      const y=392+((k*47)%140);
-      ctx.fillStyle=['#fff6db','#cf2446','#ffcf61','#2a4fb0'][k%4];
-      ctx.save();ctx.translate(x,y);ctx.rotate(alea(k)*3);ctx.fillRect(-5,-3,10,6);ctx.restore();
-    }
-    ctx.restore();
-  }
-  return {id:'ramadas',etapa:3,puestos:PUESTOS,piezas:PIEZAS,lugares:LUGARES,carteles:CARTELES,lejos:LEJOS,pinta,franja,sectors,get,length,load,save,create,travel,visible,
+  function front(){}      // nada delante: B147, lo suelto está en el suelo (ver `challa`)
+  return {id:'ramadas',etapa:3,puestos:PUESTOS,piezas:PIEZAS,lugares:LUGARES,carteles:CARTELES,lejos:LEJOS,pinta,franja,challa,sectors,get,length,load,save,create,travel,visible,
     avance,wave,cercos:CERCOS,tope,manos,ritmo,firmes,abalanza,tendidos,techo:()=>BASE-204,lumbre:(r,p)=>Math.max(0,...PUESTOS.filter(q=>q[0]==='parrilla').map(q=>.75*(1-Math.abs(q[1]-r.cam-p.x)/420))),pista,aviso,recogidas,visita:VISITA,back,front,
     assets:['ramadas-cielo','ramadas-01','ramadas-02'],music:'ramadas',title:'RAMADAS',aria:'Ramadas del Parque O’Higgins',
     goal:'Cruza las cuatro puertas hasta el arco de la Gran Fonda Gran',

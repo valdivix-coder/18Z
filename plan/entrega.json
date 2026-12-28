@@ -1,23 +1,23 @@
 {
  "fecha": "27 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "La Fonda muerde, y cuatro poderes para probar",
+ "titulo": "Sin manchas, y tu teléfono al día",
  "hecho": [
-  "Semanario Paranormal: solo dos conductores, Falsate y el de rulos.",
-  "La Gran Fonda pasó de 23 a 65 zombis. Las parejas de cueca dan la vuelta y salen mordidas.",
-  "Guaguazo, Pañalazo, Plumazo y la gallina ya se pueden probar, con cuerpo prestado.",
-  "Un botón mide el teléfono solo: arranques, cuadros por segundo y salidas.",
-  "Encargo nº 6 al día con estos cambios."
+  "Las manchas eran papelitos pegados a la pantalla. Ahora están en el suelo y quedan atrás.",
+  "También estaban en la Gran Fonda: corregido en las dos etapas.",
+  "Una prueba nueva revisa el piso de todas las etapas, también las que vengan.",
+  "Tu teléfono abría una versión vieja: una pestaña olvidada frenaba las nuevas. Corregido.",
+  "Aviso en la portada cuando hay versión nueva: se cambia solo si lo tocas."
  ],
- "ahora": "B146 en el enlace de pruebas. La pública es la B143.",
+ "ahora": "B147 en el enlace de pruebas. La pública es la B143.",
  "falta": {
   "cod": "",
   "arte": "Las hojas de pelea de los cuatro luchadores nuevos y el reportaje inicial.",
   "tel": "Seis mediciones en iPhone y Android: ahora con un botón."
  },
- "probar": "Prueba los cuatro poderes en ELEGIR NIVEL. ¿Publico la Alameda nueva para todos?",
+ "probar": "Abre el enlace, espera 15 segundos y recarga una vez. La portada debe decir B147. ¿Se fueron las manchas?",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B146",
+ "boton": "JUGAR B147",
  "pausa": "La Camilita. Con lámina aprobada, faltan sus hojas: La Soa Jané, El Papito, La Abuela y La Fiera.",
  "cerradas": [
   "Ramadas",

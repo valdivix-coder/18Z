@@ -1,5 +1,17 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B147 · Las manchas del suelo, y el teléfono que no se actualizaba (27 dic).** Simón mandó un video de su teléfono: «van apareciendo como unas manchas en el lado izquierdo inferior […] identifica cuál es el error y resuélvelo […] evita que esto vuelva a pasar en cualquier otro escenario. Enfócate en este bug». Lo grabó en el enlace de pruebas → ELEGIR NIVEL → chinchineros. **Va en el enlace de pruebas; la pública sigue siendo la B143.**
+
+- **Las manchas** eran papel picado (Ramadas) y serpentinas (Gran Fonda), de `front()`: se dibujaban delante de todos y con la x sacada de la PANTALLA (`x%70`). Al caminar daban vueltas en una franja de 70 px en cada borde y nunca se quedaban atrás; a la derecha las tapaban los botones. Ahora es `Ramadas.challa`, en `back`: cada papel tiene su lugar en la calle, se pisa y se achata con la distancia. `front()` de las dos etapas quedó vacío.
+  - **Regla:** lo que está en el piso se dibuja en `back` con `x del mundo - cam`. `pruebas/test-suelo.py` lo mide en **todas** las etapas de `VIAS` (una nueva entra sola): con el reloj detenido, el piso se corre entero lo mismo que la cámara, y lo de `front` corre lo mismo o algo más. En el vagón el piso va con uno.
+- **El teléfono corría una versión de entre la B132 y la B136**, con el enlace ya en la B146: el video muestra «SALTO» y botones con texto. Causa: desde R09 la versión nueva esperaba a que se cerraran **todas** las pestañas del juego (tenía 87 abiertas). Reproducido: una pestaña vieja abierta, y la nueva seguía en la B136 aunque se recargara tres veces.
+  - **Ahora cada página tiene su paquete** (`sw.js`): el trabajador nuevo toma el mando apenas está entero, anota qué versión tiene cada página (`18z-paginas`, porque el navegador lo apaga cuando quiere) y le sigue sirviendo la suya. Un paquete se suelta cuando no queda ninguna página que lo use. Se conserva lo que pedía R09: nadie recarga por su cuenta, ninguna partida cambia de versión, nada se mezcla.
+  - **En la portada** aparece «HAY UNA VERSIÓN NUEVA · ACTUALIZAR» cuando ya está bajada. Solo cambia si se toca, y en plena pelea no se ve.
+  - Quien venga de la B146 o antes necesita **abrir el enlace, esperar unos segundos y recargar una vez**.
+- **Decidido por mí, sin confirmar:** dejar los papeles en el suelo en vez de quitarlos, y el texto y el lugar del aviso.
+- **Pruebas:** nuevas `test-suelo` y `test-actualiza`; `test-sw` cambió a propósito S4 y suma S5 a S7 (paquete a medio bajar, volver atrás y el caso de Simón). @@REG@@
+- **Sin verificar:** el iPhone de verdad. La actualización se reprodujo y se arregló en Chromium y en WebKit, el motor de Safari (`test-actualiza`), que no es lo mismo que el teléfono.
+
 **B146 · La Fonda muerde, cuatro poderes para probar y el teléfono se mide solo (27 dic).** Simón: «En la miniatura del semanario paranormal solo deben aparecer dos conductores […] el de pelo claro no debe aparecer. Continúa con las siguientes tres tareas que consideres estratégicas y detente al completar para consultar cómo seguir». **Va en el enlace de pruebas; la pública sigue siendo la B143.**
 
 - **Semanario Paranormal, dos conductores:** Falsate y el de rulos, más grandes. `dupla()` en `arte/maquetas/encargo5/integra.py` los rearma desde el retrato aprobado de Falsate y `conductores.png`; escribe `conductores-03`. Las caras no se tocaron.

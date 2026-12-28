@@ -206,7 +206,7 @@ const Fonda=(()=>{
      Tablas: [x, y, ancho, alto] en la hoja; borde izquierdo y altura sobre su apoyo, en unidades; y px por unidad. */
   /*piezas*/const PIEZAS={"muro":[10,0,1249,512,0.0,394.0,1.3],"puerta":[1270,0,429,477,-134.0,292.0,1.6],"barra":[0,514,691,446,-216.0,276.2,1.6],"escenario":[693,514,805,420,-61.6,259.5,1.6],"suelo":[10,962,1249,206,0.0,0.0,1.3],"cartel":[1500,514,454,168,-141.9,107.4,1.6],"farol0":[1701,0,136,143,-45.3,4.0,1.5],"farol1":[1500,684,136,143,-45.3,4.0,1.5],"farol2":[1839,0,136,143,-45.3,4.0,1.5],"farol3":[1701,145,136,143,-45.3,4.0,1.5],"mesa0":[1638,684,243,138,-75.8,80.1,1.6],"mesa1":[1701,290,242,132,-75.8,76.4,1.6],"fardo":[1500,829,178,108,-55.8,65.6,1.6],"mesa2":[1701,424,250,77,-78.9,45.8,1.6],"charco":[1680,829,311,77,-155.0,38.0,1.0],"guirnalda":[1280,962,513,61,0.0,-3.0,1.6],"foco":[1956,514,58,58,-14.5,14.5,2.0]};/*fin*/
   /*gente*/const GENTE={"huaso0.5":[0,0,113,242,-29.4,131.2,1.8],"huaso1.5":[115,0,113,242,-29.4,131.2,1.8],"china0.2":[230,0,112,241,-33.3,131.2,1.8],"china1.2":[344,0,112,241,-33.3,131.2,1.8],"huaso0.0":[458,0,124,239,-29.4,128.9,1.8],"huaso1.0":[584,0,124,239,-29.4,128.9,1.8],"china0.3":[710,0,115,238,-31.6,128.9,1.8],"china1.3":[827,0,115,238,-31.6,128.9,1.8],"huaso0.4":[944,0,115,235,-29.4,127.3,1.8],"huaso1.4":[1061,0,115,235,-29.4,127.3,1.8],"china0.1":[1178,0,114,234,-33.3,127.3,1.8],"china1.1":[1294,0,114,234,-33.3,127.3,1.8],"huaso0.1":[1410,0,121,230,-27.7,124.5,1.8],"huaso1.1":[1533,0,121,230,-27.7,124.5,1.8],"china0.4":[1656,0,125,230,-32.2,124.5,1.8],"china1.4":[1783,0,125,230,-32.2,124.5,1.8],"pandero.2":[1910,0,100,222,-27.7,119.5,1.8],"guitarra.2":[0,244,124,222,-38.3,120.0,1.8],"guitarra.3":[126,244,124,222,-38.3,120.0,1.8],"huaso0.2":[252,244,107,221,-28.3,119.5,1.8],"huaso1.2":[361,244,107,221,-28.3,119.5,1.8],"guitarra.0":[470,244,124,221,-38.3,119.5,1.8],"guitarra.1":[596,244,124,221,-38.3,119.5,1.8],"acordeon.0":[722,244,100,221,-24.9,119.5,1.8],"acordeon.1":[824,244,105,221,-26.1,119.5,1.8],"acordeon.2":[931,244,111,221,-26.6,119.5,1.8],"acordeon.4":[1044,244,124,221,-27.7,119.5,1.8],"huaso0.3":[1170,244,115,220,-29.9,118.4,1.8],"huaso1.3":[1287,244,115,220,-29.9,118.4,1.8],"pandero.0":[1404,244,105,220,-28.3,119.5,1.8],"pandero.1":[1511,244,104,220,-28.3,118.9,1.8],"acordeon.3":[1617,244,117,220,-27.2,118.9,1.8],"china0.0":[1736,244,115,218,-31.6,117.8,1.8],"china1.0":[1853,244,115,218,-31.6,117.8,1.8],"china0.5":[0,468,125,217,-32.2,117.3,1.8],"china1.5":[127,468,125,217,-32.2,117.3,1.8]};/*fin*/
-  const {pinta,franja}=Ramadas,BASE=386;
+  const {pinta,franja,challa}=Ramadas,BASE=386;
   const PUESTOS=[['puerta',210],['fardo',560],['fardo',1240,1],['fardo',1580],['cartel',2160],['fardo',2640,1],['barra',sectors[2].start+700],['fardo',sectors[3].start+190],['fardo',GRIETA+210,1]];
   const FAROLES=[0,1,2,0,3,1,0,2];
   const alea=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);};
@@ -271,6 +271,7 @@ const Fonda=(()=>{
     franja(ctx,hoja,'muro',cam,394,960,PIEZAS);
     franja(ctx,hoja,'suelo',cam,381,960,PIEZAS);
     for(let k=0;k<30;k++){const sx=k*240-cam;if(cerca(sx,220))pinta(ctx,hoja,'charco',sx,408,1.2,0,PIEZAS);}      // la luz de cada poste cae en las tablas
+    challa(ctx,cam,length,15,3);
     for(let k=0;k<34;k++){                                                   // faroles de papel, colgados de la viga; pasan por detrás de los letreros
       const sx=k*236+90-cam*1.08;if(!cerca(sx,60))continue;
       const y=54+alea(k)*34;ctx.strokeStyle='#0d0a18';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(sx,0);ctx.lineTo(sx,y);ctx.stroke();
@@ -312,18 +313,7 @@ const Fonda=(()=>{
     ctx.fillStyle=sombra;ctx.fillRect(0,0,960,540);
     ctx.restore();
   }
-  // Delante: solo serpentinas en los BORDES. La zona de combate (centro) queda libre.
-  function front(ctx,r){
-    ctx.save();
-    for(let k=0;k<22;k++){
-      const side=k%2?1:-1,wx=k*191+40,sx=((wx-r.cam*1.1)%1200+1200)%1200-120;
-      const x=side<0?(sx%64)+4:956-((sx%64)+4)-10;
-      const y=392+((k*53)%140);
-      ctx.fillStyle=['#fff6db','#cf2446','#ffcf61','#2a4fb0'][k%4];
-      ctx.save();ctx.translate(x,y);ctx.rotate(alea(k+9)*3);ctx.fillRect(-6,-2,12,4);ctx.restore();
-    }
-    ctx.restore();
-  }
+  function front(){}      // nada delante: B147, las serpentinas están en las tablas (`Ramadas.challa`)
   return {id:'fonda',etapa:4,puestos:PUESTOS,piezas:PIEZAS,gente:GENTE,interior:true,corredor:CORREDOR,corredorLibre,
     sectors,get,length,load,save,create,travel,visible,avance,wave,cercos:CERCOS,tope,manos,ritmo,firmes,abalanza,tendidos,techo:()=>MESON,pista,aviso,recogidas,consumir,back,front,
     assets:['fonda-01','fonda-gente','carril-01'],music:'fonda',title:'GRAN FONDA',aria:'La Gran Fonda Gran',

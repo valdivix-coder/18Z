@@ -31,12 +31,24 @@
      version vieja que funciona que una mezcla que no.
    · Recien cuando el armazon esta completo el service worker nuevo
      toma el mando (`skipWaiting` va DESPUES de la descarga, no antes).
-   · Cada version vive en su propia cache y al activarse se borran las
-     demas. Como los scripts llevan `?v=` en la URL, un archivo de otra
-     version ni siquiera puede encontrarse.
+   · Cada version vive en su propia cache. Como los scripts llevan `?v=`
+     en la URL, un archivo de otra version ni siquiera puede encontrarse.
+
+   ───────────────────────────────────────────────────────────────────
+   B147 · CADA PAGINA, SU PAQUETE. Hasta la B146 la version nueva
+   esperaba a que se cerraran TODAS las paginas de la anterior. En un
+   telefono eso no pasa nunca: basta una pestaña olvidada para que todas
+   las demas abran la version vieja, se recargue lo que se recargue. Lo
+   grabo Simon: enlace nuevo, juego de hace once versiones.
+
+   La garantia es la misma —ninguna partida cambia de version a mitad de
+   camino, nadie recarga por su cuenta, nada se mezcla— pero ya no se
+   consigue esperando sino recordando QUE PAQUETE tiene cada pagina: las
+   que ya estaban abiertas siguen leyendo del suyo, que se conserva
+   mientras quede una viva, y cada pagina que se abre recibe el nuevo.
    =================================================================== */
-var BUILD = "146";
-var SELLO = "a005b24ae745";   /* huella del armazon, ver herramientas/sellar.py */
+var BUILD = "147";
+var SELLO = "38fa9b54d0fa";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar
@@ -120,6 +132,75 @@ function aviso(){
 /* Lectura ACTIVA: solo el paquete de esta compilacion, nunca el de otra. */
 function mio(clave){ return caches.open(CACHE).then(function(c){ return c.match(clave); }); }
 
+/* ---------- B147 · QUE PAQUETE TIENE CADA PAGINA ----------
+   `paginas`: id de la pagina -> numero de su version, o "vieja" si se abrio con una version que todavia no lo anotaba (hasta la
+   B146). Se guarda en una cache aparte porque el navegador apaga este trabajador cuando quiere y al volver no recordaria nada. */
+var LIBRO = "18z-paginas", paginas = null, previas = null;
+function hoja(id){ return self.registration.scope + "_pagina/" + id; }
+function lee(){
+  if(!paginas) paginas = caches.open(LIBRO).then(function(c){
+    return c.keys().then(function(ks){
+      return Promise.all(ks.map(function(k){ return c.match(k).then(function(r){ return r.text(); }).then(function(v){ return [k.url.split("/_pagina/")[1], v]; }); }));
+    });
+  }).then(function(l){ var m = {}; l.forEach(function(q){ m[q[0]] = q[1]; }); return m; }).catch(function(){ return {}; });
+  return paginas;
+}
+function anota(id, v){
+  if(!id) return Promise.resolve();
+  return lee().then(function(m){
+    if(m[id] === v) return null;
+    m[id] = v;
+    return caches.open(LIBRO).then(function(c){ return c.put(hoja(id), new Response(v)); });
+  }).catch(function(){});
+}
+/* Los paquetes de otras versiones que siguen guardados, del mas antiguo al mas nuevo. */
+function otras(){
+  return caches.keys().then(function(ks){
+    return ks.map(function(k){ return k.indexOf("z18-") === 0 ? k.slice(4) : ""; }).filter(function(n){ return /^\d+$/.test(n) && n !== BUILD; })
+      .sort(function(a, b){ return a - b; });
+  });
+}
+/* De esos, los que se pueden soltar. Uno con numero MAYOR casi siempre es el que se esta bajando ahora y no se toca: solo al activarse,
+   y sin ninguno en camino, es lo que quedo de haber vuelto a una version anterior. */
+function soltables(activando){
+  var g = self.registration, todos = activando && !g.installing && !g.waiting;
+  return otras().then(function(l){ return l.filter(function(n){ return todos || +n < +BUILD; }); });
+}
+function guardadas(){ return previas || (previas = otras()); }
+function abiertas(){ return self.clients.matchAll({type: "window", includeUncontrolled: true}); }
+function marcaAbiertas(){
+  return Promise.all([abiertas(), lee()]).then(function(q){
+    return Promise.all(q[0].map(function(c){ return q[1][c.id] ? null : anota(c.id, "vieja"); }));
+  });
+}
+/* Se suelta un paquete anterior cuando ya no queda ninguna pagina suya. Solo paquetes PROPIOS: nada del usuario ni de otros. */
+function poda(activando, naciendo){
+  return Promise.all([soltables(activando), abiertas(), lee()]).then(function(q){
+    var vivas = {}, m = q[2];
+    if(naciendo) vivas[naciendo] = BUILD;      /* la que se esta abriendo todavia no figura entre las abiertas */
+    q[1].forEach(function(c){ vivas[c.id] = m[c.id] || BUILD; });
+    var usadas = Object.keys(vivas).map(function(id){ return vivas[id]; }), hayVieja = usadas.indexOf("vieja") >= 0;
+    var sobran = hayVieja ? [] : q[0].filter(function(n){ return usadas.indexOf(n) < 0; });
+    return Promise.all(sobran.map(function(n){ return caches.delete("z18-" + n); })).then(function(){
+      return caches.open(LIBRO);
+    }).then(function(c){
+      return Promise.all(Object.keys(m).filter(function(id){ return !vivas[id]; }).map(function(id){ delete m[id]; return c.delete(hoja(id)); }));
+    }).then(function(){ previas = null; });
+  }).catch(function(){ previas = null; });
+}
+function busca(lista, req){      /* en el primer paquete de la lista que lo tenga */
+  return lista.reduce(function(antes, n){
+    return antes.then(function(hit){ return hit || caches.open("z18-" + n).then(function(c){ return c.match(req); }); });
+  }, Promise.resolve(null));
+}
+/* De que paquetes anteriores lee esta pagina; vacio si es de esta version. */
+function suyos(id){
+  return guardadas().then(function(l){
+    if(!l.length || !id) return [];
+    return lee().then(function(m){ var v = m[id]; return v === "vieja" ? l : l.filter(function(n){ return n === v; }); });
+  });
+}
+
 self.addEventListener("install", function(e){
   e.waitUntil(
     caches.open(CACHE).then(function(c){
@@ -134,10 +215,8 @@ self.addEventListener("install", function(e){
         });
       }));
     })
-    /* R09: SIN `skipWaiting`. Una version nueva queda ESPERANDO mientras haya clientes de la
-       anterior —una partida viva incluida— y se activa sola al cerrarse todos. Sin recargas
-       forzadas y sin cambiar el paquete a mitad de una oleada. En la primera instalacion no hay
-       nada que esperar y se activa igual. */
+    /* B147: entero y verificado, toma el mando sin esperar a nadie. Quien ya estaba jugando sigue con su paquete. */
+     .then(function(){ return self.skipWaiting(); })
      .catch(function(err){
        /* SI LA DESCARGA SE CORTA, NO QUEDA NADA A MEDIAS. Sin esto, un
           armazon incompleto se quedaba guardado con el nombre de la
@@ -153,14 +232,11 @@ self.addEventListener("install", function(e){
 
 self.addEventListener("activate", function(e){
   var habiaAnteriores = false;
-  e.waitUntil(caches.keys().then(function(ks){
-    return Promise.all(ks.map(function(k){
-      if(k !== CACHE && k.indexOf("z18-") === 0){ habiaAnteriores = true; return caches.delete(k); }   /* solo paquetes PROPIOS en desuso */
-      return null;
-    }));
-  }).then(function(){
-    /* R09: no se reclama una partida viva. Solo la primera instalacion toma el mando de las paginas
-       abiertas; una actualizacion llega cuando ya no queda ninguna de la version anterior. */
+  e.waitUntil(otras().then(function(l){
+    habiaAnteriores = l.length > 0;
+    return habiaAnteriores ? marcaAbiertas() : null;      /* antes de atender a nadie: quien ya estaba abierto no es de esta version */
+  }).then(function(){ return poda(true); }).then(function(){
+    /* R09: no se reclama una partida viva. Solo la primera instalacion toma el mando de las paginas abiertas. */
     return habiaAnteriores ? null : self.clients.claim();
   }));
 });
@@ -210,13 +286,20 @@ self.addEventListener("fetch", function(e){
   var url = new URL(req.url);
   if(url.origin !== self.location.origin) return;   /* lo de fuera, al navegador */
 
-  if(req.mode === "navigate"){ e.respondWith(documento(req)); return; }
+  if(req.mode === "navigate"){
+    e.respondWith(documento(req));
+    e.waitUntil(anota(e.resultingClientId, BUILD).then(function(){ return poda(false, e.resultingClientId); }));
+    return;
+  }
 
   /* Una URL con `?v=` es inmutable por construccion: el numero cambia
      con el contenido. Se sirve de la cache sin preguntar —es lo que
      hace imposible mezclar versiones— y solo se va a la red si falta. */
   if(url.searchParams.has("v")){
-    e.respondWith(mio(req).then(function(hit){
+    var ver = url.searchParams.get("v");
+    /* Donde el navegador no dice que pagina nace, lo dice su primer script: el numero que pide es el suyo. */
+    e.waitUntil(guardadas().then(function(l){ return ver === BUILD || l.indexOf(ver) >= 0 ? anota(e.clientId, ver) : null; }));
+    e.respondWith((ver === BUILD ? mio(req) : guardadas().then(function(l){ return busca(l.filter(function(n){ return n === ver; }), req); })).then(function(hit){
       return hit || fetch(req).then(function(r){ return guardar(req, r); });
     }));
     return;
@@ -233,11 +316,15 @@ self.addEventListener("fetch", function(e){
 
   /* Arte, musica y tipografias: el nombre del archivo es su version,
      asi que la cache primero y a la red solo la primera vez. */
-  e.respondWith(mio(req).then(function(hit){
+  e.respondWith(suyos(e.clientId).then(function(l){
+    /* Una pagina de otra version lee de SU paquete; lo que le falte se le trae sin guardarlo en el de esta. */
+    if(l.length) return busca(l, req).then(function(hit){ return hit || fetch(req, {cache:"no-cache"}).catch(function(){ return Response.error(); }); });
+    return mio(req).then(function(hit){
     if(hit) return hit;
     /* Falta en ESTA version: se le pregunta al servidor aunque el navegador tenga una copia de la semana pasada con
        el mismo nombre. Si no, un retrato repintado seguiria viendose viejo hasta siete dias. */
     return fetch(req, {cache:"no-cache"}).then(function(r){ return guardar(req, r); })
       .catch(function(){ return Response.error(); });
+    });
   }));
 });

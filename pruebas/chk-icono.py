@@ -164,14 +164,17 @@ def main():
         # no se instala—, y lo que se vigila es eso:
         # Ojo: se busca la LLAMADA, no la palabra — el comentario de
         # arriba del archivo la nombra y la comprobacion pasaba sola.
-        # R09 (cambio DELIBERADO): antes se exigia `skipWaiting()` tras la descarga. Tomar el mando a
-        # mitad de una partida viva era justo lo que la ficha prohibe: ahora la version nueva ESPERA a
-        # que se cierren los clientes de la anterior. Lo que se vigila: descarga entera y validada, y
-        # que no haya un `skipWaiting()` llamado ni un `clients.claim()` incondicional.
+        # R09 y B147 (cambio DELIBERADO, dos veces). R09 quito el `skipWaiting()` para que nadie tomara el
+        # mando a mitad de una partida; el precio era que una pestaña olvidada dejaba al telefono para
+        # siempre en la version vieja. Ahora toma el mando apenas esta entera, y lo que protege la partida
+        # es que cada pagina sigue leyendo de SU paquete (`test-sw`, S4 a S7). Lo que se vigila aqui:
+        # descarga entera y validada ANTES, y ningun `clients.claim()` incondicional.
         ok("Promise.all" in w and "no se pudo traer" in w and "function pieza" in w,
            "el armazon se descarga ENTERO y validado antes de instalarse")
-        ok("self.skipWaiting()" not in w,
-           "y la version nueva ESPERA a que se cierre la anterior (sin skipWaiting)")
+        ok(w.count("self.skipWaiting()") == 1 and w.index("return c.put(u, r)") < w.index("self.skipWaiting()") < w.index("caches.delete(CACHE)"),
+           "y solo toma el mando DESPUES de tener el paquete entero")
+        ok(w.count("location.reload") == 1 and '<button onclick="location.reload()"' in w and ".navigate(" not in w and s.count("location.reload()") == 1 and "boton.onclick = function(){ location.reload(); }" in s,
+           "y nadie recarga por su cuenta: solo si se toca ACTUALIZAR (o REINTENTAR, sin red)")
         ok("habiaAnteriores ? null : self.clients.claim()" in w,
            "y solo la primera instalacion reclama las paginas abiertas")
         ok("caches.delete(CACHE)" in w,

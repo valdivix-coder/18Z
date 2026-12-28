@@ -94,6 +94,8 @@
 #title #listen{display:none;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);height:48px;
  font:16px Bungee,sans-serif;letter-spacing:.08em;color:#ffebac;text-shadow:0 2px 2px #05020b;padding:0 25px}
 #title.ready #listen{display:block;pointer-events:auto}
+#title #nueva{display:none;position:absolute;z-index:3;top:4px;left:50%;transform:translateX(-50%);height:58px;padding:0 20px;white-space:nowrap;font:15px Bungee,sans-serif;color:#fff6db;background:#130a26ee;border:2px solid #b7ff50;border-radius:8px}#title #nueva b{font-weight:400;color:#b7ff50}
+#title.ready #nueva:not([hidden]){display:block;pointer-events:auto}      /* B147 · la versión nueva ya está bajada: se cambia al tocar */
 #album{position:absolute;inset:0;background:#10081ace;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:27px;font:19px Bungee,sans-serif}
 #album h1{font-size:42px;color:#ffda65;text-shadow:0 4px #bd2c27;margin:0}
 #tracks{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:740px}
