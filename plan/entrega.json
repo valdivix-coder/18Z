@@ -1,23 +1,21 @@
 {
- "fecha": "27 de diciembre de 2026",
+ "fecha": "28 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "Entra lo que dibujó el ilustrador",
+ "titulo": "El logo nuevo de Neuralia en la apertura",
  "hecho": [
-  "Estatua viviente ilustrada, que ahora también se arregla la corona.",
-  "La Mon pega con su guitarra acústica: Guitarrazo. Mismo daño de siempre.",
-  "Zombi que sale de la alcantarilla, cuadro a cuadro.",
-  "Noticiero de las 08:12 nuevo, y la interferencia por fin se ve al cambiar de canal.",
-  "El caso de la lechuga: en la segunda tele y en un extra del quiosco. Y un rastro verde sin explicación."
+  "La bajada se ve en línea con la N y con la A.",
+  "La marea sube igual que antes: mismos tiempos y mismo dibujo.",
+  "No trae nada de lo que está en pruebas (B144 a B148)."
  ],
- "ahora": "B143 en el enlace de pruebas. La pública sigue en la B142.",
+ "ahora": "B149 es la pública. En pruebas está la B150, con el mismo logo.",
  "falta": {
   "cod": "",
   "arte": "El reportaje inicial completo y las hojas de pelea de los cuatro luchadores nuevos.",
   "tel": "Seis mediciones en iPhone y Android."
  },
- "probar": "Prende el Guitarrazo manteniendo el puño, mira las teles de la Alameda y abre el extra del quiosco. ¿Da risa?",
- "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B143",
+ "probar": "Abre el juego y mira la firma llenarse. ¿Se ve en línea y se mueve como siempre?",
+ "enlace": "https://18-z.vercel.app",
+ "boton": "JUGAR B149",
  "pausa": "La Camilita. Con lámina aprobada, faltan sus hojas: La Soa Jané, El Papito, La Abuela y La Fiera.",
  "cerradas": [
   "Ramadas",

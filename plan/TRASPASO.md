@@ -1,6 +1,14 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**B143 · Entra la primera entrega del ilustrador (27 dic).** Pedido de Simón: «Códex realizó cambios con su modelo ilustrador. ¿Crees responsable el implementarlos? Si es así, hazlo». **Va en el enlace de pruebas; la pública sigue en la B142 hasta que Simón lo autorice.**
+**B149 · El logo nuevo de Neuralia en la apertura (28 dic).** Pedido de Simón: «Me preocupa especialmente la animación […] en la que también lo ocupa el videojuego 18Z, en la intro […] que se mantenga la animación tal cual y todo tal cual». **Publicada en `main`.** La de pruebas lleva el mismo cambio en la B150.
+
+- **Solo cambia el dibujo de la firma** (`#casa` en `inicio.html`): la bajada se ve en línea con la N y con la A (entra 2 unidades por lado: con los bordes exactos el trazo fino se ve salido), las A terminan en un corte recto, y la bajada va en #C6D0DF. Es la guía 2.5 de la marca. **La marea y sus tiempos no cambiaron:** mismas 18 animaciones, con iguales duraciones y partidas, y los mismos trazos de ola.
+- **El juego no lee el logo desde `neuralia-marca`:** lo lleva copiado. Si la marca cambia, hay que correr `python3 herramientas/firma.py carpeta-de-la-marca`, poner al día las dos huellas de `test-casa` y sellar.
+- **`herramientas/firma.py` ya no dibuja la bajada:** la copia del archivo oficial, como el resto. Ya no necesita `fonttools`.
+- **Numeración:** la pública salta de la B143 a la B149 **sin traer nada de la B144 a la B148**, que siguen en pruebas. Así la próxima que se publique será siempre mayor.
+- **Pruebas:** `test-casa` suma tres (56): la bajada oficial palabra por palabra, los dos bordes medidos en seis pantallas y el corte recto de la A. Con el logo anterior caen cuatro. **Regresión completa:** 58 de 58 suites, 4322 comprobaciones. Después de ella solo cambiaron los trazos de la bajada (el ajuste óptico), y se repitieron `test-casa`, `chk-arnes`, `test-portada`, `test-estable`, `test-sw`, `test-memoria` e `test-inicio`: pasan. **NO hecho:** teléfono real.
+
+**B143 · Entra la primera entrega del ilustrador (27 dic).** Pedido de Simón: «Códex realizó cambios con su modelo ilustrador. ¿Crees responsable el implementarlos? Si es así, hazlo». **Publicada en `main` el 27 de diciembre** (`142ed49`).
 
 - **Veredicto: sí, con un límite.** La rama `arte/encargo-5` solo cambia `arte/entregas/`, y sus piezas calzan con las plantillas. Entra lo terminado. **Los cuatro luchadores nuevos no:** de cada uno hay una lámina aprobada, y para pelear faltan sus hojas (fase 7).
 - **Todo se integra con un comando:** `python3 arte/maquetas/encargo5/integra.py` lee `arte/entregas/`, escribe las hojas en `assets/` y las tablas de recortes entre marcas en `game/estatua.js` y `game/laminas.js`. El dibujo de las piezas nuevas vive en `game/laminas.js`, sin ninguna regla.
