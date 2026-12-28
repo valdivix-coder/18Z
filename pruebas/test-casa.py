@@ -27,9 +27,12 @@ svg = re.search(r'<div id="casa">\n<div>(<svg .*?</svg>)', HTML, re.S).group(1)
 def firma(trozo):      # los diez trazos del isotipo y las letras, cada uno con su color
     por = {c: sorted(re.findall(r'<path d="([^"]+)"', t)) for c, t in re.findall(r'<g fill="(#\w+)">(.*?)</g>', trozo, re.S)}
     return [len(por.get(c, [])) for c in ("#3EE08F", "#2BD4F0")], hashlib.sha256("|".join(sorted(sum(por.values(), []))).encode()).hexdigest()
-OFICIAL = ([7, 3], "a9e69ee09ec0dd3ed999822bd91cce8a0f8c35b0ceb9fcbc7d1be3eea2a55c6a")
-ok('viewBox="0 0 1138.83 244"' in svg and all(firma(re.search(rf'<g class="{c}">(.*?)</g></g>', svg, re.S).group(1) + "</g>") == OFICIAL for c in ("tenue", "llena")),
+OFICIAL = ([7, 3], "3818be5b67ad4dfc781ae41fdbd15a23701753e85571d745ae11c2b074135be8")      # guía 2.5 de la marca (28 de diciembre)
+ok('viewBox="0 0 1140 244"' in svg and all(firma(re.search(rf'<g class="{c}">(.*?)</g></g>', svg, re.S).group(1) + "</g>") == OFICIAL for c in ("tenue", "llena")),
    "los trazos y colores del isotipo y de NEURALIA son los del archivo oficial (neuralia-marca · kit/1_logos/svg/neuralia_horizontal_con_bajada_color_sobre_oscuro.svg)")
+baj = re.search(r'<g class="bajada" fill="(#\w+)">(.*?)</g>', svg, re.S); palabras = re.findall(r' d="([^"]+)"', baj.group(2))
+ok(baj.group(1) == "#C6D0DF" and len(palabras) == 4 and hashlib.sha256("|".join(sorted(palabras)).encode()).hexdigest() == "f8f3e376d72e60eb76b7da3ea576a33752df0ac678c7a40d53ba9c6e20ea39fd",
+   "y la bajada también es la oficial, palabra por palabra y en su color", [baj.group(1), len(palabras)])
 ok(set(re.findall(r'class="ola o\d"[^>]*fill="(#\w+)"', svg)) == {"#1D7F58", "#27B873", "#3EE08F", "#16708F", "#1AA3C9", "#2BD4F0"}, "las olas usan los seis tonos de la marea oficial")
 RECORTE = dict(re.findall(r'<clipPath id="(\w+)">(.*?)</clipPath>', svg, re.S))
 ok(sorted(RECORTE) == ["casaCian", "casaVerde"] and all(t.count("<path") == 1 and t.count("<") == 1 and "transform" not in t for t in RECORTE.values()) and [RECORTE[c].count("Z") for c in ("casaVerde", "casaCian")] == [9, 4],
@@ -67,7 +70,7 @@ with sync_playwright() as pw:
       return {tapa:[[5,5],[innerWidth-5,5],[innerWidth/2,innerHeight/2],[innerWidth-5,innerHeight-5]].every(([x,y])=>document.elementFromPoint(x,y).closest('#casa')),ancho:q.width/innerWidth,px:q.width,alto:q.height,cabe:q.left>=16&&q.right<=innerWidth-16&&q.top>16&&q.bottom<$('casaTxt').getBoundingClientRect().top,centro:Math.abs((q.left+q.right)/2-innerWidth/2),
         fondo:e.backgroundColor,plano:[e.boxShadow,e.backgroundImage,e.filter,g.filter,g.boxShadow].join(),ve:g.opacity,texto:$('casaTxt').innerText.trim(),trazos:s.querySelectorAll('path').length}}""")
     ok(r["tapa"] and r["fondo"] == "rgb(11, 18, 32)" and r["ve"] == "1" and r["trazos"] >= 9, "al abrir, la firma de Neuralia ocupa toda la pantalla, aunque de la red no llegue ni un dibujo", r)
-    ok(.65 <= r["ancho"] <= .86 and r["px"] >= 260 and abs(r["px"] / r["alto"] - 1138.83 / 244) < .02 and r["cabe"] and r["centro"] < 1 and r["plano"] == "none,none,none,none,none", "mide lo que pide la guía, sin deformarse, con aire y sin efectos", r)
+    ok(.65 <= r["ancho"] <= .86 and r["px"] >= 260 and abs(r["px"] / r["alto"] - 1140 / 244) < .02 and r["cabe"] and r["centro"] < 1 and r["plano"] == "none,none,none,none,none", "mide lo que pide la guía, sin deformarse, con aire y sin efectos", r)
     ok(r["texto"] == "Toca para comenzar", "y dice qué hacer", r["texto"]); pg.context.close()
     an = re.findall(r"@keyframes casa\w+\{(.*?)\}\}", HTML); ok(len(an) == 7 and all(set(re.findall(r"([\w-]+):", x)) <= {"opacity", "transform"} for x in an), "solo se animan la opacidad y la posición, como pide la marca", an)
     pg = nueva(390, 844); pg.wait_for_timeout(800); r = pg.evaluate("[$('casa').querySelector('svg').getBoundingClientRect().width,$('casaTxt').innerText.trim(),!!document.elementFromPoint(195,420).closest('#casa')]")
@@ -86,11 +89,23 @@ with sync_playwright() as pw:
     ok(lleno(a) > .99 * n[-1] and (abs(a - serie[-1]).max(2) > 40).mean() < .002, "al cubrirse, la firma llena toma el relevo sin parpadeo", [lleno(a), float((abs(a - serie[-1]).max(2) > 40).mean())])
     ok((a == c).all() and pg.evaluate("[casa.getAnimations({subtree:true}).filter(a=>a.playState==='running').length,!!casa.querySelector('.mar'),!casa.hidden&&Casa.abierta]") == [0, False, True], "y se queda fija, sin reiniciarse ni gastar nada, hasta que se toque")
     # la bajada, contra la misma frase escrita con la letra de la marca
-    r = pg.evaluate("""async()=>{await document.fonts.load('500 54px "DM Sans"');const W=1138.83,H=60,cv=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d',{willReadFrequently:true})};
+    r = pg.evaluate("""async()=>{await document.fonts.load('500 54px "DM Sans"');const W=1140,H=60,cv=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d',{willReadFrequently:true})};
       const tinta=g=>{const d=g.getImageData(0,0,W,H).data,o=[];for(let i=3;i<d.length;i+=4)o.push(d[i]>127);return o},g=cv();g.translate(0,-190);for(const p of casa.querySelectorAll('.bajada path'))g.fill(new Path2D(p.getAttribute('d')));const A=tinta(g);
-      const igual=txt=>{const h=cv();h.font='500 100px "DM Sans"';h.fontKerning='none';h.letterSpacing='0.01px';const m=h.measureText(txt),k=(W-240)/(m.actualBoundingBoxRight+m.actualBoundingBoxLeft);h.setTransform(k,0,0,k,240+m.actualBoundingBoxLeft*k,231-190);h.fillText(txt,0,0);const B=tinta(h);let y=0,o=0;A.forEach((a,i)=>{if(a&&B[i])y++;if(a||B[i])o++;});return +(y/o).toFixed(3)};
+      const igual=txt=>{const h=cv();h.font='500 100px "DM Sans"';h.fontKerning='none';h.letterSpacing='0.01px';const m=h.measureText(txt),k=(W-244)/(m.actualBoundingBoxRight+m.actualBoundingBoxLeft);h.setTransform(k,0,0,k,242+m.actualBoundingBoxLeft*k,230.77-190);h.fillText(txt,0,0);const B=tinta(h);let y=0,o=0;A.forEach((a,i)=>{if(a&&B[i])y++;if(a||B[i])o++;});return +(y/o).toFixed(3)};
       return [igual('Laboratorio de Inteligencia Artificial'),igual('Laboratorio de inteligencia artificial'),casa.querySelector('svg').getAttribute('aria-label')]}""")
     ok(r[0] > .9 > .6 > r[1] and r[2] == "Neuralia, Laboratorio de Inteligencia Artificial", "la bajada dice «Laboratorio de Inteligencia Artificial», con sus dos mayúsculas", r); pg.context.close()
+    # los bordes, medidos en los puntos de la pantalla y no en el dibujo: L bajo N, y la l final bajo la A (pedido de Simón, 28 de diciembre).
+    # La bajada entra 2 unidades por lado: con los bordes exactos el trazo fino se ve salido (ajuste óptico de la marca)
+    corre = []
+    for an, al, d in ((844, 390, 3), (667, 375, 2), (932, 430, 3), (390, 844, 3), (1366, 768, 1), (1920, 1080, 1)):
+        pg = nueva(an, al, device_scale_factor=d, reduced_motion="reduce"); pg.wait_for_timeout(250); q = pg.evaluate("(()=>{const r=casa.querySelector('svg').getBoundingClientRect();return [r.left,r.top,r.width]})()"); u = q[2] / 1140
+        m = np.asarray(Image.open(io.BytesIO(pg.screenshot())).convert("RGB")).astype(int); tinta = abs(m - (11, 18, 32)).max(2) > 90; x0 = int((q[0] + 225 * u) * d)
+        lados = []
+        for a, z in ((40, 150), (185, 238)): t = tinta[int((q[1] + a * u) * d):int((q[1] + z * u) * d), x0:]; c = np.flatnonzero(t.any(0)); lados.append((int(c[0]), int(c[-1]), t))
+        # la A termina en un corte recto de 6 unidades: con una punta, el último punto se borra y la bajada parece más larga
+        corre.append([lados[0][0] - lados[1][0], lados[0][1] - lados[1][1], round(int(lados[0][2][:, lados[0][1] - 1].sum()) / (u * d), 1), 2 * u * d]); pg.context.close()
+    ok(all(abs(-c[0] - c[3]) <= 1 and abs(c[1] - c[3]) <= 1 and c[0] <= 0 <= c[1] for c in corre), "la bajada entra lo justo por los dos lados y nunca sale de NEURALIA, en seis pantallas", corre)
+    ok(all(c[2] >= 6 for c in corre), "y la última A termina en un corte recto, que no se borra en una pantalla chica", [c[2] for c in corre])
 
     # ---------- 6 · se va de a poco ----------
     pg = nueva(); pg.wait_for_function(CARGADO); pg.wait_for_timeout(1300)
