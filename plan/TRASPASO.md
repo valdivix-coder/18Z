@@ -1,5 +1,20 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B148 · «Zombie», el Semanario por empezar, y el encargo que cierra el arte (28 dic).** Simón: «Funciona todo bien. Actualiza el encargo para el modelo ilustrador, puliendo todo lo necesario para cerrar todo lo relacionado con intro, pantalla de selección de personaje, personajes, poderes, gráficas, reportajes, transmisiones, portadas, enemigos, narrativa […] debe cuidar la coherencia gráfica en todos los adornos tradicionales, banderas y símbolos patrios […] la transmisión del semanario paranormal debe verse como un [canal] de YouTube que está en espera de comenzar con un chat en vivo […] La palabra zombie siempre debe escribirse así en el juego». **Va en el enlace de pruebas; la pública sigue siendo la B143.**
+
+- **[Encargo nº 7](../arte/ENCARGO-7.md): 163 piezas en siete fases** (`arte/encargo-7.json`, `python3 herramientas/encargo.py`). Es un solo documento: reemplaza al 5 y al 6, que quedan como historia. Trae el mensaje para copiar. Salió de mirar el juego entero, pantalla por pantalla. Lo que se encontró, y ahora está pedido:
+  - **Banderas:** varias versiones distintas y cinco malas (franjas de más, azul lejos del asta, otra que parece de otro país). Hay una hoja única, `patrio/banderas`, con las reglas del Decreto 1534.
+  - **La intro es un video borroso** con zombies que podrían ser de cualquier ciudad. Se pide en cuatro planos por capas, que el código mueve: nítida y más liviana.
+  - **Los tres jefes son zombies comunes repintados con código** (`atlasBlindado()` y `Jefes.atlas()`): La Vieja Lucía hasta lleva corbata. Se pide cuerpo propio para cada uno.
+  - Volantines con moños, terremoto que parece malteada, empanada que parece pan, parejas de cueca con la misma cara. Y tres escenas para el cierre de cada etapa, donde se ve a dónde hay que ir.
+  - **Empieza con ocho muestras, una de cada frente,** que Simón aprueba de una sola vez.
+- **«Zombie» y «zombies» en todo lo que se lee** (juego, portada, manifiesto). Los nombres de archivos y variables siguen con «zombi»: nadie los ve. `pruebas/chk-textos.py` lo vigila; `python3 pruebas/chk-textos.py arregla` corrige.
+- **El Semanario Paranormal es un directo por empezar** (`directo()` y `espera` en `game/historia.js`, `.h-live` en `historia.css`): miniatura con su titular, «Esperando el directo · En vivo en 2 minutos», gente esperando y un chat que avanza. Los del chat son los mismos de las 08:12, y algunos ya no escriben palabras. El armazón es del juego; al ilustrador le toca la miniatura. **Hoy Falsate todavía sonríe en ella:** es arte aprobado y no se deforma con código; la expresión nueva es una de las ocho muestras.
+- **El Mercurios:** el titular crecía a tres líneas y pisaba el pie. Corregido, y `test-historia` revisa que ningún titular pise nada.
+- **Decidido por mí, sin confirmar:** los textos del chat, «¿BROTE ZOMBIE EN LA PARCELA?», y el orden y las ocho muestras del encargo.
+- **Pruebas:** nueva `chk-textos` (37); crecieron `test-laminas` (47) y `test-historia` (91). @@REGR@@
+- **Sin verificar:** la B148 en un teléfono real.
+
 **B147 · Las manchas del suelo, y el teléfono que no se actualizaba (27 dic).** Simón mandó un video de su teléfono: «van apareciendo como unas manchas en el lado izquierdo inferior […] identifica cuál es el error y resuélvelo […] evita que esto vuelva a pasar en cualquier otro escenario. Enfócate en este bug». Lo grabó en el enlace de pruebas → ELEGIR NIVEL → chinchineros. **Va en el enlace de pruebas; la pública sigue siendo la B143.**
 
 - **Las manchas** eran papel picado (Ramadas) y serpentinas (Gran Fonda), de `front()`: se dibujaban delante de todos y con la x sacada de la PANTALLA (`x%70`). Al caminar daban vueltas en una franja de 70 px en cada borde y nunca se quedaban atrás; a la derecha las tapaban los botones. Ahora es `Ramadas.challa`, en `back`: cada papel tiene su lugar en la calle, se pisa y se achata con la distancia. `front()` de las dos etapas quedó vacío.

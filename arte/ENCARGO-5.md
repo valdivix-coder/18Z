@@ -1,6 +1,6 @@
 # 18Z · Encargo nº 5: el siguiente nivel
 
-> **Reemplazado el 27 de diciembre por el [encargo nº 6](ENCARGO-6.md)**, que manda sobre el orden, la lista de piezas, los cuatro luchadores nuevos y los nombres de los poderes. El Boris ya no lanza churrascos: su arte lo hace Claude. Las 13:05 ya están en el juego. Este queda para las descripciones de sus fases 2, 3, 4, 5, 6 y 8.
+> **Reemplazado por el [encargo nº 7](ENCARGO-7.md)** (28 dic), que lo contiene completo y corregido. Este queda solo como historia.
 
 Para el modelo ilustrador de **Zombies en el 18**, un juego de peleas arcade chileno para celular en horizontal. Tu trabajo es llevar el arte al siguiente nivel, por fases, y dejar cada fase lista para entrar al juego.
 

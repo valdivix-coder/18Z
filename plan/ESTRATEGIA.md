@@ -26,7 +26,7 @@ Corte B147, 27 de diciembre de 2026. Es una propuesta: el orden lo decide Simón
 | **5** | **Mostrarlo a cinco o diez personas** que no lo conozcan | Simón elige, Claude prepara tres preguntas | Llegan solas al Metro y quieren seguir |
 | **6** | Dirección propia y lanzamiento | Decisión de Simón: [DOMINIO.md](DOMINIO.md) | Enlace definitivo |
 
-**En qué usar al ilustrador.** El [encargo nº 6](../arte/ENCARGO-6.md) ordena su trabajo en ocho fases. Del anterior ya se juegan cinco muestras (B143) y están aprobadas las láminas de cuatro luchadores —La Soa Jané, El Papito, La Abuela y La Fiera—. Lo que más rinde ahora es completar a esos cuatro (fase 1) y el reportaje inicial (fase 2). Nada sigue sin la aprobación de Simón. La Camilita queda en pausa ([EN-PAUSA.md](EN-PAUSA.md)).
+**En qué usar al ilustrador.** El [encargo nº 7](../arte/ENCARGO-7.md) junta todo lo que falta dibujar para cerrar el juego: 163 piezas en siete fases. Parte con **ocho muestras, una de cada frente, que Simón aprueba de una sola vez**. Con eso se destraba el resto: primero lo que ve cualquiera en los dos primeros minutos (lo chileno, intro, selección y Semanario Paranormal), y los cuatro luchadores aprobados —La Soa Jané, El Papito, La Abuela y La Fiera— en paralelo, uno por fase cerrada. Nada sigue sin la aprobación de Simón. La Camilita queda en pausa ([EN-PAUSA.md](EN-PAUSA.md)).
 
 **Lo que dejaría esperando.** Las bandas de La Mami y los cambios al final. Vuelven mejor cuando ya haya gente jugando.
 

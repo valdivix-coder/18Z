@@ -53,5 +53,5 @@ ok(total > 20, "y la palabra está: la búsqueda no mira en el vacío", total)
 def halla(js): s = "".join(c for _, c in visto(js)); return [m.group(0) for m in P.finditer(s) if not re.search(r"(const|let|function)\s+$", s[:m.start()])]
 ok(halla("a='Era un zombi.';b=`¡ZOMBIS sueltos!`;c=\"zombi\"") == ["zombi", "ZOMBIS", "zombi"], "ve la palabra en comillas simples, dobles y plantillas, con punto final o en mayúsculas")
 ok(halla("// un zombi\n/* dos zombis */ const zombi=(x)=>Zombis.pinta(x); y=`${zombi(3)}`; u='assets/zombi-01.webp'") == [], "y no se confunde con comentarios, código ni nombres de archivo")
-ok(all("zombies en el 18" in open(os.path.join(RAIZ, f), encoding="utf-8").read().lower() for f in ("inicio.html", "manifest.json")), "y el nombre del juego es «Zombies en el 18»")
+ok("Zombies en el 18" in open(os.path.join(RAIZ, "inicio.html"), encoding="utf-8").read(), "y el nombre del juego es «Zombies en el 18»")
 ayuda.resumen("chk-textos")

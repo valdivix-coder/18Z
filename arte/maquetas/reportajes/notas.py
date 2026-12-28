@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tres reportajes de la víspera que seguían con dibujo plano (B145): el conductor de T13 Noche, la mano con el micrófono de SHV y la sala del Congreso.
 `python3 notas.py <pieza>… <carpeta>` deja PNG; `python3 notas.py juego <carpeta>` los pasa a `assets/vispera/`.
-Es arte provisional en el estilo del juego: el definitivo está pedido en `arte/ENCARGO-6.md`. Nadie aquí es una persona real."""
+Es arte provisional en el estilo del juego: el definitivo está pedido en `arte/ENCARGO-7.md`. Nadie aquí es una persona real."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../ramadas'))
 from taller import *

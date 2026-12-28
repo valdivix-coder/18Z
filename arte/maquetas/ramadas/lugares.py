@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lo que hace reconocible al Parque O'Higgins (B145): la arena techada, la Elipse, la Cúpula, el Pueblito y la montaña rusa de los juegos.
 Van detrás de las ramadas, con su propia profundidad. `python3 lugares.py <pieza>… <carpeta>`.
-Es una interpretación provisional: la forma de cúpula de la arena y del teatro está confirmada; lo demás lo revisa el ilustrador con fotos (`arte/ENCARGO-6.md`)."""
+Es una interpretación provisional: la forma de cúpula de la arena y del teatro está confirmada; lo demás lo revisa el ilustrador con fotos (`arte/ENCARGO-7.md`)."""
 from taller import *
 from piezas import pano
 E = 1.25

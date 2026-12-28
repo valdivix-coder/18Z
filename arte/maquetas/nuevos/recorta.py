@@ -4,7 +4,7 @@
     python3 arte/maquetas/nuevos/recorta.py muestra salida.png     mira los recortes sobre un fondo de prueba
     python3 arte/maquetas/nuevos/recorta.py juego                  escribe assets/nuevos-01.webp, las caras y la tabla de game/nuevos.js
 
-No dibuja nada: es el arte de `arte/entregas/<id>/propuesta.png`. PROVISIONAL: cuando lleguen `objeto` y `poder-efecto` del encargo nº 6, los reemplazan.
+No dibuja nada: es el arte de `arte/entregas/<id>/propuesta.png`. PROVISIONAL: cuando lleguen `objeto` y `poder-efecto` del encargo nº 7, los reemplazan.
 Cada recorte es [x, y, ancho, alto, x0, y0]: dónde está en la hoja y dónde cae respecto de su centro, en unidades del juego."""
 import os, re, sys
 import numpy as np

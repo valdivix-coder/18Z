@@ -1,23 +1,23 @@
 {
- "fecha": "27 de diciembre de 2026",
+ "fecha": "28 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "Sin manchas, y tu teléfono al día",
+ "titulo": "El encargo que cierra el arte",
  "hecho": [
-  "Las manchas eran papelitos pegados a la pantalla. Ahora están en el suelo y quedan atrás.",
-  "También estaban en la Gran Fonda: corregido en las dos etapas.",
-  "Una prueba nueva revisa el piso de todas las etapas, también las que vengan.",
-  "Tu teléfono abría una versión vieja: una pestaña olvidada frenaba las nuevas. Corregido.",
-  "Aviso en la portada cuando hay versión nueva: se cambia solo si lo tocas."
+  "Encargo nº 7 para el ilustrador: todo lo que falta dibujar, 163 piezas en siete fases.",
+  "Parte con ocho muestras, una de cada frente. Las apruebas de una sola vez.",
+  "Una sola bandera chilena, bien hecha, y reglas para volantines, trajes, comida y fondas.",
+  "El Semanario Paranormal ya se ve como un directo por empezar, con chat.",
+  "«Zombie» se escribe siempre así, y una prueba lo cuida."
  ],
- "ahora": "B147 en el enlace de pruebas. La pública es la B143.",
+ "ahora": "B148 en el enlace de pruebas. La pública es la B143.",
  "falta": {
   "cod": "",
-  "arte": "Las hojas de pelea de los cuatro luchadores nuevos y el reportaje inicial.",
+  "arte": "Las ocho muestras: es lo primero que te va a mostrar.",
   "tel": "Seis mediciones en iPhone y Android: ahora con un botón."
  },
- "probar": "Abre el enlace, espera 15 segundos y recarga una vez. La portada debe decir B147. ¿Se fueron las manchas?",
+ "probar": "Juega hasta la tele de la Alameda y mira el Semanario. Después, copia el mensaje al ilustrador.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B147",
+ "boton": "JUGAR B148",
  "pausa": "La Camilita. Con lámina aprobada, faltan sus hojas: La Soa Jané, El Papito, La Abuela y La Fiera.",
  "cerradas": [
   "Ramadas",
