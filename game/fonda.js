@@ -27,6 +27,8 @@ const Fonda=(()=>{
       // mucho 11 de los 86 de piso, y por eso siempre queda un corredor libre de 70.
       reservas:[{id:id+':0',x:start+260,w:130,y0:381,y1:392},{id:id+':1',x:start+1000,w:130,y0:381,y1:392}]};
   });
+  // B145 · una pantalla más entre puerta y puerta (game/cercos.js)
+  const CERCOS=Cercos.lista([[1,1450,['walk','runner','walk']],[2,2850,['walk','walk','heavy']],[3,4250,['runner','walk','heavy']],[4,5780,['walk','runner','heavy']]]);
   const GRIETA=sectors.length*ANCHO;                      // donde empieza el sector de la grieta
   sectors.push({id:'grieta',name:'La grieta',start:GRIETA,width:ANCHO,gate:GRIETA+ANCHO,tile:4,waves:[],
     exit:'clear',floor:[381,467],music:'fonda',reservas:[]});
@@ -145,6 +147,7 @@ const Fonda=(()=>{
     r.cam=Math.min(limit,Math.max(0,r.cam+move));
     player.x=world-r.cam;
     const s=sectors[r.safe.index];
+    if(Cercos.llega(CERCOS,r,world))return true;
     if(s&&s.waves.length&&world>=s.gate){r.locked=true;return true;}
     // A la grieta solo entra El Toño: para los demas el juego termina cuando cae Lucia.
     if(r.safe.index>=last&&world>=SALIDA&&!r.duelo&&duelo(r.safe.id)==='alterno')r.stairs=1;
@@ -157,7 +160,7 @@ const Fonda=(()=>{
   const avance=(r,player)=>Math.min(1,(r.cam+player.x)/length);
   // Grupos de 4: el cuarto espera en RESERVA hasta que haya sitio (maximo tres activos).
   function wave(r,n,side,steps){
-    const group=sectors[r.safe.index].waves[n-1]||[];
+    const group=Cercos.olas(r,sectors[r.safe.index])[n-1]||[];
     return group.map((role,i)=>({role,edge:i%2&&r.safe.index?-side:side,
       at:steps+[0,36,94,135][i],y:[408,450,390,429][i]}));
   }

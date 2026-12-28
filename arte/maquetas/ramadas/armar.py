@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Pinta un lugar entero y lo deja en el juego. `python3 armar.py ramadas|fonda|metro|combinacion carpeta [--pega]`: los PNG quedan en la carpeta; con `--pega` reusa los que ya están.
-ramadas → assets/ramadas-cielo.webp, assets/ramadas-01.webp y la tabla de game/ramadas.js. fonda → assets/fonda-01.webp, assets/fonda-gente.webp y las de game/fonda.js.
+"""Pinta un lugar entero y lo deja en el juego. `python3 armar.py ramadas|lugares|fonda|metro|combinacion carpeta [--pega]`: los PNG quedan en la carpeta; con `--pega` reusa los que ya están.
+ramadas → assets/ramadas-cielo.webp, assets/ramadas-01.webp y la tabla de game/ramadas.js. lugares → assets/ramadas-02.webp (lo reconocible del parque y los carteles) y su tabla en game/ramadas.js. fonda → assets/fonda-01.webp, assets/fonda-gente.webp y las de game/fonda.js.
 combinacion → assets/combina-01.webp, assets/combina-02.webp y la tabla ZONAS de game/andenes.js.
 metro → assets/andenes-l1.webp, assets/andenes-l2.webp y assets/publico-01.webp, con las tablas de game/andenes.js y game/publico.js."""
 import json, re, subprocess
@@ -63,6 +63,10 @@ if LUGAR == 'ramadas':
     de = lambda n: 'ramada' if n.startswith('ramada') else 'suelto' if n.startswith('vol') else 'eucalipto' if n.startswith('arbol') else {'rueda': 'rueda18'}.get(n, n)
     T = hoja([*PIEZAS, *(c for c in CAPAS if c != 'cielo')], lambda n: SUELTOS.get(n) or M[de(n)], 'ramadas-01', 84); anota('ramadas', 'piezas', T, 'PIEZAS')
     Image.open(os.path.join(D, 'cielo.png')).save(RAIZ + '/assets/ramadas-cielo.webp', quality=82, method=6)
+elif LUGAR == 'lugares':
+    from lugares import PIEZAS
+    pinta_todo([('lugares.py', n) for n in PIEZAS]); M = marcos('lugares.py')
+    T = hoja(list(PIEZAS), lambda n: M[{'n': 'nombre', 'z': 'pizarra', 'p': 'aviso'}[n[0]] if n[1] == '-' else n], 'ramadas-02', 84); anota('ramadas', 'lugares', T, 'LUGARES')
 elif LUGAR == 'metro':
     sys.path.insert(0, os.path.join(AQUI, '../metro'))
     from publico import CUADROS, NOMBRES, K, DENS

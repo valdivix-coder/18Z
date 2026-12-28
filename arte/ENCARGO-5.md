@@ -2,7 +2,7 @@
 
 Para el modelo ilustrador de **Zombies en el 18**, un juego de peleas arcade chileno para celular en horizontal. Tu trabajo es llevar el arte al siguiente nivel, por fases, y dejar cada fase lista para entrar al juego.
 
-**Se juega en** https://18-z.vercel.app · **Repositorio:** `valdivix-coder/18Z`, rama `arte/maestro` · **Dueño:** Simón, en español de Chile · **Tercera versión:** 26 de diciembre de 2026. Agrega la estatua viviente y los lugares reales de la Alameda.
+**Se juega en** https://18-z.vercel.app · **Repositorio:** `valdivix-coder/18Z`, rama `arte/maestro` · **Dueño:** Simón, en español de Chile · **Cuarta versión:** 27 de diciembre de 2026. La fase 1 está entregada y dentro del juego, en el enlace de pruebas. Siguen la 2 y la 7.
 
 Este encargo reemplaza al [nº 4](ENCARGO-4.md), y manda sobre los puntos 3, 4 y 5 del [nº 2](ENCARGO-2.md) y el lote 5 del [maestro](ENCARGO-MAESTRO.md). El resto de sus reglas sigue igual.
 
@@ -21,7 +21,7 @@ Este encargo reemplaza al [nº 4](ENCARGO-4.md), y manda sobre los puntos 3, 4 y
 
 | Fase | Qué dibujas | Piezas | Se cierra cuando | Mientras tanto, Claude |
 |---|---|---|---|---|
-| **1** | **Primeras versiones:** los cuatro luchadores nuevos y cinco muestras | 11 | Simón aprueba cada una, o dice qué cambiar | Ya hizo las entradas, la calle larga y la estatua, con arte provisional |
+| **1 · entregada** | **Primeras versiones:** los cuatro luchadores nuevos y cinco muestras | 11 | Simón aprueba cada una, o dice qué cambiar | Las cinco muestras y el caso de la lechuga ya se juegan (B143) |
 | **2** | **El reportaje inicial** | 14 | Alguien ve las ocho pantallas sin leer y cuenta qué pasó | Integra lo aprobado |
 | **3** | **Interferencia y transmisiones** | 7 | El cambio de canal da gusto y cada canal se reconoce en medio segundo | Integra el reportaje |
 | **4** | **La Alameda:** la estatua, los lugares reales, el caos y las entradas | 17 | Una captura sin zombis ya dice en qué cuadra estás y que algo terrible pasó | Integra la interferencia |
@@ -61,7 +61,9 @@ Puedes dibujar cada celda por separado y armar la hoja con código. Es lo mejor 
 
 ---
 
-## Fase 1 · Primeras versiones, para aprobar
+## Fase 1 · Primeras versiones · ENTREGADA
+
+**Estado al 27 de diciembre.** Once de once. Las cinco muestras, el [caso de la lechuga](entregas/ENCARGO-5-ANEXO-V17.md) y la pista del V-17 están dentro del juego. De los cuatro luchadores hay lámina y poder aprobados; para que peleen faltan las hojas de la fase 7. Falta que Simón mire el Guitarrazo en su teléfono. Lo que sigue queda como referencia.
 
 ### Los cuatro luchadores nuevos
 
@@ -180,7 +182,7 @@ Cada una trae un **fondo** y una capa de **gente** recortada, del mismo tamaño,
 
 ![Hoy, el cambio de canal](referencias/encargo-5/hoy-cambio-de-canal.webp)
 
-**Hoy no se ve ninguna interferencia.** Suena la estática, pero la imagen salta de un canal a otro sin transición. Es un error del juego, no una decisión: la capa existe desde B106 y nunca tuvo dibujo. Esta fase se lo da.
+**La interferencia ya se ve** (B143), con tu `rasgado`. Lo demás es provisional: la nieve y el apagón están hechos con código. Las imágenes de arriba son de antes.
 
 ### El cambio de canal
 
@@ -339,6 +341,8 @@ Cada diario necesita **su propia técnica**. Es lo que los hará distintos de ve
 
 ## Fase 6 · Los poderes
 
+**Ya se juegan con arte provisional** (B143 y B144): el Guitarrazo es tuyo; las madejas, el churrasco y los fajos los pintó Claude con código, sin poses nuevas. Juégalos antes de dibujar: lo que funciona es el ritmo y el chiste. Tú pones las poses y el dibujo.
+
 ![Hoy](referencias/encargo-5/hoy-poderes.webp)
 
 Lo pidió Simón:
@@ -449,9 +453,9 @@ Lo que yo sumaría para que se sienta como un juego grande. Es propuesta: Simón
 
 ## Lo que tiene que confirmar Simón
 
-1. Las cuatro láminas de la fase 1 y la estatua viviente, una por una.
-2. El poder de La Soa Jané, con las tres ideas dibujadas.
-3. Los nombres: «Guitarrazo», «Madejazo», «Italiano» y «Lluvia de billetes».
+1. El Guitarrazo de La Mon, ya dentro del juego.
+2. Qué luchador nuevo se completa primero.
+3. Los nombres: «Madejazo», «Italiano» y «Lluvia de billetes».
 4. Que el churrasco llegue más lejos que la puerta: 300 en vez de 180. Con el alcance de hoy no alcanza a volar.
 5. Si la Universidad Católica entra con su propia cuadra: alarga un poco más la calle.
 6. Los dos zombis nuevos de la Alameda, y qué entra de la fase 8.
@@ -459,61 +463,43 @@ Lo que yo sumaría para que se sienta como un juego grande. Es propuesta: Simón
 ## Mensaje para copiar
 
 ```text
-Eres el ilustrador de «Zombies en el 18» (18Z), un juego de peleas arcade chileno para celular.
-Tu tarea es llevar su arte al siguiente nivel, por fases. Nada avanza sin mi aprobación.
+La fase 1 quedó muy bien y ya está dentro del juego, en el enlace de pruebas:
+https://18-z-pruebas.vercel.app
+Juégalo antes de seguir: la estatua, el zombi de la alcantarilla, el Guitarrazo de La Mon, la
+interferencia, las 08:12, el caso de la lechuga y el rastro verde. Si algo se ve peor que en tu
+muestra, dilo.
 
-Repositorio: https://github.com/valdivix-coder/18Z, rama arte/maestro. Se juega en https://18-z.vercel.app
-Lee completo arte/ENCARGO-5.md y mira las imágenes de arte/referencias/encargo-5/.
-Si no puedes abrir el repositorio, usa el kit adjunto: trae el encargo en PDF, las plantillas,
-las hojas de los ocho luchadores y cómo se ve todo hoy.
+Actualiza tu rama arte/encargo-5 con lo último de arte/maestro y vuelve a leer arte/ENCARGO-5.md:
+es la cuarta versión. Sigue por aquí, en este orden:
 
-Parte por la FASE 1, las primeras versiones.
+A) FASE 2, el reportaje inicial. Faltan 12 piezas, de las 13:05 a la carta de ajuste. Parte por las
+   13:05 y muéstrame esa antes de seguir. La 08:12 es la vara: la misma luz pensada, gente viva y un
+   chiste que se entienda sin leer. Cada pantalla es más oscura que la anterior.
+   Dos piezas chicas que hoy están provisionales: interferencia/ruido y alameda/estatua-cosas.
 
-A) Cuatro luchadores nuevos. Son caricaturas de personas públicas chilenas:
-   1. La Soa Jané: Jeannette Jara. Dibuja en chico tres ideas de poder: hace bailar a los zombis,
-      les toca la hora de salida, o les lanza porotos con cucharón.
-   2. El Papito: Franco Parisi. Lanza pañales sucios.
-   3. La Abuela: Pamela Jiles. Lanza plumas rosadas.
-   4. La Fiera: Pamela Díaz. Lanza una gallina blanca que cacarea.
-   Antes de dibujar, busca al menos ocho fotos de 2025 y 2026 de cada persona y dos videos. Anota los
-   enlaces, elige los tres rasgos que un chileno reconocería al tiro y exagera solo esos.
-   Muéstrame una lámina por persona, en el estilo del juego: cuerpo entero en guardia, busto grande,
-   dos gestos, su poder, sus colores, y en chico al lado de La Mon. Caricatura con cariño: nada
-   degradante ni sexual, sin logos ni nombres reales. Espera mi visto bueno en cada una.
+B) FASE 7, los cuatro luchadores completos. Sus láminas y sus poderes ya están aprobados: La Soa Jané
+   con el Guaguazo, El Papito con el Pañalazo, La Abuela con el Plumazo y La Fiera con el Lanzamiento de
+   gallina. Empieza por uno solo y muéstramelo completo: retrato, hoja, caminar, torsos, brazos,
+   agarres, bateo-piernas, poder y objeto. Cuando ese pelee en el juego, sigues con el siguiente.
+   La cara no cambia ni un rasgo respecto de su lámina.
 
-B) Cinco muestras, para fijar el nivel:
-   1. La primera pantalla del reportaje, 08:12: mañana fresca, oficinistas en fila con el celular;
-      uno está verde y el de atrás le ofrece su café.
-   2. La interferencia al cambiar de canal.
-   3. La estatua viviente: una persona pintada de verde y disfrazada de la Estatua de la Libertad, sobre
-      un cajón, frente a la Universidad de Chile. Zapatillas que asoman, corona de cartón. Está quieta
-      hasta que le dejan un billete en el tarro; entonces saluda como robot y los zombis se quedan
-      mirándola. Muéstrame primero la pose quieta y la del saludo, en la calle y junto a La Mon.
-   4. Un zombi que sale de una alcantarilla en la Alameda.
-   5. La Mon golpeando con una guitarra acústica.
+Si puedes trabajar en una sola cosa, que sea la A.
 
-Después vienen, en orden: el reportaje completo, la interferencia y las transmisiones, la Alameda, los
-diarios y los poderes. En la Alameda refuerza los lugares reales, siempre en el estilo del juego: la
-Casa Central de la Universidad de Chile con Andrés Bello, San Francisco, la Casa Central de la Católica
-con su Cristo, la Torre Entel a lo lejos, y detalles de vereda como el carrito de mote con huesillo.
-Busca cinco fotos de cada lugar antes de dibujarlo. El plano de la calle se llama guia-calle. La Tía
-Evelyn tira madejas de lana, El Boris tira churrascos italianos, Tatán lanza fajos de billetes y El Toño
-usa el mismo rayo morado que Falsate.
-
-Reglas: no cambies las caras ya aprobadas. Sin letras ni logos en los dibujos del juego. Respeta las
-medidas y las zonas de cada plantilla. No cambies nada del código.
-Sube a una rama nueva, arte/encargo-5, solo dentro de arte/entregas/. Nunca a main.
+Reglas de siempre: no cambies las caras ya aprobadas. Sin letras ni logos en los dibujos del juego.
+Respeta las medidas y las zonas de cada plantilla. No cambies nada del código.
+Sube a arte/encargo-5, solo dentro de arte/entregas/. Nunca a main.
 Antes de mostrarme una pieza, pásala por: python3 herramientas/encargo.py revisar
 Muéstrame todo al tamaño de un teléfono, junto a lo de hoy, y dime qué no te convence.
+Repositorio: https://github.com/valdivix-coder/18Z
 ```
 
 ## Para quien integre (Claude, no el ilustrador)
 
 1. `git fetch origin arte/encargo-5`, revisar que solo cambie `arte/entregas/` y correr `python3 herramientas/encargo.py revisar`.
 2. **Noticias:** reducir a 1600 × 675 y guardar con nombre **nuevo** (el arte se guarda por nombre en los teléfonos). `fondo()` y `precarga` en `game/historia.js`; la capa de gente va después de los zombis. Subir «ENLACE PENDIENTE» al cielo de la 22:30. `final()` usa los mismos fondos: dejarle los de hoy mientras siga en pausa.
-3. **Interferencia:** `#lecEstatica` y `.h-nieve` en `historia.css` **no tienen `background-image`**: por eso no se ve nada. Agregar a `test-historia` que la capa tenga dibujo y se vea, no solo que suene. Con movimiento reducido, corte directo.
-4. **Alameda:** la estatua es `assets/estatua-01.webp`, con sus recortes en `CUADROS` y el guion en `GUION`, dentro de `game/estatua.js`: la celda 10 es nueva y va entre el saludo y la pose. Los lugares entran por `views` en `game/stages.js`; `lugar-chile` reemplaza a `assets/alameda-chile-01.webp` a 1254 × 413, y `lugar-uc` pide correr otra vez la calle: subir `MAPA` y migrar lo tirado, como en la B142. El caos provisional vive en `game/calle.js` (`COSAS` dice qué hay y dónde; `test-entradas` vigila que no tape diarios, letreros ni la bajada al Metro). La micro `caos-1` va donde hoy está la de `COSAS`, o se corre también `Calle.TECHO`, porque de ahí saltan. Las entradas, en `postura` de `game/entradas.js`: cuatro cuadros en vez del giro. Sacar `assets/caos-01.webp` al final.
+3. **Interferencia:** hecha en la B143 con `rasgado` (`hCambio` y `hCorteA`, `B` y `C` en `historia.css`; `CORTE` en `game/historia.js`). `ruido` reemplaza a `assets/vispera/nieve-01.webp`, y `apagon` a la línea dibujada con un degradado al comienzo de `hCambio`. `test-laminas` vigila que se vea y que no haya destellos.
+4. **Alameda:** la estatua y la alcantarilla ya entraron (B143, `arte/maquetas/encargo5/integra.py`). `estatua-cosas` reemplaza al cajón y los tarros de `arte/maquetas/alameda/estatua-cosas.png`. Los lugares entran por `views` en `game/stages.js`; `lugar-chile` reemplaza a `assets/alameda-chile-01.webp` a 1254 × 413, y `lugar-uc` pide correr otra vez la calle: subir `MAPA` y migrar lo tirado, como en la B142. El caos provisional vive en `game/calle.js` (`COSAS` dice qué hay y dónde; `test-entradas` vigila que no tape diarios, letreros ni la bajada al Metro). La micro `caos-1` va donde hoy está la de `COSAS`, o se corre también `Calle.TECHO`, porque de ahí saltan. Las dos entradas que faltan van como la alcantarilla: una serie en `game/laminas.js` y una rama en `sprite()`. Sacar `assets/caos-01.webp` al final.
 5. **Diarios:** cambiar `foto(...)` y `figura(...)` por la imagen de cada portada. El papel, con `mix-blend-mode:multiply` sobre `.h-diario`; medir otra vez el contraste de las letras.
-6. **Poderes:** los números de `powers` no se tocan, salvo el alcance de El Boris si Simón lo confirma. El Toño ya usa `rayo` (B141). El daño del Madejazo llega de una vez: la madeja tiene que cruzar en seis pasos o menos, o el zombi cae antes de que lo toque.
+6. **Poderes:** el Guitarrazo es el molde: `guitarrazo`, `poseGuitarra` y `pasosPoder` en `demo.js`, y sus series en `game/laminas.js`. Las madejas, el churrasco y los fajos viven en `game/poderes.js` con arte provisional: reemplazar `assets/poderes-01.webp` y su tabla, y sumar las poses. Los números de `powers` no se tocan, salvo el alcance de El Boris si Simón lo confirma. El Toño ya usa `rayo` (B141). El daño del Madejazo llega de una vez: la madeja tiene que cruzar en seis pasos o menos, o el zombi cae antes de que lo toque.
 7. **Luchadores nuevos:** lista de alta en [EN-PAUSA.md](../plan/EN-PAUSA.md). La grilla pasa a 6 × 2.
 8. Medir memoria en WebKit (tope 1.000 MB), sellar, regresión completa, partidas guardadas y enlace de pruebas.

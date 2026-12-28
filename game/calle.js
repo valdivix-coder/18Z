@@ -15,7 +15,7 @@ const Calle=(()=>{
     [2716,'barricada',1,[[0,-26,38]],[0,-70,28]],
     [3240,'quemado',0,[[-50,-46,34]],[-50,-84,30]],
     [3700,'barricada',0,[[0,-26,36]],[0,-68,28]],
-    [4760,'micro',0,[[-172,-96,52],[-112,-104,28],[-190,-30,34],[-138,-176,40]],[-160,-200,50]],
+    [4760,'micro',0,[[-172,-94,60],[-112,-102,32],[-186,-28,42],[-138,-174,46]],[-160,-200,50]],
     [5970,'quemado',1,[[50,-46,34]],[48,-86,30]],
     [6540,'barricada',0,[[-6,-26,36]],[-6,-66,28]],
     [6900,'auto',0,[[-14,-56,44],[64,-40,22],[-84,-34,18]],[-8,-100,42]],
@@ -26,23 +26,6 @@ const Calle=(()=>{
   ];
   const TECHO=PIE-196;                            // por donde se camina arriba de la micro
   const h=n=>{const s=Math.sin(n*127.1+31.7)*43758.5453;return s-Math.floor(s);};
-  function lengua(ctx,w,alto,k,cuadro,n){         // una silueta de fuego: lenguas disparejas arriba y panza redonda abajo
-    ctx.beginPath();ctx.moveTo(-w/2,-alto*.1);
-    for(let i=0;i<n;i++){
-      const a=-w/2+w*i/n,b=a+w/n,c=1-Math.abs((i+.5)/n*2-1),v=h(cuadro*.91+i*13+k*5),m=(a+b)/2+(h(cuadro*7+i*3+k)-.35)*w/n*.9,t=alto*(.34+.5*c+.34*v*(.4+c));
-      ctx.bezierCurveTo(a-w*.02,-t*.5,m-w/n*.32,-t*.62,m,-t);ctx.bezierCurveTo(m+w/n*.1,-t*.6,b+w*.03,-t*.45,b,-alto*(i<n-1?.16+.12*c:.1));
-    }
-    ctx.bezierCurveTo(w*.56,alto*.1,w*.2,alto*.13,0,alto*.13);ctx.bezierCurveTo(-w*.2,alto*.13,-w*.56,alto*.1,-w/2,-alto*.1);ctx.closePath();
-  }
-  function llamas(ctx,x,y,t,cuadro){
-    ctx.save();ctx.translate(x,y);ctx.lineJoin='round';
-    for(const [k,ka,col] of [[1,1,'#c93a1a'],[.8,.78,'#f2701d'],[.58,.55,'#ffb13a'],[.32,.32,'#ffe68c']]){
-      lengua(ctx,t*1.5*k,t*1.5*ka,k,cuadro,k>.6?6:k>.4?4:3);
-      if(k===1){ctx.strokeStyle='#2a1016';ctx.lineWidth=3.5;ctx.stroke();}
-      ctx.fillStyle=col;ctx.fill();
-    }
-    ctx.restore();
-  }
   function humo(ctx,hoja,x,y,t,paso,semilla){
     if(!hoja)return;const [sx,sy,sw,sh]=PIEZAS.humo;
     ctx.save();
@@ -93,8 +76,9 @@ const Calle=(()=>{
       const x=mx-cam,l=al?-1:1;if(x<-330||x>1290)return;
       humo(ctx,hoja,x+hu[0]*l,PIE+hu[1],hu[2],paso,h(i));
       fuegos.forEach(([dx,dy,t],j)=>{
-        const fx=x+dx*l,fy=PIE+dy,q=ctx.createRadialGradient(fx,fy-t*.4,2,fx,fy-t*.4,t*2.3);q.addColorStop(0,'#ffb04a52');q.addColorStop(1,'#ff7a1f00');ctx.fillStyle=q;ctx.fillRect(fx-t*2.3,fy-t*2.7,t*4.6,t*4.6);
-        llamas(ctx,fx,fy,t,Math.floor(paso/6)+i*31+j*17);
+        const fx=x+dx*l,fy=PIE+dy,s=i*3.1+j*1.7;
+        Fuego.luz(ctx,fx,fy-t*.5,t*2.5);if(!j)Fuego.luz(ctx,x,PIE+6,t*3.1,.5);      // también se ilumina la calle
+        Fuego.llama(ctx,fx,fy,t,paso,s);if(!quieto)Fuego.chispas(ctx,fx,fy,t,paso,s,t>30?6:3);
       });
     });
     if(quieto)return;
@@ -104,5 +88,7 @@ const Calle=(()=>{
       ctx.globalAlpha=.8;ctx.save();ctx.translate(x,y);ctx.rotate(g);ctx.scale(1,.35+.65*Math.abs(Math.sin(paso*.07+i)));ctx.fillStyle='#1a101e90';ctx.fillRect(-8,-5.5,16,11);ctx.fillStyle='#e6d7bd';ctx.fillRect(-7,-4.5,14,9);ctx.restore();}
     ctx.restore();
   }
-  return {fondo,suelo,fuego,cuanto,COSAS,PIEZAS,TECHO,PIE};
+  // Cuánto se oye el fuego desde aquí: manda la fogata más cercana, y las grandes se oyen de más lejos.
+  const lumbre=(r,p)=>Math.max(0,...COSAS.map(([x,,,f])=>f[0][2]/42*(1-Math.abs(x-r.cam-p.x)/620)));
+  return {fondo,suelo,fuego,lumbre,cuanto,COSAS,PIEZAS,TECHO,PIE};
 })();

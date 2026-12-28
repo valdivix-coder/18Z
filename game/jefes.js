@@ -243,10 +243,7 @@ const Jefes=(()=>{
     LUCIA.carriles.forEach((y,i)=>{
       if(i===libre)return;
       for(let j=0;j<11;j++){
-        const fx=60+j*38,osc=quieto?0:Math.sin(paso*.55+j*1.9+i)*9,r=15+j*1.7;
-        for(const [q,c] of [[1.35,'#7d1410'],[1.05,'#ed4a1e'],[.72,'#ffb02e'],[.36,'#fff3b0']]){
-          ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(fx-r*q,y+6);ctx.quadraticCurveTo(fx-r*q,y-r*q*1.1,fx+8+osc*q,y-r*q*2.1);ctx.quadraticCurveTo(fx+r*q,y-r*q*.9,fx+r*q,y+6);ctx.closePath();ctx.fill();
-        }
+        Fuego.llama(ctx,60+j*38,y+3,24+j*2.5,quieto?0:paso,j*1.9+i*7);       // la misma llama de la calle, más alta mientras más lejos
       }
     });
     ctx.restore();

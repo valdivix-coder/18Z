@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """La estatua viviente frente a la Universidad de Chile (B142): una persona pintada de verde bronce, arriba de un cajón de feria, con su tarro.
     python3 estatua.py muestra salida.png [cuadros]     mira los cuadros
-    python3 estatua.py juego                            escribe assets/estatua-01.webp y la tabla CUADROS de game/estatua.js
-Mismo pintor que quienes ayudan. Origen: el suelo, al centro del cajón. Es arte provisional: lo reemplaza `alameda/estatua` del encargo nº 5."""
+    python3 estatua.py juego x cajon,tarro              escribe estatua-cosas.png: el cajón y los tarros, que siguen siendo provisionales
+Mismo pintor que quienes ayudan. Origen: el suelo, al centro del cajón. Desde la B143 las poses son las del ilustrador (arte/entregas/alameda/estatua.png): estas quedan de referencia."""
 import json, os, re, sys
 from multiprocessing import Pool
 A = os.path.dirname(os.path.abspath(__file__)); [sys.path.insert(0, os.path.join(A, d)) for d in ('../ramadas', '../refuerzos')]
@@ -91,5 +91,7 @@ if __name__ == '__main__':
         for k, (nom, i, o) in enumerate(ims): H.paste(i, (int(w * (k % n) + w / 2 + o[0] * ESC), int(460 * (k // n) + 435 - o[1] * ESC)), i)
         H.save(sys.argv[2])
     else:
-        W, T = hoja(ims); f = RAIZ + '/assets/estatua-01.webp'; W.save(f, quality=88, method=6, exact=False); j = RAIZ + '/game/estatua.js'; s = open(j, encoding='utf-8').read()
-        s = re.sub(r'/\*estatua\*/.*?/\*fin\*/', lambda _: '/*estatua*/const CUADROS=' + json.dumps(T, separators=(',', ':')) + ';/*fin*/', s, flags=re.S); open(j, 'w', encoding='utf-8').write(s); print(W.size, os.path.getsize(f))
+        # solo el cajón y los dos tarros, en fila: las poses ya son las del ilustrador (B143) y las arma ../encargo5/integra.py
+        cosas = [i for n, i, _ in ims if n in ('cajon', 'tarro0', 'tarro1')]; B = Image.new('RGBA', (sum(i.width + 2 for i in cosas) - 2, max(i.height for i in cosas))); x = 0
+        for i in cosas: B.paste(i, (x, 0)); x += i.width + 2
+        B.save(A + '/estatua-cosas.png'); print(B.size)

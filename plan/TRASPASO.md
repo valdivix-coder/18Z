@@ -1,5 +1,37 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B144 · Madejas, churrascos y billetes; y unas Ramadas con gente (27 dic).** Simón: «Publica y sigamos avanzando mientras puedo acceder de nuevo al modelo ilustrador». **Va en el enlace de pruebas; la pública es la B143.**
+
+- **Los tres poderes que pidió Simón** ya no son la escoba, la puerta y el anillo de luz (`game/poderes.js`):
+  - **La Tía Evelyn, «Madejazo»:** tres madejas ruedan y dejan su hebra. Quien cae queda enredado en lana hasta que se levanta.
+  - **El Boris, «Italiano»:** un churrasco vuela y revienta en la cara del primero. Le queda la palta puesta y dice «¡MMM!».
+  - **Tatán, «Lluvia de billetes»:** dos tandas de siete fajos que revientan en billetes. El billete es inventado: un copihue, sin retrato ni banco.
+  - Lo que lanzan se ve en el puño mientras cargan, y nunca tapa la cara. **Daño, alcance y tiempos no cambiaron:** `powers` es el mismo.
+- **Es arte provisional**, pintado aquí: `python3 arte/maquetas/poderes/objetos.py juego` escribe `assets/poderes-01.webp` y la tabla de recortes. Las poses siguen siendo las de siempre. Todo lo reemplaza la fase 6 del encargo.
+- **Las Ramadas estaban vacías:** 11 zombis, un minuto de juego y 8 de daño a quien juega bien. Después de la Alameda de la B141, la tercera etapa era la más corta y fácil. Ahora son **49**, en dos y tres oleadas por puerta, hasta seis a la vez, con las mismas reglas de la Alameda (`TOPE`, `MANOS`, `RITMO`, zarpazo y puño que no corta un golpe ya avisado). Algunos curados están tirados en el pasto y se levantan; otros saltan del techo de una ramada.
+- **Cuánto cambió, con jugadores simulados:** quien juega mal recibe 145 de daño (96 en la Alameda) y quien juega bien, 54 (66). Los dos terminan. No usan las armas que hay en el suelo, así que una persona la tendrá más fácil. **Son robots, no personas.**
+- **Las Ramadas siguen cerradas al público** (`ETAPAS_LISTAS=2`): se juegan desde el selector de PRUEBAS. Abrirlas lo decide Simón.
+- **Ordenado:** cómo se arma una oleada y quién sale de la calle vive ahora en `game/entradas.js` (`oleada`, `salidas`, `tendidos`), y lo usan la Alameda y las Ramadas.
+- **Decidido por mí, sin confirmar:** los nombres «Madejazo», «Italiano» y «Lluvia de billetes», los tres sonidos, el «¡MMM!» y cuántos zombis trae cada puerta. El tramo «Feria de volantines y comida» se llama «Feria de volantines»: el nombre largo se salía del marcador.
+- **Por confirmar con Simón:** que el churrasco llegue a 300 en vez de 180. Con el alcance de hoy casi no alcanza a volar. Es un número: `powers.portazo.reach`.
+- **Pruebas:** `test-lanzados` es nueva. **Regresión completa:** 57 de 59 suites. `test-metro` y `test-fonda` avisaron que el motor usaba un dato de las Ramadas sin marcarlo como opcional (`techo`); se corrigió y se repitieron esas dos, `test-ramadas`, `test-entradas` y `test-lanzados`, y pasan. Las otras 54 no se repitieron: desde entonces, del juego solo cambió esa línea. **37 mutaciones:** a la primera cayeron 33. Por tres se reforzó `test-lanzados`, y una no cambiaba nada, porque otra condición ya lo impedía. **Memoria** (WebKit): Ramadas 847 MB y Fonda 937, bajo 1.000. **42 partidas guardadas en la B143** se abren iguales. **NO hecho:** teléfono real, y nadie ha escuchado los sonidos nuevos.
+
+**B143 · Entra la primera entrega del ilustrador (27 dic).** Pedido de Simón: «Códex realizó cambios con su modelo ilustrador. ¿Crees responsable el implementarlos? Si es así, hazlo». **Publicada en `main` el 27 de diciembre** (`142ed49`, sello `d3fb0c93ba0e`), con autorización de Simón.
+
+- **Veredicto: sí, con un límite.** La rama `arte/encargo-5` solo cambia `arte/entregas/`, y sus piezas calzan con las plantillas. Entra lo terminado. **Los cuatro luchadores nuevos no:** de cada uno hay una lámina aprobada, y para pelear faltan sus hojas (fase 7).
+- **Todo se integra con un comando:** `python3 arte/maquetas/encargo5/integra.py` lee `arte/entregas/`, escribe las hojas en `assets/` y las tablas de recortes entre marcas en `game/estatua.js` y `game/laminas.js`. El dibujo de las piezas nuevas vive en `game/laminas.js`, sin ninguna regla.
+- **La estatua:** la ilustrada, con un gesto más: se arregla la corona antes de volver a su pose. Mismos tiempos.
+- **La alcantarilla:** cuatro cuadros en los pasos de siempre, con una sola tapa a la vista en todo momento. Si le pegan a medio salir, el hierro queda en la calle y se cierra solo. Siempre sale el oficinista.
+- **El Guitarrazo de La Mon** (antes «Voz de trueno»): mismo daño, alcance y tiempos. `poseGuitarra` elige el dibujo; quien recibe un golpe, camina o esquiva vuelve a la hoja normal en ese paso. **Su nota lo daba «para aprobación»**: lo tiene que mirar Simón.
+- **El cambio de canal por fin se ve.** Desde la B106 sonaba y no tenía dibujo. De día se corta limpio, al atardecer se ensucia y de noche se rompe (`CORTE` en `game/historia.js`). Sin destellos; con movimiento reducido, corte directo.
+- **08:12:** la calle y la fila de oficinistas nuevas, con un zombi del juego atrás.
+- **El caso de la lechuga** ([anexo](../arte/entregas/ENCARGO-5-ANEXO-V17.md)): la segunda tele es el Semanario Paranormal, y la última hoja del quiosco ofrece «VER EXTRA». El extra no cuenta como portada ni como pista, y su comentario cambia si se vio la tele. En esa hoja, «VER EXTRA» toma el lugar de «SALTAR», que hacía lo mismo que salir.
+- **La pista del V-17:** hilo, charco y gotas en la Alameda, el cartel «AGUA LIMPIA ¡AHORA!» en la plaza, y el papel de la llave en Los Héroes y Toesca. Es solo fondo.
+- **Provisional, hecho por mí con código:** la nieve de la interferencia, el apagón del comienzo del cambio de canal, y el cajón y los tarros de la estatua. Llegan con las fases 3 y 4.
+- **Decidido por mí, sin confirmar:** el sonido de la guitarra, que el acorde asome mientras carga, y el lugar exacto de los papeles. En Toesca el papel quedó bajo «EN TOMA» para no tapar el mural.
+- **Falla antigua, corregida** (desde F02): el lingote que sale del puño no se volteaba ni cambiaba de tamaño con la distancia; la orden había quedado dentro de un comentario.
+- **Pruebas:** `test-laminas` es nueva (40 comprobaciones). **Regresión completa** sobre `3e81be0`: 58 de 58 suites. **27 mutaciones:** a la primera cayeron 22; las otras cinco mostraron que la prueba nueva era floja (miraba lo que se pedía dibujar y no lo que llegaba al lienzo), se reforzó y ahora caen todas. Desde esa regresión el juego no cambió, solo esa prueba. **Memoria** (WebKit): Alameda 655 MB y Fonda 945, bajo 1.000. **42 partidas guardadas en la B142** se abren iguales. **NO hecho:** teléfono real, y nadie ha escuchado la guitarra.
+
 **B142 · La estatua viviente y una calle con lugares reales (26 dic).** Pedido de Simón. **Publicada en `main` el 26 de diciembre** (`d8bb8ed`, sello `fa82b04779cf`), junto con la B141 y con autorización de Simón.
 
 - **La estatua viviente** (`game/estatua.js`, x 2440): alguien pintado de verde, disfrazado de la Estatua de la Libertad, frente a la Universidad de Chile. Quieta hasta que le dejan un billete con el mismo botón de leer (`lugarLectura` devuelve `estatua`), **también en plena pelea**. Los billetes son los que se rescatan rompiendo la caja ($100) y los televisores ($500): hay cuatro, y sale primero el más chico.

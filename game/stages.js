@@ -1,7 +1,7 @@
 // 18Z · La posición del jugador en el mundo equivale a cámara + x de pantalla.
 const Alameda=(()=>{
-  // B141: quien no llega caminando por el borde sale de la calle misma (game/entradas.js). `x` es del mundo: el tendido y la tapa se ven desde antes.
-  const SALE=(role,de,x,y,espera=0)=>({role,de,x,y,espera});
+  // B141: quien no llega caminando por el borde sale de la calle misma (game/entradas.js): el tendido y la tapa se ven desde antes.
+  const {SALE}=Entradas;
   const map=[
     ['moneda','La Moneda',1600,570,0,[['walk','walk','walk'],['walk',SALE('walk','suelo',840,446),'walk']]],
     // B142: 1.200 más de calle, con la Casa Central y San Francisco. La pelea del Centro es frente a la Universidad de Chile, donde está la estatua viviente.
@@ -10,8 +10,17 @@ const Alameda=(()=>{
     ['plaza','Plaza Baquedano',2200,1170,2,[['walk','runner',SALE('walk','suelo',7390,446),'walk',SALE('heavy','suelo',6970,410)],['heavy',SALE('walk','tapa',7180,440),'runner','walk','runner'],['runner','walk','heavy','runner','walk','walk']]],
     ['metro','Metro Baquedano',1100,410,3,[['walk','runner',SALE('walk','suelo',8890,448),'heavy','walk','runner'],['paco',SALE('walk','tapa',8530,446,200),SALE('walk','suelo',9010,408,420),'walk']]]
   ];
+  // B145 · Entre puerta y puerta, una pantalla más (game/cercos.js). Van donde la calle quedaba vacía, lejos de lo que hay que leer.
+  const CERCOS=Cercos.lista([
+    [1,1400,['walk','walk','runner']],
+    [2,3060,['walk','runner',SALE('walk','suelo',3390,446)]],
+    [2,3890,['heavy','walk','runner','walk']],
+    [3,5500,['walk',SALE('walk','tapa',5740,440),'runner','walk']],
+    [3,6330,['runner','walk','heavy','walk']],
+    [4,7890,['walk','runner','walk','runner']]
+  ]);
   // Las bajas que puede traer un control de cada tramo: desde las de antes de la B141, que eran menos, hasta las de ahora.
-  const BAJAS=[[0,3,7,13,20,23],map.reduce((v,m)=>[...v,v.at(-1)+m[5].flat().length],[0])];
+  const BAJAS=[[0,3,7,13,20,23],map.reduce((v,m,i)=>[...v,v.at(-1)+m[5].flat().length+Cercos.gente(CERCOS,i)],[0])];
   let length=0;
   const sectors=map.map(([id,name,width,gate,tile,waves],i)=>{
     const start=length;
@@ -22,7 +31,7 @@ const Alameda=(()=>{
   const get=id=>sectors.find(s=>s.id===id)??null;
   const BOCA=8738;      // centro de la escalera del Metro en el dibujo
   const last=sectors.length-1,limit=length-960;
-  const ASSETS=['alameda-oriente','alameda-comercio','alameda-centro','caos-01','publico-01','alameda-chile-01','estatua-01'];
+  const ASSETS=['alameda-oriente','alameda-comercio','alameda-centro','caos-01','publico-01','alameda-chile-01','estatua-02','alcantarilla-01','v17-01'];
   const key='18z.run.v1.',MAPA=2,CORRE=1200;      // `mapa` 2: la calle de la B142. Lo que un control viejo dejó tirado más allá de la Biblioteca se corre con ella
   const memory=new Map();
   function fresh(id){
@@ -78,6 +87,7 @@ const Alameda=(()=>{
     r.cam=Math.min(limit,Math.max(0,r.cam+move));
     player.x=world-r.cam;
     const gate=sectors[r.safe.index]?.gate;
+    if(Cercos.llega(CERCOS,r,world))return true;
     if(world>=gate){r.locked=true;return true;}
     if(r.respiro>0)r.respiro--;       // tras leer, un momento en la calle: que se vea adónde ir
     else if(r.safe.index>last&&r.safe.papel&&(world>=limit+520||(Math.abs(world-BOCA)<72&&player.y<404)))r.stairs=1;      // sin leer el papel no se baja: nadie sabría adónde ir
@@ -559,7 +569,7 @@ const Alameda=(()=>{
     }
     if(origin+960>BCD.x-64&&origin<BCD.x+204)bcd(ctx,BCD.x-origin);
     if(origin+960>MURO.x&&origin<MURO.x+MURO.w)muro(ctx,MURO.x-origin,art);
-    const caos=art[4+ASSETS.indexOf('caos-01')];Calle.fondo(ctx,r,caos);
+    const caos=art[4+ASSETS.indexOf('caos-01')];Calle.fondo(ctx,r,caos);Laminas.letrero(ctx,art[4+ASSETS.indexOf('v17-01')],origin);
     const shade=ctx.createLinearGradient(0,0,0,540);
     shade.addColorStop(0,'#0f082c80');shade.addColorStop(.38,'#13072710');shade.addColorStop(1,'#1508267a');
     ctx.fillStyle=shade;ctx.fillRect(0,0,960,540);
@@ -569,7 +579,9 @@ const Alameda=(()=>{
       ctx.fillStyle='#e7bb96aa';ctx.fillRect(x+21,506,52,5);
     }
     Calle.suelo(ctx,r);
-    for(const q of tapas(r)){const x=q.x-origin;if(x>-60&&x<1080)Entradas.alcantarilla(ctx,x,q.y+3,.98,q.desde==null?null:(r.paso||0)-q.desde);}
+    const pista=art[4+ASSETS.indexOf('v17-01')],hierro=art[4+ASSETS.indexOf('alcantarilla-01')];Laminas.rastro(ctx,pista,origin);
+    for(const q of tapas(r)){const x=q.x-origin;if(x<-110||x>1080)continue;const t=q.desde==null?null:(r.paso||0)-q.desde;
+      if(hierro)Laminas.hierro(ctx,hierro,x,q.y,.98,t,r.salioCara?.[q.clave]||-1,r.saliendo?.includes(q.clave));else Entradas.alcantarilla(ctx,x,q.y+3,.98,t);}
     Calle.fuego(ctx,r,caos);
     dibujaDecorado(ctx,r);
     if(r.stairs>75){
@@ -588,24 +600,15 @@ const Alameda=(()=>{
     }
     ctx.restore();
   }
-  // Como suben las oleadas: por el canto de la pantalla, alternando lado.
-  // Vivia en `spawn()`, y ahi no podia ser de otra manera para un vagon.
-  // B141: con asistencia vienen a lo más tres por oleada, como antes.
-  function wave(r,n,side,steps,facil){
-    const i0=r.safe.index,todos=sectors[i0].waves[n-1]||[],fijos=todos.filter(q=>q.de).length;
-    let libres=facil?Math.max(1,3-fijos):9;const group=todos.filter(q=>q.de||libres-->0);
-    return group.map((q,i)=>({role:q.role||q,edge:i%2&&i0? -side:side,
-      at:steps+[0,36,82,120,156,190][i]+(q.espera||0),y:q.y||[408,450,390,429,440,400][i],...(q.de?{de:q.de,mx:q.x,clave:i0+'.'+q.x}:null)}));
-  }
+  const wave=(r,n,side,steps,facil)=>Entradas.oleada(Cercos.olas(r,sectors[r.safe.index])[n-1]||[],r.safe.index,side,steps,facil);
   // Cuántos caben a la vez y cuántos pueden atacar a la vez. Entre dos avisos pasan siempre SEPARA pasos (demo.js): los dos se pueden esquivar.
   const TOPE=[3,4,5,6,5,3],MANOS=[1,2,2,3,2,1];
   // El paso de los que caminan, por tramo, y desde dónde ya no basta con el puño para cortarles el golpe (damage() en demo.js).
   const RITMO=[1,1.2,1.35,1.45,1.4,1];
   const tope=r=>TOPE[r.safe.index]||3,manos=r=>MANOS[r.safe.index]||1,ritmo=r=>RITMO[r.safe.index]||1,firmes=r=>r.safe.index>1,abalanza=r=>r.safe.index>0;
   // Los que todavía están tirados en la vereda y las alcantarillas, con el paso en que se abrió cada una.
-  const calle=sectors.flatMap((s,i)=>s.waves.flat().filter(q=>q.de).map(q=>({...q,i,clave:i+'.'+q.x})));
-  const tendidos=r=>calle.filter(q=>q.de==='suelo'&&q.i>=r.safe.index&&!r.salio?.[q.clave]);
-  const tapas=r=>calle.filter(q=>q.de==='tapa').map(q=>({x:q.x,y:q.y,desde:r.salio?.[q.clave]??null}));
+  const calle=Entradas.salidas(sectors,CERCOS),tendidos=r=>Entradas.tendidos(calle,r);
+  const tapas=r=>calle.filter(q=>q.de==='tapa').map(q=>({x:q.x,y:q.y,clave:q.clave,desde:r.salio?.[q.clave]??null}));
   function pista(r,tactil){
     if(r.stairs)return 'LÍNEA 1   /   DIRECCIÓN SAN PABLO';
     if(r.safe.index===5)return r.safe.papel?'ACÉRCATE A LAS ESCALERAS DEL METRO   ▾':'SE LE CAYÓ UNA CARTA   /   ACÉRCATE A LEERLA';
@@ -621,8 +624,8 @@ const Alameda=(()=>{
     return [next?'PASO LIBRE   /   '+next.name.toUpperCase()+'  ▸':'CAYÓ PACO ZOMBIE   /   ALGO SE LE SALIÓ DEL BOLSILLO',110];
   }
   const avance=(r,player)=>(r.cam+player.x)/length;
-  return {id:'alameda',etapa:1,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,recogidas,cobre:COBRE,visita:VISITA,ofertas,billetes,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
-    back,front,wave,tope,manos,ritmo,firmes,abalanza,tendidos,tapas,BAJAS,pista,aviso,avance,publico:'calle',
+  return {id:'alameda',etapa:1,lumbre:Calle.lumbre,boca:BOCA,sectors,get,length,load,save,create,travel,golpeObjeto,recoger,soltarBaston,recogidas,cobre:COBRE,visita:VISITA,ofertas,billetes,tomarArma,dibujaArma,armas:ARMAS,limpiarArma,vuelto,vueltoCompleto,fotografiar,decorado:DECO,VUELTO_MAX,limpiarDeco,visible,gam,lugar,portadas:PORTADAS,muro:MURO,bcd:BCD,
+    back,front,wave,cercos:CERCOS,tope,manos,ritmo,firmes,abalanza,tendidos,tapas,BAJAS,pista,aviso,avance,publico:'calle',
     senal:{cerro:{tipo:'pulso'},plaza:{tipo:'motivo',claridad:0}},
     assets:ASSETS,music:'cerro',title:'ALAMEDA',
     aria:'Campaña de la Alameda',goal:'Avanza hasta el Metro Baquedano',

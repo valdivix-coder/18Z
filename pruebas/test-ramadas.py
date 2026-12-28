@@ -53,10 +53,19 @@ with sync_playwright() as pw:
     ok(p.evaluate("Ramadas.sectors.every(s=>s.width===1400&&s.gate===s.start+750)")
        and p.evaluate("Ramadas.length") == 5600,
        'sectores de 1400 con la puerta a 750 de cada inicio')
-    ok(p.evaluate("Ramadas.sectors.map(s=>s.waves.reduce((n,w)=>n+w.length,0)).join()") == '2,3,3,3',
-       'grupos iniciales de dos, tres, tres y tres')
-    ok(p.evaluate("Ramadas.sectors.every(s=>s.waves.every(w=>w.every(r=>['walk','heavy','runner'].includes(r))))"),
+    # B144: eran 11 en total, en un minuto. Ahora la tercera etapa pide tanto como la primera.
+    ok(p.evaluate("Ramadas.sectors.map(s=>s.waves.map(w=>w.length).join('+')).join()") == '3+4,4+5,5+5+6,5+6+6',
+       'dos y tres oleadas por puerta, cada vez mas gente: 7, 9, 16 y 17')
+    ok(p.evaluate("Ramadas.sectors.every(s=>s.waves.flat().every(r=>['walk','heavy','runner'].includes(r.role||r)))"),
        'reutiliza caminante, pesado y corredor, sin enemigos nuevos')
+    # quien sale del parque mismo: a la vista en su puerta, lejos de quien juega y sin tapar lo que se recoge; los del techo, sobre una ramada
+    r = p.evaluate("""()=>{const R=[];Ramadas.sectors.forEach((s,i)=>s.waves.forEach((w,j)=>w.forEach(q=>{if(!q.de)return;const x=q.x-(s.gate-430),r=Ramadas.recogidas({}).filter(o=>Math.hypot((o.x-q.x)/1.6,o.y-q.y)<44).map(o=>o.id);
+      const t=Ramadas.puestos.some(([n,px])=>n.startsWith('ramada')&&Math.abs(q.x-70-px)<120);R.push([i,j,q.de,x>=60&&x<=900,Math.abs(q.x-s.gate)>=(q.de==='suelo'?150:80),q.de==='suelo'?r.length:0,q.y>=396&&q.y<=448,q.de!=='techo'||t]);})));return R;}""")
+    ok(len(r) == 9 and {q[2] for q in r} == {'suelo', 'techo'} and all(q[3] and q[4] and not q[5] and q[6] and q[7] for q in r), 'los que se levantan del pasto y los que saltan de un techo estan donde se ven', r)
+    ok(p.evaluate("""()=>{const r=Ramadas.create('lamon',false,{});return [0,1,2,3].map(i=>{r.safe.index=i;return [Ramadas.tope(r),Ramadas.manos(r),Ramadas.ritmo(r)];});}""") == [[4, 2, 1.2], [4, 2, 1.3], [5, 3, 1.4], [6, 3, 1.45]],
+       'caben hasta seis a la vez y atacan hasta tres, como en la Alameda')
+    ok(p.evaluate("Ramadas.sectors.map(s=>s.waves.map((w,j)=>{const r=Ramadas.create('lamon',false,{});r.safe.index=Ramadas.sectors.indexOf(s);return Ramadas.wave(r,j+1,1,0,true).length;}).every(n=>n<=3)).join()") == 'true,true,true,true',
+       'con asistencia vienen a lo mas tres por oleada')
     # R05: las Ramadas dejaron de cerrar la cadena; continuan a la Gran Fonda (etapa 4).
     ok(p.evaluate("Ramadas.etapa===3 && Ramadas.bono===true && Ramadas.sigue==='fonda' && Ramadas.music==='ramadas'"
                   " && !Ramadas.provisional && Ramadas.assets.join()==='ramadas-cielo,ramadas-01'"),
@@ -177,8 +186,8 @@ with sync_playwright() as pw:
       }
       release('right');
       return {puertas,grupos,pagos,mode,idx:route.safe.index,n};})()`)""")
-    ok(rec['puertas'] == [0, 1, 2, 3] and [g for g in rec['grupos']] == [2, 3, 3, 3],
-       'las cuatro puertas se cruzan en orden, con grupos de 2, 3, 3 y 3', rec)
+    ok(rec['puertas'] == [0, 1, 2, 3] and [g for g in rec['grupos']] == [3, 4, 5, 5],
+       'las cuatro puertas se cruzan en orden, y la primera oleada trae 3, 4, 5 y 5', rec)
     ok(all(pg[1] == 'fight' and not pg[2] and pg[3] == 0 for pg in rec['pagos'][:3]),
        'cruzar las tres primeras puertas no paga bono ni victoria', rec['pagos'])
     pr.wait_for_function("Arena.state.mode==='result'")
