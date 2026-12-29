@@ -2,11 +2,11 @@
  "nota": "Avance de la integración del encargo 7. Una pieza va en `listas` solo cuando se ve en el juego y su fase pasó las pruebas. Los números son los del índice del ilustrador (arte/entregas/relevo-7/INDICE.md). Lo dibuja herramientas/integracion.py.",
  "fecha": "29 de diciembre de 2026",
  "titulo": "El arte nuevo entra al juego",
- "estado": "Fases 1 a 5 publicadas para todos (B158). La Soa Jané y El Papito, en el enlace de pruebas (B160).",
+ "estado": "Fases 1 a 5, La Soa Jané y El Papito, publicadas para todos (B160).",
  "sigue": "La Abuela y La Fiera. Las etapas cerradas esperan (plan/FRENTES.md)",
  "dibujadas": 162,
  "pedidas": 163,
- "publicadas": 90,
+ "publicadas": 116,
  "listas": [
   "108",
   "109",

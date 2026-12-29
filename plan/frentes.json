@@ -30,7 +30,8 @@
      "Fluidez medida",
      1
     ]
-   ]
+   ],
+   "corto": "Intro"
   },
   {
    "nombre": "2 · Personajes y poderes",
@@ -55,7 +56,8 @@
      "Repaso del elenco",
      0
     ]
-   ]
+   ],
+   "corto": "Personajes"
   },
   {
    "nombre": "3 · Reportajes e interferencias",
@@ -84,7 +86,8 @@
      "Gestos de El Boris",
      0
     ]
-   ]
+   ],
+   "corto": "Reportajes"
   },
   {
    "nombre": "4 · De la Alameda al Metro",
@@ -117,7 +120,8 @@
      "De punta a punta con los doce",
      0
     ]
-   ]
+   ],
+   "corto": "Alameda y Metro"
   },
   {
    "nombre": "5 · Revisión y encargo",
@@ -134,7 +138,8 @@
      "Teléfono real (lo mides tú)",
      0
     ]
-   ]
+   ],
+   "corto": "Revisión"
   }
  ],
  "sigue": "La Abuela",

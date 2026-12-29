@@ -1,26 +1,15 @@
 {
  "fecha": "29 de diciembre de 2026",
- "aqui": "Alameda",
- "titulo": "Dos luchadores nuevos ya pelean",
+ "titulo": "La intro y la portada, de vuelta",
  "hecho": [
-  "La Soa Jané: camina, pega, usa las seis armas y lanza su Guaguazo.",
-  "El Papito: lo mismo, con Pañal sucio. Pega al caer y otra vez a los dos segundos.",
-  "El Papito esquiva silbando.",
-  "Los dos comentan las veinte noticias con sus gestos. Ya son diez para elegir."
+  "Vuelve la portada de siempre, con sus letreros pintados y sin las banderas grandes.",
+  "Vuelve el paneo por la Alameda, completo y a 60 cuadros.",
+  "La intro presenta a los diez luchadores. Quien entre al juego aparece solo.",
+  "Dura 17 segundos en vez de 7, al compás de la música. Se salta con un toque."
  ],
- "ahora": "B160 en el enlace de pruebas. La pública es la B158. Plan: 11 de 20 tareas, 55 %. Arte: 81 %.",
- "falta": {
-  "cod": "",
-  "arte": "Dos luchadoras nuevas, el repaso de los reportajes y la fluidez.",
-  "tel": "Seis mediciones en iPhone y Android: ahora con un botón."
- },
- "probar": "Elige a El Papito y mantén apretado el golpe. Después esquiva, con sonido.",
+ "ahora": "B161 en el enlace de pruebas. La pública es la B160. Plan nuevo hasta el final del Metro: 13 de 26 tareas, 50 %.",
+ "probar": "Ábrelo de cero y mira la intro completa, con sonido.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B160",
- "pausa": "La Camilita. La Abuela y La Fiera entran una por entrega.",
- "cerradas": [
-  "Ramadas",
-  "Gran Fonda"
- ],
- "fondo": []
+ "boton": "JUGAR B161",
+ "pausa": "Ramadas, Gran Fonda, el final y La Camilita, por decisión de Simón."
 }
