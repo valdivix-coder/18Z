@@ -2,6 +2,10 @@
 """Del encargo nº 7 al juego: reduce, recorta y escribe los recortes de lo que entregó el ilustrador.
 
     python3 arte/maquetas/encargo7/integra.py poderes      # fase 1 (B153): las poses de cinco poderes, las madejas, los fajos y las cartas
+    python3 arte/maquetas/encargo7/integra.py intro        # fase 2 (B154): la apertura en piezas, y la portada
+    python3 arte/maquetas/encargo7/integra.py seleccion    # fase 2 (B154): el escenario de la selección y los iconos de poder
+    python3 arte/maquetas/encargo7/integra.py patrio       # fase 2 (B154): banderas, guirnaldas, volantines, adornos y comida
+    python3 arte/maquetas/encargo7/integra.py historia     # fase 3 (B155): noticieros, cambio de canal, vitrina, Semanario, diarios y gestos
 
 Lee `arte/entregas/`, escribe `assets/` y las tablas entre marcas de `game/`. No dibuja nada: si el ilustrador corrige una hoja, se cambia el PNG, se corre
 de nuevo y sube el número del nombre, porque los teléfonos guardan el arte por nombre. Las herramientas son las del encargo nº 5."""
@@ -63,6 +67,115 @@ def poderes():
     if "ver" in sys.argv: W = Image.new("RGBA", H.size, "#5a5470"); W.alpha_composite(H); W.convert("RGB").save(sys.argv[-1])
 
 
+def intro():
+    """Los cuatro planos de la apertura, en piezas sueltas para que cada una se mueva sola (B154). 810 px de alto: 1,5 por unidad del juego.
+    Escribe la tabla de game/intro.js: [archivo, x, y, ancho, alto] en unidades, con el origen en la esquina del dibujo de 1280 x 540."""
+    from PIL import ImageDraw
+    K = .6; T = {}; os.makedirs(A + "intro", exist_ok=True)
+    def lleno(n, a): guarda(Image.open(E + n).convert("RGB").resize((1920, 810), Image.LANCZOS), a, 80)
+    def pieza(nombre, im, x=0, y=0, q=84):
+        b = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox(); r = reduce_(im.crop(b), K); guarda(r, f"intro/{nombre}-01", q); T[nombre] = [round(v * .4, 1) for v in (x + b[0], y + b[1], b[2] - b[0], b[3] - b[1])]
+    def parte(im, poligono):
+        m = Image.new("L", im.size); ImageDraw.Draw(m).polygon(poligono, fill=255); a = np.asarray(im).copy(); d = a.copy(); m = np.asarray(m) > 0; a[~m, 3] = 0; d[m, 3] = 0; return Image.fromarray(a, "RGBA"), Image.fromarray(d, "RGBA")
+    for n in (1, 2, 3, 4): lleno(f"intro/{n}-fondo.png", f"intro/{n}-fondo-01")
+    pieza("tejados", abre("intro/1-medio.png")); f = abre("intro/1-frente.png"); B = abre("patrio/banderas.png")      # la bandera de este plano es la de `patrio/banderas` al 88 %: flamea con sus tres cuadros
+    w, h = 870, 660; W = Image.new("RGBA", (3 * w, h))
+    for i in (1, 2, 3): W.alpha_composite(reduce_(B.crop((i * 1024, 0, i * 1024 + 1024, 737)), .88).crop((0, 0, w - 0, 649)), ((i - 1) * w, 0))
+    r = reduce_(W, K); guarda(r, "intro/bandera-01", 86); T["bandera"] = [69.7 * .4, 92.6 * .4, w * .4, h * .4]; pieza("asta", f.crop((0, 738, 1100, 1350)), 0, 738)
+    cometa, resto = parte(f, [(2604, 440), (2604, 520), (3200, 520), (3200, 0), (2400, 0), (2400, 420)]); hilo, estrella = parte(resto, [(2000, 1350), (2000, 500), (2520, 525), (2536, 527), (2549, 578), (2700, 700), (2700, 1350)])
+    estrella = Image.fromarray(np.where((np.indices((1350, 3200))[1] > 1100)[..., None], np.asarray(estrella), 0).astype(np.uint8), "RGBA"); pieza("cometa", cometa); pieza("hilo", hilo); pieza("estrella", estrella)
+    n = Image.new("RGBA", (3200, 1350)); d = ImageDraw.Draw(n)      # el tramo que se corta: une los dos cabos mientras el volantín sigue arriba
+    for g, c in ((13, "#1a1423"), (6, "#fff3a6")): d.line([(2555, 614), (2622, 504)], fill=c, width=g)
+    pieza("nudo", n)
+    zombie, pareja = parte(abre("intro/2-medio.png"), [(2700, 0), (2700, 1350), (2316, 1350), (2306, 1320), (2281, 1270), (2256, 1210), (2231, 1160), (2221, 1130), (2196, 1060), (2171, 1008), (2134, 982), (2086, 972), (2082, 940), (2064, 900), (2064, 0)]); pieza("oficinista", zombie); pieza("pareja", pareja)
+    pieza("quiosco", abre("intro/2-frente.png")); pieza("horda", abre("intro/3-medio.png")); m = abre("intro/3-frente.png"); pieza("manoizq", m.crop((0, 0, 1600, 1350))); pieza("manoder", m.crop((1600, 0, 3200, 1350)), 1600)
+    pieza("muro", abre("intro/4-medio.png")); pieza("grupo", abre("intro/4-frente.png")); escribe("game/intro.js", "piezas", "const T=" + tabla(T) + ";")
+    lleno("intro/portada.png", "portada-01")
+    print("total", sum(os.path.getsize(A + "intro/" + q) for q in os.listdir(A + "intro")) // 1024, "KB")
+
+
+def seleccion():
+    """El escenario donde se elige al personaje y los doce iconos de poder. El 13 es el arbolito de El Boris, que sale de su propia hoja de poder."""
+    guarda(Image.open(E + "seleccion/fondo.png").convert("RGB").resize((1920, 810), Image.LANCZOS), "seleccion-01", 80)
+    im = abre("seleccion/poderes.png"); o = Image.new("RGBA", (384, 384)); C = 512
+    for i in range(12):
+        c = im.crop((i % 4 * C, i // 4 * C, i % 4 * C + C, i // 4 * C + C)); c = c.crop(c.getchannel("A").getbbox()); k = 88 / max(c.size); c = reduce_(c, k); o.alpha_composite(c, (i % 4 * 96 + (96 - c.width) // 2, i // 4 * 96 + (96 - c.height) // 2))
+    b = Image.open(A + "poderes-02.webp").convert("RGBA").crop((435, 458, 530, 574)); b = reduce_(b, 88 / 116); o.alpha_composite(b, ((96 - b.width) // 2, 288 + (96 - b.height) // 2)); guarda(o, "iconos-01", 90)
+
+
+def patrio():
+    """Lo chileno, uno solo para todo el juego (B154): banderas, guirnaldas, volantines y adornos en `patrio-01`, y la comida en `comida-01`.
+    Tablas como las de las Ramadas: [x, y, ancho, alto, borde izquierdo, altura, píxeles por unidad], medidas desde el punto donde se apoya o cuelga."""
+    D = 1.7; L = []; celda = lambda im, i, w=512, h=512, n=4: im.crop((i % n * w, i // n * h, i % n * w + w, i // n * h + h))
+    def pon(n, im, k, ancla): r, dx, dy = recorte(im, k * D, D, ancla); L.append((n, r, dx, dy))
+    v = abre("patrio/volantines.png")
+    for i in range(8): pon(("vol0", "vol1", "vol2", "vol3", "volperfil", "volcable", "carrete", "volcortado")[i], celda(v, i), 62 / 430, (.5, .5))
+    b = abre("patrio/banderas.png"); K = 74 / 860; asta = (77 / 1024, 737 / 768)      # 74 unidades de paño: con ese asta, al alto de un farol
+    pon("extendida", celda(b, 0, 1024, 768), 124 / 912, (.5, .5))
+    for i in (1, 2, 3): pon(f"flamea{i - 1}", celda(b, i, 1024, 768), K, asta)
+    pon("colgada", celda(b, 4, 1024, 768), 118 / 680, (.5, .06))
+    for i in (5, 6): pon(("interior0", "interior1")[i - 5], celda(b, i, 1024, 768), 108 / 740, (.5, .97))
+    pon("gastada", celda(b, 7, 1024, 768), K, asta)
+    a = abre("patrio/adornos.png")
+    for i in range(8): pon(("escarapela", "copihue", "remolino", "farol", "chupalla", "espuela", "cacho", "herradura")[i], celda(a, i), (34, 40, 40, 46, 44, 38, 44, 36)[i] / 460, (.5, .02) if i in (1, 3) else (.5, .5))
+    g = abre("patrio/guirnaldas.png")      # las tres primeras se repiten cada 1024 px; el laurel, solo entero
+    for i in range(4): w = 4096 if i == 3 else 1024; r = g.crop((0, i * 256, w, i * 256 + 256)).resize((2048 if i == 3 else 512, 128), Image.LANCZOS); y = r.getchannel("A").getbbox(); L.append((("banderines", "triangulos", "ampolletas", "laurel")[i], r.crop((0, y[1], r.width, y[3])), 0, 0))
+    H, T = junta(L, 2048); guarda(H, "patrio-01")
+    fila = lambda q, d: [*q[:4], q[4], round(-q[5], 1), d]; P = {n: fila(l[0], 1.6 if n in ("banderines", "triangulos", "ampolletas", "laurel") else D) for n, l in T.items()}
+    c = abre("patrio/comida.png"); D, L = 3, []
+    for i in range(8): pon(("empanada", "terremoto", "choripan", "completo", "sopaipilla", "anticucho", "mote", "chicha")[i], celda(c, i), (46, 62, 40, 74, 48, 50, 44, 48)[i] / 460, (.5, .5))
+    H, T = junta(L, 520); guarda(H, "comida-01"); C = {n: fila(l[0], D) for n, l in T.items()}
+    escribe("game/patrio.js", "piezas", "const PIEZAS=" + json.dumps(P, separators=(",", ":")) + ",COMIDA=" + json.dumps(C, separators=(",", ":")) + ";")
+    if "ver" in sys.argv: W = Image.new("RGBA", H.size, "#5a5470"); W.alpha_composite(H); W.convert("RGB").save(sys.argv[-1])
+
+
+# El gesto de cada quien, por página (guías 4F a 4I). Los otros tres traen el suyo con su frase, en arte/entregas/<quien>/comentarios.json.
+GESTOS = {
+    "lamon": {1: "turno plaza ajuste mercurio planb", 2: "fonderos estudio cuarta siglo yahora insolito", 3: "congreso anuncio repite tercera segunda zelm", 4: "cadena uno insolito+"},
+    "tatan": {1: "turno fonderos ajuste mercurio planb", 2: "estudio cuarta siglo yahora insolito", 3: "congreso anuncio plaza repite tercera segunda zelm", 4: "cadena uno insolito+"},
+    "tiaevelyn": {1: "fonderos plaza ajuste mercurio planb", 2: "estudio cuarta siglo yahora insolito", 3: "turno congreso anuncio repite tercera segunda zelm", 4: "cadena uno insolito+"},
+    "eltono": {1: "turno fonderos plaza mercurio planb", 2: "estudio cuarta siglo yahora insolito", 3: "congreso anuncio repite ajuste tercera segunda zelm", 4: "cadena uno insolito+"}}
+VOCES = ["pedrito", "lamami", "falzate"]
+
+
+def historia():
+    """Fase 3 (B155): los noticieros de la tarde y la noche, el cambio de canal, la vitrina, el Semanario, los diarios y las caras de quien comenta."""
+    V, N, D = "vispera/", "noticias/", "diarios/"
+    def lleno(o, a, w=1600, q=80): im = Image.open(E + o).convert("RGB"); guarda(im.resize((w, round(w * im.height / im.width)), Image.LANCZOS), V + a, q)
+    def suelto(o, a, w, q=86): im = abre(o); guarda(reduce_(im, w / im.width), V + a, q)
+    for h in ("1840", "2015", "2103", "2150", "2230"): lleno(f"{N}{h}-fondo.png", h + "-fondo-01")
+    for h in ("1840", "2015"): suelto(f"{N}{h}-gente.png", h + "-gente-01", 1600)
+    suelto(N + "2015-piloto.png", "2015-piloto-01", 256); suelto(N + "2103-mano.png", "2103-mano-01", 836); suelto(N + "2150-conductor.png", "2150-conductor-01", 1428); lleno(N + "carta-de-ajuste.png", "carta-01")
+    # el cambio de canal
+    r = Image.open(E + "interferencia/ruido.png").convert("L"); H = Image.new("L", (640, 360))      # cuatro nieves distintas, en puntos gruesos: se amplían sin suavizar
+    for i in range(4): x, y = i % 2 * 1024, i // 2 * 576; H.paste(r.crop((x, y, x + 1024, y + 576)).resize((320, 180), Image.BOX).point(lambda v: max(0, min(205, round((v - 128) * 2.4 + 118)))), (i % 2 * 320, i // 2 * 180))
+    guarda(H.convert("RGB"), V + "ruido-01", 42); suelto("interferencia/apagon.png", "apagon-01", 1280, 70); lleno("interferencia/escondidos.png", "escondidos-01", 800, 72)
+    c = np.asarray(Image.open(E + "interferencia/cristal.png").convert("L").resize((1280, 540), Image.LANCZOS)); a = np.zeros((540, 1280, 4), np.uint8); a[..., :3] = 255; a[..., 3] = np.where(c > 3, c, 0); guarda(Image.fromarray(a, "RGBA"), V + "cristal-01", 60)      # venía para sumarse en modo trama, que en el teléfono obliga a rehacer la pantalla: blanco con esa transparencia da lo mismo
+    suelto("transmisiones/vitrina.png", "vitrina-01", 1600); lleno("transmisiones/miniatura-fondo.png", "lechuga-01", 1080); suelto("transmisiones/miniatura-conductores.png", "conductores-04", 400); lleno("transmisiones/avatares.png", "avatares-01", 288, 88)
+    # el quiosco
+    for n, w in (("mercurio", 640), ("tercera", 1720), ("cuarta", 640), ("segunda", 760), ("siglo", 1720), ("yahora", 500), ("zelm", 660)): lleno(f"{D}{n}.png", f"diario-{n}-01", w, 82)
+    suelto(D + "planb.png", "diario-planb-01", 400)
+    for n in ("diario", "revista"):      # el papel venía para multiplicar: negro con lo que le falta para ser blanco da lo mismo
+        c = np.asarray(Image.open(f"{E}{D}papel-{n}.png").convert("L").resize((1032, 499), Image.LANCZOS)); a = np.zeros((499, 1032, 4), np.uint8); a[..., 3] = (255 - c) // 3 * 3; Image.fromarray(a, "RGBA").save(f"{A}{V}papel-{n}-01.webp", quality=30, alpha_quality=35, method=6)
+    # las caras: 192 x 163, una por archivo. Cada quien baja solo las suyas
+    os.makedirs(A + "gestos", exist_ok=True); T = {}
+    for q in [*GESTOS, *VOCES]:
+        h = Image.open(f"{E}{q}/gestos.png").convert("RGB")
+        for i in range(4):
+            c = h.crop((i * 512, 0, i * 512 + 512, 512))
+            if q == "tatan": c = c.resize((180, 180), Image.LANCZOS); o = Image.new("RGB", (192, 180)); o.paste(c.crop((0, 0, 1, 180)).resize((6, 180)), (0, 0)); o.paste(c.crop((179, 0, 180, 180)).resize((6, 180)), (186, 0)); o.paste(c, (6, 0)); c = o      # la aureola necesita aire
+            else: c = c.resize((192, 192), Image.LANCZOS)
+            y = 14 if q == "lamon" else 0; guarda(c.crop((0, y, 192, y + 163)), f"gestos/{q}-{i + 1}-01", 90)
+        if q in GESTOS: T[q] = {p: n for n, l in GESTOS[q].items() for p in l.split()}
+        else: T[q] = {c["id"] + ("+" if c.get("vioTele") else ""): [c["celda"], c["texto"]] for c in json.load(open(f"{E}{q}/comentarios.json"))["comentarios"]}
+        assert len(T[q]) == 20, q
+    escribe("game/historia.js", "voces", "const VOCES=" + json.dumps(T, ensure_ascii=False, separators=(",", ":")).replace("},", "},\n    ") + ";")
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["poderes"]: poderes()
+    elif sys.argv[1:2] == ["intro"]: intro()
+    elif sys.argv[1:2] == ["seleccion"]: seleccion()
+    elif sys.argv[1:2] == ["patrio"]: patrio()
+    elif sys.argv[1:2] == ["historia"]: historia()
     else: print(__doc__)

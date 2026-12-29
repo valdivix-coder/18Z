@@ -225,7 +225,7 @@ const Ramadas=(()=>{
       const wx=k*330+260,sx=wx-cam*.62;
       if(sx<-60||sx>1020||(wx<1500&&k%2))continue;
       ctx.save();ctx.translate(sx,150+alea(k)*62+(quieto?0:Math.sin(t*1.1+k*2)*7));ctx.rotate(quieto?.1:Math.sin(t*.9+k)*.22);
-      pinta(ctx,hoja,'vol'+k%4,0,0,.62);ctx.restore();
+      Patrio.pinta(ctx,k%5===4?'volperfil':'vol'+k%4,0,0,.8);ctx.restore();
     }
     for(const [n,wx,corre] of JUEGOS){                      // los juegos, detenidos desde que empezó todo
       const x=wx-cam*corre;if(visto(n,x))pinta(ctx,n==='rueda'?hoja:lugar,n,x,378,.96,0,n==='rueda'?PIEZAS:LUGARES);
@@ -260,9 +260,9 @@ const Ramadas=(()=>{
       const sx=wx-cam;if(sx<-60||sx>1020)continue;
       const i=POSTES.findIndex(q=>q>wx);if(i<1)continue;
       ctx.save();ctx.translate(sx,caida(POSTES[i-1],POSTES[i],wx)+16);ctx.rotate((alea(wx)-.5)*1.2+(quieto?0:Math.sin(t*1.7+wx)*.09));
-      pinta(ctx,hoja,'vol'+c,0,0,.95);ctx.restore();
+      Patrio.pinta(ctx,c?'vol'+c:'volcable',0,0,.95);ctx.restore();
     }
-    franja(ctx,hoja,'guirnalda',cam*1.05,2,320);            // guirnaldas arriba, detrás del marcador
+    Patrio.ramadas(ctx,cam,quieto?0:r.paso||0,BASE,POSTES,(a,b,x)=>caida(a,b,x));
     if(r.stairs>75){
       ctx.globalAlpha=Math.min(1,(r.stairs-75)/21);
       const g=ctx.createLinearGradient(0,0,0,540);g.addColorStop(0,'#f0a14a');g.addColorStop(1,'#7a3b2a');ctx.fillStyle=g;ctx.fillRect(0,0,960,540);

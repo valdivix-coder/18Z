@@ -1,22 +1,22 @@
 {
  "fecha": "29 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "Los poderes, con sus poses nuevas",
+ "titulo": "El día que se descompone",
  "hecho": [
-  "Cinco poderes con las poses del ilustrador: Pedrito, Tatán, La Tía Evelyn, El Toño y Falsate.",
-  "Cartas, madejas, fajos y estallidos nuevos. Ni un 18 se ve al revés.",
-  "El rayo sale de la mano y ya no se esconde detrás de la estatua.",
-  "El daño, los tiempos y los controles son los mismos: se midió paso a paso."
+  "Cinco noticieros nuevos, y un cambio de canal que se cierra en un punto.",
+  "Vitrina, Semanario y ocho portadas con el arte del ilustrador.",
+  "Siete luchadores con cuatro caras. Pedrito, La Mami y Falsate, con frases propias.",
+  "El combate y el final no cambiaron."
  ],
- "ahora": "B153 en el enlace de pruebas. La pública es la B151. Arte nuevo dentro del juego: 7 %.",
+ "ahora": "B156 en el enlace de pruebas. La pública es la B154. Arte nuevo dentro del juego: 42 %.",
  "falta": {
   "cod": "",
-  "arte": "Seis fases de arte por meter al juego. Sigue la primera impresión.",
+  "arte": "Cuatro fases de arte por meter al juego. Sigue la Alameda.",
   "tel": "Seis mediciones en iPhone y Android: ahora con un botón."
  },
- "probar": "Carga el poder de cada uno en la Alameda y suéltalo. Pruébalo también hacia la izquierda.",
+ "probar": "Mira la historia completa con Pedrito, La Mami y Falsate. Fíjate en los cambios de canal.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B153",
+ "boton": "JUGAR B156",
  "pausa": "La Camilita. Los cuatro luchadores nuevos ya están dibujados y entran en la fase 7.",
  "cerradas": [
   "Ramadas",

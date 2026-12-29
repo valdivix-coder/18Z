@@ -4,13 +4,13 @@
 @font-face{font-family:Barlow18;font-weight:800;src:url(assets/vispera/barlow-condensed-latin-800-normal.woff2);font-display:swap}
 @font-face{font-family:Sangre18;src:url(assets/vispera/covered-by-your-grace-latin-400-normal.woff2);font-display:block}
 @font-face{font-family:Titular18;font-weight:900;src:url(assets/vispera/playfair-display-latin-900-normal.woff2);font-display:swap}
-#lectura{position:absolute;inset:0;z-index:40;overflow:hidden;background:#07060c;color:#fff;font:700 22px/1.2 Barlow18,"Arial Narrow",sans-serif;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none}
+#lectura{position:absolute;inset:0;z-index:40;overflow:hidden;overflow:clip;background:#07060c;color:#fff;font:700 22px/1.2 Barlow18,"Arial Narrow",sans-serif;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none}
 #arena #lectura{pointer-events:auto}      /* gana a `#report~*`: tambien se lee desde la pausa */
 #lectura[hidden]{display:none}
 :where(#lectura *){box-sizing:border-box;margin:0}
 /* el sonido se puede apagar tambien leyendo: se va a la esquina y los rotulos le dejan sitio */
 #stage.leyendo #tools{right:16px!important;top:14px!important;z-index:45}#stage.leyendo #sndBtn{width:60px!important;height:60px!important}
-#lecHoja{position:absolute;inset:0;overflow:hidden}
+#lecHoja{position:absolute;inset:0;overflow:hidden;overflow:clip}
 #lecPie{position:absolute;right:16px;bottom:12px;z-index:9;display:flex;gap:10px}
 #stage #lecPie button{min-height:58px;padding:0 20px;border-radius:9px;font:17px Bungee,sans-serif;background:#110e21f2;color:#fff6db;border:2px solid #ffe1ad;letter-spacing:0}
 #stage #lecPie button[hidden]{display:none}
@@ -18,10 +18,16 @@
 @keyframes hLate{50%{filter:brightness(1.18)}}
 
 /* fondos y zombis */
+.h-capa{position:absolute;inset:0}.h-capa.antes{z-index:7;overflow:hidden;background:#07060c;pointer-events:none;animation:hAntes .42s steps(1) both}@keyframes hAntes{0%{visibility:visible}45.2%,100%{visibility:hidden}}
 .h-esc{position:absolute;left:50%;top:0;width:1280px;height:540px;margin-left:-640px;background:#0b0716 50% 50%/cover no-repeat}
 .h-esc.h-sube{top:-46px}
 .h-esc.h-gente{background-color:#0000;animation:hGente 7s infinite alternate ease-in-out}@keyframes hGente{from{transform:translateX(-3px)}to{transform:translateX(3px)}}      /* la fila respira: el café no se separa nunca de quien lo ofrece */
 .h-esc.h-fija{background-color:#0000}      /* las 13:05: se acerca el parque, la entrevista no se mueve */
+.angosta .h-zzz{display:none}      /* en 16:9 quien duerme queda fuera del cuadro */
+.h-zzz{position:absolute;left:150px;top:92px;font:27px/1 Bungee,sans-serif;color:#fff6db;-webkit-text-stroke:5px #1a0f08;paint-order:stroke fill}.h-zzz i{position:absolute;font-style:normal;animation:hZeta 3.6s linear infinite both}.h-zzz i+i{animation-delay:-1.2s}.h-zzz i+i+i{animation-delay:-2.4s}
+@keyframes hZeta{0%{transform:translate(-14px,26px) scale(.5);opacity:0}25%,75%{opacity:1}100%{transform:translate(18px,-30px) scale(1.15);opacity:0}}
+.h-piloto{position:absolute;left:848.4px;top:202px;width:25.6px;height:25.6px;background:url(assets/vispera/2015-piloto-01.webp) 0 0/400% 200% no-repeat;animation:hPiloto 1.6s steps(1) infinite}      /* la luz roja de la cámara que filma el suelo */
+@keyframes hPiloto{0%{background-position:0 0}12.5%{background-position:33.333% 0}25%{background-position:66.667% 0}37.5%{background-position:100% 0}50%{background-position:0 100%}62.5%{background-position:33.333% 100%}75%{background-position:66.667% 100%}87.5%{background-position:100% 100%}}
 .h-brasas{position:absolute;left:50%;top:152px;width:192px;height:76.8px;margin-left:-157.2px;background:url(assets/vispera/1305-brasas-01.webp) 0 0/1536px 460.8px no-repeat;image-rendering:pixelated;animation:hBrasaX .33333s steps(8) infinite,hBrasaY 2s steps(6) infinite}@keyframes hBrasaX{to{background-position-x:-1536px}}@keyframes hBrasaY{to{background-position-y:-460.8px}}      /* 48 cuadros a 24 por segundo, pegados a la parrilla */
 .h-lento{animation:hZoom 16s ease-out both}@keyframes hZoom{to{transform:scale(1.09)}}
 .h-mano{animation:hMano 2.6s infinite ease-in-out}@keyframes hMano{0%,100%{transform:scale(1.05)}22%{transform:scale(1.05) translate(-6px,4px) rotate(-.4deg)}47%{transform:scale(1.06) translate(5px,-5px) rotate(.35deg)}71%{transform:scale(1.05) translate(-3px,-4px)}}
@@ -65,19 +71,17 @@
 .h-chat{position:absolute;right:16px;top:16px;width:302px;height:440px;border:1px solid #35353d;border-radius:14px;background:#17171c;padding:0 16px 12px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
 .h-chat h4{position:absolute;left:0;right:0;top:0;padding:22px 16px 20px;font:800 20px/1 Barlow18,sans-serif;border-bottom:1px solid #35353d;background:#17171c;z-index:1;letter-spacing:.04em}
 .h-chat p{font:700 22px/1.12 Barlow18,sans-serif;margin-top:11px;animation:hMsj .3s calc(.5s + var(--i,0)*.75s) both}
+.h-av{display:inline-block;width:26px;height:26px;border-radius:50%;margin:-5px 6px -7px 0;background:url(assets/vispera/avatares-01.webp) 0 0/400% 200%}
 @keyframes hMsj{from{opacity:0;transform:translateY(16px)}}
 .h-chat p b{font-weight:800}.h-chat .c0 b{color:#ff8a65}.h-chat .c1 b{color:#6fd3ff}.h-chat .c2 b{color:#ff9ad5}.h-chat .c3 b{color:#c5ff48}
 
 /* T13 */
 .h-t13 .h-logo{background:#fff;color:#c4112a}.h-t13 .h-logo em{color:#16161d}
 .h-t13 .h-gc .a{background:#fff;color:#c4112a}.h-t13 .h-gc .b{background:#c4112a}.h-t13 .h-gc .c{background:#1a1a22}.h-t13 .h-cinta{background:#0a0a0e}
-.h-conductor{position:absolute;left:50%;top:34px;width:340px;height:310px;margin-left:-170px}.h-conductor.manos{clip-path:polygon(-6% 74%,25% 74%,25% 104%,77% 104%,77% 74%,106% 74%,106% 120%,-6% 120%)}
-.h-conductor i{position:absolute;inset:0;background:url(assets/vispera/conductor-01.webp) 50% 100%/auto 100% no-repeat;transform-origin:50% 100%;animation:hCabecea 2.3s infinite ease-in-out}
-@keyframes hCabecea{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.4deg) translateY(3px)}}
-.h-mesa{position:absolute;left:50%;top:296px;width:680px;height:170px;margin-left:-340px;background:linear-gradient(#f4f1ee,#bfb8b4 12%,#8d1424 13%,#5b0c18);clip-path:polygon(4% 0,96% 0,100% 100%,0 100%)}
-.h-mesa b{position:absolute;left:0;right:0;top:38px;text-align:center;font:800 42px/1 Barlow18,sans-serif}
-.h-mesa s{position:absolute;left:150px;top:4px;width:120px;height:13px;background:#fbf7f0;transform:skewX(-38deg);box-shadow:9px 3px 0 #d9d2cb,0 2px 0 #0003}
-.h-mesa u{position:absolute;right:84px;top:-2px;width:34px;height:22px;background:#eee;border-radius:3px 3px 9px 9px;box-shadow:inset 0 5px #5a2f16}
+.h-conductor{position:absolute;left:50%;top:34px;width:357px;height:274px;margin-left:-178.5px;background:url(assets/vispera/2150-conductor-01.webp) 0 0/200% 200% no-repeat;animation:hConductor 9s steps(1) infinite}
+/* sonríe, se le tuerce, se queda mirando… y de repente está demasiado cerca */
+@keyframes hConductor{0%{background-position:0 0}24%{background-position:100% 0}28%{background-position:0 0}38%{background-position:100% 0}43%{background-position:0 100%}80%,100%{background-position:100% 100%}}
+#lectura.quieto .h-conductor{background-position:0 100%}
 
 /* MEGANOTICIAS */
 .h-mega .h-logo{padding:0;display:flex}.h-mega .h-logo span,.h-mega .h-logo em{padding:8px 11px}.h-mega .h-logo span{background:#ff7a00;border-radius:10px 0 0 10px}.h-mega .h-logo em{background:#1a0f08;border-radius:0 10px 10px 0}
@@ -94,9 +98,8 @@
 /* CHV NOTICIAS */
 .h-chv .h-logo{background:#5b12a8;border-radius:22px;border:3px solid #ff2e88}.h-chv .h-logo em{color:#ffb3d4}
 .h-chv .h-gc{right:20%}.h-chv .h-gc .b{background:#5b12a8;border-left:14px solid #ff2e88;font-size:47px}.h-chv .h-gc .c{background:#ff2e88;padding-left:44px}.h-chv .h-cinta{background:#2a0650}
-.h-ataque{position:absolute;left:50%;top:8px;width:640px;height:532px;margin-left:-170px;background:url(assets/zombi-01.webp) -1110px -16px/1755px auto no-repeat;filter:drop-shadow(0 0 22px #000);animation:hViene 5s both cubic-bezier(.5,0,.9,.6)}
-@keyframes hViene{from{transform:translate(180px,90px) scale(.42)}55%{transform:translate(90px,40px) scale(.62)}to{transform:none}}
-.h-micro{position:absolute;left:50%;top:24px;width:290px;height:470px;margin-left:-370px;background:url(assets/vispera/micro-01.webp) 50% 0/auto 100% no-repeat}
+.h-micro{position:absolute;left:50%;top:47px;width:418px;height:393px;margin-left:-407px;background:url(assets/vispera/2103-mano-01.webp) 0 0/100% 100% no-repeat;transform-origin:0 100%;animation:hTiembla 1.1s infinite ease-in-out}
+@keyframes hTiembla{0%,100%{transform:none}20%{transform:translate(3px,-2px) rotate(.7deg)}45%{transform:translate(-2px,3px) rotate(-.6deg)}70%{transform:translate(4px,1px) rotate(.9deg)}85%{transform:translate(-1px,-3px)}}
 
 /* CADENA NACIONAL */
 .h-cadena .h-faja{position:absolute;left:0;right:0;top:0;padding:14px 26px 11px;font:800 28px/1 Barlow18,sans-serif;letter-spacing:.06em;background:#0a2f78;border-bottom:4px solid #fff}
@@ -104,24 +107,33 @@
 .h-cadena .h-gc{bottom:0}.h-cadena .h-gc .b{background:#f7f5ef;color:#0d1c38;border-top:6px solid #c61d30;font-size:64px;padding:20px 30px 22px;letter-spacing:-.01em}.h-cadena .h-gc .c{display:none}
 
 /* corte, nieve y estática entre canales */
-.h-barras{position:absolute;inset:0 0 170px;background:linear-gradient(90deg,#c9c9c9 0 14.3%,#c9c400 0 28.6%,#00c4c4 0 42.9%,#00c400 0 57.2%,#c400c4 0 71.5%,#c40000 0 85.8%,#0000c4 0)}.h-barras.alta{inset:0}
+/* el atril vacío: el dibujo sube para que los tres micrófonos queden sobre la franja */
+.h-esc.h-podio{top:-99px}
+.h-carta{position:absolute;inset:0;background:#0b1218 url(assets/vispera/carta-01.webp) 50% 0/auto 540px no-repeat}.h-carta:after{content:"";position:absolute;inset:0;background:linear-gradient(#07060c00 62%,#07060ceb 76%)}
+.h-pantalla .h-carta{background-size:auto 100%}.h-pantalla .h-carta:after{background:none}
+.h-cristal{position:absolute;inset:0;background:url(assets/vispera/cristal-01.webp) 50% 50%/100% 100%;opacity:.5;pointer-events:none}
 /* B143: hasta aquí la nieve y el cambio de canal sonaban y no se veían: nunca tuvieron dibujo. */
-.h-nieve,#lecEstatica:before{position:absolute;inset:0;background:url(assets/vispera/nieve-01.webp) 0 0/320px 180px;image-rendering:pixelated;opacity:.22;animation:hNieve .28s steps(1) infinite;pointer-events:none}
+.h-nieve,#lecEstatica:before{position:absolute;inset:0;background:url(assets/vispera/ruido-01.webp) 0 0/200% 200%;image-rendering:pixelated;opacity:.2;animation:hNieve .28s steps(1) infinite;pointer-events:none}
 .h-nieve.suave{opacity:.09}
-@keyframes hNieve{0%{background-position:0 0}25%{background-position:-97px 61px}50%{background-position:43px -120px}75%{background-position:-180px -33px}}
-/* El cambio dura 0,42 s: la imagen se aplasta en una línea (hasta 0,06), la señal se rompe (hasta 0,26) y se asienta. Ocho cuadros del ilustrador en una hoja
-   de 2 x 4, cada uno se ve una sola vez; `data-corte` dice cuáles, según la hora. Nada llega a blanco completo y no hay ningún destello. */
+@keyframes hNieve{0%{background-position:0 0}25%{background-position:100% 0}50%{background-position:0 100%}75%{background-position:100% 100%}}
+/* El cambio dura 0,42 s. De abajo hacia arriba: la imagen de antes; un cuadro que no debería estar ahí (solo en tres canales); la nieve; las bandas rotas,
+   que dicen cuáles según la hora (`data-corte`); y el apagón, seis máscaras que cierran la pantalla en un punto y la vuelven a abrir. Bajo ese punto (0,19 s)
+   cambia el canal. Se oscurece UNA vez y nada llega a blanco: no hay ningún destello. */
 #lecEstatica{position:absolute;inset:0;z-index:8;opacity:0;visibility:hidden;overflow:hidden;pointer-events:none}
-#lecEstatica:before{content:"";animation-duration:.16s}
-#lecEstatica:after{content:"";position:absolute;inset:0;background:url(assets/vispera/rasgado-01.webp) 0 0/200% 400% no-repeat;opacity:0}
-#lectura.cambia #lecEstatica{animation:hCambio .42s both}
+#lecEstatica:before{content:"";z-index:2;opacity:.42;animation-duration:.16s}
+#lecEstatica:after{content:"";z-index:3;position:absolute;inset:0;background:url(assets/vispera/rasgado-01.webp) 0 0/200% 400% no-repeat;opacity:0}
+#lecEstatica i{position:absolute;inset:0;opacity:0}#lecEstatica .oculto{z-index:1;background:url(assets/vispera/escondidos-01.webp) 0 0/100% 300% no-repeat}#lecEstatica .apagon{z-index:4;background:url(assets/vispera/apagon-01.webp) 0 0/200% 300% no-repeat}
+[data-oculto=silla] #lecEstatica .oculto{background-position:0 50%}[data-oculto=banda] #lecEstatica .oculto{background-position:0 100%}
+#lectura.cambia #lecEstatica{animation:hCambio .42s both}#lectura.cambia #lecEstatica .apagon{animation:hApagon .42s steps(1) both}#lectura.cambia:is([data-oculto=mano],[data-oculto=silla],[data-oculto=banda]) #lecEstatica .oculto{animation:hOculto .42s steps(1) both}
+@keyframes hApagon{0%{opacity:0}21.4%{opacity:1;background-position:0 0}29.8%{opacity:1;background-position:100% 0}38.1%{opacity:1;background-position:0 50%}45.2%{opacity:1;background-position:100% 50%}53.6%{opacity:1;background-position:0 100%}61.9%{opacity:1;background-position:100% 100%}71.4%,100%{opacity:0}}
+@keyframes hOculto{0%{opacity:0}11.9%{opacity:.85}21.4%,100%{opacity:0}}
 #lectura.cambia[data-corte=a] #lecEstatica:after{animation:hCorteA .42s steps(1) both}#lectura.cambia[data-corte=b] #lecEstatica:after{animation:hCorteB .42s steps(1) both}#lectura.cambia[data-corte=c] #lecEstatica:after{animation:hCorteC .42s steps(1) both}
-@keyframes hCambio{0%{opacity:1;visibility:visible;background:linear-gradient(#05040a 49.4%,#cfe6ff 49.7%,#cfe6ff 50.3%,#05040a 50.6%)}14.2%{background:linear-gradient(#05040a 49.4%,#cfe6ff 49.7%,#cfe6ff 50.3%,#05040a 50.6%)}14.3%{background:#05040a8c}62%{opacity:1;visibility:visible;background:#05040a59}100%{opacity:0;visibility:hidden;background:#05040a00}}
+@keyframes hCambio{0%{opacity:1;visibility:visible;background:#05040a00}14%{background:#05040a59}62%{opacity:1;visibility:visible;background:#05040a59}100%{opacity:0;visibility:hidden;background:#05040a00}}
 @keyframes hCorteA{0%{opacity:0}14.3%{opacity:1;background-position:0 0}38.1%{opacity:1;background-position:100% 0}61.9%,100%{opacity:0}}
 @keyframes hCorteB{0%{opacity:0}14.3%{opacity:1;background-position:0 33.333%}28.6%{opacity:1;background-position:100% 33.333%}45.2%{opacity:1;background-position:0 66.667%}61.9%,100%{opacity:0}}
 @keyframes hCorteC{0%{opacity:0}14.3%{opacity:1;background-position:100% 66.667%}28.6%{opacity:1;background-position:0 100%}45.2%{opacity:1;background-position:100% 100%}61.9%,100%{opacity:0}}
 .h-perdida{position:absolute;left:50%;top:150px;transform:translateX(-50%);background:#000;padding:12px 34px;font:46px/1.2 Bungee,sans-serif;white-space:nowrap}
-.h-perdida.chica{font-size:32px;top:120px}
+.corte .h-perdida{font-size:40px;padding:9px 26px;top:157px;background:#0a1822}.h-perdida.chica{font-size:27px;top:92px;padding:9px 20px;background:#0a1822}
 .h-pag.corte{background:#000}
 .h-fecha,.h-solo{position:absolute;left:0;right:0;text-align:center}.h-fecha{bottom:114px;font:36px/1 Bungee,sans-serif;color:#fff6db}.h-solo{bottom:78px;font:700 27px/1 Barlow18,sans-serif;color:#ffcf61}
 
@@ -132,26 +144,25 @@
 .h-ctx h4{font:16px/1.2 Bungee,sans-serif;color:#caff41;margin-bottom:4px}.h-ctx p{font:700 25px/1.12 Barlow18,sans-serif;color:#fff6db;text-wrap:pretty}
 
 /* televisor de la vitrina */
-.h-fondo-mesa{position:absolute;inset:0;background:radial-gradient(#3a2540,#0c0814)}
-.h-tv{position:absolute;left:50%;top:10px;width:690px;height:392px;margin-left:-345px;background:linear-gradient(#3b3640,#1c1922);border-radius:26px;box-shadow:0 20px 60px #000,inset 0 3px #6a6472}
-.h-pantalla{position:absolute;left:20px;right:20px;top:18px;height:332px;border-radius:20px;overflow:hidden;background:#111}
-.h-pantalla:after{content:"";position:absolute;inset:0;border-radius:20px;box-shadow:inset 0 0 60px #000}
-.h-tv>b{position:absolute;left:32px;bottom:11px;font:15px/1 Bungee,sans-serif;color:#c9b98f}.h-tv>i{position:absolute;right:32px;bottom:11px;width:96px;height:16px;background:repeating-linear-gradient(90deg,#0b0910 0 5px,#4a4551 5px 9px)}
-.h-cadena.mini{inset:0;overflow:hidden}.h-cadena.mini .h-esc,.h-cadena.mini .h-z{zoom:.76}
+.h-tv{position:absolute;left:50%;top:16px;width:802px;height:366px;margin-left:-401px;background:#111}
+.h-pantalla{position:absolute;inset:0;overflow:hidden;background:#111}
+/* El hueco del dibujo va de x 640 a 2560 y de y 72 a 948, sobre 3200 x 1350: a 1,0457 calza con la pantalla. El maniquí asoma por debajo. */
+.h-esc.h-vitrina{top:-14.1px;width:1338.5px;height:564.7px;margin-left:-669.2px;background:url(assets/vispera/vitrina-01.webp) 0 0/100% 100% no-repeat;pointer-events:none}
+.h-cadena.mini{inset:0;overflow:hidden}.h-cadena.mini .h-esc{top:-8px;width:868px;height:366px;margin-left:-434px}
 .h-cadena.mini .h-gc .b{font-size:44px;padding:11px 20px 14px}.h-cadena.mini .h-faja{font-size:20px;padding:9px 18px 7px;background:#0a2f78}
 /* B148 · la segunda tele: Semanario Paranormal, un canal que todavía no empieza. 784 x 366: la miniatura (16:9), el canal abajo y el chat a la derecha.
    La miniatura definitiva son dos dibujos del ilustrador (encargo nº 7): `.toma` y `.dupla`. El titular lo escribe el juego. */
 .h-live{position:absolute;inset:0;background:#0f0f11;overflow:hidden;font:700 19px/1.1 Barlow18,sans-serif;color:#f4f4f6}
 .h-live .mini{position:absolute;left:0;top:0;width:540px;height:294px;overflow:hidden;background:#0b0a1a}
-.h-live .toma{position:absolute;left:0;top:0;width:636px;height:209px;background:url(assets/vispera/agricultor-01.webp) 0 0/100% 100%}
-.h-live .mini:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#0000 42%,#0b0a1af2 69%,#0b0a1a)}
-.h-live .dupla{position:absolute;right:-10px;bottom:-12px;width:166px;height:163px;z-index:2;background:url(assets/vispera/conductores-03.webp) 0 0/100% 100%;transform:scaleX(-1)}
+.h-live .toma{position:absolute;inset:0;background:url(assets/vispera/lechuga-01.webp) 0 0/100% 100%}
+.h-live .mini:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#0000 56%,#0b0a1ad9 84%)}
+.h-live .dupla{position:absolute;right:0;bottom:-4px;width:158px;height:142px;z-index:2;background:url(assets/vispera/conductores-04.webp) 0 0/100% 100%}
 .h-live h2{position:absolute;left:12px;top:147px;z-index:3;font:italic 800 47px/.9 Barlow18,sans-serif;letter-spacing:-.02em;color:#fff6e4;transform:rotate(-2deg);-webkit-text-stroke:7px #0b0a1a;paint-order:stroke fill;white-space:nowrap}.h-live h2 em{display:block;font-style:inherit;color:#b8ff30}
 .h-live .parte{position:absolute;left:10px;bottom:8px;z-index:4;height:46px;display:flex;align-items:center;gap:10px;background:#0f0f11e8;border-radius:9px;padding:0 8px 0 12px}
 .h-live .parte i{width:14px;height:14px;border-radius:50%;background:#ff3d4d;box-shadow:0 0 0 4px #ff3d4d44;animation:hPul 1.2s infinite}.h-live .parte p{line-height:1;color:#c9c9d2}.h-live .parte b{display:block;font-weight:800;color:#fff;margin-bottom:3px}
 .h-live u{text-decoration:none;font-weight:800;white-space:nowrap;border-radius:16px;padding:7px 12px;background:#34343c}.h-live .canal u{background:#f4f4f6;color:#0f0f11}
 .h-live .canal{position:absolute;left:0;top:294px;width:540px;bottom:0;padding:0 10px}.h-live .canal>b{display:block;font:800 23px/1 Barlow18,sans-serif;white-space:nowrap;padding-top:5px}
-.h-live .canal>i{position:absolute;left:10px;bottom:5px;width:30px;height:30px;border-radius:50%;background:#b8ff30 url(assets/vispera/conductores-03.webp) -12px -83px/112px auto}
+.h-live .canal>i{position:absolute;left:10px;bottom:5px;width:30px;height:30px;border-radius:50%;background:url(assets/vispera/avatares-01.webp) 0 0/400% 200%}
 .h-live .canal p{position:absolute;left:48px;bottom:3px;font:800 19px/.92 Barlow18,sans-serif}.h-live .canal small{display:block;font:700 17px/1 Barlow18,sans-serif;color:#a5a5b0}
 .h-live .canal em{position:absolute;right:138px;bottom:11px;font-style:normal;color:#c9c9d2}.h-live .canal u{position:absolute;right:8px;bottom:3px;padding:6px 12px}
 .h-live .chat{position:absolute;left:546px;right:0;top:0;bottom:0;background:#18181c;border-left:1px solid #34343c}
@@ -176,11 +187,11 @@
 /* Ocho lecturas de 860 x 416. Cada una es una columna: lo fijo arriba y abajo, y al medio un bloque que crece hasta llenar. */
 .h-diario{position:absolute;left:calc(50% - 430px - max(0px,(1044px - 100%)/2));top:7px;width:860px;height:416px;display:flex;flex-direction:column;background:#eee6d2;color:#17141a;overflow:hidden;box-shadow:0 10px 34px #000b,0 0 0 1px #0006;animation:hCae .38s both cubic-bezier(.2,1.1,.4,1)}
 @keyframes hCae{from{transform:translateY(-26px) rotate(-1.6deg);opacity:0}}
-.h-diario:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 49.7%,#0002 50%,#fff3 50.4%,#0000 52%),repeating-linear-gradient(#0000 0 3px,#6b5b3a09 3px 4px);pointer-events:none}
+.h-diario:after{content:"";position:absolute;inset:0;background:url(assets/vispera/papel-diario-01.webp) 0 0/100% 100%;pointer-events:none}.h-diario:is(.planb,.yahora):after{background-image:url(assets/vispera/papel-revista-01.webp)}
+.h-diario.insolito:after{background:linear-gradient(90deg,#0000 49.7%,#0002 50%,#fff3 50.4%,#0000 52%),repeating-linear-gradient(#0000 0 3px,#6b5b3a09 3px 4px)}
 .h-diario header{display:flex;justify-content:space-between;align-items:center;flex:none}.h-diario header span{font:700 18px/1.08 Barlow18,sans-serif;text-align:right}
 .h-diario main{flex:1;min-height:0;display:flex;position:relative}.h-diario h1,.h-diario h2{font-weight:900;text-wrap:balance}.h-diario p{font:700 21px/1.14 Barlow18,sans-serif;text-wrap:pretty}
-.h-foto{position:relative;overflow:hidden;background-repeat:no-repeat}.h-foto.gris{filter:grayscale(1) contrast(1.15) sepia(.18)}
-.h-fig{position:absolute;background-repeat:no-repeat;display:block}
+.h-foto{position:relative;overflow:hidden;background:50% 50%/cover no-repeat}
 
 .mercurio{padding:13px 24px 0}.mercurio header{display:grid;grid-template-columns:1fr auto 1fr;gap:18px}.mercurio header span:first-child{text-align:left}
 .mercurio h1{font:900 60px/.98 Titular18,Georgia,serif;text-align:center;letter-spacing:-.01em}
@@ -192,15 +203,14 @@
 .mercurio footer{flex:none;display:flex;justify-content:space-between;margin-top:9px;border-top:4px double #17141a;padding:6px 0 8px;font:700 18px/1 Barlow18,sans-serif}.mercurio footer b{font-weight:800;text-transform:uppercase;color:#7a2418;margin-right:5px}
 
 .tercera{background:#f5f3ee}.tercera header{padding:7px 24px 6px;border-top:12px solid #d8102a}.tercera h1{font:800 62px/.86 Barlow18,Arial,sans-serif;letter-spacing:-.02em}
-.tercera .h-foto{position:absolute;inset:0}.tercera main:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000c,#0004 62%,#0000)}
+.tercera .h-foto{position:absolute;inset:0;background-position:100% 50%}.tercera main:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000c,#0004 62%,#0000)}
 .tercera h2{position:absolute;left:24px;bottom:16px;width:560px;z-index:1;color:#fff;font:800 64px/.9 Barlow18,Arial,sans-serif;letter-spacing:-.015em}
 .tercera .g{flex:none;display:grid;grid-template-columns:repeat(4,1fr);padding:11px 24px 10px;gap:16px}.tercera .g p{display:flex;align-items:center;gap:9px;border-left:4px solid #d8102a;padding-left:10px;font-size:20px;line-height:1.04}.tercera .g b{font:800 60px/.8 Barlow18,Arial,sans-serif;color:#d8102a}
 .tercera footer{flex:none;background:#17141a;color:#fff;padding:9px 24px 10px;font:700 21px/1 Barlow18,sans-serif}.tercera footer b{font-weight:800;color:#ffcf61;margin-right:6px}
 
 .cuarta{background:#ffe94a}.cuarta header{background:#d3122a;color:#fff;padding:9px 24px 5px}.cuarta h1{font:italic 400 45px/.96 Bungee,sans-serif;text-shadow:3px 3px #000}
 .cuarta h2{flex:none;font:400 60px/.9 Bungee,sans-serif;letter-spacing:-.02em;color:#111;padding:10px 24px 8px}.cuarta h2 em{font-style:normal;color:#d3122a}
-.cuarta main{gap:18px;padding:0 24px 10px}.cuarta .caja{width:258px;background:repeating-conic-gradient(from 8deg at 50% 60%,#ff8ad0 0 8%,#e63aa0 0 16%);border:5px solid #111;overflow:hidden;position:relative}
-.cuarta .muerto{animation:hBaila .5s infinite alternate ease-in-out;transform-origin:50% 100%}@keyframes hBaila{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-6px)}}
+.cuarta main{gap:18px;padding:0 24px 10px}.cuarta .caja{width:258px;background:url(assets/vispera/diario-cuarta-01.webp) 50% 50%/cover;border:5px solid #111;overflow:hidden;position:relative}
 .cuarta .caja b{position:absolute;right:5px;bottom:9px;transform:rotate(-5deg);background:#111;color:#ffe94a;font:400 18px/1 Bungee,sans-serif;padding:6px 8px}
 .cuarta section{flex:1;display:flex;flex-direction:column;justify-content:space-between}.cuarta h3{font:800 30px/1 Barlow18,sans-serif;background:#111;color:#ffe94a;padding:7px 13px 8px}.cuarta p{font-size:23px;line-height:1.08;margin:7px 0}
 .cuarta .dos{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}.cuarta .dos div{background:#fff;border:3px solid #111;padding:6px 10px 7px;font:700 20px/1.05 Barlow18,sans-serif}.cuarta .dos b{display:block;font-weight:800;color:#d3122a}
@@ -213,12 +223,11 @@
 .segunda small{position:absolute;left:0;right:0;bottom:0;background:#0b2019e8;color:#fff;font:700 19px/1.05 Barlow18,sans-serif;padding:8px 14px}
 
 .siglo{background:#c8101c;color:#fff}.siglo header{background:#fff;color:#c8101c;padding:9px 24px 5px}.siglo h1{font:800 56px/.92 Barlow18,Arial,sans-serif;letter-spacing:.05em}
-.siglo main{overflow:hidden;background:repeating-conic-gradient(from 0deg at 78% 108%,#d61523 0 4%,#bd0d19 0 8%)}.siglo h2{font:800 74px/.87 Barlow18,Arial,sans-serif;text-transform:uppercase;padding:14px 0 0 24px;width:520px;letter-spacing:-.01em;z-index:1}
-.siglo .masa{position:absolute;inset:0;filter:grayscale(1) contrast(1.9) brightness(1.9) sepia(.5)}
+.siglo main{overflow:hidden;background:#e6180d url(assets/vispera/diario-siglo-01.webp) 100% 50%/cover}.siglo h2{font:800 74px/.87 Barlow18,Arial,sans-serif;text-transform:uppercase;padding:14px 0 0 24px;width:520px;letter-spacing:-.01em;z-index:1}
 .siglo .g{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:26px;background:#fff;color:#1a1014;padding:10px 24px 12px;border-bottom:10px solid #17141a}.siglo h3{font:800 27px/1 Barlow18,sans-serif;color:#c8101c;margin-bottom:4px}.siglo ul{padding-left:20px}.siglo li,.siglo p{font:700 21px/1.1 Barlow18,sans-serif}
 
 .planb{background:#0f7f96;color:#fff}.planb main{gap:18px;padding:12px 24px 12px;background:radial-gradient(circle at 34% 92%,#ffef5a 0 118px,#0000 119px),radial-gradient(circle at 34% 80%,#35c3d4,#0f7f96 60%)}
-.planb section{flex:1;position:relative}.planb h1{font:800 88px/.78 Barlow18,Arial,sans-serif;letter-spacing:-.03em;color:#ffef5a}.planb section small{display:block;font:700 18px/1 Barlow18,sans-serif;margin:7px 0 10px;letter-spacing:.02em}
+.planb section{flex:1;position:relative}.planb .pareja{position:absolute;right:-10px;bottom:-6px;width:157px;height:157px;background:url(assets/vispera/diario-planb-01.webp) 0 0/100% 100%}.planb h1{font:800 88px/.78 Barlow18,Arial,sans-serif;letter-spacing:-.03em;color:#ffef5a}.planb section small{display:block;font:700 18px/1 Barlow18,sans-serif;margin:7px 0 10px;letter-spacing:.02em}
 .planb h2{font:800 45px/.92 Barlow18,Arial,sans-serif;width:330px;text-shadow:0 2px 8px #0a4c5a}.planb h3{font:800 27px/1 Barlow18,sans-serif;width:176px;margin-top:12px;background:#0c3640;color:#ffef5a;padding:8px 10px}
 .planb ol{flex:1.02;list-style:none;padding:0;counter-reset:n;display:grid;grid-template-rows:repeat(4,1fr);gap:9px}.planb li{counter-increment:n;position:relative;background:#fff;color:#0c3640;border-radius:10px;padding:0 12px 0 62px;font:700 22px/1.05 Barlow18,sans-serif;display:flex;flex-direction:column;justify-content:center}.planb li b{font-weight:800;font-size:28px}
 .planb li:before{content:counter(n);position:absolute;left:16px;top:50%;transform:translateY(-50%);font:800 60px/1 Barlow18,sans-serif;color:#e8413a}
@@ -226,18 +235,17 @@
 
 .yahora{background:#ffd3e6;color:#4a1034}.yahora header{padding:8px 24px 8px;background:#e8327f;color:#fff}.yahora h1{font:italic 900 56px/.96 Titular18,Georgia,serif}
 .yahora main{gap:18px;padding:12px 24px 12px 0}.yahora main>div:last-child{flex:1;display:flex;flex-direction:column}
-.yahora .modelo{width:226px;margin:-12px 0;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 58%,#fff2b0 0 24%,#ffb1d6 25% 46%,#ff7cb8 47%)}.yahora .modelo b{position:absolute;left:10px;top:12px;font:400 19px/1.05 Bungee,sans-serif;background:#a3125a;color:#ffd400;padding:6px 9px;transform:rotate(-5deg)}
+.yahora .modelo{width:226px;margin:-12px 0;position:relative;overflow:hidden;background:url(assets/vispera/diario-yahora-01.webp) 50% 50%/cover}.yahora .modelo b{position:absolute;left:10px;top:12px;font:400 19px/1.05 Bungee,sans-serif;background:#a3125a;color:#ffd400;padding:6px 9px;transform:rotate(-5deg)}
 .yahora h2{font:900 51px/.93 Titular18,Georgia,serif;color:#a3125a;margin-bottom:10px}.yahora .g{flex:1;display:grid;grid-template-columns:1.42fr 1fr;gap:14px}.yahora section{background:#fff;border-radius:14px;padding:11px 14px 9px;display:flex;flex-direction:column}.yahora h3{font:800 21px/1 Barlow18,sans-serif;color:#e8327f;margin-bottom:3px;letter-spacing:.03em}
 .yahora ul{list-style:none;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-around}.yahora li{position:relative;padding-left:34px;font:700 22px/1.02 Barlow18,sans-serif}.yahora li:before{content:"";position:absolute;left:0;top:-1px;width:23px;height:23px;border:3px solid #e8327f;border-radius:5px}.yahora li.x:after{content:"✗";position:absolute;left:2px;top:-11px;font:900 34px/1 sans-serif;color:#a3125a}
 .yahora .res{background:#a3125a;color:#fff;justify-content:space-around}.yahora .res p{font-size:22px;line-height:1.05}.yahora .res b{display:block;font:800 25px/1 Barlow18,sans-serif;color:#ffd400}
 .yahora footer{flex:none;background:#4a1034;color:#ffd3e6;text-align:center;font:800 20px/1 Barlow18,sans-serif;padding:9px 0 10px;letter-spacing:.02em}
 
-.zelm{background:#c9a876 repeating-linear-gradient(93deg,#0000 0 38px,#7a5a3018 38px 40px);flex-direction:row}.zelm:after{background:none}
-.zelm .tapa{position:relative;flex:none;width:300px;margin:14px 0 14px 34px;overflow:hidden;border:7px solid #f7ecd2;box-shadow:0 0 0 2px #17141a,7px 9px 0 #0005;transform:rotate(-1.6deg);background:#17101f}
-.zelm .cielo{position:absolute;inset:0;background:radial-gradient(circle at 50% 64%,#ffef5a00 40%,#17101fd0 90%),radial-gradient(#17101f55 22%,#0000 24%) 0 0/7px 7px,url(assets/vispera/moneda.webp) 50% 20%/760px auto;filter:sepia(1) hue-rotate(38deg) saturate(3.4) contrast(1.35)}
+.zelm{background:#c9a876 repeating-linear-gradient(93deg,#0000 0 38px,#7a5a3018 38px 40px);flex-direction:row}.h-diario.zelm:after{display:none}
+.zelm .tapa{position:relative;flex:none;width:308px;margin:12px 0 12px 32px;overflow:hidden;box-shadow:7px 9px 0 #0005;transform:rotate(-1.6deg);background:url(assets/vispera/diario-zelm-01.webp) 0 0/100% 100%}
 .zelm h2{position:absolute;left:0;right:0;top:9px;text-align:center;font:400 27px/1 Bungee,sans-serif;color:#fff6db;-webkit-text-stroke:6px #17101f;paint-order:stroke fill;transform:rotate(-2deg)}.zelm h2 em{display:block;font:400 58px/.95 Bungee,sans-serif;color:#ff4a2e;letter-spacing:-.03em}
 .zelm .tapa span{position:absolute;right:8px;top:118px;font:400 18px/1 Bungee,sans-serif;background:#ffe94a;color:#17101f;padding:7px 8px;transform:rotate(6deg);text-align:center;border:3px solid #17101f}
-.zelm section{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin:18px 26px 18px 34px;padding:16px 22px 14px;background:#f7ecd2;box-shadow:3px 5px 0 #0003;transform:rotate(.5deg)}
+.zelm section{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin:18px 26px 18px 34px;padding:16px 22px 14px;background:url(assets/vispera/papel-diario-01.webp) 100% 0/860px 416px,#f7ecd2;box-shadow:3px 5px 0 #0003;transform:rotate(.5deg)}
 .zelm small{align-self:flex-start;font:400 18px/1 Bungee,sans-serif;background:#17141a;color:#ffe94a;padding:7px 11px}.zelm h1{font:900 47px/.96 Titular18,Georgia,serif}.zelm section p{font-size:26px;line-height:1.1}.zelm .nota{font:400 37px/1 Sangre18,cursive;color:#7a0c16}.zelm footer{border-top:2px solid #17141a;padding-top:8px;font:800 19px/1 Barlow18,sans-serif}
 
 /* el extra del quiosco: una sola foto y un solo titular */
@@ -280,7 +288,7 @@
 
 /* B121 · Lectura voluntaria. La noticia cuelga del quiosco frente al jugador. */
 #arena #mirar{position:absolute;left:50%;top:113px;transform:translateX(-50%);z-index:8;min-height:62px;padding:0 25px;font:20px Bungee,sans-serif;border:3px solid #d5ff84;color:#d5ff84;background:#101026ef;box-shadow:0 5px #090917}
-.h-espera{position:absolute;top:36%;width:100%;text-align:center;letter-spacing:.08em;color:white;text-shadow:0 3px 3px black;font:40px Bungee,sans-serif}
+.h-espera{position:absolute;top:13%;width:100%;text-align:center;letter-spacing:.08em;color:white;text-shadow:0 3px 3px black;font:27px Bungee,sans-serif}
 .h-puesto{position:absolute;inset:0;background:#122828 url(assets/vispera/quiosco-01.webp) center/100% 100%}
 .h-pag.papel .h-ctx p{font-size:22px}
 
@@ -294,18 +302,11 @@
 .h-pinzas:before,.h-pinzas:after{content:"";position:absolute;width:17px;height:19px;background:linear-gradient(90deg,#201814,#bf9b63,#362319);border:2px solid #160d07;box-shadow:0 3px 5px #0009;border-radius:3px}.h-pinzas:after{right:0}
 .h-ctx.fija{left:14px;right:14px;bottom:10px;height:95px;min-height:0;padding:0 392px 0 110px;display:flex;flex-direction:column;justify-content:center;z-index:6;animation:hAsoma .42s 1s both cubic-bezier(.2,1.1,.4,1)}.diario .h-ctx.fija{animation-delay:.75s}
 @keyframes hAsoma{from{transform:translateY(116px)}}
-.h-ctx.fija img{left:11px;top:8px;width:86px;height:73px}.h-ctx.fija h4{font-size:15px;white-space:nowrap;margin-bottom:3px}.h-ctx.fija p{font-size:25px;line-height:1.06}
+.h-ctx.fija img{left:11px;top:8px;width:86px;height:73px}.h-ctx.fija img.cara{object-position:50% 0}.h-ctx.fija h4{font-size:15px;white-space:nowrap;margin-bottom:3px}.h-ctx.fija p{font-size:25px;line-height:1.06}
 #lectura.con #lecPie{right:29px;bottom:28px}
 .con .h-cinta{bottom:113px;height:36px;font-size:21px;line-height:36px}.con .h-cinta::after{display:none}.con .h-cinta span{padding-left:40px;animation-duration:42s}
 .con .h-gc{bottom:149px;right:auto;max-width:min(80%,820px);min-width:460px}.con .h-gc .b{padding:9px 30px 7px 26px;font-size:42px;text-wrap:wrap}.con .h-gc .c{padding:7px 30px 7px 26px}.con .h-gc .a{padding-left:26px}
 .con .h-mega .h-gc{right:auto;bottom:157px}.con .h-24 .h-gc .b{font-size:50px}.con .h-chv .h-gc{right:auto}.con .h-cadena .h-gc{bottom:113px;max-width:none;right:0}.con .h-cadena .h-gc .b{font-size:56px;padding:13px 30px 14px}
-.con .h-turno .h-video{top:12px;left:14px;right:332px;height:330px}.con .h-turno .h-ficha{top:356px;left:18px}.con .h-ficha>span{position:static;margin-left:auto;white-space:nowrap}.con .h-ficha b{white-space:nowrap}.con .h-mesa{background:none;clip-path:none}.con .h-mesa:before{content:"";position:absolute;inset:0;background:linear-gradient(#f4f1ee,#bfb8b4 12%,#8d1424 13%,#5b0c18);clip-path:polygon(4% 0,96% 0,100% 100%,0 100%)}.con .h-mesa b{left:auto;right:150px}.con .h-mesa u{top:-22px;height:30px}.con .h-chv .h-micro{top:14px}.con .h-turno .h-chat{top:12px;height:414px}.con .h-turno .h-gc{bottom:0;min-width:0;max-width:none}
+.con .h-turno .h-video{top:12px;left:14px;right:332px;height:330px}.con .h-turno .h-ficha{top:356px;left:18px}.con .h-ficha>span{position:static;margin-left:auto;white-space:nowrap}.con .h-ficha b{white-space:nowrap}.con .h-turno .h-chat{top:12px;height:414px}.con .h-turno .h-gc{bottom:0;min-width:0;max-width:none}
 .con .h-turno .h-gc .b{font-size:52px}
-/* el televisor de la vitrina, a lo ancho */
-.con .h-tv{top:5px;left:calc(50% - 410px - max(0px,(964px - 100%)/2));margin-left:0;width:820px;height:419px;border-radius:24px}.con .h-pantalla{left:18px;right:18px;top:16px;height:366px}.con .h-tv>b,.con .h-tv>i{bottom:10px}
-.con .h-cadena.mini .h-gc{bottom:0}.con .h-cadena.mini .h-gc .b{font-size:42px;padding:9px 22px 12px}.con .h-cadena.mini .h-esc,.con .h-cadena.mini .h-z{zoom:.68}
-/* detras del aparato, la tienda: otros televisores del muro, cada uno con su estatica y su cartel */
-.con .h-fondo-mesa:before,.con .h-fondo-mesa:after{content:"48 CUOTAS\A OFERTA 18";white-space:pre;position:absolute;top:104px;width:152px;height:300px;color:#1b1200;font:17px/150px Bungee,sans-serif;text-align:center;padding-top:52px;box-sizing:border-box;filter:drop-shadow(0 0 16px #4f7fc066);background:
-linear-gradient(#ffd400,#ffd400) 0 114px/100% 26px,linear-gradient(#ffd400,#ffd400) 0 264px/100% 26px,repeating-linear-gradient(#0003 0 2px,#0000 2px 5px),
-linear-gradient(90deg,#c9c9c9 14%,#c9c900 14% 28%,#00c9c9 28% 43%,#00c900 43% 57%,#c900c9 57% 71%,#c90000 71% 86%,#0000c9 86%) 8px 8px/136px 90px,linear-gradient(135deg,#6b86ad,#2b3550) 8px 158px/136px 90px,linear-gradient(#17131d,#17131d) 0 0/100% 106px,linear-gradient(#17131d,#17131d) 0 150px/100% 106px;background-repeat:no-repeat,no-repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat;-webkit-mask:linear-gradient(#000 140px,#0000 140px 150px,#000 150px 290px,#0000 290px)}
-.con .h-fondo-mesa:before{left:10px}.con .h-fondo-mesa:after{right:10px;content:"SIN PIE\A 48 CUOTAS"}
+.con .h-cadena.mini .h-gc{bottom:0}.con .h-cadena.mini .h-gc .b{font-size:42px;padding:9px 22px 12px}

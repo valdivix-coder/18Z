@@ -166,11 +166,11 @@ async def main():
         }""", CACHE)
         for pieza in ["/inicio.html",
                       f"/demo.css?v={BUILD}",
-                      f"/identidad.js?v={BUILD}",
+                      f"/identidad.js?v={BUILD}", f"/game/intro.js?v={BUILD}",
                       f"/game/stages.js?v={BUILD}",
                       f"/demo.js?v={BUILD}",
-                      "/assets/logo.webp", "/assets/intro-frame0.webp",
-                      "/assets/sel-bg.webp", "/assets/bungee.ttf",
+                      "/assets/logo.webp", "/assets/portada-01.webp",
+                      "/assets/seleccion-01.webp", "/assets/iconos-01.webp", "/assets/bungee.ttf",
                       "/assets/pixel.ttf", "/manifest.json"]:
             ok(pieza in guardado, f"el armazon trae {pieza}", guardado)
 

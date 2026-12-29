@@ -74,7 +74,7 @@ with sync_playwright() as pw:
     vistas, horas, textos = [], [], []
     e0 = pg.evaluate("A.ultimaEstatica||0")
     for i in range(8):
-        vistas.append(pag(pg)); textos.append(pg.inner_text("#lecHoja"))
+        vistas.append(pag(pg)); textos.append(pg.inner_text("#lecHoja .h-capa:not(.antes)"))      # B155: lo de antes queda 0,19 s a la vista
         horas += re.findall(r"^\s*(\d\d:\d\d)\s*$", textos[-1], re.M)
         if i < 7: toca(pg)
     ok(vistas == ORDEN, "ocho pantallas, en el orden del guion, una por toque", vistas)
@@ -224,7 +224,7 @@ with sync_playwright() as pw:
       const q=[...r.getClientRects()],b=[...document.querySelectorAll('#lecPie button:not([hidden])')].map(e=>e.getBoundingClientRect());
       if(b.some(k=>k.left<v.left||k.right>v.right-6||k.top<v.top+6||k.bottom>v.bottom-6))o.push('botones fuera');
       if(new Set(q.map(k=>Math.round(k.top))).size>2)o.push('mas de dos lineas');if(q.some(k=>k.bottom>v.bottom-2||k.right>b[0].left-4))o.push('texto fuera');
-      if(!im.src.endsWith('f-'+hero.id+'.webp')||!c[0].querySelector('h4').textContent.startsWith(hero.nom.toUpperCase()))o.push('no habla quien juega');
+      if(!(im.src.endsWith('f-'+hero.id+'.webp')||im.src.includes('/gestos/'+hero.id+'-'))||!c[0].querySelector('h4').textContent.startsWith(hero.nom.toUpperCase()))o.push('no habla quien juega');
       const it=document.createNodeIterator(document.getElementById('lecHoja'),NodeFilter.SHOW_TEXT);let n;while(n=it.nextNode()){if(!n.textContent.trim()||n.parentElement.closest('.h-ctx,.h-mesa,.h-micro,.h-chat,.h-live .chat div'))continue;r.selectNodeContents(n);for(const k of r.getClientRects())if(k.width>2&&k.bottom>v.top+2&&k.top<v.bottom)o.push('bajo la ventana: '+n.textContent.trim().slice(0,24));}
       return o;}"""
     def vacio(pg):  # la franja lisa mas alta de la hoja, en tanto por ciento de su alto: papel en blanco de verdad, medido en la imagen

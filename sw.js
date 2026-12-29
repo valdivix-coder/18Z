@@ -47,8 +47,8 @@
    que ya estaban abiertas siguen leyendo del suyo, que se conserva
    mientras quede una viva, y cada pagina que se abre recibe el nuevo.
    =================================================================== */
-var BUILD = "153";
-var SELLO = "5719cc679af7";   /* huella del armazon, ver herramientas/sellar.py */
+var BUILD = "156";
+var SELLO = "ec2afbc952ba";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar
@@ -60,11 +60,13 @@ var ARMAZON = [
   "historia.css?v=" + BUILD,
   "identidad.js?v=" + BUILD,
   "game/pantalla.js?v=" + BUILD,
+  "game/intro.js?v=" + BUILD,
   "game/historia.js?v=" + BUILD,
   "game/zombis.js?v=" + BUILD,
   "game/entradas.js?v=" + BUILD,
   "game/cercos.js?v=" + BUILD,
   "game/fuego.js?v=" + BUILD,
+  "game/patrio.js?v=" + BUILD,
   "game/calle.js?v=" + BUILD,
   "game/stages.js?v=" + BUILD,
   "game/metro.js?v=" + BUILD,
@@ -88,8 +90,9 @@ var ARMAZON = [
   "game/ritmo.js?v=" + BUILD,
   "demo.js?v=" + BUILD,
   "assets/logo.webp",
-  "assets/intro-frame0.webp",
-  "assets/sel-bg.webp",
+  "assets/portada-01.webp",
+  "assets/seleccion-01.webp",
+  "assets/iconos-01.webp",
   "assets/bungee.ttf",
   "assets/pixel.ttf",
   "assets/dmsans-500.ttf",

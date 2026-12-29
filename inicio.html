@@ -24,7 +24,7 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 
 <!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="game/pantalla.js?v=153"></script>
+<script src="game/pantalla.js?v=156"></script>
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
 <meta property="og:title" content="18-Z: Zombies en el 18">
@@ -48,10 +48,10 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 <meta name="description" content="Sobrevive al apocalipsis en Santiago con ocho luchadores. Un arcade chileno de Neuralia.">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
-<link rel="preload" as="image" href="assets/intro-frame0.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=153">
-<link rel="stylesheet" href="historia.css?v=153">
-<link rel="preload" href="demo.js?v=153" as="script">
+<link rel="preload" as="image" href="assets/portada-01.webp" fetchpriority="high">
+<link rel="stylesheet" href="demo.css?v=156">
+<link rel="stylesheet" href="historia.css?v=156">
+<link rel="preload" href="demo.js?v=156" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -123,17 +123,26 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #stage{
   position:fixed;left:50%;top:50%;width:960px;height:540px;will-change:width;
   transform-origin:50% 50%;transform:translate(-50%,-50%);
-  background:#0b0509;overflow:hidden;
+  background:#0b0509;overflow:hidden;overflow:clip;
   box-shadow:0 0 0 2px #000,0 0 70px rgba(0,0,0,.95),0 0 130px rgba(255,110,30,.14);
 }
 
 /* ---------- capas de fondo ---------- */
-#vid,#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#still{opacity:0;transition:opacity .45s ease;will-change:transform}
-#still.on{opacity:1;animation:push 30s ease-in-out infinite alternate}
+#vid{position:absolute;inset:0;overflow:hidden;background:#0b0509}
+#vid .plano{position:absolute;inset:0;overflow:hidden}
+#vid img{position:absolute;max-width:none;will-change:transform}
+#vid .flamea{position:absolute;overflow:hidden}
+#vid .flamea img{left:0;top:0;width:300%;height:100%}
+/* B154 · La portada mide 1280 x 540 y se corta por los lados: a la izquierda nunca más de 86, que ahí están los lienzos. Lo mismo calcula `encuadre()`. */
+#portada{position:absolute;top:0;left:max(calc(50% - 640px),-86px);width:1280px;height:540px;opacity:0;transition:opacity .45s ease;will-change:transform;transform-origin:26% 50%}
+#portada.on{opacity:1;animation:push 30s ease-in-out infinite alternate}
+#still{position:absolute;inset:0;width:100%;height:100%}
+.angosta .lienzo.der{visibility:hidden}      /* en 16:9 ese lienzo queda cortado por el borde: mejor en blanco que a medias */
+.lienzo{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;transform-origin:0 0;padding:0 2%;box-sizing:border-box;font:400 19px/1.02 Bungee,Impact,sans-serif;text-wrap:balance}
 @keyframes push{from{transform:scale(1.006)}to{transform:scale(1.058)}}
 #vid.gone{opacity:0;transition:opacity .3s}
 #stage.intro .atmos.heat{animation:none}
+#stage .atmos{opacity:.55;transition:opacity .5s}#stage.intro .atmos{opacity:.4}      /* los dibujos ya traen su luz: la penumbra solo sostiene los textos */
 #stage.intro #sndBtn.on .wave{animation:none;opacity:1}      /* mientras corre la intro, lo unico que se mueve es el video */
 /* el fuego se anima encima del cuadro fijo */
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .8s ease .2s}
@@ -269,11 +278,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 /* ===================================================================
    SELECCION DE PERSONAJE
    =================================================================== */
-#pg-sel{position:absolute;inset:0;opacity:0;visibility:hidden}
+/* B156 · `clip`, no solo `hidden`: lo que sobresale (el fondo mide más que la pantalla) se recorta igual, pero nada puede correr la escena hacia el lado. `hidden` queda para los navegadores antiguos */
+#pg-sel{position:absolute;inset:0;overflow:hidden;overflow:clip;background:#0d0716;opacity:0;visibility:hidden}
 #pg-sel.on{opacity:1;visibility:visible}
-#selBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+/* B154 · El escenario se corre para que el foco caiga justo donde se para el elegido (#choice), y crece desde ahí: sus pies nunca se salen de la luz */
+#selBg{position:absolute;left:calc(81.6% - 1054px);top:-67px;width:1382px;height:583px;max-width:none;transform-origin:1054px 395px;
   animation:selPush 40s ease-in-out infinite alternate;will-change:transform}
-@keyframes selPush{from{transform:scale(1.02)}to{transform:scale(1.09)}}
+@keyframes selPush{from{transform:none}to{transform:scale(1.04)}}
 #selFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;
   transition:opacity .5s ease .12s}
 #selFx.on{opacity:1}
@@ -292,7 +303,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important}
-  #still.on,.fig .sway{animation:none!important}
+  #portada.on,.fig .sway{animation:none!important}
 }
 </style>
 
@@ -309,10 +320,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <div id="backdrop"></div>
 
 <div id="stage">
-  <video id="vid" muted playsinline webkit-playsinline preload="auto"
-         poster="assets/intro-frame0.webp"
-         aria-label="Intro: Santiago en llamas durante el apocalipsis zombie"></video>
-  <img id="still" src="assets/intro-frame0.webp" alt="" aria-hidden="true">
+  <div id="vid" role="img" aria-label="Intro: una tarde de Fiestas Patrias en Santiago se convierte en el apocalipsis zombie"></div>
+  <div id="portada" aria-hidden="true">
+    <img id="still" src="assets/portada-01.webp" alt="">
+    <!-- Los cuatro lienzos vienen en blanco en el dibujo: lo que dicen es letra viva. x, y, ancho, alto y giro los midió el ilustrador. -->
+    <span class="lienzo" style="left:104px;top:93.6px;width:214px;height:51.2px;transform:rotate(15deg);color:#ffefcc;font-size:21px">SANTIAGO RESISTE</span>
+    <span class="lienzo" style="left:133.2px;top:169.6px;width:182.8px;height:44px;transform:rotate(13deg);color:#231a4d;font-size:17px">CHILE NO SE RINDE</span>
+    <span class="lienzo" style="left:90px;top:310px;width:240px;height:65.2px;transform:rotate(-4deg);color:#231a4d;font-size:15.5px;white-space:nowrap">YO PREFIERO EL<br>CAOS A ESTA REALIDAD<br>TAN CHARCHA</span>
+    <span class="lienzo der" style="left:992.4px;top:334px;width:166.4px;height:45.6px;transform:rotate(5deg);color:#ffefcc;font-size:15px">ZOMBIE PAL QUE LEE</span>
+  </div>
   <canvas id="fx" width="960" height="540" aria-hidden="true"></canvas>
 
   <div class="atmos sky" aria-hidden="true"></div>
@@ -342,7 +358,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cta" disabled>▶ JUGAR</button><button id="roster" disabled hidden></button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
     <button id="nueva" hidden>HAY UNA VERSIÓN NUEVA · <b>ACTUALIZAR</b></button>
-    <button id="credits" disabled hidden><b>PRUEBAS · B153</b><br>ELEGIR NIVEL</button>
+    <button id="credits" disabled hidden><b>PRUEBAS · B156</b><br>ELEGIR NIVEL</button>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -358,7 +374,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="closeAlbum">‹ VOLVER</button>
   </section>
   <section id="pg-sel" aria-label="Selección de personaje">
-    <img id="selBg" src="assets/sel-bg.webp" alt="" aria-hidden="true">
+    <img id="selBg" src="assets/seleccion-01.webp" alt="" aria-hidden="true">
     <canvas id="selFx" width="960" height="540" aria-hidden="true"></canvas>
     <div class="dim" aria-hidden="true"></div>
     <header><img alt="18Z" src="assets/emblema.webp"><h1>ELIGE TU PERSONAJE</h1></header>
@@ -367,7 +383,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <section id="choice" aria-live="polite">
       <div id="p1Box"><div id="sello" aria-hidden="true">18</div><img id="p1Sprite" alt=""><canvas id="guardia" hidden aria-hidden="true"></canvas></div>
       <button id="verFinal" type="button" hidden>VER FINAL</button>
-      <div id="p1Name"><span id="p1NameTxt"></span></div>
+      <div id="p1Name"><i id="p1Icono" class="icono" aria-hidden="true"></i><span id="p1NameTxt"></span></div>
       <div id="p1Hint"></div>
       <button id="goBtn" type="button"></button>
       <button id="alameda" type="button" hidden>ALAMEDA ▸</button>
@@ -408,11 +424,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <button id="retry">REINTENTAR</button><button id="omitir" hidden>OMITIR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
       <!-- El numero de version vive aqui, en la pausa: la portada queda limpia. Tres toques encima abren la medicion del aparato. -->
-      <small id="version">18Z · NEURALIA · B153</small>
+      <small id="version">18Z · NEURALIA · B156</small>
     </section>
     <button type="button" id="mirar" hidden></button>
     <div id="lectura" role="dialog" aria-modal="true" aria-label="Lectura: toca para seguir" hidden>
-      <div id="lecHoja" class="h-pag" aria-live="polite"></div><div id="lecEstatica" aria-hidden="true"></div>
+      <div id="lecHoja" class="h-pag" aria-live="polite"></div><div id="lecEstatica" aria-hidden="true"><i class="oculto"></i><i class="apagon"></i></div>
       <div id="lecPie"><button id="lecSalta" type="button">SALTAR</button><button id="lecExtra" type="button" hidden>VER EXTRA</button><button id="lecSigue" type="button">TOCA PARA SEGUIR  ▸</button></div>
     </div>
   </section>
@@ -454,7 +470,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="identidad.js?v=153"></script>
+<script src="game/intro.js?v=156"></script>
+<script src="identidad.js?v=156"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -494,6 +511,8 @@ var GRILLA = PERSONAJES.slice().sort(function(a,b){
 });
 /* EN PAUSA, por decision de Simon (25 dic 2026): estos cuatro no se juegan. En el selector sale SOLO su nombre: sin
    retrato, poder ni aviso. No estan en PERSONAJES a proposito: todo lo que recorre esa lista supone que se puede pelear. */
+/* El orden de assets/iconos-01.webp, 4 por fila: el icono del poder de cada uno. */
+var ICONOS=["falzate","eltono","lamon","tiaevelyn","tatan","pedrito","soajane","papito","abuela","fiera","candado","estrella","elboris"];
 var PROXIMOS=["El Papito","La Abuela","La Camilita","La Fiera"];
 // Preferencias locales opcionales. El juego también funciona sin almacenamiento.
 const prefs={
@@ -725,11 +744,13 @@ function fit(){
   const changed=logical!==STAGE_W;
   STAGE_W=logical;
   stage.style.width=logical+"px";
+  stage.classList.toggle("angosta",logical<1080);
   stage.style.left=((zoom===1&&v?.offsetLeft||0)+left+vw/2)+"px";
   stage.style.top=((zoom===1&&v?.offsetTop||0)+top+vh/2)+"px";
   stage.style.transform="translate(-50%,-50%) scale("+Math.min(vw/logical,vh/540)+")";
   $("rotate").classList.toggle("on",innerHeight>innerWidth*1.02);
   if(changed && window.FX)FX.resize();
+  if(changed && window.vid?.ajusta)vid.ajusta();
   if(changed && window.SELFX)SELFX.resize();
 }
 let layoutFrame=0;
@@ -1390,8 +1411,7 @@ function makeFX(idLienzo, cuantasBrasas){
   var SW = 240, SH = 135;
   var small = document.createElement("canvas"); small.width = SW; small.height = SH;
   var sc = small.getContext("2d");
-  var mask = null, img = null, ready = false, running = false;
-  var IW = 1920, IH = 1080;
+  var mask = null, img = null, ready = false, running = false, donde = null;
   var emb = [], NE = REDUCE ? 0 : (cuantasBrasas || 62);
   function spawn(any){
     var W = cv.width || 960, H = cv.height || 540;
@@ -1403,8 +1423,8 @@ function makeFX(idLienzo, cuantasBrasas){
     cv.width = STAGE_W; cv.height = 540;
     if(emb.length === 0) for(var i=0;i<NE;i++) emb.push(spawn(true));
   }
-  function build(src){
-    IW = src.naturalWidth || 1920; IH = src.naturalHeight || 1080;
+  function build(src, encuadra){
+    donde = encuadra;
     sc.drawImage(src, 0, 0, SW, SH);
     var d = sc.getImageData(0,0,SW,SH).data;
     mask = new Float32Array(SW*SH);
@@ -1414,6 +1434,8 @@ function makeFX(idLienzo, cuantasBrasas){
       for(var x=0;x<SW;x++){
         var i4 = (y*SW+x)*4, r=d[i4], g=d[i4+1], b=d[i4+2];
         var v = 0;
+        /* ni el género crema de los lienzos ni las manos verdes son fuego */
+        if(b > 130 || g > r*.93) continue;
         if(r > 135 && r - b > 45 && g > 55) v = Math.min(1, (r - b) / 140);
         if(r > 225 && g > 175) v = Math.max(v, 0.9);
         mask[y*SW+x] = v * ramp;
@@ -1452,10 +1474,8 @@ function makeFX(idLienzo, cuantasBrasas){
       sc.putImageData(img, 0, 0);
       cx.globalCompositeOperation = "lighter";
       cx.imageSmoothingEnabled = true;
-      /* el mismo encuadre "cover" que usa la imagen de fondo, para que
-         las llamas caigan justo donde estan en el cuadro */
-      var k = Math.max(W/IW, H/IH), dw = IW*k, dh = IH*k;
-      cx.drawImage(small, (W-dw)/2, (H-dh)/2, dw, dh);
+      /* el mismo encuadre que la imagen de fondo, para que las llamas caigan justo donde estan en el cuadro */
+      cx.drawImage(small, donde(W), 0, 1280, 540);
     }
     cx.globalCompositeOperation = "source-over";
     for(var i=0;i<emb.length;i++){
@@ -1468,12 +1488,14 @@ function makeFX(idLienzo, cuantasBrasas){
     }
   }
   return {
-    prepare:function(imgEl){ try{ build(imgEl); }catch(e){} },
+    prepare:function(imgEl, encuadra){ try{ build(imgEl, encuadra); }catch(e){} },
     resize:resize,
     on:function(){ if(running) return; running = true; cv.classList.add("on"); if(!REDUCE) pending=requestAnimationFrame(frame); },
     off:function(){ running = false; cancelAnimationFrame(pending); cv.classList.remove("on"); }
   };
 }
+/* Donde empieza un dibujo de 1280 en una pantalla de W de ancho: al centro, salvo la portada, que cuida sus lienzos. */
+function encuadre(W, tope){ return Math.max((W-1280)/2, tope); }
 var FX    = makeFX("fx", 62);
 var SELFX = makeFX("selFx", 40);
 FX.resize(); SELFX.resize();
@@ -1481,7 +1503,8 @@ FX.resize(); SELFX.resize();
 /* ===========================================================
    SECUENCIA
    =========================================================== */
-var vid = $("vid"), still = $("still");
+var vid = Intro, still = $("still"), portada = $("portada");
+vid.pone($("vid"));
 var PARTS = ["logoWrap","bar","ctaGlow","cta","credits"];
 var ended = false, playing = false, clock = [];
 
@@ -1508,7 +1531,7 @@ function fogonazo(){
 }
 function aro(){ var r = $("ring"); r.classList.remove("go"); void r.offsetWidth; r.classList.add("go"); }
 
-/* B138 · LA CASA PRIMERO. En toda apertura, el logo de Neuralia y UN toque. Mientras se mira llega todo lo de la intro (video, musica y golpe), y ese
+/* B138 · LA CASA PRIMERO. En toda apertura, el logo de Neuralia y UN toque. Mientras se mira llega todo lo de la intro (dibujos, musica y golpe), y ese
    mismo toque enciende el sonido y la echa a andar: no hay un segundo aviso. Quien silencio el juego a proposito sigue en silencio, y aqui mismo se le
    ofrece volver a encenderlo. */
 var Casa=(function(){
@@ -1529,7 +1552,7 @@ var Casa=(function(){
     abierta:!document.documentElement.classList.contains("directo"), desde:-1e9, entra:entra,
     abre:function(){ Casa.abierta=true; document.documentElement.classList.remove("directo"); el.hidden=false; $("casaSon").hidden=A.on;
       if(A.on){ A.traeGolpe(); if(A.init()) A.buffer("cenizas").catch(function(){}); }
-      if(!REDUCE&&!ahorra) traeIntro().then(ponIntro); },
+      if(!REDUCE&&!ahorra) traeIntro(); },
     /* Se desvanece de a poco sobre lo que ya viene andando. Devuelve cuanto le falta para dejar ver: quien entra derecho a la portada espera eso antes de botar el logo. */
     sale:function(){ Casa.abierta=false; if(el.hidden) return 0;
       if(!el.classList.contains("sale")){ seVa=performance.now(); el.classList.add("sale"); setTimeout(function(){ el.hidden=true; },1320); }
@@ -1548,10 +1571,10 @@ function toTitle(returning=false){
   $("prologo").classList.remove("roll");
   if(A.started && (!A.song || vid.currentTime<7.35)) A.scene("cenizas",true);
   clock.push(setTimeout(function(){
-    still.classList.add("on");
+    portada.classList.add("on");
     vid.classList.add("gone");
     clock.push(setTimeout(function(){ try{ vid.pause(); }catch(e){} }, 380));
-    clock.push(setTimeout(sueltaIntro, 700));
+    clock.push(setTimeout(function(){ if(ended) vid.guarda(); }, 700));
     titleOn(true);
     if(returning!==true) alCaer();
     // Preparar la pelea y prender el fuego cuesta: se hace cuando el logo ya cayo, para no trabar la caida.
@@ -1568,17 +1591,10 @@ function alCaer(vez=0){
   if(!REDUCE) clock.push(setTimeout(aro, Math.max(0,A.PEGA-va)*1000));
 }
 
-/* El video llega ENTERO antes de usarse y se toca desde la memoria: a 60 cuadros, esperar un trozo a la red es un tiron. Pedido asi, ademas, el service
-   worker lo guarda (una respuesta por trozos no se guarda) y la segunda apertura no baja nada. Terminada la intro se devuelve el decodificador. */
-const INTRO="assets/apertura-60.mp4", ESPERA_INTRO=4000;
-var introUrl=null, introLlega=null;
-function traeIntro(){
-  if(!introLlega) introLlega=fetch(INTRO).then(r=>{if(!r.ok) throw new Error("intro "+r.status); return r.blob();})
-    .then(b=>{introUrl=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));}).catch(()=>{introLlega=null;});
-  return introLlega;
-}
-function ponIntro(){ if(introUrl&&!ended&&vid.src!==introUrl){ vid.src=introUrl; try{vid.load();}catch(e){} } }
-function sueltaIntro(){ if(ended&&vid.getAttribute("src")){ vid.removeAttribute("src"); try{vid.load();}catch(e){} } }
+/* La apertura son 19 dibujos que se mueven solos (game/intro.js) y se maneja como un video. Llegan TODOS antes de empezar: a mitad de camino, esperar uno a
+   la red es un tiron. El service worker los guarda y la segunda apertura no baja nada. Terminada, se suelta lo que quedo abierto. */
+const ESPERA_INTRO=4000;
+function traeIntro(){ return vid.trae().catch(()=>{}); }
 
 var attempt=0, risen=false;
 function startVideo(){
@@ -1586,20 +1602,19 @@ function startVideo(){
   ended=playing=risen=false;
   clearClock();
   titleOn(false); FX.off();
-  still.classList.remove("on");
+  portada.classList.remove("on");
   vid.classList.remove("gone");
   if(REDUCE){ vid.pause(); toTitle("quieta"); return; }
   $("prologo").classList.remove("roll");
-  vid.muted=true; vid.playsInline=true;
   A.scene("cenizas",true); A.traeGolpe();
-  const corre=()=>{ ponIntro(); if(vid.currentTime)vid.currentTime=0; return document.hidden?undefined:vid.play(); };
+  const corre=()=>{ if(vid.currentTime)vid.currentTime=0; return document.hidden?undefined:vid.play(); };
   const falla=()=>{ if(current===attempt && !document.hidden) toTitle(); };
-  // Con el video ya listo se echa a andar AQUI, dentro del mismo toque: un iPhone ahorrando bateria no deja hacerlo un instante despues.
-  if(introUrl && vid.src===introUrl && vid.readyState>=2) corre()?.catch(falla);
+  // Si ya esta lista parte AQUI, dentro del mismo toque.
+  if(vid.lista) corre()?.catch(falla);
   // Si no, todo a la vez y con plazo: con mala senal la intro se salta, no se espera.
   else Promise.race([Promise.all([traeIntro(), A.on&&A.init()?A.buffer("cenizas").catch(()=>{}):0]),new Promise(r=>setTimeout(r,ESPERA_INTRO))]).then(()=>{
     if(current!==attempt||ended)return;
-    if(!introUrl){toTitle();return;}
+    if(!vid.lista){toTitle();return;}
     return corre();
   }).catch(falla);
   clock.push(setTimeout(function(){if(!playing) toTitle();},ESPERA_INTRO+2500));
@@ -1608,26 +1623,16 @@ function startVideo(){
 vid.addEventListener("playing",function(){
   if(ended){vid.pause();return;}
   playing=true; Casa.sale();
-  if(A.started && (!A.song || A.stalled || Math.abs(A.ctx.currentTime-A.origin-vid.currentTime)>.10))A.scene("cenizas",true);
-  A.stalled=false;
+  if(A.started && (!A.song || Math.abs(A.ctx.currentTime-A.origin-vid.currentTime)>.10))A.scene("cenizas",true);
   const prologo=$("prologo");
   prologo.classList.add("roll");
   for(const a of prologo.getAnimations()){a.currentTime=vid.currentTime*1000;a.play();}
-});
-vid.addEventListener("waiting",()=>{
-  if(ended)return;
-  for(const a of $("prologo").getAnimations())a.pause();
-  if(playing && A.track){
-    A.stalled=true;
-    A.track.gain.setTargetAtTime(0,A.ctx.currentTime,.04);
-  }
 });
 vid.addEventListener("timeupdate",function(){
   if(ended || !vid.duration) return;
   if(!risen && vid.duration-vid.currentTime<0.62){risen=true; A.riser();}
 });
 vid.addEventListener("ended",function(){toTitle();});
-vid.addEventListener("error",function(){if(attempt && vid.getAttribute("src")) toTitle();});
 
 /* ---------- toque en cualquier parte ---------- */
 function onTap(e){
@@ -1758,7 +1763,7 @@ $("closeAlbum").onclick=closeAlbum;
 document.addEventListener("keydown",e=>{if(!$("album").hidden&&e.key==="Escape"){e.preventDefault();closeAlbum();}});
 alTocar($("skip"),function(){wakeAudio(); A.pick(); toTitle();});
 alTocar($("enableAudio"),function(){wakeAudio();});
-const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=153";s.onload=ok;s.onerror=no;document.head.append(s);});
+const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=156";s.onload=ok;s.onerror=no;document.head.append(s);});
 if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
   const menu=document.createElement('dialog');
   menu.id='niveles';
@@ -1838,7 +1843,7 @@ document.addEventListener("visibilitychange", function(){
   } else if(!Casa.abierta){
     if(A.on && A.ctx && !A.live()) A.ctx.resume().then(function(){ A.start(); paintSnd(); }, function(){});
     else tryUnlock();
-    if(!ended && attempt && vid.getAttribute("src")){ vid.play().catch(()=>toTitle()); }
+    if(!ended && attempt && vid.lista){ vid.play().catch(()=>toTitle()); }
   }
 });
 
@@ -1889,6 +1894,7 @@ var SEL = (function(){
     $("p1Sprite").src="assets/p-"+hero.id+".webp";
     Firma.guard(hero.id);
     $("p1NameTxt").textContent=hero.nom.toUpperCase();
+    const n=ICONOS.indexOf(hero.id),q=n<0?ICONOS.indexOf("estrella"):n;$("p1Icono").style.backgroundPosition=q%4*100/3+"% "+(q>>2)*100/3+"%";      // sin icono propio (La Mami, en pausa), la estrella
     $("p1Hint").textContent=hero.power?hero.power+" · "+hero.tip:"Próximamente";
     /* E03: el aviso va ANTES de confirmar. */
     if(hero.power&&hero.id==="eltono"){
@@ -1933,7 +1939,7 @@ var SEL = (function(){
   function fitLabels(){
     for(const plate of pg.querySelectorAll('.plate')){
       const name=plate.firstChild;
-      const ratio=(plate.clientWidth-6)/name.offsetWidth;
+      const ratio=(plate.clientWidth-(plate.tagName==='LI'?30:6))/name.offsetWidth;      // el candado de los que faltan también ocupa
       name.style.transform=ratio<1?'scaleX('+ratio+')':'';
     }
   }
@@ -1984,11 +1990,8 @@ var SEL = (function(){
       e.preventDefault(); if(!e.repeat) (go.disabled?$("available"):go).click();
     }
   });
-  window.addEventListener('resize',fitLabels);
+  window.addEventListener('resize',()=>requestAnimationFrame(()=>requestAnimationFrame(fitLabels)));      // después de que `fit` cambie el ancho: antes medía el de la pantalla anterior
   document.fonts.ready.then(fitLabels);
-  const bg=$("selBg");
-  if(bg.complete)SELFX.prepare(bg);
-  else bg.onload=()=>SELFX.prepare(bg);
   return {entrar,salir,atajo,destinoDe,get abierta(){return abierta;},get last(){return last;}};
 })();
 
@@ -2052,8 +2055,9 @@ if(laboratorio18 || Rastro.pendiente && etapaAbierta(Rastro.pendiente.via)){
     tryUnlock();
   }, {capture:true, passive:true});
 });
-if(still.complete) FX.prepare(still);
-else still.addEventListener("load", function(){ FX.prepare(still); }, {once:true});
+const arde=()=>FX.prepare(still, W=>encuadre(W,-86));
+if(still.complete) arde();
+else still.addEventListener("load", arde, {once:true});
 
 setTimeout(function(){
   PERSONAJES.forEach(c=>{const im=new Image();im.src="assets/f-"+c.id+".webp";});
@@ -2087,31 +2091,32 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=153"></script>
-<script src="game/zombis.js?v=153"></script>
-<script src="game/entradas.js?v=153"></script>
-<script src="game/cercos.js?v=153"></script>
-<script src="game/fuego.js?v=153"></script>
-<script src="game/calle.js?v=153"></script>
-<script src="game/stages.js?v=153"></script>
-<script src="game/metro.js?v=153"></script>
-<script src="game/equipo.js?v=153"></script>
-<script src="game/armas.js?v=153"></script>
-<script src="game/cuerpos.js?v=153"></script>
-<script src="game/andenes.js?v=153"></script>
-<script src="game/publico.js?v=153"></script>
-<script src="game/ramadas.js?v=153"></script>
-<script src="game/jefes.js?v=153"></script>
-<script src="game/cabina.js?v=153"></script>
-<script src="game/fonda.js?v=153"></script>
-<script src="game/finales.js?v=153"></script>
-<script src="game/cuadros.js?v=153"></script>
-<script src="game/aliados.js?v=153"></script>
-<script src="game/estatua.js?v=153"></script>
-<script src="game/laminas.js?v=153"></script>
-<script src="game/poderes.js?v=153"></script>
-<script src="game/nuevos.js?v=153"></script>
-<script src="game/horda.js?v=153"></script>
-<script src="game/ritmo.js?v=153"></script>
-<script src="demo.js?v=153"></script>
+<script src="game/historia.js?v=156"></script>
+<script src="game/zombis.js?v=156"></script>
+<script src="game/entradas.js?v=156"></script>
+<script src="game/cercos.js?v=156"></script>
+<script src="game/fuego.js?v=156"></script>
+<script src="game/patrio.js?v=156"></script>
+<script src="game/calle.js?v=156"></script>
+<script src="game/stages.js?v=156"></script>
+<script src="game/metro.js?v=156"></script>
+<script src="game/equipo.js?v=156"></script>
+<script src="game/armas.js?v=156"></script>
+<script src="game/cuerpos.js?v=156"></script>
+<script src="game/andenes.js?v=156"></script>
+<script src="game/publico.js?v=156"></script>
+<script src="game/ramadas.js?v=156"></script>
+<script src="game/jefes.js?v=156"></script>
+<script src="game/cabina.js?v=156"></script>
+<script src="game/fonda.js?v=156"></script>
+<script src="game/finales.js?v=156"></script>
+<script src="game/cuadros.js?v=156"></script>
+<script src="game/aliados.js?v=156"></script>
+<script src="game/estatua.js?v=156"></script>
+<script src="game/laminas.js?v=156"></script>
+<script src="game/poderes.js?v=156"></script>
+<script src="game/nuevos.js?v=156"></script>
+<script src="game/horda.js?v=156"></script>
+<script src="game/ritmo.js?v=156"></script>
+<script src="demo.js?v=156"></script>
 </body></html>

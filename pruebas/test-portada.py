@@ -28,6 +28,14 @@ async def main():
               return box('logoWrap').bottom<box('cta').top && box('listen').bottom<=innerHeight &&
                 box('listen').top>box('cta').bottom && box('listen').right<box('roster').left && box('credits').right<box('listen').left;
             }"""),"sin solapamiento",w)
+            # B154 · los cuatro lienzos del dibujo: letra viva que cabe en su tela y no se mete debajo del logo ni de los botones
+            r=await pg.evaluate("""()=>{const e=stage.getBoundingClientRect(),z=e.width/STAGE_W,u=x=>{const q=x.getBoundingClientRect();return [(q.left-e.left)/z,(q.top-e.top)/z,(q.right-e.left)/z,(q.bottom-e.top)/z]};
+              return {W:STAGE_W,l:[...document.querySelectorAll('.lienzo')].map(x=>{const R=document.createRange();R.selectNodeContents(x);const g=x.style.transform;x.style.transform='none';const a=x.getBoundingClientRect(),t=R.getBoundingClientRect(),cabe=t.left>=a.left+2*z&&t.right<=a.right-2*z&&t.top>=a.top-1&&t.bottom<=a.bottom+1;x.style.transform=g;
+                return {dice:x.innerText.replace(/\\s+/g,' ').trim()||x.textContent,cabe,caja:u(x),ve:getComputedStyle(x).visibility==='visible'}}),cta:u(cta),roster:u(roster),foto:u(still)}}""")
+            ok([q['dice'] for q in r['l']][:3]==['SANTIAGO RESISTE','CHILE NO SE RINDE','YO PREFIERO EL CAOS A ESTA REALIDAD TAN CHARCHA'] and r['l'][3]['dice']=='ZOMBIE PAL QUE LEE',"los lienzos dicen lo que pidió Simón",[q['dice'] for q in r['l']])
+            ok(all(q['cabe'] for q in r['l']),"y lo que dicen cabe en su tela",w)
+            ok(all(q['caja'][0]>-2 and q['caja'][2]<r['W']+2 for q in r['l'] if q['ve']) and [q['ve'] for q in r['l']]==[True]*3+[r['W']>=1080],"el que se lee está entero en la pantalla; el que se corta queda en blanco",r)
+            ok(r['foto'][0]<=0 and r['foto'][2]>=r['W'],"y la portada llena la pantalla de borde a borde",r['foto'])
         await pg.click('#listen')
         ok(await pg.locator('#tracks button').count()==6,"seis pistas")
         for name in ['elenco','tunel','ramadas','fonda','cerro','cenizas']:
