@@ -48,7 +48,7 @@
    mientras quede una viva, y cada pagina que se abre recibe el nuevo.
    =================================================================== */
 var BUILD = "157";
-var SELLO = "b05e1fd0e72b";   /* huella del armazon, ver herramientas/sellar.py */
+var SELLO = "d6a05081d809";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar

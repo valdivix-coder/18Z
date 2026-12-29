@@ -1,5 +1,19 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B157 · El arte del encargo 7, fase 4: la Alameda y sus zombies (29 dic).** Simón: «Sí a las dos, publica la B156 y empieza la fase 4», que incluía al repartidor y a la vendedora de sopaipillas como zombies, y la fachada de la Universidad Católica. **Va en el enlace de pruebas; la pública es la B156.** Plan y porcentaje: [INTEGRACION-7.md](INTEGRACION-7.md): **83 de 157 piezas, 53 %**.
+
+- **Fachadas** (`views` en `game/stages.js`): la Universidad de Chile con Andrés Bello y San Francisco, con sus colores de verdad. **La Católica va entre el GAM y la plaza (6560 a 7110) sin alargar la calle:** la plaza ocupaba 1.520 unidades con un dibujo de 1.090, y ahí cupo. No se movió ninguna pelea ni hay partidas que migrar. El poste de la Católica dice Portugal; el del GAM, José R. Gutiérrez.
+- **A lo lejos:** la Torre Entel, la Virgen del San Cristóbal y la torre del oriente están pintadas dentro del fondo, detrás de los edificios. No cuestan memoria ni cálculo.
+- **El caos** (`game/calle.js`, `calle-01`): COSAS y PUESTOS dicen qué va y dónde. **La micro se quedó en el Santa Lucía**, y no frente a La Moneda como sugería la tabla del ilustrador, porque desde su techo saltan dos zombies; se usa la copia que él mismo midió para eso (`MICRO.md`). El choque va frente a la Biblioteca. Los autos quemados son los dos del choque, por separado.
+- **El humo** son seis cuadros que van siempre hacia adelante. La bandera de la fonda volcada es la misma que flamea en toda la calle.
+- **Zombies:** el oficinista y el obrero tienen seis poses en todas las etapas (`Zombis.siempre`); `zombi-01` queda de respaldo, y para Paco y los jefes. En la Alameda viven el repartidor y la de las sopaipillas: de cada seis, dos son de la casa, dos los de siempre y dos de paso.
+- **Quién se levanta** (`levanta-01`): el tendido abre los ojos, se sienta y se para. **Nuevo: uno sale por la vitrina rota de los volantines.** Es uno de los tres que ya venían en esa pelea, con el mismo papel.
+- **Golpes** (`golpes-01`): puño, patada y objeto roto, seis cuadros en los mismos 0,16 s. El daño, la pausa y el sonido son los de siempre. El bloqueo, el especial y el golpe que recibe quien juega siguen con la estrella de color, porque ahí el color informa.
+- **Vecinos:** la señora que salvó la tele y el que salvó el carro cruzan de a uno, al poniente, por detrás.
+- **Se integra con** `python3 arte/maquetas/encargo7/integra.py calle` y `python3 herramientas/zombi.py integrar <id>`.
+- **Pruebas:** nueva `test-calle` (25). `test-entradas`, `test-estatua`, `test-zombis`, `test-laminas`, `test-ritmo`, `test-marcha` y `test-auditoria`, al día. @@
+- **Sin verificar:** un teléfono real.
+
 **B156 · El arte del encargo 7, fase 3: el día que se descompone (29 dic).** Simón: «Sí a las dos, empieza con la fase 3» (los gestos y comentarios de Falsate, y pedir El Boris de espaldas). **Publicada en `main` el 29 de diciembre, con autorización de Simón** («Sí a las dos, publica la B156 y empieza la fase 4»). Antes se comprobó el salto en el mismo sitio: 48 de 48 partidas guardadas en la B154 se abren iguales, y el juego instalado toma la versión entera al volver a abrirlo. Plan y porcentaje: [INTEGRACION-7.md](INTEGRACION-7.md): **66 de 157 piezas, 42 %**.
 
 - **Noticieros** (`game/historia.js`, `historia.css`): 18:40, 20:15, 21:03, 21:50 y 22:30 con sus láminas, y la carta de ajuste al perder la señal. Lo que se mueve lo hace el código: las zetas del que duerme, la luz de la cámara que filma el suelo, el micrófono que tiembla y el conductor, que termina demasiado cerca. A las 22:30 el atril está vacío: ya no salen zombies detrás.

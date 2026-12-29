@@ -1,28 +1,26 @@
 {
  "fecha": "29 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "El día que se descompone",
+ "titulo": "La Alameda y sus zombies",
  "hecho": [
-  "Cinco noticieros nuevos, y un cambio de canal que se cierra en un punto.",
-  "Vitrina, Semanario y ocho portadas con el arte del ilustrador.",
-  "Siete luchadores con cuatro caras. Pedrito, La Mami y Falsate, con frases propias.",
-  "El combate y el final no cambiaron."
+  "La Católica, la Chile y San Francisco de verdad. Al fondo, la Entel y la Virgen.",
+  "Micro, choque, fonda volcada y ocho puestos del ilustrador.",
+  "Dos zombies nuevos: el repartidor y la de las sopaipillas. El oficinista y el obrero, con seis poses.",
+  "El daño, los tiempos y el largo de la calle no cambiaron."
  ],
- "ahora": "B156 en el enlace de pruebas. La pública es la B154. Arte nuevo dentro del juego: 42 %.",
+ "ahora": "B157 en el enlace de pruebas. La pública es la B156. Arte nuevo dentro del juego: 53 %.",
  "falta": {
   "cod": "",
-  "arte": "Cuatro fases de arte por meter al juego. Sigue la Alameda.",
+  "arte": "Tres fases de arte por meter al juego. Siguen los jefes y los cierres.",
   "tel": "Seis mediciones en iPhone y Android: ahora con un botón."
  },
- "probar": "Mira la historia completa con Pedrito, La Mami y Falsate. Fíjate en los cambios de canal.",
+ "probar": "Recorre la Alameda completa. Fíjate en la vitrina de los volantines y en los que están tirados.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B156",
+ "boton": "JUGAR B157",
  "pausa": "La Camilita. Los cuatro luchadores nuevos ya están dibujados y entran en la fase 7.",
  "cerradas": [
   "Ramadas",
   "Gran Fonda"
  ],
- "fondo": [
-  "Alameda"
- ]
+ "fondo": []
 }
