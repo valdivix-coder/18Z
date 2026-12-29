@@ -1,13 +1,13 @@
 {
   "corte": {
-    "arte": "044732a26a02ce47e6b35fd1b22f9b02e821d77b",
+    "arte": "6e0930ba00b3f1531a4b382f9077658fcdbe6025",
     "motor": "bcc38dd5ddd7ddb58217a3cf52d8a6bfe1ed7b26",
     "main": "3b4864bb4aad3a795d3b46c339a2c1d06481af81"
   },
   "conteo": {
     "pedidas": 163,
-    "medidas": 156,
-    "faltan": 7,
+    "medidas": 157,
+    "faltan": 6,
     "extras": 3
   },
   "reglas": "ID ordinal de arte/encargo-7.json en el corte. X fuera del denominador. Rutas relativas a la raíz. Módulos y pruebas son propuestas para integración. Ningún control acredita publicación.",
@@ -5289,17 +5289,17 @@
     {
       "id": "120",
       "fase": 4,
-      "lote": "16",
-      "uso": "pendiente",
+      "lote": "03",
+      "uso": "arte",
       "archivo": "arte/entregas/tatan/gestos.png",
-      "control": "FALTA",
-      "ancho": null,
-      "alto": null,
-      "modo": "",
+      "control": "CUMPLE",
+      "ancho": 2048,
+      "alto": 512,
+      "modo": "RGB",
       "columnas": 4,
       "filas": 1,
-      "ancho_celda": null,
-      "alto_celda": null,
+      "ancho_celda": 512,
+      "alto_celda": 512,
       "plantilla": {
         "f": 4,
         "archivo": "tatan/gestos.png",
@@ -5313,17 +5313,23 @@
           1
         ]
       },
-      "bytes": null,
-      "sha256": "",
-      "git_blob": "",
-      "ultimo_cambio": "",
-      "componer_con": "",
-      "montaje": "Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base.",
-      "modulos_a_revisar": [],
-      "pruebas_sugeridas": [],
-      "guia": "",
-      "comparativa": "",
-      "estado_inicial": "sin original"
+      "bytes": 1444189,
+      "sha256": "72d20b0aae0477373940f917cceb2c248bb54d8c020df96bb6e3b1af4b09eb72",
+      "git_blob": "2d7a3102652428edb687ee7928514ae3937cdd4d",
+      "ultimo_cambio": "6e0930ba00b3f1531a4b382f9077658fcdbe6025",
+      "componer_con": "03-G · noticias, BCD y quiosco · guía 4G",
+      "montaje": "Tatán · Calma, risa, incredulidad y susto. Una imagen por intervención. WebP 192 × 163 alineado arriba, con una sola aureola. Comprobar ceja y mentón a 640 y 844 px.",
+      "modulos_a_revisar": [
+        "game/historia.js",
+        "historia.css"
+      ],
+      "pruebas_sugeridas": [
+        "pruebas/test-historia.py",
+        "pruebas/test-rotulos.py"
+      ],
+      "guia": "arte/entregas/ENCARGO-7-FASE-4G.md",
+      "comparativa": "arte/entregas/FASE-4G-TATAN.webp",
+      "estado_inicial": "por integrar"
     },
     {
       "id": "121",

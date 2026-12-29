@@ -1,6 +1,6 @@
 # 18Z · Traspaso del encargo 7 a Claude Code
 
-**Objetivo** · Integrar por partes el arte de «Zombies en el 18» sin alterar reglas, controles, tiempos, audio aprobado ni guardados. Empezar por el Tarot de Pedrito en una rama de integración. El corte de ilustración termina en 4F. El siguiente dibujo requiere otra autorización de Simón.
+**Objetivo** · Integrar por partes el arte de «Zombies en el 18» sin alterar reglas, controles, tiempos, audio aprobado ni guardados. Empezar por el Tarot de Pedrito en una rama de integración. El corte de ilustración termina en 4G. El siguiente dibujo requiere otra autorización de Simón.
 
 [Mensaje para Claude](relevo-7/MENSAJE.md) · [Índice pieza por pieza](relevo-7/INDICE.md) · [Inventario JSON](relevo-7/inventario.json) · [Planilla CSV](relevo-7/seguimiento.csv) · [Huellas de los originales](relevo-7/ORIGINALES.sha256)
 
@@ -8,22 +8,22 @@
 
 | Grupo | Piezas | Acción |
 |---|---:|---|
-| Arte con destino identificado | 149 | Preparar derivados pequeños y comprobar el uso efectivo, incluidos detalles que son alternativas de otras capas. |
+| Arte con destino identificado | 150 | Preparar derivados pequeños y comprobar el uso efectivo, incluidos detalles que son alternativas de otras capas. |
 | Objeto independiente | 1 | 107, guitarra de La Mon en tres estados. Simón aprobó continuar. Las poses actuales ya contienen el instrumento. |
 | Montajes condicionales | 2 | 132, entrada por vitrina, y 151, fachada UC. Resolver sin nuevas oleadas ni cambios en la ruta. Si no encajan, dejarlos separados y registrar el motivo. |
 | Referencias de trabajo | 4 | 002, 003, 054, 135. Orientan el montaje. No se sirven al teléfono. |
-| **Total recibido del manifiesto** | **156 de 163** | **95,7 % del arte por archivo.** Son 329 060 018 bytes de originales. |
-| Sin entregar | 7 | Permanecen abiertas en fase 4. Conservar lo que juega hoy. |
+| **Total recibido del manifiesto** | **157 de 163** | **96,3 % del arte por archivo.** Son 330 504 207 bytes de originales. |
+| Sin entregar | 6 | Permanecen abiertas en fase 4. Conservar lo que juega hoy. |
 | Anexos fuera del total | 3 | X01 piloto de cámara. X02 y X03 son candidatos de Alameda, sin alta automática. |
 
-**Estado de integración.** El corte de Git contiene los 156 PNG y tres anexos. Ninguna de estas 159 huellas Git aparece como archivo idéntico en los árboles de motor y main comparados. Entre motor y corte de arte el cambio se limita a `arte/entregas/`. Existen efectos, escenarios y habilidades previos con funciones equivalentes. Una conversión WebP puede tener otro hash. Comprobar siempre la imagen en uso y la rama de destino antes de sustituirla. Las comparativas son pruebas locales o montajes, sin acreditación de despliegue. No hay una versión jugable nueva en este traspaso.
+**Estado de integración.** El corte de Git contiene los 157 PNG y tres anexos. Ninguna de estas 160 huellas Git aparece como archivo idéntico en los árboles de motor y main comparados. Entre motor y corte de arte el cambio se limita a `arte/entregas/`. Existen efectos, escenarios y habilidades previos con funciones equivalentes. Una conversión WebP puede tener otro hash. Comprobar siempre la imagen en uso y la rama de destino antes de sustituirla. Las comparativas son pruebas locales o montajes, sin acreditación de despliegue. No hay una versión jugable nueva en este traspaso.
 
 | Fase del manifiesto | Medidas correctas | Guías y pruebas visuales |
 |---|---:|---|
 | 1 · Ocho muestras | 9/9 | [Guía](ENCARGO-7-FASE-1.md) · [Comparación](FASE-1.webp). Congreso tiene dos capas. |
 | 2 · Primera impresión | 22/22 | [Guía](ENCARGO-7-FASE-2.md) · [Comparación](FASE-2.webp). También Jané y piloto 20:15. |
 | 3 · Historia | 23/23 | [Guía](ENCARGO-7-FASE-3.md) · [Comparación](FASE-3.webp). También Papito. |
-| 4 · Luchadores | 65/72 | 53 archivos para los cuatro nuevos y 12 de poderes actuales más una hoja de gestos, descontando la hoja de Jané ya contada en fase 1. Ver A, B, C, D, E y F abajo. |
+| 4 · Luchadores | 66/72 | 53 archivos para los cuatro nuevos y 12 de poderes actuales más dos hojas de gestos, descontando la hoja de Jané ya contada en fase 1. Ver A, B, C, D, E, F y G abajo. |
 | 5 · Enemigos y jefes | 9/9 | [Guía](ENCARGO-7-FASE-5.md) · [Comparación](FASE-5.webp). También Abuela y nombres. |
 | 6 · Parque e interior | 13/13 | [Guía](ENCARGO-7-FASE-6.md) · [Comparación](FASE-6.webp). También Fiera y dos extras. |
 | 7 · Calle y cierres | 15/15 | [Guía](ENCARGO-7-FASE-7.md) · [Comparación](FASE-7.webp). La micro A01 se cuenta una vez. |
@@ -33,13 +33,14 @@
 - [4C · Tarot y ajuste de Tatán](ENCARGO-7-FASE-4C.md) · [Lámina vigente](FASE-4C-PEDRITO.webp). Simón aprobó continuar desde Pedrito. Las filas 11 y 12 muestran el ajuste de los estallidos que debe revisar en el montaje.
 - [4D · Guitarra de La Mon](ENCARGO-7-FASE-4D.md) · [Comparación](FASE-4D-LAMON.webp) · [Objeto 107](lamon/guitarra.png). Incorporado al inventario. Simón aprobó continuar. No duplicar la guitarra en las poses actuales.
 - [4E · Rayos](ENCARGO-7-FASE-4E.md) · [Comparación con B152](FASE-4E-RAYOS.webp) · [115 · El Toño](eltono/poder.png) · [116 · Falsate](falzate/poder.png). Simón aprobó ambas hojas. Conservar los efectos por código.
-- [4F · Gestos de La Mon](ENCARGO-7-FASE-4F.md) · [Comparación con B152](FASE-4F-LAMON.webp) · [119 · Original](lamon/gestos.png). En revisión individual. La entrada de guitarra 126 sigue pendiente.
+- [4F · Gestos de La Mon](ENCARGO-7-FASE-4F.md) · [Comparación con B152](FASE-4F-LAMON.webp) · [119 · Original](lamon/gestos.png). Simón aprobó esta hoja. La entrada de guitarra 126 sigue pendiente.
+- [4G · Gestos de Tatán](ENCARGO-7-FASE-4G.md) · [Comparación con B152](FASE-4G-TATAN.webp) · [120 · Original](tatan/gestos.png). En revisión individual.
 
 El número de fase identifica la procedencia. Los lotes 00–16 del índice ordenan el trabajo técnico. Las antiguas frases «siguiente tarea», cifras y solicitudes de aprobación describen cada entrega en su fecha. Para medidas partir de [encargo-7.json](../encargo-7.json) y [ENCARGO-7.md](../ENCARGO-7.md). Para las decisiones posteriores aplicar este traspaso y las instrucciones actuales de Simón.
 
 ## 1 · Obtener una copia comprobable
 
-El último commit que contiene los PNG es `044732a26a02ce47e6b35fd1b22f9b02e821d77b`. La documentación se añade después. Motor observado B152 en `bcc38dd5ddd7ddb58217a3cf52d8a6bfe1ed7b26`. Main observado B151 en `3b4864bb4aad3a795d3b46c339a2c1d06481af81`. El motor tenía 33 commits exclusivos y main dos. Usar los remotos actuales y conservar los cambios de ambos. No sustituir el motor con un ZIP.
+El último commit que contiene los PNG es `6e0930ba00b3f1531a4b382f9077658fcdbe6025`. La documentación se añade después. Motor observado B152 en `bcc38dd5ddd7ddb58217a3cf52d8a6bfe1ed7b26`. Main observado B151 en `3b4864bb4aad3a795d3b46c339a2c1d06481af81`. El motor tenía 33 commits exclusivos y main dos. Usar los remotos actuales y conservar los cambios de ambos. No sustituir el motor con un ZIP.
 
 Desde la raíz, leer [CLAUDE.md](../../CLAUDE.md), [AGENTS.md](../../AGENTS.md), [traspaso técnico](../../plan/TRASPASO.md) y [calidad](../../plan/CALIDAD.md). Registrar la rama, los cambios locales y la revisión de origen.
 
@@ -56,7 +57,7 @@ Usar una copia de trabajo independiente si hay trabajo local. Si existe ya una r
 
 ```sh
 DOC=$(git log -1 --format=%H origin/arte/encargo-5 -- arte/entregas/relevo-7/inventario.json)
-git merge-base --is-ancestor 044732a26a02ce47e6b35fd1b22f9b02e821d77b "$DOC"
+git merge-base --is-ancestor 6e0930ba00b3f1531a4b382f9077658fcdbe6025 "$DOC"
 git worktree add -b integracion/arte-7 ../18Z-integracion-7 origin/arte/maestro
 cd ../18Z-integracion-7
 git diff --name-only HEAD..."$DOC" -- . ':(exclude)arte/entregas/**'
@@ -72,7 +73,7 @@ python3 herramientas/relevo.py
 python3 herramientas/relevo.py --verificar
 ```
 
-En macOS se puede usar `shasum -a 256 -c` desde la raíz. Resultado de referencia de este corte, 159 huellas correctas, 156 medidas, cero por corregir y 7 ausencias conocidas. Si hay arte posterior, cotejar el original en el commit congelado y registrar las sustituciones. No revertir avances para hacer coincidir una suma. Una indicación de «sin fichas de código» del tablero técnico no cancela este encargo independiente de arte.
+En macOS se puede usar `shasum -a 256 -c` desde la raíz. Resultado de referencia de este corte, 160 huellas correctas, 157 medidas, cero por corregir y 6 ausencias conocidas. Si hay arte posterior, cotejar el original en el commit congelado y registrar las sustituciones. No revertir avances para hacer coincidir una suma. Una indicación de «sin fichas de código» del tablero técnico no cancela este encargo independiente de arte.
 
 ## 2 · Cómo consumir el inventario
 
@@ -98,12 +99,12 @@ Usar el [índice](relevo-7/INDICE.md) para los archivos de cada paso. Una entreg
 
 1. **05-T y 05-E**. Completar a Tatán y después a Evelyn. Conservar la aureola por código, los dos impactos de 18 y los estallidos nuevos en la llegada. Cada estrella es dibujo. Para Lanitas, tres hebras, un impacto de 30, ningún enredo en jefes. No superponer el efecto compuesto y el objeto suelto. Probar por ambos lados. Para **05-M**, consultar la guía 4D de 107. Mantener el objeto en reserva sin precarga mientras no haya una vista separada que lo necesite. No cambiar las poses ni el icono de La Mon. Para **05-R** integrar 115 y 116 juntas. Usar las anclas de [4E](ENCARGO-7-FASE-4E.md). Probar el índice de Falsate y la palma de El Toño a ambos lados junto a la estatua viviente. Mantener el rayo visual unido a la mano durante sus 12 pasos. No alterar los impactos.
 2. **01 y 02**. Cargar los motivos compartidos donde corresponda, luego las cuatro ternas de apertura, portada y selector. Cada plano ocupa un cuarto del tiempo actual. Conservar identidad de Neuralia y logo de 18Z, reloj, salto y desbloqueo de audio actual. No clonar una octava espalda. Mantener el selector funcional de ocho hasta que se complete la activación de personajes.
-3. **03 y 04**. Sustituir en orden los fondos de la tarde y noche, los cortes y las transmisiones, luego el quiosco. Mantener 08:12, 13:05, brasas, rasgado y extra de la lechuga existentes. La transmisión de BCD complementa el relato. Falsate de gesto serio y el de rulos son los únicos conductores. El temporizador, chat, botones y tipografía son vivos. Respetar el texto accesible y la salida de lectura. No atribuir la infección a una entidad real. Titulares de hasta ocho palabras. Escribir «zombie» y «zombies» en pantalla. Para **03-G**, tras aprobación de Simón integrar la hoja 119 solo en los comentarios de La Mon. Asignar un gesto por página siguiendo la [tabla de 4F](ENCARGO-7-FASE-4F.md). Mantener su retrato habitual si la imagen no carga.
+3. **03 y 04**. Sustituir en orden los fondos de la tarde y noche, los cortes y las transmisiones, luego el quiosco. Mantener 08:12, 13:05, brasas, rasgado y extra de la lechuga existentes. La transmisión de BCD complementa el relato. Falsate de gesto serio y el de rulos son los únicos conductores. El temporizador, chat, botones y tipografía son vivos. Respetar el texto accesible y la salida de lectura. No atribuir la infección a una entidad real. Titulares de hasta ocho palabras. Escribir «zombie» y «zombies» en pantalla. Para **03-G**, integrar la hoja 119 solo en los comentarios de La Mon. Asignar un gesto por página siguiendo la [tabla de 4F](ENCARGO-7-FASE-4F.md). Para Tatán, esperar su aprobación y aplicar el recorte propio de [4G](ENCARGO-7-FASE-4G.md) a la hoja 120. Conservar el retrato habitual de cada luchador si la imagen no carga.
 4. **06 y 07**. Fachadas, calle y entradas. Mantener el GAM al probar la UC en la vereda opuesta. No alargar el recorrido. Respetar los dos saltos de la [micro](alameda/MICRO.md), las teles de BCD, el botiquín, la boca de Metro y los puntos de control. Conservar el billete de corazón de la estatua hasta decidir la unificación. La vitrina no autoriza una oleada. En zombies, ejecutar primero `python3 herramientas/zombi.py lista` y revisar las hojas. Distinguir la apariencia del papel de combate. X02 y X03 quedan en reserva.
 5. **08, 09 y 10**. Paco y jefes, parque y salón. Conservar ventanas de vulnerabilidad, valores, relevo y desenlaces vigentes. Los nuevos dibujos de jefes no modifican el final. Sin cambios en los jefes del Metro. Mantener el huaso y la bailarina de cueca en la Gran Fonda. Comprobar parejas, giro, baile al ritmo de la banda, manos del chinchinero, tablero, precios, mesas y profundidad de los puestos.
 6. **15**. Probar los tres cierres por separado. Alameda tras entrar al Metro, Metro tras frenar y descender en Parque O’Higgins, Ramadas ante la Gran Fonda. Mantener interfaz, cuentas, continuar, compartir si está disponible y recuperación de partidas. No anticipar el cierre del Metro.
 7. **11–14**. Validar uno por vez en PRUEBAS. Activar el cambio de selector solo después de verificar todas las rutas descritas debajo. Mantener los sustitutos seguros hasta completar cada lote.
-8. **16**. Dejar las siete piezas pendientes registradas. La guitarra 107 se entregó en 4D. Las demás ilustraciones esperan autorización. No suplir ausencias con material ajeno ni declarar la fase 4 completa.
+8. **16**. Dejar las seis piezas pendientes registradas. La guitarra 107 se entregó en 4D. Las demás ilustraciones esperan autorización. No suplir ausencias con material ajeno ni declarar la fase 4 completa.
 
 ## 5 · Integración de luchadores y contratos de prueba
 
@@ -129,7 +130,7 @@ python3 herramientas/hoja.py caminar "arte/entregas/$id/caminar.png"
 2. Registrar sus propios puntos articulares en el generador de cuerpos. Revisar las piezas sin brazos, oclusión de empuñaduras y dedos a ambos lados. Probar bate, letrero, semáforo, armas disponibles y la nota de Paco con texto visible. Evitar escribir sobre los maestros entregados.
 3. Cambiar el componente visual en PRUEBAS. Probar los ocho estados de poder y la transición cuerpo ↔ objeto. Respetar conteos, retornos y recuperación del motor. Comprobar marcha, golpe, patada, jugador zurdo, voz asignada, pausa, reinicio, retrato en historias y regreso al selector.
 4. **Separar de la activación pública.** Hoy `pruebas/test-nuevos.py` exige préstamo y exclusión del selector, incluso para el código interno de La Fiera. Mirar también `pruebas/test-reparto.py`, `test-seleccion.py`, `test-teclado.py`, `test-clasificador.py`, `test-final.py` y las expectativas de caché. Mientras estén en pruebas, mantener el contrato normal de ocho. Para el cambio a doce, documentar el cambio de requisito, agregar primero pruebas de identidad real, recuperación de los ocho ids antiguos, doce entradas únicas, grilla alfabética, controles, historial y poderes. Migrar las expectativas obsoletas en el mismo cambio. No borrar controles de daño, precarga o identidad ni saltarse suites para obtener verde. No duplicar la lista de `PERSONAJES` en `GRILLA`.
-5. Cuando falte arte mantener los reemplazos existentes. **Faltan** 120–125 gestos de Tatán, La Tía Evelyn, El Toño, Pedrito, La Mami y Falsate, y 126 franja experimental de La Mon. Las poses y el acorde de Guitarrazo ya existen. No tocar El Boris, el poder de La Mami ni el final.
+5. Cuando falte arte mantener los reemplazos existentes. **Faltan** 121–125 gestos de La Tía Evelyn, El Toño, Pedrito, La Mami y Falsate, y 126 franja experimental de La Mon. Las poses y el acorde de Guitarrazo ya existen. No tocar El Boris, el poder de La Mami ni el final.
 
 ## 6 · Cuándo dar por terminado un lote
 
@@ -152,5 +153,5 @@ Solo publicar si Simón lo pide para la revisión probada. Comparar con main act
 
 ## 7 · Evidencia disponible en este traspaso
 
-- Verificación de estructura de las 156 piezas y 159 huellas independientes junto con su origen Git. En 4F se compararon cuatro diálogos de La Mon a dos tamaños en memoria sobre B152. En 4E se verificaron los dos sentidos de disparo en una simulación local a 844 × 390 y pasaron las 45 comprobaciones de poderes sobre el juego de base. En 4D pasaron las 47 comprobaciones de test-laminas sobre el comportamiento existente. Doce revisiones individuales de los cuatro personajes y cuatro de zombies. `chk-arte.py` pasó 86 comprobaciones. `relevo.py --verificar` comprobó coherencia de 47 fichas y 66 suites declaradas. El tablero general del motor informa 55/61. Su denominador es distinto al del arte.
+- Verificación de estructura de las 157 piezas y 160 huellas independientes junto con su origen Git. En 4G se compararon los cuatro WebP de prueba de Tatán en ocho pares de capturas de B152 local. En 4F se compararon cuatro diálogos de La Mon a dos tamaños en memoria sobre B152. En 4E se verificaron los dos sentidos de disparo en una simulación local a 844 × 390 y pasaron las 45 comprobaciones de poderes sobre el juego de base. En 4D pasaron las 47 comprobaciones de test-laminas sobre el comportamiento existente. Doce revisiones individuales de los cuatro personajes y cuatro de zombies. `chk-arte.py` pasó 86 comprobaciones. `relevo.py --verificar` comprobó coherencia de 47 fichas y 66 suites declaradas. El tablero general del motor informa 55/61. Su denominador es distinto al del arte.
 - La revisión documental no cambió los binarios, el código, el plan, la compilación ni la publicación. No se ejecutó la regresión completa de una integración que aún no existe. Tampoco se certificó el funcionamiento físico o la versión servida por Vercel.

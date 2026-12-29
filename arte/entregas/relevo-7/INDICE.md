@@ -40,7 +40,7 @@ Los números corresponden al orden original del manifiesto congelado. Las X son 
 | 027 | [seleccion/fondo.png](../seleccion/fondo.png) · arte | 3200 × 1350 · 1 × 1 | [F2](../ENCARGO-7-FASE-2.md) | Foco en (2440,916). Quitar desenfoque y doble oscurecimiento. Probar los ocho actuales y después doce sin tapar el nombre. |
 | 028 | [seleccion/poderes.png](../seleccion/poderes.png) · arte | 2048 × 1536 · 4 × 3 | [F2](../ENCARGO-7-FASE-2.md) | Asociar por id. Rayos verde, morado, guitarra, lana / billetes, Tarot, Guaguazo, pañal / pluma, gallina, candado, estrella. Mantener recurso previo para poderes sin icono propio. |
 
-## 03 · Reportaje y cortes (16)
+## 03 · Reportaje y cortes (17)
 | ID | Original y uso | Hoja · C × F | Guía | Montaje y comprobación |
 |---|---|---|---|---|
 | 006 | [noticias/1840-fondo.png](../noticias/1840-fondo.png) · arte | 3200 × 1350 · 1 × 1 | [F1](../ENCARGO-7-FASE-1.md) | 18:40. Sustituir base de Congreso. Reservar tablero x 1250–1950, y 0–460. Banderas 6 y 7. |
@@ -58,6 +58,7 @@ Los números corresponden al orden original del manifiesto congelado. Las X son 
 | 051 | [interferencia/escondidos.png](../interferencia/escondidos.png) · arte | 1600 × 2025 · 1 × 3 | [F3](../ENCARGO-7-FASE-3.md) | Mano, silla, músicos. Un cuadro antes del cierre al entrar a estudio, cadena y pérdida de señal. Omitir en movimiento reducido. |
 | 052 | [interferencia/cristal.png](../interferencia/cristal.png) · arte | 3200 × 1350 · 1 × 1 | [F3](../ENCARGO-7-FASE-3.md) | Trama a opacidad baja, negro neutro. Mantener el texto legible. |
 | 119 | [lamon/gestos.png](../lamon/gestos.png) · arte | 2048 × 512 · 4 × 1 | [F4F](../ENCARGO-7-FASE-4F.md) | La Mon · Calma, risa, incredulidad y susto. Mostrar una reacción por página con recorte centrado. Probar a 640 y 844 px. Conservar el resto de los retratos. |
+| 120 | [tatan/gestos.png](../tatan/gestos.png) · arte | 2048 × 512 · 4 × 1 | [F4G](../ENCARGO-7-FASE-4G.md) | Tatán · Calma, risa, incredulidad y susto. Una imagen por intervención. WebP 192 × 163 alineado arriba, con una sola aureola. Comprobar ceja y mentón a 640 y 844 px. |
 | X01 | [noticias/2015-piloto.png](../noticias/2015-piloto.png) · auxiliar | 256 × 128 · 4 × 2 | [F2](../ENCARGO-7-FASE-2.md) | Piloto a (2121,505) antes de desplazar 115. 64 px, 5 fps, celda 4 fija con movimiento reducido. |
 
 ## 04 · BCD y quiosco (14)
@@ -227,10 +228,9 @@ Los números corresponden al orden original del manifiesto congelado. Las X son 
 | 162 | [narrativa/cierre-metro.png](../narrativa/cierre-metro.png) · arte | 3200 × 1350 · 1 × 1 | [F7](../ENCARGO-7-FASE-7.md) | Volantín del andén, tras frenar y bajar del tren. Fondo bajo título, cifras y botones. Conservar flujo y guardado. |
 | 163 | [narrativa/cierre-ramadas.png](../narrativa/cierre-ramadas.png) · arte | 3200 × 1350 · 1 × 1 | [F7](../ENCARGO-7-FASE-7.md) | Acordeonista. Mantener botones centrados. Fondo bajo título, cifras y botones. Conservar flujo y guardado. |
 
-## 16 · Pendientes de arte (7)
+## 16 · Pendientes de arte (6)
 | ID | Original y uso | Hoja · C × F | Guía | Montaje y comprobación |
 |---|---|---|---|---|
-| 120 | tatan/gestos.png · pendiente | 2048 × 512 · 4 × 1 | — | Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base. |
 | 121 | tiaevelyn/gestos.png · pendiente | 2048 × 512 · 4 × 1 | — | Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base. |
 | 122 | eltono/gestos.png · pendiente | 2048 × 512 · 4 × 1 | — | Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base. |
 | 123 | pedrito/gestos.png · pendiente | 2048 × 512 · 4 × 1 | — | Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base. |
