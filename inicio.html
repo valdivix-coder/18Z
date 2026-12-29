@@ -278,11 +278,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 /* ===================================================================
    SELECCION DE PERSONAJE
    =================================================================== */
-#pg-sel{position:absolute;inset:0;opacity:0;visibility:hidden}
+#pg-sel{position:absolute;inset:0;overflow:hidden;background:#0d0716;opacity:0;visibility:hidden}
 #pg-sel.on{opacity:1;visibility:visible}
-#selBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+/* B154 · El escenario se corre para que el foco caiga justo donde se para el elegido (#choice), y crece desde ahí: sus pies nunca se salen de la luz */
+#selBg{position:absolute;left:calc(81.6% - 1054px);top:-67px;width:1382px;height:583px;max-width:none;transform-origin:1054px 395px;
   animation:selPush 40s ease-in-out infinite alternate;will-change:transform}
-@keyframes selPush{from{transform:scale(1.02)}to{transform:scale(1.09)}}
+@keyframes selPush{from{transform:none}to{transform:scale(1.04)}}
 #selFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;
   transition:opacity .5s ease .12s}
 #selFx.on{opacity:1}
@@ -372,7 +373,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="closeAlbum">‹ VOLVER</button>
   </section>
   <section id="pg-sel" aria-label="Selección de personaje">
-    <img id="selBg" src="assets/sel-bg.webp" alt="" aria-hidden="true">
+    <img id="selBg" src="assets/seleccion-01.webp" alt="" aria-hidden="true">
     <canvas id="selFx" width="960" height="540" aria-hidden="true"></canvas>
     <div class="dim" aria-hidden="true"></div>
     <header><img alt="18Z" src="assets/emblema.webp"><h1>ELIGE TU PERSONAJE</h1></header>
@@ -381,7 +382,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <section id="choice" aria-live="polite">
       <div id="p1Box"><div id="sello" aria-hidden="true">18</div><img id="p1Sprite" alt=""><canvas id="guardia" hidden aria-hidden="true"></canvas></div>
       <button id="verFinal" type="button" hidden>VER FINAL</button>
-      <div id="p1Name"><span id="p1NameTxt"></span></div>
+      <div id="p1Name"><i id="p1Icono" class="icono" aria-hidden="true"></i><span id="p1NameTxt"></span></div>
       <div id="p1Hint"></div>
       <button id="goBtn" type="button"></button>
       <button id="alameda" type="button" hidden>ALAMEDA ▸</button>
@@ -509,6 +510,8 @@ var GRILLA = PERSONAJES.slice().sort(function(a,b){
 });
 /* EN PAUSA, por decision de Simon (25 dic 2026): estos cuatro no se juegan. En el selector sale SOLO su nombre: sin
    retrato, poder ni aviso. No estan en PERSONAJES a proposito: todo lo que recorre esa lista supone que se puede pelear. */
+/* El orden de assets/iconos-01.webp, 4 por fila: el icono del poder de cada uno. */
+var ICONOS=["falzate","eltono","lamon","tiaevelyn","tatan","pedrito","soajane","papito","abuela","fiera","candado","estrella","elboris"];
 var PROXIMOS=["El Papito","La Abuela","La Camilita","La Fiera"];
 // Preferencias locales opcionales. El juego también funciona sin almacenamiento.
 const prefs={
@@ -1890,6 +1893,7 @@ var SEL = (function(){
     $("p1Sprite").src="assets/p-"+hero.id+".webp";
     Firma.guard(hero.id);
     $("p1NameTxt").textContent=hero.nom.toUpperCase();
+    const n=ICONOS.indexOf(hero.id),q=n<0?ICONOS.indexOf("estrella"):n;$("p1Icono").style.backgroundPosition=q%4*100/3+"% "+(q>>2)*100/3+"%";      // sin icono propio (La Mami, en pausa), la estrella
     $("p1Hint").textContent=hero.power?hero.power+" · "+hero.tip:"Próximamente";
     /* E03: el aviso va ANTES de confirmar. */
     if(hero.power&&hero.id==="eltono"){
@@ -1934,7 +1938,7 @@ var SEL = (function(){
   function fitLabels(){
     for(const plate of pg.querySelectorAll('.plate')){
       const name=plate.firstChild;
-      const ratio=(plate.clientWidth-6)/name.offsetWidth;
+      const ratio=(plate.clientWidth-(plate.tagName==='LI'?30:6))/name.offsetWidth;      // el candado de los que faltan también ocupa
       name.style.transform=ratio<1?'scaleX('+ratio+')':'';
     }
   }
@@ -1987,9 +1991,6 @@ var SEL = (function(){
   });
   window.addEventListener('resize',fitLabels);
   document.fonts.ready.then(fitLabels);
-  const bg=$("selBg");
-  if(bg.complete)SELFX.prepare(bg,W=>encuadre(W,-1e9));
-  else bg.onload=()=>SELFX.prepare(bg,W=>encuadre(W,-1e9));
   return {entrar,salir,atajo,destinoDe,get abierta(){return abierta;},get last(){return last;}};
 })();
 

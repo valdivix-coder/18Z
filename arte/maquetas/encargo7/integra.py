@@ -3,6 +3,7 @@
 
     python3 arte/maquetas/encargo7/integra.py poderes      # fase 1 (B153): las poses de cinco poderes, las madejas, los fajos y las cartas
     python3 arte/maquetas/encargo7/integra.py intro        # fase 2 (B154): la apertura en piezas, y la portada
+    python3 arte/maquetas/encargo7/integra.py seleccion    # fase 2 (B154): el escenario de la selección y los iconos de poder
 
 Lee `arte/entregas/`, escribe `assets/` y las tablas entre marcas de `game/`. No dibuja nada: si el ilustrador corrige una hoja, se cambia el PNG, se corre
 de nuevo y sube el número del nombre, porque los teléfonos guardan el arte por nombre. Las herramientas son las del encargo nº 5."""
@@ -91,7 +92,17 @@ def intro():
     print("total", sum(os.path.getsize(A + "intro/" + q) for q in os.listdir(A + "intro")) // 1024, "KB")
 
 
+def seleccion():
+    """El escenario donde se elige al personaje y los doce iconos de poder. El 13 es el arbolito de El Boris, que sale de su propia hoja de poder."""
+    guarda(Image.open(E + "seleccion/fondo.png").convert("RGB").resize((1920, 810), Image.LANCZOS), "seleccion-01", 80)
+    im = abre("seleccion/poderes.png"); o = Image.new("RGBA", (384, 384)); C = 512
+    for i in range(12):
+        c = im.crop((i % 4 * C, i // 4 * C, i % 4 * C + C, i // 4 * C + C)); c = c.crop(c.getchannel("A").getbbox()); k = 88 / max(c.size); c = reduce_(c, k); o.alpha_composite(c, (i % 4 * 96 + (96 - c.width) // 2, i // 4 * 96 + (96 - c.height) // 2))
+    b = Image.open(A + "poderes-02.webp").convert("RGBA").crop((435, 458, 530, 574)); b = reduce_(b, 88 / 116); o.alpha_composite(b, ((96 - b.width) // 2, 288 + (96 - b.height) // 2)); guarda(o, "iconos-01", 90)
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["poderes"]: poderes()
     elif sys.argv[1:2] == ["intro"]: intro()
+    elif sys.argv[1:2] == ["seleccion"]: seleccion()
     else: print(__doc__)
