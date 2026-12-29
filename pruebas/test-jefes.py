@@ -104,6 +104,7 @@ with sync_playwright() as pw:
     ok(r["alameda"][:2] == ["alameda", "cierre-alameda-01"] and r["linea2"][:2] == ["metro", "cierre-metro-01"] and r["ramadas"][:2] == ["ramadas", "cierre-ramadas-01"], "cada etapa cierra con el lugar al que se llegó", r)
     ok(all(r[v][2] == "100% 0%" and r[v][3] for v in ("alameda", "linea2", "ramadas")) and r["metro"][:2] == ["", ""], "lo dibujado va arriba a la derecha, las cuentas siguen, y cambiar de línea no es un cierre", r)
     ok({"cierre-alameda-01.webp", "cierre-metro-01.webp", "cierre-ramadas-01.webp"} <= set(pg.pedidas), "y las tres láminas existen")
+    cierre("alameda"); r = pg.evaluate("probe(`(()=>{message('SIN CONEXIÓN','x','REINTENTAR');return [report.dataset.fondo||'',report.classList.contains('cierre')]})()`)"); ok(r == ["", False], "un aviso encima del cierre no se queda con su fondo", r)
     pg.evaluate("probe('exit()')"); alameda(pg); r = pg.evaluate("(()=>{dispatchEvent(new Event('blur'));const x=document.getElementById('report');return [probe('mode'),x.hidden,x.dataset.fondo||'']})()"); ok(r == ["pause", False, ""], "al volver a pelear, la pausa no trae el fondo del cierre", r)
     r = run(pg, "via=Fonda;route=Fonda.create('pedrito',false);route.final={bono:0};return [!!fondoCierre()];"); ok(r == [False], "el final no lleva fondo nuevo", r)
     ok(not pg.fallos, "sin errores de página", pg.fallos[:3])

@@ -289,8 +289,8 @@ window.Arena = (() => {
   // Adonde sigue la campaña desde aqui, si esa etapa esta abierta.
   const siguiente=()=>via.sigue&&etapaAbierta(via.sigue)?via.sigue:null;
   // STAGE 1 CLEAR: la misma cuenta de siempre, con presentacion propia. `#stats` sigue ahi para lectores de pantalla.
-  // B158: detrás, el lugar al que se llegó, pintado por el ilustrador. El final no lleva: sigue como estaba.
-  const FONDOS={alameda:'alameda',linea2:'metro',ramadas:'ramadas'},fondoCierre=()=>route&&!route.final&&!route.alterno?FONDOS[Object.keys(VIAS).find(k=>VIAS[k]===via)]:null;
+  // B158: detrás, el lugar al que se llegó, pintado por el ilustrador. La Gran Fonda no está en la lista: su final sigue como estaba.
+  const FONDOS={alameda:'alameda',linea2:'metro',ramadas:'ramadas'},fondoCierre=()=>FONDOS[Object.keys(VIAS).find(k=>VIAS[k]===via)];
   function pintaCierre(){
     const donde=fondoCierre();if(donde)report.dataset.fondo=donde;
     if(via!==Alameda&&via!==Linea2&&!route.final)return;
