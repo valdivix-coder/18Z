@@ -3,6 +3,7 @@
 // Ahora TODOS llegan caminando desde fuera del cuadro y, en la Alameda, algunos salen de la calle misma:
 //   suelo   estaba tendido en la vereda, a la vista desde antes, y se levanta.
 //   tapa    levanta la tapa de una alcantarilla y sube.
+//   ventana sale por la vitrina rota de los volantines y cae de rodillas (B157).
 //   techo   se asoma arriba de la micro, salta y cae.
 //   puerta  baja por la puerta del vagón, desde el fondo.
 //   baile   (Gran Fonda, B146) bailaba cueca en el fondo: da la vuelta, y la vuelta termina en zombi.
@@ -11,10 +12,13 @@
 // en cuanto se ve: el golpe lo termina de levantar. Aquí no hay azar ni reglas de daño. Con movimiento reducido dura lo mismo y solo aparece de a poco.
 const Entradas=(()=>{
   const FUERA=80,DENTRO=60,PASO={corre:205,anda:165,pesa:125},SUELE=[36,924],AFUERA=[-90,1050];
-  const DURA={suelo:64,tapa:66,techo:72,puerta:24,baile:48},BLANCO={suelo:0,tapa:24,techo:54,puerta:0,baile:24},FONDO=375;
-  const SUENA={suelo:[[2,'drag']],tapa:[[3,'fierro']],techo:[[34,'metal'],[55,'boot']],puerta:[],baile:[[4,'boot'],[12,'boot'],[20,'boot']]};
+  const DURA={suelo:64,tapa:66,techo:72,puerta:24,baile:48,ventana:70},BLANCO={suelo:0,tapa:24,techo:54,puerta:0,baile:24,ventana:46},FONDO=375;
+  const SUENA={suelo:[[2,'drag']],tapa:[[3,'fierro']],techo:[[34,'metal'],[55,'boot']],puerta:[],ventana:[[3,'drag'],[46,'boot']],baile:[[4,'boot'],[12,'boot'],[20,'boot']]};
   // La vuelta de cueca, vista de frente: el ancho del cuerpo va de lleno a canto (la persona, hasta GIRA) y de canto a lleno (el zombi).
   const GIRA=14,gira=t=>Math.max(.03,Math.cos(Math.min(1,t/GIRA)*Math.PI/2)),media=t=>t<GIRA?0:Math.max(.03,Math.sin(Math.min(1,(t-GIRA)/10)*Math.PI/2));
+  // Los dibujos de quien se levanta y de quien sale por la vitrina: hasta qué paso dura cada uno. El primero del suelo es el tendido.
+  const HASTA={suelo:[0,27,46],ventana:[18,34,58]},VITRINA=369;
+  const pose=(de,t)=>{const i=HASTA[de].findIndex(h=>t<h);return i<0?3:i;};
   const suave=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
   const avance=e=>Math.min(1,e.nace.t/DURA[e.nace.de]);
   // Si quien juega está pegado a ese borde, entra por el otro: nadie le nace encima.
@@ -33,7 +37,7 @@ const Entradas=(()=>{
   const blanco=e=>!e.nace||e.nace.t>=BLANCO[e.nace.de];
   // ---- dibujo: cuánto está tendido, cuánta sombra tiene y cómo se corre el cuerpo ----
   const tendido=e=>e.nace?.de==='suelo'?1-suave((avance(e)-.42)/.58):0;
-  const sombra=e=>!e.nace?1:e.nace.de==='tapa'?suave((avance(e)-.7)/.3):e.nace.de==='techo'?.3+.7*suave((avance(e)-.45)/.3):e.nace.de==='puerta'?suave(avance(e)*1.6):e.nace.de==='baile'?suave((e.nace.t-26)/22):1;
+  const sombra=e=>!e.nace?1:e.nace.de==='ventana'?suave((e.nace.t-34)/12):e.nace.de==='tapa'?suave((avance(e)-.7)/.3):e.nace.de==='techo'?.3+.7*suave((avance(e)-.45)/.3):e.nace.de==='puerta'?suave(avance(e)*1.6):e.nace.de==='baile'?suave((e.nace.t-26)/22):1;
   const ataca=e=>e.nace?.de==='tapa'&&avance(e)<.8||e.nace?.de==='techo'&&e.nace.t>18&&e.nace.t<54;      // con los brazos arriba
   function postura(ctx,e,z,h,quieto){            // el lienzo ya está en los pies de `e`, sin girar
     const n=e.nace,u=avance(e);
@@ -42,6 +46,11 @@ const Entradas=(()=>{
     if(n.de==='suelo'){if(u<.42)ctx.rotate(Math.sin(n.t*.8)*.035*Math.min(1,n.t/8));return;}
     if(n.de==='puerta'){ctx.globalAlpha*=suave(u*1.7);const k=.84+.16*suave(u);ctx.translate(0,-(e.y-368)*(1-suave(u)));ctx.scale(k,k);return;}
     if(n.de==='tapa'){ctx.beginPath();ctx.rect(-140,-420,280,423);ctx.clip();ctx.translate(Math.sin(n.t*.9)*2*(1-u),h*1.02*(1-suave((u-.32)/.6)));return;}
+    if(n.de==='ventana'){                          // asoma detrás del vidrio (hasta 34), salta (hasta 46) y cae de rodillas
+      if(n.t<34){ctx.beginPath();ctx.rect(-110,-420,220,420+VITRINA-e.y+3);ctx.clip();ctx.translate(Math.sin(n.t*.9)*1.5,VITRINA-e.y+34*(1-suave(n.t/12)));return;}
+      if(n.t<46){const k=(n.t-34)/12;ctx.translate(0,(VITRINA-e.y)*(1-k*k)-34*Math.sin(Math.PI*k));}
+      return;
+    }
     // techo: se asoma (hasta 18), espera arriba (hasta 34), salta (hasta 54) y se endereza
     const t=n.t,dx=n.x0-e.x,dy=n.y0-e.y;
     if(t<34){ctx.beginPath();ctx.rect(dx-140,dy-420,280,423);ctx.clip();ctx.translate(dx,dy+h*.96*(1-suave(t/18)));ctx.scale(.92,.92);return;}
@@ -74,5 +83,5 @@ const Entradas=(()=>{
   const salidas=(sectors,cercos=[])=>[...sectors.map((s,i)=>({i,olas:s.waves})),...cercos].flatMap(o=>o.olas.flat().filter(q=>q.de).map(q=>({...q,i:o.i,cerco:o.id,clave:o.i+'.'+q.x})));
   // Los que todavía están tirados: `r.salio` dice quién ya se levantó.
   const tendidos=(todas,r)=>todas.filter(q=>q.de==='suelo'&&q.i>=r.safe.index&&!r.salio?.[q.clave]&&!r.hechos?.has(q.cerco));
-  return {SALE,oleada,salidas,tendidos,borde,llega,topes,gira,GIRA,anda,suena,blanco,tendido,sombra,ataca,postura,alcantarilla,DURA,BLANCO,FUERA};
+  return {pose,VITRINA,SALE,oleada,salidas,tendidos,borde,llega,topes,gira,GIRA,anda,suena,blanco,tendido,sombra,ataca,postura,alcantarilla,DURA,BLANCO,FUERA};
 })();

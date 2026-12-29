@@ -175,7 +175,7 @@ const Postal=(()=>{
     for(const id of ['historia','post'])$(id).setAttribute('aria-pressed',String((id==='historia')===story));
     $('estadoLogro').textContent='Preparando imagen…';
     try{
-      const [logo,heroArt,bg]=await Promise.all([asset('logo'),asset('p-'+hero.id),asset(stage===1?'alameda-oriente':'sel-bg'),document.fonts.load('52px Bungee')]);
+      const [logo,heroArt,bg]=await Promise.all([asset('logo'),asset('p-'+hero.id),asset(stage===1?'alameda-oriente-02':'sel-bg'),document.fonts.load('52px Bungee')]);
       if(v!==version)return;
       const w=h*bg.width/bg.height;
       if(stage===1)g.drawImage(bg,420,837,414,414,(1080-w)/2,0,w,h);

@@ -12,7 +12,7 @@ const Alameda=(()=>{
   ];
   // B145 · Entre puerta y puerta, una pantalla más (game/cercos.js). Van donde la calle quedaba vacía, lejos de lo que hay que leer.
   const CERCOS=Cercos.lista([
-    [1,1400,['walk','walk','runner']],
+    [1,1400,['walk',SALE('walk','ventana',1585,428),'runner']],      // B157: uno de los tres sale por la vitrina rota de los volantines
     [2,3060,['walk','runner',SALE('walk','suelo',3390,446)]],
     [2,3890,['heavy','walk','runner','walk']],
     [3,5500,['walk',SALE('walk','tapa',5740,440),'runner','walk']],
@@ -31,7 +31,7 @@ const Alameda=(()=>{
   const get=id=>sectors.find(s=>s.id===id)??null;
   const BOCA=8738;      // centro de la escalera del Metro en el dibujo
   const last=sectors.length-1,limit=length-960;
-  const ASSETS=['alameda-oriente','alameda-comercio','alameda-centro','caos-01','publico-01','alameda-chile-01','estatua-02','alcantarilla-01','v17-01'];
+  const ASSETS=['alameda-oriente-02','alameda-comercio','alameda-centro-02','calle-01','publico-01','alameda-chile-02','estatua-03','alcantarilla-01','v17-01','alameda-uc-01'];
   const key='18z.run.v1.',MAPA=2,CORRE=1200;      // `mapa` 2: la calle de la B142. Lo que un control viejo dejó tirado más allá de la Biblioteca se corre con ella
   const memory=new Map();
   function fresh(id){
@@ -95,7 +95,8 @@ const Alameda=(()=>{
   }
   // Tramos en coordenadas de mundo. El último acaba en length. El atlas central
   // contiene palacio, biblioteca y cerro. El oriental contiene GAM, plaza y Metro.
-  // [inicio, nombre del HUD, cruce, índice de arte, y de origen, alto de origen]
+  // B157: la Casa Central de la Católica va entre el GAM y la plaza, sin alargar la calle: la plaza empieza después, porque su dibujo es más corto que su tramo.
+  // [inicio, nombre del HUD, cruce, índice de arte, y de origen, alto de origen, ancho en pantalla (si no es el del tramo)]
   const views=[
     [0,'La Moneda','',6,2,413],
     [1080,'Galería BCD','Paseo Ahumada',5,2,474],
@@ -103,8 +104,9 @@ const Alameda=(()=>{
     [2820,'Biblioteca Nacional','Mac Iver',6,420,423],
     [4500,'Santa Lucía','Santa Lucía',6,849,402],
     [5200,'El Kioskito','José V. Lastarria',5,483,474],
-    [5860,'GAM','Portugal',4,2,413],
-    [6680,'Plaza Baquedano','Vicuña Mackenna',4,420,410],
+    [5860,'GAM','José R. Gutiérrez',4,2,413,820],
+    [6560,'Universidad Católica','Portugal',13,0,413],
+    [7110,'Plaza Baquedano','Vicuña Mackenna',4,420,410],
     [8200,'Metro Baquedano','Providencia',4,837,414]
   ];
   function tramo(x){return views.reduce((a,b)=>x>=b[0]?b:a);}
@@ -117,7 +119,7 @@ const Alameda=(()=>{
   // combinación acompaña al número para que la lectura no dependa del color.
   const estaciones=[
     [924,'La Moneda'],[2290,'Universidad de Chile','3','#8d4829'],
-    [4370,'Santa Lucía'],[6530,'Universidad Católica'],[9050,'Baquedano','5','#08794d']
+    [4370,'Santa Lucía'],[6646,'Universidad Católica'],[9050,'Baquedano','5','#08794d']
   ];
   function poste(ctx,x,calle){
     ctx.save();ctx.translate(x,0);
@@ -538,16 +540,16 @@ const Alameda=(()=>{
     ctx.save();
     const origin=Math.round(r.cam);
     for(let i=0;i<views.length;i++){
-      const [start,,,slot,sy,h]=views[i],end=views[i+1]?.[0]??length;
+      const [start,,,slot,sy,h,mide]=views[i],end=views[i+1]?.[0]??length;
       const x=start-origin,w=end-start;
       if(x>=960||x+w<=0)continue;
       const img=art[slot];
       // Los locales y la vía se desplazan exactamente igual. Solo los hitos
       // lejanos tienen profundidad, acotada para no cruzar el poste de corte.
-      const ancho=Math.min(start===2820?w:start===6680?1090:1200,w),extra=w-ancho;
+      const ancho=mide||Math.min(start===2820?w:1200,w),extra=Math.max(0,w-ancho);
       const offset=extra?Math.round(extra*Math.min(1,Math.max(0,-x/(w-960)))):0;
       ctx.drawImage(img,0,sy,img.width,h,x+offset,0,ancho,394);
-      if(start===6680&&yaBailo(r))Aliados.monumento(ctx,x+offset+MONUMENTO.x,MONUMENTO.y,.5,r.tema||0,r.reducido);
+      if(start===7110&&yaBailo(r))Aliados.monumento(ctx,x+offset+MONUMENTO.x,MONUMENTO.y,.5,r.tema||0,r.reducido);
     }
     // El pavimento se mueve uno a uno con los pies y une los ocho fondos.
     for(let n=Math.floor(origin/480);n*480<origin+960;n++){
@@ -569,7 +571,7 @@ const Alameda=(()=>{
     }
     if(origin+960>BCD.x-64&&origin<BCD.x+204)bcd(ctx,BCD.x-origin);
     if(origin+960>MURO.x&&origin<MURO.x+MURO.w)muro(ctx,MURO.x-origin,art);
-    const caos=art[4+ASSETS.indexOf('caos-01')];Calle.fondo(ctx,r,caos);Laminas.letrero(ctx,art[4+ASSETS.indexOf('v17-01')],origin);
+    const caos=art[4+ASSETS.indexOf('calle-01')];Calle.fondo(ctx,r,caos);Laminas.letrero(ctx,art[4+ASSETS.indexOf('v17-01')],origin);
     const shade=ctx.createLinearGradient(0,0,0,540);
     shade.addColorStop(0,'#0f082c80');shade.addColorStop(.38,'#13072710');shade.addColorStop(1,'#1508267a');
     ctx.fillStyle=shade;ctx.fillRect(0,0,960,540);

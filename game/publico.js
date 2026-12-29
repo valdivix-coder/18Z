@@ -84,6 +84,7 @@ const Publico=(()=>{
     const k=Calle.cuanto(r.cam+480);P.espera=Math.round((130+azar(P,150))/k);
     if(r.stairs||P.l.length>=TOPE.corren)return;
     const dir=azar(P,3)?-1:1,n=1+azar(P,k>.8?3:2);      // casi todos se arrancan de la plaza
+    if(dir<0&&azar(P,3)===0&&!P.l.some(q=>q.vecino)){P.v=!P.v;corre(alguien(P,{sitio:'calle',vecino:P.v?'tele':'carro',x:r.cam+1060,y:374}),-1);return;}      // B157: la señora que salvó la tele y el que salvó el carro. Arrancan hacia el poniente, de a uno
     for(let i=0;i<n;i++)corre(alguien(P,{sitio:'calle',x:r.cam+(dir>0?-70:1030)-dir*i*(46+azar(P,34)),y:377-azar(P,3)*4}),dir);
   }
 
@@ -107,7 +108,8 @@ const Publico=(()=>{
     P.l=P.l.filter(q=>q.modo!=='corre'||(q.sitio==='calle'?q.x-r.cam>-190&&q.x-r.cam<1190:q.sitio==='pasillo'?q.dir<0?q.x-r.cam>-120:q.x<TREN2&&q.x-r.cam<1040:q.x>-150&&q.x<1110));
   }
 
-  function figura(c,hoja,q,x,y,k,quieto){
+  function figura(c,hoja,q,x,y,k,quieto,calle){
+    if(q.vecino){c.fillStyle='#0d081a70';c.beginPath();c.ellipse(x,y-1,34*k,5*k,0,0,7);c.fill();Calle.pieza(c,calle,q.vecino,x,y,k,Math.floor(q.f*.8)%4);return;}
     const cual=q.quien+'.'+(q.modo==='corre'?'corre'+(quieto?0:Math.floor(q.f)%6):q.modo+(quieto?0:Math.floor(q.t/22)%2)),b=CUADROS[cual];if(!b)return;
     const [sx,sy,w,h,x0,y1,e]=b,tirita=quieto||q.modo==='corre'?0:Math.floor(q.t/3)%2*.9;
     c.save();c.translate(x+tirita,y);
@@ -129,7 +131,7 @@ const Publico=(()=>{
     const P=r.publico,hoja=via.publico&&art[4+via.assets.indexOf('publico-01')];if(!P||!hoja||!P.l.length)return;
     const quieto=!!r.reducido,L=[...P.l].sort((a,b)=>a.y-b.y);
     if(via.publico==='calle'){
-      c.save();c.translate(-Math.round(r.cam),0);c.globalAlpha=.94;for(const q of L)figura(c,hoja,q,q.x,q.y,.82,quieto);c.restore();return;
+      c.save();c.translate(-Math.round(r.cam),0);c.globalAlpha=.94;for(const q of L)figura(c,hoja,q,q.x,q.y,.82,quieto,art[4+via.assets.indexOf('calle-01')]);c.restore();return;
     }
     if(via.publico==='pasillo'){
       c.save();c.translate(-Math.round(r.cam),Math.round(r.nivel||0));

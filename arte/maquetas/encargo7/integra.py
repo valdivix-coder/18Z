@@ -6,6 +6,7 @@
     python3 arte/maquetas/encargo7/integra.py seleccion    # fase 2 (B154): el escenario de la selección y los iconos de poder
     python3 arte/maquetas/encargo7/integra.py patrio       # fase 2 (B154): banderas, guirnaldas, volantines, adornos y comida
     python3 arte/maquetas/encargo7/integra.py historia     # fase 3 (B155): noticieros, cambio de canal, vitrina, Semanario, diarios y gestos
+    python3 arte/maquetas/encargo7/integra.py calle        # fase 4 (B157): fachadas, lo que quedó botado en la Alameda, los vecinos, los golpes y quién se levanta
 
 Lee `arte/entregas/`, escribe `assets/` y las tablas entre marcas de `game/`. No dibuja nada: si el ilustrador corrige una hoja, se cambia el PNG, se corre
 de nuevo y sube el número del nombre, porque los teléfonos guardan el arte por nombre. Las herramientas son las del encargo nº 5."""
@@ -172,10 +173,72 @@ def historia():
     escribe("game/historia.js", "voces", "const VOCES=" + json.dumps(T, ensure_ascii=False, separators=(",", ":")).replace("},", "},\n    ") + ";")
 
 
+def calle():
+    """Fase 4 (B157): la Alameda. Fachadas, el caos de cada tramo, los puestos de la vereda, dos vecinos, el humo, los golpes y los que se levantan."""
+    from PIL import ImageDraw
+    AL = "alameda/"; D = 1.5; L = []
+    def corta(im, pol, dentro=True):      # deja solo lo de adentro del polígono (o solo lo de afuera)
+        m = Image.new("L", im.size); ImageDraw.Draw(m).polygon(pol, fill=255); m = np.asarray(m) > 0; a = np.asarray(im).copy(); a[~m if dentro else m, 3] = 0; return Image.fromarray(a, "RGBA")
+    celda = lambda im, i, n, w=512, h=512: im.crop((i % n * w, i // n * h, i % n * w + w, i // n * h + h))
+    def pon(n, im, u, x, y):      # `u`: unidades del juego por píxel del original; (x, y): el punto que pisa la calle
+        r = reduce_(im, u * D); x0, y0, x1, y1 = r.getchannel("A").point(lambda v: 255 if v > 6 else 0).getbbox(); L.append((n, r.crop((x0, y0, x1, y1)), round(x0 / D - x * u, 1), round(y0 / D - y * u, 1)))
+    # ---- lo que quedó botado: cada pieza apoyada en y 880 de su lámina ----
+    c = abre(AL + "micro-santa-lucia.webp"); b = c.getchannel("A").point(lambda v: 255 if v > 6 else 0).getbbox(); L.append(("micro", c.crop(b), round(b[0] / D - 269, 1), round(b[1] / D - 250, 1)))      # la que midió el ilustrador para el techo por donde se camina (MICRO.md)
+    c = abre(AL + "caos-2-centro.png"); U = 697 / 2400; pon("sillas", c.crop((0, 0, 1000, 900)), U, 420, 880); pon("volantines", c.crop((1500, 0, 2400, 900)), U, 510, 880)
+    c = abre(AL + "caos-3-cerro.png"); U = 692 / 2400; c = corta(c, [(1140, 0), (1400, 0), (1400, 440), (1285, 540), (1234, 606), (1222, 640), (1214, 650), (1205, 640), (1193, 600), (1182, 565), (1168, 530), (1140, 500)], False)      # el humo pintado se va: sube el de verdad
+    pon("choque", c, U, 1212, 880); pon("verde", corta(c, [(250, 0), (1190, 0), (1190, 580), (1212, 640), (1214, 700), (1208, 780), (1204, 900), (470, 900), (440, 860), (410, 830), (393, 803), (318, 792), (276, 767), (250, 680)]), U, 740, 880); pon("rojo", corta(c, [(1232, 0), (2075, 0), (2075, 770), (2050, 800), (2044, 830), (2044, 900), (1212, 900), (1212, 780), (1216, 720), (1216, 640), (1232, 610)]), U, 1640, 880)
+    c = abre(AL + "caos-4-plaza.png"); U = 809 / 2400; pon("tambores", corta(c, [(100, 0), (560, 0), (560, 520), (516, 620), (516, 664), (440, 812), (425, 900), (100, 900)]), U, 330, 880)
+    pon("fonda", corta(c, [(1376, 0), (1860, 0), (1860, 395), (1410, 395), (1376, 340)], False), U, 1200, 880)      # sin su paño: flamea el mismo de toda la calle
+    c = abre(AL + "caos-5-metro.png"); U = 1056 / 2400; pon("patrulla", c.crop((0, 0, 800, 900)), U, 345, 880); pon("vallas", c.crop((1650, 0, 2400, 900)), U, 400, 880)
+    # ---- los puestos de la vereda ----
+    c = abre(AL + "detalles.png")
+    for i, (n, w) in enumerate((("mote", 121), ("flores", 133), ("lustrabotas", 119), ("paradero", 209), ("farol", 150), ("escano", 170), ("quiosco", 145), ("sopaipillas", 118))): pon(n, celda(c, i, 4), w / 512, 256, 490)
+    # ---- dos vecinos que se arrancan, el humo que se deshace y lo que se lleva el viento ----
+    c = abre(AL + "vecinos.png")
+    for i in range(8): pon(("tele", "carro")[i // 4], celda(c, i, 4), 118 / 430, 256, 482)
+    c = abre(AL + "humo-y-papeles.png")
+    for i in range(6): pon("humo", celda(c, i, 6), 1 / 5.4, 256, 472)
+    for i in range(6): q = celda(c, i + 6, 6); pon("volantin", q.crop((0, 0, 512, 322)), 34 / 256, 256, 190); pon("papel", q.crop((0, 322, 512, 512)), 30 / 220, 256, 84)
+    H, T = junta(L, 1400); guarda(H, "calle-01", 86); print(H.size); escribe("game/calle.js", "piezas", "const PIEZAS=" + json.dumps(T, separators=(",", ":")) + ",DENS=" + str(D) + ";")
+    if "ver" in sys.argv: W = Image.new("RGBA", H.size, "#5a5470"); W.alpha_composite(H); W.convert("RGB").save(sys.argv[-1] + "calle.png")
+
+    # ---- las fachadas ----
+    guarda(Image.open(E + AL + "lugar-chile.png").convert("RGB").resize((1254, 413), Image.LANCZOS), "alameda-chile-02", 86)
+    guarda(Image.open(E + AL + "lugar-uc.png").convert("RGB").resize((1254, 413), Image.LANCZOS).crop((338, 0, 915, 413)), "alameda-uc-01", 86)      # el cuerpo del centro, con el Cristo: 550 unidades de calle
+    c = abre(AL + "a-lo-lejos.png"); V = os.path.join(AQUI, "../alameda/")
+    def asoma(im, cual, k, x, pie, tapa):      # pone el hito en el horizonte. `tapa(rgb, X, Y)` dice qué queda por delante
+        r = reduce_(celda(c, cual, 3, 1024, 1024), k); X0, Y0 = round(x - r.width / 2), round(pie - 992 * k); o = np.asarray(im).copy(); n = im.convert("RGBA"); n.alpha_composite(r, (X0, max(0, Y0)), (0, max(0, -Y0))) if X0 >= 0 else None
+        n = np.asarray(n.convert("RGB")); Y, X = np.indices(o.shape[:2]); f = o.astype(int); m = (Y < pie) & ~tapa(f, X, Y) & (abs(X - x) <= r.width / 2); o[m] = n[m]; return Image.fromarray(o)
+    verde = lambda f: (f[..., 1] > f[..., 2] + 4) & (f[..., 0] < 215)      # hojas de palma y de árbol
+    tejados = lambda X, Y, L: np.any([(X >= a) & (X <= b) & (Y >= t) for a, b, t in L], 0)      # los edificios que quedan delante
+    m = Image.open(V + "alameda-centro.webp").convert("RGB"); m = asoma(m, 0, .145, 331, 146, lambda f, X, Y: Y > 126); guarda(m, "alameda-centro-02", 88)
+    o = Image.open(V + "alameda-oriente.webp").convert("RGB"); o = asoma(o, 1, .15, 757, 695, lambda f, X, Y: verde(f) | tejados(X, Y, [(704, 744, 684), (715, 727, 678), (738, 776, 663), (752, 768, 658), (776, 800, 667)]) | ((X < 692) & (Y > 640)))
+    o = asoma(o, 2, .155, 1028, 681, lambda f, X, Y: verde(f) | tejados(X, Y, [(1000, 1018, 675)])); guarda(o, "alameda-oriente-02", 88)
+
+    # ---- la estatua viviente: su cajón, su tarro y su billete ----
+    v = Image.open(A + "estatua-02.webp") if os.path.exists(A + "estatua-02.webp") else Image.open(V + "estatua-02.webp"); v = v.convert("RGBA"); J = open(os.path.join(RAIZ, "game/estatua.js"), encoding="utf-8").read()
+    C = json.loads(J.split("/*estatua*/const CUADROS=")[1].split(";/*fin*/")[0]); C = {n: q for n, q in C.items() if n not in ("cajon", "tarro0", "tarro1", "billete")}; alto = max(q[1] + q[3] for q in C.values()) + 2
+    c = abre(AL + "estatua-cosas.png"); K = []
+    for i, (n, w, y) in enumerate((("cajon", 72, 365), ("tarro0", 45, 452), ("tarro1", 45, 452), ("billete", 40, 256))): r, dx, dy = recorte(celda(c, i, 4), w * 2.5 / 512, 2.5, (.5, y / 512)); K.append((n, r, dx, dy))
+    H, T = junta(K, v.width); B = Image.new("RGBA", (v.width, alto + H.height)); B.paste(v.crop((0, 0, v.width, alto - 1)), (0, 0)); B.paste(H, (0, alto)); guarda(B, "estatua-03")
+    C |= {n: [l[0][0], l[0][1] + alto, *l[0][2:], 2.5] for n, l in T.items()}; escribe("game/estatua.js", "estatua", "const CUADROS=" + tabla(C) + ";")
+
+    # ---- quién se levanta de la vereda y quién sale por la vitrina: oficinista y obrero ----
+    P = []; k = 440 / 162
+    for n, a in (("suelo", "entra-suelo.png"), ("ventana", "entra-ventana.png")):
+        c = abre(AL + a)
+        for i in range(8): r, dx, dy = recorte(celda(c, i, 4, 512, 640), 2.17 / k, 2.17, (.5, 600 / 640)); P.append((n, r, dx, dy))
+    # ---- los golpes: puño, patada y objeto roto ----
+    H, T = junta(P, 1300); guarda(H, "levanta-01"); c = abre("efectos/impactos.png"); P = []
+    for i in range(18): r, dx, dy = recorte(celda(c, i, 6), 116 * 1.6 / 512, 1.6, (.71, .46) if 5 < i < 12 else (.5, .5)); P.append((("puno", "patada", "roto")[i // 6], r, dx, dy))
+    G, U = junta(P, 900); guarda(G, "golpes-01", 84); escribe("game/laminas.js", "levanta", "const V={" + ",".join(n + ":" + tabla(l) for n, l in {**T, **U}.items()) + "};")
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["poderes"]: poderes()
     elif sys.argv[1:2] == ["intro"]: intro()
     elif sys.argv[1:2] == ["seleccion"]: seleccion()
     elif sys.argv[1:2] == ["patrio"]: patrio()
     elif sys.argv[1:2] == ["historia"]: historia()
+    elif sys.argv[1:2] == ["calle"]: calle()
     else: print(__doc__)
