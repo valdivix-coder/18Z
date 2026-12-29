@@ -1,0 +1,30 @@
+{
+  "personaje": "falzate",
+  "hoja": "falzate/gestos.png",
+  "revision": "4L",
+  "estado": "propuesta para revisión",
+  "criterio": "Falsate invita a mirar dos veces, se toma en serio a quien tuvo miedo y agradece las pistas. Se ríe de sus propias teorías. Cuando una se cumple, lo primero que siente es preocupación.",
+  "celdas": ["escucha", "carcajada", "incredulidad", "escalofrío"],
+  "comentarios": [
+    {"escena":"intro","id":"turno","celda":1,"texto":"Fíjense en el de la fila. ¿Ustedes también lo ven verde?"},
+    {"escena":"intro","id":"fonderos","celda":1,"texto":"Guarden esta imagen. Tengo la tincada de que vamos a volver acá."},
+    {"escena":"intro","id":"congreso","celda":3,"texto":"¿Y cómo comprobaron que los que figuran durmiendo están vivos?"},
+    {"escena":"intro","id":"anuncio","celda":1,"texto":"A las diez y media, graben la cadena. Desde unos segundos antes."},
+    {"escena":"intro","id":"plaza","celda":4,"texto":"¡Sí, te escuchamos! ¡Date vuelta, por favor!"},
+    {"escena":"intro","id":"estudio","celda":3,"texto":"Hagan la prueba. Mírenlo a los ojos. ¿Quién pestañea primero?"},
+    {"escena":"intro","id":"cadena","celda":4,"texto":"Les dije que grabaran. Pucha que quería equivocarme."},
+    {"escena":"tele","id":"repite","celda":3,"texto":"Paremos ahí. Si nadie habló, ¿de quién es esa frase?"},
+    {"escena":"tele","id":"uno","celda":3,"texto":"¡Ese soy yo! Pero fíjense en la puerta. ¿Quién se asomó ahí?"},
+    {"escena":"tele","id":"ajuste","celda":1,"texto":"Tres notas. Esperen… ahí van otra vez. Gracias, ya las oí."},
+    {"escena":"kiosco","id":"mercurio","celda":1,"texto":"A la gente que llamó esta mañana, gracias. Yo sí les creí."},
+    {"escena":"kiosco","id":"tercera","celda":3,"texto":"¿Evaluar lo que van a evaluar? Esto sí que es un bucle temporal."},
+    {"escena":"kiosco","id":"cuarta","celda":2,"texto":"¡Años buscando una señal del más allá y era «con pebre»!"},
+    {"escena":"kiosco","id":"segunda","celda":1,"texto":"Miren bien hacia dónde van. ¿Qué los estará llamando?"},
+    {"escena":"kiosco","id":"siglo","celda":3,"texto":"Todos al mismo paso… ¿Y si están siguiendo un ritmo?"},
+    {"escena":"kiosco","id":"planb","celda":1,"texto":"Si uno se sienta al lado suyo y le habla, escúchelo. Yo lo haría."},
+    {"escena":"kiosco","id":"yahora","celda":2,"texto":"Con esa teoría me explico hartas cosas de mi vida sentimental."},
+    {"escena":"kiosco","id":"zelm","celda":3,"texto":"Ojo con la fecha. ¿Cuándo dibujaron esto?"},
+    {"escena":"kiosco","id":"insolito","vioTele":false,"celda":1,"texto":"Antes de culpar a la lechuga, me gustaría escuchar a la señora."},
+    {"escena":"kiosco","id":"insolito","vioTele":true,"celda":4,"texto":"¡La señora del agricultor! Es la que se asomó en la puerta."}
+  ]
+}
