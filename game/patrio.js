@@ -35,7 +35,7 @@ const Patrio=(()=>{
     }
   }
   /* Las Ramadas: banderines de poste a poste sobre el camino, faroles de papel en los cables, dos mástiles por sector y la carta de cada cocina a la vista. */
-  const MASTILES=[690,1235,2250,2840,3255,3685,4385];
+  const MASTILES=[690,1235,2250,2840,3262,3685,4385],ALTO_R=274;      // altos: la bandera pasa por encima del nombre de los puestos
   // Lo que hay servido en los mesones: [x, plato, tamaño]
   const MESONES=[[904,'chicha',.62],[950,'mote',.6],[2060,'empanada',.62],[2176,'anticucho',.66],[2490,'chicha',.62],[2576,'terremoto',.5],[3334,'anticucho',.66],[3444,'mote',.6],[4200,'chicha',.62],[4286,'terremoto',.5],[4584,'choripan',.66],[4694,'sopaipilla',.6]];
   function ramadas(ctx,cam,paso,pie,postes,cable){
@@ -44,7 +44,7 @@ const Patrio=(()=>{
     tira(ctx,'banderines',cam*1.05,2);
     for(let i=1;i<postes.length;i++)for(const f of [.27,.73]){const x=postes[i-1]+(postes[i]-postes[i-1])*f;if(x-cam>-30&&x-cam<990)pinta(ctx,'farol',x-cam,cable(postes[i-1],postes[i],x));}
     for(const [x,,k] of MESONES)if(x-cam>-60&&x-cam<1020)pinta(ctx,k>.61?'remolino':'escarapela',x-cam+(k>.61?26:0),k>.61?pie-86:pie-34,k>.61?.7:.8);
-    for(const x of MASTILES)if(x-cam>-130&&x-cam<990)mastil(ctx,x-cam,pie+2,250,paso,false,x);
+    for(const x of MASTILES)if(x-cam>-130&&x-cam<990)mastil(ctx,x-cam,pie+2,ALTO_R,paso,false,x);
   }
   /* La Gran Fonda por dentro: la bandera extendida en la pared, y lo que se cuelga en una casa de campo. Se repite con el muro, cada 960. */
   const PARED=[['extendida',601,181,1.22],['copihue',482,196,1],['copihue',962,196,1],['cacho',640,282,.95],['espuela',705,276,.9],['escarapela',1062,286,1.05]];
@@ -52,5 +52,5 @@ const Patrio=(()=>{
     if(!hoja)return;
     for(const [n,x0,y,k] of PARED)for(let x=((x0-cam)%960+960+130)%960-130;x<1090;x+=960)pinta(ctx,n,x,y,k);
   }
-  return {pinta,plato,ramadas,fonda,tira,mastil,cuadro,alameda,TRAMOS,GASTADAS,MASTILES,MESONES,PARED,cada,get PIEZAS(){return PIEZAS;},get COMIDA(){return COMIDA;},get hoja(){return hoja;},set hoja(v){hoja=v;},get platos(){return platos;},set platos(v){platos=v;}};
+  return {pinta,plato,ramadas,fonda,tira,mastil,cuadro,alameda,TRAMOS,GASTADAS,MASTILES,ALTO_R,MESONES,PARED,cada,get PIEZAS(){return PIEZAS;},get COMIDA(){return COMIDA;},get hoja(){return hoja;},set hoja(v){hoja=v;},get platos(){return platos;},set platos(v){platos=v;}};
 })();

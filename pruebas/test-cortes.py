@@ -107,9 +107,9 @@ with sync_playwright() as pw:
     ctx = contexto(); pg = ctx.new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: fallos.append(str(e))); pedidos = []
     pg.on("request", lambda q: pedidos.append(q.url.split("/")[-1]))
     pg.goto(U); pg.tap("#casaIr"); pg.wait_for_function("vid.currentTime>.2"); pg.tap("#skip"); pg.wait_for_selector("#title.ready"); pg.wait_for_timeout(1000)
-    ok(pg.evaluate("!vid.getAttribute('src') && vid.networkState===0"), "terminada la intro se suelta el decodificador del video")
+    ok(pg.evaluate("!document.querySelector('#vid .plano') && !vid.lista && vid.paused"), "terminada la intro se suelta todo lo que abrió")
     pg.evaluate("startVideo()"); pg.wait_for_function("vid.currentTime>.2")
-    ok(len([x for x in pedidos if x.startswith("apertura")]) == 1, "y repetir la intro la vuelve a tocar desde la memoria, sin bajarla otra vez", pedidos[-5:])
+    ok(len([x for x in pedidos if x.startswith("1-fondo")]) == 1, "y repetir la intro la vuelve a tocar desde la memoria, sin bajarla otra vez", pedidos[-5:])
     pg.evaluate("toTitle()"); pg.wait_for_selector("#title.ready")
     pg.evaluate("Arena.open(GRILLA.find(x=>x.id==='eltono'),false)"); pg.wait_for_function("Arena.state.mode==='fight'"); pg.evaluate("document.getElementById('pause').click();document.getElementById('exit').click()")
     n = len([x for x in pedidos if "eltono" in x and x.startswith(("combate", "camina"))]); pg.evaluate("Arena.open(GRILLA.find(x=>x.id==='lamon'),false)"); pg.wait_for_function("Arena.state.mode==='fight'"); pg.evaluate("document.getElementById('pause').click();document.getElementById('exit').click()")

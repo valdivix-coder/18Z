@@ -1989,7 +1989,7 @@ var SEL = (function(){
       e.preventDefault(); if(!e.repeat) (go.disabled?$("available"):go).click();
     }
   });
-  window.addEventListener('resize',fitLabels);
+  window.addEventListener('resize',()=>requestAnimationFrame(()=>requestAnimationFrame(fitLabels)));      // después de que `fit` cambie el ancho: antes medía el de la pantalla anterior
   document.fonts.ready.then(fitLabels);
   return {entrar,salir,atajo,destinoDe,get abierta(){return abierta;},get last(){return last;}};
 })();

@@ -89,9 +89,10 @@ with sync_playwright() as pw:
     # ---------- 2 · el parque pintado ----------
     # `foto(cam, extra)`: el fondo con sus dibujos reales. `sin`: piezas que se quitan de la hoja para saber que hacia cada una.
     p.evaluate("""async()=>{const trae=n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='assets/'+n+'.webp';});
-      window.ART=[,,,,await trae('ramadas-cielo'),await trae('ramadas-01'),await trae('ramadas-02')];
+      window.ART=[,,,,await trae('ramadas-cielo'),await trae('ramadas-01'),await trae('ramadas-02')];Patrio.hoja=await trae('patrio-01');      // B154: las guirnaldas y los volantines son los de todo el juego
+
       window.foto=(cam,{sin=[],...extra}={})=>{const l=document.createElement('canvas').getContext('2d',{willReadFrequently:true});l.canvas.width=960;l.canvas.height=540;
-        const P=Ramadas.piezas,g={};for(const n of sin){g[n]=P[n];delete P[n];}
+        const P=sin[0] in Patrio.PIEZAS?Patrio.PIEZAS:Ramadas.piezas,g={};for(const n of sin){g[n]=P[n];delete P[n];}
         Ramadas.back(l,Object.assign(Ramadas.create('pedrito',false),{cam,paso:180},extra),ART);Object.assign(P,g);return l;};
       window.cambia=(a,b,x,y,w,h)=>{const A=a.getImageData(x,y,w,h).data,B=b.getImageData(x,y,w,h).data;let n=0;for(let i=0;i<A.length;i+=4)if(Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2])>30)n++;return n;};}""")
     capas = p.evaluate("""(()=>{
@@ -102,7 +103,7 @@ with sync_playwright() as pw:
           const f=l.getImageData(0,y,960,1).data;
           for(let i=3;i<f.length;i+=4)if(f[i]!==255){out.huecos.push([cam,y]);break;}
         }
-        if(cambia(l,foto(cam,{sin:['guirnalda']}),0,0,960,34)>1500)out.garlandas++;
+        if(cambia(l,foto(cam,{sin:['banderines']}),0,0,960,34)>1500)out.garlandas++;
         const cielo=ART[4];ART[4]=null;const nc=cambia(l,foto(cam),0,110,960,190);if(nc<20000)out.sinCielo.push([cam,nc]);ART[4]=cielo;
         const r=Object.assign(Ramadas.create('pedrito',false),{cam}),c=document.createElement('canvas');c.width=960;c.height=540;const f=c.getContext('2d');Ramadas.front(f,r);
         const d=f.getImageData(0,0,960,540).data;for(let i=3;i<d.length;i+=4)if(d[i]>0)out.frenteCentro++;

@@ -37,6 +37,7 @@ const Intro=(()=>{
   const avisa=q=>el.dispatchEvent(new Event(q));
   // Las imágenes llegan TODAS antes de usarse, sin abrir: abiertas serían 90 MB. Cada plano se abre poco antes de verse y se suelta al pasar.
   function trae(){
+    if(blobs)return monta(0);                       // otra vez: ya está bajada, solo hay que abrir el primer plano
     if(!llega)llega=Promise.all(archivos().map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error('intro '+r.status);return r.blob();}).then(b=>[u.slice(13,-8),URL.createObjectURL(b)])))
       .then(l=>{blobs=Object.fromEntries(l);return monta(0);}).catch(e=>{llega=null;throw e;});
     return llega;
