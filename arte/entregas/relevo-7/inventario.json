@@ -1,13 +1,13 @@
 {
   "corte": {
-    "arte": "a7afbb79b1c8a50e451a4c7f70694a6c3ed872b2",
+    "arte": "b310df395e1f209ecb39087b790d5dffd4e88b69",
     "motor": "1150cc1545b94fd8fe3b1d88e5f335756d4780f8",
     "main": "3b4864bb4aad3a795d3b46c339a2c1d06481af81"
   },
   "conteo": {
     "pedidas": 163,
-    "medidas": 160,
-    "faltan": 3,
+    "medidas": 161,
+    "faltan": 2,
     "extras": 3
   },
   "reglas": "ID ordinal de arte/encargo-7.json en el corte. X fuera del denominador. Rutas relativas a la raíz. Módulos y pruebas son propuestas para integración. Ningún control acredita publicación.",
@@ -5497,22 +5497,22 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4J.md",
       "comparativa": "arte/entregas/FASE-4J-PEDRITO.webp",
-      "estado_inicial": "en revisión de Simón"
+      "estado_inicial": "por integrar"
     },
     {
       "id": "124",
       "fase": 4,
-      "lote": "16",
-      "uso": "pendiente",
+      "lote": "03",
+      "uso": "arte",
       "archivo": "arte/entregas/lamami/gestos.png",
-      "control": "FALTA",
-      "ancho": null,
-      "alto": null,
-      "modo": "",
+      "control": "CUMPLE",
+      "ancho": 2048,
+      "alto": 512,
+      "modo": "RGB",
       "columnas": 4,
       "filas": 1,
-      "ancho_celda": null,
-      "alto_celda": null,
+      "ancho_celda": 512,
+      "alto_celda": 512,
       "plantilla": {
         "f": 4,
         "archivo": "lamami/gestos.png",
@@ -5526,17 +5526,23 @@
           1
         ]
       },
-      "bytes": null,
-      "sha256": "",
-      "git_blob": "",
-      "ultimo_cambio": "",
-      "componer_con": "",
-      "montaje": "Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base.",
-      "modulos_a_revisar": [],
-      "pruebas_sugeridas": [],
-      "guia": "",
-      "comparativa": "",
-      "estado_inicial": "sin original"
+      "bytes": 1446761,
+      "sha256": "38dbb5cb4e2e2e192ddb24d0a467387ab4373db3d29f66ceab55d0a12e23d994",
+      "git_blob": "76d4d695bac4798b1e80600eb997a4b2f17a2b4e",
+      "ultimo_cambio": "b310df395e1f209ecb39087b790d5dffd4e88b69",
+      "componer_con": "03-G · noticias, BCD y quiosco · guía 4K",
+      "montaje": "La Mami · 4 expresiones y 20 textos en arte/entregas/lamami/comentarios.json. 192 × 163 por celda. Conservar su poder.",
+      "modulos_a_revisar": [
+        "game/historia.js",
+        "historia.css"
+      ],
+      "pruebas_sugeridas": [
+        "pruebas/test-historia.py",
+        "pruebas/test-rotulos.py"
+      ],
+      "guia": "arte/entregas/ENCARGO-7-FASE-4K.md",
+      "comparativa": "arte/entregas/FASE-4K-LAMAMI.webp",
+      "estado_inicial": "en revisión de Simón"
     },
     {
       "id": "125",
