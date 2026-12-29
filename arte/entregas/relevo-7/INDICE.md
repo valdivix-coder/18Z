@@ -77,7 +77,7 @@ Los números corresponden al orden original del manifiesto congelado. Las X son 
 | 048 | [diarios/papel-revista.png](../diarios/papel-revista.png) · arte | 3440 × 1664 · 1 × 1 | [F3](../ENCARGO-7-FASE-3.md) | Multiplicar en las dos revistas. Mantener pinzas, papel y texto legibles. |
 | 053 | [transmisiones/vitrina.png](../transmisiones/vitrina.png) · arte | 3200 × 1350 · 1 × 1 | [F3](../ENCARGO-7-FASE-3.md) | BCD. Pantalla en hueco x 640–2560, y 72–948. Retirar marco duplicado. Conservar transmisión y repetición del podio. |
 
-## 05 · Poderes de luchadores actuales (10)
+## 05 · Poderes de luchadores actuales (12)
 | ID | Original y uso | Hoja · C × F | Guía | Montaje y comprobación |
 |---|---|---|---|---|
 | 107 | [lamon/guitarra.png](../lamon/guitarra.png) · objeto suelto | 1536 × 512 · 3 × 1 | [F4D](../ENCARGO-7-FASE-4D.md) | Guitarra independiente entera, trizada y rota. Pivote de celda (256,256). Conservar las ocho poses y el acorde. No superponer el instrumento ni añadir un golpe. Revisar antes de habilitar un uso separado. |
@@ -88,6 +88,8 @@ Los números corresponden al orden original del manifiesto congelado. Las X son 
 | 112 | [tatan/poder.png](../tatan/poder.png) · arte | 3072 × 1280 · 4 × 2 | [F4B](../ENCARGO-7-FASE-4B.md) | Abrir terno, contar, cruzar y soltar. En 6 eleva palmas. Aureola única por código. Consultar anclas de 4B. |
 | 113 | [tatan/poder-efecto.png](../tatan/poder-efecto.png) · arte | 4096 × 1280 · 4 × 2 | [F4C](../ENCARGO-7-FASE-4C.md) | Usar revisión 4C. Desde (512,450), 0,4 × profundidad. Siete fajos por tanda. Estallidos en 3 y 7. Conservar elipse y dos impactos actuales. |
 | 114 | [tatan/fajo.png](../tatan/fajo.png) · arte | 2048 × 1024 · 4 × 2 | [F4B](../ENCARGO-7-FASE-4B.md) | 1–4 giro, 5 rotura y 6–8 billetes. Alternativa por objetos. Si se usa, extraer estrella actualizada de 113. No duplicar capas. |
+| 115 | [eltono/poder.png](../eltono/poder.png) · arte | 3072 × 1280 · 4 × 2 | [F4E](../ENCARGO-7-FASE-4E.md) | El Toño domina la descarga morada. Celda 4 (588,252), 5 (577,238). Rayo por código, sin segundo daño. Respetar la duración del arco. |
+| 116 | [falzate/poder.png](../falzate/poder.png) · arte | 3072 × 1280 · 4 × 2 | [F4E](../ENCARGO-7-FASE-4E.md) | Falsate agradece con mano al pecho. Índice, celda 4 (586,245), 5 (574,240). Rayo verde por código. Comprobar el primer plano de Alameda. |
 | 117 | [pedrito/poder.png](../pedrito/poder.png) · arte | 3072 × 1280 · 4 × 2 | [F4C](../ENCARGO-7-FASE-4C.md) | Cargar, mostrar abanico y soltar con palma en 4. La guardia vuelve aunque el proyectil siga viajando. |
 | 118 | [pedrito/cartas.png](../pedrito/cartas.png) · arte | 2048 × 1024 · 4 × 2 | [F4C](../ENCARGO-7-FASE-4C.md) | 4C manda. Sol, Luna, Estrella, Torre, dorso, contacto y dos estelas. Tres cartas por disparo. Un solo golpe por blanco. Probar a quemarropa. |
 
@@ -224,11 +226,9 @@ Los números corresponden al orden original del manifiesto congelado. Las X son 
 | 162 | [narrativa/cierre-metro.png](../narrativa/cierre-metro.png) · arte | 3200 × 1350 · 1 × 1 | [F7](../ENCARGO-7-FASE-7.md) | Volantín del andén, tras frenar y bajar del tren. Fondo bajo título, cifras y botones. Conservar flujo y guardado. |
 | 163 | [narrativa/cierre-ramadas.png](../narrativa/cierre-ramadas.png) · arte | 3200 × 1350 · 1 × 1 | [F7](../ENCARGO-7-FASE-7.md) | Acordeonista. Mantener botones centrados. Fondo bajo título, cifras y botones. Conservar flujo y guardado. |
 
-## 16 · Pendientes de arte (10)
+## 16 · Pendientes de arte (8)
 | ID | Original y uso | Hoja · C × F | Guía | Montaje y comprobación |
 |---|---|---|---|---|
-| 115 | eltono/poder.png · pendiente | 3072 × 1280 · 4 × 2 | — | Conservar temporal actual. No producir ahora. Faltan poses. Mantener rayos por código. |
-| 116 | falzate/poder.png · pendiente | 3072 × 1280 · 4 × 2 | — | Conservar temporal actual. No producir ahora. Faltan poses. Mantener rayos por código. |
 | 119 | lamon/gestos.png · pendiente | 2048 × 512 · 4 × 1 | — | Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base. |
 | 120 | tatan/gestos.png · pendiente | 2048 × 512 · 4 × 1 | — | Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base. |
 | 121 | tiaevelyn/gestos.png · pendiente | 2048 × 512 · 4 × 1 | — | Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base. |

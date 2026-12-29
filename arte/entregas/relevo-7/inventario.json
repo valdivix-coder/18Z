@@ -1,13 +1,13 @@
 {
   "corte": {
-    "arte": "9bc1ffe3d7bc50d8db6940133ae207fd84f007d0",
+    "arte": "31034126b0cfdcf196d307df1ff6746cc3276c76",
     "motor": "bcc38dd5ddd7ddb58217a3cf52d8a6bfe1ed7b26",
     "main": "3b4864bb4aad3a795d3b46c339a2c1d06481af81"
   },
   "conteo": {
     "pedidas": 163,
-    "medidas": 153,
-    "faltan": 10,
+    "medidas": 155,
+    "faltan": 8,
     "extras": 3
   },
   "reglas": "ID ordinal de arte/encargo-7.json en el corte. X fuera del denominador. Rutas relativas a la raíz. Módulos y pruebas son propuestas para integración. Ningún control acredita publicación.",
@@ -5061,17 +5061,17 @@
     {
       "id": "115",
       "fase": 4,
-      "lote": "16",
-      "uso": "pendiente",
+      "lote": "05",
+      "uso": "arte",
       "archivo": "arte/entregas/eltono/poder.png",
-      "control": "FALTA",
-      "ancho": null,
-      "alto": null,
-      "modo": "",
+      "control": "CUMPLE",
+      "ancho": 3072,
+      "alto": 1280,
+      "modo": "RGBA",
       "columnas": 4,
       "filas": 2,
-      "ancho_celda": null,
-      "alto_celda": null,
+      "ancho_celda": 768,
+      "alto_celda": 640,
       "plantilla": {
         "f": 4,
         "archivo": "eltono/poder.png",
@@ -5086,32 +5086,39 @@
         ],
         "pies": 600
       },
-      "bytes": null,
-      "sha256": "",
-      "git_blob": "",
-      "ultimo_cambio": "",
-      "componer_con": "",
-      "montaje": "Conservar temporal actual. No producir ahora. Faltan poses. Mantener rayos por código.",
-      "modulos_a_revisar": [],
-      "pruebas_sugeridas": [],
-      "guia": "",
-      "comparativa": "",
-      "estado_inicial": "sin original"
+      "bytes": 1257904,
+      "sha256": "75f351ac32a11c7af4bf41fac5e3e1efef79a8cf95244cad1bb3d5e2af303038",
+      "git_blob": "444828697c1554facc10a9d55a2ee9fe39baea0d",
+      "ultimo_cambio": "31034126b0cfdcf196d307df1ff6746cc3276c76",
+      "componer_con": "B152 · rayo, eltono",
+      "montaje": "El Toño domina la descarga morada. Celda 4 (588,252), 5 (577,238). Rayo por código, sin segundo daño. Respetar la duración del arco.",
+      "modulos_a_revisar": [
+        "demo.js",
+        "game/laminas.js",
+        "inicio.html"
+      ],
+      "pruebas_sugeridas": [
+        "pruebas/test-poderes.py",
+        "pruebas/test-combate.py"
+      ],
+      "guia": "arte/entregas/ENCARGO-7-FASE-4E.md",
+      "comparativa": "arte/entregas/FASE-4E-RAYOS.webp",
+      "estado_inicial": "por integrar"
     },
     {
       "id": "116",
       "fase": 4,
-      "lote": "16",
-      "uso": "pendiente",
+      "lote": "05",
+      "uso": "arte",
       "archivo": "arte/entregas/falzate/poder.png",
-      "control": "FALTA",
-      "ancho": null,
-      "alto": null,
-      "modo": "",
+      "control": "CUMPLE",
+      "ancho": 3072,
+      "alto": 1280,
+      "modo": "RGBA",
       "columnas": 4,
       "filas": 2,
-      "ancho_celda": null,
-      "alto_celda": null,
+      "ancho_celda": 768,
+      "alto_celda": 640,
       "plantilla": {
         "f": 4,
         "archivo": "falzate/poder.png",
@@ -5126,17 +5133,24 @@
         ],
         "pies": 600
       },
-      "bytes": null,
-      "sha256": "",
-      "git_blob": "",
-      "ultimo_cambio": "",
-      "componer_con": "",
-      "montaje": "Conservar temporal actual. No producir ahora. Faltan poses. Mantener rayos por código.",
-      "modulos_a_revisar": [],
-      "pruebas_sugeridas": [],
-      "guia": "",
-      "comparativa": "",
-      "estado_inicial": "sin original"
+      "bytes": 1348516,
+      "sha256": "daa3ac52c1bacb86217e0951ed6e20f667e19e247eae1900f4b8cf51221954b7",
+      "git_blob": "6f76548e2bf20906148430397aab3ac48dcd42ec",
+      "ultimo_cambio": "31034126b0cfdcf196d307df1ff6746cc3276c76",
+      "componer_con": "B152 · rayo, falzate",
+      "montaje": "Falsate agradece con mano al pecho. Índice, celda 4 (586,245), 5 (574,240). Rayo verde por código. Comprobar el primer plano de Alameda.",
+      "modulos_a_revisar": [
+        "demo.js",
+        "game/laminas.js",
+        "inicio.html"
+      ],
+      "pruebas_sugeridas": [
+        "pruebas/test-poderes.py",
+        "pruebas/test-combate.py"
+      ],
+      "guia": "arte/entregas/ENCARGO-7-FASE-4E.md",
+      "comparativa": "arte/entregas/FASE-4E-RAYOS.webp",
+      "estado_inicial": "por integrar"
     },
     {
       "id": "117",
