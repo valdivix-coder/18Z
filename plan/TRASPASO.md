@@ -1,6 +1,6 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**B158 · El arte del encargo 7, fase 5: los jefes y los cierres (29 dic).** Simón: «Sí, traspasa a la versión estable y continúa y aprueba lo que ya pasamos». **Va en el enlace de pruebas; la pública es la B157.** Plan y porcentaje en [INTEGRACION-7.md](INTEGRACION-7.md): 90 de 157 piezas, 57 %.
+**B158 · El arte del encargo 7, fase 5: los jefes y los cierres (29 dic).** Simón: «Sí, traspasa a la versión estable y continúa y aprueba lo que ya pasamos». **Publicada en `main` el 29 de diciembre, con autorización de Simón** («Sí, publica el enlace estable y no avances con nada que tenga que ver con las etapas que están cerradas»). Plan y porcentaje en [INTEGRACION-7.md](INTEGRACION-7.md): 90 de 157 piezas, 57 %.
 
 - **Cuerpos propios** (`CUERPOS`, `POSE_DE` y `cuerpo` en `game/jefes.js`): Paco, El Emperador, La Vieja Lucía, el agente y la seguidora dejan de ser el zombie de traje repintado. **La pose la manda el estado del combate y ninguna regla la mira:** `test-jefes` compara la pelea paso a paso con y sin las hojas y sale idéntica. Miden lo de siempre: 212, 236 y 182.
 - **No se inclinan dos veces:** el aviso, la carga y el cansancio ya vienen dibujados. Tampoco se dibuja encima el escudo ni la sartén de antes.
