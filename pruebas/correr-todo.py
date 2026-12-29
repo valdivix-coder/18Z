@@ -67,6 +67,7 @@ SUITES = [
     "test-nuevos.py",       # B146: los cuatro poderes que vienen, con cuerpo prestado y solo en PRUEBAS
     "test-medidor.py",      # B146: medir el telefono con un boton
     "test-suelo.py",        # B147: nada pegado a la pantalla, el piso va con la cámara en todas las etapas
+    "test-poses.py",        # B153: las poses del ilustrador para cinco poderes, sin cambiar la pelea
     "test-lanzados.py",     # B144 y B145: madejas de La Tía Evelyn, el árbol de El Boris y billetes de Tatán: el dibujo dice la verdad y no estorba
     "test-cercos.py",       # B145: formato beat em up: nadie llega al final de una etapa solo caminando
     "test-ritmo.py",        # B145: la percusión sigue a la pelea, cada lugar suena distinto, y el fuego nuevo

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Lo que lanzan La Tía Evelyn, El Boris y Tatán (B144 y B145): madejas de lana, bonsáis de ciprés y fajos de billetes.
     python3 objetos.py muestra salida.png [nombre ...]     mira las piezas, grandes
-    python3 objetos.py juego                               escribe assets/poderes-01.webp y la tabla de game/poderes.js
-PROVISIONAL: los reemplaza la fase 6 del encargo nº 5 (`tiaevelyn/madeja`, `elboris/bonsai` y `elboris/cipres`, `tatan/fajo`). Mismo pintor que el casco. El billete es inventado:
+    python3 objetos.py juego                               escribe poderes-01.webp y .json aquí mismo
+De aquí sale el árbol de El Boris; las madejas y los fajos ya los dibujó el ilustrador (B153). Los junta `arte/maquetas/encargo7/integra.py poderes`. Mismo pintor que el casco. El billete es inventado:
 morado o verde, con un copihue y un 18, sin retrato ni banco."""
-import os, re, sys
+import json, os, sys
 from multiprocessing import Pool
 A = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(A + '/../../..'); sys.path.insert(0, A + '/../refuerzos')
 from pintor import *
@@ -141,12 +141,7 @@ def juego():
         P.append((n, x, y, w, h, b[0] / ESC + r[0], b[1] / ESC - r[3], c)); x += w + 2; alto = max(alto, h)
     W = Image.new('RGBA', (ancho, y + alto)); D = {}
     for n, x, y, w, h, x0, y0, c in P: W.paste(c, (x, y)); D.setdefault(n, []).append([x, y, w, h, round(x0, 1), round(y0, 1)])
-    s = RAIZ + '/assets/poderes-01.webp'; W.save(s, quality=88, method=6); print(W.size, os.path.getsize(s) // 1024, 'KB')
-    j = RAIZ + '/game/poderes.js'
-    if os.path.exists(j):
-        t = open(j, encoding='utf-8').read(); q = '/*objetos*/const T={' + ','.join(k + ':' + str(v_).replace(' ', '') for k, v_ in D.items()) + '};/*fin*/'
-        t, k = re.subn(r'/\*objetos\*/.*?/\*fin\*/', lambda m: q, t, flags=re.S); assert k == 1; open(j, 'w', encoding='utf-8').write(t)
-    else: print(D)
+    s = A + '/poderes-01.webp'; W.save(s, quality=88, method=6); open(A + '/poderes-01.json', 'w').write(json.dumps(D, separators=(',', ':'))); print(W.size, os.path.getsize(s) // 1024, 'KB')
 
 
 if __name__ == '__main__':

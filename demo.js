@@ -648,10 +648,10 @@ window.Arena = (() => {
       if(route&&via.visita?.quien===q){if(!Aliados.lista(q))load(f).then(img=>{Aliados.hojas[q]=img;}).catch(()=>{});}
       else if(Aliados.lista(q)){Aliados.hojas[q]=null;images.delete(f);listas.delete(f);}      // y al irse a otro lado, se suelta
     }
-    guitarrazo=null;                                          // B143: sin sus hojas, La Mon pelea con el dibujo de antes
-    Poderes.hoja=null;if(Poderes.QUIEN[hero.id]===hero.ability)load('poderes-01').then(img=>{if(run===serial)Poderes.hoja=img;}).catch(()=>{});      // B144: sin ella se ve la franja o el óvalo de siempre
+    lamina=null;                                              // B143 y B153: las poses de su poder. Sin sus hojas, cada uno pelea con el dibujo de antes
+    {const q=LAMINA[hero.id];if(q&&q[0]===hero.ability)Promise.all(q[1].map(f=>load(f))).then(([cuerpo,extra])=>{if(run===serial)lamina={cuerpo,extra};}).catch(()=>{});}
+    Poderes.hoja=null;if(Poderes.QUIEN[hero.id]===hero.ability)load('poderes-02').then(img=>{if(run===serial)Poderes.hoja=img;}).catch(()=>{});      // B144: sin ella se ve la franja o el óvalo de siempre
     Nuevos.hoja=null;if(Nuevos.es(hero.ability))load('nuevos-01').then(img=>{if(run===serial)Nuevos.hoja=img;}).catch(()=>{});
-    if(hero.ability==='voz')Promise.all([load('guitarrazo-01'),load('acorde-01')]).then(([cuerpo,acorde])=>{if(run===serial)guitarrazo={cuerpo,acorde};}).catch(()=>{});
     if(hero.id!=='falzate')load('piezas-'+hero.id+'-01').then(img=>{if(run===serial)piezas=img;}).catch(()=>{});
     try{
       const loaded=await esperar(files,run,()=>{if(mode==='loading')$('stats').textContent='Seguimos cargando…';});
@@ -1142,6 +1142,7 @@ window.Arena = (() => {
   const piso=()=>route&&via!==Metro&&via!==Linea2?route.cam:0;
   const arriba=q=>q.arbol!=null&&steps<q.desde+CAIDO.baja;      // B145: quien quedó arriba del árbol va en la fila de los cuerpos, entre el tronco y la rama
   const arboles=()=>cards.filter(c=>c.X!=null).flatMap(c=>[-.5,.5].map(d=>({y:c.Y+d,estatua:()=>Poderes.planta(ctx,c,c.X-piso(),hondo(c.Y),d>0,REDUCE)})));
+  const rayos=()=>cards.filter(c=>c.type==='rayo').map(c=>({y:c.y+.4,estatua:()=>dibujaRayo(enSuelo(c),powers.rayo)}));      // B153: pasa por delante de quien lo lanza y de lo que está más atrás, como la estatua viviente
   const enSuelo=c=>({...c,x:c.x+c.piso-piso()});      // B144: lo que queda en el suelo no camina con la cámara
   function yace(e){
     if(e.paco||e.jefe||e.tren)return;
@@ -1544,14 +1545,15 @@ window.Arena = (() => {
   }
   // Lo que se golpea en la calle suena a lo que es: [al golpearlo, al romperse].
   const SUENA={caja:['carton','cartonRoto'],bolsas:['bolsa','bolsa'],tele:['tele','teleRota'],cajon:['madera','maderaRota'],poste:['metal','fierro'],semaforo:['metal','fierro'],botiquin:['botiquin','botiquinRoto'],maquina:['maquina','maquinaRota']};
-  /* B143 · El Guitarrazo de La Mon. Las reglas son las de siempre (powers.voz): esto solo elige el dibujo. -1: la hoja normal.
+  /* B143 y B153 · Las poses que el ilustrador hizo para cada poder. Las reglas son las de siempre (`powers`): esto solo elige el dibujo. -1: la hoja normal.
      Quien recibe un golpe, esquiva, camina o toma algo vuelve al dibujo normal en ese mismo paso: no queda ninguna guitarra en el aire. */
-  let guitarrazo=null;
+  const LAMINA={lamon:['voz',['guitarrazo-01','acorde-01']],pedrito:['tarot',['pose-pedrito-01','cartas-01']],tatan:['destello',['pose-tatan-01']],tiaevelyn:['barrido',['pose-tiaevelyn-01']],eltono:['rayo',['pose-eltono-01']],falzate:['rayo',['pose-falzate-01']]};
+  let lamina=null;
   const pasosPoder=()=>p.kind==='power'&&p.cool>0?moves.power.wind+moves.power.active+moves.power.recover+(powers[hero.ability].recupera||0)-p.cool+1:-1;
-  function poseGuitarra(){
-    if(!guitarrazo||hero.ability!=='voz'||ocupado())return -1;
-    const n=pasosPoder();if(n>0&&(p.attack||!p.moving))return Laminas.pose(n);
-    return cargando()?Laminas.carga(held-11,REDUCE):-1;
+  function posePoder(){
+    if(!lamina||LAMINA[hero.id][0]!==hero.ability||ocupado())return -1;
+    const n=pasosPoder();if(n>0&&(p.attack||!p.moving))return Laminas.pose(n,hero.id);
+    return cargando()?Laminas.carga(held-11,REDUCE,hero.id):-1;
   }
   const ocupado=()=>!!(p.hurt||p.recover||p.grip||p.dodge||p.eq||p.arma||route?.tren?.tira||route?.fin),cargando=()=>held>10&&!fired&&!p.magic&&!p.attack&&!p.moving;
   // B144 · Lo que La Tía Evelyn, El Boris y Tatán sostienen mientras cargan, hasta el paso en que lo sueltan. -1: nada en la mano.
@@ -1561,12 +1563,13 @@ window.Arena = (() => {
   }
   function castPower(){
     const type=hero.ability, spec=powers[type];
-    cards.push({type,base:p.x,x:p.x,y:p.y,dir:p.face,seen:new Set(),age:0,piso:piso()});
-    if(type==='tarot')return;
+    cards.push({type,base:p.x,x:p.x,y:p.y,dir:p.face,seen:new Set(),age:0,piso:piso(),mano:posePoder()>=0});      // `mano`: lo soltó la pose del ilustrador, así que sale de esa mano
+    if(type==='tarot'){const e=primeroDe({reach:spec.length,width:spec.width},1);Object.assign(cards.at(-1),{cara:tiradas++%4,tope:e?Math.abs(e.x-p.x):1e9});return;}
     if(Nuevos.es(type)){Nuevos.lanza(cards.at(-1),mundoPoder);return;}
     if(spec.vuelo){lanzaArbol(spec,cards.at(-1));return;}
     pegaPoder(spec);
   }
+  let tiradas=0;      // el Tarot parte cada vez por otro arcano: solo cambia el dibujo
   // Lo que ve un poder nuevo: dónde está quien lanza, a quién se puede tocar y cómo se le pega (sin empujón, como los demás).
   const mundoPoder={get x(){return p.x;},get y(){return p.y;},get piso(){return piso();},get paso(){return steps;},hondo,rivales:alcanzables,suena:(q,x)=>A.fx(q,x),pega(e,n,dir){damage(e,n,dir,'power');e.push=0;}};
   // El primero de frente, dentro del alcance y del carril.
@@ -1613,7 +1616,7 @@ window.Arena = (() => {
       card.x=card.base+end*card.dir;
       for(const e of alcanzables()){
         if(!card.seen.has(e) && (e.x-start)*card.dir>=0 && (e.x-card.x)*card.dir<=0 && Math.abs(e.y-card.y)<=spec.width){
-          damage(e,spec.damage,card.dir,'power');card.seen.add(e);
+          const n=bursts.length;damage(e,spec.damage,card.dir,'power');card.seen.add(e);for(const b of bursts.slice(n))b.tarot=true;
         }
       }
     }
@@ -2578,9 +2581,9 @@ window.Arena = (() => {
     ctx.globalAlpha=Math.min(1,(spec.vida-c.age)/5);
     ctx.lineJoin='round';ctx.lineCap='round';
     const arco=new Path2D();
-    arco.moveTo(84,-127);
+    const [sx,sy]=c.mano?Laminas.origen(hero.id,c.age):[84,-127];arco.moveTo(sx,sy);      // B153: de la palma de El Toño o del índice de Falsate
     for(let i=1;i<=16;i++){
-      const x=84+(spec.reach-84)*i/16,y=-127+2*i+Math.sin(4*i+fase)*12;
+      const t=i/16,x=sx+(spec.reach-sx)*t,y=-127+(sy+127)*(1-t)+2*i+Math.sin(4*i+fase)*12;
       arco.lineTo(x,y);
       if(i%4===1){
         const lado=i%8===1?-1:1;
@@ -2844,8 +2847,8 @@ window.Arena = (() => {
     const adjust=traje?traje.adjust:marcha?marcha.dx*w/box[2]:player?offsets[hero.id][idx]:a.attack?-19:0;
     if(marcha?.sube&&!REDUCE)ctx.translate(0,-marcha.sube[walk%6]);
     const wq=marcha?marcha.ref[2]*h/marcha.ref[3]:w;             // el equipo se mide contra el cuerpo quieto, no contra la caja de la marcha
-    const son=player?poseGuitarra():-1;
-    if(son>=0){Laminas.guitarra(ctx,guitarrazo.cuerpo,son,z);ctx.restore();return;}      // B143: cuerpo y guitarra van en el mismo dibujo
+    const son=player?posePoder():-1;
+    if(son>=0){Laminas.cuerpo(ctx,lamina.cuerpo,hero.id,son,z);if(hero.id==='tatan')corona(Laminas.CORONILLA[son].map(v=>v*z),z);ctx.restore();return;}      // B143: el cuerpo y lo que lleva van en el mismo dibujo
     if(player && strike && !REDUCE && idx!==5 && !(arma2&&larga)){
       // El arco muestra el límite efectivo aun si la pose es más corta.
       const kick=idx===4, end=moves[p.kind].range;
@@ -2882,7 +2885,7 @@ window.Arena = (() => {
     if(player&&idx===0){const n=manoPoder(),e=h/box[3],q=PUNO[hero.id];if(n>=0)(Nuevos.es(hero.ability)?Nuevos:Poderes).enMano(ctx,hero.ability,n,-w/2+adjust+(q[0]-box[0])*e,-h+4+(q[1]-box[1])*e,h/177,REDUCE);}
     ctx.drawImage(traje?traje.img:marcha?marcha.hoja:player?art[1]:a.blindado?atlasBlindado():propio?Jefes.atlas(propio,art[2]):art[2],...box,-w/2+adjust,-h+4,w,h);
     if(player)dibujaTocado(!!marcha,idx,cuadro,w,h,box,adjust);
-    else if(!a.jefe&&steps<a.lana)Poderes.enredo(ctx,h,Math.min(1,(a.lana-steps)/12),Math.abs(Math.round(a.y))%5);
+    else if(!a.jefe&&steps<a.lana)Poderes.enredo(ctx,h,a.lana-steps);
     if(!player&&a.blindado&&!a.fase2)dibujaEscudo(a,box,w,h,adjust);
     if(porta&&puños)conEquipoDelante(porta,puños,art[1],box,w,h,adjust,larga,idx);
     if(player&&route?.fin)dibujaPanuelo(h/box[3],box,-w/2+adjust,-h+4);
@@ -3212,15 +3215,15 @@ window.Arena = (() => {
       for(let x=0;x<138*z;x+=46*z){ctx.beginPath();ctx.moveTo(x,-22*z);ctx.lineTo(x+34*z,-22*z);ctx.lineTo(x+40*z,0);ctx.lineTo(x+34*z,22*z);ctx.lineTo(x,22*z);ctx.lineTo(x+6*z,0);ctx.closePath();ctx.fill();}
       ctx.restore();
     }
-    {const i=poseGuitarra();if(i>=0&&i<3&&!cards.some(c=>c.type==='voz'))Laminas.acorde(ctx,guitarrazo.acorde,i,p.x,p.y,p.face,hondo(p.y));}      // mientras carga, el acorde apenas asoma
+    if(hero.ability==='voz'){const i=posePoder();if(i>=0&&i<3&&!cards.some(c=>c.type==='voz'))Laminas.acorde(ctx,lamina.extra,i,p.x,p.y,p.face,hondo(p.y));}      // mientras carga, el acorde apenas asoma
     for(const c of cards){
       if(c.type==='tarot')continue;
       const spec=powers[c.type];
       if(Nuevos.es(c.type)){Nuevos.dibuja(ctx,c,mundoPoder,false,REDUCE);continue;}
       if(c.type==='respiro'){dibujaRespiro(c,spec);continue;}
       if(Poderes.es(c.type)){Poderes.dibuja(ctx,enSuelo(c),spec,hondo(c.y),false,REDUCE);continue;}
-      if(c.type==='rayo'){dibujaRayo(c,spec);continue;}
-      if(c.type==='voz'&&guitarrazo){Laminas.acorde(ctx,guitarrazo.acorde,Laminas.pose(c.age+2),c.x,c.y,c.dir,hondo(c.y));continue;}
+      if(c.type==='rayo')continue;      // va en la fila de los cuerpos
+      if(c.type==='voz'&&lamina){Laminas.acorde(ctx,lamina.extra,Laminas.pose(c.age+2),c.x,c.y,c.dir,hondo(c.y));continue;}
       ctx.save();ctx.translate(c.x,c.y);ctx.scale(c.dir,1);
       ctx.globalAlpha=Math.max(0,1-c.age/16);ctx.fillStyle=hero.color+'77';ctx.strokeStyle='#fff';ctx.lineWidth=3;
       ctx.beginPath();
@@ -3246,7 +3249,7 @@ window.Arena = (() => {
       const sube=a=>a===p?0:(route.nivel||0)-(via.altura?.(route.cam+a.x)??(route.nivel||0));      // en la escalera de la combinación cada uno pisa su propio peldaño
       const pisa=a=>{const d=route?sube(a):0;if(!d){sprite(a);return;}ctx.save();ctx.translate(0,d);sprite(a);ctx.restore();};
       for(const q of [...restos.filter(q=>!arriba(q)),...tirados()].sort((a,b)=>a.y-b.y))pisa({...q,x:q.x-piso()});      // los tendidos van debajo de todos los que siguen en pie
-      for(const actor of [...caido(),...foes.filter(e=>e.x>-160&&e.x<1120),p,...restos.filter(arriba).map(q=>({...q,x:q.x-piso()})),...arboles(),...Aliados.cuerpos(route?.aliado),...estatuaEnCalle()].sort((a,b)=>a.y-b.y)) actor.estatua?actor.estatua():actor.aliado?Aliados.dibuja(ctx,actor,hondo(actor.y),now,REDUCE):pisa(actor);
+      for(const actor of [...caido(),...foes.filter(e=>e.x>-160&&e.x<1120),p,...restos.filter(arriba).map(q=>({...q,x:q.x-piso()})),...arboles(),...rayos(),...Aliados.cuerpos(route?.aliado),...estatuaEnCalle()].sort((a,b)=>a.y-b.y)) actor.estatua?actor.estatua():actor.aliado?Aliados.dibuja(ctx,actor,hondo(actor.y),now,REDUCE):pisa(actor);
       if(route?.via==='alameda'&&!route.stairs){
         const x=Estatua.LUGAR.x-route.cam,z=hondo(Estatua.LUGAR.y);if(route.estatua.de)Estatua.billete(ctx,route.estatua,route.estatua.de,x,Estatua.LUGAR.y,z);
         if(Estatua.hechiza(route.estatua)&&route.estatua.k<Estatua.MIRAN[0]+66)for(const e of foes)if(e.hp>0&&!Entradas.llega(e)&&e.x>20&&e.x<940)Horda.globo(ctx,e.x,e.y-(e.heavy?196:186)*hondo(e.y),'¡OH!',REDUCE?.8:.8*Math.min(1,.4+(route.estatua.k-Estatua.MIRAN[0])/14));
@@ -3297,6 +3300,7 @@ window.Arena = (() => {
     for(const x of expl){ctx.save();ctx.translate(x.x,x.y-46*hondo(x.y));ctx.scale(hondo(x.y),hondo(x.y));Armas.estallido(ctx,x.t/16,REDUCE);ctx.restore();}
     for(const c of cards){
       if(c.type!=='tarot')continue;
+      if(lamina&&hero.id==='pedrito'){const z=hondo(c.y);ctx.save();ctx.translate(c.base,c.y);ctx.scale(c.dir*z,z);Laminas.tarot(ctx,lamina.extra,{edad:c.age,d:(c.x-c.base)*c.dir/z,tope:c.tope/z,mano:c.cara,dir:c.dir},REDUCE);ctx.restore();continue;}
       for(let j=-1;j<=1;j++){
       ctx.save();ctx.translate(c.x-Math.abs(j)*c.dir*17,c.y-99+j*21);
       ctx.rotate(j*.55+now*5);
@@ -3314,6 +3318,7 @@ window.Arena = (() => {
     }
     for(const b of bursts){
       ctx.save();ctx.translate(b.x,b.y);ctx.globalAlpha=b.life/.16;
+      if(b.tarot&&lamina&&hero.id==='pedrito'){Laminas.pinta(ctx,lamina.extra,'carta',5,0,0,2.1);ctx.restore();continue;}
       for(const [color,r] of [[b.color,48],['#fffde2',27]]){
         ctx.fillStyle=color;ctx.beginPath();
         for(let i=0;i<20;i++){

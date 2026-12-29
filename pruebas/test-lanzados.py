@@ -17,10 +17,10 @@ from ayuda import ok
 R = Path(ayuda.RAIZ)
 INY = (R / "demo.js").read_text(encoding="utf-8").replace("  return {open,prepare", "window.probe=f=>eval(f);return {open,prepare")
 T = json.loads(re.sub(r"(\w+):", r'"\1":', re.search(r"/\*objetos\*/const T=(\{.*?\});/\*fin\*/", (R / "game/poderes.js").read_text(encoding="utf-8")).group(1)))
-hoja = Image.open(R / "assets/poderes-01.webp").convert("RGBA")
-ok({k: len(v) for k, v in T.items()} == {"madeja0": 8, "madeja1": 8, "madeja2": 8, "bonsai": 8, "fajo0": 6, "fajo1": 6, "billete0": 5, "billete1": 5, "pedazo": 4, "arbol": 2}
+hoja = Image.open(R / "assets/poderes-02.webp").convert("RGBA")
+ok({k: len(v) for k, v in T.items()} == {"madeja0": 8, "madeja1": 8, "madeja2": 8, "bonsai": 8, "hebra0": 1, "hebra1": 1, "hebra2": 1, "enredo": 3, "fajo0": 2, "fajo1": 2, "billete0": 2, "billete1": 1, "estrella": 1, "pedazo": 4, "arbol": 2}
    and all(x + w <= hoja.width and y + h <= hoja.height and hoja.crop((x, y, x + w, y + h)).getchannel("A").getbbox() for l in T.values() for x, y, w, h, *_ in l), "cada recorte existe y tiene dibujo")
-ok((R / "assets/poderes-01.webp").stat().st_size < 170 * 1024, "la hoja es liviana", (R / "assets/poderes-01.webp").stat().st_size)
+ok((R / "assets/poderes-02.webp").stat().st_size < 300 * 1024, "la hoja es liviana", (R / "assets/poderes-02.webp").stat().st_size)
 
 BASE = """const Z=(d,o={})=>({x:p.x+d,y:p.y,hp:100,face:-1,runner:false,heavy:false,guard:false,traza:null,cool:99,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0,...o});
 // Lo que de verdad llega al lienzo desde la hoja: serie, y centro en unidades desde quien lanza, en la dirección en que mira.
@@ -57,13 +57,13 @@ with sync_playwright() as pw:
     ok(not [q for q in r[0] if q != "arbol"][-1][0], "a Paco no lo amarra: tampoco lo bota", r[0])
     ok(r[1] >= 1 and r[2] >= 1 and r[3] == 0, "y se suelta cuando el zombi se levanta", r[1:])
 
-    # ---------- la mano: lo que sostiene mientras carga ----------
+    # ---------- la mano: lo que sostiene mientras carga, si todavía no llega su lámina (con ella, lo trae dibujado: test-poses) ----------
     for h, serie in (("tiaevelyn", "madeja"), ("elboris", "bonsai"), ("tatan", "fajo")):
         abre(pg, h); pg.wait_for_function("Poderes.hoja")
-        r = run(pg, "press('hit');for(let i=0;i<40;i++){freeze=0;p.inv=1e9;tick();}const o={};o.carga=mira();const g=(k,f)=>{const a={...p};f();o[k]=mira().filter(q=>q[0]!=='cuerpo').length;for(const q in p)if(!(q in a))delete p[q];Object.assign(p,a);o.vuelve=(o.vuelve??true)&&mira().length>1;};g('golpe',()=>{p.hurt=.2;});g('esquiva',()=>{p.dodge=5;});g('camina',()=>{p.moving=true;});g('casco',()=>{p.eq={tipo:'cobre',municion:3,pasos:1};});g('recarga',()=>{p.magic=50;});release('hit');freeze=0;tick();o.suelta=mira().filter(q=>q[0]!=='cuerpo').length;return o;")
+        r = run(pg, "lamina=null;press('hit');for(let i=0;i<40;i++){freeze=0;p.inv=1e9;tick();}const o={};o.carga=mira();const g=(k,f)=>{const a={...p};f();o[k]=mira().filter(q=>q[0]!=='cuerpo').length;for(const q in p)if(!(q in a))delete p[q];Object.assign(p,a);o.vuelve=(o.vuelve??true)&&mira().length>1;};g('golpe',()=>{p.hurt=.2;});g('esquiva',()=>{p.dodge=5;});g('camina',()=>{p.moving=true;});g('casco',()=>{p.eq={tipo:'cobre',municion:3,pasos:1};});g('recarga',()=>{p.magic=50;});release('hit');freeze=0;tick();o.suelta=mira().filter(q=>q[0]!=='cuerpo').length;return o;")
         c = [q[0] for q in r["carga"]]; ok(serie in c[0] and c.index("cuerpo") == len(c) - 1 and all(20 <= q[1] <= 95 and -160 <= q[2] <= -75 for q in r["carga"][:-1]), h + ": lo lleva en el puño y el cuerpo se dibuja encima, así que la cara no se tapa", r["carga"])
         ok([r[k] for k in ("golpe", "esquiva", "camina", "casco", "recarga", "suelta")] == [0] * 6 and r["vuelve"], h + ": al recibir un golpe, esquivar, caminar o soltar no queda nada en la mano", r)
-        r = run(pg, "p.inv=1e9;press('hit');let n=0;const v=[];while(n<120&&!cards.length){n++;freeze=0;tick();if(p.kind==='power')v.push(mira().filter(q=>q[0]!=='cuerpo').length>0);}release('hit');const s=[];const f=A.fx;return [v,cards.length];")
+        r = run(pg, "lamina=null;p.inv=1e9;press('hit');let n=0;const v=[];while(n<120&&!cards.length){n++;freeze=0;tick();if(p.kind==='power')v.push(mira().filter(q=>q[0]!=='cuerpo').length>0);}release('hit');const s=[];const f=A.fx;return [v,cards.length];")
         ok(r[1] == 1 and all(r[0]), h + ": no desaparece ni un paso entre la mano y el aire", r)
 
     # ---------- El Boris ----------
@@ -92,7 +92,7 @@ with sync_playwright() as pw:
     r = run(pg, "foes=[];castPower();const v=[],D=Poderes.dibuja;for(let i=0;i<56;i++){const f=[];Poderes.dibuja=(c,q,s,z,del,k)=>{if(!del)return D(c,q,s,z,del,k);const a=mira;D(c,q,s,z,del,k);};v.push(mira().filter(q=>q[0]!=='cuerpo'));avanza(1);}Poderes.dibuja=D;return [v,cards.length];")
     v = r[0]; nf = [sum("fajo" in q[0] for q in w) for w in v]; nb = [sum("billete" in q[0] for q in w) for w in v]
     ok(nf[:6] == [7] * 6 and nf[6] == 0 and nf[14] == 0 and nf[15:21] == [7] * 6 and nf[21:] == [0] * 35 and r[1] == 0, "siete fajos al soltarlo y otros siete justo en el paso 15, que es cuando vuelve a pegar", nf)
-    ok(nb[5] == 0 and nb[6] == 21 and nb[21] == 42 and nb[55] == 42, "cada fajo revienta en tres billetes", nb)
+    ok(nb[7] == 0 and nb[8] == 21 and nb[23] == 42 and nb[55] == 42 and [sum(q[0] == "estrella" for q in w) for w in v][5:9] == [0, 7, 7, 7], "cada fajo revienta en una estrella y suelta tres billetes", nb)
     far = max(abs(q[1]) for w in v[:21] for q in w if "fajo" in q[0]); ok(105 <= far <= 135, "los fajos se abren hasta donde de verdad pega, 135, a los dos lados", far)
     ok(max(q[1] for q in v[5]) > 90 and min(q[1] for q in v[5]) < -90, "a los dos lados", v[5])
     r = run(pg, "castPower();const v=[];for(let i=0;i<56;i++){let on=false;const D=Poderes.pinta;const w=ctx.drawImage;let ya=false;const l=[];ctx.drawImage=function(...a){if(a[0]===art[1])ya=true;else if(ya&&a[0]===Poderes.hoja){const m=ctx.getTransform();l.push([(m.a*(a[5]+a[7]/2)+m.c*(a[6]+a[8]/2)+m.e)/scale-p.x,(m.b*(a[5]+a[7]/2)+m.d*(a[6]+a[8]/2)+m.f)/scale-p.y]);}return w.apply(this,a);};next=0;draw();next=1e9;delete ctx.drawImage;v.push(...l.filter(q=>Math.abs(q[0])<40&&q[1]<-112));avanza(1);}return v;")
@@ -113,9 +113,9 @@ with sync_playwright() as pw:
     # ---------- movimiento reducido, y sin la hoja ----------
     q = nueva("tiaevelyn", reduced_motion="reduce")
     for h, desde in (("tiaevelyn", 0), ("elboris", 6), ("tatan", 16)):
-        abre(q, h); q.wait_for_function("Poderes.hoja"); r = run(q, "foes=[Z(100)];castPower();avanza(%d);const a=mira().filter(q=>q[0]!=='cuerpo');avanza(10);const b=mira().filter(q=>q[0]!=='cuerpo');return [a,b];" % (desde + 1)); ok(r[0] == r[1] and len(r[0]) >= 3 and all(w[2] > -58 or w[0] == "arbol" for w in r[0]), h + ": con movimiento reducido todo aparece en su lugar, quieto y en el suelo", r)
+        abre(q, h); q.wait_for_function("Poderes.hoja"); r = run(q, "foes=[Z(100)];castPower();avanza(%d);const N=q=>q[0]!=='cuerpo'&&q[0]!=='enredo',a=mira().filter(N);avanza(10);const b=mira().filter(N);return [a,b];" % (desde + 1)); ok(r[0] == r[1] and len(r[0]) >= 3 and all(w[2] > -58 or w[0] == "arbol" for w in r[0]), h + ": con movimiento reducido todo aparece en su lugar, quieto y en el suelo", r)
     q.close()
-    q = nueva("elboris", corta="**/poderes-01.webp*"); q.wait_for_timeout(400)
+    q = nueva("elboris", corta="**/poderes-02.webp*"); q.wait_for_timeout(400)
     for h, d in (("elboris", 60), ("tiaevelyn", 30), ("tatan", 18)):
         abre(q, h); q.wait_for_timeout(150); r = run(q, "press('hit');for(let i=0;i<30;i++){freeze=0;tick();}next=0;draw();next=1e9;foes=[Z(90)];const h=foes[0].hp;castPower();avanza(cards.at(-1).llega||0);const d=h-foes[0].hp;for(let i=0;i<20;i++){next=0;draw();next=1e9;avanza(1);}return [Poderes.hoja,d,Poderes.es(hero.ability)];"); ok(r == [None, d, False], h + ": sin su hoja pelea igual, con la marca de siempre en el suelo", r)
     q.close(); ok(not fallos, "sin errores", fallos[:3]); b.close()

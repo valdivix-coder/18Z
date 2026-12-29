@@ -46,7 +46,7 @@ with sync_playwright() as pw:
         pg.evaluate("async h=>{Alameda.save(h,Alameda.create(h,false).safe);await Arena.open(GRILLA.find(x=>x.id===h),true);probe('cancelAnimationFrame(frame)');}", h); return pg
 
     run = lambda pg, js: pg.evaluate("s=>probe(s)", "(()=>{" + BASE + js + "})()")
-    pg = nueva(); pg.wait_for_function("probe('!!guitarrazo')")
+    pg = nueva(); pg.wait_for_function("probe('!!lamina')")
 
     # ---------- 1 · la alcantarilla ----------
     SALE = "const k='1.2130',edad=()=>route.salio?.[k]==null?-1:steps-route.salio[k],del=()=>foes.find(e=>e.nace?.de==='tapa'),vive=()=>del()?.nace.t??999;"
@@ -65,8 +65,8 @@ with sync_playwright() as pw:
 
     # ---------- 2 · el Guitarrazo ----------
     r = run(pg, """solo();foes=[];const v=[];press('hit');let carga=new Set();
-      for(let i=0;i<200&&!(p.kind==='power'&&p.cool>0);i++){salvo();paso();const q=poseGuitarra();if(q>=0)carga.add(q);}release('hit');foes=[uno(330,421),uno(640,430),uno(700,425),uno(262,421)];
-      const hp0=foes.map(e=>e.hp);for(let n=1;n<=26;n++){v.push([n,p.age,poseGuitarra(),foes.map((e,i)=>e.hp-hp0[i]).join()]);salvo();paso();}
+      for(let i=0;i<200&&!(p.kind==='power'&&p.cool>0);i++){salvo();paso();const q=posePoder();if(q>=0)carga.add(q);}release('hit');foes=[uno(330,421),uno(640,430),uno(700,425),uno(262,421)];
+      const hp0=foes.map(e=>e.hp);for(let n=1;n<=26;n++){v.push([n,p.age,posePoder(),foes.map((e,i)=>e.hp-hp0[i]).join()]);salvo();paso();}
       return {carga:[...carga].sort(),v,cards:cards.length};""")
     pose = {}; [pose.setdefault(q[2], q[0]) for q in r["v"]]
     golpe = next(q for q in r["v"] if q[3] != "0,0,0,0")
@@ -74,13 +74,13 @@ with sync_playwright() as pw:
     ok(golpe[1] == 3 and golpe[2] == 3 and golpe[3] == "-36,-36,0,0", "pega una sola vez, en el paso 3 y con 36, a quien está dentro; y en ese paso ya se ve la pose del golpe", golpe)
     ok([pose.get(i) for i in range(2, 8)] == [1, 3, 7, 11, 16, 20] and r["v"][-1][2] == -1, "las seis poses pasan una sola vez, en orden, y termina en la guardia normal", pose)
     r = run(pg, """const o={};const lanza=()=>{solo();foes=[uno(640,430)];press('hit');for(let i=0;i<200&&!(p.kind==='power'&&p.cool>0);i++){salvo();paso();}release('hit');paso(5,salvo);};
-      lanza();o.va=poseGuitarra();p.hurt=.2;o.golpe=poseGuitarra();lanza();paso(12,salvo);o.quieta=poseGuitarra();p.moving=true;o.camina=poseGuitarra();p.moving=false;p.dodge=5;o.esquiva=poseGuitarra();
-      solo();press('hit');paso(40,salvo);o.carga=poseGuitarra();release('hit');paso(1,salvo);o.suelta=poseGuitarra();return o;""")
+      lanza();o.va=posePoder();p.hurt=.2;o.golpe=posePoder();lanza();paso(12,salvo);o.quieta=posePoder();p.moving=true;o.camina=posePoder();p.moving=false;p.dodge=5;o.esquiva=posePoder();
+      solo();press('hit');paso(40,salvo);o.carga=posePoder();release('hit');paso(1,salvo);o.suelta=posePoder();return o;""")
     ok(r["va"] == 3 and r["quieta"] >= 5 and r["golpe"] == r["camina"] == r["esquiva"] == r["suelta"] == -1 and r["carga"] in (0, 1), "al recibir un golpe, caminar, esquivar o soltar el botón no queda ninguna guitarra", r)
     r = run(pg, "return [powers.voz.damage,powers.voz.rx,powers.voz.ry,powers.voz.push,moves.power.wind,moves.power.active,moves.power.recover,hero.power];"); ok(r == [36, 192, 68, 74, 3, 12, 8, "Guitarrazo"], "las reglas del poder son las mismas de siempre", r)
     izq, der = run(pg, "let q;Laminas.pinta({drawImage:(...a)=>{q=a;}},{},'acorde',3);return [-q[5],q[5]+q[7]];"); ok(185 <= izq <= 215 and 185 <= der <= 215 and abs(izq - der) < 14, "el acorde del golpe mide lo que alcanza de verdad: 192 a cada lado", [izq, der])
-    r = run(pg, """solo();foes=[];const [a,f]=espia(Laminas,'acorde',(c,h,i,x,y,d,z)=>[i,x,d]);const [g,f2]=espia(Laminas,'guitarra',(c,h,i)=>i);p.face=-1;press('hit');let doble=false;const v=[];
-      for(let i=0;i<110;i++){salvo();paso();a.length=g.length=0;cuadro();if(a.length>1||g.length>1)doble=true;if(a.length)v.push([a[0][0],a[0][2],g[0]]);}f();f2();return [doble,v.length>30,v.filter(q=>q[2]!=null&&q[0]!==q[2]).length,[...new Set(v.map(q=>q[1]))]];""")
+    r = run(pg, """solo();foes=[];const [a,f]=espia(Laminas,'acorde',(c,h,i,x,y,d,z)=>[i,x,d]);const [g,f2]=espia(Laminas,'cuerpo',(c,h,q,i)=>i);p.face=-1;press('hit');let doble=false;const v=[];
+      for(let i=0;i<110;i++){salvo();paso();a.length=g.length=0;cuadro();if(a.length>1||g.length>1)doble=true;if(a.length)v.push([a[0][0],a[0][2],g[0]]);}f();f2();return [doble,v.filter(q=>q[2]!=null).length>30,v.filter(q=>q[2]!=null&&q[0]!==q[2]).length,[...new Set(v.map(q=>q[1]))]];""")
     ok(r == [False, True, 0, [-1]], "un solo acorde y una sola guitarra a la vez, siempre el mismo cuadro y mirando al mismo lado", r)
 
     # ---------- 3 · la pista del V-17 ----------
@@ -146,10 +146,10 @@ with sync_playwright() as pw:
     q.close()
 
     # ---------- 6 · movimiento reducido, y sin las hojas ----------
-    q = nueva(reduced_motion="reduce"); q.wait_for_function("probe('!!guitarrazo')"); q.evaluate(LEE); q.evaluate("lee(Historia.intro(HE),4)"); ok(q.evaluate("luz(100)")[6] == "none", "con movimiento reducido el canal cambia de una vez"); q.evaluate("lee(Historia.intro(HE),1)"); ok(q.evaluate("['.h-brasas','.h-t13 .h-lento'].map(s=>getComputedStyle(document.querySelector(s)).animationName)") == ["none", "none"], "y a las 13:05 las brasas y el parque quedan quietos")
-    r = run(q, "solo();press('hit');const v=new Set();paso(60,()=>{salvo();const i=poseGuitarra();if(i>=0)v.add(i);});return [...v];"); ok(r == [0], "y la carga es una sola pose quieta", r); q.close()
+    q = nueva(reduced_motion="reduce"); q.wait_for_function("probe('!!lamina')"); q.evaluate(LEE); q.evaluate("lee(Historia.intro(HE),4)"); ok(q.evaluate("luz(100)")[6] == "none", "con movimiento reducido el canal cambia de una vez"); q.evaluate("lee(Historia.intro(HE),1)"); ok(q.evaluate("['.h-brasas','.h-t13 .h-lento'].map(s=>getComputedStyle(document.querySelector(s)).animationName)") == ["none", "none"], "y a las 13:05 las brasas y el parque quedan quietos")
+    r = run(q, "solo();press('hit');const v=new Set();paso(60,()=>{salvo();const i=posePoder();if(i>=0)v.add(i);});return [...v];"); ok(r == [0], "y la carga es una sola pose quieta", r); q.close()
     q = nueva(corta=re.compile(r"guitarrazo-01|acorde-01")); q.wait_for_timeout(400)
-    r = run(q, "solo();foes=[uno(640,430)];press('hit');for(let i=0;i<200&&!(p.kind==='power'&&p.age>=3);i++){salvo();paso();}cuadro();return [guitarrazo,poseGuitarra(),foes[0].hp];"); ok(r == [None, -1, 63], "sin su hoja, La Mon pelea igual con el dibujo de antes", r); q.close()
-    q = nueva("tatan"); r = run(q, "return [guitarrazo,poseGuitarra()];"); ok(r == [None, -1], "nadie más carga con la guitarra", r); q.close()
+    r = run(q, "solo();foes=[uno(640,430)];press('hit');for(let i=0;i<200&&!(p.kind==='power'&&p.age>=3);i++){salvo();paso();}cuadro();return [lamina,posePoder(),foes[0].hp];"); ok(r == [None, -1, 63], "sin su hoja, La Mon pelea igual con el dibujo de antes", r); q.close()
+    q = nueva("tatan"); q.wait_for_function("probe('!!lamina')"); r = run(q, "return [lamina.cuerpo===images.get('guitarrazo-01'),posePoder()];"); ok(r == [False, -1], "nadie más carga con la guitarra", r); q.close()
     ok(not fallos, "sin errores", fallos[:3]); b.close()
 ayuda.resumen("test-laminas")
