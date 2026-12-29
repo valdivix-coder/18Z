@@ -1,13 +1,13 @@
 {
   "corte": {
-    "arte": "6e0930ba00b3f1531a4b382f9077658fcdbe6025",
-    "motor": "bcc38dd5ddd7ddb58217a3cf52d8a6bfe1ed7b26",
+    "arte": "79f4bfe10f63823e79a3e313d548d8a85136908a",
+    "motor": "1150cc1545b94fd8fe3b1d88e5f335756d4780f8",
     "main": "3b4864bb4aad3a795d3b46c339a2c1d06481af81"
   },
   "conteo": {
     "pedidas": 163,
-    "medidas": 157,
-    "faltan": 6,
+    "medidas": 158,
+    "faltan": 5,
     "extras": 3
   },
   "reglas": "ID ordinal de arte/encargo-7.json en el corte. X fuera del denominador. Rutas relativas a la raíz. Módulos y pruebas son propuestas para integración. Ningún control acredita publicación.",
@@ -4785,7 +4785,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4A.md",
       "comparativa": "arte/entregas/FASE-4A-LANITAS.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "integrado en B153",
+      "derivado": "assets/pose-tiaevelyn-01.webp",
+      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
     },
     {
       "id": "109",
@@ -4830,7 +4833,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4A.md",
       "comparativa": "arte/entregas/FASE-4A-LANITAS.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "integrado en B153",
+      "derivado": "assets/poderes-02.webp",
+      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
     },
     {
       "id": "110",
@@ -4875,7 +4881,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4A.md",
       "comparativa": "arte/entregas/FASE-4A-LANITAS.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "integrado en B153",
+      "derivado": "assets/poderes-02.webp",
+      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
     },
     {
       "id": "111",
@@ -4920,7 +4929,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4A.md",
       "comparativa": "arte/entregas/FASE-4A-LANITAS.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "integrado en B153",
+      "derivado": "assets/poderes-02.webp",
+      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
     },
     {
       "id": "112",
@@ -4966,7 +4978,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4B.md",
       "comparativa": "arte/entregas/FASE-4B-TATAN.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "integrado en B153",
+      "derivado": "assets/pose-tatan-01.webp",
+      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
     },
     {
       "id": "113",
@@ -5011,7 +5026,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4C.md",
       "comparativa": "arte/entregas/FASE-4C-PEDRITO.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "integrado en B153",
+      "derivado": "assets/poderes-02.webp",
+      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
     },
     {
       "id": "114",
@@ -5056,7 +5074,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4B.md",
       "comparativa": "arte/entregas/FASE-4B-TATAN.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "integrado en B153",
+      "derivado": "assets/poderes-02.webp",
+      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
     },
     {
       "id": "115",
@@ -5103,7 +5124,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4E.md",
       "comparativa": "arte/entregas/FASE-4E-RAYOS.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "integrado en B153",
+      "derivado": "assets/pose-eltono-01.webp",
+      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
     },
     {
       "id": "116",
@@ -5150,7 +5174,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4E.md",
       "comparativa": "arte/entregas/FASE-4E-RAYOS.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "integrado en B153",
+      "derivado": "assets/pose-falzate-01.webp",
+      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
     },
     {
       "id": "117",
@@ -5195,7 +5222,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4C.md",
       "comparativa": "arte/entregas/FASE-4C-PEDRITO.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "integrado en B153",
+      "derivado": "assets/pose-pedrito-01.webp",
+      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
     },
     {
       "id": "118",
@@ -5239,7 +5269,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4C.md",
       "comparativa": "arte/entregas/FASE-4C-PEDRITO.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "integrado en B153",
+      "derivado": "assets/cartas-01.webp",
+      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
     },
     {
       "id": "119",
@@ -5334,17 +5367,17 @@
     {
       "id": "121",
       "fase": 4,
-      "lote": "16",
-      "uso": "pendiente",
+      "lote": "03",
+      "uso": "arte",
       "archivo": "arte/entregas/tiaevelyn/gestos.png",
-      "control": "FALTA",
-      "ancho": null,
-      "alto": null,
-      "modo": "",
+      "control": "CUMPLE",
+      "ancho": 2048,
+      "alto": 512,
+      "modo": "RGB",
       "columnas": 4,
       "filas": 1,
-      "ancho_celda": null,
-      "alto_celda": null,
+      "ancho_celda": 512,
+      "alto_celda": 512,
       "plantilla": {
         "f": 4,
         "archivo": "tiaevelyn/gestos.png",
@@ -5358,17 +5391,23 @@
           1
         ]
       },
-      "bytes": null,
-      "sha256": "",
-      "git_blob": "",
-      "ultimo_cambio": "",
-      "componer_con": "",
-      "montaje": "Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base.",
-      "modulos_a_revisar": [],
-      "pruebas_sugeridas": [],
-      "guia": "",
-      "comparativa": "",
-      "estado_inicial": "sin original"
+      "bytes": 1578209,
+      "sha256": "67f654efb8b6fef022a0d16aec5f5d69fdf21fdc2b65b874701ad34dfb63e296",
+      "git_blob": "890f9055b446403cd2abe84567ed8d3dba8a05b4",
+      "ultimo_cambio": "79f4bfe10f63823e79a3e313d548d8a85136908a",
+      "componer_con": "03-G · noticias, BCD y quiosco · guía 4H",
+      "montaje": "La Tía Evelyn · Calma, risa, incredulidad y susto. WebP de 192 × 163 con recorte superior, una imagen por intervención. Preservar el retrato del marcador.",
+      "modulos_a_revisar": [
+        "game/historia.js",
+        "historia.css"
+      ],
+      "pruebas_sugeridas": [
+        "pruebas/test-historia.py",
+        "pruebas/test-rotulos.py"
+      ],
+      "guia": "arte/entregas/ENCARGO-7-FASE-4H.md",
+      "comparativa": "arte/entregas/FASE-4H-EVELYN.webp",
+      "estado_inicial": "en revisión de Simón"
     },
     {
       "id": "122",
