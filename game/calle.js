@@ -46,7 +46,7 @@ const Calle=(()=>{
   // Cuánto hay de todo, según el tramo: en La Moneda recién empieza; en la plaza ya no queda nada en su lugar.
   const cuanto=x=>Math.max(.35,Math.min(1,.35+x/6800*.65));
   function fondo(ctx,r,hoja){                     // detrás del velo del atardecer: lo que hay parado en la calle
-    const cam=Math.round(r.cam);
+    const cam=Math.round(r.cam);Patrio.alameda(ctx,r,PIE-2);
     for(const [mx,que,al] of COSAS){
       const x=mx-cam;if(x<-330||x>1290)continue;
       ctx.save();ctx.translate(x,PIE);

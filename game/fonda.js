@@ -268,7 +268,7 @@ const Fonda=(()=>{
     const cerca=(x,m)=>x>-m&&x<960+m;
     ctx.save();
     ctx.fillStyle='#3a1d24';ctx.fillRect(0,0,960,540);
-    franja(ctx,hoja,'muro',cam,394,960,PIEZAS);
+    franja(ctx,hoja,'muro',cam,394,960,PIEZAS);Patrio.fonda(ctx,cam);
     franja(ctx,hoja,'suelo',cam,381,960,PIEZAS);
     for(let k=0;k<30;k++){const sx=k*240-cam;if(cerca(sx,220))pinta(ctx,hoja,'charco',sx,408,1.2,0,PIEZAS);}      // la luz de cada poste cae en las tablas
     challa(ctx,cam,length,15,3);
@@ -292,7 +292,7 @@ const Fonda=(()=>{
       ctx.fillStyle='#12061480';ctx.beginPath();ctx.ellipse(sx,BASE+1,76,5,0,0,Math.PI*2);ctx.fill();
       pinta(ctx,hoja,'mesa'+estadoMesa(r.mesas?.[q.id]),sx,BASE+1,1,0,PIEZAS);
     }
-    franja(ctx,hoja,'guirnalda',cam*1.05,2,320,PIEZAS);
+    Patrio.tira(ctx,'laurel',cam*1.05,0);
     // la grieta: una rotura brillante que atraviesa el piso al final. Al sonar la cuarta nota se cierra.
     const gx=X_GRIETA-cam,abre=!r.fin?1:quieto?+(r.fin.t<24):Math.max(0,1-Math.max(0,r.fin.t-24)/70);
     if(gx>-120&&gx<1080&&abre>0){

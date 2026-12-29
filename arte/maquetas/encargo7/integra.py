@@ -4,6 +4,7 @@
     python3 arte/maquetas/encargo7/integra.py poderes      # fase 1 (B153): las poses de cinco poderes, las madejas, los fajos y las cartas
     python3 arte/maquetas/encargo7/integra.py intro        # fase 2 (B154): la apertura en piezas, y la portada
     python3 arte/maquetas/encargo7/integra.py seleccion    # fase 2 (B154): el escenario de la selección y los iconos de poder
+    python3 arte/maquetas/encargo7/integra.py patrio       # fase 2 (B154): banderas, guirnaldas, volantines, adornos y comida
 
 Lee `arte/entregas/`, escribe `assets/` y las tablas entre marcas de `game/`. No dibuja nada: si el ilustrador corrige una hoja, se cambia el PNG, se corre
 de nuevo y sube el número del nombre, porque los teléfonos guardan el arte por nombre. Las herramientas son las del encargo nº 5."""
@@ -101,8 +102,35 @@ def seleccion():
     b = Image.open(A + "poderes-02.webp").convert("RGBA").crop((435, 458, 530, 574)); b = reduce_(b, 88 / 116); o.alpha_composite(b, ((96 - b.width) // 2, 288 + (96 - b.height) // 2)); guarda(o, "iconos-01", 90)
 
 
+def patrio():
+    """Lo chileno, uno solo para todo el juego (B154): banderas, guirnaldas, volantines y adornos en `patrio-01`, y la comida en `comida-01`.
+    Tablas como las de las Ramadas: [x, y, ancho, alto, borde izquierdo, altura, píxeles por unidad], medidas desde el punto donde se apoya o cuelga."""
+    D = 1.7; L = []; celda = lambda im, i, w=512, h=512, n=4: im.crop((i % n * w, i // n * h, i % n * w + w, i // n * h + h))
+    def pon(n, im, k, ancla): r, dx, dy = recorte(im, k * D, D, ancla); L.append((n, r, dx, dy))
+    v = abre("patrio/volantines.png")
+    for i in range(8): pon(("vol0", "vol1", "vol2", "vol3", "volperfil", "volcable", "carrete", "volcortado")[i], celda(v, i), 62 / 430, (.5, .5))
+    b = abre("patrio/banderas.png"); K = 74 / 860; asta = (77 / 1024, 737 / 768)      # 74 unidades de paño: con ese asta, al alto de un farol
+    pon("extendida", celda(b, 0, 1024, 768), 124 / 912, (.5, .5))
+    for i in (1, 2, 3): pon(f"flamea{i - 1}", celda(b, i, 1024, 768), K, asta)
+    pon("colgada", celda(b, 4, 1024, 768), 118 / 680, (.5, .06))
+    for i in (5, 6): pon(("interior0", "interior1")[i - 5], celda(b, i, 1024, 768), 108 / 740, (.5, .97))
+    pon("gastada", celda(b, 7, 1024, 768), K, asta)
+    a = abre("patrio/adornos.png")
+    for i in range(8): pon(("escarapela", "copihue", "remolino", "farol", "chupalla", "espuela", "cacho", "herradura")[i], celda(a, i), (34, 40, 40, 46, 44, 38, 44, 36)[i] / 460, (.5, .02) if i in (1, 3) else (.5, .5))
+    g = abre("patrio/guirnaldas.png")      # las tres primeras se repiten cada 1024 px; el laurel, solo entero
+    for i in range(4): w = 4096 if i == 3 else 1024; r = g.crop((0, i * 256, w, i * 256 + 256)).resize((2048 if i == 3 else 512, 128), Image.LANCZOS); y = r.getchannel("A").getbbox(); L.append((("banderines", "triangulos", "ampolletas", "laurel")[i], r.crop((0, y[1], r.width, y[3])), 0, 0))
+    H, T = junta(L, 2048); guarda(H, "patrio-01")
+    fila = lambda q, d: [*q[:4], q[4], round(-q[5], 1), d]; P = {n: fila(l[0], 1.6 if n in ("banderines", "triangulos", "ampolletas", "laurel") else D) for n, l in T.items()}
+    c = abre("patrio/comida.png"); D, L = 3, []
+    for i in range(8): pon(("empanada", "terremoto", "choripan", "completo", "sopaipilla", "anticucho", "mote", "chicha")[i], celda(c, i), (46, 62, 40, 74, 48, 50, 44, 48)[i] / 460, (.5, .5))
+    H, T = junta(L, 520); guarda(H, "comida-01"); C = {n: fila(l[0], D) for n, l in T.items()}
+    escribe("game/patrio.js", "piezas", "const PIEZAS=" + json.dumps(P, separators=(",", ":")) + ",COMIDA=" + json.dumps(C, separators=(",", ":")) + ";")
+    if "ver" in sys.argv: W = Image.new("RGBA", H.size, "#5a5470"); W.alpha_composite(H); W.convert("RGB").save(sys.argv[-1])
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["poderes"]: poderes()
     elif sys.argv[1:2] == ["intro"]: intro()
     elif sys.argv[1:2] == ["seleccion"]: seleccion()
+    elif sys.argv[1:2] == ["patrio"]: patrio()
     else: print(__doc__)

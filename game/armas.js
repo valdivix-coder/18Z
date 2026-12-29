@@ -168,6 +168,7 @@ const Armas=(()=>{
   }
   // La empanada de pino, con su repulgue. Origen: el centro. Mide 34 × 20.
   function empanada(g,k=1){
+    if(Patrio.platos){Patrio.plato(g,'empanada',0,-3,.8*k);return;}      // B154: la del ilustrador. Si su hoja no llegó, la de siempre
     g.save();g.scale(k,k);
     pinta(g,grad(g,0,-13,0,8,'#ffd98a','#e8a13e','#b86a1e'),()=>{g.moveTo(-17,5);g.quadraticCurveTo(-16,-14,0,-14);g.quadraticCurveTo(16,-14,17,5);g.quadraticCurveTo(0,10,-17,5);g.closePath();},2.4);
     g.lineWidth=2;g.strokeStyle='#8a4a14';for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*4.4,6.5-Math.abs(i)*.5);g.lineTo(i*4.4+2.6,1.6);g.stroke();}
@@ -176,6 +177,7 @@ const Armas=(()=>{
   }
   // El choripan: marraqueta abierta, longaniza y pebre. Origen: el centro. Mide 36 × 16.
   function choripan(g){
+    if(Patrio.platos){Patrio.plato(g,'choripan',0,-2,.98);return;}
     pinta(g,grad(g,0,-2,0,10,'#f0c987','#c98a3c'),()=>{g.ellipse(0,3,17,7,0,0,7);},2.4);
     pinta(g,'#b5402a',()=>{g.ellipse(0,-1,18.5,4.6,0,0,7);},2);g.fillStyle='#e8775a';g.fillRect(-11,-3.4,15,1.8);
     g.fillStyle='#5fae3c';for(const x of [-9,-2,6,11])g.fillRect(x,-1+(x%3?1:-1),3,2.4);
@@ -183,6 +185,7 @@ const Armas=(()=>{
   }
   // El vaso de terremoto: plastico, pipeño, granadina y la bola de helado de piña. Origen: la base. Mide 34 × 60.
   function vaso(g){
+    if(Patrio.platos){Patrio.plato(g,'terremoto',0,-30);return;}
     traza(g,6.4,T,()=>{g.moveTo(4,-34);g.lineTo(13,-60);g.lineTo(20,-62);});traza(g,3.4,'#ff5a7a',()=>{g.moveTo(4,-34);g.lineTo(13,-60);g.lineTo(20,-62);});
     pinta(g,'#fff1c4',()=>{g.arc(-3,-43,11.5,Math.PI*.9,Math.PI*2.1);g.quadraticCurveTo(9,-34,2,-36);g.quadraticCurveTo(-6,-33,-14,-39);},2.6);
     g.fillStyle='#fffdf0';g.beginPath();g.ellipse(-7,-49,4,2.4,-.5,0,7);g.fill();pinta(g,'#e2203f',()=>{g.arc(-1,-55,3.8,0,7);},2);
@@ -214,7 +217,7 @@ const Armas=(()=>{
   const hoja={cobre:null,energia:null};
   // B133 · lo que devuelve la vida: el completo de los jefes y la sopaipilla; y la lata de la máquina. Celdas de `assets/energia-02.webp`: [x, y, ancho, alto, borde izquierdo, altura], a 3 px por unidad.
   const COMIDA={completo:[0,0,240,126,-40,30,1.05],sopaipilla:[240,24,132,102,-22,26,1.05],lata:[372,6,84,120,-14,34,1.05]};
-  function comida(g,tipo){const [x,y,w,h,x0,y1,k]=COMIDA[tipo];g.drawImage(hoja.energia,x,y,w,h,x0*k,-y1*k+12,w/3*k,h/3*k);}
+  function comida(g,tipo){if(Patrio.platos&&tipo!=='lata'){Patrio.plato(g,tipo,0,2,tipo==='completo'?1.1:.98);return;}const [x,y,w,h,x0,y1,k]=COMIDA[tipo];g.drawImage(hoja.energia,x,y,w,h,x0*k,-y1*k+12,w/3*k,h/3*k);}
   // Origen: el centro del ala. `dir`: hacia donde mira quien lo lleva; si el dibujo esta dado vuelta usa la celda invertida.
   function casco(g,dir=1,k=1){
     if(!hoja.cobre)return;

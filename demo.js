@@ -641,6 +641,8 @@ window.Arena = (() => {
     files.push('camina-'+hero.id,'cuerpo-'+hero.id);
     // La lámina adicional nunca retrasa la entrada ni sobrevive a un cambio de héroe.
     piezas=null;
+    if(!Patrio.hoja)load('patrio-01').then(img=>{Patrio.hoja=img;}).catch(()=>{});      // B154: banderas, guirnaldas, volantines y adornos. Sin ellas la calle queda sin adornar, y se juega igual
+    if(!Patrio.platos)load('comida-01').then(img=>{Patrio.platos=img;}).catch(()=>{});
     if(!Armas.energia)load('energia-02').then(img=>{Armas.energia=img;}).catch(()=>{});      // B133: sin su dibujo se ve el corazon de siempre
     if(via===Alameda&&!Armas.cobre)load('cobre-02').then(img=>{Armas.cobre=img;}).catch(()=>{});      // F02: sin su dibujo no hay casco en la vereda, pero la pelea parte igual
     for(const q in Aliados.REGLA){                            // F03 y F04: quien viene a ayudar en este escenario. Si su dibujo no llega, no viene
