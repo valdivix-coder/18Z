@@ -1,0 +1,29 @@
+{
+  "personaje": "pedrito",
+  "hoja": "pedrito/gestos.png",
+  "revision": "4J.2",
+  "estado": "propuesta para revisión",
+  "celdas": ["calma", "risa", "incredulidad", "susto"],
+  "comentarios": [
+    {"escena":"intro","id":"turno","celda":1,"texto":"Mira a la de rojo. Tiene miedo y le ofrece su café. Eso me da fe."},
+    {"escena":"intro","id":"fonderos","celda":1,"texto":"Mi abuela guardaba una empaná de más. Por si llegaba visita."},
+    {"escena":"intro","id":"congreso","celda":3,"texto":"¿Les sale La Torre y me preguntan si es feriado?"},
+    {"escena":"intro","id":"anuncio","celda":3,"texto":"¿A las diez y media? ¿Y quién le avisa al virus?"},
+    {"escena":"intro","id":"plaza","celda":4,"texto":"¡Te escucho, corazón! ¡Deja el micrófono y corre!"},
+    {"escena":"intro","id":"estudio","celda":3,"texto":"Yo medito con los ojos abiertos, pero pestañeo, po."},
+    {"escena":"intro","id":"cadena","celda":4,"texto":"Ay, qué silencio… ¿Hay alguien contigo? Dame la mano."},
+    {"escena":"tele","id":"repite","celda":3,"texto":"¿Todo va a estar bien? Hasta el micrófono está solo."},
+    {"escena":"tele","id":"uno","celda":4,"texto":"¡Detrás de los chiquillos! ¿Viste a la señora en la puerta?"},
+    {"escena":"tele","id":"ajuste","celda":1,"texto":"Escucha… Tres notas bajo el ruido. Anoche soñé esa melodía."},
+    {"escena":"kiosco","id":"mercurio","celda":1,"texto":"Respira conmigo. Despacito. Ya, ahora sí, corre."},
+    {"escena":"kiosco","id":"tercera","celda":3,"texto":"Hasta Mercurio retrógrado avanza más que estos caballeros."},
+    {"escena":"kiosco","id":"cuarta","celda":2,"texto":"¡Abuela! ¡Era pa’l finao la empaná que guardaste!"},
+    {"escena":"kiosco","id":"segunda","celda":1,"texto":"Al pasito del más lento, mi amor. Que nadie se quede atrás."},
+    {"escena":"kiosco","id":"siglo","celda":2,"texto":"¡Qué linda la unión! Eso sí, el abrazo se los debo."},
+    {"escena":"kiosco","id":"planb","celda":3,"texto":"Le cedo el asiento, feliz. ¿Me suelta el brazo primero?"},
+    {"escena":"kiosco","id":"yahora","celda":2,"texto":"Si te dejó en visto tres años, mi amor, suéltalo."},
+    {"escena":"kiosco","id":"zelm","celda":3,"texto":"¿Y si el dibujante también soñó esto anoche?"},
+    {"escena":"kiosco","id":"insolito","vioTele":false,"celda":3,"texto":"¿La lechuga? Antes de culparla, oigamos a la señora."},
+    {"escena":"kiosco","id":"insolito","vioTele":true,"celda":4,"texto":"¡La señora del agricultor! ¡Es la que se asomó en la tele!"}
+  ]
+}
