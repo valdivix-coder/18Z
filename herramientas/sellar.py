@@ -29,7 +29,8 @@ import hashlib, os, re, sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # `inicio.html` va aparte: su propio `?v=` cambia con el sellado, asi que
 # se le quita antes de medirlo o la huella nunca podria cuadrar consigo misma.
-ARMAZON = ["demo.css", "historia.css", "identidad.js", "game/pantalla.js", "game/historia.js", "game/zombis.js", "game/entradas.js", "game/cercos.js", "game/fuego.js", "game/calle.js", "game/stages.js", "game/metro.js", "game/equipo.js", "game/armas.js", "game/cuerpos.js", "game/andenes.js", "game/publico.js", "game/ramadas.js", "game/jefes.js", "game/cabina.js", "game/fonda.js", "game/finales.js", "game/cuadros.js", "game/aliados.js", "game/estatua.js", "game/laminas.js", "game/poderes.js", "game/nuevos.js", "game/horda.js", "game/ritmo.js", "demo.js"]
+# Los mismos que baja el service worker: escrita aparte, a esta lista le faltaron la intro y los adornos desde la B154.
+ARMAZON = re.findall(r'"([\w/.-]+)\?v="', open(os.path.join(RAIZ, "sw.js"), encoding="utf-8").read())
 SW = os.path.join(RAIZ, "sw.js")
 HTML = os.path.join(RAIZ, "inicio.html")
 

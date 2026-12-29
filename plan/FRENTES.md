@@ -1,62 +1,62 @@
-# 18Z · Plan de avance por frentes
+# 18Z · Plan hasta el final del Metro
 
-**Desde el 29 de diciembre de 2026.** Simón: «no avances con nada que tenga que ver con las etapas que están cerradas. Eso déjamelo pendiente. Avanza con todo lo que tenga que ver con intro, con reportajes, video, interferencias, personajes, los poderes, las animaciones, fluidez». **Este orden manda sobre las fases 6 y 7 de [INTEGRACION-7.md](INTEGRACION-7.md).**
+**Desde el 29 de diciembre de 2026 (B161).** Simón: «vamos a terminar todo lo que no tenga que ver con ramada o gran fonda o final […] Quiero lograr una versión funcional de inicio hasta el final de la estación metro […] Y al finalizar la implementación de todo, me tienes que entregar el encargo para el modelo ilustrador para revisar todo». **Este orden manda sobre [INTEGRACION-7.md](INTEGRACION-7.md).**
+
+**La meta:** cualquiera abre el juego, ve la intro, elige entre doce luchadores y juega de corrido la Alameda, la Línea 1, Los Héroes y la Línea 2, hasta un cierre que se entiende como el final de esta versión.
 
 Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 herramientas/frentes.py salida.png`.
 
-## Los cuatro frentes
-
-### 1 · Personajes y poderes
-El material de Códex ya está completo: 53 piezas. Es donde más crece el juego, y por eso va primero.
+## Fase 1 · Intro y portada ✓ B161
 
 | Tarea | Listo cuando |
 |---|---|
-| 1.1 La Soa Jané ✓ B159 | Pelea, camina, usa las seis armas, lanza su Guaguazo y comenta las veinte páginas con su cara y su voz |
-| 1.2 El Papito ✓ B160 | Lo mismo, con Pañal sucio. Esquiva silbando |
-| 1.3 La Abuela | Lo mismo, con Plumita. Su esquiva es la corrida con los brazos hacia atrás |
-| 1.4 La Fiera | Lo mismo, con la gallina, que además la espera a su lado |
+| 1.1 La portada de siempre ✓ | Vuelve el cuadro original, con sus letreros pintados en la escena y sin las dos banderas grandes. «Santiago resiste», «Chile no se rinde» y «Yo prefiero el caos» se leen enteros |
+| 1.2 El paneo por la Alameda ✓ | Vuelve completo, a 60 cuadros por segundo |
+| 1.3 Más larga y al compás ✓ | De 7,5 a 16,8 segundos; cada corte cae en el uno de la música. Se salta con un toque |
+| 1.4 Todos los luchadores ✓ | La presentación y el grupo salen de la lista de la selección: quien entra al juego entra a la intro solo |
+| 1.5 Fluidez medida ✓ | 95 % de los cuadros en 16,8 ms o menos |
 
-La receta está en [LUCHADORES.md](LUCHADORES.md): con ella, cada uno sale más rápido que el anterior.
-
-### 2 · Intro y selección
-
-| Tarea | Listo cuando |
-|---|---|
-| 2.1 Intro en cuatro planos ✓ B154 | Se mueve por capas, a 60 cuadros |
-| 2.2 Portada ✓ B154 | Entra entera en teléfono, tableta y computador |
-| 2.3 Selección que crece sola ✓ B159 | Nueve fichas hoy y doce después, sin tocar el diseño, y se tocan con el pulgar en el teléfono más chico |
-| 2.4 El Boris de espaldas en la intro | Códex entrega `intro/4-frente.png` ([pedido](../arte/PEDIDO-EL-BORIS.md)). **Falta recibirlo** |
-| 2.5 Selección de fierro y asfalto, en tres filas de cuatro | Códex entrega las siete piezas del [encargo nº 8](../arte/ENCARGO-8.md) y se integran. **Propuesta lista; falta que Simón la apruebe** |
-
-### 3 · Reportajes, video e interferencias
+## Fase 2 · Personajes y poderes
 
 | Tarea | Listo cuando |
 |---|---|
-| 3.1 Noticieros de la mañana a la noche ✓ B155 | Cada hora con su lámina |
-| 3.2 Cambio de canal ✓ B155 | Nieve, bandas y apagón, sin alargar los 0,42 s |
-| 3.3 Semanario Paranormal ✓ B155 | Miniatura, dos conductores y chat |
-| 3.4 Diarios del quiosco ✓ B155 | Ocho portadas ilustradas |
-| 3.5 Repaso en movimiento | Todo reportaje tiene algo vivo y un sonido propio, y nada se queda quieto más de dos segundos |
-| 3.6 Los cuatro gestos de El Boris | Es el único que comenta con una sola cara. **Falta que Simón autorice pedirlos** |
+| 2.1 La Soa Jané ✓ B159 | Pelea, usa las seis armas, lanza su poder y comenta las veinte páginas |
+| 2.2 El Papito ✓ B160 | Lo mismo, con Pañal sucio, y esquiva silbando |
+| 2.3 La Abuela | Lo mismo, con Plumita. Su esquiva es la corrida con los brazos hacia atrás |
+| 2.4 La Fiera | Lo mismo, con la gallina, que la espera a su lado |
+| 2.5 Repaso del elenco | Esquiva, agarre, caída y levantada sin saltos entre un dibujo y otro, en los doce |
 
-### 4 · Animación y fluidez
+La receta está en [LUCHADORES.md](LUCHADORES.md).
+
+## Fase 3 · Reportajes, video e interferencias
 
 | Tarea | Listo cuando |
 |---|---|
-| 4.1 Zombies con seis poses y golpes en seis cuadros ✓ B157 | |
-| 4.2 Jefes con cuerpo propio ✓ B158 | |
-| 4.3 Tirones | Ninguna escena abierta pasa de 20 ms en el 95 % de los cuadros del equipo de pruebas; lo que pase, se arregla |
-| 4.4 Repaso del elenco | Esquiva, agarre, caída y levantada sin saltos entre un dibujo y otro, en los doce |
-| 4.5 Teléfono real | Simón aprieta «Medir este teléfono» en el suyo: tres minutos |
+| 3.1 Noticieros ✓ · 3.2 Cambio de canal ✓ · 3.3 Semanario Paranormal ✓ · 3.4 Diarios ✓ (B155) | |
+| 3.5 Repaso en movimiento y sonido | Todo reportaje tiene algo vivo y un sonido propio, y nada se queda quieto más de dos segundos |
+| 3.6 Los gestos de El Boris | Es el único que comenta con una sola cara. Sus cuatro caras se piden en el encargo de la fase 5 |
 
-## En qué orden
+## Fase 4 · De la Alameda al final del Metro
 
-1. **1.1 La Soa Jané** (hecha) · deja la receta y la selección de doce.
-2. **1.2 El Papito, 1.3 La Abuela, 1.4 La Fiera**, uno por entrega.
-3. **4.3 y 4.4**, con el elenco completo: así se mide y se corrige una sola vez.
-4. **3.5**, el repaso de los reportajes.
-5. 2.4, 2.5 y 3.6 entran apenas lleguen sus dibujos.
+| Tarea | Listo cuando |
+|---|---|
+| 4.1 Zombies y golpes ✓ B157 · 4.2 Jefes ✓ B158 | |
+| 4.3 Repaso gráfico de la Alameda | Mirada cuadra por cuadra: nada flota, se corta, se repite de forma evidente ni se ve de otro estilo |
+| 4.4 Repaso gráfico del Metro | Lo mismo en Línea 1, Los Héroes y Línea 2 |
+| 4.5 Tirones | Ninguna escena abierta pasa de 20 ms en el 95 % de los cuadros del equipo de pruebas |
+| 4.6 El cierre del Metro | Al terminar la Línea 2 se entiende que ahí acaba esta versión, sin una puerta cerrada ni un botón que no lleva a nada |
+| 4.7 De punta a punta | Los doce terminan el recorrido completo, desde la portada, sin errores |
+
+## Fase 5 · Revisión y encargo
+
+| Tarea | Listo cuando |
+|---|---|
+| 5.1 Revisión de todo | Una lista de lo que se ve bajo el nivel del resto, con captura y lugar |
+| 5.2 El encargo para el ilustrador | Un solo documento, con el mensaje para copiar: la selección de fierro y asfalto ([ENCARGO-8.md](../arte/ENCARGO-8.md)), los gestos de El Boris y lo que salga de 5.1 |
+| 5.3 Teléfono real | Simón aprieta «Medir este teléfono» en el suyo: tres minutos |
 
 ## Pendiente, por decisión de Simón
 
 Las Ramadas, la Gran Fonda y el final. Sus catorce piezas de arte esperan en `arte/entregas/`. No se tocan hasta que él avise.
+
+**Ya no hace falta** El Boris de espaldas para la intro ([pedido](../arte/PEDIDO-EL-BORIS.md)): el grupo del final ahora se arma con los retratos de todos.

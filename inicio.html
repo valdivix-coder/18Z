@@ -24,7 +24,7 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 
 <!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="game/pantalla.js?v=160"></script>
+<script src="game/pantalla.js?v=161"></script>
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
 <meta property="og:title" content="18-Z: Zombies en el 18">
@@ -48,10 +48,10 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 <meta name="description" content="Sobrevive al apocalipsis en Santiago con ocho luchadores. Un arcade chileno de Neuralia.">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
-<link rel="preload" as="image" href="assets/portada-01.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=160">
-<link rel="stylesheet" href="historia.css?v=160">
-<link rel="preload" href="demo.js?v=160" as="script">
+<link rel="preload" as="image" href="assets/portada-02.webp" fetchpriority="high">
+<link rel="stylesheet" href="demo.css?v=161">
+<link rel="stylesheet" href="historia.css?v=161">
+<link rel="preload" href="demo.js?v=161" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -133,12 +133,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #vid img{position:absolute;max-width:none;will-change:transform}
 #vid .flamea{position:absolute;overflow:hidden}
 #vid .flamea img{left:0;top:0;width:300%;height:100%}
-/* B154 · La portada mide 1280 x 540 y se corta por los lados: a la izquierda nunca más de 86, que ahí están los lienzos. Lo mismo calcula `encuadre()`. */
-#portada{position:absolute;top:0;left:max(calc(50% - 640px),-86px);width:1280px;height:540px;opacity:0;transition:opacity .45s ease;will-change:transform;transform-origin:26% 50%}
+#vid .cinta{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;opacity:0;position:absolute}
+#vid .cinta.ve{opacity:1}
+/* B161 · La presentación del elenco: franjas inclinadas, cada una del color de su luchador. */
+#vid .franja{position:absolute;top:0;height:540px;overflow:hidden;will-change:transform;background:#0b0615;border-right:5px solid #120a1c;box-sizing:border-box}
+#vid .franja .fondo{position:absolute;inset:0;background:linear-gradient(180deg,#0b0615 2%,var(--c) 46%,#0b0615 118%)}
+#vid .franja b{position:absolute;left:0;right:0;bottom:106px;text-align:center;white-space:nowrap;font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.25;color:#fff6dc;background:#0b0615;transform:skewX(9deg);border-top:4px solid var(--c)}
+#vid .junta{position:absolute;will-change:transform}
+#vid .junta img{will-change:auto}
+/* B161 · La portada es la de siempre: el cuadro con que parte el paneo, con sus letreros pintados en la escena. Se corta más por abajo, para que «Santiago resiste» se lea entero. */
+#portada{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;will-change:transform}
 #portada.on{opacity:1;animation:push 30s ease-in-out infinite alternate}
-#still{position:absolute;inset:0;width:100%;height:100%}
-.angosta .lienzo.der{visibility:hidden}      /* en 16:9 ese lienzo queda cortado por el borde: mejor en blanco que a medias */
-.lienzo{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;transform-origin:0 0;padding:0 2%;box-sizing:border-box;font:400 19px/1.02 Bungee,Impact,sans-serif;text-wrap:balance}
+#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 @keyframes push{from{transform:scale(1.006)}to{transform:scale(1.058)}}
 #vid.gone{opacity:0;transition:opacity .3s}
 #stage.intro .atmos.heat{animation:none}
@@ -322,12 +328,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <div id="stage">
   <div id="vid" role="img" aria-label="Intro: una tarde de Fiestas Patrias en Santiago se convierte en el apocalipsis zombie"></div>
   <div id="portada" aria-hidden="true">
-    <img id="still" src="assets/portada-01.webp" alt="">
-    <!-- Los cuatro lienzos vienen en blanco en el dibujo: lo que dicen es letra viva. x, y, ancho, alto y giro los midió el ilustrador. -->
-    <span class="lienzo" style="left:104px;top:93.6px;width:214px;height:51.2px;transform:rotate(15deg);color:#ffefcc;font-size:21px">SANTIAGO RESISTE</span>
-    <span class="lienzo" style="left:133.2px;top:169.6px;width:182.8px;height:44px;transform:rotate(13deg);color:#231a4d;font-size:17px">CHILE NO SE RINDE</span>
-    <span class="lienzo" style="left:90px;top:310px;width:240px;height:65.2px;transform:rotate(-4deg);color:#231a4d;font-size:15.5px;white-space:nowrap">YO PREFIERO EL<br>CAOS A ESTA REALIDAD<br>TAN CHARCHA</span>
-    <span class="lienzo der" style="left:992.4px;top:334px;width:166.4px;height:45.6px;transform:rotate(5deg);color:#ffefcc;font-size:15px">ZOMBIE PAL QUE LEE</span>
+    <img id="still" src="assets/portada-02.webp" alt="">
   </div>
   <canvas id="fx" width="960" height="540" aria-hidden="true"></canvas>
 
@@ -358,7 +359,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cta" disabled>▶ JUGAR</button><button id="roster" disabled hidden></button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
     <button id="nueva" hidden>HAY UNA VERSIÓN NUEVA · <b>ACTUALIZAR</b></button>
-    <button id="credits" disabled hidden><b>PRUEBAS · B160</b><br>ELEGIR NIVEL</button>
+    <button id="credits" disabled hidden><b>PRUEBAS · B161</b><br>ELEGIR NIVEL</button>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -424,7 +425,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <button id="retry">REINTENTAR</button><button id="omitir" hidden>OMITIR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
       <!-- El numero de version vive aqui, en la pausa: la portada queda limpia. Tres toques encima abren la medicion del aparato. -->
-      <small id="version">18Z · NEURALIA · B160</small>
+      <small id="version">18Z · NEURALIA · B161</small>
     </section>
     <button type="button" id="mirar" hidden></button>
     <div id="lectura" role="dialog" aria-modal="true" aria-label="Lectura: toca para seguir" hidden>
@@ -470,8 +471,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="game/intro.js?v=160"></script>
-<script src="identidad.js?v=160"></script>
+<script src="game/intro.js?v=161"></script>
+<script src="identidad.js?v=161"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -746,7 +747,6 @@ function fit(){
   const changed=logical!==STAGE_W;
   STAGE_W=logical;
   stage.style.width=logical+"px";
-  stage.classList.toggle("angosta",logical<1080);
   stage.style.left=((zoom===1&&v?.offsetLeft||0)+left+vw/2)+"px";
   stage.style.top=((zoom===1&&v?.offsetTop||0)+top+vh/2)+"px";
   stage.style.transform="translate(-50%,-50%) scale("+Math.min(vw/logical,vh/540)+")";
@@ -1477,8 +1477,8 @@ function makeFX(idLienzo, cuantasBrasas){
       sc.putImageData(img, 0, 0);
       cx.globalCompositeOperation = "lighter";
       cx.imageSmoothingEnabled = true;
-      /* el mismo encuadre que la imagen de fondo, para que las llamas caigan justo donde estan en el cuadro */
-      cx.drawImage(small, donde(W), 0, 1280, 540);
+      /* [x, y, ancho, alto]: el mismo encuadre que la imagen de fondo, para que las llamas caigan justo donde estan en el cuadro */
+      cx.drawImage(small, ...donde(W));
     }
     cx.globalCompositeOperation = "source-over";
     for(var i=0;i<emb.length;i++){
@@ -1497,8 +1497,8 @@ function makeFX(idLienzo, cuantasBrasas){
     off:function(){ running = false; cancelAnimationFrame(pending); cv.classList.remove("on"); }
   };
 }
-/* Donde empieza un dibujo de 1280 en una pantalla de W de ancho: al centro, salvo la portada, que cuida sus lienzos. */
-function encuadre(W, tope){ return Math.max((W-1280)/2, tope); }
+/* La portada es de 16:9 y cubre la pantalla: lo que sobra se corta sobre todo por abajo. Igual que `object-position` en #still. */
+function deTapa(W){ const h=W*9/16; return [0, -(h-540)*.12, W, h]; }
 var FX    = makeFX("fx", 62);
 var SELFX = makeFX("selFx", 40);
 FX.resize(); SELFX.resize();
@@ -1594,8 +1594,7 @@ function alCaer(vez=0){
   if(!REDUCE) clock.push(setTimeout(aro, Math.max(0,A.PEGA-va)*1000));
 }
 
-/* La apertura son 19 dibujos que se mueven solos (game/intro.js) y se maneja como un video. Llegan TODOS antes de empezar: a mitad de camino, esperar uno a
-   la red es un tiron. El service worker los guarda y la segunda apertura no baja nada. Terminada, se suelta lo que quedo abierto. */
+/* La apertura la arma game/intro.js y se maneja como un video. Lo de los dos primeros planos llega ANTES de empezar, y el paneo y el elenco mientras corren. El service worker los guarda y la segunda apertura no baja nada. Terminada, se suelta lo que quedo abierto. */
 const ESPERA_INTRO=4000;
 function traeIntro(){ return vid.trae().catch(()=>{}); }
 
@@ -1621,7 +1620,7 @@ function startVideo(){
     return corre();
   }).catch(falla);
   clock.push(setTimeout(function(){if(!playing) toTitle();},ESPERA_INTRO+2500));
-  clock.push(setTimeout(toTitle,16500));
+  clock.push(setTimeout(toTitle,vid.DURA+9000));
 }
 vid.addEventListener("playing",function(){
   if(ended){vid.pause();return;}
@@ -1766,7 +1765,7 @@ $("closeAlbum").onclick=closeAlbum;
 document.addEventListener("keydown",e=>{if(!$("album").hidden&&e.key==="Escape"){e.preventDefault();closeAlbum();}});
 alTocar($("skip"),function(){wakeAudio(); A.pick(); toTitle();});
 alTocar($("enableAudio"),function(){wakeAudio();});
-const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=160";s.onload=ok;s.onerror=no;document.head.append(s);});
+const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=161";s.onload=ok;s.onerror=no;document.head.append(s);});
 if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
   const menu=document.createElement('dialog');
   menu.id='niveles';
@@ -2069,7 +2068,7 @@ if(laboratorio18 || Rastro.pendiente && etapaAbierta(Rastro.pendiente.via)){
     tryUnlock();
   }, {capture:true, passive:true});
 });
-const arde=()=>FX.prepare(still, W=>encuadre(W,-86));
+const arde=()=>FX.prepare(still, deTapa);
 if(still.complete) arde();
 else still.addEventListener("load", arde, {once:true});
 
@@ -2105,32 +2104,32 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=160"></script>
-<script src="game/zombis.js?v=160"></script>
-<script src="game/entradas.js?v=160"></script>
-<script src="game/cercos.js?v=160"></script>
-<script src="game/fuego.js?v=160"></script>
-<script src="game/patrio.js?v=160"></script>
-<script src="game/calle.js?v=160"></script>
-<script src="game/stages.js?v=160"></script>
-<script src="game/metro.js?v=160"></script>
-<script src="game/equipo.js?v=160"></script>
-<script src="game/armas.js?v=160"></script>
-<script src="game/cuerpos.js?v=160"></script>
-<script src="game/andenes.js?v=160"></script>
-<script src="game/publico.js?v=160"></script>
-<script src="game/ramadas.js?v=160"></script>
-<script src="game/jefes.js?v=160"></script>
-<script src="game/cabina.js?v=160"></script>
-<script src="game/fonda.js?v=160"></script>
-<script src="game/finales.js?v=160"></script>
-<script src="game/cuadros.js?v=160"></script>
-<script src="game/aliados.js?v=160"></script>
-<script src="game/estatua.js?v=160"></script>
-<script src="game/laminas.js?v=160"></script>
-<script src="game/poderes.js?v=160"></script>
-<script src="game/nuevos.js?v=160"></script>
-<script src="game/horda.js?v=160"></script>
-<script src="game/ritmo.js?v=160"></script>
-<script src="demo.js?v=160"></script>
+<script src="game/historia.js?v=161"></script>
+<script src="game/zombis.js?v=161"></script>
+<script src="game/entradas.js?v=161"></script>
+<script src="game/cercos.js?v=161"></script>
+<script src="game/fuego.js?v=161"></script>
+<script src="game/patrio.js?v=161"></script>
+<script src="game/calle.js?v=161"></script>
+<script src="game/stages.js?v=161"></script>
+<script src="game/metro.js?v=161"></script>
+<script src="game/equipo.js?v=161"></script>
+<script src="game/armas.js?v=161"></script>
+<script src="game/cuerpos.js?v=161"></script>
+<script src="game/andenes.js?v=161"></script>
+<script src="game/publico.js?v=161"></script>
+<script src="game/ramadas.js?v=161"></script>
+<script src="game/jefes.js?v=161"></script>
+<script src="game/cabina.js?v=161"></script>
+<script src="game/fonda.js?v=161"></script>
+<script src="game/finales.js?v=161"></script>
+<script src="game/cuadros.js?v=161"></script>
+<script src="game/aliados.js?v=161"></script>
+<script src="game/estatua.js?v=161"></script>
+<script src="game/laminas.js?v=161"></script>
+<script src="game/poderes.js?v=161"></script>
+<script src="game/nuevos.js?v=161"></script>
+<script src="game/horda.js?v=161"></script>
+<script src="game/ritmo.js?v=161"></script>
+<script src="demo.js?v=161"></script>
 </body></html>

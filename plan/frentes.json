@@ -1,13 +1,141 @@
 {
- "nota": "Avance por frentes (plan/FRENTES.md). Lo dibuja herramientas/frentes.py. `piezas`: las del encargo 7 que entran al juego y no son de las etapas cerradas.",
+ "nota": "Avance por fases (plan/FRENTES.md). Lo dibuja herramientas/frentes.py. `piezas`: las del encargo 7 que entran al juego y no son de las etapas cerradas.",
  "fecha": "29 de diciembre de 2026",
- "titulo": "Plan de avance por frentes",
- "piezas": {"listas": 116, "total": 143},
+ "titulo": "Plan hasta el final del Metro",
+ "piezas": {
+  "listas": 116,
+  "total": 143
+ },
  "frentes": [
-  {"nombre": "Personajes y poderes", "tareas": [["La Soa Jané", 1], ["El Papito", 1], ["La Abuela", 0], ["La Fiera", 0]]},
-  {"nombre": "Intro y selección", "tareas": [["Intro en cuatro planos", 1], ["Portada", 1], ["Selección que crece sola", 1], ["El Boris de espaldas (espera a Códex)", 0], ["Selección de fierro y asfalto (espera tu sí)", 0]]},
-  {"nombre": "Reportajes, video e interferencias", "tareas": [["Noticieros", 1], ["Cambio de canal", 1], ["Semanario Paranormal", 1], ["Diarios", 1], ["Repaso en movimiento y sonido", 0], ["Gestos de El Boris (espera tu sí)", 0]]},
-  {"nombre": "Animación y fluidez", "tareas": [["Zombies y golpes", 1], ["Jefes", 1], ["Tirones", 0], ["Repaso del elenco", 0], ["Teléfono real (lo mides tú)", 0]]}
+  {
+   "nombre": "1 · Intro y portada",
+   "tareas": [
+    [
+     "La portada de siempre",
+     1
+    ],
+    [
+     "El paneo por la Alameda",
+     1
+    ],
+    [
+     "Más larga y al compás",
+     1
+    ],
+    [
+     "Todos los luchadores",
+     1
+    ],
+    [
+     "Fluidez medida",
+     1
+    ]
+   ]
+  },
+  {
+   "nombre": "2 · Personajes y poderes",
+   "tareas": [
+    [
+     "La Soa Jané",
+     1
+    ],
+    [
+     "El Papito",
+     1
+    ],
+    [
+     "La Abuela",
+     0
+    ],
+    [
+     "La Fiera",
+     0
+    ],
+    [
+     "Repaso del elenco",
+     0
+    ]
+   ]
+  },
+  {
+   "nombre": "3 · Reportajes e interferencias",
+   "tareas": [
+    [
+     "Noticieros",
+     1
+    ],
+    [
+     "Cambio de canal",
+     1
+    ],
+    [
+     "Semanario Paranormal",
+     1
+    ],
+    [
+     "Diarios",
+     1
+    ],
+    [
+     "Movimiento y sonido",
+     0
+    ],
+    [
+     "Gestos de El Boris",
+     0
+    ]
+   ]
+  },
+  {
+   "nombre": "4 · De la Alameda al Metro",
+   "tareas": [
+    [
+     "Zombies y golpes",
+     1
+    ],
+    [
+     "Jefes",
+     1
+    ],
+    [
+     "Repaso de la Alameda",
+     0
+    ],
+    [
+     "Repaso del Metro",
+     0
+    ],
+    [
+     "Tirones",
+     0
+    ],
+    [
+     "Cierre del Metro",
+     0
+    ],
+    [
+     "De punta a punta con los doce",
+     0
+    ]
+   ]
+  },
+  {
+   "nombre": "5 · Revisión y encargo",
+   "tareas": [
+    [
+     "Revisión de todo",
+     0
+    ],
+    [
+     "Encargo para el ilustrador",
+     0
+    ],
+    [
+     "Teléfono real (lo mides tú)",
+     0
+    ]
+   ]
+  }
  ],
  "sigue": "La Abuela",
  "pendiente": "Pendiente por decisión tuya: Ramadas, Gran Fonda y el final."

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""La intro a 60 cuadros. `python3 intro60.py` lee intro-30.mp4 (150 cuadros, el original) y escribe arte/maquetas/intro/apertura-60.mp4: 448 cuadros en 7,47 s.
+"""La intro a 60 cuadros. `python3 intro60.py` lee intro-30.mp4 (150 cuadros, el original) y escribe assets/intro/alameda-01.mp4, el paneo de la intro: 448 cuadros en 7,47 s.
 
 El original dura 5 s y en el juego se estira a 7,5: a 60 por segundo son TRES cuadros por cada uno del original, parejos. La versión anterior iba a 48, que no
 calza con ninguna pantalla de 60 (repite uno de cada cuatro) y además traía cuatro cuadros duplicados. Los intermedios los calcula ffmpeg siguiendo el movimiento,
@@ -21,7 +21,7 @@ if __name__ == '__main__':
     luz = F[:, :W * H].astype(np.int16)
     assert all(np.abs(luz[k] - O[k // 3, :W * H].astype(np.int16)).mean() < 1.2 for k in range(0, 448, 3)), 'un cuadro original no cayó en su sitio'
     assert min(np.abs(luz[k] - luz[k - 1]).mean() for k in range(1, 448)) > .5, 'hay cuadros repetidos'
-    sal = RAIZ + '/arte/maquetas/intro/apertura-60.mp4'; tmp = tempfile.mkdtemp()
+    sal = RAIZ + '/assets/intro/alameda-01.mp4'; tmp = tempfile.mkdtemp()
     base = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', f'{W}x{H}', '-r', '60', '-i', '-', '-an', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-profile:v', 'high', '-level', '3.2', '-b:v', '3050k', '-maxrate', '5200k', '-bufsize', '6000k', '-g', '120', '-bf', '2', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-passlogfile', tmp + '/p']
     subprocess.run(base + ['-pass', '1', '-f', 'null', '/dev/null'], input=F.tobytes(), check=True); subprocess.run(base + ['-pass', '2', '-movflags', '+faststart', sal], input=F.tobytes(), check=True)
     print(sal, os.path.getsize(sal))

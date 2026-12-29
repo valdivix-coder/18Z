@@ -1,5 +1,15 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B161 · La intro y la portada (29 dic).** Simón: «había cosas que me gustaban del video anterior, como ese paneo que había como por la Alameda […] la pantalla de fondo del título no está muy buena, tiene mucha bandera […] los carteles de antes estaban mucho mejor […] faltan personajes en la intro». **El plan nuevo es [FRENTES.md](FRENTES.md): cinco fases hasta el final del Metro.** La B160 está publicada para todos.
+
+- **La portada es la original** (`assets/portada-02.webp`, copia de `arte/maquetas/intro/intro-frame0.webp`). Los letreros son parte del dibujo, no letra viva. No volver a pegar textos encima. `deTapa` en `inicio.html` dice dónde caen las llamas.
+- **La intro** (`game/intro.js`): cinco planos en nueve compases de la música, 16,8 s. El 3 es el paneo (`assets/intro/alameda-01.mp4`, de `intro60.py`); el 4 y el 5 se arman con `GRILLA` y `p-<id>.webp`. **Un luchador nuevo aparece solo.**
+- **La cinta nace del mismo toque** que parte la intro: un iPhone ahorrando batería no deja correr otra cosa. Si no llega o no la dejan, la cámara avanza sobre la misma lámina. Si no llegan los retratos, se pasa a la portada.
+- **Para partir se baja 1,1 MB**; el paneo (2,8 MB) y los retratos llegan mientras corren los dos primeros planos.
+- Salieron del juego el plano de la horda y el grupo de espaldas, que solo tenía siete. Siguen en `arte/entregas/intro/`.
+- **`sellar.py`** ahora saca su lista del service worker: la intro y los adornos no entraban en la huella desde la B154.
+- **Pruebas:** @@R161@@
+
 **B160 · El Papito pelea (29 dic).** Segundo del frente 1: 11 de 20 tareas y 116 de 143 piezas. **Va en el enlace de pruebas; la pública sigue en la B158.**
 
 - **El Papito** entra a `PERSONAJES` con sus trece archivos. Con él, las diez fichas llenan dos filas de cinco.
