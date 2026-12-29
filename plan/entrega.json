@@ -1,24 +1,23 @@
 {
- "fecha": "28 de diciembre de 2026",
+ "fecha": "29 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "El encargo que cierra el arte",
+ "titulo": "Los poderes, con sus poses nuevas",
  "hecho": [
-  "Encargo nº 7 para el ilustrador: todo lo que falta dibujar, 163 piezas en siete fases.",
-  "Parte con ocho muestras, una de cada frente. Las apruebas de una sola vez.",
-  "El encargo fija una sola bandera, y cómo son de verdad volantines, trajes, comida y fondas.",
-  "El Semanario Paranormal ya se ve como un directo por empezar, con chat.",
-  "«Zombie» se escribe siempre así, y una prueba lo cuida."
+  "Cinco poderes con las poses del ilustrador: Pedrito, Tatán, La Tía Evelyn, El Toño y Falsate.",
+  "Cartas, madejas, fajos y estallidos nuevos. Ni un 18 se ve al revés.",
+  "El rayo sale de la mano y ya no se esconde detrás de la estatua.",
+  "El daño, los tiempos y los controles son los mismos: se midió paso a paso."
  ],
- "ahora": "B152 en el enlace de pruebas, con el logo definitivo de Neuralia. La pública es la B151.",
+ "ahora": "B153 en el enlace de pruebas. La pública es la B151. Arte nuevo dentro del juego: 7 %.",
  "falta": {
   "cod": "",
-  "arte": "Las ocho muestras: es lo primero que te va a mostrar.",
+  "arte": "Seis fases de arte por meter al juego. Sigue la primera impresión.",
   "tel": "Seis mediciones en iPhone y Android: ahora con un botón."
  },
- "probar": "Juega hasta la tele de la Alameda y mira el Semanario. Después, copia el mensaje al ilustrador.",
+ "probar": "Carga el poder de cada uno en la Alameda y suéltalo. Pruébalo también hacia la izquierda.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B152",
- "pausa": "La Camilita. Con lámina aprobada, faltan sus hojas: La Soa Jané, El Papito, La Abuela y La Fiera.",
+ "boton": "JUGAR B153",
+ "pausa": "La Camilita. Los cuatro luchadores nuevos ya están dibujados y entran en la fase 7.",
  "cerradas": [
   "Ramadas",
   "Gran Fonda"

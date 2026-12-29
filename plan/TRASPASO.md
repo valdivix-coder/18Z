@@ -1,6 +1,16 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**Llegó el arte del encargo 7 (29 dic).** Simón: «Impleméntalas, si es necesario hacerlo por fase, planifícalo […] consúltame para poder comenzar […] dame indicadores de porcentaje». El plan por fases, el porcentaje y lo que falta decidir están en [INTEGRACION-7.md](INTEGRACION-7.md). **Todavía no hay nada integrado: espera su visto bueno.**
+**B153 · El arte del encargo 7, fase 1: los poderes que ya se juegan (29 dic).** Simón: «Sí, empieza con la fase 1 y apruebo los gestos de Tatán». **Va en el enlace de pruebas; la pública es la B151.** El plan por fases, el porcentaje y lo que falta decidir están en [INTEGRACION-7.md](INTEGRACION-7.md): **11 de 152 piezas, 7 %**.
+
+- **Cinco poderes con sus poses** (`LAMINA` y `posePoder()` en `demo.js`, `Laminas.pose` y `POSE` en `game/laminas.js`): Pedrito baraja y suelta el abanico; Tatán abre el terno lleno de fajos y espera la segunda tanda con los brazos arriba; La Tía Evelyn saca las madejas del canasto y las tira como en los palitroques; El Toño domina el rayo y Falsate lo agradece. Es la misma idea del Guitarrazo, ahora para seis. **Ningún número cambió.**
+- **Lo que vuela sigue la trayectoria de siempre,** a 60 cuadros, con los objetos del ilustrador: `tiaevelyn/madeja` y `enredo`, `tatan/fajo`, `pedrito/cartas`. Sus láminas compuestas (`poder-efecto` de los dos) traen ocho cuadros: de ahí salen solo las hebras y la estrella del estallido. La madeja vino solo violeta; la rosada y la celeste llevan los colores de esa misma lámina.
+- **Tarot:** un solo proyectil, tres cartas. Salen de la palma y en 22 pasos alcanzan al proyectil de verdad; antes de tocarlo, ninguna pasa al primero de la fila (`tope`). Cada lanzamiento parte por otro arcano.
+- **El rayo ahora va en la fila de los cuerpos** (`rayos()`): la estatua viviente lo tapaba al mirar a la izquierda.
+- **Al derecho:** ni un 18 ni un arcano se espejan.
+- **Se integra con** `python3 arte/maquetas/encargo7/integra.py poderes`: cinco `pose-*-01`, `cartas-01` y `poderes-02`. `poderes-01` se fue a `arte/maquetas/poderes/`, de donde sigue saliendo el árbol de El Boris. Cada luchador baja solo su lámina (unos 200 KB, unos 5 MB abierta) y sin ella pelea con el dibujo de antes.
+- **En reserva:** la guitarra suelta de La Mon (pieza 107), como pide el ilustrador: sus poses ya la traen.
+- **Pruebas:** nueva `test-poses` (80); `test-lanzados` y `test-laminas` se pusieron al día. Regresión completa y mutaciones: en curso al escribir esto.
+- **Sin verificar:** un teléfono real.
 
 **B152 · El logo definitivo de Neuralia en la apertura (28 dic).** Pedido de Simón: «si puedes ajustarlo la imagen que se muestra en el juego de 18Z también reemplázalo». **Va en el enlace de pruebas, sobre la B150. La pública es la B151, con esta misma firma y nada más.**
 
