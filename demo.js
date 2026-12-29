@@ -2490,7 +2490,7 @@ window.Arena = (() => {
     elboris:[0,0,-7,11,52,13],
     tatan:[0,0,-11,7,43,15],
     tiaevelyn:[0,0,-12,4,45,10],
-    soajane:[0,0,9,19,38,22]
+    soajane:[0,0,9,16,38,22]
   };
   // E04 · lo que se lee en el piso: la franja de la carga (chevrones hacia donde va) y el aro dorado de la exposicion.
   function dibujaDueloPiso(){

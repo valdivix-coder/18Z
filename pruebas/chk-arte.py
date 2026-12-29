@@ -133,7 +133,9 @@ def main():
             try:
                 from rostros import recorta as _rec
                 import numpy as _np
-                nuevo = _np.array(_rec(pr, cid).convert("RGB")).astype(int)
+                # Los luchadores del encargo 7 traen su cara dibujada aparte: es ESA la que tiene que estar en la grilla.
+                suya = os.path.join(ayuda.RAIZ, "arte", "entregas", cid, "cara.png")
+                nuevo = _np.array((Image.open(suya).convert("RGBA").resize((329, 200), Image.LANCZOS) if os.path.exists(suya) else _rec(pr, cid)).convert("RGB")).astype(int)
                 viejo = _np.array(f.convert("RGB")).astype(int)
                 if ok(nuevo.shape == viejo.shape, f"{cid}: su rostro tiene la medida esperada"):
                     dif = float(_np.abs(nuevo - viejo).mean())

@@ -1,5 +1,17 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B159 · La Soa Jané pelea, y el plan por frentes (29 dic).** Simón: «no avances con nada que tenga que ver con las etapas que están cerradas […] Avanza con todo lo que tenga que ver con intro, con reportajes, video, interferencias, personajes, los poderes, las animaciones, fluidez». **Manda [FRENTES.md](FRENTES.md)**: cuatro frentes, 10 de 19 tareas y 103 de 143 piezas. **Va en el enlace de pruebas; la pública es la B158.**
+
+- **La Soa Jané** entra a `PERSONAJES` con sus trece archivos: seis poses, marcha, retrato, cara, cuatro gestos, manos para la carta, cuerpo por piezas para las armas, ocho poses del Guaguazo y su objeto. La campaña, los guardados, el final y la postal la reciben sin cambios.
+- **La receta** para los otros tres está en [LUCHADORES.md](LUCHADORES.md): `python3 arte/maquetas/encargo7/integra.py luchador <id>` hace casi todo.
+- **Guaguazo** (`DIBUJA.guagua` en `game/nuevos.js`, `objeto-soajane-01`): la burbuja gira, se aplasta al pegar, deja su estela y revienta; la guagua cae sentada, aplaude y se va gateando. Sale de las manos y baja a la altura del golpe. Daño, alcance y rebotes son los que se probaron con cuerpo prestado.
+- **La estocada con bate** (`HUNDE` en `game/cuerpos.js`): sus piernas bajan más que las de los demás y se abría un hueco en la cintura; el tronco baja 14 unidades con ellas. Es solo dibujo.
+- **Selección** (`COLS` y `vecino` en `inicio.html`): dos filas que crecen solas; si son impares, la de abajo va centrada. Las flechas a los lados recorren a todos y arriba y abajo cambian de fila.
+- **Sus veinte frases las escribí yo** (`arte/maquetas/encargo7/voces/soajane.json`): **falta que Simón las apruebe.**
+- «Ganaste con» cuenta ahora sobre ocho.
+- **Pruebas:** nueva `test-luchadores` (24). Al día las que contaban ocho luchadores. @@REG@@
+- **Sin verificar:** un teléfono real.
+
 **B158 · El arte del encargo 7, fase 5: los jefes y los cierres (29 dic).** Simón: «Sí, traspasa a la versión estable y continúa y aprueba lo que ya pasamos». **Publicada en `main` el 29 de diciembre, con autorización de Simón** («Sí, publica el enlace estable y no avances con nada que tenga que ver con las etapas que están cerradas»). Plan y porcentaje en [INTEGRACION-7.md](INTEGRACION-7.md): 90 de 157 piezas, 57 %.
 
 - **Cuerpos propios** (`CUERPOS`, `POSE_DE` y `cuerpo` en `game/jefes.js`): Paco, El Emperador, La Vieja Lucía, el agente y la seguidora dejan de ser el zombie de traje repintado. **La pose la manda el estado del combate y ninguna regla la mira:** `test-jefes` compara la pelea paso a paso con y sin las hojas y sale idéntica. Miden lo de siempre: 212, 236 y 182.

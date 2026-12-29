@@ -104,11 +104,11 @@ async def main():
         ok(estrella == poder,
            "cada ficha jugable lleva su marca y ninguna otra la lleva",
            {"marca": estrella, "poder": poder})
-        ok(sum(poder) == 8, "ocho jugables", sum(poder))
+        ok(sum(poder) == 9, "nueve jugables", sum(poder))
         await pg.evaluate("SEL.salir()")
         await pg.wait_for_timeout(400)
-        ok(len(rep)==8, "ocho fichas")
-        ok(set(ids)==set("lamon pedrito eltono tatan lamami elboris tiaevelyn falzate".split()),"elenco de la demo")
+        ok(len(rep)==9, "nueve fichas")
+        ok(set(ids)==set("lamon pedrito eltono tatan lamami elboris tiaevelyn falzate soajane".split()),"elenco de la demo")
 
         # --- el nombre vive UNA vez: la grilla lo pone en mayusculas sola ---
         fuente = open(ayuda.JUEGO, encoding="utf-8").read()

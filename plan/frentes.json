@@ -1,0 +1,14 @@
+{
+ "nota": "Avance por frentes (plan/FRENTES.md). Lo dibuja herramientas/frentes.py. `piezas`: las del encargo 7 que entran al juego y no son de las etapas cerradas.",
+ "fecha": "29 de diciembre de 2026",
+ "titulo": "Plan de avance por frentes",
+ "piezas": {"listas": 103, "total": 143},
+ "frentes": [
+  {"nombre": "Personajes y poderes", "tareas": [["La Soa Jané", 1], ["El Papito", 0], ["La Abuela", 0], ["La Fiera", 0]]},
+  {"nombre": "Intro y selección", "tareas": [["Intro en cuatro planos", 1], ["Portada", 1], ["Selección que crece sola", 1], ["El Boris de espaldas (espera a Códex)", 0]]},
+  {"nombre": "Reportajes, video e interferencias", "tareas": [["Noticieros", 1], ["Cambio de canal", 1], ["Semanario Paranormal", 1], ["Diarios", 1], ["Repaso en movimiento y sonido", 0], ["Gestos de El Boris (espera tu sí)", 0]]},
+  {"nombre": "Animación y fluidez", "tareas": [["Zombies y golpes", 1], ["Jefes", 1], ["Tirones", 0], ["Repaso del elenco", 0], ["Teléfono real (lo mides tú)", 0]]}
+ ],
+ "sigue": "El Papito",
+ "pendiente": "Pendiente por decisión tuya: Ramadas, Gran Fonda y el final."
+}

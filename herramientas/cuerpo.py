@@ -35,7 +35,7 @@ MARCAS = {
  "tatan": dict(eje=148, atras=[(86,72),(75,79),(70,93),(64,100),(60,112),(50,125),(47,142),(52,155),(66,160),(85,157),(99,149),(107,137),(121,129),(131,123),(135,108),(131,96),(114,93),(103,101),(100,108),(99,97),(96,84),(90,75)],
    borde=[(84,76),(80,94),(86,118),(91,139),(93,151)], hombro=[(90,94),(197,89)], costura=191, sisa=115, puno=(291,83), r=21),
  "soajane": dict(eje=148, atras=[(98,65),(82,76),(71,92),(60,105),(53,118),(50,130),(55,144),(66,153),(81,153),(96,158),(112,162),(125,161),(132,149),(131,136),(123,128),(110,130),(102,136),(94,128),(95,118),(104,108),(110,99),(110,88),(105,74)],
-   borde=[(101,70),(101,88),(99,108),(98,122),(97,136),(89,152),(84,163)], hombro=[(98,88),(192,84)], costura=187, sisa=106, puno=(302,72), r=20),
+   borde=[(101,70),(101,88),(99,108),(98,122),(97,136),(89,152),(84,163)], hombro=[(98,88),(192,84)], costura=187, sisa=106, puno=(297,71), r=21),
 }
 TINTA = np.array([14, 10, 16, 255], np.uint8)
 
@@ -158,8 +158,10 @@ def sin_tatuaje(q):
 
 
 # Caminando, el tronco va sobre las piernas de la marcha. `y`: a que altura se unen, en el dibujo del puño y en el de la marcha.
-# Opcional: cuanto correr el tronco y su ancho, si el calce medido no basta. `usa`: que cuadro de piernas reemplaza a otro cuando en ese la mano tapa la cadera.
-CINTURA = {"falzate": (168,168,{3:7}), "elboris": (166, 169, {3: 7}), "eltono": (166, 168, {3: 7}), "lamami": (168, 171, {3: 7}), "lamon": (160, 164, {7: 3}), "tiaevelyn": (164, 167, {}), "pedrito": (166, 168, {}, -7, .8), "tatan": (166, 168, {3: 7}), "soajane": (168, 171, {3: 7})}
+# La mano toma la pieza en un punto fijo de su celda (39, 31). Cuanto correr las de quien vino dibujado fuera de ese punto.
+CALCE = {"soajane": (1, -1)}
+# Opcional: cuanto correr el tronco y su ancho, si el calce medido no basta; o el centro de los ocho cuadros a mano, si el faldon de la chaqueta engaña a la medida (La Soa Jané: sigue a la cabeza de su marcha). `usa`: que cuadro de piernas reemplaza a otro cuando en ese la mano tapa la cadera.
+CINTURA = {"falzate": (168,168,{3:7}), "elboris": (166, 169, {3: 7}), "eltono": (166, 168, {3: 7}), "lamami": (168, 171, {3: 7}), "lamon": (160, 164, {7: 3}), "tiaevelyn": (164, 167, {}), "pedrito": (166, 168, {}, -7, .8), "tatan": (166, 168, {3: 7}), "soajane": (168, 171, {3: 7}, [176, 176, 178, 179, 181, 181, 183, 183])}
 
 
 def marchas(h, manos, y, usa):
@@ -195,7 +197,8 @@ def piezas(h, destino):
                 m &= ~((q[:, :, 1] > 145) & (q[:, :, 0] < 90) & (q[:, :, 2] < 90))
             pieza = Image.fromarray(q)
             pieza.putalpha(Image.fromarray(m))
-            at.paste(pieza.resize(tam, Image.LANCZOS), (x+i*tam[0], y))
+            dx, dy = CALCE.get(h, (0, 0)) if archivo == "agarres.png" else (0, 0)
+            at.paste(pieza.resize(tam, Image.LANCZOS), (x+i*tam[0]+dx, y+dy))
     fila("torsos.png", 3, 1, (192, 180), 0)
     fila("bateo-piernas.png", 3, 1, (320, 228), 184)
     fila("brazos.png", 2, 2, (112, 56), 416)
@@ -210,12 +213,12 @@ def main(ver=None):
         caja = A[h][3]; a, t, b = separa(h, caja); w = caja[2]; H = min(caja[3], 214); t = t[:H]
         (nx, ny), (fx, fy) = m["hombro"]; up, fo, ma, ox, la, gr = recta(b, m); fo2 = sin_tatuaje(fo) if h == "elboris" else None
         yT, yM, usa, *aj = CINTURA[h]; manos = json.loads(re.search(h+r":\{m:(\[\[.*?\]\]),", fuente)[1]); ce = marchas(h, manos, yM, usa)
-        esc = (354/caja[3]); fila = np.where(t[yT, :, 3] > 120)[0]; mitad = (fila[-1]-fila[0])/2*esc; k = max(.66, min(1, float(np.median([q[1] for q in ce]))/mitad+.02)); dx, k = (aj[0], aj[1]) if aj else (0, k); tm = talle(t, yT, (fila[0]+fila[-1])/2, k)
+        esc = (354/caja[3]); fila = np.where(t[yT, :, 3] > 120)[0]; mitad = (fila[-1]-fila[0])/2*esc; k = max(.66, min(1, float(np.median([q[1] for q in ce]))/mitad+.02)); pies = aj.pop(0) if aj and isinstance(aj[0], list) else None; dx, k = (aj[0], aj[1]) if aj else (0, k); tm = talle(t, yT, (fila[0]+fila[-1])/2, k)
         P = [up, fo, ma]+([fo2] if fo2 is not None else []); an = max(q.shape[1] for q in P); hoja = Image.new("RGBA", (w*2+8+an, max(H, 64*len(P)))); hoja.paste(Image.fromarray(t), (0, 0)); hoja.paste(Image.fromarray(tm), (w+4+an+4, 0)); R_ = []
         for i, q in enumerate(P): hoja.paste(Image.fromarray(q), (w+4, i*64)); R_.append([w+4, i*64, q.shape[1], q.shape[0]])
         d = R / f"assets/cuerpo-{h}.webp"; hoja.save(d, quality=93, method=6); r1 = lambda v: [round(x, 1) for x in v]
         datos[h] = dict(torso=[w, H], talle=w+8+an, alto=R_[0], bajo=R_[1], cerca=R_[3] if fo2 is not None else R_[1], mano=R_[2], ox=r1(ox), largo=r1(la), grueso=r1(gr), hombros=[[nx, ny], [fx, fy]], eje=m["eje"],
-                        une=[yT, yM, round(float(fila[0]+fila[-1])/2, 1)], pie=r1([q[0]+dx for q in ce]), usa=[usa.get(n, n) for n in range(8)], caja=caja[2:])
+                        une=[yT, yM, round(float(fila[0]+fila[-1])/2, 1)], pie=pies or r1([q[0]+dx for q in ce]), usa=[usa.get(n, n) for n in range(8)], caja=caja[2:])
         L.append((h, hoja, d.stat().st_size//1024)); print(h, "talle %.2f" % k, r1([q[1] for q in ce]), round(mitad))
     print({h: k for h, _, k in L})
     if fuente:

@@ -25,8 +25,8 @@ async def main():
         esp = await nombre_en(4)
         await pg.keyboard.press("ArrowDown")
         ok(await pg.evaluate("p1NameTxt.textContent")==esp, "abajo", esp)
-        # Las ocho fichas ya pelean. Simular una vacante solo durante este caso negativo.
-        ok(await pg.evaluate("GRILLA.length===8 && GRILLA.every(h=>h.power)"),"ocho disponibles")
+        # Las nueve fichas ya pelean. Simular una vacante solo durante este caso negativo.
+        ok(await pg.evaluate("GRILLA.length===9 && GRILLA.every(h=>h.power)"),"nueve disponibles")
         poder = await pg.evaluate("()=>{const h=GRILLA.find(h=>h.id==='falzate'),v=h.power;h.power=false;return v}")
         await ayuda.tocar_casilla(pg, await pg.evaluate("GRILLA.findIndex(h=>!h.power)"))
         ok(await pg.evaluate("GRILLA[(GRILLA.findIndex("

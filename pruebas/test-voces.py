@@ -20,12 +20,12 @@ R = Path(ayuda.RAIZ); JS = (R / "game/historia.js").read_text(encoding="utf-8")
 V = json.loads(re.search(r"/\*voces\*/const VOCES=(\{.*?\});/\*fin\*/", JS, re.S).group(1))
 PAG = {"intro": "turno fonderos congreso anuncio plaza estudio cadena".split(), "tele": "repite uno ajuste".split(), "kiosco": "mercurio tercera cuarta segunda siglo planb yahora zelm".split()}
 TODAS = sum(PAG.values(), []) + ["insolito", "insolito+"]
-ok(set(V) == {"lamon", "tatan", "tiaevelyn", "eltono", "pedrito", "lamami", "falzate"} and all(sorted(v) == sorted(TODAS) for v in V.values()), "siete luchadores, cada uno con su reacción en las veinte lecturas", {k: len(v) for k, v in V.items()})
+ok(set(V) == {"lamon", "tatan", "tiaevelyn", "eltono", "pedrito", "lamami", "falzate", "soajane"} and all(sorted(v) == sorted(TODAS) for v in V.values()), "ocho luchadores, cada uno con su reacción en las veinte lecturas", {k: len(v) for k, v in V.items()})
 for q in ("pedrito", "lamami", "falzate"):
     c = {x["id"] + ("+" if x.get("vioTele") else ""): [x["celda"], x["texto"]] for x in json.loads((R / f"arte/entregas/{q}/comentarios.json").read_text(encoding="utf-8"))["comentarios"]}
     ok(V[q] == c and all(len(t) <= 86 for _, t in c.values()), f"{q}: sus veinte frases, palabra por palabra las aprobadas, y ninguna pasa de dos líneas")
 ok(all(V[q]["cadena"] == 4 and V[q]["uno"] == 4 and V[q]["insolito+"] == 4 and V[q]["cuarta"] == 2 for q in ("lamon", "tatan", "tiaevelyn", "eltono")) and V["lamon"]["plaza"] == 1 and V["tatan"]["plaza"] == 3 and V["tiaevelyn"]["turno"] == 3 and V["eltono"]["ajuste"] == 3, "el susto llega con la cadena vacía y con la mujer de la puerta; la risa, con la empaná")
-caras = sorted((R / "assets/gestos").glob("*.webp")); ok(len(caras) == 28 and all(Image.open(x).size == (192, 163) and x.stat().st_size < 12_000 for x in caras), "28 caras livianas: cada quien baja solo las suyas", len(caras))
+caras = sorted((R / "assets/gestos").glob("*.webp")); ok(len(caras) == 32 and all(Image.open(x).size == (192, 163) and x.stat().st_size < 12_000 for x in caras), "32 caras livianas: cada quien baja solo las suyas", len(caras))
 
 ABRE = "([q,g,i])=>{const h=q?GRILLA.find(x=>x.id===q):undefined;arena.hidden=false;stage.classList.add('fighting','leyendo');const p={intro:()=>Historia.intro(h),tele:()=>Historia.tele(h),kiosco:()=>Historia.kiosco(Alameda.portadas,h)}[g]();Historia.abrir($('lectura'),p.slice(i),{});}"
 VE = """()=>{const c=document.querySelector('.h-capa:not(.antes) .h-ctx'),i=c.querySelector('img'),p=c.querySelector('p'),b=i.getBoundingClientRect(),r=c.getBoundingClientRect(),t=p.getBoundingClientRect(),k=$('lecPie').getBoundingClientRect(),g=document.createRange();g.selectNodeContents(p);const q=g.getBoundingClientRect();

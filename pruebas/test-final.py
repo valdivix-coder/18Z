@@ -1,7 +1,7 @@
 """E06 · La victoria, el final alternativo y sus registros separados.
 
  · solo la salud de La Vieja Lucía en cero concede la victoria: ni el relevo del Emperador ni dejarla en 1;
- · siete victorias posibles y un final alternativo; una derrota corriente no es ninguna de las dos;
+ · ocho victorias posibles y un final alternativo; una derrota corriente no es ninguna de las dos;
  · el bono se paga UNA vez: recargar en la fiesta, en los noticieros o en el resultado, tocar dos veces, volver a mirar
    el final o tener el almacenamiento roto dejan el mismo puntaje y la misma cuenta;
  · la postal dice victoria o intento según el registro, en sus dos tamaños, con y sin soporte para compartir.
@@ -17,7 +17,7 @@ from ayuda import ok
 PARTES = sys.argv[1:] or ["reglas", "registro", "postal", "menus"]
 R = Path(ayuda.RAIZ)
 INY = (R / "demo.js").read_text().replace("  return {open,prepare", "window.probe=f=>eval(f);return {open,prepare")
-OCHO = ["pedrito", "lamon", "tatan", "lamami", "elboris", "tiaevelyn", "falzate", "eltono"]
+TODOS = ["pedrito", "lamon", "tatan", "lamami", "elboris", "tiaevelyn", "falzate", "soajane", "eltono"]
 # Un control de la Fonda junto a la grieta, con una campaña entera a cuestas.
 CTRL = """h=>Fonda.save(h,{version:1,id:h,hp:78,lives:3,kills:96,score:14250,elapsed:905,best:12,assist:false,index:4,consumos:['corazon','arma'],mesas:{}})"""
 LEE = "while(Historia.abierta){const r=performance.now;performance.now=()=>r.call(performance)+1e4;Historia.avanzar();performance.now=r;}cancelAnimationFrame(frame);"
@@ -80,7 +80,7 @@ with sync_playwright() as pw:
             vistas.append(pg.evaluate("[Historia.pagina,lecSigue.textContent]")); pg.wait_for_timeout(370); pg.tap("#lecSigue")
         ok([v[0] for v in vistas] == ["senal", "acuerdo", "vacio", "amanece"] and vistas[-1][1] == "VER MI RESULTADO  ▸", "cuatro pantallas, una por toque", vistas)
         r = pg.evaluate("[Arena.state.mode,result.textContent,cierreTabla.innerText.replace(/\\s+/g,' '),cierreNota.textContent,retry.textContent,document.getElementById('share').hidden,Arena.state.score]")
-        ok(r[0] == "result" and r[1] == "¡SANTIAGO RESISTE!" and "BONO POR SALUD 1390" in r[2] and "GANASTE CON 1 / 7" in r[2] and "015640" in r[2] and "El Toño" in r[3] and r[4] == "JUGAR DE NUEVO" and not r[5] and r[6] == 15640,
+        ok(r[0] == "result" and r[1] == "¡SANTIAGO RESISTE!" and "BONO POR SALUD 1390" in r[2] and "GANASTE CON 1 / 8" in r[2] and "015640" in r[2] and "El Toño" in r[3] and r[4] == "JUGAR DE NUEVO" and not r[5] and r[6] == 15640,
            "el resultado cuenta lo que se guardó", r)
         ok(pg.evaluate("Fonda.load('pedrito')") is None and pg.evaluate(REG, "pedrito") == [1, 0, 0], "la partida terminada se suelta y queda UNA victoria en el historial")
         # los dos caen en el mismo paso: manda la jefa en cero
@@ -95,18 +95,18 @@ with sync_playwright() as pw:
         ok(r == [99000, 100, 99000, 99000], "un puntaje altisimo no pierde el final: tope de 99.000 y el bono que cupo", r)
         ok(not fallos, "reglas: sin errores de pagina", fallos[:3]); ctx.close()
 
-        # siete victorias y un alternativo, cada uno con su control
+        # ocho victorias y un alternativo, cada uno con su control
         ctx, pg, fallos = nueva()
         hechos = {}
-        for h in OCHO[:7]:
+        for h in TODOS[:-1]:
             ante_lucia(pg, h)
-            hechos[h] = run(pg, GOLPE + "draw();for(let i=0;i<400&&mode==='fight';i++)tick();" + LEE + "return [mode,$('result').textContent,score,route.final?.tipo,$('cierreTabla').textContent.includes('%d / 7')];" % (len(hechos) + 1))
-        ok(all(v == ["result", "¡SANTIAGO RESISTE!", 15640, "victoria", True] for v in hechos.values()) and len(hechos) == 7, "siete luchadores, siete victorias, y la cuenta avanza de 1 / 7 a 7 / 7", hechos)
+            hechos[h] = run(pg, GOLPE + "draw();for(let i=0;i<400&&mode==='fight';i++)tick();" + LEE + "return [mode,$('result').textContent,score,route.final?.tipo,$('cierreTabla').textContent.includes('%d / 8')];" % (len(hechos) + 1))
+        ok(all(v == ["result", "¡SANTIAGO RESISTE!", 15640, "victoria", True] for v in hechos.values()) and len(hechos) == 8, "ocho luchadores, ocho victorias, y la cuenta avanza de 1 / 8 a 8 / 8", hechos)
         pg.evaluate(CTRL, "eltono"); abre(pg, "eltono")
         r = run(pg, "reset();mode='fight';press('right');let n=0;while(mode==='fight'&&n++<1500)tick();release('right');const a=[mode,secuencia,!!route.duelo,!!route.fin];for(let i=0;i<3;i++)$('retry').click();a.push($('result').textContent,score,route.final.tipo);return a;")
         ok(r == ["result", 0, False, False, "FINAL ALTERNATIVO", 14250, "alterno"], "El Toño camina a la grieta y ve su final: sin pelea, sin bono", r)
-        cuenta = {h: pg.evaluate(REG, h) for h in OCHO}
-        ok(all(cuenta[h] == [1, 0, 0] for h in OCHO[:7]) and cuenta["eltono"] == [0, 1, 0], "las cuentas no se mezclan: siete victorias y un alternativo", cuenta)
+        cuenta = {h: pg.evaluate(REG, h) for h in TODOS}
+        ok(all(cuenta[h] == [1, 0, 0] for h in TODOS[:-1]) and cuenta["eltono"] == [0, 1, 0], "las cuentas no se mezclan: ocho victorias y un alternativo", cuenta)
         abre(pg, "falzate", "'final'"); run(pg, LEE)
         ok(pg.evaluate("cierreNota.textContent") == "Ganaste con todos. ¡Viva el 18!", "con todo visto, la nota deja de mandar a buscar finales", pg.evaluate("cierreNota.textContent"))
         ok(not fallos, "ocho recorridos sin errores", fallos[:3]); ctx.close()
@@ -124,7 +124,7 @@ with sync_playwright() as pw:
         cortes = {"en la fiesta": "for(let i=0;i<30;i++)tick();", "en los noticieros": "for(let i=0;i<400&&mode==='fight';i++)tick();", "en el resultado": "for(let i=0;i<400&&mode==='fight';i++)tick();" + LEE}
         ctx, pg, fallos = nueva()
         for n, (donde, js) in enumerate(cortes.items()):
-            h = OCHO[n]; ante_lucia(pg, h); run(pg, GOLPE + js)
+            h = TODOS[n]; ante_lucia(pg, h); run(pg, GOLPE + js)
             pg.reload(); portada(pg)
             pend = pg.evaluate("h=>[!!Fonda.load(h),SEL.destinoDe(GRILLA.find(x=>x.id===h)),Finales.leer(h).victoria.n]", h)
             ok(pend == ([True, "final", 1] if n < 2 else [False, True, 1]), "cerrar " + donde + ": la victoria ya estaba guardada" + (" y espera su final" if n < 2 else ""), pend)

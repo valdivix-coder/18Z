@@ -400,7 +400,7 @@ async def main():
         })""")
         ok(vivo["arena"] and vivo["etapas"] and vivo["marca"],
            "sin red el juego arranca entero desde la cache", vivo)
-        ok(vivo["reparto"] == 8, "y con su reparto", vivo["reparto"])
+        ok(vivo["reparto"] == 9, "y con su reparto", vivo["reparto"])
         ok(await pg2.evaluate("""async()=> {
           const logo = new Image();
           logo.src="assets/logo.webp";

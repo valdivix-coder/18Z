@@ -1,4 +1,4 @@
-"""Los ocho nombres, retratos y estados del selector."""
+"""Los nueve nombres, retratos y estados del selector."""
 import asyncio
 from playwright.async_api import async_playwright
 import ayuda
@@ -10,8 +10,8 @@ async def main():
         await ayuda.al_titulo(pg,500)
         await ayuda.a_seleccion(pg,500)
         rep=await ayuda.grilla(pg)
-        ok(len(rep)==8 and await pg.locator('.slot').count()==8, "exactamente ocho")
-        ok(await pg.locator('.slot.playable').count()==8, "jugables identificados")
+        ok(len(rep)==9 and await pg.locator('.slot').count()==9, "exactamente nueve")
+        ok(await pg.locator('.slot.playable').count()==9, "jugables identificados")
         ok(await pg.evaluate("[...slots.querySelectorAll('img')].every(im=>im.naturalWidth>0)"),"rostros cargados")
         # Los cuatro en pausa (Simón, 25 dic): solo su nombre. Nada de retrato, poder, aviso ni gesto.
         q=await pg.evaluate("""()=>({noms:[...proximos.children].map(e=>e.innerText.trim()),mas:proximos.querySelectorAll('img,button,a,[tabindex]').length,

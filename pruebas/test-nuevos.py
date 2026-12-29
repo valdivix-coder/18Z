@@ -13,7 +13,7 @@ INY = (R / "demo.js").read_text(encoding="utf-8").replace("  return {open,prepar
 Z = "const Z=(d,o={})=>({x:p.x+d,y:p.y,hp:200,face:-1,runner:false,heavy:false,guard:false,traza:null,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0,...o});"
 # Se quedan donde están: solo corre el poder. Devuelve cuánto se le quitó a cada uno, paso a paso.
 CORRE = Z + "const corre=(n,cada)=>{for(let i=0;i<n;i++){steps++;advanceEffects();cada?.(i);}};const quita=()=>foes.map(e=>200-e.hp);cards=[];steps=1000;freeze=0;"
-im = Image.open(R / "assets/nuevos-01.webp"); ok((R / "assets/nuevos-01.webp").stat().st_size < 90_000 and im.mode == "RGBA" and all((R / f"assets/nuevo-{i}.webp").stat().st_size < 20_000 for i in ("soajane", "papito", "abuela", "fiera")), "los dibujos son livianos y recortados")
+im = Image.open(R / "assets/nuevos-01.webp"); ok((R / "assets/nuevos-01.webp").stat().st_size < 90_000 and im.mode == "RGBA" and all((R / f"assets/nuevo-{i}.webp").stat().st_size < 20_000 for i in ("papito", "abuela", "fiera")), "los dibujos son livianos y recortados")
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox"]); fallos = []
@@ -21,14 +21,14 @@ with sync_playwright() as pw:
         c = b.new_context(viewport={"width": 844, "height": 390}, has_touch=True, is_mobile=True, reduced_motion="reduce" if red else "no-preference"); pg = c.new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: fallos.append(str(e)))
         pg.add_init_script(ayuda.SIN_AVISO); pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=INY)); pg.goto(ayuda.servidor(abiertas=not lab) + ("?niveles=1" if lab else "")); pg.wait_for_function("window.Arena"); pg.evaluate("ended||toTitle(true)"); pg.wait_for_selector("#title.ready"); return pg
     def abre(pg, quien):
-        pg.evaluate("async id=>{if(probe('mode')!=='off')probe('exit()');const h=Nuevos.prestado(id,GRILLA);Alameda.save(h.id,null);await Arena.open(h,'alameda');probe('cancelAnimationFrame(frame)');}", quien); pg.wait_for_function("!!Nuevos.hoja")
+        pg.evaluate("async id=>{if(probe('mode')!=='off')probe('exit()');const h=GRILLA.find(x=>x.id===id)||Nuevos.prestado(id,GRILLA);Alameda.save(h.id,null);await Arena.open(h,'alameda');probe('cancelAnimationFrame(frame)');}", quien); pg.wait_for_function("!!Nuevos.hoja")
         pg.evaluate("Historia.abierta&&Historia.cerrar(true)"); pg.evaluate("s=>probe(s)", "mode='fight';route.locked=true;route.cam=300;p.x=430;p.y=425;p.inv=1e9;foes=[];reserve=[{role:'walk',edge:1,at:9e9,y:421}];")
     run = lambda pg, s: pg.evaluate("s=>probe(s)", "(()=>{" + CORRE + s + "})()")
     pg = nueva()
 
     # ---------- nadie los tiene ----------
-    r = pg.evaluate("()=>[GRILLA.map(h=>h.id).sort().join(),GRILLA.some(h=>h.nuevo||Nuevos.es(h.ability)),document.querySelectorAll('[data-poder]').length,Object.values(Nuevos.GENTE).map(g=>GRILLA.some(h=>h.id===g.cuerpo)&&!GRILLA.some(h=>h.nom===g.nom))]")
-    ok(r[0] == "elboris,eltono,falzate,lamami,lamon,pedrito,tatan,tiaevelyn" and not r[1] and r[2] == 0 and all(r[3]), "en el juego siguen siendo los ocho de siempre: los nuevos no se pueden elegir", r)
+    r = pg.evaluate("()=>[GRILLA.map(h=>h.id).sort().join(),GRILLA.some(h=>h.nuevo)||GRILLA.filter(h=>Nuevos.es(h.ability)).map(h=>h.id).join()!=='soajane',document.querySelectorAll('[data-poder]').length,Object.values(Nuevos.GENTE).map(g=>GRILLA.some(h=>h.id===g.cuerpo)&&!GRILLA.some(h=>h.nom===g.nom))]")
+    ok(r[0] == "elboris,eltono,falzate,lamami,lamon,pedrito,soajane,tatan,tiaevelyn" and not r[1] and r[2] == 0 and all(r[3]), "de los cuatro solo La Soa Jané ya se elige (B159): los otros tres todavía no se pueden elegir", r)
     r = pg.evaluate("()=>{const L=PERSONAJES.length;return [Object.keys(Nuevos.PODERES).map(k=>[k,Nuevos.PODERES[k].damage,Nuevos.PODERES[k].reach])]}")[0]
     ok(r == [["guagua", 20, 300], ["panal", 18, 220], ["plumas", 14, 260], ["gallina", 12, 300]], "daño y alcance son los del encargo", r)
     cajas = pg.evaluate("Nuevos.T"); ok(set(cajas) == {"burbuja", "guagua", "panal", "pluma", "gallina", "volando"} and all(im.crop((q[0], q[1], q[0] + q[2], q[1] + q[3])).getchannel("A").getbbox() and q[0] + q[2] <= im.width for q in cajas.values()), "cada recorte cae sobre su dibujo", cajas)
@@ -89,7 +89,7 @@ with sync_playwright() as pw:
 
     # ---------- en el sitio de PRUEBAS ----------
     lab = nueva(lab=True); lab.wait_for_selector("#niveles", state="attached"); r = lab.evaluate("[...document.querySelectorAll('[data-poder]')].map(b=>[b.dataset.poder,b.textContent])")
-    ok([q[0] for q in r] == ["soajane", "papito", "abuela", "fiera"] and r[0][1] == "Guaguazo · La Soa Jané", "el menú de PRUEBAS los ofrece a los cuatro", r)
+    ok([q[0] for q in r] == ["papito", "abuela", "fiera"] and r[0][1] == "Pañalazo · El Papito", "el menú de PRUEBAS ofrece a los tres que faltan", r)
     lab.evaluate("niveles.open||niveles.showModal()"); lab.tap("[data-poder=papito]"); lab.wait_for_function("Arena.state.mode==='fight'"); r = lab.evaluate("probe('[hero.nuevo,route.via,route.safe.index,route.notice||\"\",niveles.open]')")
     ok(r[0] == "papito" and r[1] == "alameda" and r[2] == 1 and "PRESTADO" in r[3] and not r[4], "un toque y ya se está peleando con el poder; avisa que el cuerpo es prestado", r)
     caja = lab.evaluate("(()=>{niveles.open||niveles.showModal();const r=niveles.getBoundingClientRect(),l=[...niveles.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return [r.top>=0&&r.bottom<=innerHeight,l.every(b=>b.width>40&&b.height>=36),niveles.scrollHeight-niveles.clientHeight]})()")
