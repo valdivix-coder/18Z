@@ -1,13 +1,13 @@
 {
   "corte": {
-    "arte": "31034126b0cfdcf196d307df1ff6746cc3276c76",
+    "arte": "044732a26a02ce47e6b35fd1b22f9b02e821d77b",
     "motor": "bcc38dd5ddd7ddb58217a3cf52d8a6bfe1ed7b26",
     "main": "3b4864bb4aad3a795d3b46c339a2c1d06481af81"
   },
   "conteo": {
     "pedidas": 163,
-    "medidas": 155,
-    "faltan": 8,
+    "medidas": 156,
+    "faltan": 7,
     "extras": 3
   },
   "reglas": "ID ordinal de arte/encargo-7.json en el corte. X fuera del denominador. Rutas relativas a la raíz. Módulos y pruebas son propuestas para integración. Ningún control acredita publicación.",
@@ -5244,17 +5244,17 @@
     {
       "id": "119",
       "fase": 4,
-      "lote": "16",
-      "uso": "pendiente",
+      "lote": "03",
+      "uso": "arte",
       "archivo": "arte/entregas/lamon/gestos.png",
-      "control": "FALTA",
-      "ancho": null,
-      "alto": null,
-      "modo": "",
+      "control": "CUMPLE",
+      "ancho": 2048,
+      "alto": 512,
+      "modo": "RGB",
       "columnas": 4,
       "filas": 1,
-      "ancho_celda": null,
-      "alto_celda": null,
+      "ancho_celda": 512,
+      "alto_celda": 512,
       "plantilla": {
         "f": 4,
         "archivo": "lamon/gestos.png",
@@ -5268,17 +5268,23 @@
           1
         ]
       },
-      "bytes": null,
-      "sha256": "",
-      "git_blob": "",
-      "ultimo_cambio": "",
-      "componer_con": "",
-      "montaje": "Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base.",
-      "modulos_a_revisar": [],
-      "pruebas_sugeridas": [],
-      "guia": "",
-      "comparativa": "",
-      "estado_inicial": "sin original"
+      "bytes": 1477808,
+      "sha256": "8ba858f4d0c3a9287983c5156ff8a8e25977101797f56483c174b539dd942319",
+      "git_blob": "d3247480e3c031cd5db0a1e460e9d80975b94097",
+      "ultimo_cambio": "044732a26a02ce47e6b35fd1b22f9b02e821d77b",
+      "componer_con": "03-G · noticias, BCD y quiosco · guía 4F",
+      "montaje": "La Mon · Calma, risa, incredulidad y susto. Mostrar una reacción por página con recorte centrado. Probar a 640 y 844 px. Conservar el resto de los retratos.",
+      "modulos_a_revisar": [
+        "game/historia.js",
+        "historia.css"
+      ],
+      "pruebas_sugeridas": [
+        "pruebas/test-historia.py",
+        "pruebas/test-rotulos.py"
+      ],
+      "guia": "arte/entregas/ENCARGO-7-FASE-4F.md",
+      "comparativa": "arte/entregas/FASE-4F-LAMON.webp",
+      "estado_inicial": "por integrar"
     },
     {
       "id": "120",
