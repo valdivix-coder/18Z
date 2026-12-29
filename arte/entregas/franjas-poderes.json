@@ -1,0 +1,175 @@
+{
+  "revision": "4M.2",
+  "uso": "Dirección visual para revisión. No cargar en el juego. Solo La Mon cuenta con prueba de franja.",
+  "guia": "ENCARGO-7-FASE-4M.md",
+  "prueba_lamon": {
+    "frecuencia": 60,
+    "inicio_carga": 38,
+    "indices_inclusivos": {
+      "entrada": [
+        0,
+        6
+      ],
+      "lectura": [
+        7,
+        30
+      ],
+      "salida": [
+        31,
+        35
+      ]
+    },
+    "primer_paso_sin_franja": 3
+  },
+  "fuente": "Bungee",
+  "ancho_titulo": 424,
+  "ancho_nombre": 181,
+  "personajes": {
+    "lamon": {
+      "nombre": "La Mon",
+      "poder": "Guitarrazo",
+      "lineas": [
+        "Guitarrazo"
+      ],
+      "tamano_nombre": 21,
+      "tamano_poder": 59,
+      "acento": "#ff273d",
+      "motivo": "Flor, guitarra al hombro y pétalos hacia el rival. Un brillo en el filo.",
+      "estado": "maqueta"
+    },
+    "falzate": {
+      "nombre": "Falsate",
+      "poder": "Rayos",
+      "lineas": [
+        "Rayos"
+      ],
+      "tamano_nombre": 21,
+      "tamano_poder": 59,
+      "acento": "#61ffae",
+      "motivo": "Asombro sereno y gratitud. Las hebras verdes convergen antes de soltar. Sin destello de pantalla.",
+      "estado": "siguiente propuesta"
+    },
+    "eltono": {
+      "nombre": "El Toño",
+      "poder": "Rayos",
+      "lineas": [
+        "Rayos"
+      ],
+      "tamano_nombre": 21,
+      "tamano_poder": 59,
+      "acento": "#bf86ff",
+      "motivo": "Mirada fija de dominio. Dos trazos violetas rectos divergen hacia el rival.",
+      "estado": "pendiente"
+    },
+    "pedrito": {
+      "nombre": "Pedrito",
+      "poder": "Tarot",
+      "lineas": [
+        "Tarot"
+      ],
+      "tamano_nombre": 21,
+      "tamano_poder": 59,
+      "acento": "#d49cff",
+      "motivo": "Mirada compasiva. Cuatro cartas en abanico, sin burla al rival.",
+      "estado": "pendiente"
+    },
+    "tiaevelyn": {
+      "nombre": "La Tía Evelyn",
+      "poder": "Lanitas",
+      "lineas": [
+        "Lanitas"
+      ],
+      "tamano_nombre": 21,
+      "tamano_poder": 59,
+      "acento": "#f584b7",
+      "motivo": "La hebra tensa pasa por el filo inferior antes de desenrollarse.",
+      "estado": "pendiente"
+    },
+    "tatan": {
+      "nombre": "Tatán",
+      "poder": "Lluvia de billetes",
+      "lineas": [
+        "Lluvia de",
+        "billetes"
+      ],
+      "tamano_nombre": 21,
+      "tamano_poder": 34,
+      "acento": "#f6c563",
+      "motivo": "Un abanico de billetes atraviesa el borde inferior y se dispersa.",
+      "estado": "pendiente"
+    },
+    "fiera": {
+      "nombre": "La Fiera",
+      "poder": "Lanzamiento de gallina",
+      "lineas": [
+        "Lanzamiento",
+        "de gallina"
+      ],
+      "tamano_nombre": 21,
+      "tamano_poder": 34,
+      "acento": "#ff894a",
+      "motivo": "Una pluma blanca traza el arco de salida de la gallina.",
+      "estado": "pendiente"
+    },
+    "soajane": {
+      "nombre": "La Soa Jané",
+      "poder": "Guaguazo",
+      "lineas": [
+        "Guaguazo"
+      ],
+      "tamano_nombre": 21,
+      "tamano_poder": 59,
+      "acento": "#ffcf61",
+      "motivo": "Tres arcos de color anticipan los rebotes.",
+      "estado": "pendiente"
+    },
+    "papito": {
+      "nombre": "El Papito",
+      "poder": "Pañal sucio",
+      "lineas": [
+        "Pañal sucio"
+      ],
+      "tamano_nombre": 21,
+      "tamano_poder": 59,
+      "acento": "#b6e34c",
+      "motivo": "Una curva descendente se deshace en pequeñas motas verdes.",
+      "estado": "pendiente"
+    },
+    "abuela": {
+      "nombre": "La Abuela",
+      "poder": "Plumita",
+      "lineas": [
+        "Plumita"
+      ],
+      "tamano_nombre": 21,
+      "tamano_poder": 59,
+      "acento": "#ff6fa9",
+      "motivo": "Dos plumas rosadas abren el abanico hacia fuera.",
+      "estado": "pendiente"
+    },
+    "lamami": {
+      "nombre": "La Mami",
+      "poder": "Respiro",
+      "lineas": [
+        "Respiro"
+      ],
+      "tamano_nombre": 21,
+      "tamano_poder": 59,
+      "acento": null,
+      "motivo": null,
+      "estado": "reservado, sin intervención"
+    },
+    "elboris": {
+      "nombre": "El Boris",
+      "poder": "Arbolito",
+      "lineas": [
+        "Arbolito"
+      ],
+      "tamano_nombre": 21,
+      "tamano_poder": 59,
+      "acento": null,
+      "motivo": null,
+      "estado": "reservado, sin intervención"
+    }
+  }
+}

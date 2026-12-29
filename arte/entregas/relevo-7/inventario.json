@@ -1,7 +1,7 @@
 {
   "corte": {
     "arte": "0189d79b2baf45b7c2f87d647ae5817994668b95",
-    "motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+    "motor": "3c6a178c4854262d3739057002a2582e9e724a2f",
     "main": "2e1082715290988e5a7f1423d0885af73fa81fc4"
   },
   "conteo": {
@@ -5793,7 +5793,7 @@
       "git_blob": "b9b3a4a522b376af79652b6c8d244a26197a8ab4",
       "ultimo_cambio": "0189d79b2baf45b7c2f87d647ae5817994668b95",
       "componer_con": "Guitarrazo existente, no duplicar 107. Guía 4M.",
-      "montaje": "La Mon · Propuesta de entrada del Guitarrazo. Recorte 32:9 con banda detrás, 108 de margen superior y altura 90–135. Omitir si estorba. Sin franja en el impacto ni con movimiento reducido. Diseño aprobado. Ver la prueba local en la guía 4M antes de integrar.",
+      "montaje": "La Mon · Propuesta de entrada del Guitarrazo. Original 32:9 en franja completa de 0,60 s, 108 de margen superior y altura 90–135. Omitir si estorba. Sin franja en el impacto ni con movimiento reducido. Diseño aprobado. Ver la prueba local en la guía 4M antes de integrar.",
       "modulos_a_revisar": [
         "demo.js"
       ],
@@ -5804,10 +5804,10 @@
       "guia": "arte/entregas/ENCARGO-7-FASE-4M.md",
       "comparativa": "arte/entregas/FASE-4M-LAMON.webp",
       "estado_inicial": "diseño aprobado por Simón",
-      "estado_actual": "maqueta local sobre B156, sin integrar",
-      "evidencia_844": "arte/entregas/lamon/entrada-prueba-B156.mp4",
-      "evidencia_640": "arte/entregas/lamon/entrada-prueba-B156.mp4",
-      "pruebas_ejecutadas": "254 pares de capturas y 6 contingencias de la maqueta"
+      "estado_actual": "maqueta 4M.2 local sobre B157, sin integrar",
+      "evidencia_844": "arte/entregas/lamon/entrada-prueba-B157.mp4",
+      "evidencia_640": "arte/entregas/lamon/entrada-prueba-B157.mp4",
+      "pruebas_ejecutadas": "254 pares y 6 contingencias de 4M.2 sobre B157"
     },
     {
       "id": "127",

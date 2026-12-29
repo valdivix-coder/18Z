@@ -240,4 +240,4 @@ Los números corresponden al orden original del manifiesto congelado. Las X son 
 ## 16 · Prueba de entrada de La Mon (1)
 | ID | Original y uso | Hoja · C × F | Guía | Montaje y comprobación |
 |---|---|---|---|---|
-| 126 | [lamon/entrada.png](../lamon/entrada.png) · condicional | 3200 × 900 · 1 × 1 | [F4M](../ENCARGO-7-FASE-4M.md) | La Mon · Propuesta de entrada del Guitarrazo. Recorte 32:9 con banda detrás, 108 de margen superior y altura 90–135. Omitir si estorba. Sin franja en el impacto ni con movimiento reducido. Diseño aprobado. [Prueba local](../lamon/entrada-prueba-B156.mp4) sin integrar. |
+| 126 | [lamon/entrada.png](../lamon/entrada.png) · condicional | 3200 × 900 · 1 × 1 | [F4M](../ENCARGO-7-FASE-4M.md) | La Mon · Propuesta de entrada del Guitarrazo. Original 32:9 en franja completa de 0,60 s, 108 de margen superior y altura 90–135. Omitir si estorba. Sin franja en el impacto ni con movimiento reducido. Diseño aprobado. [Prueba local](../lamon/entrada-prueba-B157.mp4) sin integrar. |
