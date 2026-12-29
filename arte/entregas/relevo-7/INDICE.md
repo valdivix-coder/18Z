@@ -77,9 +77,10 @@ Los números corresponden al orden original del manifiesto congelado. Las X son 
 | 048 | [diarios/papel-revista.png](../diarios/papel-revista.png) · arte | 3440 × 1664 · 1 × 1 | [F3](../ENCARGO-7-FASE-3.md) | Multiplicar en las dos revistas. Mantener pinzas, papel y texto legibles. |
 | 053 | [transmisiones/vitrina.png](../transmisiones/vitrina.png) · arte | 3200 × 1350 · 1 × 1 | [F3](../ENCARGO-7-FASE-3.md) | BCD. Pantalla en hueco x 640–2560, y 72–948. Retirar marco duplicado. Conservar transmisión y repetición del podio. |
 
-## 05 · Poderes de luchadores actuales (9)
+## 05 · Poderes de luchadores actuales (10)
 | ID | Original y uso | Hoja · C × F | Guía | Montaje y comprobación |
 |---|---|---|---|---|
+| 107 | [lamon/guitarra.png](../lamon/guitarra.png) · objeto suelto | 1536 × 512 · 3 × 1 | [F4D](../ENCARGO-7-FASE-4D.md) | Guitarra independiente entera, trizada y rota. Pivote de celda (256,256). Conservar las ocho poses y el acorde. No superponer el instrumento ni añadir un golpe. Revisar antes de habilitar un uso separado. |
 | 108 | [tiaevelyn/poder.png](../tiaevelyn/poder.png) · arte | 3072 × 1280 · 4 × 2 | [F4A](../ENCARGO-7-FASE-4A.md) | Bolsa, dos madejas, rodilla baja y suelta a ras de suelo. 8 poses a (384,600). |
 | 109 | [tiaevelyn/poder-efecto.png](../tiaevelyn/poder-efecto.png) · arte | 4096 × 1280 · 4 × 2 | [F4A](../ENCARGO-7-FASE-4A.md) | Desde (128,450), 0,4 × profundidad. El efecto completo incluye los ovillos. Reflejar con el cuerpo respecto al pivote. |
 | 110 | [tiaevelyn/madeja.png](../tiaevelyn/madeja.png) · arte | 2048 × 1024 · 4 × 2 | [F4A](../ENCARGO-7-FASE-4A.md) | Giro en 8 pasos de 45°. Solo si se dibuja por objetos, sin duplicar la hoja de efecto. |
@@ -223,10 +224,9 @@ Los números corresponden al orden original del manifiesto congelado. Las X son 
 | 162 | [narrativa/cierre-metro.png](../narrativa/cierre-metro.png) · arte | 3200 × 1350 · 1 × 1 | [F7](../ENCARGO-7-FASE-7.md) | Volantín del andén, tras frenar y bajar del tren. Fondo bajo título, cifras y botones. Conservar flujo y guardado. |
 | 163 | [narrativa/cierre-ramadas.png](../narrativa/cierre-ramadas.png) · arte | 3200 × 1350 · 1 × 1 | [F7](../ENCARGO-7-FASE-7.md) | Acordeonista. Mantener botones centrados. Fondo bajo título, cifras y botones. Conservar flujo y guardado. |
 
-## 16 · Pendientes de arte (11)
+## 16 · Pendientes de arte (10)
 | ID | Original y uso | Hoja · C × F | Guía | Montaje y comprobación |
 |---|---|---|---|---|
-| 107 | lamon/guitarra.png · pendiente | 1536 × 512 · 3 × 1 | — | Conservar temporal actual. No producir ahora. Guitarra independiente entera, trizada y rota. Las poses y acorde ya existen. |
 | 115 | eltono/poder.png · pendiente | 3072 × 1280 · 4 × 2 | — | Conservar temporal actual. No producir ahora. Faltan poses. Mantener rayos por código. |
 | 116 | falzate/poder.png · pendiente | 3072 × 1280 · 4 × 2 | — | Conservar temporal actual. No producir ahora. Faltan poses. Mantener rayos por código. |
 | 119 | lamon/gestos.png · pendiente | 2048 × 512 · 4 × 1 | — | Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base. |

@@ -1,13 +1,13 @@
 {
   "corte": {
-    "arte": "c8e5f40dd152fdaae3a7653f4319553491c05e5a",
+    "arte": "9bc1ffe3d7bc50d8db6940133ae207fd84f007d0",
     "motor": "bcc38dd5ddd7ddb58217a3cf52d8a6bfe1ed7b26",
     "main": "3b4864bb4aad3a795d3b46c339a2c1d06481af81"
   },
   "conteo": {
     "pedidas": 163,
-    "medidas": 152,
-    "faltan": 11,
+    "medidas": 153,
+    "faltan": 10,
     "extras": 3
   },
   "reglas": "ID ordinal de arte/encargo-7.json en el corte. X fuera del denominador. Rutas relativas a la raíz. Módulos y pruebas son propuestas para integración. Ningún control acredita publicación.",
@@ -4697,17 +4697,17 @@
     {
       "id": "107",
       "fase": 4,
-      "lote": "16",
-      "uso": "pendiente",
+      "lote": "05",
+      "uso": "objeto suelto",
       "archivo": "arte/entregas/lamon/guitarra.png",
-      "control": "FALTA",
-      "ancho": null,
-      "alto": null,
-      "modo": "",
+      "control": "CUMPLE",
+      "ancho": 1536,
+      "alto": 512,
+      "modo": "RGBA",
       "columnas": 3,
       "filas": 1,
-      "ancho_celda": null,
-      "alto_celda": null,
+      "ancho_celda": 512,
+      "alto_celda": 512,
       "plantilla": {
         "f": 4,
         "archivo": "lamon/guitarra.png",
@@ -4721,17 +4721,25 @@
           1
         ]
       },
-      "bytes": null,
-      "sha256": "",
-      "git_blob": "",
-      "ultimo_cambio": "",
-      "componer_con": "",
-      "montaje": "Conservar temporal actual. No producir ahora. Guitarra independiente entera, trizada y rota. Las poses y acorde ya existen.",
-      "modulos_a_revisar": [],
-      "pruebas_sugeridas": [],
-      "guia": "",
-      "comparativa": "",
-      "estado_inicial": "sin original"
+      "bytes": 497286,
+      "sha256": "d21ddb47f2b1eb4f2e5347d7114aff86424ada61303d25c62e92a0c7a1e87638",
+      "git_blob": "724c1554a2af44e5fcdfe6861f7d5f9cfcd2a260",
+      "ultimo_cambio": "9bc1ffe3d7bc50d8db6940133ae207fd84f007d0",
+      "componer_con": "lamon/poder.png y lamon/poder-efecto.png",
+      "montaje": "Guitarra independiente entera, trizada y rota. Pivote de celda (256,256). Conservar las ocho poses y el acorde. No superponer el instrumento ni añadir un golpe. Revisar antes de habilitar un uso separado.",
+      "modulos_a_revisar": [
+        "demo.js",
+        "game/laminas.js",
+        "arte/maquetas/encargo5/integra.py"
+      ],
+      "pruebas_sugeridas": [
+        "pruebas/test-laminas.py",
+        "pruebas/test-poderes.py",
+        "pruebas/test-combate.py"
+      ],
+      "guia": "arte/entregas/ENCARGO-7-FASE-4D.md",
+      "comparativa": "arte/entregas/FASE-4D-LAMON.webp",
+      "estado_inicial": "pendiente de revisión, sin consumidor independiente"
     },
     {
       "id": "108",
