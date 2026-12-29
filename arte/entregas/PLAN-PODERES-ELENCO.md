@@ -2,7 +2,14 @@
 
 [Informe de una página](informe-poderes.pdf) · [Inventario de 74 rutas](inventario-74.csv) · [Prueba de color en cámara lenta](rayos.gif)
 
-**Para retomar.** Simón aprobó Rayos en verde para Falsate y morado para El Toño. El montaje de [televisión 1B](TELEVISION-1B.md) queda para revisión. Esperar aprobación antes de pasar a la siguiente pieza. Estas decisiones actualizan los apartados sobre poderes y elenco de [Encargo 5](../../ENCARGO-5.md). No aplicar los nombres provisionales antiguos. Este documento es una entrega de dirección de arte. No cambia el juego.
+**Prioridad vigente de Simón.** Trabajar de a una muestra en Alameda y Metro. Ramadas solo cuando haya una necesidad visual concreta. Gran Fonda queda en pausa, incluido el fuego de los carriles. No cambiar código, rostros aprobados, daño ni guardados. No interpretar una prueba de arte como aprobación para publicar.
+
+1. [Santa Lucía, la micro](alameda/MICRO.md). Montaje listo para revisión, sin mover el bus ni los orígenes de salto. Pedir visto bueno.
+2. Siguiente muestra propuesta si se aprueba la anterior, el acceso a Baquedano visto desde la Alameda. Mantener despejada la boca, respetar las zonas de lectura y usar el encuadre real al descender. Verificar primero si el integrador ya sustituyó los elementos provisionales.
+3. Metro. Revisar en captura la continuidad visual desde la entrada hasta el andén, con puertas abiertas y cerradas. B145 ya tiene seis fondos de Línea 1. Conservar sus diferencias. Antes de crear material nuevo, medir la visibilidad de usuarios asustados y las manos de los escolares en combate.
+4. Ramadas. Evaluar legibilidad de puestos, miradas y siluetas durante la pelea. Abrir una tarea solo si el material actual tiene una carencia visible en el teléfono.
+
+**Antecedentes.** Simón aprobó Rayos en verde para Falsate y morado para El Toño. El montaje de [televisión 1B](TELEVISION-1B.md) queda para revisión. Esperar aprobación antes de pasar a la siguiente pieza. Estas decisiones actualizan los apartados sobre poderes y elenco de [Encargo 5](../../ENCARGO-5.md). No aplicar los nombres provisionales antiguos. Este documento es una entrega de dirección de arte. No cambia el juego.
 
 ## P01 · Rayos
 
@@ -55,11 +62,11 @@ Se consultaron por ruta las fases 1 (solo cuatro propuestas), 2, 6 y 7 de [la li
 | Poderes | 2/20 | Las dos hojas de La Mon. El juego también dibuja poderes por código. La lista incluye un churrasco obsoleto. No crear archivos ficticios para completar un contador. |
 | Cuatro luchadores jugables | 0/36 | Nueve piezas por personaje. No habilitarlo con la propuesta recortada. |
 
-## Orden de entrega y aprobación
+## Pendientes previos sujetos a la prioridad vigente
 
 1. **P01, aprobado.** Rayos y sus dos paletas confirmados. El siguiente montaje técnico lo realiza el integrador fuera de la rama de ilustración.
 2. **1B, muestra lista.** [Montaje de las 13:05 y continuidad de Falsate en BCD](TELEVISION-1B.md). Esperar el visto bueno antes de integrar.
-3. **Fuego en combate.** Probar la [franja existente](fuego/carril-prueba.gif) en la Gran Fonda y comprobar los tres carriles libres, ambas direcciones y pausa. Revisar después Alameda y Ramadas por separado.
+3. **En pausa.** Conservar la franja anterior de la Gran Fonda sin intervenirla hasta nueva indicación de Simón.
 4. **Reportaje y ciudad.** Seguir por Congreso, La Moneda, Baquedano, estudio, cadena y carta de ajuste. Después interferencia, transmisiones, Alameda y diarios. Mantener el caso del agricultor en BCD y quiosco. Una escena por aprobación.
 5. **Poderes de los ocho.** Verificar la integración de P01. A continuación Lanitas, Lluvia de billetes, Tarot y Guitarrazo, uno por entrega. Arbolito solo requiere verificar el nombre. La Mami espera decisión.
 6. **Elenco nuevo, de a uno.** Orden propuesto según la numeración del encargo. Verificar hoja y marcha, agarres, poder y prueba jugable antes de abrir la siguiente carpeta. Usar la ampliación del selector solo cuando el primero esté completo. Preservar los ocho actuales y sus guardados.

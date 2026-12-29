@@ -1,6 +1,6 @@
 # La Abuela · propuesta 01
 
-[Ver la lámina](propuesta.png) · Fase 1 · Diseño y Plumazo aprobados por Simón.
+[Ver la lámina](propuesta.png) · Fase 1 · Diseño y Plumita aprobados por Simón.
 
 ## Tres rasgos para reconocerla
 
@@ -39,11 +39,11 @@ Las fechas indican publicación. Las fotos se usaron como referencia visual y pe
 - [El Dínamo · 2018](https://www.eldinamo.cl/pais/2018/03/11/asi-respondio-la-diputada-pamela-jiles-a-reportera-que-le-pregunto-por-su-vestuario-con-plumas/) — Plumas oscuras alrededor del cuello. Preferí llevar las plumas al abanico para despejar la cara.
 - [RT · 2020](https://actualidad.rt.com/actualidad/360135-video-politica-chilena-bailar-naruto-celebrar-pensiones) — Fotografía de la corrida en la Cámara. De ahí viene la capa rosa que se abre detrás del traje. La postura de carrera queda reservada para la esquiva.
 
-## Plumazo · propuesta visual
+## Plumita · propuesta visual
 
 El abanico de la foto de noviembre resuelve el origen del poder. El traje negro deja leer las plumas rosadas. La capa se acorta para despejar las botas. El broche dorado y las varillas del mismo tono son decisiones de ilustración.
 
-La mano derecha cierra sobre la base del abanico en la guardia y en el ataque. La izquierda permanece en puño. Tres estelas parten del borde exterior del abanico. Una pluma roza la nariz del zombi y provoca el estornudo. «¡Salud, nietito!» es un comentario de la lámina, fuera del arte jugable.
+La mano derecha cierra sobre la base del abanico en la guardia y en el ataque. La izquierda permanece en puño. Cinco estelas parten del borde exterior del abanico. Una pluma roza la nariz del zombie y provoca el estornudo. «¡Salud, nietito!» es un comentario de la lámina, fuera del arte jugable.
 
 ## Lectura en teléfono
 

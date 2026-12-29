@@ -52,3 +52,81 @@ Comprobación adicional sobre RGBA a resolución completa, sin muestreo. Las 45 
 | [Human Statue](https://commons.wikimedia.org/wiki/File:Human_Statue.jpg) | Sombras oscuras de la ceja y la nariz sobre la pintura. |
 | [Statue Vivante 19](https://commons.wikimedia.org/wiki/File:Statue_Vivante_19.JPG) | Pliegues agrupados en diagonales hacia el codo. |
 | [Stillman](https://commons.wikimedia.org/wiki/File:Stillman_living_statue.jpg) | Público orientado hacia una figura quieta sobre una base pequeña. |
+
+## Micro de Santa Lucía · revisión A01
+
+[Comparación sobre el juego y ficha para integración](MICRO.md). Se revisaron las fotos de la flota para decidir formas, interiores y luces. No se incorporaron fotos, marcas ni rotulación al archivo de juego.
+
+- [Acceso delantero en tres cuartos](https://www.red.cl/wp-content/uploads/2025/12/slide_317.jpg). Entrada amplia, pasamanos de seguridad y vidrio oscuro que envuelve el frente.
+- [Flota vista en diagonal](https://www.red.cl/wp-content/uploads/2026/12/slide_457.jpg). Borde rojo, parabrisas alto, limpiaparabrisas y focos bajos.
+- [Presentación de buses en Santiago](https://commons.wikimedia.org/wiki/File:Presentacion_buses_Transporte_Tercer_Milenio.jpg). Banda roja, zócalo marfil y proporción del costado. La ubicación de esa fotografía no es la del sprite.
+- [Interior junto a la puerta](https://www.red.cl/wp-content/uploads/2021/01/carrusel-1.jpg). Separación de los tubos verticales y líneas de la ventana.
+- [Asiento y pasamanos](https://commons.wikimedia.org/wiki/File:Mensaje_en_Transantiago_por_Covid-19.jpg). Respaldo naranja y amarillo de los asideros. El daño, la reja torcida y el fuego son ficción.
+
+## Encargo 7 · De la Alameda a las ramadas
+
+[Comparación en pantalla](../FASE-7.webp) · [Notas para integrar](../ENCARGO-7-FASE-7.md)
+
+Referencias para dibujar y contrastar las proporciones. Los cambios de luz, la emergencia, los daños, los extras y los objetos de la historia son ficción. Hay fotografías de distintas fechas. Las del transporte se usan para comparar el andén y los trenes, sin suponer que todas las tomas de línea son de la misma estación. En los dibujos se omitieron inscripciones, publicidad y marcas. El cielo enlaza con el material de la Alameda del propio juego.
+
+### Casa Central de la Universidad de Chile y Bello
+
+El amarillo ocre se corta con pilastras claras. La planta baja se reconoce por los arcos y la alta por las ventanas rectas. Dos alas rematadas y un reloj al centro. Monumento de bronce sentado sobre piedra clara. [Ficha patrimonial](https://www.monumentos.gob.cl/monumentos/monumentos-historicos/edificio-de-la-casa-central-de-la-universidad-de-chile).
+
+[Foto 1](https://live.staticflickr.com/361/20244966206_1e013f8c81_c.jpg) · [Foto 2](https://live.staticflickr.com/65535/55265087276_fcf344e8bc_n.jpg) · [Foto 3](https://live.staticflickr.com/6085/6150801776_2f5a002329_n.jpg) · [Foto 4](https://live.staticflickr.com/5066/5864528593_ae31eb75cc_n.jpg) · [Foto 5](https://commons.wikimedia.org/wiki/File:Casa_Central_de_la_Universidad_de_Chile.jpg) · [Foto 6](https://live.staticflickr.com/65535/53839290146_42a2d78c8c_n.jpg) · [Foto 7](https://live.staticflickr.com/65535/54256044341_e225542519_w.jpg) · [Foto 8](https://live.staticflickr.com/5487/9083069437_3e8becdc86_m.jpg)
+
+### San Francisco
+
+Base rojiza, campanario de tonos claros, reloj y aguja oscura. El portal de piedra es bajo. El árbol y el muro entre las fachadas comprimen la distancia.
+
+[Foto 1](https://live.staticflickr.com/65535/53049988541_8bc3582fe0_b.jpg) · [Foto 2](https://live.staticflickr.com/65535/53090680812_f1b77aff31_n.jpg) · [Foto 3](https://live.staticflickr.com/8786/18374482546_d46c380a64_m.jpg) · [Foto 4](https://live.staticflickr.com/2885/33409829640_7b45c5e3ef_m.jpg) · [Foto 5](https://live.staticflickr.com/1817/30145712268_3861d2df58_n.jpg) · [Foto 6](https://commons.wikimedia.org/wiki/File:231a.JPG)
+
+### Casa Central de la Católica
+
+Piedra gris tostada, pilastras altas y dos cuerpos salientes. La última toma permite comprobar los brazos abiertos del Cristo, que recorté sobre el cielo. [El campus](https://www.uc.cl/universidad/nuestros-campus/casa-central) y [los símbolos de la UC](https://www.uc.cl/universidad/simbolos-identitarios/).
+
+[Foto 1](https://live.staticflickr.com/5187/5677582636_6d8ff9fcbc_b.jpg) · [Foto 2](https://live.staticflickr.com/5061/5677575618_1883c455ca_n.jpg) · [Foto 3](https://live.staticflickr.com/616/21043318896_af123f8b8a_m.jpg) · [Foto 4](https://live.staticflickr.com/174/414647733_d50f8ece58_n.jpg) · [Foto 5](https://live.staticflickr.com/6181/6150659710_583c8953dc_n.jpg) · [Foto 6](https://www.uc.cl/site/assets/files/5635/iden04-1.400x300.png)
+
+### Torre Entel
+
+Fuste angosto y corona de plataformas con anillo cilíndrico. Para la emergencia queda apagado.
+
+[Foto 1](https://live.staticflickr.com/3182/3404296413_95c489312a_m.jpg) · [Foto 2](https://live.staticflickr.com/3542/3405107290_9f6b028d42_m.jpg) · [Foto 3](https://live.staticflickr.com/3546/3405106524_0d5818411e_m.jpg) · [Foto 4](https://live.staticflickr.com/2456/3661230953_44c7f54a93_m.jpg) · [Foto 5](https://static.theclinic.cl/media/2025/05/27-215600_1evx_pantalla-torre-entel-2025-scaled.jpg)
+
+### San Cristóbal
+
+Silueta redondeada contra el cielo y túnica blanca en la cumbre. La Virgen se agranda para sobrevivir a la reducción.
+
+[Foto 1](https://live.staticflickr.com/3882/14379966200_a79c7d9031_b.jpg) · [Foto 2](https://live.staticflickr.com/5545/14543202182_485b1e3bd4_n.jpg) · [Foto 3](https://live.staticflickr.com/5189/5773407327_ed284e37f4_n.jpg) · [Foto 4](https://live.staticflickr.com/8285/7812238196_29963a2507_n.jpg) · [Foto 5](https://live.staticflickr.com/7361/27117068846_b04b272bd3_m.jpg)
+
+### La torre del oriente
+
+Vidrio, aristas que se estrechan y remate abierto. El humo es parte del juego.
+
+[Foto 1](https://live.staticflickr.com/65535/46784112355_5bae2746a5_m.jpg) · [Foto 2](https://live.staticflickr.com/65535/54293227989_484d4d43dc_m.jpg) · [Foto 3](https://live.staticflickr.com/65535/48262094911_c9ce614085_n.jpg) · [Foto 4](https://live.staticflickr.com/3867/14572052344_63c050352d_n.jpg) · [Foto 5](https://live.staticflickr.com/65535/55096981714_3798e1de7a_m.jpg)
+
+### Plaza Baquedano
+
+Escala de la explanada y perfil del jinete. Se conserva el monumento del mundo de 18Z sin reproducir una fecha histórica concreta.
+
+[Foto 1](https://live.staticflickr.com/955/40029816880_f0de3e6046_c.jpg) · [Foto 2](https://live.staticflickr.com/5499/10594543683_11ccb0a889_n.jpg) · [Foto 3](https://live.staticflickr.com/7003/13654194943_ef1424bc94_n.jpg) · [Foto 4](https://live.staticflickr.com/65535/52590315283_d7b7a3520f_n.jpg) · [Foto 5](https://live.staticflickr.com/65535/49750892122_4815e571b0_n.jpg) · [Foto 6](https://live.staticflickr.com/65535/49750565956_910346ba73_n.jpg)
+
+### Parque O’Higgins y Línea 2
+
+Las tres primeras son vistas de la estación y material asociado en Wikimedia. En las otras comparé el ritmo de la techumbre, el andén, las luminarias y el material rodante. La posición de la escalera y del volantín obedece a la plantilla de cierre.
+
+[Foto 1](https://commons.wikimedia.org/wiki/File:Andenes_Metro_Parque_OHiggins.jpg) · [Foto 2](https://commons.wikimedia.org/wiki/File:NS88MetroSantiago.jpg) · [Foto 3](https://commons.wikimedia.org/wiki/File:Mtrstgoparqueohiggins.jpg) · [Foto 4](https://live.staticflickr.com/5609/30937213916_504de821a4_b.jpg) · [Foto 5](https://live.staticflickr.com/5059/5553911444_122820e53a_n.jpg) · [Foto 6](https://live.staticflickr.com/7571/16189922946_f3fc895dcc_n.jpg) · [Foto 7](https://live.staticflickr.com/8580/16214993512_f0936d8fd7_n.jpg) · [Foto 8](https://live.staticflickr.com/2825/12602714294_3e69d28234_n.jpg)
+
+### Vendedores y vereda
+
+Mote con huesillo, contenedores, rueda del carro, flores, silla de lustrabotas, techos de paradero y venta callejera. [Historia de la pérgola](https://www.memoriachilena.gob.cl/602/w3-article-96748.html).
+
+[Foto 1](https://commons.wikimedia.org/wiki/File:Mote_con_huesillo.jpg) · [Foto 2](https://commons.wikimedia.org/wiki/File:Vendedor_de_Mote_con_huesillo.JPG) · [Foto 3](https://live.staticflickr.com/6111/6286751930_997ac7a998_c.jpg) · [Foto 4](https://live.staticflickr.com/6224/6286748754_874eecf971_m.jpg) · [Foto 5](https://live.staticflickr.com/4088/5087492059_62940be044_n.jpg) · [Foto 6](https://live.staticflickr.com/2768/4330988157_529a125229_n.jpg) · [Foto 7](https://live.staticflickr.com/3419/3284963946_b285403a97_n.jpg) · [Foto 8](https://live.staticflickr.com/582/20921577332_90ace573df_n.jpg) · [Foto 9](https://live.staticflickr.com/2472/3860058503_7d8e43915b_n.jpg) · [Foto 10](https://live.staticflickr.com/4150/5220816437_69c96c1943_n.jpg) · [Foto 11](https://live.staticflickr.com/4474/23943858818_596f386d3d_n.jpg) · [Foto 12](https://live.staticflickr.com/5682/22209530836_22b80bd350_m.jpg)
+
+### Patrulla y noche del parque
+
+Se conservan los paños verde y blanco, la luz en el techo, la puerta abierta y la cinta. Se descartan todos los distintivos. Para las telas, la luz de la fonda y la tarima se retomaron también las referencias que ya se usaron en las fases 2 y 6.
+
+[Foto 1](https://live.staticflickr.com/4009/4314211109_c6d0aa94f1_n.jpg) · [Foto 2](https://live.staticflickr.com/65535/54282733657_1132887868_n.jpg) · [Foto 3](https://live.staticflickr.com/65535/54284044875_c55b911fcf_n.jpg) · [Foto 4](https://live.staticflickr.com/65535/54286977672_e1663b0395_n.jpg) · [Foto 5](https://live.staticflickr.com/2670/3995173059_6ce66bfa8d_n.jpg) · [Foto 6](https://live.staticflickr.com/893/41072207912_4b23643e5f_n.jpg)
+
+[Bandera y volantines](../patrio/referencias.md) · [Fondas y cueca](../patrio/referencias.md#fonda) · [Recintos del parque](../ramadas/referencias.md)
