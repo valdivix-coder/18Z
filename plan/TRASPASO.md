@@ -9,7 +9,7 @@
 - **Al derecho:** ni un 18 ni un arcano se espejan.
 - **Se integra con** `python3 arte/maquetas/encargo7/integra.py poderes`: cinco `pose-*-01`, `cartas-01` y `poderes-02`. `poderes-01` se fue a `arte/maquetas/poderes/`, de donde sigue saliendo el árbol de El Boris. Cada luchador baja solo su lámina (unos 200 KB, unos 5 MB abierta) y sin ella pelea con el dibujo de antes.
 - **En reserva:** la guitarra suelta de La Mon (pieza 107), como pide el ilustrador: sus poses ya la traen.
-- **Pruebas:** nueva `test-poses` (80); `test-lanzados` y `test-laminas` se pusieron al día. Regresión completa y mutaciones: en curso al escribir esto.
+- **Pruebas:** nueva `test-poses` (84); `test-lanzados` y `test-laminas` se pusieron al día. Regresión completa: 67 de 67 suites a la primera, 4.703 comprobaciones. 18 mutaciones: a la primera cayeron 16; por las otras dos (de dónde parte el trazo del rayo, y el giro de las cartas con movimiento reducido) se reforzó `test-poses`, y ahora caen. Memoria en WebKit: el peor caso es la Fonda, 937 MB (tope 1.000). Publicada en pruebas y comprobada: BUILD 153, sello `5719cc679af7`.
 - **Sin verificar:** un teléfono real.
 
 **B152 · El logo definitivo de Neuralia en la apertura (28 dic).** Pedido de Simón: «si puedes ajustarlo la imagen que se muestra en el juego de 18Z también reemplázalo». **Va en el enlace de pruebas, sobre la B150. La pública es la B151, con esta misma firma y nada más.**

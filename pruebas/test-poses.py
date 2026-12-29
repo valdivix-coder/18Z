@@ -32,7 +32,7 @@ const carga=()=>{press('hit');const v=[];for(let i=0;i<200&&!(p.kind==='power'&&
 // Todo lo que llega al lienzo en un cuadro: [qué hoja, cuál recorte, x e y del centro desde los pies en la dirección en que mira, si está espejado]
 const mira=()=>{const o=ctx.drawImage,l=[],Q=lamina?.cuerpo,E=lamina?.extra;ctx.drawImage=function(...a){const m=ctx.getTransform(),en=(t,s)=>t[s]?.findIndex(r=>r[0]===a[1]&&r[1]===a[2]);let q=null;
   if(a[0]===art[1])q=['cuerpo',0];else if(Q&&a[0]===Q)q=['pose',en(Laminas.T,hero.id)];else if(E&&a[0]===E&&hero.id==='pedrito')q=['carta',en(Laminas.T,'carta')];else if(Poderes.hoja&&a[0]===Poderes.hoja){const s=Object.keys(Poderes.T).find(k=>en(Poderes.T,k)>=0);q=[s,en(Poderes.T,s)];}
-  if(q){const X=a[5]+a[7]/2,Y=a[6]+a[8]/2;l.push([...q,Math.round(((m.a*X+m.c*Y+m.e)/scale-p.x)*p.face),Math.round((m.b*X+m.d*Y+m.f)/scale-p.y),m.a*m.d-m.b*m.c<0]);}return o.apply(this,a);};cuadro();ctx.drawImage=o;return l;};
+  if(q){const X=a[5]+a[7]/2,Y=a[6]+a[8]/2;l.push([...q,Math.round(((m.a*X+m.c*Y+m.e)/scale-p.x)*p.face),Math.round((m.b*X+m.d*Y+m.f)/scale-p.y),m.a*m.d-m.b*m.c<0,Math.round(100*Math.atan2(m.b,m.a))]);}return o.apply(this,a);};cuadro();ctx.drawImage=o;return l;};
 """
 
 with sync_playwright() as pw:
@@ -73,8 +73,9 @@ with sync_playwright() as pw:
         for i, (x, y) in enumerate(B):
             X, Y, w, a, x0, y0 = P[h][3 + i]; px, py = X + (x - x0) * 2.17, Y + (y - 4 - y0) * 2.17; m = HOJAS[h].crop((int(px - 9), int(py - 9), int(px + 9), int(py + 9))).getchannel("A").getbbox(); ok(m is not None, h + f": y ahí hay una mano dibujada, pose {4 + i}", [px, py])
         for f in (1, -1):
-            r = run(pg, "p.face=%d;carga();for(let i=0;i<9&&!cards.length;i++)paso();const M=[],o=Path2D.prototype.moveTo;const e=[];const S=ctx.stroke;let n=0;ctx.stroke=function(q){if(q instanceof Path2D&&['#fffbff','#f4fff6'].includes(ctx.strokeStyle)){const m=ctx.getTransform();e.push(['rayo',m.a>0]);}return S.apply(this,arguments);};const D=ctx.drawImage;ctx.drawImage=function(...a){if(a[0]===lamina.cuerpo)e.push('quien');else if(a[0]===Estatua.hoja||a[0]?.src?.includes?.('estatua'))e.push('estatua');return D.apply(this,a);};cuadro();ctx.stroke=S;ctx.drawImage=D;return e;" % f, 2050)
+            r = run(pg, "p.face=%d;carga();for(let i=0;i<9&&!cards.length;i++)paso();const M=[],o=Path2D.prototype.moveTo;Path2D.prototype.moveTo=function(x,y){if(!this.de){this.de=[x,y];}return o.call(this,x,y);};const e=[];const S=ctx.stroke;let n=0;ctx.stroke=function(q){if(q instanceof Path2D&&['#fffbff','#f4fff6'].includes(ctx.strokeStyle)){const m=ctx.getTransform();e.push(['rayo',m.a>0]);M.push(q.de);}return S.apply(this,arguments);};const D=ctx.drawImage;ctx.drawImage=function(...a){if(a[0]===lamina.cuerpo)e.push('quien');else if(a[0]===Estatua.hoja||a[0]?.src?.includes?.('estatua'))e.push('estatua');return D.apply(this,a);};cuadro();ctx.stroke=S;ctx.drawImage=D;Path2D.prototype.moveTo=o;return [e,M[0]];" % f, 2050); de = r[1]; r = r[0]
             ok([q for q in r if q != "estatua"] == ["quien", ["rayo", f > 0]] and "estatua" in r and r.index("estatua") < r.index("quien"), h + ": un solo rayo, después del cuerpo y de la estatua viviente", r)
+            ok(abs(de[0] - B[0][0]) < .01 and abs(de[1] - B[0][1]) < .01, h + ": y el trazo parte en esa mano", [de, B[0]])
     r = run(pg, "carga();for(let i=0;i<9&&!cards.length;i++)paso();const a=cards[0].mano;lamina=null;return [a];"); abre(pg, "eltono"); r += run(pg, "const L=lamina;lamina=null;carga();for(let i=0;i<9&&!cards.length;i++)paso();const a=cards[0].mano;lamina=L;return [a];"); ok(r == [True, False], "si lo lanzó con el dibujo de antes, sale de donde salía", r)
 
     # ---------- Pedrito ----------
@@ -98,7 +99,7 @@ with sync_playwright() as pw:
     abre(pg, "lamami", False); pg.wait_for_timeout(200); ok(pg.evaluate("probe('lamina')") is None, "y quien no tiene lámina no se queda con la de otro"); pg.close()
 
     # ---------- movimiento reducido, y sin la lámina ----------
-    pg = nueva("pedrito", reduced_motion="reduce"); r = run(pg, "const c=[...new Set(carga().filter(q=>q>=0))];for(let i=0;i<9&&!cards.length;i++)paso();const v=[];for(let i=0;i<20;i++){paso();v.push(mira().filter(q=>q[0]==='carta').map(q=>q[1]+':'+q[3]).join());}return [c,[...new Set(v)].length];"); ok(r[0] in ([0], [0, 2]) and r[1] == 1, "con movimiento reducido no cambia de pose al cargar, y las cartas van quietas en su línea", r); pg.close()
+    pg = nueva("pedrito", reduced_motion="reduce"); r = run(pg, "const c=[...new Set(carga().filter(q=>q>=0))];for(let i=0;i<9&&!cards.length;i++)paso();const v=[];for(let i=0;i<20;i++){paso();v.push(mira().filter(q=>q[0]==='carta').map(q=>q[1]+':'+q[3]+':'+q[5]).join());}return [c,[...new Set(v)].length];"); ok(r[0] in ([0], [0, 2]) and r[1] == 1, "con movimiento reducido no cambia de pose al cargar, y las cartas van quietas en su línea", r); pg.close()
     pg = nueva("pedrito", re.compile(r"pose-|cartas-|poderes-02")); pg.wait_for_timeout(400)
     for h, n in (("pedrito", 48), ("tatan", 18), ("tiaevelyn", 30), ("eltono", 36), ("falzate", 36)):
         abre(pg, h, False); pg.wait_for_timeout(120); r = run(pg, "carga();for(let i=0;i<9&&!cards.length;i++)paso();foes=[Z(110)];cards=[];castPower();for(let i=0;i<16;i++){cuadro();advanceEffects();if(foes[0].hp<200)break;}cuadro();return [lamina,posePoder(),200-foes[0].hp];"); ok(r[0] is None and r[1] == -1 and r[2] == n, h + ": sin su lámina pelea igual, con el dibujo de antes", r)

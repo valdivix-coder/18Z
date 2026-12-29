@@ -1,6 +1,6 @@
 # 18Z · Plan para meter el arte del encargo 7 al juego
 
-**Estado (29 dic 2026): fase 1 dentro del juego (B153), 11 de 152 piezas, 7 %; falta terminar la regresión y publicarla en pruebas. La fase 2 espera el visto bueno de Simón.** El ilustrador entregó 157 de 163 piezas en `arte/encargo-5` (`cfb8fef`), con [su traspaso](https://github.com/valdivix-coder/18Z/blob/arte/encargo-5/arte/entregas/TRASPASO-CLAUDE-7.md), un índice pieza por pieza y sus huellas. Comprobado aquí: 160 huellas correctas, 157 medidas correctas, y su rama ya contiene la B152 sin tocar código.
+**Estado (29 dic 2026): fase 1 dentro del juego (B153), 11 de 152 piezas, 7 %, cerrada y publicada en el enlace de pruebas. La fase 2 espera el visto bueno de Simón.** El ilustrador entregó 157 de 163 piezas en `arte/encargo-5` (`cfb8fef`), con [su traspaso](https://github.com/valdivix-coder/18Z/blob/arte/encargo-5/arte/entregas/TRASPASO-CLAUDE-7.md), un índice pieza por pieza y sus huellas. Comprobado aquí: 160 huellas correctas, 157 medidas correctas, y su rama ya contiene la B152 sin tocar código.
 
 **Qué cuenta para el porcentaje.** 152 piezas entran al juego. De las otras 5 entregadas, 4 son guías y una es la guitarra suelta de La Mon, en reserva (sus poses ya la traen). Una pieza cuenta solo cuando se ve en el juego y su fase pasó las pruebas. La lista está en [integracion-7.json](integracion-7.json) y el gráfico sale con `python3 herramientas/integracion.py salida.png`.
 
