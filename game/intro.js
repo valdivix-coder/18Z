@@ -46,7 +46,7 @@ const Intro=(()=>{
     if(!q){img.style.cssText='left:'+(W-1280)/2+'px;top:0;width:1280px;height:540px';return;}
     let [x,y,w,h]=q;
     if(borde==='i')x=n==='quiosco'||n==='manoizq'?x-Math.max(0,(1168-W)*.12):x-SEGURO;
-    else if(borde==='d')x=W-1280+x+56;
+    else if(borde==='d')x=W-1280+x;
     else if(borde==='g'){const k=Math.min(1,(W-28)/w);y+=h*(1-k)*.92;w*=k;h*=k;x=(W-w)/2;}
     else x+=(W-1280)/2;
     img.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';
@@ -79,7 +79,7 @@ const Intro=(()=>{
   const api={
     DURA,T,PLANOS,archivos,trae,
     pone(nodo){el=nodo;},
-    get lista(){return !!montado[0]?.puesto;},
+    get lista(){return !!(reloj||montado[0]?.puesto);},
     get src(){return blobs?'capas':'';},
     get duration(){return DURA/1000;},get paused(){return !andando;},get ended(){return termino;},
     get currentTime(){return Math.min(DURA,reloj?.currentTime||0)/1000;},
@@ -88,7 +88,8 @@ const Intro=(()=>{
     play(){
       if(!api.lista)return Promise.reject(new Error('la intro no ha llegado'));
       if(!reloj){termino=false;reloj=el.animate([{opacity:1},{opacity:1}],{duration:DURA,fill:'forwards'});reloj.onfinish=()=>{andando=false;termino=true;cancelAnimationFrame(latido);avisa('timeupdate');avisa('ended');};anima(0);}
-      andando=true;todas().forEach(a=>a.play());cancelAnimationFrame(latido);latido=requestAnimationFrame(pulso);
+      // `play` sobre una animación terminada la rebobina: esas se dejan.
+      andando=true;todas().forEach(a=>{if(a.playState!=='finished')a.play();});cancelAnimationFrame(latido);latido=requestAnimationFrame(pulso);
       return reloj.ready.then(()=>{if(andando)avisa('playing');});
     },
     pause(){if(!andando)return;andando=false;cancelAnimationFrame(latido);todas().forEach(a=>{if(a.playState!=='finished')a.pause();});},

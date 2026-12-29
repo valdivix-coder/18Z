@@ -43,7 +43,7 @@
 #arena #pause svg{vertical-align:middle}
 #fight{width:960px;left:50%;transform:translateX(-50%);background-size:cover;background-position:center}
 #arena{background:radial-gradient(ellipse,#31102d,#0f0717)}
-#stage.fighting .atmos,#stage.fighting #still{animation:none}
+#stage.fighting .atmos,#stage.fighting #portada{animation:none}
 #stage.fighting #tools{right:94px}
 #stage.fighting #sndBtn{padding:6px}
 #stage #enableAudio{pointer-events:auto;cursor:pointer}
@@ -142,7 +142,7 @@
 @keyframes arrive{from{opacity:0;transform:translateX(-32px)}}
 #stage.fighting #sndBtn,#arena #pause{width:68px;height:68px}
 @media(prefers-reduced-motion:reduce){
- #stage #title #logoWrap.in,#stage #slots,#stage #proximos,#stage #report.brief>*,#stage #shine,#stage #still.on,#stage #cta.in{animation:none;opacity:1}
+ #stage #title #logoWrap.in,#stage #slots,#stage #proximos,#stage #report.brief>*,#stage #shine,#stage #portada.on,#stage #cta.in{animation:none;opacity:1}
  #stage #shine{display:none}
 }
 #stage.fighting #replayBtn{display:none}
@@ -369,7 +369,7 @@
 
 /* Lo que no se ve no ocupa memoria: una capa escondida con `opacity` o `visibility` sigue viva; con `display`, no. */
 #pg-sel:not(.on){display:none}
-#stage.fighting>:is(#vid,#still,#fx,.atmos,#title,#album,#pg-sel,#prologo,#flash,#ring){display:none}
+#stage.fighting>:is(#vid,#portada,#fx,.atmos,#title,#album,#pg-sel,#prologo,#flash,#ring){display:none}
 #title #cta{background:linear-gradient(#ddff80,#98ec37);color:#17101a;border-color:#f4ffc9}
 #stage #title #cta{width:330px;background:linear-gradient(#ddff80,#98ec37);color:#17101a;border-color:#f4ffc9;
   box-shadow:0 4px 0 #426618,0 0 24px #8cee3055;text-shadow:none;font-size:27px;justify-content:center}
