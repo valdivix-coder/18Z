@@ -1,6 +1,6 @@
 {
   "corte": {
-    "arte": "814c681c724c798ba6b6a8f6ed65b435fc58c43c",
+    "arte": "39b63c3f5d5ef2b8dc06eca12817e640905dce19",
     "motor": "1150cc1545b94fd8fe3b1d88e5f335756d4780f8",
     "main": "3b4864bb4aad3a795d3b46c339a2c1d06481af81"
   },
@@ -5481,12 +5481,12 @@
           1
         ]
       },
-      "bytes": 1521620,
-      "sha256": "09828e3a7fde778b9f0e701e70fc610471cbf1074aa487a50d18117366572f77",
-      "git_blob": "0344082aca1e49dae8ced25d306da5cb5dc59d9d",
-      "ultimo_cambio": "814c681c724c798ba6b6a8f6ed65b435fc58c43c",
+      "bytes": 1555361,
+      "sha256": "b962233010373d0a01db3942e2cc9552c7e24d4a92a1ce6220bcac1f38f62fab",
+      "git_blob": "3e4cadf0a49e8c39a423d890ccec1571cb513ba2",
+      "ultimo_cambio": "39b63c3f5d5ef2b8dc06eca12817e640905dce19",
       "componer_con": "03-G · noticias, BCD y quiosco · guía 4J",
-      "montaje": "Pedrito · Calma, risa, incredulidad y susto. WebP de 192 × 163, una imagen fija por página. Excluir el narrador NADIE aunque use el mismo id. Conservar el Tarot.",
+      "montaje": "Pedrito 4J.2 · Cuatro expresiones y 20 líneas en arte/entregas/pedrito/comentarios.json. Elegir por escena, id y vioTele en insolito. WebP de 192 × 163, una imagen fija por página. Excluir el narrador NADIE aunque use el mismo id. Conservar el Tarot.",
       "modulos_a_revisar": [
         "game/historia.js",
         "historia.css"
