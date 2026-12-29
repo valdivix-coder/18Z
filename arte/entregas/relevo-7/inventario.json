@@ -1,13 +1,13 @@
 {
   "corte": {
-    "arte": "db0492f4086be484ac175ddaab3af6bb5384c03e",
+    "arte": "814c681c724c798ba6b6a8f6ed65b435fc58c43c",
     "motor": "1150cc1545b94fd8fe3b1d88e5f335756d4780f8",
     "main": "3b4864bb4aad3a795d3b46c339a2c1d06481af81"
   },
   "conteo": {
     "pedidas": 163,
-    "medidas": 159,
-    "faltan": 4,
+    "medidas": 160,
+    "faltan": 3,
     "extras": 3
   },
   "reglas": "ID ordinal de arte/encargo-7.json en el corte. X fuera del denominador. Rutas relativas a la raíz. Módulos y pruebas son propuestas para integración. Ningún control acredita publicación.",
@@ -5452,22 +5452,22 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4I.md",
       "comparativa": "arte/entregas/FASE-4I-ELTONO.webp",
-      "estado_inicial": "en revisión de Simón"
+      "estado_inicial": "por integrar"
     },
     {
       "id": "123",
       "fase": 4,
-      "lote": "16",
-      "uso": "pendiente",
+      "lote": "03",
+      "uso": "arte",
       "archivo": "arte/entregas/pedrito/gestos.png",
-      "control": "FALTA",
-      "ancho": null,
-      "alto": null,
-      "modo": "",
+      "control": "CUMPLE",
+      "ancho": 2048,
+      "alto": 512,
+      "modo": "RGB",
       "columnas": 4,
       "filas": 1,
-      "ancho_celda": null,
-      "alto_celda": null,
+      "ancho_celda": 512,
+      "alto_celda": 512,
       "plantilla": {
         "f": 4,
         "archivo": "pedrito/gestos.png",
@@ -5481,17 +5481,23 @@
           1
         ]
       },
-      "bytes": null,
-      "sha256": "",
-      "git_blob": "",
-      "ultimo_cambio": "",
-      "componer_con": "",
-      "montaje": "Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base.",
-      "modulos_a_revisar": [],
-      "pruebas_sugeridas": [],
-      "guia": "",
-      "comparativa": "",
-      "estado_inicial": "sin original"
+      "bytes": 1521620,
+      "sha256": "09828e3a7fde778b9f0e701e70fc610471cbf1074aa487a50d18117366572f77",
+      "git_blob": "0344082aca1e49dae8ced25d306da5cb5dc59d9d",
+      "ultimo_cambio": "814c681c724c798ba6b6a8f6ed65b435fc58c43c",
+      "componer_con": "03-G · noticias, BCD y quiosco · guía 4J",
+      "montaje": "Pedrito · Calma, risa, incredulidad y susto. WebP de 192 × 163, una imagen fija por página. Excluir el narrador NADIE aunque use el mismo id. Conservar el Tarot.",
+      "modulos_a_revisar": [
+        "game/historia.js",
+        "historia.css"
+      ],
+      "pruebas_sugeridas": [
+        "pruebas/test-historia.py",
+        "pruebas/test-rotulos.py"
+      ],
+      "guia": "arte/entregas/ENCARGO-7-FASE-4J.md",
+      "comparativa": "arte/entregas/FASE-4J-PEDRITO.webp",
+      "estado_inicial": "en revisión de Simón"
     },
     {
       "id": "124",
