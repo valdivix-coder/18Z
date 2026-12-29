@@ -235,7 +235,7 @@ Los números corresponden al orden original del manifiesto congelado. Las X son 
 | 162 | [narrativa/cierre-metro.png](../narrativa/cierre-metro.png) · arte | 3200 × 1350 · 1 × 1 | [F7](../ENCARGO-7-FASE-7.md) | Volantín del andén, tras frenar y bajar del tren. Fondo bajo título, cifras y botones. Conservar flujo y guardado. |
 | 163 | [narrativa/cierre-ramadas.png](../narrativa/cierre-ramadas.png) · arte | 3200 × 1350 · 1 × 1 | [F7](../ENCARGO-7-FASE-7.md) | Acordeonista. Mantener botones centrados. Fondo bajo título, cifras y botones. Conservar flujo y guardado. |
 
-## 16 · Pendientes de arte (1)
+## 16 · Prueba de entrada de La Mon (1)
 | ID | Original y uso | Hoja · C × F | Guía | Montaje y comprobación |
 |---|---|---|---|---|
-| 126 | lamon/entrada.png · pendiente | 3200 × 900 · 1 × 1 | — | Conservar temporal actual. No producir ahora. Franja de entrada experimental. Sin extender a otros personajes. |
+| 126 | [lamon/entrada.png](../lamon/entrada.png) · condicional | 3200 × 900 · 1 × 1 | [F4M](../ENCARGO-7-FASE-4M.md) | La Mon · Propuesta de entrada del Guitarrazo. Recorte 32:9 con banda detrás, 108 de margen superior y altura 90–135. Omitir si estorba. Sin franja en el impacto ni con movimiento reducido. Esperar visto bueno. |

@@ -1,13 +1,13 @@
 {
   "corte": {
-    "arte": "c7fa79354f38c74d3d1653366dfc22e9cdfc3beb",
+    "arte": "0189d79b2baf45b7c2f87d647ae5817994668b95",
     "motor": "1150cc1545b94fd8fe3b1d88e5f335756d4780f8",
     "main": "3b4864bb4aad3a795d3b46c339a2c1d06481af81"
   },
   "conteo": {
     "pedidas": 163,
-    "medidas": 162,
-    "faltan": 1,
+    "medidas": 163,
+    "faltan": 0,
     "extras": 3
   },
   "reglas": "ID ordinal de arte/encargo-7.json en el corte. X fuera del denominador. Rutas relativas a la raíz. Módulos y pruebas son propuestas para integración. Ningún control acredita publicación.",
@@ -5587,22 +5587,22 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4L.md",
       "comparativa": "arte/entregas/FASE-4L-FALSATE.webp",
-      "estado_inicial": "en revisión de Simón"
+      "estado_inicial": "por integrar"
     },
     {
       "id": "126",
       "fase": 4,
       "lote": "16",
-      "uso": "pendiente",
+      "uso": "condicional",
       "archivo": "arte/entregas/lamon/entrada.png",
-      "control": "FALTA",
-      "ancho": null,
-      "alto": null,
-      "modo": "",
+      "control": "CUMPLE",
+      "ancho": 3200,
+      "alto": 900,
+      "modo": "RGBA",
       "columnas": 1,
       "filas": 1,
-      "ancho_celda": null,
-      "alto_celda": null,
+      "ancho_celda": 3200,
+      "alto_celda": 900,
       "plantilla": {
         "f": 4,
         "archivo": "lamon/entrada.png",
@@ -5612,17 +5612,22 @@
         ],
         "fondo": "recorte"
       },
-      "bytes": null,
-      "sha256": "",
-      "git_blob": "",
-      "ultimo_cambio": "",
-      "componer_con": "",
-      "montaje": "Conservar temporal actual. No producir ahora. Franja de entrada experimental. Sin extender a otros personajes.",
-      "modulos_a_revisar": [],
-      "pruebas_sugeridas": [],
-      "guia": "",
-      "comparativa": "",
-      "estado_inicial": "sin original"
+      "bytes": 2976917,
+      "sha256": "958255fb3f611f0e7959cbf462ffd85062aaa54120ce3d249954a9f9e6153ec6",
+      "git_blob": "b9b3a4a522b376af79652b6c8d244a26197a8ab4",
+      "ultimo_cambio": "0189d79b2baf45b7c2f87d647ae5817994668b95",
+      "componer_con": "Guitarrazo existente, no duplicar 107. Guía 4M.",
+      "montaje": "La Mon · Propuesta de entrada del Guitarrazo. Recorte 32:9 con banda detrás, 108 de margen superior y altura 90–135. Omitir si estorba. Sin franja en el impacto ni con movimiento reducido. Esperar visto bueno.",
+      "modulos_a_revisar": [
+        "demo.js"
+      ],
+      "pruebas_sugeridas": [
+        "pruebas/test-laminas.py",
+        "pruebas/test-poderes.py"
+      ],
+      "guia": "arte/entregas/ENCARGO-7-FASE-4M.md",
+      "comparativa": "arte/entregas/FASE-4M-LAMON.webp",
+      "estado_inicial": "en revisión de Simón"
     },
     {
       "id": "127",
