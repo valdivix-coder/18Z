@@ -384,6 +384,8 @@ async def main():
         await pg.evaluate(ACTIVA); await pg.reload(); await claves_hasta(pg, lambda c: CACHE in c)
 
         # SIN RED DE VERDAD: se apaga el servidor.
+        # Antes, que termine de bajar lo que pidio al recargar: apagado a medias, lo que falta queda colgado y la pagina no termina nunca de abrir.
+        await pg.wait_for_load_state("networkidle")
         srv.shutdown()
         pg2 = await ctx.new_page()
         fallos = []

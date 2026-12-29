@@ -1,22 +1,22 @@
 {
  "fecha": "29 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "La Alameda y sus zombies",
+ "titulo": "Los jefes y los cierres",
  "hecho": [
-  "La Católica, la Chile y San Francisco de verdad. Al fondo, la Entel y la Virgen.",
-  "Micro, choque, fonda volcada y ocho puestos del ilustrador.",
-  "Dos zombies nuevos: el repartidor y la de las sopaipillas. El oficinista y el obrero, con seis poses.",
-  "El daño, los tiempos y el largo de la calle no cambiaron."
+  "Paco, El Emperador y La Vieja Lucía con cuerpo propio: cada ataque se anuncia con su pose.",
+  "El agente y la seguidora, dibujados. La sartén le cae en la gorra.",
+  "Tres cierres de etapa con el lugar al que llegaste.",
+  "Vida, daño y tiempos idénticos: se comparó la pelea paso a paso."
  ],
- "ahora": "B157 en el enlace de pruebas. La pública es la B156. Arte nuevo dentro del juego: 53 %.",
+ "ahora": "B158 en el enlace de pruebas. La pública es la B157. Arte nuevo dentro del juego: 57 %.",
  "falta": {
   "cod": "",
-  "arte": "Tres fases de arte por meter al juego. Siguen los jefes y los cierres.",
+  "arte": "Dos fases de arte por meter al juego. Siguen las Ramadas y la Gran Fonda.",
   "tel": "Seis mediciones en iPhone y Android: ahora con un botón."
  },
- "probar": "Recorre la Alameda completa. Fíjate en la vitrina de los volantines y en los que están tirados.",
+ "probar": "Termina la Alameda: Paco y el cierre nuevo. Los otros jefes: PRUEBAS, Gran Fonda.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B157",
+ "boton": "JUGAR B158",
  "pausa": "La Camilita. Los cuatro luchadores nuevos ya están dibujados y entran en la fase 7.",
  "cerradas": [
   "Ramadas",
