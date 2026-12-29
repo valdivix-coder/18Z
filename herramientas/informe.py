@@ -59,7 +59,7 @@ def ruta(d):
         if cerrada: s.append(f'<text x="{x-19}" y="{Y+86}" font-size="12.6" font-weight="700" fill="{F}">En desarrollo</text><text x="{x-19}" y="{Y+104}" font-size="12.6" fill="#5a5168">Cerrada por ahora</text>')
         elif h == len(t): s.append(f'<text x="{x-19}" y="{Y+86}" font-size="12.6" fill="{F if n in d.get("fondo", []) else "#5a5168"}">{"Fondo provisional" if n in d.get("fondo", []) else "Tramo cerrado"}</text>')
         if aqui:
-            m = x if n in d.get("fondo", []) or i + 1 < len(ps) and ps[i + 1][0] in d.get("cerradas", []) else x + paso * h / len(t)      # con el fondo a medias se sigue en esa parada, no en la que viene
+            m = x if n in d.get("fondo", []) or d["falta"].get("arte") or i + 1 < len(ps) and ps[i + 1][0] in d.get("cerradas", []) else x + paso * h / len(t)      # con el fondo a medias se sigue en esa parada, no en la que viene
             s.append(f'<path d="M{m} {Y-13}l-9 -14h18z" fill="{F}"/><rect x="{m-112}" y="{Y-56}" width="124" height="29" rx="4" fill="{F}"/><text x="{m-50}" y="{Y-37}" text-anchor="middle" class="bg" font-size="13" fill="#fff">ESTAMOS AQUÍ</text>')
     s.append(f'<path d="M{fin} {Y+22}V{Y-44}" stroke="{T}" stroke-width="5"/><path d="M{fin+2} {Y-44}h52l-12 13 12 13h-52z" fill="{O}" stroke="{T}" stroke-width="3"/><text x="{fin-19}" y="{Y+46}" class="bg" font-size="14.5">Final</text><text x="{fin-19}" y="{Y+64}" font-size="12" fill="#5a5168">Lanzamiento</text>')
     return f'<svg viewBox="40 24 1040 322" width="100%">{"".join(s)}</svg>'
@@ -73,7 +73,7 @@ def pagina():
     pct = f"{100*h/n:.0f}"
     # Un canal sin pendientes no se dibuja. `pausa`: lo que Simón sacó de la cuenta, dicho aparte para que el porcentaje no engañe.
     filas = "".join(f'<tr><td style="color:{t}">{cuenta[c]}</td><td>{e(d["falta"][c])}</td></tr>' for c, t in (("cod", A), ("arte", F), ("tel", "#b87b00")) if cuenta[c])
-    if d.get("fondo"): filas += f'<tr><td style="color:{F}">+</td><td>{e(d["falta"]["arte"])}</td></tr>'      # no está en las tareas contadas: se dice igual
+    if d["falta"].get("arte") and not cuenta["arte"]: filas += f'<tr><td style="color:{F}">+</td><td>{e(d["falta"]["arte"])}</td></tr>'      # no está en las tareas contadas: se dice igual
     pausa = f'<p style="margin-top:7px;font-size:12px;color:#5a5168"><b>En pausa, fuera de la cuenta:</b> {e(d["pausa"])}</p>' if d.get("pausa") else ""
     arte = f'<span><i style="border-color:{F}"></i>Falta arte</span>' if cuenta["arte"] else ""
     return f'''<!doctype html><meta charset="utf-8"><style>
