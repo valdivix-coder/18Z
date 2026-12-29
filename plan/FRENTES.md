@@ -26,6 +26,7 @@ La receta está en [LUCHADORES.md](LUCHADORES.md): con ella, cada uno sale más 
 | 2.2 Portada ✓ B154 | Entra entera en teléfono, tableta y computador |
 | 2.3 Selección que crece sola ✓ B159 | Nueve fichas hoy y doce después, sin tocar el diseño, y se tocan con el pulgar en el teléfono más chico |
 | 2.4 El Boris de espaldas en la intro | Códex entrega `intro/4-frente.png` ([pedido](../arte/PEDIDO-EL-BORIS.md)). **Falta recibirlo** |
+| 2.5 Selección de fierro y asfalto, en tres filas de cuatro | Códex entrega las siete piezas del [encargo nº 8](../arte/ENCARGO-8.md) y se integran. **Propuesta lista; falta que Simón la apruebe** |
 
 ### 3 · Reportajes, video e interferencias
 
@@ -54,7 +55,7 @@ La receta está en [LUCHADORES.md](LUCHADORES.md): con ella, cada uno sale más 
 2. **1.2 El Papito, 1.3 La Abuela, 1.4 La Fiera**, uno por entrega.
 3. **4.3 y 4.4**, con el elenco completo: así se mide y se corrige una sola vez.
 4. **3.5**, el repaso de los reportajes.
-5. 2.4 y 3.6 entran apenas lleguen sus dibujos.
+5. 2.4, 2.5 y 3.6 entran apenas lleguen sus dibujos.
 
 ## Pendiente, por decisión de Simón
 

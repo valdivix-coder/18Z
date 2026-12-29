@@ -1,6 +1,6 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**B159 · La Soa Jané pelea, y el plan por frentes (29 dic).** Simón: «no avances con nada que tenga que ver con las etapas que están cerradas […] Avanza con todo lo que tenga que ver con intro, con reportajes, video, interferencias, personajes, los poderes, las animaciones, fluidez». **Manda [FRENTES.md](FRENTES.md)**: cuatro frentes, 10 de 19 tareas y 103 de 143 piezas. **Va en el enlace de pruebas; la pública es la B158.**
+**B159 · La Soa Jané pelea, y el plan por frentes (29 dic).** Simón: «no avances con nada que tenga que ver con las etapas que están cerradas […] Avanza con todo lo que tenga que ver con intro, con reportajes, video, interferencias, personajes, los poderes, las animaciones, fluidez». **Manda [FRENTES.md](FRENTES.md)**: cuatro frentes, 10 de 20 tareas y 103 de 143 piezas. **Va en el enlace de pruebas; la pública es la B158.**
 
 - **La Soa Jané** entra a `PERSONAJES` con sus trece archivos: seis poses, marcha, retrato, cara, cuatro gestos, manos para la carta, cuerpo por piezas para las armas, ocho poses del Guaguazo y su objeto. La campaña, los guardados, el final y la postal la reciben sin cambios.
 - **La receta** para los otros tres está en [LUCHADORES.md](LUCHADORES.md): `python3 arte/maquetas/encargo7/integra.py luchador <id>` hace casi todo.
@@ -8,6 +8,8 @@
 - **La estocada con bate** (`HUNDE` en `game/cuerpos.js`): sus piernas bajan más que las de los demás y se abría un hueco en la cintura; el tronco baja 14 unidades con ellas. Es solo dibujo.
 - **Selección** (`COLS` y `vecino` en `inicio.html`): dos filas que crecen solas; si son impares, la de abajo va centrada. Las flechas a los lados recorren a todos y arriba y abajo cambian de fila.
 - **Sus veinte frases las escribí yo** (`arte/maquetas/encargo7/voces/soajane.json`): **falta que Simón las apruebe.**
+- **Sus manos** (`CALCE` en `herramientas/cuerpo.py`): vinieron un píxel fuera del pivote del elenco y el puño se confundía con la madera de la bazuca. Se calzan al armar la hoja.
+- **Propuesta para el ilustrador:** [ENCARGO-8.md](../arte/ENCARGO-8.md), la selección en tres filas de cuatro, de fierro y asfalto. **No se dibuja ni se programa hasta que Simón la apruebe.** La Camilita no tiene casilla: serían trece.
 - «Ganaste con» cuenta ahora sobre ocho.
 - **Pruebas:** nueva `test-luchadores` (24). Al día las que contaban ocho luchadores. @@REG@@
 - **Sin verificar:** un teléfono real.

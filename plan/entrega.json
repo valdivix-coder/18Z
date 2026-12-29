@@ -1,23 +1,23 @@
 {
  "fecha": "29 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "Los jefes y los cierres",
+ "titulo": "La Soa Jané ya pelea",
  "hecho": [
-  "Paco, El Emperador y La Vieja Lucía con cuerpo propio: cada ataque se anuncia con su pose.",
-  "El agente y la seguidora, dibujados. La sartén le cae en la gorra.",
-  "Tres cierres de etapa con el lugar al que llegaste.",
-  "Vida, daño y tiempos idénticos: se comparó la pelea paso a paso."
+  "La Soa Jané se elige y se juega entera: camina, pega, usa las seis armas y lanza su Guaguazo.",
+  "Comenta las veinte noticias con cuatro gestos suyos y lee la carta con sus manos.",
+  "La selección muestra nueve luchadores y crece sola hasta doce.",
+  "Plan nuevo en cuatro frentes, y propuesta para la selección de fierro y asfalto."
  ],
- "ahora": "B158 en el enlace de pruebas. La pública es la B157. Arte nuevo dentro del juego: 57 %.",
+ "ahora": "B159 en el enlace de pruebas. La pública es la B158. Plan: 10 de 20 tareas, 50 %. Arte: 72 %.",
  "falta": {
   "cod": "",
-  "arte": "Dos fases de arte por meter al juego. Siguen las Ramadas y la Gran Fonda.",
+  "arte": "Tres luchadores nuevos, el repaso de los reportajes y la fluidez.",
   "tel": "Seis mediciones en iPhone y Android: ahora con un botón."
  },
- "probar": "Termina la Alameda: Paco y el cierre nuevo. Los otros jefes: PRUEBAS, Gran Fonda.",
+ "probar": "Elige a La Soa Jané y mantén apretado el golpe: Guaguazo.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B158",
- "pausa": "La Camilita. Los cuatro luchadores nuevos ya están dibujados y entran en la fase 7.",
+ "boton": "JUGAR B159",
+ "pausa": "La Camilita. El Papito, La Abuela y La Fiera entran uno por entrega.",
  "cerradas": [
   "Ramadas",
   "Gran Fonda"
