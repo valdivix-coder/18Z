@@ -1,23 +1,23 @@
 {
  "fecha": "29 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "La Soa Jané ya pelea",
+ "titulo": "Dos luchadores nuevos ya pelean",
  "hecho": [
-  "La Soa Jané se elige y se juega entera: camina, pega, usa las seis armas y lanza su Guaguazo.",
-  "Comenta las veinte noticias con cuatro gestos suyos y lee la carta con sus manos.",
-  "La selección muestra nueve luchadores y crece sola hasta doce.",
-  "Plan nuevo en cuatro frentes, y propuesta para la selección de fierro y asfalto."
+  "La Soa Jané: camina, pega, usa las seis armas y lanza su Guaguazo.",
+  "El Papito: lo mismo, con Pañal sucio. Pega al caer y otra vez a los dos segundos.",
+  "El Papito esquiva silbando.",
+  "Los dos comentan las veinte noticias con sus gestos. Ya son diez para elegir."
  ],
- "ahora": "B159 en el enlace de pruebas. La pública es la B158. Plan: 10 de 20 tareas, 50 %. Arte: 72 %.",
+ "ahora": "B160 en el enlace de pruebas. La pública es la B158. Plan: 11 de 20 tareas, 55 %. Arte: 81 %.",
  "falta": {
   "cod": "",
-  "arte": "Tres luchadores nuevos, el repaso de los reportajes y la fluidez.",
+  "arte": "Dos luchadoras nuevas, el repaso de los reportajes y la fluidez.",
   "tel": "Seis mediciones en iPhone y Android: ahora con un botón."
  },
- "probar": "Elige a La Soa Jané y mantén apretado el golpe: Guaguazo.",
+ "probar": "Elige a El Papito y mantén apretado el golpe. Después esquiva, con sonido.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B159",
- "pausa": "La Camilita. El Papito, La Abuela y La Fiera entran uno por entrega.",
+ "boton": "JUGAR B160",
+ "pausa": "La Camilita. La Abuela y La Fiera entran una por entrega.",
  "cerradas": [
   "Ramadas",
   "Gran Fonda"
