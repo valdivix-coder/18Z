@@ -8,7 +8,7 @@
 - **`espejo`** en `MARCAS`: desde qué columna se copia el costado sano de la chaqueta. **`CALCE`** ahora también agranda: sus manos vinieron un 7 % más chicas que las del elenco. **`HUNDE`** cierra su cintura en la estocada.
 - **Sus veinte frases las escribí yo** (`voces/papito.json`): **falta que Simón las apruebe**, igual que las de La Soa Jané.
 - `test-gestos` mide arriba y abajo por las filas que se ven, no por un salto fijo de cuatro.
-- **Pruebas:** @@R160@@
+- **Pruebas:** regresión completa, 72 grupos y 5.133 comprobaciones. Falló una vez `test-fonda` (el reloj del audio, muestreado en el instante cero): se corrigió la espera, no la exigencia. Mutaciones: caen las 11. Memoria en WebKit: Metro 902 MB, tope 1.000. Sello `9f6e01ee3dd9`.
 
 **B159 · La Soa Jané pelea, y el plan por frentes (29 dic).** Simón: «no avances con nada que tenga que ver con las etapas que están cerradas […] Avanza con todo lo que tenga que ver con intro, con reportajes, video, interferencias, personajes, los poderes, las animaciones, fluidez». **Manda [FRENTES.md](FRENTES.md)**: cuatro frentes, 10 de 20 tareas y 103 de 143 piezas. **Va en el enlace de pruebas; la pública es la B158.**
 
