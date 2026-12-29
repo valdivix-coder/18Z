@@ -1,6 +1,6 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**B155 · El arte del encargo 7, fase 3: el día que se descompone (29 dic).** Simón: «Sí a las dos, empieza con la fase 3» (los gestos y comentarios de Falsate, y pedir El Boris de espaldas). **Va en el enlace de pruebas; la pública es la B154.** Plan y porcentaje: [INTEGRACION-7.md](INTEGRACION-7.md): **66 de 157 piezas, 42 %**.
+**B156 · El arte del encargo 7, fase 3: el día que se descompone (29 dic).** Simón: «Sí a las dos, empieza con la fase 3» (los gestos y comentarios de Falsate, y pedir El Boris de espaldas). **Va en el enlace de pruebas; la pública es la B154.** Plan y porcentaje: [INTEGRACION-7.md](INTEGRACION-7.md): **66 de 157 piezas, 42 %**.
 
 - **Noticieros** (`game/historia.js`, `historia.css`): 18:40, 20:15, 21:03, 21:50 y 22:30 con sus láminas, y la carta de ajuste al perder la señal. Lo que se mueve lo hace el código: las zetas del que duerme, la luz de la cámara que filma el suelo, el micrófono que tiembla y el conductor, que termina demasiado cerca. A las 22:30 el atril está vacío: ya no salen zombies detrás.
 - **Cambio de canal** (0,42 s, igual que antes): nieve nueva, las bandas de la B143 y un apagón de seis máscaras que cierra la pantalla en un punto. **Lo de antes queda a la vista hasta ese punto** (`.h-capa.antes`), pero la página ya es la nueva para el toque, para el lector de pantalla y para las pruebas. Al llegar al estudio, a la cadena y a la señal perdida asoma un cuadro escondido (`OCULTO`).
@@ -10,7 +10,8 @@
 - **Caras y voces** (`VOCES`): cuatro reacciones por luchador, una por página. Pedrito, La Mami y Falsate dicen sus veinte frases propias. No habla por ellos ni el narrador (`NADIE`) ni un luchador nuevo que use su cuerpo. El Boris no tiene gestos y sigue con su retrato.
 - **El final no se tocó** (está en pausa): por eso siguen `congreso-02`, `podio`, `moneda` y `ramadas`. Lo que ya no se usa está en `arte/maquetas/vispera/`.
 - **Se integra con** `python3 arte/maquetas/encargo7/integra.py historia`.
-- **Pruebas:** nueva `test-voces` (41). `test-historia` y `test-laminas`, al día. @@
+- **Pruebas:** nueva `test-voces` (43). `test-historia` y `test-laminas`, al día. @@
+- **La B155 duró unos minutos en pruebas.** La regresión mostró una falla rara: el botón «volver» de la selección, corrido 34 px. El fondo nuevo (B154) es más ancho que la pantalla, y `overflow:hidden` recorta pero deja correr la escena. Pasaba también en el marco del juego y en las hojas de la historia. Ahora es `overflow:clip`. **La pública (B154) todavía lo tiene.**
 - **Sin verificar:** un teléfono real.
 
 **B154 · El arte del encargo 7, fase 2: la primera impresión (29 dic).** Simón: «Actualiza el estado y sigue avanzando con la tarea más estratégica» y «Cuando termines esta tarea, publica lo que consideres listo». **Publicada en `main` el 29 de diciembre, con autorización de Simón** («Públicalo en el enlace estable […] el que ya tengo instalado»): la pública pasa de la B151 a la B154 y trae todo lo hecho en pruebas desde la B144. Las Ramadas y la Gran Fonda siguen cerradas (`ETAPAS_LISTAS=2`). Antes se comprobó el salto en el mismo sitio: 48 de 48 partidas guardadas en la B151 se abren iguales, y el juego instalado toma la versión entera al volver a abrirlo. Plan, porcentaje y decisiones: [INTEGRACION-7.md](INTEGRACION-7.md): **31 de 157 piezas, 20 %**.

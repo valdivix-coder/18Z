@@ -24,7 +24,7 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 
 <!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="game/pantalla.js?v=155"></script>
+<script src="game/pantalla.js?v=156"></script>
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
 <meta property="og:title" content="18-Z: Zombies en el 18">
@@ -49,9 +49,9 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/portada-01.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=155">
-<link rel="stylesheet" href="historia.css?v=155">
-<link rel="preload" href="demo.js?v=155" as="script">
+<link rel="stylesheet" href="demo.css?v=156">
+<link rel="stylesheet" href="historia.css?v=156">
+<link rel="preload" href="demo.js?v=156" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -123,7 +123,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #stage{
   position:fixed;left:50%;top:50%;width:960px;height:540px;will-change:width;
   transform-origin:50% 50%;transform:translate(-50%,-50%);
-  background:#0b0509;overflow:hidden;
+  background:#0b0509;overflow:hidden;overflow:clip;
   box-shadow:0 0 0 2px #000,0 0 70px rgba(0,0,0,.95),0 0 130px rgba(255,110,30,.14);
 }
 
@@ -278,7 +278,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 /* ===================================================================
    SELECCION DE PERSONAJE
    =================================================================== */
-#pg-sel{position:absolute;inset:0;overflow:hidden;background:#0d0716;opacity:0;visibility:hidden}
+/* B156 · `clip`, no solo `hidden`: lo que sobresale (el fondo mide más que la pantalla) se recorta igual, pero nada puede correr la escena hacia el lado. `hidden` queda para los navegadores antiguos */
+#pg-sel{position:absolute;inset:0;overflow:hidden;overflow:clip;background:#0d0716;opacity:0;visibility:hidden}
 #pg-sel.on{opacity:1;visibility:visible}
 /* B154 · El escenario se corre para que el foco caiga justo donde se para el elegido (#choice), y crece desde ahí: sus pies nunca se salen de la luz */
 #selBg{position:absolute;left:calc(81.6% - 1054px);top:-67px;width:1382px;height:583px;max-width:none;transform-origin:1054px 395px;
@@ -357,7 +358,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cta" disabled>▶ JUGAR</button><button id="roster" disabled hidden></button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
     <button id="nueva" hidden>HAY UNA VERSIÓN NUEVA · <b>ACTUALIZAR</b></button>
-    <button id="credits" disabled hidden><b>PRUEBAS · B155</b><br>ELEGIR NIVEL</button>
+    <button id="credits" disabled hidden><b>PRUEBAS · B156</b><br>ELEGIR NIVEL</button>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -423,7 +424,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <button id="retry">REINTENTAR</button><button id="omitir" hidden>OMITIR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
       <!-- El numero de version vive aqui, en la pausa: la portada queda limpia. Tres toques encima abren la medicion del aparato. -->
-      <small id="version">18Z · NEURALIA · B155</small>
+      <small id="version">18Z · NEURALIA · B156</small>
     </section>
     <button type="button" id="mirar" hidden></button>
     <div id="lectura" role="dialog" aria-modal="true" aria-label="Lectura: toca para seguir" hidden>
@@ -469,8 +470,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="game/intro.js?v=155"></script>
-<script src="identidad.js?v=155"></script>
+<script src="game/intro.js?v=156"></script>
+<script src="identidad.js?v=156"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -1762,7 +1763,7 @@ $("closeAlbum").onclick=closeAlbum;
 document.addEventListener("keydown",e=>{if(!$("album").hidden&&e.key==="Escape"){e.preventDefault();closeAlbum();}});
 alTocar($("skip"),function(){wakeAudio(); A.pick(); toTitle();});
 alTocar($("enableAudio"),function(){wakeAudio();});
-const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=155";s.onload=ok;s.onerror=no;document.head.append(s);});
+const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=156";s.onload=ok;s.onerror=no;document.head.append(s);});
 if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
   const menu=document.createElement('dialog');
   menu.id='niveles';
@@ -2090,32 +2091,32 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=155"></script>
-<script src="game/zombis.js?v=155"></script>
-<script src="game/entradas.js?v=155"></script>
-<script src="game/cercos.js?v=155"></script>
-<script src="game/fuego.js?v=155"></script>
-<script src="game/patrio.js?v=155"></script>
-<script src="game/calle.js?v=155"></script>
-<script src="game/stages.js?v=155"></script>
-<script src="game/metro.js?v=155"></script>
-<script src="game/equipo.js?v=155"></script>
-<script src="game/armas.js?v=155"></script>
-<script src="game/cuerpos.js?v=155"></script>
-<script src="game/andenes.js?v=155"></script>
-<script src="game/publico.js?v=155"></script>
-<script src="game/ramadas.js?v=155"></script>
-<script src="game/jefes.js?v=155"></script>
-<script src="game/cabina.js?v=155"></script>
-<script src="game/fonda.js?v=155"></script>
-<script src="game/finales.js?v=155"></script>
-<script src="game/cuadros.js?v=155"></script>
-<script src="game/aliados.js?v=155"></script>
-<script src="game/estatua.js?v=155"></script>
-<script src="game/laminas.js?v=155"></script>
-<script src="game/poderes.js?v=155"></script>
-<script src="game/nuevos.js?v=155"></script>
-<script src="game/horda.js?v=155"></script>
-<script src="game/ritmo.js?v=155"></script>
-<script src="demo.js?v=155"></script>
+<script src="game/historia.js?v=156"></script>
+<script src="game/zombis.js?v=156"></script>
+<script src="game/entradas.js?v=156"></script>
+<script src="game/cercos.js?v=156"></script>
+<script src="game/fuego.js?v=156"></script>
+<script src="game/patrio.js?v=156"></script>
+<script src="game/calle.js?v=156"></script>
+<script src="game/stages.js?v=156"></script>
+<script src="game/metro.js?v=156"></script>
+<script src="game/equipo.js?v=156"></script>
+<script src="game/armas.js?v=156"></script>
+<script src="game/cuerpos.js?v=156"></script>
+<script src="game/andenes.js?v=156"></script>
+<script src="game/publico.js?v=156"></script>
+<script src="game/ramadas.js?v=156"></script>
+<script src="game/jefes.js?v=156"></script>
+<script src="game/cabina.js?v=156"></script>
+<script src="game/fonda.js?v=156"></script>
+<script src="game/finales.js?v=156"></script>
+<script src="game/cuadros.js?v=156"></script>
+<script src="game/aliados.js?v=156"></script>
+<script src="game/estatua.js?v=156"></script>
+<script src="game/laminas.js?v=156"></script>
+<script src="game/poderes.js?v=156"></script>
+<script src="game/nuevos.js?v=156"></script>
+<script src="game/horda.js?v=156"></script>
+<script src="game/ritmo.js?v=156"></script>
+<script src="demo.js?v=156"></script>
 </body></html>

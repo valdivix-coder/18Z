@@ -2,7 +2,7 @@
  "nota": "Avance de la integración del encargo 7. Una pieza va en `listas` solo cuando se ve en el juego y su fase pasó las pruebas. Los números son los del índice del ilustrador (arte/entregas/relevo-7/INDICE.md). Lo dibuja herramientas/integracion.py.",
  "fecha": "29 de diciembre de 2026",
  "titulo": "El arte nuevo entra al juego",
- "estado": "Fases 1 a 3 listas. La 3, en el enlace de pruebas (B155).",
+ "estado": "Fases 1 a 3 listas. La 3, en el enlace de pruebas (B156).",
  "sigue": "Fase 4 · La Alameda y sus zombies",
  "dibujadas": 162,
  "pedidas": 163,

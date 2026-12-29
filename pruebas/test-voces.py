@@ -97,6 +97,16 @@ with sync_playwright() as pw:
             c = q.evaluate("[...document.querySelectorAll('.h-live .h-av')].map(e=>{const [x,y]=getComputedStyle(e).backgroundPosition.split(' ').map(parseFloat);return Math.round(x*3/100)+Math.round(y/100)*4+1})"); ok(c == [8, 5, 2, 8, 4, 5, 7, 1], "en el chat cada quien lleva su cara, y a los contagiados se les nota", c)
         q.context.close()
 
+    # ---------- nada se corre hacia el lado (B156) ----------
+    q = nueva(); CORRE = "ids=>ids.filter(i=>{const e=$(i);e.scrollLeft=99;e.scrollTop=99;const r=e.scrollLeft||e.scrollTop;e.scrollLeft=e.scrollTop=0;return r})"
+    q.evaluate("SEL.entrar(true)"); q.wait_for_timeout(500); r = q.evaluate("(()=>{const p=$('pg-sel'),x=back.getBoundingClientRect().x;slots.children[7].scrollIntoView({block:'center',inline:'center'});return [p.scrollWidth>p.clientWidth,Math.abs(back.getBoundingClientRect().x-x)]})()"); c = q.evaluate(CORRE, ["stage", "pg-sel"])
+    ok(not c and r[1] < .01, "la selección no se corre, aunque su fondo sea más ancho", [c, r]); q.context.close()
+    q = nueva(); q.evaluate(ABRE, ["pedrito", "intro", 0]); c = []
+    for i in range(6):
+        if i: q.evaluate("Historia.avanzar()"); q.wait_for_timeout(480)
+        c += q.evaluate(CORRE, ["stage", "lectura", "lecHoja"])
+    ok(not c, "ninguna hoja de la historia se corre, aunque su lámina sea más grande", c); q.context.close()
+
     # ---------- movimiento reducido ----------
     q = nueva(reduced_motion="reduce"); q.evaluate(ABRE, ["lamon", "intro", 4]); q.wait_for_timeout(400); q.evaluate("Historia.avanzar()"); r = q.evaluate("[document.querySelectorAll('.h-capa').length,getComputedStyle(lecEstatica).display,getComputedStyle(document.querySelector('.h-conductor')).backgroundPosition,lectura.getAnimations({subtree:true}).length]")
     ok(r == [1, "none", "0px 100%", 0] or r == [1, "none", "0% 100%", 0], "con movimiento reducido el canal cambia de una vez, y el conductor queda mirando fijo", r); q.context.close()

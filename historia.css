@@ -4,13 +4,13 @@
 @font-face{font-family:Barlow18;font-weight:800;src:url(assets/vispera/barlow-condensed-latin-800-normal.woff2);font-display:swap}
 @font-face{font-family:Sangre18;src:url(assets/vispera/covered-by-your-grace-latin-400-normal.woff2);font-display:block}
 @font-face{font-family:Titular18;font-weight:900;src:url(assets/vispera/playfair-display-latin-900-normal.woff2);font-display:swap}
-#lectura{position:absolute;inset:0;z-index:40;overflow:hidden;background:#07060c;color:#fff;font:700 22px/1.2 Barlow18,"Arial Narrow",sans-serif;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none}
+#lectura{position:absolute;inset:0;z-index:40;overflow:hidden;overflow:clip;background:#07060c;color:#fff;font:700 22px/1.2 Barlow18,"Arial Narrow",sans-serif;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none}
 #arena #lectura{pointer-events:auto}      /* gana a `#report~*`: tambien se lee desde la pausa */
 #lectura[hidden]{display:none}
 :where(#lectura *){box-sizing:border-box;margin:0}
 /* el sonido se puede apagar tambien leyendo: se va a la esquina y los rotulos le dejan sitio */
 #stage.leyendo #tools{right:16px!important;top:14px!important;z-index:45}#stage.leyendo #sndBtn{width:60px!important;height:60px!important}
-#lecHoja{position:absolute;inset:0;overflow:hidden}
+#lecHoja{position:absolute;inset:0;overflow:hidden;overflow:clip}
 #lecPie{position:absolute;right:16px;bottom:12px;z-index:9;display:flex;gap:10px}
 #stage #lecPie button{min-height:58px;padding:0 20px;border-radius:9px;font:17px Bungee,sans-serif;background:#110e21f2;color:#fff6db;border:2px solid #ffe1ad;letter-spacing:0}
 #stage #lecPie button[hidden]{display:none}
