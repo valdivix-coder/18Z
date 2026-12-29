@@ -1,5 +1,7 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**Llegó el arte del encargo 7 (29 dic).** Simón: «Impleméntalas, si es necesario hacerlo por fase, planifícalo […] consúltame para poder comenzar […] dame indicadores de porcentaje». El plan por fases, el porcentaje y lo que falta decidir están en [INTEGRACION-7.md](INTEGRACION-7.md). **Todavía no hay nada integrado: espera su visto bueno.**
+
 **B152 · El logo definitivo de Neuralia en la apertura (28 dic).** Pedido de Simón: «si puedes ajustarlo la imagen que se muestra en el juego de 18Z también reemplázalo». **Va en el enlace de pruebas, sobre la B150. La pública es la B151, con esta misma firma y nada más.**
 
 - **Solo cambian los trazos de la firma** (`#casa` en `inicio.html`), copiados con `herramientas/firma.py` desde la guía 2.7 de la marca. Las letras de NEURALIA son Montserrat ExtraBold sin retoques: los pies de las A terminan en punta y ya no en un corte recto. La bajada va en DM Sans SemiBold y entra 6 unidades por lado (antes, Medium y 2). La marea, sus tiempos y el resto del documento son idénticos.

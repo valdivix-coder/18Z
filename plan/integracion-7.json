@@ -1,0 +1,18 @@
+{
+ "nota": "Avance de la integración del encargo 7. Una pieza va en `listas` solo cuando se ve en el juego y su fase pasó las pruebas. Los números son los del índice del ilustrador (arte/entregas/relevo-7/INDICE.md). Lo dibuja herramientas/integracion.py.",
+ "fecha": "29 de diciembre de 2026",
+ "titulo": "El arte nuevo entra al juego",
+ "estado": "Plan listo. Falta tu visto bueno para empezar.",
+ "sigue": "Fase 1 · Los poderes que ya se juegan",
+ "dibujadas": 157, "pedidas": 163, "publicadas": 0,
+ "listas": [],
+ "fases": [
+  {"nombre": "Los poderes que ya se juegan", "trae": "Tarot, billetes, Lanitas y Rayos", "piezas": "108-118"},
+  {"nombre": "La primera impresión", "trae": "Banderas, comida, intro, portada y selección", "piezas": "001 010-028"},
+  {"nombre": "El día que se descompone", "trae": "Noticias, interferencia, Semanario y diarios", "piezas": "006-008 029-053 119 120"},
+  {"nombre": "La Alameda y sus zombies", "trae": "Fachadas, caos, vecinos y golpes", "piezas": "127 128 132-134 149-160"},
+  {"nombre": "Los jefes y los cierres", "trae": "Paco, El Emperador, Lucía y tres cierres", "piezas": "005 129-131 161-163"},
+  {"nombre": "Las Ramadas y la Gran Fonda", "trae": "El parque, los vendedores, la cueca y los músicos", "piezas": "009 136-148"},
+  {"nombre": "Los cuatro luchadores nuevos", "trae": "La Soa Jané, El Papito, La Abuela y La Fiera", "piezas": "004 055-106"}
+ ]
+}
