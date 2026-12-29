@@ -4,10 +4,10 @@
 //   · Con el billete saluda: mira, hace una venia y mueve la mano. Mientras saluda, todos los zombis dejan de atacar y la miran; cuando termina, vuelven.
 //   · Es invisible para ellos: no está entre los rivales ni entre los blancos, así que nadie la ataca, y quien juega tampoco puede pegarle.
 //   · Se puede repetir mientras queden billetes. Cuántos se dejaron viaja en el control (`safe.propina`), igual que el vuelto.
-// B143: las diez poses son del ilustrador (arte/entregas/alameda/estatua.png); el cajón y el tarro siguen siendo provisionales. La hoja y CUADROS los
-// escribe `python3 arte/maquetas/encargo5/integra.py`. No editar a mano entre las marcas.
+// B143: las diez poses son del ilustrador (arte/entregas/alameda/estatua.png); desde la B157, también el cajón, el tarro y el billete (`estatua-cosas.png`).
+// La hoja y CUADROS los escribe `python3 arte/maquetas/encargo7/integra.py calle`, a partir de la de la B143. No editar a mano entre las marcas.
 const Estatua=(()=>{
-  /*estatua*/const CUADROS={"quieta0":[0,0,148,445,-25.2,-177.6,2.5],"quieta1":[150,0,148,445,-25.2,-177.6,2.5],"mira0":[300,0,148,445,-25.2,-177.6,2.5],"venia0":[165,447,167,423,-26.4,-168.8,2.5],"venia1":[334,447,177,396,-28.0,-158.0,2.5],"saluda0":[450,0,202,445,-46.8,-177.6,2.5],"saluda1":[654,0,152,445,-26.8,-177.6,2.5],"saluda2":[808,0,173,445,-35.2,-177.6,2.5],"saluda3":[983,0,192,445,-42.8,-177.6,2.5],"arregla":[0,447,163,445,-31.2,-177.6,2.5],"cajon":[0,894,132,59,-33,-27.5,2],"tarro0":[134,894,48,48,-12,-22,2],"tarro1":[184,894,53,72,-13,-34,2]};/*fin*/
+  /*estatua*/const CUADROS={"quieta0":[0,0,148,445,-25.2,-177.6,2.5],"quieta1":[150,0,148,445,-25.2,-177.6,2.5],"mira0":[300,0,148,445,-25.2,-177.6,2.5],"venia0":[165,447,167,423,-26.4,-168.8,2.5],"venia1":[334,447,177,396,-28.0,-158.0,2.5],"saluda0":[450,0,202,445,-46.8,-177.6,2.5],"saluda1":[654,0,152,445,-26.8,-177.6,2.5],"saluda2":[808,0,173,445,-35.2,-177.6,2.5],"saluda3":[983,0,192,445,-42.8,-177.6,2.5],"arregla":[0,447,163,445,-31.2,-177.6,2.5],"cajon":[64,894,166,76,-33.2,-30.1,2.5],"tarro0":[232,894,54,71,-10.8,-28.4,2.5],"tarro1":[0,894,62,90,-12.4,-36.0,2.5],"billete":[288,894,82,39,-16.4,-8.0,2.5]};/*fin*/
   const LUGAR={x:2440,y:394},CERCA={x:80,y:52},DURA=372,MIRAN=[16,348],CAJON=24,TARRO={x:50,y:10},TALLA=1.16;      // un poco más grande que quien pelea: tiene que verse por encima de la gresca
   // El saludo, por pasos: [hasta, cuadro]. La mano va y viene a tirones, como un robot.
   const GUION=[[26,'quieta1'],[64,'mira0'],[82,'venia0'],[128,'venia1'],[146,'venia0'],[318,'saluda'],[346,'arregla'],[DURA,'quieta0']],MANO=[0,1,2,3];
@@ -34,9 +34,9 @@ const Estatua=(()=>{
     ctx.restore();
   }
   // El billete que vuela de la mano al tarro, en los primeros pasos.
-  function billete(ctx,q,desde,x,y,z){
+  function billete(ctx,hoja,q,desde,x,y,z){
     if(!saluda(q)||q.k>22)return;const u=q.k/22,X=desde.x+(x+TARRO.x*TALLA*z-desde.x)*u,Y=desde.y+(y-22*TALLA*z-desde.y)*u-70*u*(1-u);
-    ctx.save();ctx.translate(X,Y);ctx.rotate(Math.sin(u*9)*.5);ctx.fillStyle='#120c1e';ctx.fillRect(-17,-10,34,20);ctx.fillStyle='#4bab6f';ctx.fillRect(-14,-7,28,14);ctx.fillStyle='#d8ffe4';ctx.beginPath();ctx.arc(0,0,4.5,0,7);ctx.fill();ctx.restore();
+    ctx.save();ctx.translate(X,Y);ctx.rotate(Math.sin(u*9)*.5);pinta(ctx,hoja,'billete',0,0,1);ctx.restore();
   }
   return {LUGAR,CERCA,DURA,MIRAN,nueva,saluda,hechiza,cerca,paso,deja,cuadro,dibuja,billete,get CUADROS(){return CUADROS;}};
 })();

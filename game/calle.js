@@ -2,59 +2,52 @@
 //
 // ES SOLO FONDO: nada de esto choca, estorba, se guarda ni cuenta para la pelea. Va detrás de la franja donde se pelea (381 a 467) y lo que hay en el
 // suelo es plano y opaco, para que no se confunda con lo que se recoge. Se mueve por pasos: la pausa lo congela. El fuego cambia de forma, no de
-// brillo —nada parpadea—, y con movimiento reducido queda quieto. La micro y los autos salen de `python3 arte/maquetas/alameda/caos.py`; es arte
-// provisional: lo reemplazan las piezas `alameda/caos-…` del encargo nº 5.
+// brillo —nada parpadea—, y con movimiento reducido queda quieto.
+// B157: todo lo botado, los puestos de la vereda, el humo y los papeles son del ilustrador (encargo nº 7). `calle-01` y PIEZAS los escribe
+// `python3 arte/maquetas/encargo7/integra.py calle`: [x, y, ancho, alto, dx, dy], medido desde donde la pieza pisa. No editar a mano entre las marcas.
 const Calle=(()=>{
-  const PIEZAS={micro:[0,0,416,208],auto:[420,0,232,92],quemado:[656,0,213,84],humo:[873,0,96,96]};
+  /*piezas*/const PIEZAS={"micro":[[0,0,734,320,-266.3,-212.7]],"sillas":[[441,1433,358,153,-120.0,-104.9]],"volantines":[[0,1433,331,160,-109.4,-106.2]],"choque":[[0,856,1028,202,-346.1,-134.4]],"verde":[[0,1060,413,196,-138.0,-134.4]],"rojo":[[415,1060,371,195,-123.5,-133.7]],"tambores":[[1079,322,203,275,-65.9,-186.6]],"fonda":[[0,322,1077,280,-359.2,-186.6]],"patrulla":[[294,604,392,211,-129.1,-140.5]],"vallas":[[0,1595,377,145,-124.7,-96.5]],"mote":[[1031,1433,159,151,-52.5,-99.8]],"flores":[[898,1258,186,165,-61.8,-109.3]],"lustrabotas":[[333,1433,106,154,-35.5,-102.6]],"paradero":[[0,604,292,250,-97.2,-166.0]],"farol":[[688,604,115,209,-38.3,-138.9]],"escano":[[801,1433,228,152,-76.3,-100.7]],"quiosco":[[788,1060,190,192,-63.2,-127.4]],"sopaipillas":[[1192,1433,133,146,-44.3,-96.9]],"tele":[[733,1258,163,172,-54.3,-114.3],[980,1060,121,181,-40.3,-120.3],[1222,1060,139,175,-46.3,-116.3],[1103,1060,117,181,-38.9,-120.3]],"carro":[[0,1258,189,173,-62.9,-114.9],[191,1258,175,173,-58.3,-114.9],[368,1258,182,173,-60.9,-114.9],[552,1258,179,173,-59.6,-114.9]],"humo":[[1063,1595,32,35,-10.7,-20.7],[697,1595,48,62,-16.1,-38.7],[621,1595,74,89,-24.7,-56.7],[379,1595,88,124,-29.4,-80.1],[469,1595,78,121,-26.1,-81.4],[549,1595,70,115,-23.4,-83.4]],"volantin":[[747,1595,52,51,-17.3,-16.6],[801,1595,54,51,-18.0,-16.6],[857,1595,51,51,-16.0,-16.6],[910,1595,47,51,-16.0,-16.6],[959,1595,48,51,-16.0,-16.6],[1009,1595,52,51,-17.3,-16.6]],"papel":[[1097,1595,49,26,-16.9,-11.5],[1148,1595,32,26,-12.9,-11.5],[1182,1595,51,26,-18.2,-11.5],[1235,1595,41,26,-14.2,-11.5],[1278,1595,44,26,-15.6,-11.5],[1324,1595,39,26,-8.2,-11.5]]},DENS=1.5;/*fin*/
   const PIE=399,TINTA='#160d1b';
-  // [x del mundo, pieza, espejo, fuegos [dx, dy, tamaño], humo [dx, dy, tamaño]]. Las barricadas se dibujan aquí mismo.
+  // [x del mundo, pieza, espejo, fuegos [dx, dy, tamaño], humo [dx, dy, tamaño]]. Todo es dibujo: nada choca. La micro se queda en el Santa Lucía,
+  // porque desde su techo saltan dos; el choque va antes, frente a la Biblioteca. Entre 2330 y 2550 no va nada: es el lugar de la estatua viviente.
   const COSAS=[
-    [716,'barricada',0,[[4,-26,30]],[4,-60,24]],
-    [1540,'quemado',0,[[-50,-46,30]],[-50,-84,28]],
-    [1748,'auto',1,[[4,-56,38],[-62,-48,20]],[6,-96,36]],
-    [2716,'barricada',1,[[0,-26,38]],[0,-70,28]],
-    [3240,'quemado',0,[[-50,-46,34]],[-50,-84,30]],
-    [3700,'barricada',0,[[0,-26,36]],[0,-68,28]],
-    [4760,'micro',0,[[-172,-94,60],[-112,-102,32],[-186,-28,42],[-138,-174,46]],[-160,-200,50]],
-    [5970,'quemado',1,[[50,-46,34]],[48,-86,30]],
-    [6540,'barricada',0,[[-6,-26,36]],[-6,-66,28]],
-    [6900,'auto',0,[[-14,-56,44],[64,-40,22],[-84,-34,18]],[-8,-100,42]],
-    [7530,'quemado',1,[[50,-44,40],[-20,-56,24]],[48,-88,40]],
-    [7840,'barricada',1,[[2,-26,42]],[2,-70,32]],
-    [8416,'auto',1,[[10,-56,40]],[8,-98,38]],
-    [9130,'barricada',0,[[0,-26,40]],[0,-68,34]]
+    [716,'tambores',0,[[-20,-101,22],[38,-101,15]],null],
+    [1118,'sillas',0,[[-58,-34,26]],[-56,-62,24]],
+    [1586,'volantines',0,[],null],
+    [2068,'verde',0,[[92,-52,36],[60,-62,18]],[92,-84,30]],
+    [3526,'choque',0,[[1,-66,24]],[0,-86,34]],
+    [4760,'micro',0,[[-195,-104,42],[-154,-99,24],[-219,-35,26],[-175,-181,34]],[-96,-206,40]],
+    [5970,'rojo',1,[[-92,-52,38],[-62,-60,20]],[-92,-86,34]],
+    [6476,'sillas',1,[[54,-34,30]],[52,-64,26]],
+    [7452,'fonda',0,[[-314,-101,24],[-256,-101,16],[214,-101,20]],null],
+    [7976,'verde',0,[[92,-52,40],[58,-62,22]],[96,-86,24]],
+    [8363,'patrulla',0,[],null],
+    [9113,'vallas',0,[[56,-30,34]],[60,-66,28]]
   ];
+  // Los puestos de la vereda, sin nadie que los atienda. Van detrás de todo lo demás.
+  const PUESTOS=[[1732,'mote'],[2604,'farol'],[2721,'flores'],[2925,'lustrabotas'],[3078,'escano'],[3975,'quiosco'],[4300,'farol'],[5105,'paradero'],[5768,'sopaipillas'],[6850,'farol']];
   const TECHO=PIE-196;                            // por donde se camina arriba de la micro
   const h=n=>{const s=Math.sin(n*127.1+31.7)*43758.5453;return s-Math.floor(s);};
+  // Un recorte de la hoja: (x, y) es donde pisa. `n` puede ser el cuadro de una serie.
+  function pieza(ctx,hoja,que,x,y,k=1,n=0){const q=PIEZAS[que]?.[n];if(!hoja||!q)return;ctx.drawImage(hoja,q[0],q[1],q[2],q[3],x+q[4]*k,y+q[5]*k,q[2]/DENS*k,q[3]/DENS*k);}
+  const caja=que=>{const q=PIEZAS[que][0];return [q[4],q[5],q[2]/DENS,q[3]/DENS];};
+  // El humo nace chico, crece y se deshace: seis cuadros que van siempre hacia adelante. Tres bocanadas a la vez, así nunca se corta.
   function humo(ctx,hoja,x,y,t,paso,semilla){
-    if(!hoja)return;const [sx,sy,sw,sh]=PIEZAS.humo;
-    ctx.save();
-    for(let i=0;i<9;i++){
-      const u=(paso/330+i/9+semilla)%1,r=t*(.6+2.1*u),lado=Math.sin(u*7+i*1.7+semilla*9)*t*(.25+.7*u);
-      ctx.globalAlpha=.85*Math.min(1,u*9)*(1-u)**.8;
-      ctx.drawImage(hoja,sx,sy,sw,sh,x-u*u*t*3+lado-r,y-u*(y+50)-r,2*r,2*r);
-    }
+    if(!hoja)return;ctx.save();
+    for(let i=0;i<3;i++){const u=(paso/210+i/3+semilla)%1,n=Math.min(5,Math.floor(u*6));ctx.globalAlpha=.8*Math.min(1,u*8)*Math.min(1,(1-u)*3.2);pieza(ctx,hoja,'humo',x+Math.sin(i*2.1+semilla*9)*t*.2-u*t*.5,y+12-u*t*1.5,t/26*(1+u*.35),n);}
     ctx.restore();
-  }
-  function rueda(ctx,x,y,r){ctx.fillStyle=TINTA;ctx.beginPath();ctx.ellipse(x,y,r+3,r*.62+3,0,0,7);ctx.fill();ctx.fillStyle='#3b3040';ctx.beginPath();ctx.ellipse(x,y,r,r*.62,0,0,7);ctx.fill();ctx.fillStyle=TINTA;ctx.beginPath();ctx.ellipse(x,y,r*.5,r*.29,0,0,7);ctx.fill();ctx.strokeStyle='#6d5a70';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-1,r*.82,r*.48,0,Math.PI*1.1,Math.PI*1.8);ctx.stroke();}
-  function tabla(ctx,x,y,l,a,g,c){ctx.save();ctx.translate(x,y);ctx.rotate(g);ctx.fillStyle=TINTA;ctx.fillRect(-l/2-3,-a/2-3,l+6,a+6);ctx.fillStyle=c;ctx.fillRect(-l/2,-a/2,l,a);ctx.fillStyle='#ffffff2e';ctx.fillRect(-l/2,-a/2,l,3);ctx.restore();}
-  function barricada(ctx){
-    tabla(ctx,-30,-26,92,10,-.5,'#6e4a33');tabla(ctx,34,-24,96,10,.42,'#7d5638');
-    tabla(ctx,2,-30,120,11,-.06,'#c9b9a5');ctx.fillStyle='#a8352c';for(let i=-2;i<3;i++){ctx.beginPath();ctx.moveTo(i*24-8,-25);ctx.lineTo(i*24,-35);ctx.lineTo(i*24+10,-36);ctx.lineTo(i*24+2,-25);ctx.fill();}      // una valla de obra
-    for(const [x,y,r] of [[-40,-9,22],[42,-8,21],[0,-10,23],[-20,-26,20],[22,-25,19]])rueda(ctx,x,y,r);
   }
   // Cuánto hay de todo, según el tramo: en La Moneda recién empieza; en la plaza ya no queda nada en su lugar.
   const cuanto=x=>Math.max(.35,Math.min(1,.35+x/6800*.65));
   function fondo(ctx,r,hoja){                     // detrás del velo del atardecer: lo que hay parado en la calle
     const cam=Math.round(r.cam);Patrio.alameda(ctx,r,PIE-2);
+    for(const [mx,que] of PUESTOS){const x=mx-cam;if(x<-130||x>1090)continue;ctx.fillStyle='#120c1e7a';ctx.beginPath();ctx.ellipse(x,PIE-4,caja(que)[2]*.44,6,0,0,7);ctx.fill();pieza(ctx,hoja,que,x,PIE-4);}
     for(const [mx,que,al] of COSAS){
-      const x=mx-cam;if(x<-330||x>1290)continue;
-      ctx.save();ctx.translate(x,PIE);
-      ctx.fillStyle='#120c1e8c';ctx.beginPath();ctx.ellipse(que==='micro'?-10:0,0,que==='micro'?198:que==='barricada'?78:122,que==='micro'?13:9,0,0,7);ctx.fill();
-      if(al)ctx.scale(-1,1);
-      if(que==='barricada')barricada(ctx);
-      else if(hoja){const [sx,sy,w,al2]=PIEZAS[que];ctx.drawImage(hoja,sx,sy,w,al2,-Math.round(w/2),-al2+3,w,al2);}
-      ctx.restore();
+      const x=mx-cam;if(x<-430||x>1390)continue;
+      const [x0,,w]=caja(que);ctx.save();ctx.translate(x,PIE);if(al)ctx.scale(-1,1);
+      ctx.fillStyle='#120c1e8c';ctx.beginPath();ctx.ellipse(x0+w/2,-2,w*.47,que==='micro'?13:8,0,0,7);ctx.fill();
+      if(que==='fonda')Patrio.pinta(ctx,'flamea'+Patrio.cuadro(r.reducido?0:r.paso||0,mx),62,-186);      // la bandera de la fonda sigue en pie: es la misma de toda la calle
+      pieza(ctx,hoja,que,0,0);ctx.restore();
     }
   }
   function suelo(ctx,r){                          // vidrios, piedras y panfletos: planos, sin contorno claro
@@ -73,8 +66,8 @@ const Calle=(()=>{
     const cam=Math.round(r.cam),quieto=!!r.reducido,paso=quieto?0:r.paso||0,k=cuanto(cam+480);
     const g=ctx.createLinearGradient(0,170,0,398);g.addColorStop(0,'#ff6a1f00');g.addColorStop(1,'#ff6a1f'+Math.round(34*k).toString(16).padStart(2,'0'));ctx.fillStyle=g;ctx.fillRect(0,170,960,228);
     COSAS.forEach(([mx,que,al,fuegos,hu],i)=>{
-      const x=mx-cam,l=al?-1:1;if(x<-330||x>1290)return;
-      humo(ctx,hoja,x+hu[0]*l,PIE+hu[1],hu[2],paso,h(i));
+      const x=mx-cam,l=al?-1:1;if(x<-430||x>1390)return;
+      if(hu)humo(ctx,hoja,x+hu[0]*l,PIE+hu[1],hu[2],paso,h(i));
       fuegos.forEach(([dx,dy,t],j)=>{
         const fx=x+dx*l,fy=PIE+dy,s=i*3.1+j*1.7;
         Fuego.luz(ctx,fx,fy-t*.5,t*2.5);if(!j)Fuego.luz(ctx,x,PIE+6,t*3.1,.5);      // también se ilumina la calle
@@ -84,11 +77,10 @@ const Calle=(()=>{
     if(quieto)return;
     ctx.save();                                   // pavesas y papeles que se lleva el viento, siempre por detrás de quienes pelean
     for(let i=0;i<Math.round(22*k);i++){const u=(paso/(240+h(i)*220)+h(i+.4))%1;ctx.globalAlpha=.85*Math.sin(Math.PI*u);ctx.fillStyle=i%3?'#ff9a3c':'#ffd27a';const s=1.6+h(i+.7)*1.8;ctx.fillRect(((h(i+.2)*1100-cam*.6-u*150)%1100+1100)%1100-60,392-u*(150+h(i+.9)*200),s,s);}
-    for(let i=0;i<Math.round(9*k);i++){const v=1.1+h(i+5)*1.5,x=((h(i+6)*1200-cam-paso*v)%1200+1200)%1200-110,y=206+h(i+7)*150+Math.sin(paso*.031+i*2)*26,g=paso*.05*(i%2?1:-1)+i;
-      ctx.globalAlpha=.8;ctx.save();ctx.translate(x,y);ctx.rotate(g);ctx.scale(1,.35+.65*Math.abs(Math.sin(paso*.07+i)));ctx.fillStyle='#1a101e90';ctx.fillRect(-8,-5.5,16,11);ctx.fillStyle='#e6d7bd';ctx.fillRect(-7,-4.5,14,9);ctx.restore();}
+    for(let i=0;i<Math.round(9*k);i++){const v=1.1+h(i+5)*1.5,x=((h(i+6)*1200-cam-paso*v)%1200+1200)%1200-110,y=206+h(i+7)*150+Math.sin(paso*.031+i*2)*26;ctx.globalAlpha=.9;pieza(ctx,hoja,i%4?'papel':'volantin',x,y,1,(Math.floor(paso/9)+i)%6);}
     ctx.restore();
   }
   // Cuánto se oye el fuego desde aquí: manda la fogata más cercana, y las grandes se oyen de más lejos.
-  const lumbre=(r,p)=>Math.max(0,...COSAS.map(([x,,,f])=>f[0][2]/42*(1-Math.abs(x-r.cam-p.x)/620)));
-  return {fondo,suelo,fuego,lumbre,cuanto,COSAS,PIEZAS,TECHO,PIE};
+  const lumbre=(r,p)=>Math.max(0,...COSAS.filter(c=>c[3].length).map(([x,,,f])=>f[0][2]/42*(1-Math.abs(x-r.cam-p.x)/620)));
+  return {fondo,suelo,fuego,lumbre,cuanto,pieza,caja,COSAS,PUESTOS,PIEZAS,TECHO,PIE};
 })();

@@ -27,8 +27,8 @@ const uno=(x,y,o={})=>({x,y,face:Math.sign(p.x-x)||1,runner:false,heavy:false,gu
 const boton=()=>$('mirar').hidden?'':$('mirar').textContent.replace(/^ESPACIO  ·  /,'');
 """
 CUADROS = re.search(r"/\*estatua\*/const CUADROS=(\{.*?\});/\*fin\*/", (R / "game/estatua.js").read_text(encoding="utf-8")).group(1)
-HOJA, CALLE = Image.open(R / "assets/estatua-02.webp").convert("RGBA"), Image.open(R / "assets/alameda-chile-01.webp")
-ok((R / "assets/estatua-02.webp").stat().st_size < 270_000 and (R / "assets/alameda-chile-01.webp").stat().st_size < 230_000 and CALLE.size == (1254, 413), "las dos hojas son livianas y miden lo que el juego espera", [HOJA.size, CALLE.size])
+HOJA, CALLE = Image.open(R / "assets/estatua-03.webp").convert("RGBA"), Image.open(R / "assets/alameda-chile-02.webp")
+ok((R / "assets/estatua-03.webp").stat().st_size < 270_000 and (R / "assets/alameda-chile-02.webp").stat().st_size < 230_000 and CALLE.size == (1254, 413), "las dos hojas son livianas y miden lo que el juego espera", [HOJA.size, CALLE.size])
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox"]); fallos = []
@@ -99,8 +99,8 @@ with sync_playwright() as pw:
     r = run(pg, "frente();route.safe.propina=3;route.safe.deco={v:1,e:{M01:2,M03:2,M04:2,M05:2},c:PLATA.slice(),b:[]};route=via.create(hero.id,false,route.safe);return [route.propina,Alameda.billetes(route)];"); ok(r == [3, [500]], "al retomar quedan los billetes que quedaban", r)
 
     # ---------- 6 · la calle ----------
-    r = pg.evaluate("()=>[1200,2300,3300,4600,5400,6100,7000,8800].map(Alameda.lugar)")
-    ok(r == ["Galería BCD", "Universidad de Chile", "Biblioteca Nacional", "Santa Lucía", "El Kioskito", "GAM", "Plaza Baquedano", "Metro Baquedano"], "los lugares reales, en el orden en que están en la Alameda", r)
+    r = pg.evaluate("()=>[1200,2300,3300,4600,5400,6100,6800,7300,8800].map(Alameda.lugar)")
+    ok(r == ["Galería BCD", "Universidad de Chile", "Biblioteca Nacional", "Santa Lucía", "El Kioskito", "GAM", "Universidad Católica", "Plaza Baquedano", "Metro Baquedano"], "los lugares reales, en el orden en que están en la Alameda", r)
     fuente = (R / "game/stages.js").read_text(encoding="utf-8"); est = [(int(x), n) for x, n in re.findall(r"\[(\d+),'([^']+)'", re.search(r"const estaciones=\[(.*?)\n  \];", fuente, re.S).group(1))]
     ok([n for _, n in est] == ["La Moneda", "Universidad de Chile", "Santa Lucía", "Universidad Católica", "Baquedano"], "las cinco estaciones de verdad, en orden", est)
     sep = [b_[0] - a[0] for a, b_ in zip(est, est[1:])]; ok(min(sep) >= 1300, "entre una estación y la siguiente hay más de una pantalla de calle", sep)
@@ -109,7 +109,7 @@ with sync_playwright() as pw:
     ok(not r[1] and r[2] < 420, "la pelea del Centro es ahí mismo, y nada que se rompa queda encima de la estatua", r)
 
     # ---------- 7 · el dibujo ----------
-    r = pg.evaluate("Estatua.CUADROS"); ok(len(r) == 13 and all(q[0] + q[2] <= HOJA.width and q[1] + q[3] <= HOJA.height and HOJA.crop((q[0], q[1], q[0] + q[2], q[1] + q[3])).getchannel("A").getbbox() for q in r.values()), "cada cuadro existe y tiene dibujo", r)
+    r = pg.evaluate("Estatua.CUADROS"); ok(len(r) == 14 and all(q[0] + q[2] <= HOJA.width and q[1] + q[3] <= HOJA.height and HOJA.crop((q[0], q[1], q[0] + q[2], q[1] + q[3])).getchannel("A").getbbox() for q in r.values()), "cada cuadro existe y tiene dibujo", r)
     r = run(pg, "const v=[],s=[];for(let k=0;k<Estatua.DURA;k++){const n=Estatua.cuadro({k},0,false);if(v.at(-1)!==n)v.push(n);s.push(Estatua.cuadro({k},0,true));}return [v,[...new Set(s)],v.every(n=>Estatua.CUADROS[n])];")
     ok(r[0][:6] == ["quieta1", "mira0", "venia0", "venia1", "venia0", "saluda0"] and r[0][-2:] == ["arregla", "quieta0"] and {"saluda0", "saluda1", "saluda2", "saluda3"} <= set(r[0]) and r[2], "mira el tarro, hace la venia, mueve la mano, se arregla la corona y vuelve a su pose", r[0])
     ok([n for n in r[1] if n.startswith("saluda")] == ["saluda0"], "con movimiento reducido saluda con la mano quieta", r[1])

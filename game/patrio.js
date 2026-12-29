@@ -26,7 +26,7 @@ const Patrio=(()=>{
     pinta(ctx,gastada?'gastada':'flamea'+cuadro(paso,semilla),x,pie-alto+62);
   }
   /* La Alameda del 17: entre mástil y mástil, una guirnalda. [desde, hasta, tira]. Más allá de la Plaza ya no quedan enteras. */
-  const TRAMOS=[[1694,1950,'banderines'],[2470,3110,'triangulos'],[3830,4470,'banderines'],[5290,5930,'triangulos'],[6960,7600,'banderines']],GASTADAS=6900,ALTO=268;
+  const TRAMOS=[[1694,1886,'banderines'],[2470,3110,'triangulos'],[3830,4470,'banderines'],[5290,5930,'triangulos'],[7780,8100,'banderines']],GASTADAS=6900,ALTO=268;
   function alameda(ctx,r,pie=397){
     if(!hoja)return;const cam=Math.round(r.cam),paso=r.reducido?0:r.paso||0;
     for(const [a,b,n] of TRAMOS){

@@ -25,8 +25,8 @@ const salvo=()=>{p.hp=100;p.inv=9;p.hurt=0;};
 const uno=(x,y,o={})=>({x,y,face:Math.sign(p.x-x)||1,runner:false,heavy:false,guard:false,traza:null,hp:36,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0,...o});
 """
 MAPA = re.search(r"const COSAS=\[(.*?)\n  \];", (R / "game/calle.js").read_text(encoding="utf-8"), re.S).group(1)
-HOJA = Image.open(R / "assets/caos-01.webp").convert("RGBA")
-ok((R / "assets/caos-01.webp").stat().st_size < 80_000 and HOJA.getpixel((2, 2))[3] == 0, "la hoja del caos es liviana y recortada", HOJA.size)
+HOJA = Image.open(R / "assets/calle-01.webp").convert("RGBA")
+ok((R / "assets/calle-01.webp").stat().st_size < 620_000 and HOJA.getpixel((2, 2))[3] == 0, "la hoja del caos es liviana y recortada", HOJA.size)
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox"]); fallos = []
@@ -46,7 +46,7 @@ with sync_playwright() as pw:
     # ---------- 1 · nadie aparece de golpe ----------
     for via in ("alameda", "ramadas", "fonda"):
         abre(pg, via)
-        r = run(pg, "const id='" + via + """';const malos=[],n={borde:0,suelo:0,tapa:0,techo:0,baile:0};
+        r = run(pg, "const id='" + via + """';const malos=[],n={borde:0,suelo:0,tapa:0,techo:0,baile:0,ventana:0};
           for(let i=0;i<via.sectors.length;i++)for(let ola=1;ola<=via.sectors[i].waves.length;ola++){
             const vistos=new Set(),antes=new Map();pelea(id,i,ola);
             for(let t=0;t<900&&(reserve.length||foes.length);t++){
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
           }
           return [malos.slice(0,6),n];""")
         ok(not r[0] and r[1]["borde"] > 5, via + ": todos llegan desde fuera del cuadro o de algo que ya se veía, y ninguno ataca mientras llega", r)
-        if via == "alameda": ok(r[1]["suelo"] >= 4 and r[1]["tapa"] >= 2 and r[1]["techo"] >= 2, "en la Alameda además se levantan de la vereda, salen de las alcantarillas y saltan de la micro", r[1])
+        if via == "alameda": ok(r[1]["suelo"] >= 4 and r[1]["tapa"] >= 2 and r[1]["techo"] >= 2 and r[1]["ventana"] == 0, "en la Alameda además se levantan de la vereda, salen de las alcantarillas y saltan de la micro", r[1])
         if via == "fonda": ok(r[1]["baile"] == 6 and r[1]["techo"] == 5 and r[1]["suelo"] >= 1, "en la Fonda salen de la pista de cueca, saltan el mesón y la tarima, y se levantan del piso", r[1])
     abre(pg, "combinacion"); r = run(pg, "pelea('combinacion',0,1);return foes.map(e=>[e.x,e.entra]);")
     ok(all(q[0] in (-80, 1040) and q[1] in (60, 900) for q in r) and r, "en Los Héroes también entran caminando", r)
@@ -99,7 +99,7 @@ with sync_playwright() as pw:
         pelea('alameda',1,1);foes=[];reserve=[];const e=uno(560,421,{nace:{de,t,x0:560,y0:203}});delete e.push;foes=[e];f(e);paso(14,()=>{salvo();});o.push([e.hp,Number.isFinite(e.x),e.x]);p.eq=null;proy=[];expl=[];cards=[];}return o;""")
     ok(all(x[0] == 36 and x[1] and x[2] == 560 for x in q), "tampoco lo tocan un lingote, el poder ni una explosión, y no se corre de su lugar", q)
     ok(r == [[18, True], [36, False], [18, True], [36, False], [18, True], [18, True], [36, False], [18, True]], "se le pega en cuanto se ve: el golpe lo levanta; bajo la tapa, en el aire o a media vuelta de cueca todavía no", r)
-    r = run(pg, """const c=via.create(hero.id,false);const m=Calle.COSAS.find(q=>q[1]==='micro'),w=Calle.PIEZAS.micro,out=[];
+    r = run(pg, """const c=via.create(hero.id,false);const m=Calle.COSAS.find(q=>q[1]==='micro'),w=[0,0,...Calle.caja('micro').slice(2)],out=[];
       for(const ola of [1,2]){pelea('alameda',2,ola);paso(300,()=>{salvo();return foes.some(e=>e.nace?.de==='techo');});const e=foes.find(e=>e.nace?.de==='techo'),x=route.cam+e.nace.x0;out.push(x>m[0]-w[2]/2+40&&x<m[0]+w[2]/2-20,e.nace.y0>Calle.PIE-w[3]&&e.nace.y0<Calle.PIE-w[3]+40);}
       const t=via.tapas(c);return [out,t.length>=3,t.every(q=>q.desde===null)];""")
     ok(r == [[True] * 4, True, True], "los que saltan parten de arriba de la micro, y las tapas parten cerradas", r)
@@ -177,13 +177,12 @@ with sync_playwright() as pw:
     ok(all(x[2] and x[1] <= 1 for x in r["true"]) and 25 < media(r["true"]) < 200, "quien se mueve y esquiva la termina, y ahora le cuesta", r["true"])
 
     # ---------- 4 · el caos es solo fondo ----------
-    r = pg.evaluate("()=>[Calle.PIEZAS,Calle.COSAS,Calle.PIE,Alameda.muro,Alameda.bcd,Alameda.boca,Alameda.portadas.length,Alameda.decorado.map(d=>[d.x,d.y,d.id])]")
+    r = pg.evaluate("()=>[Calle.PIEZAS,[...Calle.COSAS.map(c=>{const b=Calle.caja(c[1]);return [c[0],c[1],c[2]?-b[0]-b[2]:b[0],b[2]];}),...Calle.PUESTOS.map(c=>{const b=Calle.caja(c[1]);return [c[0],c[1],b[0],b[2]];})],Calle.PIE,Alameda.muro,Alameda.bcd,Alameda.boca,Alameda.portadas.length,Alameda.decorado.map(d=>[d.x,d.y,d.id])]")
     P, C, PIE, muro, bcd, boca = r[:6]
-    ok(all(x + w <= HOJA.width and y + h <= HOJA.height for x, y, w, h in P.values()) and all(HOJA.crop((x, y, x + w, y + h)).getchannel("A").getbbox() for x, y, w, h in P.values()), "cada recorte de la hoja existe y tiene dibujo", [P, HOJA.size])
-    ancho = lambda q: P[q][2] / 2 if q in P else 76
-    libre = lambda a, z: [c[:2] for c in C if c[0] + ancho(c[1]) > a and c[0] - ancho(c[1]) < z]
+    ok(all(x + w <= HOJA.width and y + h <= HOJA.height and HOJA.crop((x, y, x + w, y + h)).getchannel("A").getbbox() for l in P.values() for x, y, w, h, *_ in l), "cada recorte de la hoja existe y tiene dibujo", [P, HOJA.size])
+    libre = lambda a, z: [c[:2] for c in C if c[0] + c[2] + c[3] > a and c[0] + c[2] < z]
     ok(not libre(muro["x"], muro["x"] + muro["w"]) and not libre(bcd["x"], bcd["x"] + bcd["w"]) and not libre(boca - 190, boca + 190), "ni los diarios, ni el letrero, ni la bajada del Metro quedan tapados", [libre(muro["x"], muro["x"] + muro["w"]), libre(bcd["x"], bcd["x"] + bcd["w"]), libre(boca - 190, boca + 190)])
-    ok(len(C) >= 10 and sum(c[0] > 4500 for c in C) >= 5 and any(c[1] == "micro" for c in C) and MAPA.count("\n") >= 10, "hay algo destruido en toda la calle, y más cerca de la plaza", len(C))
+    ok(len(C) >= 10 and sum(c[0] > 4500 for c in C) >= 5 and any(c[1] == "micro" for c in C) and MAPA.count("\n") >= 10 and not libre(2330, 2550), "hay algo destruido en toda la calle, y más cerca de la plaza", len(C))
     abre(pg, "alameda")
     pinta = "const foto=()=>{next=0;draw();return ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data;};const dif=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>24)n++;return n/(a.length/4);};"
     r = run(pg, pinta + "pelea('alameda',3,1);foes=[];reserve=[];const a=foto(),b=foto();steps+=18;const c=foto();return [dif(a,b),dif(a,c)];")

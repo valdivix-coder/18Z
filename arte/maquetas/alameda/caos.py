@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """El caos provisional de la Alameda (B141): una micro destrozada y dos autos quemados, recortados del arte propio que ya estaba en assets/ruta05.webp.
-`python3 arte/maquetas/alameda/caos.py` escribe assets/caos-01.webp. Lo reemplazan las piezas `alameda/caos-…` del encargo nº 5 cuando lleguen.
+`python3 arte/maquetas/alameda/caos.py` escribe assets/caos-01.webp. Fuera del juego desde la B157. Lo reemplazaron las piezas `alameda/caos-…` del encargo nº 7.
 El fuego y el humo no van aquí: los dibuja y los mueve game/calle.js."""
 import os
 import numpy as np

@@ -26,7 +26,7 @@ const solo=(x=480)=>{cancelAnimationFrame(frame);clearInput();assisted=false;rou
 const espia=(o,k,f)=>{const v=o[k],l=[];o[k]=function(...a){l.push(f?f(...a):1);return v.apply(this,a);};return [l,()=>{o[k]=v;}];};
 const cuadro=()=>{next=0;draw();next=1e9;};
 """
-PESO = {"estatua-02": 270, "alcantarilla-01": 140, "guitarrazo-01": 300, "acorde-01": 300, "v17-01": 90, "vispera/0812-fondo-01": 320, "vispera/0812-gente-01": 120, "vispera/rasgado-01": 430, "vispera/lechuga-01": 160, "vispera/conductores-04": 80, "vispera/insolito-01": 330, "vispera/ruido-01": 90, "vispera/apagon-01": 40, "vispera/vitrina-01": 220}
+PESO = {"estatua-03": 270, "alcantarilla-01": 140, "guitarrazo-01": 300, "acorde-01": 300, "v17-01": 90, "vispera/0812-fondo-01": 320, "vispera/0812-gente-01": 120, "vispera/rasgado-01": 430, "vispera/lechuga-01": 160, "vispera/conductores-04": 80, "vispera/insolito-01": 330, "vispera/ruido-01": 90, "vispera/apagon-01": 40, "vispera/vitrina-01": 220}
 ok(all((R / f"assets/{n}.webp").stat().st_size < k * 1024 for n, k in PESO.items()), "ninguna hoja pesa de más", {n: (R / f"assets/{n}.webp").stat().st_size // 1024 for n in PESO})
 JS = (R / "game/laminas.js").read_text(encoding="utf-8")
 T = json.loads(re.sub(r"(\w+):", r'"\1":', re.search(r"/\*laminas\*/const T=(\{.*?\});/\*fin\*/", JS).group(1)))

@@ -76,10 +76,10 @@ def congreso():
     return "".join(o) + zombi("at", 850, 300, 172) + zombi("p1", 250, 312, 166, True) + capa("background:radial-gradient(circle at 50% 30%,#0000 40%,#1a0710b0)")
 
 def moneda(noche=False):
-    return tile("alameda-centro", 2, 1254, 1.021, extra="height:422px;") + suelo(420) + (NOCHE if noche else capa("background:linear-gradient(#3a1a6a66,#0000 60%,#1a0a2a88)"))
+    return tile("alameda-centro-02", 2, 1254, 1.021, extra="height:422px;") + suelo(420) + (NOCHE if noche else capa("background:linear-gradient(#3a1a6a66,#0000 60%,#1a0a2a88)"))
 
 def plaza():
-    return tile("alameda-oriente", 420, 1254, 1.021, extra="height:420px;") + suelo(418) + NOCHE + fuego(170, 400, 230, 130) + fuego(1100, 396, 220, 120) + fuego(800, 390, 120, 60, .7)
+    return tile("alameda-oriente-02", 420, 1254, 1.021, extra="height:420px;") + suelo(418) + NOCHE + fuego(170, 400, 230, 130) + fuego(1100, 396, 220, 120) + fuego(800, 390, 120, 60, .7)
 
 def podio():
     foco = "".join(f'<div style="position:absolute;left:{x}px;top:-60px;width:300px;height:520px;background:linear-gradient(#fff6cf88,#fff6cf00 88%);clip-path:polygon({p});mix-blend-mode:screen"></div>' for x, p in ((330, "0 0,14% 0,100% 100%,40% 100%"), (650, "86% 0,100% 0,60% 100%,0 100%")))

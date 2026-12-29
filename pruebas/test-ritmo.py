@@ -54,7 +54,7 @@ with sync_playwright() as pw:
     # ---------- cada lugar ----------
     L = pg.evaluate("()=>{const o={},q=A.cue;for(const c of ['tunel','fonda','ramadas','cerro','cenizas']){A.cue=c;A.lugar();o[c]=A.lumbre;}A.cue='cerro';A.lugar(.9);o.cerca=A.lumbre;A.lugar(0);o.lejos=A.lumbre;A.cue='tunel';A.lugar(0);o.t=A.lumbre;A.cue=q;A.lugar();return o}")
     ok(L["tunel"] == 0 == L["t"] and L["tunel"] < L["fonda"] < L["ramadas"] < L["cerro"] <= L["lejos"] < L["cerca"] and L["cenizas"] == 1, "sin fuego en el Metro; en la calle se oye más mientras más cerca está; la portada sigue igual", L)
-    V = pg.evaluate("()=>{const f=(cam,x)=>Calle.lumbre({cam},{x}),g=(cam,x)=>Ramadas.lumbre({cam},{x});return [f(1748-480,480),f(1748-480,480+300),f(5365-480,480),g(2320-480,480),g(700,480)]}")
+    V = pg.evaluate("()=>{const f=(cam,x)=>Calle.lumbre({cam},{x}),g=(cam,x)=>Ramadas.lumbre({cam},{x});return [f(2068-480,480),f(2068-480,480+300),f(5365-480,480),g(2320-480,480),g(700,480)]}")
     ok(V[0] > .85 and .3 < V[1] < V[0] and V[2] < .2 and .6 < V[3] < .8 and V[4] == 0, "manda la fogata más cercana, en la Alameda y en las parrillas", V)
     INI = (R / "inicio.html").read_text(encoding="utf-8"); fuera = re.findall(r"every\([\d.,]+,function\(\)\{ if\((afuera\(\)|en\(\"\w+\"\)&&pelea\(\))\)", INI)
     ok(fuera.count("afuera()") == 3 and len(fuera) == 7, "sirenas, helicópteros y estallidos quedan en la calle; gotas, grillos y copas, cada uno en su lugar", fuera)

@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory() as d:
     try:
         r = [zombi.integrar(c, str(EJ)) for c in (*zombi.fichas(), "huaso", "nadie")]
     finally: sys.stdout = viejo
-    ok(r[:-1] == [[]] * 9 and "no está en LISTA" in r[-1][0], "integra a los ocho y rechaza un nombre que no existe", r)
+    ok(r[:-1] == [[]] * 13 and "no está en LISTA" in r[-1][0], "integra a los doce y rechaza un nombre que no existe", r)
     ok((d / "assets/zombi-huaso-02.webp").exists() and zombi.datos()["huaso"].startswith("{hoja:'zombi-huaso-02'"), "una segunda entrega usa un nombre de archivo nuevo, por la caché")
     CON = (d / "zombis.js").read_text(); WEBP = (d / "assets/zombi-huaso-01.webp").read_bytes()
     zombi.JS, zombi.RAIZ = real
@@ -93,17 +93,17 @@ with sync_playwright() as pw:
         for(const s of V[k].sectors)for(const w of s.waves)for(const r of w){const rol=r.role||r;if(rol==='paco')continue;const z=r.traza||(['suelo','tapa'].includes(r.de)?null:Zombis.elige(rol))||'siempre';u[z]=c.sale[z]=(c.sale[z]||0)+1;if(z!=='siempre'&&!Zombis.LISTA[z].papel.includes(rol))c.mal.push([z,rol]);}
         c.falta.push(...c.casa.filter(z=>!u[z]));}
       await Zombis.trae('practica',carga);o.practica={sale:Object.fromEntries(Zombis.gente.map(z=>[z.id,1])),casa:[],falta:[],mal:[],max:2};return o;}"""
-    o = pg.evaluate(SIM); tipicos = {"huaso", "china"}
+    o = pg.evaluate(SIM); tipicos = {"huaso", "china"}; SIEMPRE = {"oficinista", "obrero"}
     ok(all(not tipicos & set(o[v]["sale"]) for v in o if v != "fonda") and tipicos <= set(o["fonda"]["sale"]), "en 40 partidas, ningún traje típico sale de la Gran Fonda", {v: list(o[v]["sale"]) for v in o})
-    ok(all(not o[v]["falta"] for v in ("metro", "linea2", "ramadas", "fonda")), "en cada partida salen TODOS los de la casa", {v: o[v]["falta"][:3] for v in o})
+    ok(all(not o[v]["falta"] for v in ("alameda", "metro", "linea2", "ramadas", "fonda")), "en cada partida salen TODOS los de la casa", {v: o[v]["falta"][:3] for v in o})
     ok(all(not o[v]["mal"] for v in o), "nadie sale con un papel que no es suyo", {v: o[v]["mal"][:3] for v in o})
     forasteros = {v: set(o[v]["sale"]) - set(o[v]["casa"]) - {"siempre"} for v in ("alameda", "metro", "ramadas", "fonda")}
-    ok(forasteros["alameda"] == set(L) - tipicos and forasteros["ramadas"] == set(L) - tipicos - {"flaite", "flaita"} and {"flaite", "flaita", "borracho"} == forasteros["metro"] and len(forasteros["fonda"]) == 5, "los demás se turnan: con las partidas, todos visitan los otros lugares", forasteros)
+    ok(forasteros["alameda"] == set(L) - tipicos - {"repartidor", "sopaipillas", *SIEMPRE} and forasteros["ramadas"] == set(L) - tipicos - {"flaite", "flaita", *SIEMPRE} and {"flaite", "flaita", "borracho", "repartidor", "sopaipillas"} == forasteros["metro"] and len(forasteros["fonda"]) == 7 and not any(z in o[v]["sale"] for v in o for z in SIEMPRE), "los demás se turnan: con las partidas, todos visitan los otros lugares", forasteros)
     ok(all(o[v]["sale"].get("siempre", 0) > 0 for v in ("alameda", "metro", "ramadas", "fonda")), "el oficinista y el obrero siguen apareciendo")
-    ok(all(o[v]["max"] <= (3 if v == "alameda" else 2) for v in o) and all(len(o[v]["casa"]) + o[v]["max"] <= 5 for v in o), "dos visitas por etapa, y tres solo en la Alameda, donde no vive nadie: nunca más de cinco trajes cargados (memoria)", {v: o[v]["max"] for v in o})
-    # B133: la Alameda no tiene zombis propios. Cinco de cada seis eran el oficinista o el obrero; ahora la mitad es gente distinta.
+    ok(all(o[v]["max"] <= 2 for v in o) and all(len(o[v]["casa"]) + o[v]["max"] <= 5 for v in o), "dos visitas por etapa: nunca más de cinco trajes cargados, aparte de los dos de siempre (memoria)", {v: o[v]["max"] for v in o})
+    # B157: en la Alameda viven dos, el repartidor y la de las sopaipillas (Simón, 29 dic). Hasta la B132 cinco de cada seis eran el oficinista o el obrero.
     al = o["alameda"]["sale"]; parte = 1 - al["siempre"] / sum(al.values())
-    ok(o["alameda"]["casa"] == [] and .36 <= parte <= .55, "en la Alameda, casi la mitad de los zombis no son los de siempre", round(parte, 2))
+    ok(set(o["alameda"]["casa"]) == {"repartidor", "sopaipillas"} and not o["alameda"]["falta"] and .4 <= parte <= .62, "en la Alameda salen siempre los dos de la casa, y la mitad o algo más no son los de siempre", [round(parte, 2), al])
     distraidos = sum(al.get(z, 0) for z in ("escolar", "escolara")) / sum(al.values())
     ok(0 < distraidos <= 1 / 6, "y los que miran el celular no pasan de uno en seis: la pelea no se ablanda", round(distraidos, 3))
     ok(all(sum(o[v]["sale"].get(z, 0) for z in o[v]["casa"]) > .5 * sum(o[v]["sale"].values()) for v in ("metro", "ramadas", "fonda")), "la mitad o más son de la casa")
@@ -113,12 +113,14 @@ with sync_playwright() as pw:
     NACE = "reset();mode='fight';wave=0;foes=[];reserve=[];route.locked=true;for(const role of ['walk','runner','heavy'])reserve.push({role,edge:1,at:0,y:421});reinforce();"
     con = run(pg, NACE + "return foes")
     ok([e["traza"] for e in con].count(None) == 0 and {e["traza"] for e in con} <= {"huaso", "china", "borracho"}, "en la Fonda nacen los de la Fonda", [e["traza"] for e in con])
-    VE = """const o=[],q=ctx.drawImage;ctx.drawImage=function(i,...a){if(a.length===8)o.push([i===Zombis.pinta('huaso',0,1).img?'traje':i===art[2]?'siempre':'otro',Zombis.DATOS.huaso.r.findIndex(b=>b.join()===a.slice(0,4).join()),a[7]]);return q.call(this,i,...a);};
+    VE = """const o=[],q=ctx.drawImage;ctx.drawImage=function(i,...a){if(a.length===8)o.push([i===Zombis.pinta('huaso',0,1).img?'traje':i===Zombis.base.oficinista?'siempre':i===Zombis.base.obrero?'obrero':'otro',Zombis.DATOS.huaso.r.findIndex(b=>b.join()===a.slice(0,4).join()),a[7]]);return q.call(this,i,...a);};
       try{return ["","e.stride=.25","e.stride=.45","e.stride=.65","e.wind=.3","e.warn=9;e.runner=true","e.attack=.1","e.dash=9","e.traza=null","e.traza='fantasma'","e.traza=null;e.attack=.1"].map(s=>{const e={traza:'huaso',x:600,y:421,hp:36,face:-1,cool:9,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0};(new Function('e',s))(e);o.length=0;sprite(e);return o[o.length-1];});}finally{ctx.drawImage=q}"""
     v = run(pg, VE)
     ok([x[:2] for x in v[:8]] == [["traje", n] for n in (0, 1, 2, 3, 4, 4, 5, 5)], "cuatro pasos, aviso y ataque: cada momento usa su celda", v[:8])
     ok(abs(v[0][2] - 172) < 1 and v[6][2] < v[0][2], "mide lo que dice su ficha, y al agacharse no se estira", [v[0], v[6]])
-    ok(v[8][0] == "otro" and v[9][0] == v[8][0] and v[10] == ["siempre", -1, v[10][2]], "sin traje, o con uno que no cargó, se dibuja el zombi de siempre", v[8:])
+    ok([x[0] for x in v[8:]] == ["siempre"] * 3 and [x[1] for x in v[8:]] == [0, 0, 5] and abs(v[8][2] - 162) < 1, "sin traje, o con uno que no cargó, sale el oficinista, con sus propias poses", v[8:])
+    w = run(pg, VE.replace("huaso',x:600", "fantasma',heavy:true,x:600")); ok(w[0][:2] == ["obrero", 0] and abs(w[0][2] - 169) < 1 and w[4][1] == 4, "y si es de los pesados, el obrero", w[:5])
+    w = run(pg, "const b=Zombis.base,g={...b};for(const k in b)delete b[k];try{" + VE + "}finally{Object.assign(b,g)}"); ok(w[8][0] == "otro" and w[10][0] == "otro" and w[8][2] > 150, "si tampoco llegaron esas dos hojas, queda el dibujo de siempre: nadie se vuelve invisible", w[8:])
     ok(not pg.fallos, "sin errores", pg.fallos[:3])
     pasajero = [(abre(pg, "metro"), run(pg, "foes=[];levantarPasajero({x:645,y:392});return foes[0].traza"))[1], (abre(pg, "linea2"), run(pg, "foes=[];embestidaDeApagon();return foes[0].traza"))[1]]
     ok(all(z in ("escolar", "escolara", "senora") for z in pasajero), "el pasajero que se levanta y el del apagón también son del Metro", pasajero)
