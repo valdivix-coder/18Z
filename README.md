@@ -104,7 +104,7 @@ sistema. Nada de esto se nota desde el escritorio, así que lo vigila `chk-icono
 ## Ajustes 05.1
 
 - En combate, fit usa visualViewport y el margen seguro de cada borde. La altura pequeña del navegador móvil limita el crecimiento al ocultar barras. Desde B126 la página NO se amplía (`game/pantalla.js`): los golpes seguidos la agrandaban y el teléfono se quedaba sin memoria. El selector y la portada conservan escala de lectura.
-- El logo cae con un relámpago y su trueno desde B140 (`python3 herramientas/trueno.py` → `assets/trueno.mp3`). La animación `stamp` de `demo.css` pega en el mismo instante. La intro va a 60 cuadros (`arte/maquetas/intro/intro60.py` → `assets/apertura-60.mp4`) y se toca desde la memoria.
+- El logo cae con un relámpago y su trueno desde B140 (`python3 herramientas/trueno.py` → `assets/trueno.mp3`). La animación `stamp` de `demo.css` pega en el mismo instante. Desde la B154 la intro son 19 dibujos que se mueven por capas (`python3 arte/maquetas/encargo7/integra.py intro` → `assets/intro/` y `game/intro.js`).
 - Al abrir, la marea de Neuralia llena su firma una vez y queda fija (`python3 herramientas/firma.py carpeta-de-la-marca`). Todo el dibujo, con la bajada, es el oficial de la marca y va copiado: si la marca cambia, hay que volver a correrlo. El texto de la pantalla usa DM Sans (`assets/dmsans-licencia.txt`).
 - A02 se ejecuta solo en pruebas/test-medicion.py. Mide hasta la llamada de dibujo del primer contacto visual, no hasta que el panel físico emite luz. No se transmiten datos. Las frecuencias de prueba son sintéticas. Probar rotación, dos dedos, barras móviles y aplicación instalada en teléfonos reales antes del cierre I01.
 

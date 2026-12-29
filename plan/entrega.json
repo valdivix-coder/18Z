@@ -8,14 +8,14 @@
   "Una sola bandera, bien hecha, en todo el juego. También guirnaldas, volantines y comida.",
   "El combate no cambió: ni daño, ni tiempos, ni controles."
  ],
- "ahora": "B154 en el enlace de pruebas. La pública es la B151. Arte nuevo dentro del juego: 20 %.",
+ "ahora": "B154 es la pública y la de pruebas. Arte nuevo dentro del juego: 20 %.",
  "falta": {
   "cod": "",
   "arte": "Cinco fases de arte por meter al juego. Sigue el día que se descompone.",
   "tel": "Seis mediciones en iPhone y Android: ahora con un botón."
  },
  "probar": "Mira la intro completa, elige a cada luchador y camina la Alameda hasta la plaza.",
- "enlace": "https://18-z-pruebas.vercel.app/",
+ "enlace": "https://18-z.vercel.app/",
  "boton": "JUGAR B154",
  "pausa": "La Camilita. Los cuatro luchadores nuevos ya están dibujados y entran en la fase 7.",
  "cerradas": [
