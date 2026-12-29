@@ -77,6 +77,8 @@ with sync_playwright() as pw:
     # ---------- 3 · los jefes ----------
     fonda(pg)
     ok({"emperador-01.webp", "lucia-01.webp", "gente-01.webp"} <= set(pg.pedidas) and not pg.evaluate("Jefes.tiene('paco')"), "en la Gran Fonda, los jefes y su gente; a Paco se le suelta")
+    r = pg.evaluate("[['emperador',1],['lucia',1],['agente',1],['seguidora',1]].map(([s,i])=>{const c=Jefes.cuerpo(s,i,1),k=Jefes.cuerpo(s,i,.8);return [Math.round(c.alto),c.h,Math.round(k.alto/c.alto*100)];})")
+    ok(all(abs(a - h) <= 9 and k == 80 for a, h, k in r) and [h for _, h, _ in r] == [236, 236, 182, 182], "y así se dibujan en la pelea: ni más grandes ni más chicos, y se achican al alejarse", r)
     r = run(pg, CUAL + "const e=foes.find(o=>o.jefe),d=route.duelo,o={};e.x=600;p.x=330;for(const [n,t] of [['aviso0',0],['aviso',53],['carga0',54],['carga',89],['sinaire0',90],['sinaire',233],['desfila',300]])o[n]=cual('emperador',()=>{d.t=t;d.llama=undefined;e.stride=0;});o.paso=cual('emperador',()=>{e.stride=.21;});o.llama=cual('emperador',()=>{d.t=236;d.llama=steps;});return o;")
     ok(r == {"aviso0": [2], "aviso": [2], "carga0": [3], "carga": [3], "sinaire0": [5], "sinaire": [5], "desfila": [0], "paso": [1], "llama": [4]}, "El Emperador: bastón, carga, sin aire, chasquido y desfile, justo en sus pasos", r)
     r = run(pg, CUAL + "const d=route.duelo;p.inv=1e9;foes=foes.filter(o=>o.jefe);reserve=[];d.t=234;d.llama=undefined;tick();const a=[d.llama!=null];d.t=Jefes.EMPERADOR.ciclo+233;d.llama=undefined;foes.push(...[0,1].map(i=>({x:200+i*400,y:421,hp:36,face:1,agente:true,cool:9,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0})));reserve=[];tick();tick();a.push(d.llama!=null);return a;")
