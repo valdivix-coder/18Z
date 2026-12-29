@@ -1,5 +1,18 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B154 · El arte del encargo 7, fase 2: la primera impresión (29 dic).** Simón: «Actualiza el estado y sigue avanzando con la tarea más estratégica» y «Cuando termines esta tarea, publica lo que consideres listo». **Va en el enlace de pruebas; la pública es la B151.** Plan, porcentaje y decisiones: [INTEGRACION-7.md](INTEGRACION-7.md): **31 de 157 piezas, 20 %**.
+
+- **La intro ya no es un video** (`game/intro.js`): cuatro planos del ilustrador en 19 piezas que se mueven por capas, solo con `transform` y `opacity`. La bandera flamea y al volantín se le corta el hilo; la foto con el oficinista detrás; la horda frente a La Moneda; los siete de espaldas. Se maneja igual que el video (`vid.play`, `currentTime`, `ended`), así que el resto del arranque no cambió. Dura lo mismo (7,467 s) y pesa menos (2,3 MB contra 2,8).
+- **Memoria de la intro:** las 19 llegan antes de partir, sin abrir. Cada plano se abre poco antes de verse y se suelta al pasar: nunca hay más de dos. Lo que va pegado a un borde (bandera, volantín, manos) se corre con el ancho de la pantalla.
+- **La portada** (`#portada`, `portada-01`): los cuatro lienzos vienen en blanco y lo que dicen es letra viva. En 16:9 el cuarto queda cortado por el borde y se deja sin texto. El fuego que titila se calcula del mismo dibujo; ni el género crema ni las manos verdes cuentan como fuego.
+- **La selección** (`seleccion-01`, `iconos-01`): el escenario se corre para que el foco caiga donde se para el elegido, y se quitó el doble oscurecido. Cada uno muestra el icono de su poder. El Boris usa su arbolito (de `poderes-02`); La Mami, la estrella, porque su poder está en pausa.
+- **Lo chileno, uno solo** (`game/patrio.js`, `patrio-01`, `comida-01`): banderas, guirnaldas, volantines, adornos y comida, en la Alameda, las Ramadas y la Gran Fonda. La bandera nunca se dibuja al revés; pasada la Plaza Baquedano, está gastada. Es solo fondo. Si las hojas no llegan se ve lo de siempre y se juega igual.
+- **Se integra con** `python3 arte/maquetas/encargo7/integra.py intro | seleccion | patrio`.
+- **Fuera de `assets/`:** el video `apertura-60.mp4` (se rehace con `arte/maquetas/intro/intro60.py`) y su cuadro fijo, que vive en `arte/maquetas/intro/`. `sel-bg` se queda: lo usa la postal.
+- **Dos fallas que encontraron las pruebas:** repetir la intro no partía, porque ya no quedaba ningún plano abierto; y al cambiar el ancho de la pantalla, los nombres se ajustaban con el ancho anterior.
+- **Pruebas:** nueva `test-patrio` (30). `test-casa`, `test-portada`, `test-cortes`, `test-ramadas`, `test-sw` y `chk-arte` miran ahora la intro por capas, los lienzos y las guirnaldas nuevas. @@
+- **Sin verificar:** un teléfono real.
+
 **B153 · El arte del encargo 7, fase 1: los poderes que ya se juegan (29 dic).** Simón: «Sí, empieza con la fase 1 y apruebo los gestos de Tatán». **Va en el enlace de pruebas; la pública es la B151.** El plan por fases, el porcentaje y lo que falta decidir están en [INTEGRACION-7.md](INTEGRACION-7.md): **11 de 152 piezas, 7 %**.
 
 - **Cinco poderes con sus poses** (`LAMINA` y `posePoder()` en `demo.js`, `Laminas.pose` y `POSE` en `game/laminas.js`): Pedrito baraja y suelta el abanico; Tatán abre el terno lleno de fajos y espera la segunda tanda con los brazos arriba; La Tía Evelyn saca las madejas del canasto y las tira como en los palitroques; El Toño domina el rayo y Falsate lo agradece. Es la misma idea del Guitarrazo, ahora para seis. **Ningún número cambió.**
