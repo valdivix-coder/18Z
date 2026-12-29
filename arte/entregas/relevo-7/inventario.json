@@ -1,6 +1,6 @@
 {
   "corte": {
-    "arte": "39b63c3f5d5ef2b8dc06eca12817e640905dce19",
+    "arte": "a7afbb79b1c8a50e451a4c7f70694a6c3ed872b2",
     "motor": "1150cc1545b94fd8fe3b1d88e5f335756d4780f8",
     "main": "3b4864bb4aad3a795d3b46c339a2c1d06481af81"
   },
@@ -5481,12 +5481,12 @@
           1
         ]
       },
-      "bytes": 1555361,
-      "sha256": "b962233010373d0a01db3942e2cc9552c7e24d4a92a1ce6220bcac1f38f62fab",
-      "git_blob": "3e4cadf0a49e8c39a423d890ccec1571cb513ba2",
-      "ultimo_cambio": "39b63c3f5d5ef2b8dc06eca12817e640905dce19",
+      "bytes": 1571673,
+      "sha256": "631bcec78c3d5141cf9d185aa38edd6e9bfd8bc53ff8b7d4812768a4c8ce9d9d",
+      "git_blob": "9ed7e84e44aa878cb1cd6fbd3a3075b599952d57",
+      "ultimo_cambio": "a7afbb79b1c8a50e451a4c7f70694a6c3ed872b2",
       "componer_con": "03-G · noticias, BCD y quiosco · guía 4J",
-      "montaje": "Pedrito 4J.2 · Cuatro expresiones y 20 líneas en arte/entregas/pedrito/comentarios.json. Elegir por escena, id y vioTele en insolito. WebP de 192 × 163, una imagen fija por página. Excluir el narrador NADIE aunque use el mismo id. Conservar el Tarot.",
+      "montaje": "Pedrito 4J.3 · Mantener la compasión también con los zombies. Cuatro expresiones y 20 líneas en arte/entregas/pedrito/comentarios.json. Elegir por escena, id y vioTele en insolito. WebP de 192 × 163, una imagen fija por página. Excluir el narrador NADIE aunque use el mismo id. Conservar el Tarot.",
       "modulos_a_revisar": [
         "game/historia.js",
         "historia.css"
