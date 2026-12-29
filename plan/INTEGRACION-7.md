@@ -1,6 +1,6 @@
 # 18Z · Plan para meter el arte del encargo 7 al juego
 
-**Estado (29 dic 2026): fases 1 a 4 dentro del juego, 83 de 157 piezas, 53 %. Las tres primeras están publicadas para todos (B156); la cuarta, en el enlace de pruebas (B157). La fase 5 espera el visto bueno de Simón.** El ilustrador entregó 162 de 163 piezas en `arte/encargo-5` (`9702179`), con su traspaso, un índice pieza por pieza y sus huellas. Comprobado aquí: 162 medidas, ninguna por corregir. Falta una sola: la franja de entrada de La Mon (126).
+**Estado (29 dic 2026): fases 1 a 4 dentro del juego, 83 de 157 piezas, 53 %. Las cuatro están publicadas para todos (B157) y aprobadas por Simón. La fase 5 está en curso, con su visto bueno.** El ilustrador entregó 162 de 163 piezas en `arte/encargo-5` (`9702179`), con su traspaso, un índice pieza por pieza y sus huellas. Comprobado aquí: 162 medidas, ninguna por corregir. Falta una sola: la franja de entrada de La Mon (126).
 
 **Qué cuenta para el porcentaje.** 157 piezas entran al juego. De las otras 5 entregadas, 4 son guías y una es la guitarra suelta de La Mon, en reserva (sus poses ya la traen). Una pieza cuenta solo cuando se ve en el juego y su fase pasó las pruebas. La lista está en [integracion-7.json](integracion-7.json) y el gráfico sale con `python3 herramientas/integracion.py salida.png`.
 
