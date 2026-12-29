@@ -90,7 +90,7 @@ with sync_playwright() as pw:
     ok(r == [1, 0, 2], "lo que se rompe salta en astillas dibujadas, sin otra estrella encima; y sin esa hoja vuelven las estrellas", r)
 
     # ---------- los vecinos y el humo ----------
-    r = run(pg, """pelea('alameda',3,1);foes=[];reserve=[];route.publico=null;const v={},m=[];let juntos=0;for(let i=0;i<9000;i++){route.paso=i;Publico.paso(route,via,[],p);const l=route.publico.l.filter(q=>q.vecino);juntos=Math.max(juntos,l.length);for(const q of l){v[q.vecino]=(v[q.vecino]||0)+(q.t<2?1:0);if(q.dir!==-1||q.y>381||q.modo!=='corre')m.push([q.vecino,q.dir,q.y]);}}return [v,juntos,m.length,kills];""")
+    r = run(pg, """pelea('alameda',3,1);foes=[];reserve=[];route.publico=null;const v={},m=[];let juntos=0;for(let i=0;i<9000;i++){route.paso=i;if(route.publico)route.publico.espera=0;Publico.paso(route,via,[],p);const l=route.publico.l.filter(q=>q.vecino);juntos=Math.max(juntos,l.length);for(const q of l){v[q.vecino]=(v[q.vecino]||0)+(q.t<2?1:0);if(q.dir!==-1||q.y>381||q.modo!=='corre')m.push([q.vecino,q.dir,q.y]);}}return [v,juntos,m.length,kills];""")
     ok(set(r[0]) == {"tele", "carro"} and r[1] == 1 and r[2] == 0 and r[3] == 0, "la señora que salvó la tele y el del carro pasan de a uno, siempre al poniente y por detrás de la pelea", r)
     r = run(pg, """pelea('alameda',3,1);foes=[];reserve=[];const o=ctx.drawImage,h=art[4+via.assets.indexOf('calle-01')],s=[];let l=[];ctx.drawImage=function(i,...a){if(i===h){const n=Calle.PIEZAS.humo.findIndex(b=>b[0]===a[0]&&b[1]===a[1]);if(n>=0)l.push([n,a[5]+a[7]]);}return o.call(this,i,...a);};
       try{route.cam=1700;for(let t=0;t<420;t+=5){route.paso=t;l=[];Calle.fuego(ctx,{...route,paso:t},h);s.push(l.map(q=>q[0]));}}finally{delete ctx.drawImage;}return s;""")
@@ -102,7 +102,7 @@ with sync_playwright() as pw:
     q = nueva(sin=("levanta-01", "golpes-01", "zombi-oficinista", "zombi-obrero"))
     r = run(q, "const c=[];pelea('alameda',0,1);const e=uno(560,430);foes=[e,uno(700,440,{nace:{de:'suelo',t:20},dir:1}),uno(300,428,{nace:{de:'ventana',t:20}})];reserve=[];pinta();const hp=e.hp;p.x=500;p.face=1;damage(e,18,1,'hit');pinta();paso(90,salvo);return [hp-e.hp,!!Zombis.levanta,!!Laminas.golpes,Object.keys(Zombis.base).length,foes.every(f=>!f.nace)];")
     ok(r == [18, False, False, 0, True] and not fallos, "si las hojas nuevas no llegan se pelea igual, con los dibujos de siempre", [r, fallos[:2]]); q.close()
-    q = nueva(reduced_motion="reduce"); r = run(q, "const f=()=>{pinta();return ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data;};const o=[];for(const cam of [0,1100,3100,7000]){pelea('alameda',3,1);foes=[];reserve=[];route.cam=cam;const a=f();steps+=60;route.paso+=60;const c=f();let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-c[i])+Math.abs(a[i+1]-c[i+1])>30)n++;o.push(n/(a.length/4));}return o;")
+    q = nueva(reduced_motion="reduce"); r = run(q, "const f=()=>{pinta();return ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data;};const o=[];for(const cam of [0,1100,3100,7000]){pelea('alameda',3,1);foes=[];reserve=[];route.cam=cam;const a=f();let peor=0;for(const d of [11,11,60]){steps+=d;route.paso+=d;const c=f();let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-c[i])+Math.abs(a[i+1]-c[i+1])>30)n++;peor=Math.max(peor,n);}o.push(peor/(a.length/4));}return o;")
     ok(max(r) < .0005, "con movimiento reducido no se mueve ni el humo, ni los papeles, ni las banderas", r); q.close()
     ok(not fallos, "sin errores", fallos[:3]); b.close()
 ayuda.resumen("test-calle")
