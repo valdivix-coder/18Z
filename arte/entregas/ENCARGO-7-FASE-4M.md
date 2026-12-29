@@ -2,13 +2,13 @@
 
 [Pieza 126 · PNG transparente](lamon/entrada.png) · [Comparación móvil](FASE-4M-LAMON.webp) · [Poses aprobadas](lamon/poder.png) · [Guitarra](ENCARGO-7-FASE-4D.md) · [Traspaso](TRASPASO-CLAUDE-7.md) · [Prueba en movimiento con B156](lamon/entrada-prueba-B156.mp4)
 
-**Diseño aprobado por Simón.** La entrada con banda oscura queda como referencia de La Mon. La prueba de movimiento es una maqueta local. Quedan pendientes la decisión sobre el ritmo y la integración jugable. No extender a otros personajes ni publicar.
+**Diseño aprobado por Simón.** La entrada con banda oscura queda como referencia de La Mon. La prueba de movimiento es una maqueta local. Simón aprobó el ritmo 4M.2. La integración jugable sigue pendiente. [Prueba de Falsate](ENCARGO-7-FASE-4N.md).
 
-## 4M.2 · Versión propuesta para revisión
+## 4M.2 · Ritmo aprobado
 
 [Ver los 14,48 segundos de prueba](lamon/entrada-prueba-B157.mp4) · [Comparar con B157 local](lamon/entrada-comparacion-4M2.webp) · [Ficha de los doce rótulos](franjas-poderes.json)
 
-El diseño del retrato está aprobado. La composición y el ritmo de 4M.2 requieren visto bueno. Si se aprueban, esta sección sustituye el tamaño del retrato, la banda, la duración y la recomendación de 0,30 s del ensayo anterior. Mantener sus reglas de carga del archivo, exclusión, cancelación y reversión. No incorporar vídeos, páginas de comparación ni el JSON de dirección al juego.
+El diseño del retrato está aprobado. Simón aprobó la presentación de 0,60 s. Esta sección sustituye el tamaño del retrato, la banda, la duración y la recomendación de 0,30 s del ensayo anterior. Mantener sus reglas de carga del archivo, exclusión, cancelación y reversión. No incorporar vídeos, páginas de comparación ni el JSON de dirección al juego.
 
 **Revisión.** Primero se ve la maqueta de 0,30 s sobre B156. A los 2,12 s y 4,23 s entra la nueva, sobre B157, hacia la derecha y la izquierda. A los 6,35 s y 10,42 s se repite a un cuarto de velocidad. Vídeo mudo de revisión, 60 fps de salida. El tiempo se construyó cuadro a cuadro, sin medir el rendimiento del dispositivo.
 
@@ -36,7 +36,7 @@ Se compararon 127 pares de cuadros a 844 × 390 y 127 a 640 × 360 con enemigos 
 
 ### Siguiente trabajo de arte · Uno por vez
 
-Usar la ficha de rótulos como referencia, con identificadores reales del juego. La dirección se asigna por personaje, nunca solo por habilidad. Falsate y El Toño comparten «Rayos». Probar primero a Falsate con corrientes verdes que se reúnen y gesto de gratitud. Para El Toño reservar violeta y trazos que se abren con autoridad. No reutilizar el gesto de uno en el otro. Mantener la compasión de Pedrito.
+Usar la ficha de rótulos como referencia, con identificadores reales del juego. La dirección se asigna por personaje, nunca solo por habilidad. Falsate y El Toño comparten «Rayos». Se ensayó primero a Falsate con corrientes verdes que se reúnen y gesto de gratitud. Para El Toño reservar violeta y trazos que se abren con autoridad. No reutilizar el gesto de uno en el otro. Mantener la compasión de Pedrito.
 
 Se midieron los nombres en mayúsculas con Bungee local. Para Tatán y La Fiera usar dos líneas de 34, centros y −10 y +22, subir la placa del nombre 5 unidades y verificar en captura. Respetar «Pañal sucio» y «Plumita» aunque B157 todavía use los títulos anteriores. No producir arte de El Boris ni del poder de La Mami. Cada entrada requerirá su propio ensayo de orientación, anuncio, cancelación y primer efecto real. No trasladar el paso 3 a otros poderes sin medir su primer contacto. No alargar el ataque si falta tiempo.
 

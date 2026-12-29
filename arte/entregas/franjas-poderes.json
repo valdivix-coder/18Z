@@ -1,6 +1,6 @@
 {
-  "revision": "4M.2",
-  "uso": "Dirección visual para revisión. No cargar en el juego. Solo La Mon cuenta con prueba de franja.",
+  "revision": "4N",
+  "uso": "Guía visual. Mantener fuera del juego. La Mon y Falsate cuentan con prueba local.",
   "guia": "ENCARGO-7-FASE-4M.md",
   "prueba_lamon": {
     "frecuencia": 60,
@@ -35,7 +35,7 @@
       "tamano_poder": 59,
       "acento": "#ff273d",
       "motivo": "Flor, guitarra al hombro y pétalos hacia el rival. Un brillo en el filo.",
-      "estado": "maqueta"
+      "estado": "diseño y ritmo aprobados, sin integrar"
     },
     "falzate": {
       "nombre": "Falsate",
@@ -44,10 +44,34 @@
         "Rayos"
       ],
       "tamano_nombre": 21,
-      "tamano_poder": 59,
+      "tamano_poder": 63,
       "acento": "#61ffae",
       "motivo": "Asombro sereno y gratitud. Las hebras verdes convergen antes de soltar. Sin destello de pantalla.",
-      "estado": "siguiente propuesta"
+      "estado": "maqueta en revisión, sin integrar",
+      "guia": "ENCARGO-7-FASE-4N.md",
+      "original": "falzate/entrada.png",
+      "sha256": "02b5c8eacbf7b9f552659da736fbc053392659c311d7d754490f1f1909d02f91",
+      "video": "falzate/entrada-prueba-B157.mp4",
+      "comparativa": "falzate/entrada-comparacion-4N.webp",
+      "prueba": {
+        "frecuencia": 60,
+        "inicio_carga": 38,
+        "indices_inclusivos": {
+          "entrada": [
+            0,
+            6
+          ],
+          "lectura": [
+            7,
+            30
+          ],
+          "salida": [
+            31,
+            35
+          ]
+        },
+        "primer_paso_sin_franja": 3
+      }
     },
     "eltono": {
       "nombre": "El Toño",
@@ -59,7 +83,7 @@
       "tamano_poder": 59,
       "acento": "#bf86ff",
       "motivo": "Mirada fija de dominio. Dos trazos violetas rectos divergen hacia el rival.",
-      "estado": "pendiente"
+      "estado": "siguiente propuesta"
     },
     "pedrito": {
       "nombre": "Pedrito",
