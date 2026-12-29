@@ -2,6 +2,7 @@
 """Del encargo nº 7 al juego: reduce, recorta y escribe los recortes de lo que entregó el ilustrador.
 
     python3 arte/maquetas/encargo7/integra.py poderes      # fase 1 (B153): las poses de cinco poderes, las madejas, los fajos y las cartas
+    python3 arte/maquetas/encargo7/integra.py intro        # fase 2 (B154): la apertura en piezas, y la portada
 
 Lee `arte/entregas/`, escribe `assets/` y las tablas entre marcas de `game/`. No dibuja nada: si el ilustrador corrige una hoja, se cambia el PNG, se corre
 de nuevo y sube el número del nombre, porque los teléfonos guardan el arte por nombre. Las herramientas son las del encargo nº 5."""
@@ -63,6 +64,34 @@ def poderes():
     if "ver" in sys.argv: W = Image.new("RGBA", H.size, "#5a5470"); W.alpha_composite(H); W.convert("RGB").save(sys.argv[-1])
 
 
+def intro():
+    """Los cuatro planos de la apertura, en piezas sueltas para que cada una se mueva sola (B154). 810 px de alto: 1,5 por unidad del juego.
+    Escribe la tabla de game/intro.js: [archivo, x, y, ancho, alto] en unidades, con el origen en la esquina del dibujo de 1280 x 540."""
+    from PIL import ImageDraw
+    K = .6; T = {}; os.makedirs(A + "intro", exist_ok=True)
+    def lleno(n, a): guarda(Image.open(E + n).convert("RGB").resize((1920, 810), Image.LANCZOS), a, 80)
+    def pieza(nombre, im, x=0, y=0, q=84):
+        b = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox(); r = reduce_(im.crop(b), K); guarda(r, f"intro/{nombre}-01", q); T[nombre] = [round(v * .4, 1) for v in (x + b[0], y + b[1], b[2] - b[0], b[3] - b[1])]
+    def parte(im, poligono):
+        m = Image.new("L", im.size); ImageDraw.Draw(m).polygon(poligono, fill=255); a = np.asarray(im).copy(); d = a.copy(); m = np.asarray(m) > 0; a[~m, 3] = 0; d[m, 3] = 0; return Image.fromarray(a, "RGBA"), Image.fromarray(d, "RGBA")
+    for n in (1, 2, 3, 4): lleno(f"intro/{n}-fondo.png", f"intro/{n}-fondo-01")
+    pieza("tejados", abre("intro/1-medio.png")); f = abre("intro/1-frente.png"); B = abre("patrio/banderas.png")      # la bandera de este plano es la de `patrio/banderas` al 88 %: flamea con sus tres cuadros
+    w, h = 870, 660; W = Image.new("RGBA", (3 * w, h))
+    for i in (1, 2, 3): W.alpha_composite(reduce_(B.crop((i * 1024, 0, i * 1024 + 1024, 737)), .88).crop((0, 0, w - 0, 649)), ((i - 1) * w, 0))
+    r = reduce_(W, K); guarda(r, "intro/bandera-01", 86); T["bandera"] = [69.7 * .4, 92.6 * .4, w * .4, h * .4]; pieza("asta", f.crop((0, 738, 1100, 1350)), 0, 738)
+    cometa, resto = parte(f, [(2604, 440), (2604, 520), (3200, 520), (3200, 0), (2400, 0), (2400, 420)]); hilo, estrella = parte(resto, [(2000, 1350), (2000, 500), (2520, 525), (2536, 527), (2549, 578), (2700, 700), (2700, 1350)])
+    estrella = Image.fromarray(np.where((np.indices((1350, 3200))[1] > 1100)[..., None], np.asarray(estrella), 0).astype(np.uint8), "RGBA"); pieza("cometa", cometa); pieza("hilo", hilo); pieza("estrella", estrella)
+    n = Image.new("RGBA", (3200, 1350)); d = ImageDraw.Draw(n)      # el tramo que se corta: une los dos cabos mientras el volantín sigue arriba
+    for g, c in ((13, "#1a1423"), (6, "#fff3a6")): d.line([(2555, 614), (2622, 504)], fill=c, width=g)
+    pieza("nudo", n)
+    zombie, pareja = parte(abre("intro/2-medio.png"), [(2700, 0), (2700, 1350), (2316, 1350), (2306, 1320), (2281, 1270), (2256, 1210), (2231, 1160), (2221, 1130), (2196, 1060), (2171, 1008), (2134, 982), (2086, 972), (2082, 940), (2064, 900), (2064, 0)]); pieza("oficinista", zombie); pieza("pareja", pareja)
+    pieza("quiosco", abre("intro/2-frente.png")); pieza("horda", abre("intro/3-medio.png")); m = abre("intro/3-frente.png"); pieza("manoizq", m.crop((0, 0, 1600, 1350))); pieza("manoder", m.crop((1600, 0, 3200, 1350)), 1600)
+    pieza("muro", abre("intro/4-medio.png")); pieza("grupo", abre("intro/4-frente.png")); escribe("game/intro.js", "piezas", "const T=" + tabla(T) + ";")
+    lleno("intro/portada.png", "portada-01")
+    print("total", sum(os.path.getsize(A + "intro/" + q) for q in os.listdir(A + "intro")) // 1024, "KB")
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["poderes"]: poderes()
+    elif sys.argv[1:2] == ["intro"]: intro()
     else: print(__doc__)
