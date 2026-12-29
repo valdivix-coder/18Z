@@ -4,6 +4,8 @@
 
 Los números corresponden al orden original del manifiesto congelado. Las X son extras. Las referencias de composición son otros ID o grupos. Cada enlace de fase lleva a su guía detallada. C = columnas, F = filas. Medidas en píxeles.
 
+**Corte B156.** Las 66 piezas de las fases técnicas 1–3 figuran publicadas en el registro del proyecto. Ver estado por ID en la planilla antes de trabajar.
+
 ## 00 · Referencias internas (4)
 | ID | Original y uso | Hoja · C × F | Guía | Montaje y comprobación |
 |---|---|---|---|---|
@@ -238,4 +240,4 @@ Los números corresponden al orden original del manifiesto congelado. Las X son 
 ## 16 · Prueba de entrada de La Mon (1)
 | ID | Original y uso | Hoja · C × F | Guía | Montaje y comprobación |
 |---|---|---|---|---|
-| 126 | [lamon/entrada.png](../lamon/entrada.png) · condicional | 3200 × 900 · 1 × 1 | [F4M](../ENCARGO-7-FASE-4M.md) | La Mon · Propuesta de entrada del Guitarrazo. Recorte 32:9 con banda detrás, 108 de margen superior y altura 90–135. Omitir si estorba. Sin franja en el impacto ni con movimiento reducido. Esperar visto bueno. |
+| 126 | [lamon/entrada.png](../lamon/entrada.png) · condicional | 3200 × 900 · 1 × 1 | [F4M](../ENCARGO-7-FASE-4M.md) | La Mon · Propuesta de entrada del Guitarrazo. Recorte 32:9 con banda detrás, 108 de margen superior y altura 90–135. Omitir si estorba. Sin franja en el impacto ni con movimiento reducido. Diseño aprobado. [Prueba local](../lamon/entrada-prueba-B156.mp4) sin integrar. |
