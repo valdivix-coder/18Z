@@ -1,6 +1,6 @@
 {
-  "revision": "4N",
-  "uso": "Guía visual. Mantener fuera del juego. La Mon y Falsate cuentan con prueba local.",
+  "revision": "4O",
+  "uso": "Guía visual fuera del juego. La Mon y Falsate aprobados. El Toño y Pedrito en revisión.",
   "guia": "ENCARGO-7-FASE-4M.md",
   "prueba_lamon": {
     "frecuencia": 60,
@@ -47,7 +47,7 @@
       "tamano_poder": 63,
       "acento": "#61ffae",
       "motivo": "Asombro sereno y gratitud. Las hebras verdes convergen antes de soltar. Sin destello de pantalla.",
-      "estado": "maqueta en revisión, sin integrar",
+      "estado": "diseño y ritmo aprobados, sin integrar",
       "guia": "ENCARGO-7-FASE-4N.md",
       "original": "falzate/entrada.png",
       "sha256": "02b5c8eacbf7b9f552659da736fbc053392659c311d7d754490f1f1909d02f91",
@@ -80,10 +80,34 @@
         "Rayos"
       ],
       "tamano_nombre": 21,
-      "tamano_poder": 59,
+      "tamano_poder": 63,
       "acento": "#bf86ff",
       "motivo": "Mirada fija de dominio. Dos trazos violetas rectos divergen hacia el rival.",
-      "estado": "siguiente propuesta"
+      "estado": "maqueta en revisión, sin integrar",
+      "guia": "ENCARGO-7-FASE-4O.md",
+      "original": "eltono/entrada.png",
+      "sha256": "9fb5c99967c47c0e35771f0942408579a4075ece4f744a315b4d18ffb655975e",
+      "comparativa": "franjas-4O.webp",
+      "captura": "eltono/entrada-prueba-4O.png",
+      "prueba": {
+        "frecuencia": 60,
+        "inicio_carga": 38,
+        "indices_inclusivos": {
+          "entrada": [
+            0,
+            6
+          ],
+          "lectura": [
+            7,
+            30
+          ],
+          "salida": [
+            31,
+            35
+          ]
+        },
+        "primer_paso_sin_franja": 3
+      }
     },
     "pedrito": {
       "nombre": "Pedrito",
@@ -92,10 +116,34 @@
         "Tarot"
       ],
       "tamano_nombre": 21,
-      "tamano_poder": 59,
+      "tamano_poder": 63,
       "acento": "#d49cff",
       "motivo": "Mirada compasiva. Cuatro cartas en abanico, sin burla al rival.",
-      "estado": "pendiente"
+      "estado": "maqueta en revisión, sin integrar",
+      "guia": "ENCARGO-7-FASE-4O.md",
+      "original": "pedrito/entrada.png",
+      "sha256": "30c4c799d1ae35213271a6686451ce4173d3ff0f1506b7d05059574a637a8a52",
+      "comparativa": "franjas-4O.webp",
+      "captura": "pedrito/entrada-prueba-4O.png",
+      "prueba": {
+        "frecuencia": 60,
+        "inicio_carga": 38,
+        "indices_inclusivos": {
+          "entrada": [
+            0,
+            6
+          ],
+          "lectura": [
+            7,
+            30
+          ],
+          "salida": [
+            31,
+            35
+          ]
+        },
+        "primer_paso_sin_franja": 3
+      }
     },
     "tiaevelyn": {
       "nombre": "La Tía Evelyn",
@@ -107,7 +155,7 @@
       "tamano_poder": 59,
       "acento": "#f584b7",
       "motivo": "La hebra tensa pasa por el filo inferior antes de desenrollarse.",
-      "estado": "pendiente"
+      "estado": "siguiente pareja propuesta"
     },
     "tatan": {
       "nombre": "Tatán",
@@ -120,7 +168,7 @@
       "tamano_poder": 34,
       "acento": "#f6c563",
       "motivo": "Un abanico de billetes atraviesa el borde inferior y se dispersa.",
-      "estado": "pendiente"
+      "estado": "siguiente pareja propuesta"
     },
     "fiera": {
       "nombre": "La Fiera",

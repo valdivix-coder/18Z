@@ -4,7 +4,7 @@
 
 Los números corresponden al orden original del manifiesto congelado. Las X son extras. Las referencias de composición son otros ID o grupos. Cada enlace de fase lleva a su guía detallada. C = columnas, F = filas. Medidas en píxeles.
 
-**Corte B156.** Las 66 piezas de las fases técnicas 1–3 figuran publicadas en el registro del proyecto. Ver estado por ID en la planilla antes de trabajar.
+**Corte B157.** La fase 4 suma otras 17 piezas en pruebas. Las 66 piezas de las fases técnicas 1–3 figuran publicadas en el registro del proyecto. Ver estado por ID en la planilla antes de trabajar.
 
 ## 00 · Referencias internas (4)
 | ID | Original y uso | Hoja · C × F | Guía | Montaje y comprobación |
@@ -244,4 +244,6 @@ Los números corresponden al orden original del manifiesto congelado. Las X son 
 
 ## Suplemento de dirección artística
 
-[4N · Rayos de Falsate](../ENCARGO-7-FASE-4N.md) · [Vídeo](../falzate/entrada-prueba-B157.mp4). En revisión, fuera del total de plantillas.
+[4N · Rayos de Falsate](../ENCARGO-7-FASE-4N.md) · [Vídeo](../falzate/entrada-prueba-B157.mp4). Aprobado, fuera del total de plantillas.
+
+[4O · El Toño y Pedrito](../ENCARGO-7-FASE-4O.md) · [Comparación](../franjas-4O.webp). Dos suplementos en revisión.

@@ -2,7 +2,7 @@
 
 [Ilustración transparente](falzate/entrada.png) · [Dos pantallas y el contacto](falzate/entrada-comparacion-4N.webp) · [Prueba de movimiento](falzate/entrada-prueba-B157.mp4) · [Ritmo aprobado de La Mon](ENCARGO-7-FASE-4M.md) · [Poder 116](falzate/poder.png) · [Guía de rótulos](franjas-poderes.json)
 
-**En revisión de arte.** La Mon tiene aprobado el ritmo 4M.2. Falsate es la segunda prueba local. Su retrato de entrada es un suplemento a los 163 dibujos. No sustituye la hoja 116, el retrato de selección, los gestos 125 ni el arte del Semanario. No incluirlo en los totales del motor ni en producción sin autorización.
+**Aprobada por Simón.** La Mon tiene aprobado el ritmo 4M.2. Falsate es la segunda prueba local. Su retrato de entrada es un suplemento a los 163 dibujos. No sustituye la hoja 116, el retrato de selección, los gestos 125 ni el arte del Semanario. No incluirlo en los totales del motor ni en producción sin autorización.
 
 ## Dirección
 

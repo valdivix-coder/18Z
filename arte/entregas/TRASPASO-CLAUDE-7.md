@@ -1,6 +1,6 @@
 # 18Z · Traspaso del encargo 7 a Claude Code
 
-**Objetivo** · Integrar por partes el arte de «Zombies en el 18» sin alterar reglas, controles, tiempos, audio aprobado ni guardados. Partir del motor vigente. El corte de ilustración termina en 4N. Se recibieron todos los originales. Simón aprobó el diseño y el ritmo de 0,60 s de La Mon. El suplemento de Falsate está en revisión.
+**Objetivo** · Integrar por partes el arte de «Zombies en el 18» sin alterar reglas, controles, tiempos, audio aprobado ni guardados. Partir del motor vigente. El corte de ilustración termina en 4O. Se recibieron todos los originales. Simón aprobó el diseño y el ritmo de 0,60 s de La Mon. Simón aprobó Falsate. El Toño y Pedrito están en revisión.
 
 [Mensaje para Claude](relevo-7/MENSAJE.md) · [Índice pieza por pieza](relevo-7/INDICE.md) · [Inventario JSON](relevo-7/inventario.json) · [Planilla CSV](relevo-7/seguimiento.csv) · [Huellas de los originales](relevo-7/ORIGINALES.sha256)
 
@@ -16,7 +16,7 @@
 | Sin entregar | 0 | El control de formato no equivale a aprobación ni integración. |
 | Anexos fuera del total | 3 | X01 piloto de cámara. X02 y X03 son candidatos de Alameda, sin alta automática. |
 
-**Estado de integración.** El [plan de integración](../../plan/INTEGRACION-7.md) y su registro B156 declaran 66 de 157 piezas publicadas (42 %). Las fases técnicas 1, 2 y 3 están cerradas. El motor ya contiene 162 originales y los tres anexos. En esta rama están los 163 originales, incluido el último, 126. La maqueta de la entrada del Guitarrazo no forma parte del juego publicado. La siguiente fase del motor es la 4, Alameda y sus zombies.
+**Estado de integración.** El [plan de integración](../../plan/INTEGRACION-7.md) y su registro B156 declaran 66 de 157 piezas publicadas (42 %). Las fases técnicas 1, 2 y 3 están cerradas. El motor ya contiene 162 originales y los tres anexos. En esta rama están los 163 originales, incluido el último, 126. El registro B157 ya incluye las 17 piezas de la Alameda en pruebas, 83/157 en total. Siguen los jefes y los cierres. Las franjas siguen fuera de la integración.
 
 | Fase del manifiesto | Medidas correctas | Guías y pruebas visuales |
 |---|---:|---|
@@ -41,13 +41,14 @@
 - [4K · La Mami se hace cargo](ENCARGO-7-FASE-4K.md) · [Comparación con B153](FASE-4K-LAMAMI.webp) · [124 · Original](lamami/gestos.png) · [20 comentarios](lamami/comentarios.json). Aprobada por Simón. Escucha, organiza la ayuda y se ríe de sí misma. Preservar Respiro.
 - [4L · Falsate y la mujer de la puerta](ENCARGO-7-FASE-4L.md) · [Comparación con B153](FASE-4L-FALSATE.webp) · [125 · Original](falzate/gestos.png) · [20 comentarios](falzate/comentarios.json). Aprobado por Simón. La miniatura reutiliza 029 y 030. Conservar la pista de la puerta.
 - [4M · Entrada del Guitarrazo](ENCARGO-7-FASE-4M.md) · [Comparación B153](FASE-4M-LAMON.webp) · [126 · Original](lamon/entrada.png) · [Vídeo 4M.2](lamon/entrada-prueba-B157.mp4) · [Comparación B157](lamon/entrada-comparacion-4M2.webp) · [Rótulos por personaje](franjas-poderes.json). Diseño y ritmo aprobados. Sin alta automática en el motor.
-- [4N · Rayos de Falsate](ENCARGO-7-FASE-4N.md) · [Original](falzate/entrada.png) · [Comparación](falzate/entrada-comparacion-4N.webp) · [Vídeo](falzate/entrada-prueba-B157.mp4). Suplemento sin ID de plantilla, fuera del inventario base y del avance jugable. Su huella está en franjas-poderes.json. No sustituye el poder 116.
+- [4N · Rayos de Falsate](ENCARGO-7-FASE-4N.md) · [Original](falzate/entrada.png) · [Comparación](falzate/entrada-comparacion-4N.webp) · [Vídeo](falzate/entrada-prueba-B157.mp4). Suplemento sin ID de plantilla, fuera del inventario base y del avance jugable. Su huella está en franjas-poderes.json. No sustituye el poder 116. Aprobado por Simón.
+- [4O · El Toño y Pedrito](ENCARGO-7-FASE-4O.md) · [Comparación](franjas-4O.webp) · [Rayos](eltono/entrada-prueba-4O.png) · [Tarot](pedrito/entrada-prueba-4O.png). Dos suplementos en revisión sin ID de plantilla. No activar por habilidad compartida.
 
 El número de fase identifica la procedencia. Los lotes 00–16 del índice ordenan el trabajo técnico. Las antiguas frases «siguiente tarea», cifras y solicitudes de aprobación describen cada entrega en su fecha. Para medidas partir de [encargo-7.json](../encargo-7.json) y [ENCARGO-7.md](../ENCARGO-7.md). Para las decisiones posteriores aplicar este traspaso y las instrucciones actuales de Simón.
 
 ## 1 · Obtener una copia comprobable
 
-El último commit que modificó los 163 PNG del inventario base es `0189d79b2baf45b7c2f87d647ae5817994668b95`. La rama de arte recibió B157 de arte/maestro en `3c6a178c4854262d3739057002a2582e9e724a2f`. Al revisar, main seguía en `2e1082715290988e5a7f1423d0885af73fa81fc4`. Usar siempre los remotos vigentes y conservar avances posteriores.
+El último commit que modificó los 163 PNG del inventario base es `0189d79b2baf45b7c2f87d647ae5817994668b95`. La rama de arte recibió B157 de arte/maestro en `9c36c6673e034240f13a3bd188e96d581c1d936f`. Al revisar, main seguía en `2e1082715290988e5a7f1423d0885af73fa81fc4`. Usar siempre los remotos vigentes y conservar avances posteriores.
 
 Desde la raíz, leer [CLAUDE.md](../../CLAUDE.md), [AGENTS.md](../../AGENTS.md), [traspaso técnico](../../plan/TRASPASO.md) y [calidad](../../plan/CALIDAD.md). Registrar la rama, los cambios locales y la revisión de origen.
 
@@ -93,7 +94,7 @@ En macOS se puede usar `shasum -a 256 -c` desde la raíz. Resultado de referenci
 
 ## 3 · Reanudar desde B153
 
-Las fases técnicas 1 a 3 están cerradas según el [registro del motor](../../plan/integracion-7.json). Confirmar el estado vigente con `python3 herramientas/integracion.py`. Para B156 seguir con la fase 4. Los siete grupos de integración y los siete grupos de ilustración son distintos.
+Las fases técnicas 1 a 3 están cerradas según el [registro del motor](../../plan/integracion-7.json). Confirmar el estado vigente con `python3 herramientas/integracion.py`. Conservar la fase 4 de B157 en pruebas y seguir con la fase 5 cuando se autorice. Los siete grupos de integración y los siete grupos de ilustración son distintos.
 
 El registro del motor todavía indica 162 originales. Corregir ese dato a 163 cuando se reciba la entrega 126. Los 157 destinados a integración ya incluyen los siete juegos de gestos 119–125. No volver a sumarlos. La entrada 126 está fuera del conteo del motor. Si se autoriza su inclusión, el plan pasaría de 157 a 158 y Alameda de 17 a 18. No contarla como implementada hasta probarla. Las cuatro guías y la guitarra independiente 107 permanecen fuera.
 
@@ -104,7 +105,7 @@ Usar el [índice](relevo-7/INDICE.md) y seguir el orden vigente de integración.
 1. **05**. Las poses y efectos de Lanitas, Lluvia de billetes, Rayos y Tarot ya entraron en B153. Los derivados y el commit de motor se registran en el CSV. Mantener 107 en reserva, sin duplicar la guitarra que ya trae La Mon.
 2. **01 y 02**. Fase 2 integrada en B154. Mantener apertura, portada, selección y motivos compartidos. No repetir el montaje.
 3. **03 y 04**. Fase 3 integrada en B156. Preservar el reportaje, Semanario, interferencias, portadas y reacciones. Al hacer pruebas del quiosco verificar las dos variantes del extra de la señora del agricultor. No rehacer las hojas 119–125.
-4. **06 y 07**. Fachadas, calle y entradas. Mantener el GAM al probar la UC en la vereda opuesta. No alargar el recorrido. Respetar los dos saltos de la [micro](alameda/MICRO.md), las teles de BCD, el botiquín, la boca de Metro y los puntos de control. Conservar el billete de corazón de la estatua hasta decidir la unificación. La vitrina no autoriza una oleada. En zombies, ejecutar primero `python3 herramientas/zombi.py lista` y revisar las hojas. Distinguir la apariencia del papel de combate. X02 y X03 quedan en reserva.
+4. **06 y 07**. B157 ya incluye los 17 ID de la fase 4 en pruebas. Conservar fachadas, calle y entradas. Mantener el GAM al probar la UC en la vereda opuesta. No alargar el recorrido. Respetar los dos saltos de la [micro](alameda/MICRO.md), las teles de BCD, el botiquín, la boca de Metro y los puntos de control. Conservar el billete de corazón de la estatua hasta decidir la unificación. La vitrina no autoriza una oleada. En zombies, ejecutar primero `python3 herramientas/zombi.py lista` y revisar las hojas. Distinguir la apariencia del papel de combate. X02 y X03 quedan en reserva.
 5. **08, 09 y 10**. Paco y jefes, parque y salón. Conservar ventanas de vulnerabilidad, valores, relevo y desenlaces vigentes. Los nuevos dibujos de jefes no modifican el final. Sin cambios en los jefes del Metro. Mantener el huaso y la bailarina de cueca en la Gran Fonda. Comprobar parejas, giro, baile al ritmo de la banda, manos del chinchinero, tablero, precios, mesas y profundidad de los puestos.
 6. **15**. Probar los tres cierres por separado. Alameda tras entrar al Metro, Metro tras frenar y descender en Parque O’Higgins, Ramadas ante la Gran Fonda. Mantener interfaz, cuentas, continuar, compartir si está disponible y recuperación de partidas. No anticipar el cierre del Metro.
 7. **11–14**. Validar uno por vez en PRUEBAS. Activar el cambio de selector solo después de verificar todas las rutas descritas debajo. Mantener los sustitutos seguros hasta completar cada lote.
