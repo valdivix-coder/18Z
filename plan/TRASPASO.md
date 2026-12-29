@@ -10,7 +10,7 @@
 - **Se integra con** `python3 arte/maquetas/encargo7/integra.py intro | seleccion | patrio`.
 - **Fuera de `assets/`:** el video `apertura-60.mp4` (se rehace con `arte/maquetas/intro/intro60.py`) y su cuadro fijo, que vive en `arte/maquetas/intro/`. `sel-bg` se queda: lo usa la postal.
 - **Dos fallas que encontraron las pruebas:** repetir la intro no partía, porque ya no quedaba ningún plano abierto; y al cambiar el ancho de la pantalla, los nombres se ajustaban con el ancho anterior.
-- **Pruebas:** nueva `test-patrio` (30). `test-casa`, `test-portada`, `test-cortes`, `test-ramadas`, `test-sw` y `chk-arte` miran ahora la intro por capas, los lienzos y las guirnaldas nuevas. @@
+- **Pruebas:** nueva `test-patrio` (30). `test-casa`, `test-portada`, `test-cortes`, `test-ramadas`, `test-sw` y `chk-arte` miran ahora la intro por capas, los lienzos y las guirnaldas nuevas. Regresión completa: 68 de 68 suites a la primera, 4.768 comprobaciones. 18 mutaciones, todas caen. Memoria en WebKit: la intro llega a 568 MB; recorriendo todas las etapas en una sola sesión, el peor caso es la Fonda, 943 MB (tope 1.000). Publicada en pruebas: BUILD 154, sello `ff62393f3cd5`.
 - **Sin verificar:** un teléfono real.
 
 **B153 · El arte del encargo 7, fase 1: los poderes que ya se juegan (29 dic).** Simón: «Sí, empieza con la fase 1 y apruebo los gestos de Tatán». **Va en el enlace de pruebas; la pública es la B151.** El plan por fases, el porcentaje y lo que falta decidir están en [INTEGRACION-7.md](INTEGRACION-7.md): **11 de 152 piezas, 7 %**.
