@@ -12,7 +12,7 @@ El material de Códex ya está completo: 53 piezas. Es donde más crece el juego
 | Tarea | Listo cuando |
 |---|---|
 | 1.1 La Soa Jané ✓ B159 | Pelea, camina, usa las seis armas, lanza su Guaguazo y comenta las veinte páginas con su cara y su voz |
-| 1.2 El Papito | Lo mismo, con Pañal sucio. Esquiva silbando |
+| 1.2 El Papito ✓ B160 | Lo mismo, con Pañal sucio. Esquiva silbando |
 | 1.3 La Abuela | Lo mismo, con Plumita. Su esquiva es la corrida con los brazos hacia atrás |
 | 1.4 La Fiera | Lo mismo, con la gallina, que además la espera a su lado |
 

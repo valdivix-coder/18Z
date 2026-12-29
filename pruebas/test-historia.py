@@ -65,7 +65,7 @@ with sync_playwright() as pw:
       const im=new Image();im.src=src;await im.decode();
       return [src.endsWith('/nota-'+h.id+'.webp'),im.naturalWidth,im.naturalHeight]
     }))""")
-    ok(notas==[[True,793,496]]*9,"nueve agarres completos, cada nota con el arte de su lector",notas)
+    ok(notas==[[True,793,496]]*10,"diez agarres completos, cada nota con el arte de su lector",notas)
     abrir(pg)
     ok(pag(pg) == "turno" and modo(pg) == "lectura", "una campaña nueva abre con el primer noticiero, no con la pelea", [pag(pg), modo(pg)])
     s0 = run(pg, "return [steps,now,p.hp]"); pg.wait_for_timeout(700)

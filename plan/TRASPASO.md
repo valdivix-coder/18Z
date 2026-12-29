@@ -1,5 +1,15 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B160 · El Papito pelea (29 dic).** Segundo del frente 1: 11 de 20 tareas y 116 de 143 piezas. **Va en el enlace de pruebas; la pública sigue en la B158.**
+
+- **El Papito** entra a `PERSONAJES` con sus trece archivos. Con él, las diez fichas llenan dos filas de cinco.
+- **Pañal sucio** (`DIBUJA.panal` en `game/nuevos.js`, `objeto-papito-01`): sale de la mano, gira con su estela, cae abierto y levanta la nube. **La nube se dibuja detrás de los cuerpos** para no tapar la pelea; por delante solo suben burbujas. El borde punteado sigue siendo exactamente lo que pega. Daño, alcance y los dos segundos no cambiaron.
+- **Esquiva silbando** (`silba` en `inicio.html`): dos notas cortas, sobre el mismo aire de siempre.
+- **`espejo`** en `MARCAS`: desde qué columna se copia el costado sano de la chaqueta. **`CALCE`** ahora también agranda: sus manos vinieron un 7 % más chicas que las del elenco. **`HUNDE`** cierra su cintura en la estocada.
+- **Sus veinte frases las escribí yo** (`voces/papito.json`): **falta que Simón las apruebe**, igual que las de La Soa Jané.
+- `test-gestos` mide arriba y abajo por las filas que se ven, no por un salto fijo de cuatro.
+- **Pruebas:** @@R160@@
+
 **B159 · La Soa Jané pelea, y el plan por frentes (29 dic).** Simón: «no avances con nada que tenga que ver con las etapas que están cerradas […] Avanza con todo lo que tenga que ver con intro, con reportajes, video, interferencias, personajes, los poderes, las animaciones, fluidez». **Manda [FRENTES.md](FRENTES.md)**: cuatro frentes, 10 de 20 tareas y 103 de 143 piezas. **Va en el enlace de pruebas; la pública es la B158.**
 
 - **La Soa Jané** entra a `PERSONAJES` con sus trece archivos: seis poses, marcha, retrato, cara, cuatro gestos, manos para la carta, cuerpo por piezas para las armas, ocho poses del Guaguazo y su objeto. La campaña, los guardados, el final y la postal la reciben sin cambios.
@@ -11,7 +21,7 @@
 - **Sus manos** (`CALCE` en `herramientas/cuerpo.py`): vinieron un píxel fuera del pivote del elenco y el puño se confundía con la madera de la bazuca. Se calzan al armar la hoja.
 - **Propuesta para el ilustrador:** [ENCARGO-8.md](../arte/ENCARGO-8.md), la selección en tres filas de cuatro, de fierro y asfalto. **No se dibuja ni se programa hasta que Simón la apruebe.** La Camilita no tiene casilla: serían trece.
 - «Ganaste con» cuenta ahora sobre ocho.
-- **Pruebas:** nueva `test-luchadores` (24). Al día las que contaban ocho luchadores. @@REG@@
+- **Pruebas:** nueva `test-luchadores` (24). Al día las que contaban ocho luchadores. Regresión completa: 72 grupos y 5.019 comprobaciones (`test-sw` y `test-ruta` fallaron una vez con el equipo cargado y pasaron solas). Mutaciones: caen 14 de 15; la otra es equivalente, porque con las poses cargadas ese camino no corre. Memoria en WebKit: Metro 910 MB, tope 1.000. Sello `60b64330204a`.
 - **Sin verificar:** un teléfono real.
 
 **B158 · El arte del encargo 7, fase 5: los jefes y los cierres (29 dic).** Simón: «Sí, traspasa a la versión estable y continúa y aprueba lo que ya pasamos». **Publicada en `main` el 29 de diciembre, con autorización de Simón** («Sí, publica el enlace estable y no avances con nada que tenga que ver con las etapas que están cerradas»). Plan y porcentaje en [INTEGRACION-7.md](INTEGRACION-7.md): 90 de 157 piezas, 57 %.

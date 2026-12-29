@@ -537,7 +537,7 @@ window.Arena = (() => {
       p.dodgeFrom=p.y;p.dodgeTo=capped(p.y+dir*52,381,467);
       p.dodge=12;p.dodgeCool=66;
       cancelCharge();queued=null;p.connected=false;
-      A.fx('swish',p.x);return;
+      A.fx('swish',p.x);if(hero.id==='papito')A.fx('silba',p.x);return;
     }
     if(p.dodge&&(name==='hit'||name==='kick')){keys.delete(name);return;}
     if(route?.banner>0&&!route.locked&&(name==='hit'||name==='kick'))route.banner=0;
@@ -1465,7 +1465,7 @@ window.Arena = (() => {
         }
       }
     }
-    const [voz,tono]={falzate:[9,.82],pedrito:[5,1],lamon:[7,1],eltono:[9,1],lamami:[7,.8],elboris:[9,1.14],tatan:[5,1.17],tiaevelyn:[7,.9],soajane:[7,1.08]}[hero.id];      // el banco trae tres voces: el tono hace las demas
+    const [voz,tono]={falzate:[9,.82],pedrito:[5,1],lamon:[7,1],eltono:[9,1],lamami:[7,.8],elboris:[9,1.14],tatan:[5,1.17],tiaevelyn:[7,.9],soajane:[7,1.08],papito:[5,.93]}[hero.id];      // el banco trae tres voces: el tono hace las demas
     A.voice(voz+(kind!=='hit'?1:0),p.x,((kind==='power'?.86:1)+Math.random()*.08)*tono,.34);
     const arma=kind==='hit'&&p.arma?armaDe(p.arma.id):null;      // R15: el puño usa el implemento
     const m=arma||moves[kind];
@@ -1554,7 +1554,7 @@ window.Arena = (() => {
   const SUENA={caja:['carton','cartonRoto'],bolsas:['bolsa','bolsa'],tele:['tele','teleRota'],cajon:['madera','maderaRota'],poste:['metal','fierro'],semaforo:['metal','fierro'],botiquin:['botiquin','botiquinRoto'],maquina:['maquina','maquinaRota']};
   /* B143 y B153 · Las poses que el ilustrador hizo para cada poder. Las reglas son las de siempre (`powers`): esto solo elige el dibujo. -1: la hoja normal.
      Quien recibe un golpe, esquiva, camina o toma algo vuelve al dibujo normal en ese mismo paso: no queda ninguna guitarra en el aire. */
-  const LAMINA={lamon:['voz',['guitarrazo-01','acorde-01']],pedrito:['tarot',['pose-pedrito-01','cartas-01']],tatan:['destello',['pose-tatan-01']],tiaevelyn:['barrido',['pose-tiaevelyn-01']],eltono:['rayo',['pose-eltono-01']],falzate:['rayo',['pose-falzate-01']],soajane:['guagua',['pose-soajane-01']]};
+  const LAMINA={lamon:['voz',['guitarrazo-01','acorde-01']],pedrito:['tarot',['pose-pedrito-01','cartas-01']],tatan:['destello',['pose-tatan-01']],tiaevelyn:['barrido',['pose-tiaevelyn-01']],eltono:['rayo',['pose-eltono-01']],falzate:['rayo',['pose-falzate-01']],soajane:['guagua',['pose-soajane-01']],papito:['panal',['pose-papito-01']]};
   let lamina=null;
   const pasosPoder=()=>p.kind==='power'&&p.cool>0?moves.power.wind+moves.power.active+moves.power.recover+(powers[hero.ability].recupera||0)-p.cool+1:-1;
   function posePoder(){
@@ -2336,7 +2336,8 @@ window.Arena = (() => {
     elboris:[[54,16,275,349],[431,17,291,348],[887,15,145,350],[35,402,314,348],[417,400,318,350],[798,400,324,350]],
     tatan:[[51,16,283,349],[427,16,298,350],[873,16,176,350],[37,400,311,350],[423,400,306,349],[800,400,321,350]],
     tiaevelyn:[[64,16,256,350],[436,16,281,349],[880,16,161,349],[57,400,271,350],[427,400,298,350],[811,400,299,350]],
-    soajane:[[74,16,237,349],[418,16,315,349],[860,16,199,349],[36,400,312,350],[415,399,321,350],[798,399,323,351]]
+    soajane:[[74,16,237,349],[418,16,315,349],[860,16,199,349],[36,400,312,350],[415,399,321,350],[798,399,323,351]],
+    papito:[[79,15,225,351],[420,19,312,346],[860,19,199,346],[49,402,284,347],[421,403,311,346],[806,403,308,346]]
   };
   /* R16 · el blindado sale del MISMO dibujo del pesado: se cambia el material pixel a pixel (casco, chaleco,
      pantalon, botas y ojos) conservando su luz y su contorno, y se le pone un visor. Se hace una vez. */
@@ -2490,7 +2491,8 @@ window.Arena = (() => {
     elboris:[0,0,-7,11,52,13],
     tatan:[0,0,-11,7,43,15],
     tiaevelyn:[0,0,-12,4,45,10],
-    soajane:[0,0,9,16,38,22]
+    soajane:[0,0,9,16,38,22],
+    papito:[0,0,7,16,38,22]
   };
   // E04 · lo que se lee en el piso: la franja de la carga (chevrones hacia donde va) y el aro dorado de la exposicion.
   function dibujaDueloPiso(){
@@ -2579,7 +2581,7 @@ window.Arena = (() => {
     corona(con?[c[0],c[1]-8*k]:c,k);
   }
   // Donde cae el centro del ala: desde la frente (la punta de adelante de la cabeza, a media frente) y la coronilla; tamaño y ladeo.
-  const CASCO={elboris:[-18,13,.82,-.06],eltono:[-17,10,.8,-.06],falzate:[-19,13,.86,-.06],lamami:[-18,10,.84,-.06],lamon:[-18,12,.84,-.06],tiaevelyn:[-18,10,.82,-.06],pedrito:[-17,10,.8,-.06],tatan:[-18,13,.82,-.06],soajane:[-18,11,.86,-.06]};
+  const CASCO={elboris:[-18,13,.82,-.06],eltono:[-17,10,.8,-.06],falzate:[-19,13,.86,-.06],lamami:[-18,10,.84,-.06],lamon:[-18,12,.84,-.06],tiaevelyn:[-18,10,.82,-.06],pedrito:[-17,10,.8,-.06],tatan:[-18,13,.82,-.06],soajane:[-18,11,.86,-.06],papito:[-18,11,.82,-.06]};
   function corona([x,y],k=1){
     if(hero.id!=='tatan')return;
     const luz=cards.some(c=>c.type==='destello'&&c.age<27),rx=(luz?27:23)*k,ry=6.5*k;
@@ -2763,7 +2765,8 @@ window.Arena = (() => {
     eltono:    {apoyo:-.08,carga:1.6,adelanto:1.2,balance:1.3},
     tiaevelyn: {apoyo:-.15,carga:1.3,adelanto:2.1,balance:1.4},
     lamon:     {apoyo:-.24,carga:2.1,adelanto:1.1,balance:2.2},
-    soajane:   {apoyo:.18,carga:1.6,adelanto:2.2,balance:1.7}
+    soajane:   {apoyo:.18,carga:1.6,adelanto:2.2,balance:1.7},
+    papito:    {apoyo:-.04,carga:1.9,adelanto:1.8,balance:1.5}
   };
   function sprite(a){
     if(a.tren){dibujoTren(a);return;}
@@ -2923,7 +2926,7 @@ window.Arena = (() => {
   }
   // El pañuelo de la cueca, en el puño de adelante. Medido en el dibujo quieto de cada luchador, en pixeles de su atlas.
   const TIRO={estira:3,suelta:Equipo.TIPOS.cobre.suelta,fin:12};
-  const PUNO={pedrito:[243,84],lamon:[234,92],eltono:[246,106],tatan:[244,110],lamami:[247,109],elboris:[241,92],tiaevelyn:[229,100],falzate:[246,102],soajane:[225,81]};
+  const PUNO={pedrito:[243,84],lamon:[234,92],eltono:[246,106],tatan:[244,110],lamami:[247,109],elboris:[241,92],tiaevelyn:[229,100],falzate:[246,102],soajane:[225,81],papito:[264,100]};
   function dibujaPanuelo(e,box,x0,y0){
     const [u,v]=PUNO[hero.id];
     const t=REDUCE?5:route.fin.t,a=Math.sin(t*.21)*.7+.25,o=Math.cos(t*.21)*9;      // la tela se queda atras del gesto

@@ -1,4 +1,4 @@
-"""B159 · Los luchadores que vienen del encargo 7, de punta a punta. Hoy, La Soa Jané; los otros tres se suman a NUEVOS y pasan por lo mismo.
+"""B159 · Los luchadores que vienen del encargo 7, de punta a punta. Hoy, La Soa Jané y El Papito; las otras dos se suman a NUEVOS y pasan por lo mismo.
 
  · trae todo lo suyo (trece archivos convertidos), pisa donde pisan los demás y sus golpes salen hacia adelante;
  · el poder tiene su pose en cada paso, el objeto se ve una sola vez y las reglas son las que se probaron con cuerpo prestado;
@@ -16,7 +16,8 @@ from ayuda import ok
 
 R = Path(ayuda.RAIZ)
 INY = (R / "demo.js").read_text(encoding="utf-8").replace("  return {open,prepare", "window.probe=f=>eval(f);return {open,prepare")
-NUEVOS = {"soajane": dict(ability="guagua", objeto="objeto-soajane-01", tabla="GUAGUA", series={"burbuja": 6, "sentada": 1, "gatea": 1, "estela": 8}, dano=20)}
+NUEVOS = {"soajane": dict(ability="guagua", objeto="objeto-soajane-01", tabla="GUAGUA", series={"burbuja": 6, "sentada": 1, "gatea": 1, "estela": 8}, tres=[20, 20, 20], dos=[20, 20]),
+          "papito": dict(ability="panal", objeto="objeto-papito-01", tabla="PANAL", series={"vuelo": 4, "abre": 1, "nube": 3, "estela": 4, "gotas": 3}, tres=[36, 18, 18], dos=[18, 18])}      # el pañal: 18 al caer y 18 a los dos segundos, a quien esté en la nube; los de atrás entran caminando y el primero alcanza a salir. Quietos se mide en test-nuevos
 ESPIA = """window.V=[];{const o=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(i,...r){const n=(i.src||'').match(/assets\\/([\\w\\/-]+)\\.webp/)?.[1];if(n)V.push([n,r.slice(0,4).join()]);return o.call(this,i,...r)};}"""
 
 with sync_playwright() as pw:
@@ -54,13 +55,16 @@ with sync_playwright() as pw:
 
         # ---------- 2 · el poder ----------
         VE = "const ve=()=>{V=[];draw();const f=(n,T)=>V.filter(v=>v[0]===n).map(v=>T.findIndex(q=>q.slice(0,4).join()===v[1]));return [f('pose-'+hero.id+'-01',Laminas.T[hero.id]),V.filter(v=>v[0]==='%s').length,V.filter(v=>v[0]==='combate-'+hero.id).length];};" % N["objeto"]
-        r = run(pg, MESA + VE + """nace(470,600,720);press('hit');const o=[];for(let i=0;i<15;i++)tick();o.push(ve());for(let i=0;i<40;i++)tick();o.push(ve());let n=0;while(!cards.length&&n++<90)tick();const e=[];for(let i=0;i<30;i++){freeze=0;e.push(ve());tick();}release('hit');for(let i=0;i<130;i++){freeze=0;tick();}return [o,e,foes.map(f=>200-f.hp),cards.length,ve()]""")
+        r = run(pg, MESA + VE + """nace(470,600,720);press('hit');const o=[];for(let i=0;i<15;i++)tick();o.push(ve());for(let i=0;i<40;i++)tick();o.push(ve());let n=0;while(!cards.length&&n++<90)tick();const e=[];for(let i=0;i<30;i++){freeze=0;e.push(ve());tick();}release('hit');for(let i=0;i<150;i++){freeze=0;tick();}return [o,e,foes.map(f=>200-f.hp),cards.length,ve()]""")
         ok(r[0][0] == [[0], 0, 0] and r[0][1] == [[1], 0, 0], f"{nom}: mientras carga tiene el objeto en las manos, dibujado una sola vez", r[0])
         poses = [e[0][0] for e in r[1] if e[0]]
         ok(poses == sorted(poses) and set(poses) >= {3, 4, 5, 6} and all(e[1] >= 1 for e in r[1][1:20]), f"{nom}: suelta, sigue el vuelo y vuelve a la guardia, en orden, y el objeto va por su cuenta", poses)
-        ok(r[2] == [N["dano"]] * 3 and r[3] == 0 and r[4][0] == [] and r[4][1] == 0 and r[4][2] == 1, f"{nom}: pega lo que pegaba con cuerpo prestado, y al terminar no queda nada en el aire", [r[2], r[3], r[4]])
+        ok(r[2] == N["tres"] and r[3] == 0 and r[4][0] == [] and r[4][1] == 0 and r[4][2] == 1, f"{nom}: pega lo que pegaba con cuerpo prestado, y al terminar no queda nada en el aire", [r[2], r[3], r[4]])
         r = run(pg, MESA + VE + "nace(700);press('hit');for(let i=0;i<30;i++)tick();hurtPlayer({face:-1},5);return [ve(),(()=>{for(let i=0;i<60;i++)tick();press('right');tick();const v=ve();clearInput();return v})()]")
         ok(r[0][0] == [] and r[1][0] == [], f"{nom}: si le pegan o camina, vuelve en ese mismo paso a su dibujo normal", r)
+
+        r = run(pg, MESA + "const o=A.fx,l=[];A.fx=function(...a){l.push(a[0]);return o.apply(this,a);};nace(900);p.dodge=p.dodgeCool=0;press('dodge');release('dodge');A.fx=o;const v=p.dodge>0;for(let i=0;i<80;i++)tick();return [v,l.includes('swish'),l.includes('silba')]")
+        ok(r == [True, True, q == "papito"], f"{nom}: esquiva" + (" silbando" if q == "papito" else ", y el silbido es solo de El Papito"), r)
 
         # ---------- 3 · las armas ----------
         r = run(pg, MESA + """const o={};for(const [n,f] of [['bate',()=>p.arma={id:'bate',usos:9}],['letrero',()=>p.arma={id:'letrero',usos:9}],['semaforo',()=>p.arma={id:'semaforo',usos:9}],['terremoto',()=>p.eq=Equipo.nuevo('terremoto')],['parrilla',()=>p.eq=Equipo.nuevo('parrilla')],['bazuca',()=>p.eq=Equipo.nuevo('bazuca')],['cobre',()=>p.eq=Equipo.nuevo('cobre')]]){
@@ -81,8 +85,8 @@ with sync_playwright() as pw:
         r = pg.evaluate("async q=>{probe('exit()');const s=Alameda.load(q);await Arena.open(GRILLA.find(x=>x.id===q),true);const a=[s&&s.index,probe('mode'),probe('route.safe.index'),probe('hero.id')];probe('exit()');Alameda.save(q,null);return a}", q)
         ok(r == [3, "fight", 3, q], f"{nom}: su partida se guarda y se sigue donde quedó", r)
         # ---------- 6 · sin su objeto y con movimiento reducido ----------
-        s = nueva(sin=N["objeto"]); abre(s, q); r = run(s, MESA + "nace(470,600);castPower();for(let i=0;i<120;i++){freeze=0;tick();draw();}return [foes.map(f=>200-f.hp),cards.length]")
-        ok(r == [[N["dano"]] * 2, 0] and not s.fallos, f"{nom}: si su objeto no llega, el poder pega igual y nada se cae", [r, s.fallos[:2]]); s.close()
+        s = nueva(sin=N["objeto"]); abre(s, q); r = run(s, MESA + "nace(470,600);castPower();for(let i=0;i<170;i++){freeze=0;tick();draw();}return [foes.map(f=>200-f.hp),cards.length]")
+        ok(r == [N["dos"], 0] and not s.fallos, f"{nom}: si su objeto no llega, el poder pega igual y nada se cae", [r, s.fallos[:2]]); s.close()
         s = nueva(quieto=True); abre(s, q); r = run(s, MESA + "nace(900);castPower();const v=new Set();for(let i=0;i<9;i++){tick();V=[];draw();v.add(V.filter(x=>x[0]==='%s').map(x=>x[1]).join('|'));}return v.size" % N["objeto"])
         ok(r == 1, f"{nom}: con movimiento reducido el objeto no gira ni salpica", r); s.close()
 

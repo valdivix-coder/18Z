@@ -263,7 +263,7 @@ def jefes():
         im = abre("narrativa/cierre-" + n + ".png").convert("RGB"); im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS).save(A + "cierre-" + n + "-01.webp", quality=80, method=6); print("cierre-" + n, os.path.getsize(A + "cierre-" + n + "-01.webp") // 1024, "KB")
 
 
-NUEVOS = {"soajane": dict(alto=482, objeto="guagua")}      # `alto`: el del retrato en la selección, por tamaño de cabeza (la banda va de 470 a 530)
+NUEVOS = {"soajane": dict(alto=482, objeto="guagua"), "papito": dict(alto=510, objeto="panal")}      # `alto`: el del retrato en la selección, por tamaño de cabeza (la banda va de 470 a 530)
 
 
 def luchador(q):
@@ -300,7 +300,19 @@ def _guagua(q):
     return L
 
 
-OBJETOS = {"guagua": _guagua}
+def _panal(q):
+    """El pañal mide 44 unidades en el aire, algo más que en la mano. En las cuatro del vuelo gira el pañal y no su olor: se ancla en el centro del pañal. La nube, 150 de ancho.
+    La estela viene a 2,5 px por unidad y se ancla en su punta, que es donde va el pañal. Del suelo solo se usan las burbujas: el borde de lo que pega lo dibuja el juego."""
+    D = 2.2; o = abre(q + "/objeto.png"); e = abre(q + "/poder-efecto.png"); c = lambda im, i, w, h: im.crop((i % 4 * w, i // 4 * h, i % 4 * w + w, i // 4 * h + h)); k = 44 / 270; L = []
+    for i, (x, y) in enumerate(((305, 300), (262, 275), (285, 285), (278, 275))): L.append(("vuelo", *recorte(c(o, i, 512, 512), k * D, D, (x / 512, y / 512))))
+    L.append(("abre", *recorte(c(o, 4, 512, 512), 84 / 423 * D, D, (256 / 512, 400 / 512))))
+    for i, y in ((5, 338), (6, 406), (7, 355)): L.append(("nube", *recorte(c(o, i, 512, 512), 150 / 435 * D, D, (.49, y / 512))))
+    for i, (x, y) in enumerate(((232, 260), (322, 244), (454, 312), (604, 470))): L.append(("estela", *recorte(c(e, i, 1024, 640), D / 2.5, D, (x / 1024, y / 640))))
+    for i, y in ((5, 532), (6, 532), (7, 532)): h = c(e, i, 1024, 640); h.paste((0, 0, 0, 0), (0, y, 1024, 640)); L.append(("gotas", *recorte(h, D / 2.5, D, (678 / 1024, 580 / 640))))
+    return L
+
+
+OBJETOS = {"guagua": _guagua, "panal": _panal}
 
 
 if __name__ == "__main__":

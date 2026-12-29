@@ -20,7 +20,7 @@ R = Path(ayuda.RAIZ)
 INY = (R / "demo.js").read_text(encoding="utf-8").replace("  return {open,prepare", "window.probe=f=>eval(f);return {open,prepare")
 JS = (R / "game/laminas.js").read_text(encoding="utf-8")
 P = json.loads(re.sub(r"(\w+):", r'"\1":', re.search(r"/\*poses\*/const P=(\{.*?\});/\*fin\*/", JS).group(1)))
-QUIENES = ["pedrito", "tatan", "tiaevelyn", "eltono", "falzate", "soajane"]; HOJAS = {q: Image.open(R / f"assets/pose-{q}-01.webp").convert("RGBA") for q in QUIENES}
+QUIENES = ["pedrito", "tatan", "tiaevelyn", "eltono", "falzate", "soajane", "papito"]; HOJAS = {q: Image.open(R / f"assets/pose-{q}-01.webp").convert("RGBA") for q in QUIENES}
 ok({k: len(v) for k, v in P.items()} == {**{q: 8 for q in QUIENES}, "carta": 8}, "ocho poses por luchador y las ocho cartas", {k: len(v) for k, v in P.items()})
 ok(all((R / f"assets/{n}.webp").stat().st_size < k * 1024 for n, k in [(f"pose-{q}-01", 230) for q in QUIENES] + [("cartas-01", 40)]), "ninguna hoja pesa de más")
 pies = {q: [round(y0 + h / 2.17, 1) for _, _, _, h, _, y0 in P[q]] for q in QUIENES}; ok(all(abs(v) < 1.6 for l in pies.values() for v in l), "las cuarenta pisan en la misma línea", pies)

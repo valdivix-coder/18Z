@@ -89,7 +89,7 @@ with sync_playwright() as pw:
         ok(r["llena"][0] <= 0 and r["llena"][1] >= 0 and r["llena"][2] <= 0 and r["animo"] == "none", f"{w}×{h}: el escenario llena la pantalla, y sin desenfoque", r["llena"])
         if w == 844:
             l = pg.evaluate("GRILLA.map((g,i)=>{slots.children[i].click();const [x,y]=p1Icono.style.backgroundPosition.split(' ').map(v=>Math.round(parseFloat(v)*3/100));return [g.id,y*4+x]})"); q = dict(l)
-            ok(q == dict(falzate=0, eltono=1, lamon=2, tiaevelyn=3, tatan=4, pedrito=5, elboris=12, lamami=11, soajane=6), "cada uno con el icono de su poder: el rayo verde es de Falsate y el morado de El Toño", l)
+            ok(q == dict(falzate=0, eltono=1, lamon=2, tiaevelyn=3, tatan=4, pedrito=5, elboris=12, lamami=11, soajane=6, papito=7), "cada uno con el icono de su poder: el rayo verde es de Falsate y el morado de El Toño", l)
             med = lambda n: np.median(IC[n // 4 * 96 + 20:n // 4 * 96 + 76, n % 4 * 96 + 20:n % 4 * 96 + 76][IC[n // 4 * 96 + 20:n // 4 * 96 + 76, n % 4 * 96 + 20:n % 4 * 96 + 76][..., 3] > 200][:, :3], 0)
             v, m = med(0), med(1); ok(v[1] > v[0] and v[1] > v[2] and m[2] > m[1] and m[0] > m[1] and all((IC[n // 4 * 96:n // 4 * 96 + 96, n % 4 * 96:n % 4 * 96 + 96, 3] > 128).mean() > .15 for n in range(13)), "y la hoja trae los trece iconos en ese orden", [v.tolist(), m.tolist()])
         pg.close()

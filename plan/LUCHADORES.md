@@ -9,5 +9,5 @@ Con La Soa Jané como ejemplo. Los trece archivos de cada uno están en `arte/en
 5. **`demo.js`:** `atlas`, `offsets`, `PASOS`, `LAMINA`, `PUNO`, `CASCO` y la voz. `offsets`: puño y poder dejan el pie de atrás donde lo tiene la guardia, `(ancho − ancho de la guardia) / 2 × 0,507`; rodilla y patada dejan el pie de apoyo en cero.
 6. **`identidad.js`**, los puños como fracción del retrato. **`game/laminas.js`**, su densidad y los pasos de sus poses.
 7. **`inicio.html`:** la línea en `PERSONAJES`, y sacarlo de `PROXIMOS`. La selección se acomoda sola. Sacarlo de `GENTE` en `game/nuevos.js`.
-8. **Mirarlo:** caminar, puño, patada, poder con tres zombies, las seis armas quieto, golpeando y caminando. Si en la estocada con bate se abre un hueco en la cintura, `HUNDE` en `game/cuerpos.js`.
+8. **Mirarlo:** caminar, puño, patada, poder con tres zombies, las seis armas quieto, golpeando y caminando. Si en la estocada con bate se abre un hueco en la cintura, `HUNDE` en `game/cuerpos.js` (el cinturón de cada postura, en `piezas-<id>`, más unos 12 px).
 9. **Sumarlo a `NUEVOS` en `pruebas/test-luchadores.py`**, que revisa todo lo anterior.

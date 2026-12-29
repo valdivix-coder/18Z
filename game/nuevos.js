@@ -1,11 +1,11 @@
 // 18Z · Los cuatro poderes que vienen (B146): La Soa Jané, El Papito, La Abuela y La Fiera. Reglas y dibujo juntos.
 //
 //   guagua   «Guaguazo»                 una burbuja con una guagua muerta de la risa rebota en hasta tres zombis
-//   panal    «Pañalazo»                 un pañal en arco: pega al caer, deja una nube y a los dos segundos vuelve a pegar
+//   panal    «Pañal sucio»              un pañal en arco: pega al caer, deja una nube y a los dos segundos vuelve a pegar
 //   plumas   «Plumazo»                  cinco plumas en abanico; las cosquillas cortan el ataque
 //   gallina  «Lanzamiento de gallina»   picotea tres veces al primero, y vuelve muy digna
 //
-// B159 · La Soa Jané ya pelea con lo suyo: su línea está en PERSONAJES y su objeto en `objeto-soajane-01` (GUAGUA). Los otros tres todavía no se eligen: en el
+// B159 y B160 · La Soa Jané y El Papito ya pelean con lo suyo: su línea está en PERSONAJES y su objeto en `objeto-<id>-01` (GUAGUA, PANAL). Los otros dos todavía no se eligen: en el
 // sitio de PRUEBAS se prueban con un cuerpo prestado y el arte de sus láminas (`python3 arte/maquetas/nuevos/recorta.py juego`). La receta: plan/LUCHADORES.md.
 //
 // Aquí no se toca a nadie: `demo.js` pasa un MUNDO con los rivales alcanzables, dónde está quien lanza y `pega(e,daño,dir)`. Todo va en coordenadas del
@@ -19,7 +19,6 @@ const Nuevos=(()=>{
   };
   // `cuerpo`: quien lo presta mientras se prueba.
   const GENTE={
-    papito:{nom:'El Papito',power:'Pañalazo',ability:'panal',tip:'Pega al caer y a los dos segundos',color:'#9be04a',cuerpo:'eltono'},
     abuela:{nom:'La Abuela',power:'Plumazo',ability:'plumas',tip:'Cosquillas en abanico: corta ataques',color:'#ff6fae',cuerpo:'tiaevelyn'},
     fiera:{nom:'La Fiera',power:'Lanzamiento de gallina',ability:'gallina',tip:'Tres picotazos al de enfrente',color:'#ffb24a',cuerpo:'lamon'}
   };
@@ -88,8 +87,9 @@ const Nuevos=(()=>{
   const paso=(c,M)=>{if(PASO[c.type](c,M,PODERES[c.type]))c.fin=true;};
 
   /* ---------- dibujo ---------- */
-  const HOJAS={soajane:'objeto-soajane-01'},hojaDe=h=>HOJAS[h.id]||'nuevos-01';let hoja=null;const DENS=2.2,TINTA='#140d1c';
+  const HOJAS={soajane:'objeto-soajane-01',papito:'objeto-papito-01'},hojaDe=h=>HOJAS[h.id]||'nuevos-01';let hoja=null;const DENS=2.2,TINTA='#140d1c';
   /*guagua*/const GUAGUA={burbuja:[[587,267,162,164,-35.9,-37.7],[751,267,164,164,-37.3,-37.7],[917,267,164,164,-37.3,-37.7],[0,510,163,164,-37.3,-38.2],[0,676,174,117,-40.0,-26.8],[165,510,162,159,-37.7,-37.3]],sentada:[[675,510,110,137,-25.9,-61.9]],gatea:[[787,510,145,126,-33.6,-59.1]],estela:[[949,676,118,82,-38.6,-15.7],[715,676,232,100,-82.9,-24.4],[329,510,344,144,-124.2,-32.8],[555,0,483,246,-162.9,-50.8],[0,0,553,265,-193.2,-62.3],[0,267,585,241,-211.7,-52.5],[176,676,537,115,-220.2,-23.6],[0,795,455,82,-194.7,-18.6]]};/*fin*/
+  /*panal*/const PANAL={vuelo:[[862,430,143,98,-39.8,-24.9],[596,430,131,106,-34.6,-24.5],[0,553,144,97,-41.6,-22.5],[729,430,131,102,-37.7,-23.1]],abre:[[731,248,186,125,-42.3,-51.8]],nube:[[0,430,222,121,-56.9,-55.1],[0,0,331,246,-76.0,-111.7],[543,248,186,151,-40.1,-68.2]],estela:[[146,553,91,75,-39.6,-2.1],[239,553,141,72,-62.4,-2.1],[382,553,152,68,-67.5,-29.3],[397,248,144,160,-63.8,-71.1]],gotas:[[224,430,370,118,-80.7,-72.4],[0,248,395,180,-86.2,-100.6],[333,0,373,226,-88.0,-121.9]]};/*fin*/
   /*piezas*/const T={burbuja:[0,0,163,163,-37.0,-37.0],guagua:[165,0,101,138,-23.0,-31.4],panal:[268,0,114,98,-25.9,-22.3],pluma:[384,0,132,95,-30.0,-21.6],gallina:[518,0,128,152,-29.1,-34.5],volando:[648,0,185,158,-42.0,-35.9]};/*fin*/
   const suave=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);},azar=n=>{const s=Math.sin(n*127.1+31.7)*43758.5453;return s-Math.floor(s);};
   function pinta(ctx,n,x,y,k=1,a=0,kx=1){const q=T[n];if(!q||!hoja)return;ctx.save();ctx.translate(x,y);if(a)ctx.rotate(a);ctx.scale(k*kx,k);ctx.drawImage(hoja,q[0],q[1],q[2],q[3],q[4],q[5],q[2]/DENS,q[3]/DENS);ctx.restore();}
@@ -118,22 +118,24 @@ const Nuevos=(()=>{
       ctx.globalAlpha=1;
     },
     panal(c,ctx,M,z,quieto,delante){
-      const S=PODERES.panal,x=c.cx-M.piso,zz=c.zz;
-      if(c.estado==='va'){
-        if(!delante)return;const u=quieto?.6:c.age/c.llega,X=c.W0-M.piso+(x-c.W0+M.piso)*u,Y=c.Y0+(c.cy-c.Y0)*u-(96*(1-u)+92*4*u*(1-u)*.8+10)*z;sombra(ctx,X,c.Y0+(c.cy-c.Y0)*u,20*z);
-        if(!quieto)for(let j=1;j<6;j++){const v=Math.max(0,u-j*.055),xx=c.W0-M.piso+(x-c.W0+M.piso)*v,yy=c.Y0+(c.cy-c.Y0)*v-(96*(1-v)+92*4*v*(1-v)*.8+10)*z;ctx.globalAlpha=.5-j*.08;ctx.fillStyle='#b6e234';ctx.beginPath();ctx.ellipse(xx,yy+Math.sin(j*2+c.age*.5)*6,13-j*1.3,8-j,0,0,7);ctx.fill();}
-        ctx.globalAlpha=1;pinta(ctx,'panal',X,Y,z,quieto?0:c.age*.34*c.dir);return;
+      const S=PODERES.panal,x=c.cx-M.piso,zz=c.zz,x0=c.W0-M.piso;
+      if(c.estado==='va'){                           // gira en el aire, con su olor detrás; la estela sigue la curva
+        if(!delante)return;const u=quieto?.6:c.age/c.llega,X=x0+(x-x0)*u+c.dir*62*(1-u)*z,suelo=c.Y0+(c.cy-c.Y0)*u,Y=suelo-(108*(1-u)+74*4*u*(1-u)+10)*z;sombra(ctx,X,suelo,20*z);
+        if(!quieto&&u>.12)corta(ctx,PANAL.estela[Math.min(3,Math.floor(u*4))],X,Y,z,c.dir);
+        corta(ctx,PANAL.vuelo[quieto?0:Math.floor(c.age/3)%4],X,Y,z,c.dir);return;
       }
-      const n=c.age-c.llega,fin=c.estado==='aclara'?c.age-c.desde:-1,a=fin<0?Math.min(1,.35+n/14):Math.max(0,1-fin/LUEGO.panal);
+      const n=c.age-c.llega,fin=c.estado==='aclara'?c.age-c.desde:-1,a=fin<0?Math.min(1,.35+n/14):Math.max(0,1-fin/LUEGO.panal),g=fin<0?n:fin;
       if(!delante){                                  // el borde es exactamente lo que pega
         ctx.globalAlpha=a*.8;ctx.fillStyle='#7fae1c40';ctx.strokeStyle='#c8f04a';ctx.lineWidth=2.5;ctx.setLineDash([9,8]);ctx.beginPath();ctx.ellipse(x,c.cy,S.rx*zz,S.ry*zz,0,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);
-        ctx.globalAlpha=1;sombra(ctx,x,c.cy,26*zz,.45*a);ctx.globalAlpha=a;pinta(ctx,'panal',x,c.cy-15*zz,zz*.94,.12);ctx.globalAlpha=1;return;
+        // La nube se levanta detrás de los cuerpos: crece, llena, respira y se deshace. Así nunca tapa la pelea.
+        const k=quieto?1:fin<0?.7+.3*suave(n/16)+.03*Math.sin(n*.09):1+fin*.012,cual=fin>=8?2:n<10&&!quieto?0:1;
+        ctx.globalAlpha=a*.92;corta(ctx,PANAL.nube[cual],x,c.cy-20*zz,zz*k,c.dir);
+        ctx.globalAlpha=1;sombra(ctx,x,c.cy+4*zz,30*zz,.45*a);ctx.globalAlpha=a;corta(ctx,PANAL.abre[0],x,c.cy+8*zz,zz*(quieto||g>8?1:1.16-.02*g),c.dir);ctx.globalAlpha=1;return;
       }
-      estrellas(ctx,x,c.cy-24*zz,n,['#d7ff5a','#fff6db','#8a6a1c'],quieto);
-      const infla=fin<0?suave(n/18)*(1+(quieto?0:.05*Math.sin(n*.09))):1+fin*.02;      // la nube: globos verdes que respiran; deja ver la pelea
-      for(let j=0;j<8;j++){const f=j*Math.PI/4+(quieto?0:n*.006),r=.62+.2*azar(j),px=x+Math.cos(f)*S.rx*zz*r*infla,py=c.cy-14*zz+Math.sin(f)*S.ry*zz*r*infla-(quieto?0:(n*.35+j*17)%30)*.5*zz,rr=(17+9*azar(j+4))*zz*infla;
-        ctx.globalAlpha=a*.3;ctx.fillStyle=j%2?'#a5d62a':'#d0f060';ctx.beginPath();ctx.ellipse(px,py,rr*1.25,rr,0,0,7);ctx.fill();}
-      if(!quieto)for(let j=0;j<2;j++){const f=n*.13+j*3,X=x+Math.cos(f)*(34+j*14)*zz,Y=c.cy-(46+j*13)*zz+Math.sin(f*1.7)*11;ctx.globalAlpha=a;ctx.fillStyle=TINTA;ctx.beginPath();ctx.ellipse(X,Y,3.4,2.4,0,0,7);ctx.fill();ctx.fillStyle='#fffc';ctx.beginPath();ctx.ellipse(X-2,Y-3,2.8,1.4,-.6,0,7);ctx.ellipse(X+2,Y-3,2.8,1.4,.6,0,7);ctx.fill();}      // dos moscas
+      estrellas(ctx,x,c.cy-24*zz,g,['#d7ff5a','#fff6db','#8a6a1c'],quieto);
+      if(quieto)return;                              // por delante solo suben burbujas
+      const v=n%30/30;ctx.globalAlpha=a*.75*Math.sin(v*Math.PI);corta(ctx,PANAL.gotas[Math.floor(n/30)%2],x,c.cy-v*16*zz,zz,c.dir);
+      if(fin>=0){ctx.globalAlpha=a*.6;corta(ctx,PANAL.gotas[2],x,c.cy-fin*.8*zz,zz,c.dir);}
       ctx.globalAlpha=1;
     },
     plumas(c,ctx,M,z,quieto,delante){
@@ -160,8 +162,8 @@ const Nuevos=(()=>{
   function dibuja(ctx,c,M,delante,quieto){if(!hoja||(!delante&&!PARTE[c.type]))return;ctx.save();DIBUJA[c.type](c,ctx,M,M.hondo(c.Y??c.Y0),quieto,delante);ctx.restore();}
   // Lo que lleva en la mano mientras carga; crece y se mece. Igual que `Poderes.enMano`.
   function enMano(ctx,tipo,n,x,y,k,quieto){
-    const u=Math.min(1,.4+n/14),b=quieto?0:Math.sin(n*.16)*3*u,[q,e,dx,dy,a]={panal:['panal',.9,26,2,.2],plumas:['pluma',.95,26,-24,-.1],gallina:['gallina',.9,30,-26,0]}[tipo]||[];if(!q)return;      // la burbuja ya viene en sus poses
+    const u=Math.min(1,.4+n/14),b=quieto?0:Math.sin(n*.16)*3*u,[q,e,dx,dy,a]={plumas:['pluma',.95,26,-24,-.1],gallina:['gallina',.9,30,-26,0]}[tipo]||[];if(!q)return;      // la burbuja y el pañal ya vienen en sus poses
     pinta(ctx,q,x+dx*k,y+(dy+b)*k,e*u*k,a+(quieto?0:Math.sin(n*.11)*.08));
   }
-  return {PODERES,GENTE,prestado,es,hojaDe,lanza,paso,vive:c=>!c.fin,LUEGO,dibuja,enMano,pinta,listo:t=>!!hoja&&es(t),get hoja(){return hoja;},set hoja(v){hoja=v;},get T(){return T;},get GUAGUA(){return GUAGUA;}};
+  return {PODERES,GENTE,prestado,es,hojaDe,lanza,paso,vive:c=>!c.fin,LUEGO,dibuja,enMano,pinta,listo:t=>!!hoja&&es(t),get hoja(){return hoja;},set hoja(v){hoja=v;},get T(){return T;},get GUAGUA(){return GUAGUA;},get PANAL(){return PANAL;}};
 })();
