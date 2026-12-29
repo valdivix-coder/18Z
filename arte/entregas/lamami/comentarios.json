@@ -1,0 +1,30 @@
+{
+  "personaje": "lamami",
+  "hoja": "lamami/gestos.png",
+  "revision": "4K",
+  "estado": "propuesta para revisión",
+  "criterio": "La Mami escucha, se fija en quién necesita ayuda y se reparte la pega con los demás. Se ríe de sí misma y le levanta la ceja al papeleo. En peligro, primero la persona.",
+  "celdas": ["escucha", "carcajada", "ceja levantada", "alerta"],
+  "comentarios": [
+    {"escena":"intro","id":"turno","celda":1,"texto":"Gracias por el café, vecina. Yo lo atiendo. ¿Me consigue una silla?"},
+    {"escena":"intro","id":"fonderos","celda":1,"texto":"¿Y los que llevan todo el día en la parrilla? ¿Ya almorzaron?"},
+    {"escena":"intro","id":"congreso","celda":3,"texto":"¿Nueve horas de reunión? Ya, yo tampoco puedo alegar mucho."},
+    {"escena":"intro","id":"anuncio","celda":1,"texto":"De aquí a las diez y media alcanzamos a llamar a todo el pasaje."},
+    {"escena":"intro","id":"plaza","celda":4,"texto":"¡Te escuchamos! ¡Sal de ahí, el micrófono lo reponemos!"},
+    {"escena":"intro","id":"estudio","celda":4,"texto":"¡Corten un poquito! ¿Hay alguien en el estudio que lo vea?"},
+    {"escena":"intro","id":"cadena","celda":4,"texto":"¿Cómo que no hay nadie? A ver, pásenme el micrófono."},
+    {"escena":"tele","id":"repite","celda":3,"texto":"Una vez que no me toca hablar a mí… ¿y no llegó nadie?"},
+    {"escena":"tele","id":"uno","celda":4,"texto":"¡Ahí, en la puerta! ¿Alguien fue a ver cómo está esa señora?"},
+    {"escena":"tele","id":"ajuste","celda":1,"texto":"Bajen la voz un poquito. El volumen, no. ¿Oyen esas tres notas?"},
+    {"escena":"kiosco","id":"mercurio","celda":1,"texto":"¿Cuánto lleva esperando, don? Venga, lo acompaño a preguntar."},
+    {"escena":"kiosco","id":"tercera","celda":3,"texto":"A ver si entendí. ¿Y quién evalúa a los que están evaluando?"},
+    {"escena":"kiosco","id":"cuarta","celda":2,"texto":"Yo también dije «una empaná no más». ¡Y eso que soy médica!"},
+    {"escena":"kiosco","id":"segunda","celda":1,"texto":"Vamos al paso de la señora. El que va apurado, que lleve las bolsas."},
+    {"escena":"kiosco","id":"siglo","celda":3,"texto":"Mire qué organizados. ¿A qué hora hicieron la asamblea?"},
+    {"escena":"kiosco","id":"planb","celda":1,"texto":"Siéntese, vecina. Yo le tengo la bolsa. ¿Dónde se baja?"},
+    {"escena":"kiosco","id":"yahora","celda":2,"texto":"¡Uy! Con ese criterio, en mi familia ya me habrían diagnosticado."},
+    {"escena":"kiosco","id":"zelm","celda":1,"texto":"Conozco ese patio. Por acá, que hay una salida sin escalones."},
+    {"escena":"kiosco","id":"insolito","vioTele":false,"celda":3,"texto":"¿Y la lechuga ya tiene la culpa? A ver, ¿quién tomó las muestras?"},
+    {"escena":"kiosco","id":"insolito","vioTele":true,"celda":1,"texto":"Es la señora que vimos en la tele. ¿Se supo si la atendieron?"}
+  ]
+}
