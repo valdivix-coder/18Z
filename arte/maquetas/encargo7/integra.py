@@ -7,6 +7,7 @@
     python3 arte/maquetas/encargo7/integra.py patrio       # fase 2 (B154): banderas, guirnaldas, volantines, adornos y comida
     python3 arte/maquetas/encargo7/integra.py historia     # fase 3 (B155): noticieros, cambio de canal, vitrina, Semanario, diarios y gestos
     python3 arte/maquetas/encargo7/integra.py calle        # fase 4 (B157): fachadas, lo que quedó botado en la Alameda, los vecinos, los golpes y quién se levanta
+    python3 arte/maquetas/encargo7/integra.py jefes        # fase 5 (B158): Paco, El Emperador, La Vieja Lucía, su gente y los tres cierres de etapa
 
 Lee `arte/entregas/`, escribe `assets/` y las tablas entre marcas de `game/`. No dibuja nada: si el ilustrador corrige una hoja, se cambia el PNG, se corre
 de nuevo y sube el número del nombre, porque los teléfonos guardan el arte por nombre. Las herramientas son las del encargo nº 5."""
@@ -234,6 +235,32 @@ def calle():
     G, U = junta(P, 900); guarda(G, "golpes-01", 84); escribe("game/laminas.js", "levanta", "const V={" + ",".join(n + ":" + tabla(l) for n, l in {**T, **U}.items()) + "};")
 
 
+def sin_carta(c):
+    """La octava pose de Paco sin el papel: en el juego la carta planea hasta la vereda y ahí se recoge, y no puede estar en los dos lados. Tapa el papel con el
+    negro del chaleco que tiene al lado, siguiendo el cuello; la mano y todo lo demás quedan como vinieron."""
+    from PIL import ImageDraw, ImageFilter
+    c = c.copy(); z = 4; M = Image.new("L", (c.width * z, c.height * z)); d = ImageDraw.Draw(M); q = [(322, 383), (361, 380), (398, 441), (393, 446), (349, 445), (317, 396)]
+    d.polygon([(x * z, y * z) for x, y in q], fill=255); M = M.resize(c.size, Image.LANCZOS)
+    P = Image.new("RGBA", c.size, "#2f2929"); e = ImageDraw.Draw(P); e.line([(338, 384), (371, 442)], fill="#453c3b", width=6); e.line([(352, 384), (384, 436)], fill="#0d0a0b", width=4); e.line([(324, 398), (352, 442)], fill="#0d0a0b", width=4)
+    c.paste(P.filter(ImageFilter.GaussianBlur(.8)), (0, 0), M); return c
+
+
+def jefes():
+    """Nueve poses de Paco (la última es la octava sin la carta), ocho de cada jefe, tres de cada refuerzo y las dos de la sartén. Los pies, en (384, 600); de pie miden 480 px,
+    que en el juego son 212 (Paco), 236 (los jefes) y 182 (los refuerzos): los mismos altos de antes, para que nada quede más cerca ni más lejos. La sartén es solo de la escena."""
+    celda = lambda im, i: im.crop((i % 4 * 768, i // 4 * 640, i % 4 * 768 + 768, i // 4 * 640 + 640)); T = {}
+    def lamina(nombre, lista, ancho):      # lista: (serie, celda, unidades de 480 px, densidad)
+        P = [(s, *recorte(c, d * u / 480, d, (.5, 600 / 640))) for s, c, u, d in lista]; H, t = junta(P, ancho); guarda(H, nombre, 86); T.update(t)
+    paco, emp, luc, gen = (abre("jefes/" + n + ".png") for n in ("paco", "emperador", "lucia", "gente")); L = [celda(paco, i) for i in range(8)]; L.append(sin_carta(L[7])); DJ = round(480 / 236, 3)
+    lamina("paco-01", [("paco", c, 212, 2.17) for c in L], 1500)
+    lamina("emperador-01", [("emperador", celda(emp, i), 236, DJ) for i in range(8)], 1500)
+    lamina("lucia-01", [("lucia", celda(luc, i), 236, DJ) for i in range(8)], 1300)
+    lamina("gente-01", [(("agente", "seguidora")[i // 3], celda(gen, i), 182, 2.17) for i in range(6)] + [("relevo", celda(gen, i), 236, DJ) for i in (6, 7)], 1500)
+    escribe("game/jefes.js", "cuerpos", "const CUERPOS={" + ",".join(k + ":" + tabla(v) for k, v in T.items()) + "};")
+    for n in ("alameda", "metro", "ramadas"):      # el fondo del cierre: la acción va arriba y a la derecha, y la interfaz encima de lo oscuro
+        im = abre("narrativa/cierre-" + n + ".png").convert("RGB"); im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS).save(A + "cierre-" + n + "-01.webp", quality=80, method=6); print("cierre-" + n, os.path.getsize(A + "cierre-" + n + "-01.webp") // 1024, "KB")
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["poderes"]: poderes()
     elif sys.argv[1:2] == ["intro"]: intro()
@@ -241,4 +268,5 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["patrio"]: patrio()
     elif sys.argv[1:2] == ["historia"]: historia()
     elif sys.argv[1:2] == ["calle"]: calle()
+    elif sys.argv[1:2] == ["jefes"]: jefes()
     else: print(__doc__)

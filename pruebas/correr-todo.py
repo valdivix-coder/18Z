@@ -71,6 +71,7 @@ SUITES = [
     "test-patrio.py",       # B154: la bandera como es, lo chileno en su lugar, y la seleccion bajo el foco
     "test-voces.py",        # B155: quien comenta, con que cara y con que voz; el cambio de canal y la vitrina
     "test-calle.py",        # B157: la Alameda del ilustrador: fachadas, lo botado, quien se levanta, los golpes y los vecinos
+    "test-jefes.py",        # B158: los cuerpos propios de Paco, El Emperador, La Vieja Lucía y su gente, y los tres cierres
     "test-lanzados.py",     # B144 y B145: madejas de La Tía Evelyn, el árbol de El Boris y billetes de Tatán: el dibujo dice la verdad y no estorba
     "test-cercos.py",       # B145: formato beat em up: nadie llega al final de una etapa solo caminando
     "test-ritmo.py",        # B145: la percusión sigue a la pelea, cada lugar suena distinto, y el fuego nuevo
