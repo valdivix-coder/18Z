@@ -1,13 +1,13 @@
 {
   "corte": {
-    "arte": "b310df395e1f209ecb39087b790d5dffd4e88b69",
+    "arte": "c7fa79354f38c74d3d1653366dfc22e9cdfc3beb",
     "motor": "1150cc1545b94fd8fe3b1d88e5f335756d4780f8",
     "main": "3b4864bb4aad3a795d3b46c339a2c1d06481af81"
   },
   "conteo": {
     "pedidas": 163,
-    "medidas": 161,
-    "faltan": 2,
+    "medidas": 162,
+    "faltan": 1,
     "extras": 3
   },
   "reglas": "ID ordinal de arte/encargo-7.json en el corte. X fuera del denominador. Rutas relativas a la raíz. Módulos y pruebas son propuestas para integración. Ningún control acredita publicación.",
@@ -5542,22 +5542,22 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4K.md",
       "comparativa": "arte/entregas/FASE-4K-LAMAMI.webp",
-      "estado_inicial": "en revisión de Simón"
+      "estado_inicial": "por integrar"
     },
     {
       "id": "125",
       "fase": 4,
-      "lote": "16",
-      "uso": "pendiente",
+      "lote": "03",
+      "uso": "arte",
       "archivo": "arte/entregas/falzate/gestos.png",
-      "control": "FALTA",
-      "ancho": null,
-      "alto": null,
-      "modo": "",
+      "control": "CUMPLE",
+      "ancho": 2048,
+      "alto": 512,
+      "modo": "RGB",
       "columnas": 4,
       "filas": 1,
-      "ancho_celda": null,
-      "alto_celda": null,
+      "ancho_celda": 512,
+      "alto_celda": 512,
       "plantilla": {
         "f": 4,
         "archivo": "falzate/gestos.png",
@@ -5571,17 +5571,23 @@
           1
         ]
       },
-      "bytes": null,
-      "sha256": "",
-      "git_blob": "",
-      "ultimo_cambio": "",
-      "componer_con": "",
-      "montaje": "Conservar temporal actual. No producir ahora. Cuatro gestos. Conservar mientras tanto el busto base.",
-      "modulos_a_revisar": [],
-      "pruebas_sugeridas": [],
-      "guia": "",
-      "comparativa": "",
-      "estado_inicial": "sin original"
+      "bytes": 1667167,
+      "sha256": "b62a998517e8b4394e2c7b92651f8992267740bd9a0fd31dfa9a928005d9c8d7",
+      "git_blob": "23f172f9f548024b4a1be0a2ad78c4cc3c9aa1eb",
+      "ultimo_cambio": "c7fa79354f38c74d3d1653366dfc22e9cdfc3beb",
+      "componer_con": "03-G · noticias, BCD y quiosco · guía 4L",
+      "montaje": "Falsate · 4 gestos y 20 frases en arte/entregas/falzate/comentarios.json. 192 × 163 por celda. Usar la 3 en uno. Resolver el extra según vioTele. Mantener 029 y 030 separadas y el rayo verde.",
+      "modulos_a_revisar": [
+        "game/historia.js",
+        "historia.css"
+      ],
+      "pruebas_sugeridas": [
+        "pruebas/test-historia.py",
+        "pruebas/test-rotulos.py"
+      ],
+      "guia": "arte/entregas/ENCARGO-7-FASE-4L.md",
+      "comparativa": "arte/entregas/FASE-4L-FALSATE.webp",
+      "estado_inicial": "en revisión de Simón"
     },
     {
       "id": "126",
