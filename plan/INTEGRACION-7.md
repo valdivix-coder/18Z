@@ -1,6 +1,6 @@
 # 18Z · Plan para meter el arte del encargo 7 al juego
 
-**Estado (29 dic 2026): fases 1 a 3 dentro del juego, 66 de 157 piezas, 42 %. Las dos primeras están publicadas para todos (B154); la tercera, en el enlace de pruebas (B156). La fase 4 espera el visto bueno de Simón.** El ilustrador entregó 162 de 163 piezas en `arte/encargo-5` (`9702179`), con su traspaso, un índice pieza por pieza y sus huellas. Comprobado aquí: 162 medidas, ninguna por corregir. Falta una sola: la franja de entrada de La Mon (126).
+**Estado (29 dic 2026): fases 1 a 3 dentro del juego, 66 de 157 piezas, 42 %. Las tres están publicadas para todos (B156). La fase 4 está en curso, con el visto bueno de Simón.** El ilustrador entregó 162 de 163 piezas en `arte/encargo-5` (`9702179`), con su traspaso, un índice pieza por pieza y sus huellas. Comprobado aquí: 162 medidas, ninguna por corregir. Falta una sola: la franja de entrada de La Mon (126).
 
 **Qué cuenta para el porcentaje.** 157 piezas entran al juego. De las otras 5 entregadas, 4 son guías y una es la guitarra suelta de La Mon, en reserva (sus poses ya la traen). Una pieza cuenta solo cuando se ve en el juego y su fase pasó las pruebas. La lista está en [integracion-7.json](integracion-7.json) y el gráfico sale con `python3 herramientas/integracion.py salida.png`.
 
@@ -22,6 +22,8 @@
 
 **Decidido:** Simón aprobó los gestos y comentarios de los siete luchadores (119 a 125), y pedirle al ilustrador El Boris de espaldas para el final de la intro ([pedido](../arte/PEDIDO-EL-BORIS.md)). Pedrito es siempre compasivo, también con los zombies.
 
-**Por decidir (Simón):** el repartidor y la vendedora de sopaipillas como zombies de la Alameda, y la fachada de la Universidad Católica (fase 4) · pedir también los cuatro gestos de El Boris, el único que comenta con una sola cara. Más adelante: abrir las Ramadas y la Gran Fonda (fase 6), y abrir los cuatro luchadores para todos (fase 7).
+**Decidido (29 dic):** el repartidor y la vendedora de sopaipillas entran como zombies de la Alameda, y también la fachada de la Universidad Católica (fase 4).
+
+**Por decidir (Simón):** pedir también los cuatro gestos de El Boris, el único que comenta con una sola cara. Más adelante: abrir las Ramadas y la Gran Fonda (fase 6), y abrir los cuatro luchadores para todos (fase 7).
 
 **Para quien integre:** `main` tiene dos commits propios (B149 y B151, el logo de Neuralia). Chocan solo en los números de versión: gana el mayor.
