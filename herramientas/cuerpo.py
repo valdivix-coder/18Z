@@ -34,6 +34,8 @@ MARCAS = {
    borde=[(96,65),(92,82),(94,105),(98,128),(97,147)], hombro=[(102,84),(206,80)], costura=200, sisa=104, puno=(313,73), r=21),
  "tatan": dict(eje=148, atras=[(86,72),(75,79),(70,93),(64,100),(60,112),(50,125),(47,142),(52,155),(66,160),(85,157),(99,149),(107,137),(121,129),(131,123),(135,108),(131,96),(114,93),(103,101),(100,108),(99,97),(96,84),(90,75)],
    borde=[(84,76),(80,94),(86,118),(91,139),(93,151)], hombro=[(90,94),(197,89)], costura=191, sisa=115, puno=(291,83), r=21),
+ "soajane": dict(eje=148, atras=[(98,65),(82,76),(71,92),(60,105),(53,118),(50,130),(55,144),(66,153),(81,153),(96,158),(112,162),(125,161),(132,149),(131,136),(123,128),(110,130),(102,136),(94,128),(95,118),(104,108),(110,99),(110,88),(105,74)],
+   borde=[(101,70),(101,88),(99,108),(98,122),(97,136),(89,152),(84,163)], hombro=[(98,88),(192,84)], costura=187, sisa=106, puno=(302,72), r=20),
 }
 TINTA = np.array([14, 10, 16, 255], np.uint8)
 
@@ -157,7 +159,7 @@ def sin_tatuaje(q):
 
 # Caminando, el tronco va sobre las piernas de la marcha. `y`: a que altura se unen, en el dibujo del puño y en el de la marcha.
 # Opcional: cuanto correr el tronco y su ancho, si el calce medido no basta. `usa`: que cuadro de piernas reemplaza a otro cuando en ese la mano tapa la cadera.
-CINTURA = {"falzate": (168,168,{3:7}), "elboris": (166, 169, {3: 7}), "eltono": (166, 168, {3: 7}), "lamami": (168, 171, {3: 7}), "lamon": (160, 164, {7: 3}), "tiaevelyn": (164, 167, {}), "pedrito": (166, 168, {}, -7, .8), "tatan": (166, 168, {3: 7})}
+CINTURA = {"falzate": (168,168,{3:7}), "elboris": (166, 169, {3: 7}), "eltono": (166, 168, {3: 7}), "lamami": (168, 171, {3: 7}), "lamon": (160, 164, {7: 3}), "tiaevelyn": (164, 167, {}), "pedrito": (166, 168, {}, -7, .8), "tatan": (166, 168, {3: 7}), "soajane": (168, 171, {3: 7})}
 
 
 def marchas(h, manos, y, usa):

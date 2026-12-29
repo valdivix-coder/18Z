@@ -121,7 +121,8 @@
 #pg-sel header{left:3.5%;gap:18px;height:108px}
 #pg-sel header img{margin:0;width:77px}
 #pg-sel h1{font-size:39px;color:#fff1cc;text-shadow:0 4px #a82531,0 8px #0d081e}
-#slots{width:59%;top:119px;gap:12px}
+#slots{width:59%;top:119px;gap:12px;grid-template-columns:repeat(calc(var(--cols,4)*2),minmax(0,1fr));gap:12px 0}
+#slots .slot{grid-column:span 2;margin:0 5px}#slots .slot.corre{grid-column:2/span 2}
 #slots .slot{border-radius:3px;overflow:hidden;height:133px;border:2px solid #b0a4bc;background:linear-gradient(130deg,#0a041b11,#110628ae),var(--tint)}
 #slots .slot:not(.playable):not([aria-pressed=true]) img{filter:saturate(.32) brightness(.71)}
 #slots .slot.playable{border-color:#fff1c4}

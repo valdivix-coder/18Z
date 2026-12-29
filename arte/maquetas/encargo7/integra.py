@@ -8,6 +8,7 @@
     python3 arte/maquetas/encargo7/integra.py historia     # fase 3 (B155): noticieros, cambio de canal, vitrina, Semanario, diarios y gestos
     python3 arte/maquetas/encargo7/integra.py calle        # fase 4 (B157): fachadas, lo que quedó botado en la Alameda, los vecinos, los golpes y quién se levanta
     python3 arte/maquetas/encargo7/integra.py jefes        # fase 5 (B158): Paco, El Emperador, La Vieja Lucía, su gente y los tres cierres de etapa
+    python3 arte/maquetas/encargo7/integra.py luchador soajane    # fase 7 (B159): un luchador nuevo entero, de sus trece archivos al juego
 
 Lee `arte/entregas/`, escribe `assets/` y las tablas entre marcas de `game/`. No dibuja nada: si el ilustrador corrige una hoja, se cambia el PNG, se corre
 de nuevo y sube el número del nombre, porque los teléfonos guardan el arte por nombre. Las herramientas son las del encargo nº 5."""
@@ -171,6 +172,7 @@ def historia():
         if q in GESTOS: T[q] = {p: n for n, l in GESTOS[q].items() for p in l.split()}
         else: T[q] = {c["id"] + ("+" if c.get("vioTele") else ""): [c["celda"], c["texto"]] for c in json.load(open(f"{E}{q}/comentarios.json"))["comentarios"]}
         assert len(T[q]) == 20, q
+    for f in sorted(os.listdir(os.path.join(AQUI, "voces"))): T[f[:-5]] = json.load(open(os.path.join(AQUI, "voces", f)))      # los luchadores nuevos: caras y frases propias
     escribe("game/historia.js", "voces", "const VOCES=" + json.dumps(T, ensure_ascii=False, separators=(",", ":")).replace("},", "},\n    ") + ";")
 
 
@@ -261,6 +263,46 @@ def jefes():
         im = abre("narrativa/cierre-" + n + ".png").convert("RGB"); im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS).save(A + "cierre-" + n + "-01.webp", quality=80, method=6); print("cierre-" + n, os.path.getsize(A + "cierre-" + n + "-01.webp") // 1024, "KB")
 
 
+NUEVOS = {"soajane": dict(alto=482, objeto="guagua")}      # `alto`: el del retrato en la selección, por tamaño de cabeza (la banda va de 470 a 530)
+
+
+def luchador(q):
+    """Un luchador nuevo entero (B159). Lo que no sale solo: sus marcas en `herramientas/cuerpo.py` (MARCAS, CINTURA), sus puños en `game/cuerpos.js` (MANOS, APOYO)
+    y su línea en `atlas`, `offsets`, `PASOS`, `PUNO`, `CASCO`, `LAMINA` y la voz de `demo.js`. La receta, paso a paso, en plan/LUCHADORES.md."""
+    import re, shutil, subprocess
+    N = NUEVOS[q]; D = E + q + "/"; correr = lambda *a: subprocess.run([sys.executable, *a], cwd=RAIZ, check=True)
+    correr("herramientas/hoja.py", "convertir", q)
+    for a, b in (("arena-", "combate-"), ("camina-", "camina-")): shutil.move(D + a + q + ".webp", A + b + q + ".webp")
+    for f in ("caminar.gif", "vista.png"): os.path.exists(D + f) and os.remove(D + f)
+    print(open(D + "cajas.txt").read()); os.remove(D + "cajas.txt")
+    correr("herramientas/cuerpo.py", "--piezas", q, "01")
+    r = Image.open(D + "retrato.png").convert("RGBA"); r = r.crop(r.getchannel("A").point(lambda v: 255 if v > 6 else 0).getbbox()); h = round(N["alto"] * 1.512); k = h / r.height; p = reduce_(r, k)
+    guarda(p, "p-" + q); print(f'  w:{round(p.width / 1.512)}, h:{N["alto"]}')
+    guarda(reduce_(Image.open(D + "cara.png").convert("RGBA"), 200 / 800), "f-" + q, 90)
+    Image.open(D + "nota.png").convert("RGBA").resize((793, 496), Image.LANCZOS).save(f"{A}vispera/nota-{q}.webp", quality=88, method=6)
+    g = Image.open(D + "gestos.png").convert("RGB")
+    for i in range(4): guarda(g.crop((i * 512, 0, i * 512 + 512, 512)).resize((192, 192), Image.LANCZOS).crop((0, 0, 192, 163)), f"gestos/{q}-{i + 1}-01", 90)
+    marcas = lambda archivo, marca, objeto: json.loads(re.sub(r"(\w+):", r'"\1":', re.search(rf"/\*{marca}\*/const \w+=(.*?);?/\*fin\*/", open(os.path.join(RAIZ, archivo), encoding="utf-8").read(), re.S)[1].rstrip(";")))
+    H, t = hoja(abre(q + "/poder.png"), (4, 2), (768, 640), (384, 600), 440 / 177, 2.17, range(8), 1700); guarda(H, f"pose-{q}-01"); P = marcas("game/laminas.js", "poses", "P"); P[q] = t
+    escribe("game/laminas.js", "poses", "const P={" + ",".join(k + ":" + tabla(v) for k, v in P.items()) + "};")
+    O = OBJETOS[N["objeto"]](q); H, T = junta(O, 1100); guarda(H, f"objeto-{q}-01"); print(H.size, {k: len(v) for k, v in T.items()})
+    V = json.loads(re.search(r"/\*voces\*/const VOCES=(.*?);/\*fin\*/", open(os.path.join(RAIZ, "game/historia.js"), encoding="utf-8").read(), re.S)[1]); V[q] = json.load(open(os.path.join(AQUI, "voces", q + ".json"))); assert len(V[q]) == 20
+    escribe("game/historia.js", "voces", "const VOCES=" + json.dumps(V, ensure_ascii=False, separators=(",", ":")).replace("},", "},\n    ") + ";")
+    escribe("game/nuevos.js", N["objeto"], "const " + N["objeto"].upper() + "={" + ",".join(k + ":" + tabla(v) for k, v in T.items()) + "};")
+
+
+def _guagua(q):
+    """La burbuja mide 74 unidades, como la que se probó. La estela viene a 2,5 px por unidad y se ancla en el centro de su aro, que es donde va la burbuja."""
+    D = 2.2; o = abre(q + "/objeto.png"); e = abre(q + "/poder-efecto.png"); c = lambda im, i, w, h: im.crop((i % 4 * w, i // 4 * h, i % 4 * w + w, i // 4 * h + h)); k = 74 / 416; L = []
+    for i in range(6): L.append(("burbuja", *recorte(c(o, i, 512, 512), k * D, D)))
+    for i, n in ((6, "sentada"), (7, "gatea")): L.append((n, *recorte(c(o, i, 512, 512), 62 / 411 * D, D, (.5, 455 / 512))))
+    for i, (x, y) in enumerate(((225, 444), (339, 419), (523, 398), (705, 425), (765, 448), (744, 453), (695, 450), (621, 474))): L.append(("estela", *recorte(c(e, i, 1024, 640), D / 2.5, D, (x / 1024, y / 640))))
+    return L
+
+
+OBJETOS = {"guagua": _guagua}
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["poderes"]: poderes()
     elif sys.argv[1:2] == ["intro"]: intro()
@@ -269,4 +311,5 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["historia"]: historia()
     elif sys.argv[1:2] == ["calle"]: calle()
     elif sys.argv[1:2] == ["jefes"]: jefes()
+    elif sys.argv[1:2] == ["luchador"]: luchador(sys.argv[2])
     else: print(__doc__)

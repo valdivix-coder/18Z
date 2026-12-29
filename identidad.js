@@ -16,7 +16,8 @@ const Firma=(()=>{
       lamami:[.33,.30,.76,.27,.7,1],
       elboris:[.38,.28,.71,.22,.9,1.1],
       tatan:[.41,.35,.74,.30,.8,1],
-      tiaevelyn:[.23,.29,.67,.22,.7,1]
+      tiaevelyn:[.23,.29,.67,.22,.7,1],
+      soajane:[.43,.33,.64,.18,.9,1.1]
     }[id];
     if(!rig||REDUCE)return;
     const img=$('p1Sprite'), cv=$('guardia'),v=version;
