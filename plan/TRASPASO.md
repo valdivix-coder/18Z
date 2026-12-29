@@ -10,7 +10,7 @@
 - **Caras y voces** (`VOCES`): cuatro reacciones por luchador, una por página. Pedrito, La Mami y Falsate dicen sus veinte frases propias. No habla por ellos ni el narrador (`NADIE`) ni un luchador nuevo que use su cuerpo. El Boris no tiene gestos y sigue con su retrato.
 - **El final no se tocó** (está en pausa): por eso siguen `congreso-02`, `podio`, `moneda` y `ramadas`. Lo que ya no se usa está en `arte/maquetas/vispera/`.
 - **Se integra con** `python3 arte/maquetas/encargo7/integra.py historia`.
-- **Pruebas:** nueva `test-voces` (43). `test-historia` y `test-laminas`, al día. @@
+- **Pruebas:** nueva `test-voces` (43). `test-historia` y `test-laminas`, al día. Regresión completa de la B156: 69 de 69 suites a la primera, 4.816 comprobaciones. 20 mutaciones, todas caen. Memoria en WebKit, recorriendo todas las etapas en una sola sesión: el peor caso sigue siendo la Fonda, 935 MB (tope 1.000). Publicada en pruebas: BUILD 156, sello `ec2afbc952ba`.
 - **La B155 duró unos minutos en pruebas.** La regresión mostró una falla rara: el botón «volver» de la selección, corrido 34 px. El fondo nuevo (B154) es más ancho que la pantalla, y `overflow:hidden` recorta pero deja correr la escena. Pasaba también en el marco del juego y en las hojas de la historia. Ahora es `overflow:clip`. **La pública (B154) todavía lo tiene.**
 - **Sin verificar:** un teléfono real.
 
