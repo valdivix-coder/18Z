@@ -1,22 +1,22 @@
 {
  "fecha": "29 de diciembre de 2026",
  "aqui": "Alameda",
- "titulo": "La primera impresión, nueva entera",
+ "titulo": "El día que se descompone",
  "hecho": [
-  "Intro nueva en cuatro planos: nítida, chilena y más liviana que el video.",
-  "Portada con sus cuatro lienzos, y la selección bajo un foco, con el icono de cada poder.",
-  "Una sola bandera, bien hecha, en todo el juego. También guirnaldas, volantines y comida.",
-  "El combate no cambió: ni daño, ni tiempos, ni controles."
+  "Cinco noticieros nuevos, y un cambio de canal que se cierra en un punto.",
+  "Vitrina, Semanario y ocho portadas con el arte del ilustrador.",
+  "Siete luchadores con cuatro caras. Pedrito, La Mami y Falsate, con frases propias.",
+  "El combate y el final no cambiaron."
  ],
- "ahora": "B154 es la pública y la de pruebas. Arte nuevo dentro del juego: 20 %.",
+ "ahora": "B155 en el enlace de pruebas. La pública es la B154. Arte nuevo dentro del juego: 42 %.",
  "falta": {
   "cod": "",
-  "arte": "Cinco fases de arte por meter al juego. Sigue el día que se descompone.",
+  "arte": "Cuatro fases de arte por meter al juego. Sigue la Alameda.",
   "tel": "Seis mediciones en iPhone y Android: ahora con un botón."
  },
- "probar": "Mira la intro completa, elige a cada luchador y camina la Alameda hasta la plaza.",
- "enlace": "https://18-z.vercel.app/",
- "boton": "JUGAR B154",
+ "probar": "Mira la historia completa con Pedrito, La Mami y Falsate. Fíjate en los cambios de canal.",
+ "enlace": "https://18-z-pruebas.vercel.app/",
+ "boton": "JUGAR B155",
  "pausa": "La Camilita. Los cuatro luchadores nuevos ya están dibujados y entran en la fase 7.",
  "cerradas": [
   "Ramadas",

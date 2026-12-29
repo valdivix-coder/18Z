@@ -5,6 +5,7 @@
     python3 arte/maquetas/encargo7/integra.py intro        # fase 2 (B154): la apertura en piezas, y la portada
     python3 arte/maquetas/encargo7/integra.py seleccion    # fase 2 (B154): el escenario de la selección y los iconos de poder
     python3 arte/maquetas/encargo7/integra.py patrio       # fase 2 (B154): banderas, guirnaldas, volantines, adornos y comida
+    python3 arte/maquetas/encargo7/integra.py historia     # fase 3 (B155): noticieros, cambio de canal, vitrina, Semanario, diarios y gestos
 
 Lee `arte/entregas/`, escribe `assets/` y las tablas entre marcas de `game/`. No dibuja nada: si el ilustrador corrige una hoja, se cambia el PNG, se corre
 de nuevo y sube el número del nombre, porque los teléfonos guardan el arte por nombre. Las herramientas son las del encargo nº 5."""
@@ -128,9 +129,53 @@ def patrio():
     if "ver" in sys.argv: W = Image.new("RGBA", H.size, "#5a5470"); W.alpha_composite(H); W.convert("RGB").save(sys.argv[-1])
 
 
+# El gesto de cada quien, por página (guías 4F a 4I). Los otros tres traen el suyo con su frase, en arte/entregas/<quien>/comentarios.json.
+GESTOS = {
+    "lamon": {1: "turno plaza ajuste mercurio planb", 2: "fonderos estudio cuarta siglo yahora insolito", 3: "congreso anuncio repite tercera segunda zelm", 4: "cadena uno insolito+"},
+    "tatan": {1: "turno fonderos ajuste mercurio planb", 2: "estudio cuarta siglo yahora insolito", 3: "congreso anuncio plaza repite tercera segunda zelm", 4: "cadena uno insolito+"},
+    "tiaevelyn": {1: "fonderos plaza ajuste mercurio planb", 2: "estudio cuarta siglo yahora insolito", 3: "turno congreso anuncio repite tercera segunda zelm", 4: "cadena uno insolito+"},
+    "eltono": {1: "turno fonderos plaza mercurio planb", 2: "estudio cuarta siglo yahora insolito", 3: "congreso anuncio repite ajuste tercera segunda zelm", 4: "cadena uno insolito+"}}
+VOCES = ["pedrito", "lamami", "falzate"]
+
+
+def historia():
+    """Fase 3 (B155): los noticieros de la tarde y la noche, el cambio de canal, la vitrina, el Semanario, los diarios y las caras de quien comenta."""
+    V, N, D = "vispera/", "noticias/", "diarios/"
+    def lleno(o, a, w=1600, q=80): im = Image.open(E + o).convert("RGB"); guarda(im.resize((w, round(w * im.height / im.width)), Image.LANCZOS), V + a, q)
+    def suelto(o, a, w, q=86): im = abre(o); guarda(reduce_(im, w / im.width), V + a, q)
+    for h in ("1840", "2015", "2103", "2150", "2230"): lleno(f"{N}{h}-fondo.png", h + "-fondo-01")
+    for h in ("1840", "2015"): suelto(f"{N}{h}-gente.png", h + "-gente-01", 1600)
+    suelto(N + "2015-piloto.png", "2015-piloto-01", 256); suelto(N + "2103-mano.png", "2103-mano-01", 836); suelto(N + "2150-conductor.png", "2150-conductor-01", 1428); lleno(N + "carta-de-ajuste.png", "carta-01")
+    # el cambio de canal
+    r = Image.open(E + "interferencia/ruido.png").convert("L"); H = Image.new("L", (640, 360))      # cuatro nieves distintas, en puntos gruesos: se amplían sin suavizar
+    for i in range(4): x, y = i % 2 * 1024, i // 2 * 576; H.paste(r.crop((x, y, x + 1024, y + 576)).resize((320, 180), Image.BOX).point(lambda v: max(0, min(205, round((v - 128) * 2.4 + 118)))), (i % 2 * 320, i // 2 * 180))
+    guarda(H.convert("RGB"), V + "ruido-01", 42); suelto("interferencia/apagon.png", "apagon-01", 1280, 70); lleno("interferencia/escondidos.png", "escondidos-01", 800, 72)
+    c = np.asarray(Image.open(E + "interferencia/cristal.png").convert("L").resize((1280, 540), Image.LANCZOS)); a = np.zeros((540, 1280, 4), np.uint8); a[..., :3] = 255; a[..., 3] = np.where(c > 3, c, 0); guarda(Image.fromarray(a, "RGBA"), V + "cristal-01", 60)      # venía para sumarse en modo trama, que en el teléfono obliga a rehacer la pantalla: blanco con esa transparencia da lo mismo
+    suelto("transmisiones/vitrina.png", "vitrina-01", 1600); lleno("transmisiones/miniatura-fondo.png", "lechuga-01", 1080); suelto("transmisiones/miniatura-conductores.png", "conductores-04", 400); lleno("transmisiones/avatares.png", "avatares-01", 288, 88)
+    # el quiosco
+    for n, w in (("mercurio", 640), ("tercera", 1720), ("cuarta", 640), ("segunda", 760), ("siglo", 1720), ("yahora", 500), ("zelm", 660)): lleno(f"{D}{n}.png", f"diario-{n}-01", w, 82)
+    suelto(D + "planb.png", "diario-planb-01", 400)
+    for n in ("diario", "revista"):      # el papel venía para multiplicar: negro con lo que le falta para ser blanco da lo mismo
+        c = np.asarray(Image.open(f"{E}{D}papel-{n}.png").convert("L").resize((1032, 499), Image.LANCZOS)); a = np.zeros((499, 1032, 4), np.uint8); a[..., 3] = (255 - c) // 3 * 3; Image.fromarray(a, "RGBA").save(f"{A}{V}papel-{n}-01.webp", quality=30, alpha_quality=35, method=6)
+    # las caras: 192 x 163, una por archivo. Cada quien baja solo las suyas
+    os.makedirs(A + "gestos", exist_ok=True); T = {}
+    for q in [*GESTOS, *VOCES]:
+        h = Image.open(f"{E}{q}/gestos.png").convert("RGB")
+        for i in range(4):
+            c = h.crop((i * 512, 0, i * 512 + 512, 512))
+            if q == "tatan": c = c.resize((180, 180), Image.LANCZOS); o = Image.new("RGB", (192, 180)); o.paste(c.crop((0, 0, 1, 180)).resize((6, 180)), (0, 0)); o.paste(c.crop((179, 0, 180, 180)).resize((6, 180)), (186, 0)); o.paste(c, (6, 0)); c = o      # la aureola necesita aire
+            else: c = c.resize((192, 192), Image.LANCZOS)
+            y = 14 if q == "lamon" else 0; guarda(c.crop((0, y, 192, y + 163)), f"gestos/{q}-{i + 1}-01", 90)
+        if q in GESTOS: T[q] = {p: n for n, l in GESTOS[q].items() for p in l.split()}
+        else: T[q] = {c["id"] + ("+" if c.get("vioTele") else ""): [c["celda"], c["texto"]] for c in json.load(open(f"{E}{q}/comentarios.json"))["comentarios"]}
+        assert len(T[q]) == 20, q
+    escribe("game/historia.js", "voces", "const VOCES=" + json.dumps(T, ensure_ascii=False, separators=(",", ":")).replace("},", "},\n    ") + ";")
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["poderes"]: poderes()
     elif sys.argv[1:2] == ["intro"]: intro()
     elif sys.argv[1:2] == ["seleccion"]: seleccion()
     elif sys.argv[1:2] == ["patrio"]: patrio()
+    elif sys.argv[1:2] == ["historia"]: historia()
     else: print(__doc__)

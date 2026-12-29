@@ -69,6 +69,7 @@ SUITES = [
     "test-suelo.py",        # B147: nada pegado a la pantalla, el piso va con la cámara en todas las etapas
     "test-poses.py",        # B153: las poses del ilustrador para cinco poderes, sin cambiar la pelea
     "test-patrio.py",       # B154: la bandera como es, lo chileno en su lugar, y la seleccion bajo el foco
+    "test-voces.py",        # B155: quien comenta, con que cara y con que voz; el cambio de canal y la vitrina
     "test-lanzados.py",     # B144 y B145: madejas de La Tía Evelyn, el árbol de El Boris y billetes de Tatán: el dibujo dice la verdad y no estorba
     "test-cercos.py",       # B145: formato beat em up: nadie llega al final de una etapa solo caminando
     "test-ritmo.py",        # B145: la percusión sigue a la pelea, cada lugar suena distinto, y el fuego nuevo
