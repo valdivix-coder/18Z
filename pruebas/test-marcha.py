@@ -11,7 +11,7 @@ from ayuda import ok
 
 INY = (Path(ayuda.RAIZ) / "demo.js").read_text(encoding="utf-8").replace("  return {open,prepare", "window.probe=f=>eval(f);return {open,prepare")
 # pinta N pasos caminando y anota que se dibujo como cuerpo del luchador
-MIRA = """const visto=[],o=ctx.drawImage;ctx.drawImage=function(i,...a){if(a.length===8)visto.push([i===art[1]?'atlas':i===art[2]?'zombi':i===marchaDe(art[1],atlas[hero.id][1])?.hoja?'marcha':[0,3].some(k=>marchaDe(art[2],enemyRects[k])?.hoja===i)?'zmarcha':'otro',...a]);return o.call(this,i,...a)};
+MIRA = """const visto=[],o=ctx.drawImage;ctx.drawImage=function(i,...a){if(a.length===8)visto.push([i===art[1]?'atlas':i===art[2]?'zombi':i===marchaDe(art[1],atlas[hero.id][1])?.hoja?'marcha':[0,3].some(k=>marchaDe(art[2],enemyRects[k])?.hoja===i)?'zmarcha':Object.values(Zombis.base).includes(i)?'zhoja':'otro',...a]);return o.call(this,i,...a)};
   const pinta=n=>{visto.length=0;for(let i=0;i<n;i++){tick();draw();}return visto.slice();};try{"""
 FIN = "}finally{ctx.drawImage=o}"
 
@@ -62,6 +62,12 @@ with sync_playwright() as pw:
         ok(all(len(p) == len(q) and all(abs(x - y) <= 5 for x, y in zip(p, q)) for p, q in (r["pies"][:2], r["pies"][2:])), f"{h}: el zapato no se angosta", r["pies"])
         ok(not r["borde"], f"{h}: ningun cuadro se corta contra el vecino")
 
+    # B157: el oficinista y el obrero traen sus cuatro pasos dibujados. El mismo arrastre de siempre, sin saltarse ninguno
+    ZOMBI = "p.x=80;p.y=421;p.inv=1e9;foes=[{%sx:900,y:421,hp:900,face:-1,cool:99,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];const v=pinta(60).filter(v=>['zmarcha','zombi','zhoja'].includes(v[0]));return v;"
+    for tipo, tope in (("", 5), ("runner:true,", 8), ("heavy:true,", 5)):
+        r = run(MIRA + ZOMBI % tipo + FIN); cajas = [(v[1], v[2]) for v in r]; c = sum(a != b for a, b in zip(cajas, cajas[1:]))
+        ok(len(r) == 60 and all(v[0] == "zhoja" for v in r) and 3 <= c <= tope and len(set(cajas)) == 4, f"zombi {tipo or 'comun'}: camina con sus cuatro dibujos, al paso de siempre ({c} cambios por segundo)", [len(r), c, len(set(cajas)), {v[0] for v in r}])
+    run("for(const k in Zombis.base)delete Zombis.base[k];preparaAtlas();")      # de aqui en adelante, el respaldo: si esas dos hojas no llegan, se arma el paso con el dibujo de siempre
     # suela mas baja y frente de la cara, cuadro a cuadro, en quien pelea y en los dos zombis
     r = run("""const mide=(M,n,dir)=>{const c=document.createElement('canvas');c.width=M.W*n;c.height=M.H;const g=c.getContext('2d');g.drawImage(M.hoja,0,0);const D=g.getImageData(0,0,c.width,M.H).data;
         return [...Array(n).keys()].map(k=>{const L=(x,y)=>D[(y*c.width+k*M.W+x)*4+3]>120;let b=M.H-1,t=0;const hay=y=>{for(let x=0;x<M.W;x++)if(L(x,y))return true;};while(!hay(b))b--;while(!hay(t))t++;
@@ -78,7 +84,7 @@ with sync_playwright() as pw:
     r = run("p.x=200;p.attack=p.cool=0;const s=p.stride,x=p.x;press('right');tick();const a=[p.stride-s,p.x-x];release('right');dx=.5;const s2=p.stride,x2=p.x;tick();const b=[p.stride-s2,p.x-x2];dx=0;return [a,b];")
     ok(abs(r[1][0] / r[0][0] - .5) < .02 and abs(r[1][1] / r[0][1] - .5) < .02, "con la palanca a medias avanza la mitad y mueve las piernas a la mitad", r)
     for tipo, tope in (("", 5), ("runner:true,", 8), ("heavy:true,", 5)):
-        r = run(MIRA + "p.x=80;p.y=421;p.inv=1e9;foes=[{%sx:900,y:421,hp:900,face:-1,cool:99,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0}];const v=pinta(60).filter(v=>v[0]==='zmarcha'||v[0]==='zombi');return v;" % tipo + FIN)
+        r = run(MIRA + ZOMBI % tipo + FIN)
         c = sum(1 for i in range(1, len(r)) if r[i][1] != r[i - 1][1])
         ok(len(r) == 60 and all(v[0] == "zmarcha" for v in r) and 3 <= c <= tope, f"zombi {tipo or 'comun'}: arrastra los pies ({c} cambios por segundo; antes 9)", [len(r), c, {v[0] for v in r}])
     ok(not fallos, "sin errores de JavaScript", fallos[:2])

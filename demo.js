@@ -2777,7 +2777,7 @@ window.Arena = (() => {
     // con algo en las manos, quieto o golpeando, los brazos se arman aparte (cuerpos.js): las dos poses comparten las piernas
     const anda=player&&!p.attack&&!p.grip&&p.moving,arma2=lleva&&!!torso&&!p.grip&&(idx===0||idx===3||anda);if(arma2)idx=3;
     const propio=a.jefe||(a.agente&&(a.dama?'seguidora':'agente'));
-    const z=hondo(a.y),pose=a.attack||a.dash||Entradas.ataca(a)?5:a.wind||a.warn||(a.alerta&&a.hurt)?4:walk%4,
+    const z=hondo(a.y),pose=a.attack||a.dash||Entradas.ataca(a)?5:a.wind||a.warn||(a.alerta&&a.hurt)?4:a.cuerpo?1:walk%4,      // quien cae junta las piernas: tendido se ve delgado, no parado de lado
       traje=player||propio||a.blindado?null:(a.traza&&Zombis.pinta(a.traza,pose,z,a.face))||Zombis.pinta(Zombis.siempre(a.heavy),pose,z,a.face);     // R18
     const andando=player?p.moving&&!p.grip&&!strike&&!plant:!propio&&!a.blindado&&!a.attack&&!traje&&!a.cuerpo&&(!a.nace||a.nace.de==='puerta');
     const marcha=andando?marchaDe(player?art[1]:art[2],player?atlas[hero.id][1]:enemyRects[a.heavy?3:0]):null,cuadro=marcha?marcha.orden[walk%marcha.orden.length]:0;
