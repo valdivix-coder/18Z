@@ -1557,9 +1557,9 @@ window.Arena = (() => {
   const pasosPoder=()=>p.kind==='power'&&p.cool>0?moves.power.wind+moves.power.active+moves.power.recover+(powers[hero.ability].recupera||0)-p.cool+1:-1;
   function posePoder(){
     if(!lamina||LAMINA[hero.id][0]!==hero.ability||ocupado())return -1;
-    const n=pasosPoder(),g=gallina();if(n>0&&(p.attack||!p.moving)){const i=Laminas.pose(n,hero.id);return g?Math.min(i,5):i;}      // B163 · mientras la gallina anda suelta, La Fiera le grita ánimo
+    const n=pasosPoder(),g=gallina(),lejos=g&&g.estado!=='posada';if(n>0&&(p.attack||!p.moving)){const i=Laminas.pose(n,hero.id);return lejos?Math.max(3,Math.min(i,5)):i;}      // B163 · mientras la gallina anda suelta, La Fiera le grita ánimo
     if(g&&!cargando())return g.estado==='posada'&&!p.moving&&!p.attack&&!p.cool?g.age-g.desde<16?6:7:-1;      // y al volver le aterriza en el brazo
-    return cargando()?g?4:Laminas.carga(held-11,REDUCE,hero.id):-1;
+    return cargando()?lejos?4:Laminas.carga(held-11,REDUCE,hero.id):-1;
   }
   const ocupado=()=>!!(p.hurt||p.recover||p.grip||p.dodge||p.eq||p.arma||route?.tren?.tira||route?.fin),cargando=()=>held>10&&!fired&&!p.magic&&!p.attack&&!p.moving;
   // B144 · Lo que La Tía Evelyn, El Boris y Tatán sostienen mientras cargan, hasta el paso en que lo sueltan. -1: nada en la mano.
