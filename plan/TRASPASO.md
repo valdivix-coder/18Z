@@ -1,6 +1,6 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**B161 · La intro y la portada (29 dic).** Simón: «había cosas que me gustaban del video anterior, como ese paneo que había como por la Alameda […] la pantalla de fondo del título no está muy buena, tiene mucha bandera […] los carteles de antes estaban mucho mejor […] faltan personajes en la intro». **El plan nuevo es [FRENTES.md](FRENTES.md): cinco fases hasta el final del Metro.** La B160 está publicada para todos.
+**B161 · La intro y la portada (29 dic).** Simón: «había cosas que me gustaban del video anterior, como ese paneo que había como por la Alameda […] la pantalla de fondo del título no está muy buena, tiene mucha bandera […] los carteles de antes estaban mucho mejor […] faltan personajes en la intro». **El plan nuevo es [FRENTES.md](FRENTES.md): cinco fases hasta el final del Metro.** **La B161 está publicada para todos (30 dic, `ddacb76`).**
 
 - **La portada es la original** (`assets/portada-02.webp`, copia de `arte/maquetas/intro/intro-frame0.webp`). Los letreros son parte del dibujo, no letra viva. No volver a pegar textos encima. `deTapa` en `inicio.html` dice dónde caen las llamas.
 - **La intro** (`game/intro.js`): cinco planos en nueve compases de la música, 16,8 s. El 3 es el paneo (`assets/intro/alameda-01.mp4`, de `intro60.py`); el 4 y el 5 se arman con `GRILLA` y `p-<id>.webp`. **Un luchador nuevo aparece solo.**
@@ -8,7 +8,9 @@
 - **Para partir se baja 1,1 MB**; el paneo (2,8 MB) y los retratos llegan mientras corren los dos primeros planos.
 - Salieron del juego el plano de la horda y el grupo de espaldas, que solo tenía siete. Siguen en `arte/entregas/intro/`.
 - **`sellar.py`** ahora saca su lista del service worker: la intro y los adornos no entraban en la huella desde la B154.
-- **Pruebas:** regresión completa de 72 grupos sobre `f55b3bc`. Pasaron 70. `test-sw` falló con el equipo cargado y pasó sola (69). `test-historia` encontró una falla real: al limpiar la portada se fue la clase `angosta`, que `historia.css` usa para esconder las «z» del Congreso en 16:9. Se repuso (una línea en `inicio.html`) y pasa entera (91). Con ese arreglo se repitieron 12 grupos, todos bien; **la regresión completa no se volvió a correr**. Seis mutaciones caen. Memoria en el Metro: 927 MB (tope 1.000).
+- **Pruebas:** regresión completa de 72 grupos sobre `f55b3bc`. Pasaron 70. `test-sw` falló con el equipo cargado y pasó sola (69). `test-historia` encontró una falla real: al limpiar la portada se fue la clase `angosta`, que `historia.css` usa para esconder las «z» del Congreso en 16:9. Se repuso (una línea en `inicio.html`) y pasa entera (91). Con ese arreglo se repitió la regresión completa sobre `ddacb76`: **72 de 72 grupos, 5.132 comprobaciones**. Salto B160 → B161: 48 de 48 partidas conservadas. Seis mutaciones caen. Memoria en el Metro: 914 a 927 MB (tope 1.000).
+
+- **Lo que viene de la intro:** el [encargo nº 9](../arte/ENCARGO-9.md), el agua del río al título. Lo tiene que mandar Simón al ilustrador. La rama `arte/encargo-5` ya se baja con `git fetch`: antes este clon no la traía y se informó, por error, que no había novedades.
 
 **B160 · El Papito pelea (29 dic).** Segundo del frente 1: 11 de 20 tareas y 116 de 143 piezas. **Va en el enlace de pruebas; la pública sigue en la B158.**
 
