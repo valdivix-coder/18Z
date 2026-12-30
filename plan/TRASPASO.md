@@ -8,7 +8,7 @@
 - **Para partir se baja 1,1 MB**; el paneo (2,8 MB) y los retratos llegan mientras corren los dos primeros planos.
 - Salieron del juego el plano de la horda y el grupo de espaldas, que solo tenía siete. Siguen en `arte/entregas/intro/`.
 - **`sellar.py`** ahora saca su lista del service worker: la intro y los adornos no entraban en la huella desde la B154.
-- **Pruebas:** @@R161@@
+- **Pruebas:** regresión completa de 72 grupos sobre `f55b3bc`. Pasaron 70. `test-sw` falló con el equipo cargado y pasó sola (69). `test-historia` encontró una falla real: al limpiar la portada se fue la clase `angosta`, que `historia.css` usa para esconder las «z» del Congreso en 16:9. Se repuso (una línea en `inicio.html`) y pasa entera (91). Con ese arreglo se repitieron 12 grupos, todos bien; **la regresión completa no se volvió a correr**. Seis mutaciones caen. Memoria en el Metro: 927 MB (tope 1.000).
 
 **B160 · El Papito pelea (29 dic).** Segundo del frente 1: 11 de 20 tareas y 116 de 143 piezas. **Va en el enlace de pruebas; la pública sigue en la B158.**
 

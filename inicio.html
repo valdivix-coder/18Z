@@ -747,6 +747,7 @@ function fit(){
   const changed=logical!==STAGE_W;
   STAGE_W=logical;
   stage.style.width=logical+"px";
+  stage.classList.toggle("angosta",logical<1080);      // la usa historia.css: en 16:9, quien duerme en el Congreso queda fuera del cuadro
   stage.style.left=((zoom===1&&v?.offsetLeft||0)+left+vw/2)+"px";
   stage.style.top=((zoom===1&&v?.offsetTop||0)+top+vh/2)+"px";
   stage.style.transform="translate(-50%,-50%) scale("+Math.min(vw/logical,vh/540)+")";
