@@ -1,6 +1,6 @@
 # 18Z · Traspaso del encargo 7 a Claude Code
 
-**Objetivo** · Integrar por partes el arte de «Zombies en el 18» sin alterar reglas, controles, tiempos, audio aprobado ni guardados. Partir del motor vigente. El corte de ilustración termina en 4O. Se recibieron todos los originales. Simón aprobó el diseño y el ritmo de 0,60 s de La Mon. Simón aprobó Falsate. El Toño y Pedrito están en revisión.
+**Objetivo** · Integrar por partes el arte de «Zombies en el 18» sin alterar reglas, controles, tiempos, audio aprobado ni guardados. Partir del motor vigente. El corte de ilustración termina en 4P. Se recibieron todos los originales. Simón aprobó el diseño y el ritmo de 0,60 s de La Mon. Simón aprobó Falsate. El Toño y Pedrito fueron aprobados. La Tía Evelyn y Tatán están en revisión.
 
 [Mensaje para Claude](relevo-7/MENSAJE.md) · [Índice pieza por pieza](relevo-7/INDICE.md) · [Inventario JSON](relevo-7/inventario.json) · [Planilla CSV](relevo-7/seguimiento.csv) · [Huellas de los originales](relevo-7/ORIGINALES.sha256)
 
@@ -42,13 +42,14 @@
 - [4L · Falsate y la mujer de la puerta](ENCARGO-7-FASE-4L.md) · [Comparación con B153](FASE-4L-FALSATE.webp) · [125 · Original](falzate/gestos.png) · [20 comentarios](falzate/comentarios.json). Aprobado por Simón. La miniatura reutiliza 029 y 030. Conservar la pista de la puerta.
 - [4M · Entrada del Guitarrazo](ENCARGO-7-FASE-4M.md) · [Comparación B153](FASE-4M-LAMON.webp) · [126 · Original](lamon/entrada.png) · [Vídeo 4M.2](lamon/entrada-prueba-B157.mp4) · [Comparación B157](lamon/entrada-comparacion-4M2.webp) · [Rótulos por personaje](franjas-poderes.json). Diseño y ritmo aprobados. Sin alta automática en el motor.
 - [4N · Rayos de Falsate](ENCARGO-7-FASE-4N.md) · [Original](falzate/entrada.png) · [Comparación](falzate/entrada-comparacion-4N.webp) · [Vídeo](falzate/entrada-prueba-B157.mp4). Suplemento sin ID de plantilla, fuera del inventario base y del avance jugable. Su huella está en franjas-poderes.json. No sustituye el poder 116. Aprobado por Simón.
-- [4O · El Toño y Pedrito](ENCARGO-7-FASE-4O.md) · [Comparación](franjas-4O.webp) · [Rayos](eltono/entrada-prueba-4O.png) · [Tarot](pedrito/entrada-prueba-4O.png). Dos suplementos en revisión sin ID de plantilla. No activar por habilidad compartida.
+- [4O · El Toño y Pedrito](ENCARGO-7-FASE-4O.md) · [Comparación](franjas-4O.webp) · [Rayos](eltono/entrada-prueba-4O.png) · [Tarot](pedrito/entrada-prueba-4O.png). Dos suplementos aprobados sin ID de plantilla. No activar por habilidad compartida.
+- [4P · La Tía Evelyn y Tatán](ENCARGO-7-FASE-4P.md) · [Comparación](franjas-4P.webp) · [Lanitas](tiaevelyn/entrada-prueba-4P.png) · [Lluvia de billetes](tatan/entrada-prueba-4P.png). En revisión. Al integrar todas las franjas, probar la carga interrumpida por la pausa del puñetazo inicial.
 
 El número de fase identifica la procedencia. Los lotes 00–16 del índice ordenan el trabajo técnico. Las antiguas frases «siguiente tarea», cifras y solicitudes de aprobación describen cada entrega en su fecha. Para medidas partir de [encargo-7.json](../encargo-7.json) y [ENCARGO-7.md](../ENCARGO-7.md). Para las decisiones posteriores aplicar este traspaso y las instrucciones actuales de Simón.
 
 ## 1 · Obtener una copia comprobable
 
-El último commit que modificó los 163 PNG del inventario base es `0189d79b2baf45b7c2f87d647ae5817994668b95`. La rama de arte recibió B157 de arte/maestro en `9c36c6673e034240f13a3bd188e96d581c1d936f`. Al revisar, main seguía en `2e1082715290988e5a7f1423d0885af73fa81fc4`. Usar siempre los remotos vigentes y conservar avances posteriores.
+El último commit que modificó los 163 PNG del inventario base es `0189d79b2baf45b7c2f87d647ae5817994668b95`. La rama de arte recibió B157 de arte/maestro en `62f88ddb458cc3d7f792cb032e82b165f216d1dd`. Al revisar, main seguía en `2e1082715290988e5a7f1423d0885af73fa81fc4`. Usar siempre los remotos vigentes y conservar avances posteriores.
 
 Desde la raíz, leer [CLAUDE.md](../../CLAUDE.md), [AGENTS.md](../../AGENTS.md), [traspaso técnico](../../plan/TRASPASO.md) y [calidad](../../plan/CALIDAD.md). Registrar la rama, los cambios locales y la revisión de origen.
 

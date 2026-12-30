@@ -2,7 +2,7 @@
 
 [Comparación con B157](franjas-4O.webp) · [Rayos](eltono/entrada-prueba-4O.png) · [Tarot](pedrito/entrada-prueba-4O.png) · [Ficha por personaje](franjas-poderes.json) · [Traspaso](TRASPASO-CLAUDE-7.md)
 
-**Para aprobación de Simón.** Están aprobadas las maquetas de La Mon y Falsate. Las dos de esta entrega se revisan juntas. No publicar ni cambiar el motor. Estos retratos son suplementos fuera del manifiesto original. Las capturas y los rótulos son material de revisión. Para el juego, cargar solo el derivado del personaje elegido y dibujar el texto por separado. Los PNG de retrato no contienen texto.
+**Aprobadas por Simón.** El Toño y Pedrito se suman a La Mon y Falsate. Las pruebas son locales. No publicar ni cambiar el motor. Estos retratos son suplementos fuera del manifiesto original. Las capturas y los rótulos son material de revisión. Para el juego, cargar solo el derivado del personaje elegido y dibujar el texto por separado. Los PNG de retrato no contienen texto.
 
 ## Plano común
 
@@ -30,4 +30,4 @@ Desplazamiento d = −118(1−a) + 18t − 8 + 100s. Retrato en (−488+d,−17)
 
 Maquetas locales con Chromium, motor B157, revisión 9c36c66. Dos luchadores × dos direcciones × 127 pasos simulados. Capturas a 844 × 390 hacia la derecha y 640 × 360 hacia la izquierda. Cuadros desde cero. En ambas direcciones la franja solo aparece en 37–72. El Toño alcanza a los dos blancos frontales en 73. El Tarot viaja y los alcanza por separado en 84 y 102. En ambos casos el rival de la espalda queda intacto. Se ensayaron por luchador tres omisiones (recurso ausente, espacio insuficiente, movimiento reducido) y tres interrupciones (giro, marcha y soltar). Estas pruebas no certifican rendimiento ni lectura en un teléfono real. En 640 la silueta y el color del abanico se leen mejor que el interior de La Torre. No sumar estas pruebas al avance publicado.
 
-Próxima pareja propuesta después de la aprobación de Simón, La Tía Evelyn con Lanitas y Tatán con Lluvia de billetes.
+Siguiente entrega en [4P](ENCARGO-7-FASE-4P.md).

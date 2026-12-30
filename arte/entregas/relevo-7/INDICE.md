@@ -246,4 +246,6 @@ Los números corresponden al orden original del manifiesto congelado. Las X son 
 
 [4N · Rayos de Falsate](../ENCARGO-7-FASE-4N.md) · [Vídeo](../falzate/entrada-prueba-B157.mp4). Aprobado, fuera del total de plantillas.
 
-[4O · El Toño y Pedrito](../ENCARGO-7-FASE-4O.md) · [Comparación](../franjas-4O.webp). Dos suplementos en revisión.
+[4O · El Toño y Pedrito](../ENCARGO-7-FASE-4O.md) · [Comparación](../franjas-4O.webp). Dos suplementos aprobados por Simón.
+
+[4P · La Tía Evelyn y Tatán](../ENCARGO-7-FASE-4P.md) · [Comparación](../franjas-4P.webp). Dos suplementos en revisión.
