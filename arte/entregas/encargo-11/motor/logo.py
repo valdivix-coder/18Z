@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Separa el logo limpio en dos capas para que entren por partes: el «18» solo, con su contorno, y «EN EL» con la franja entera pasando por detrás del número (el logo original no la tiene ahí)."""
+import os, numpy as np, cv2
+D = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + "/.."); L = cv2.imread(D + "/logo-limpio.webp", -1); H, W = L.shape[:2]; f = L.astype(np.float32); b, g, r, a = (f[..., i] for i in range(4)); y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+zona = np.zeros((H, W), np.uint8); cv2.fillPoly(zona, [np.array([(549, 285), (590, 236), (640, 236), (652, 262), (690, 240), (770, 240), (803, 275), (803, 330), (812, 390), (800, 462), (782, 535), (560, 535), (553, 440), (572, 420), (572, 345)], np.int32)], 1)
+rojo = ((r > 105) & (g < 95) & (b < 95) & (a > 128) & (zona > 0)).astype(np.uint8); rojo |= ((r > 150) & (g > 150) & (b > 150) & (a > 128) & (zona > 0)).astype(np.uint8); m = cv2.morphologyEx(rojo, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)); n, l, s, _ = cv2.connectedComponentsWithStats(m); m = np.isin(l, [i for i in range(1, n) if s[i, 4] > 1500]).astype(np.uint8)
+c, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); lleno = np.zeros_like(m); cv2.drawContours(lleno, c, -1, 1, -1)
+d = cv2.distanceTransform(1 - lleno, cv2.DIST_L2, 5); al = np.clip(9.5 - d, 0, 1); o = f.copy(); fuera = lleno == 0; o[fuera, :3] = np.array([4, 2, 4]); o[(lleno > 0) & (a < 250), :3] *= .2; o[..., 3] = al * 255
+cv2.imwrite(D + "/logo-18.webp", o.clip(0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 92])
+# la franja: cada borde se interpola entre lo que se ve a la izquierda y a la derecha del número
+X = [545, 610, 680, 750, 820]; B = [np.interp(x, X, v) for v in ((357, 354, 355, 360, 369), (394, 390, 389, 391, 396), (418, 414, 414, 418, 426), (457, 452, 453, 458, 467))]; F = np.zeros_like(f); R = np.random.RandomState(4); veta = cv2.GaussianBlur(R.randn(H, W).astype(np.float32), (0, 0), sigmaX=26, sigmaY=.8); veta /= veta.std()
+for i, col in enumerate(((214, 62, 12), (250, 248, 248), (22, 16, 232))): q = (y >= B[i] - .5) & (y < B[i + 1] + .5); F[q, :3] = np.array(col, np.float32); F[q, 3] = 255
+F[..., :3] = (F[..., :3] * (1 - .07 * np.clip(veta, 0, 2))[..., None]); tr = ((x + y) % 7 < 1.4) & (F[..., 2] > 200) & (F[..., 1] < 60); F[tr, :3] *= .94
+F[..., 3] *= (x > 538) & (x < 826); quita = np.clip(17 - d, 0, 1); quita = np.maximum(quita, ((x > 540) & (x < 826) & (y > 300) & (d < 34) & (r < 60) & (g < 60) & (b < 60)).astype(np.float32)); quita = np.where((x > 534) & (x < 826), quita, 0); E_ = f.copy(); E_[..., 3] *= 1 - quita; al2 = E_[..., 3:] / 255; o = F * 0; A = al2 + F[..., 3:] / 255 * (1 - al2); o[..., :3] = (E_[..., :3] * al2 + F[..., :3] * F[..., 3:] / 255 * (1 - al2)) / np.maximum(A, 1e-3); o[..., 3] = A[..., 0] * 255
+o[..., 3] *= (y > np.interp(x, [0, 79, 151, 180, 192, 243, 516, 534, 540, 560, 826, 900], [389, 386, 363, 335, 274, 262, 246, 300, 340, 345, 345, 335])); cv2.imwrite(D + "/logo-franja.webp", o.clip(0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 92])

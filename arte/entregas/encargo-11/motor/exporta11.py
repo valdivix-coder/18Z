@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """El borrador del encargo 11. Toma game/intro.js tal como está, le inyecta escenas-a.js y escenas-b.js, y dibuja con el mismo exportador. No escribe en game/ ni en assets/.
-    borrador.py cuadros <carpeta> <ancho> <cuadros...>
-    borrador.py video <salida.mp4> <mezcla.wav> [ancho]"""
+    exporta11.py cuadros <carpeta> <ancho> <cuadros...>
+    exporta11.py video <salida.mp4> <mezcla.wav> [ancho]"""
 import os, sys, json, base64, subprocess, tempfile, shutil
 from concurrent.futures import ThreadPoolExecutor
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(AQUI + "/../../../.."); sys.path.insert(0, RAIZ + "/arte/maquetas/intro-pulso")
@@ -10,14 +10,14 @@ N = 2325
 def motor(tmp):
     s = open(RAIZ + "/game/intro.js").read(); a = "  /* ---------- un cuadro cualquiera ---------- */"; assert s.count(a) == 1 and s.count("N=2175") == 1
     s = s.replace("N=2175", f"N={N}").replace(a, open(AQUI + "/escenas-a.js").read() + open(AQUI + "/escenas-b.js").read() + a)
-    s = s.replace("DURA,FPS,N,P,M,USO", "pinta11,pintaB,viaje,DURA,FPS,N,P,M,USO"); open(tmp + "/motor.js", "w").write(s)
+    s = s.replace("DURA,FPS,N,P,M,USO", "SEC,SECF,pinta11,viaje,DURA,FPS,N,P,M,USO"); open(tmp + "/motor.js", "w").write(s)
 def capas(tmp):
     from PIL import Image
     Z = RAIZ + "/arte/entregas/intro-agua/"
     for n, f in (("lecho", "rio-fondo"), ("gente", "rio-gente")): Image.open(Z + f + ".png").save(f"{tmp}/{n}.png", compress_level=1)
     shutil.copy(RAIZ + "/assets/vispera/barlow-condensed-latin-800-normal.woff2", tmp + "/barlow.woff2")
-exporta.PAGINA = b'<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Barlow18;src:url(/t/barlow.woff2)}</style><script src="/t/motor.js"></script><script src="/arte/maquetas/intro-pulso/noticias.js"></script><p style="font-family:Barlow18">0</p><canvas id="c"></canvas>'
-PREP = exporta.PREPARA.replace("'n2103']", "'n2103','lecho','gente']").replace("Intro.pinta(g,f)", "Intro.%s(g,f)" % ("pintaB" if os.environ.get("OTRA") else "pinta11")).replace("const im={", "await document.fonts.load('800 50px Barlow18');const im={liquido:Math.min(D,1.5),")
+exporta.PAGINA = b'<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Barlow18;src:url(/t/barlow.woff2)}@font-face{font-family:Bungee18;src:url(/assets/bungee.ttf)}</style><script src="/t/motor.js"></script><script src="/arte/maquetas/intro-pulso/noticias.js"></script><p style="font-family:Barlow18">0</p><canvas id="c"></canvas>'
+PREP = exporta.PREPARA.replace("await trae(f);", "await trae(f);await secuencias(f);").replace("window.calle=", "im.ojos=await(await fetch('/t/acto/ojos.json')).json();let puesta=[];window.secuencias=async f=>{const o={},nuevas=[];for(const n in Intro.SECF)for(const i of Intro.SECF[n](f)){nuevas.push(n+i);if(puesta.includes(n+i))continue;const q=new Image();q.src=\'/t/\'+n+\'/\'+String(i).padStart(4,\'0\')+\'.png\';await q.decode();o[n+i]=q;}for(const n in Intro.SEC){const [a,b]=Intro.SEC[n];if(f<a||f>=b)continue;nuevas.push(n+f);if(puesta.includes(n+f))continue;const q=new Image();q.src=\'/t/\'+n+\'/\'+String(Intro.SEC[n][3]?f%Intro.SEC[n][3]:f-(Intro.SEC[n][4]||0)).padStart(4,\'0\')+\'.png\';await q.decode();o[n+f]=q;}for(const k of puesta)if(!nuevas.includes(k))o[k]=null;puesta=nuevas;Intro.usa({im:o});};window.calle=").replace("'n2103']", "'n2103','lecho','gente']").replace("Intro.pinta(g,f)", "Intro.pinta11(g,f)").replace("pone('logo','/assets/logo.webp')", "pone('logo','/arte/entregas/encargo-11/logo-limpio.webp'),pone('logo18','/arte/entregas/encargo-11/logo-18.webp'),pone('logoF','/arte/entregas/encargo-11/logo-franja.webp')").replace("const im={", "await document.fonts.load('800 50px Barlow18');await document.fonts.load('400 50px Bungee18','ÑÁÉ');const im={liquido:Math.min(D,1.5),")
 def dibuja(url, F, ancho, a, k=3):
     from playwright.sync_api import sync_playwright
     def parte(i):
