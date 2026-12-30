@@ -14,23 +14,33 @@ Las coordenadas siguientes son de la prueba. Multiplicar todas por 2,5 para el l
 
 Dibujar `rio-fondo`, `rio-gente` y una celda de `rio-agua` a lienzo completo. No apilar `rio-gente-lisa`, es una reserva sin texto. Conservar los tres carteles. La corriente se lee por filas en la cuadrícula 2 × 2. Mezclar cada celda con la siguiente durante 11,2 cuadros, incluida la cuarta con la primera. Cinco ciclos completos en dos compases. Desplazar reflejos hacia cámara por separado.
 
-Superponer la primera celda de `rio-flota` en (331, 285) a 170 × 136 con oscilación vertical de ±2,6 px. Conservar el tambor V-17. Después, `rio-frente` completo y finalmente el volantín. El tubo ya está incluido. Animar los brillos por su interior, sin dibujar otro tubo. La línea central de la descarga sigue (1016 − 97u − 11u², 286 + 16u + 75u²) para 0 ≤ u ≤ 1 en 0,44 s. Al pie, ondas elípticas y gotas que suben y vuelven a caer.
+Superponer la primera celda de `rio-flota` a 170 × 136. El tambor V-17 parte en (331, 285), deriva 2 px/s hacia la izquierda y oscila ±1,6 px y ±1°. Después van `rio-frente` y el volantín. La capa frontal ya trae el tubo y la descarga. Animar sus brillos sin duplicar el tubo.
+
+El agua sale horizontalmente del tubo con una pequeña componente descendente. En 0,44 s, cada porción recorre la curva (1016 − 108u, 286 + 16u + 75u²), con u entre 0 y 1. Las gotas que se desprenden heredan la velocidad del chorro. El rebote parte del contacto con el río, cerca de (908, 377). Las ondas se abren y la espuma deriva hacia la izquierda. Mantener los tres carteles legibles.
 
 ## Llave · 224–335
 
-Orden de capas desde el fondo. `llave-fondo`, agua y oficinista. Para el acercamiento, `llave-acercamiento` contiene seis poses con ancla común en (148, 0), celdas de 800 × 540, tres columnas por dos filas. Son claves del movimiento, no seis imágenes para mantener a intervalos iguales. Usar el video como referencia de velocidad. La primera pose de `llave-oficinista` queda como dibujo de origen. Usar la segunda para el cuello y la tercera para el giro.
+**El oficinista se acerca al agua. La trayectoria del agua es independiente de su posición.** Usar el mismo punto de salida y el mismo punto de impacto durante todo el plano. No animar el chorro hacia la cara ni cambiar su escala para simular el contacto.
 
-| Cuadros del clip | Acción | Agua |
+Dibujar en orden `llave-fondo`, personaje y agua. Para la aproximación usar `llave-acercamiento`, tres columnas por dos filas de 800 × 540 en (148, 0). Las claves 1 a 6 corresponden a los cuadros 224, 235, 245, 254, 265 y 290. El punto de apoyo de los dedos queda en el borde del bebedero. La altura del codo y la inclinación de la cabeza cambian. No arrastrar la figura entera horizontalmente. La primera celda de `llave-oficinista` queda como dibujo de origen. Las celdas 2 y 3 conservan el gesto del cuello y el giro.
+
+| Cuadros del clip, desde cero | Acción | Agua |
 |---|---|---|
-| 224–244 | Avanza, extiende el brazo, apoya los dedos. Claves 1, 2 y 3 en 224, 235 y 245. | Clara, libre |
-| 245–261 | La mano permanece apoyada mientras cede el codo. Clave 4 en 255. | Se estrecha al bajar |
-| 262–272 | Contacto y párpados cerrados. Clave 5 en 265. | Clara, desviada en el labio |
-| 273–283 | La veta sale de la boca del grifo. Alcanza al personaje antes que al fondo de la taza. | Mezcla progresiva |
-| 284–291 | Abre los ojos. Clave 6 en 288. | Verde, desviada |
-| 292–302 | Retira la cara y suelta el borde. Usar la trayectoria inversa con salida rápida. | Se recupera la caída libre |
-| 303–319 | Mano al cuello, camisa y corbata visibles. | Verde, libre |
-| 320–335 | Giro de frente, gota verde en el mentón. | Verde, libre |
+| 224–244 | Extiende el brazo y apoya los dedos. | Clara, caída libre. |
+| 245–257 | Baja los hombros y levanta la barbilla. | Misma caída. Todavía no hay sorbo. |
+| 258–273 | Los labios alcanzan el borde izquierdo. | Clara. Solo se afina el caudal bajo los labios. |
+| 274–280 | El oficinista sigue bebiendo. | El verde avanza desde la abertura. Alcanza los labios en 278–279. |
+| 281–295 | Abre los ojos y empieza a retirarse. | La primera agua verde ya salpica la taza. |
+| 296–302 | Se separa del agua. | Recupera el grosor sin modificar la dirección. |
+| 303–319 | Mano al cuello. | Verde, caída libre. |
+| 320–335 | Giro de frente, gota verde en el mentón. | Verde, caída libre. |
 
-Las celdas de agua miden 640 × 960 y se colocan en (808, 227) a 160 × 240. Seleccionar **una** cada vez. En orden de aparición se utilizan `llave-chorro` 1, `llave-flujo` 1, `llave-chorro` 2 y 3, y `llave-flujo` 2. Para movimiento continuo, desplazar el frente de color por el chorro a lo largo de 0,181 s. En caída libre el eje sigue (949 − 98u, 275 + 22u + 126u²). Reducir el grosor según la raíz inversa de la velocidad. Al beber, desviar el resto del caudal en (889, 325) hacia abajo. Al separarse, la recuperación tarda más en llegar a la taza que a la boca. No teñir el agua entera en un solo cuadro.
+### Geometría y prueba contra regresiones
 
-Los planos de la selfie en adelante quedan fuera de esta revisión. Mantener el paneo de la Alameda sin modificaciones. Antes de integrar, validar sin sonido, en 844 px y con recorte central 16:9.
+- Celdas de agua de 640 × 960. Dibujar **una** en (808, 227) a 160 × 240 sin recortar la transparencia. En orden, `llave-chorro` 1, `llave-flujo` 1, `llave-chorro` 2 y 3, `llave-flujo` 2. Son estados clave. El video muestra los intermedios.
+- Para movimiento continuo, y positiva hacia abajo. Si a es la edad de una partícula en segundos, x = 936 − 70a, y = 275 + 610a + 4900a². Empieza en (936, 275) y llega a x = 927,47 e y = 422 tras 0,122 s. Las aceleraciones son de pantalla y dependen de la escala del plano. El río está más lejos que el grifo.
+- Disminuir el radio en proporción a la raíz de la velocidad inicial dividida por la velocidad actual. Durante el sorbo reducir solo el borde izquierdo del caudal por debajo de y = 360. No redirigir hacia la boca la parte superior. La gota del labio se suelta al retirar la cabeza. Las salpicaduras que vuelven a subir solo nacen al golpear la taza.
+- Iniciar el color verde a los 0,819 s del plano de la llave. Mover el frente con la misma aceleración que el agua. El MP4 a 60 fps muestra el verde a 12, 26, 42, 62, 84, 108 y 136 px bajo el grifo en los cuadros 274 a 280. La secuencia debe ser creciente. Admitir ±2 px por compresión.
+- Comparar 224, 267 y 320. El grifo, el tramo anterior al contacto y la base del chorro deben coincidir. Revisar en 844 px y con recorte central 16:9. Mantener la duración de tres compases y el paneo original por la Alameda.
+
+Esta revisión termina en la llave. La fase 3 requiere aprobación.
