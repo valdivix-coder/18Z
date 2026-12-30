@@ -1,4 +1,5 @@
 # El viaje del agua · Retratos y montaje para validar
+**Siguiente paso de Claude Code.** [Encargo actualizado de integración, ajustes y validación de parecidos](CLAUDE-INTRO.md) · [MP4 de 1280 × 540](18Z-Intro-Pulso.mp4).
 
 [Ver con sonido](intro-844.mp4) · [Guion de 24 momentos](guion.jpg) · [Comparación de las doce caras](rostros.jpg) · [Escuchar solo efectos](ambiente.ogg) · [Volver al ensayo de 32,50 s](../ritmo/README.md)
 
