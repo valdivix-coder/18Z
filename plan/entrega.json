@@ -1,16 +1,16 @@
 {
  "fecha": "30 de diciembre de 2026",
- "titulo": "La intro y la portada, de vuelta",
+ "titulo": "Llega La Abuela",
  "hecho": [
-  "Vuelve la portada de siempre, con sus letreros pintados y sin las banderas grandes.",
-  "Vuelve el paneo por la Alameda, completo y a 60 cuadros.",
-  "La intro presenta a los diez luchadores. Quien entre al juego aparece solo.",
-  "Dura 17 segundos en vez de 7, al compás de la música. Se salta con un toque.",
-  "Encargo nº 9 listo para el ilustrador: el agua contaminada, del Mapocho al título."
+  "La Abuela pelea: golpes, las seis armas y su propia partida.",
+  "Plumita: cinco plumas en abanico. Los zombies se ríen y pierden el ataque.",
+  "Esquiva corriendo con los brazos hacia atrás.",
+  "Comenta las noticias y los diarios con veinte frases suyas.",
+  "Los charcos y las alcantarillas tienen el verde del título."
  ],
- "ahora": "B161 publicada para todos. Se sumaron dos tareas: el agua en la intro y las franjas de poder. Van 13 de 28, 46 %.",
- "probar": "Ábrelo de cero y mira la intro completa, con sonido.",
- "enlace": "https://18-z.vercel.app/",
- "boton": "JUGAR B161",
+ "ahora": "B162 en el enlace de pruebas. La pública es la B161. Ya son once luchadores.",
+ "probar": "Elige a La Abuela, mantén el puño para lanzar Plumita y esquiva un par de veces.",
+ "enlace": "https://18-z-pruebas.vercel.app/",
+ "boton": "JUGAR B162",
  "pausa": "Ramadas, Gran Fonda, el final y La Camilita, por decisión de Simón."
 }
