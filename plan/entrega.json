@@ -1,16 +1,16 @@
 {
  "fecha": "30 de diciembre de 2026",
- "titulo": "El agua llega a la intro",
+ "titulo": "La intro de 36 segundos",
  "hecho": [
-  "La intro cuenta el contagio, del río Mapocho al logo.",
-  "Parte más liviana y dura 22 segundos.",
-  "La Fiera quedó publicada para todos.",
-  "Nuevo encargo: el rostro de La Fiera.",
-  "El plan ahora va por etapas: intro, Alameda y Metro."
+  "La intro nueva de Codex, dentro del juego y en video.",
+  "El volantín cae con peso y se hunde de verdad.",
+  "La mano del oficinista se mueve sin saltos.",
+  "Tres noticias en la Alameda, con sus gestos.",
+  "La gota se oye sin cortar la música."
  ],
- "ahora": "La B164 ya es la versión pública, con la intro nueva y los doce luchadores.",
- "probar": "Mira la intro completa, primero sin sonido, y cuéntame qué entendiste.",
+ "ahora": "B165 en el enlace de pruebas, esperando tu aprobación. La pública sigue en la B164.",
+ "probar": "Mira la intro en tu teléfono, elige el rostro de La Fiera y haz la prueba de las doce caras.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B164",
+ "boton": "JUGAR B165",
  "pausa": "Ramadas, Gran Fonda, el final y La Camilita, por decisión de Simón."
 }

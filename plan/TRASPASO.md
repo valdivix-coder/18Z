@@ -1,5 +1,21 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B165 · La intro de 36,25 segundos (30 dic).** Encargo de Codex: [CLAUDE-INTRO.md](../arte/entregas/intro-agua/pulso/CLAUDE-INTRO.md). **Va en el enlace de pruebas y espera la aprobación de Simón; la pública sigue en la B164.** Será la primera pieza para redes.
+
+- **Todo sale de una función:** `Intro.pinta(lienzo, cuadro, ancho)` en `game/intro.js`. No guarda nada de un cuadro para otro. El juego la llama con el cuadro que toca, y `arte/maquetas/intro-pulso/exporta.py maestro salida.mp4` la llama 2.175 veces con el arte grande. **No hay dos montajes:** un ajuste cambia el juego y el video.
+- **Un reloj:** manda lo que suena (`A.oye`), corregido por lo que tarda el parlante; el reloj del aparato solo lleva el paso. En silencio va solo. Saltarse cuadros no corre ningún corte.
+- **Cómo se copió la referencia:** el MP4 de Codex no traía su programa. Se midió la cámara de cada capa cuadro a cuadro y quedó en las tablas `M` (pistas). `P` dice dónde está cada pieza en las láminas; la escribe `piezas.py`.
+- **El oficinista es una marioneta** (`marioneta.py`): torso, cabeza y antebrazo. La mano gira en el codo, sube a la camisa entre 665 y 684, la suelta en 805 y se estira hasta 839. Lo que queda detrás del brazo se completó con la misma camisa. Entre 818 y 823 la camisa sana se funde con la rota; la cara y la mano, no.
+- **El corte de la llave a la foto** (824-825): los ojos saltaban 14 px; ahora, cerca de 1 (`tercera`).
+- **Volantín:** las claves del encargo, exactas (`VUELO`, `BAJA`). El tamaño cambia en el corte. Al tocar el agua frena, se ladea y el agua lo tapa desde la punta; las ondas quedan donde cayó.
+- **La Alameda y sus tres noticias** son un clip (`alameda-02.mp4`, 525 cuadros) dibujado por `noticias.js`. El paneo es el original. La interferencia va solo al entrar al equipo de prensa y al cortarse la señal; las otras dos se sacaron de la imagen y del sonido.
+- **Sonido:** `Intro.suena` arma la mezcla con la canción, `efectos-01.mp3` y el trueno. La misma sirve para el video, que mide -16,0 LUFS y -1,6 dBTP. La música baja a 0,18 y no a 0,10: debajo de la gota queda 5 dB más de fondo. Durante la intro callan el fuego y el viento del juego.
+- **Al terminar,** el logo ya está en el lugar del menú y nadie repite el golpe (`#title.relevo`). Saltada antes del trueno, cae el logo como siempre.
+- **Si algo no llega:** sin clip, la calle se acerca y las noticias van en tres láminas; sin una lámina, se sostiene el cuadro 1,3 s y se pasa al título.
+- **Volver atrás:** la intro anterior está en `e86a6ce`. Basta revertir el commit de la B165.
+- **Los doce rostros** van solo en la intro. No se tocó ninguna hoja de combate. Láminas para decidir en `arte/referencias/intro-pulso/`. **La prueba con personas está pendiente.**
+- **Falta:** mirarla en un iPhone real y la versión vertical, que el encargo deja para después de cerrar la horizontal.
+
 **B164 · El agua, del río al título (30 dic).** Cierra la fase 1. **Publicada para todos (30 dic, `e86a6ce`), con autorización de Simón.** El plan pasó a ir por etapas del juego ([FRENTES.md](FRENTES.md)): 20 de 35 tareas, 57 %.
 
 - **La historia se entiende sin sonido:** al volantín se le corta el hilo y cae al Mapocho; un tubo sigue botando mientras la gente protesta; un oficinista toma de la llave y se convierte; es el mismo que sale detrás de la selfie; y la última gota revienta en el logo.

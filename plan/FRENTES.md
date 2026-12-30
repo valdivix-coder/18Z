@@ -8,7 +8,9 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 
 **Desde la B164 el plan va por etapas del juego**, a pedido de Simón: la intro, los personajes, la Alameda, el Metro y la revisión. Son las mismas tareas de antes, más tres nuevas (el agua, el rostro de La Fiera y la pantalla de selección) y lo que ya estaba hecho en la calle y en el Metro, que antes no se contaba. Contado como antes serían 16 de 28; así son 20 de 35. **El porcentaje es el mismo: 57 %.**
 
-## Fase 1 · Intro y portada · cerrada en la B164
+**B165:** se suman a la intro dos tareas, el montaje de 36,25 segundos y la prueba de reconocimiento con personas. Van 21 de 37: **57 %**.
+
+## Fase 1 · Intro y portada
 
 | Tarea | Listo cuando |
 |---|---|
@@ -18,6 +20,8 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 | 1.4 Todos los luchadores ✓ | La presentación y el grupo salen de la lista de la selección: quien entra al juego entra a la intro solo |
 | 1.5 Fluidez medida ✓ | 95 % de los cuadros en 16,8 ms o menos |
 | 1.6 El agua, del río al título ✓ B164 | Quien ve la intro sin sonido cuenta la historia: botaron algo al río, la gente tomó esa agua y se convirtió. Falta la prueba con alguien que no conozca el juego: la hace Simón |
+| 1.7 La intro de 36 segundos ✓ B165 | El montaje de Codex corre en el juego con su mezcla, y sale en video de la misma secuencia. **Espera el visto bueno de Simón para publicarse** |
+| 1.8 Rostros reconocidos por la gente | Tres personas que ven televisión chilena reconocen las doce caras sin pistas, en tres segundos. La lámina está en `arte/referencias/intro-pulso/ciega.jpg` |
 
 ## Fase 2 · Personajes y selección
 
@@ -65,9 +69,10 @@ La receta está en [LUCHADORES.md](LUCHADORES.md).
 |---|---|
 | Encargo 7, lo que ya se juega | 143 de 143 piezas montadas |
 | Encargo 9, el agua en la intro | 13 de 13 montadas (B164) |
+| La intro de 36 segundos (`intro-agua/pulso`) | 5 de 5 montadas (B165) |
 | Franjas de poder | 6 entregadas, 0 montadas, 6 por dibujar |
 | Billetes de Tatán en pesos | 2 hojas entregadas, por aprobar |
-| Encargo 10, el rostro de La Fiera | Por mandar. 8 archivos, 29 cabezas |
+| Encargo 10, el rostro de La Fiera | Llegó la muestra; espera que Simón elija. Faltan 7 archivos |
 | Encargo 8, la selección | Por mandar. 7 archivos |
 | Gestos de El Boris | Por pedir. 4 caras |
 

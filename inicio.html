@@ -24,7 +24,7 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 
 <!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="game/pantalla.js?v=164"></script>
+<script src="game/pantalla.js?v=165"></script>
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
 <meta property="og:title" content="18-Z: Zombies en el 18">
@@ -49,9 +49,9 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/portada-03.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=164">
-<link rel="stylesheet" href="historia.css?v=164">
-<link rel="preload" href="demo.js?v=164" as="script">
+<link rel="stylesheet" href="demo.css?v=165">
+<link rel="stylesheet" href="historia.css?v=165">
+<link rel="preload" href="demo.js?v=165" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -129,22 +129,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 
 /* ---------- capas de fondo ---------- */
 #vid{position:absolute;inset:0;overflow:hidden;background:#0b0509}
-#vid .plano{position:absolute;inset:0;overflow:hidden}
-#vid img{position:absolute;max-width:none;will-change:transform}
-#vid .flamea{position:absolute;overflow:hidden}
-#vid .flamea img{left:0;top:0;width:300%;height:100%}
-#vid .cinta{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;opacity:0;position:absolute}
-#vid .cinta.ve{opacity:1}#vid .cinta.clip1{object-position:50% 50%}
-/* B164 · La última gota: se oscurece la calle, una burbuja salta del charco y cae */
-#vid .penumbra,#salpica{position:absolute;inset:0}#vid .penumbra{background:#08030f}
-#vid .bola{position:absolute;width:48px;height:48px;box-sizing:border-box;border-radius:50%;border:3px solid #107300;background:radial-gradient(circle at 36% 30%,#D3FD4B 0 11%,#A0ED19 24%,#73D811 54%,#33AF09 88%);will-change:transform}
-#salpica{overflow:hidden;pointer-events:none}#salpica img{position:absolute;max-width:none;will-change:transform}
-/* B161 · La presentación del elenco: franjas inclinadas, cada una del color de su luchador. */
-#vid .franja{position:absolute;top:0;height:540px;overflow:hidden;will-change:transform;background:#0b0615;border-right:5px solid #120a1c;box-sizing:border-box}
-#vid .franja .fondo{position:absolute;inset:0;background:linear-gradient(180deg,#0b0615 2%,var(--c) 46%,#0b0615 118%)}
-#vid .franja b{position:absolute;left:0;right:0;bottom:106px;text-align:center;white-space:nowrap;font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.25;color:#fff6dc;background:#0b0615;transform:skewX(9deg);border-top:4px solid var(--c)}
-#vid .junta{position:absolute;will-change:transform}
-#vid .junta img{will-change:auto}
+#vid canvas{position:absolute;inset:0;width:100%;height:100%;display:block}      /* B165 · la dibuja game/intro.js, un cuadro a la vez */
 /* B161 · La portada es la de siempre: el cuadro con que parte el paneo, con sus letreros pintados en la escena. Se corta más por abajo, para que «Santiago resiste» se lea entero. */
 #portada{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;will-change:transform}
 #portada.on{opacity:1;animation:push 30s ease-in-out infinite alternate}
@@ -152,7 +137,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 @keyframes push{from{transform:scale(1.006)}to{transform:scale(1.058)}}
 #vid.gone{opacity:0;transition:opacity .3s}
 #stage.intro .atmos.heat{animation:none}
-#stage .atmos{opacity:.55;transition:opacity .5s}#stage.intro .atmos{opacity:.4}      /* los dibujos ya traen su luz: la penumbra solo sostiene los textos */
+#stage .atmos{opacity:.55;transition:opacity .5s}#stage.intro .atmos{opacity:0}      /* los dibujos ya traen su luz */
 #stage.intro #sndBtn.on .wave{animation:none;opacity:1}      /* mientras corre la intro, lo unico que se mueve es el video */
 /* el fuego se anima encima del cuadro fijo */
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .8s ease .2s}
@@ -339,7 +324,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="atmos sky" aria-hidden="true"></div>
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
-  <div id="salpica" aria-hidden="true"></div>
 
   <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
   <div id="medida" hidden role="dialog" aria-label="Medición de la etapa A">
@@ -364,7 +348,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cta" disabled>▶ JUGAR</button><button id="roster" disabled hidden></button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
     <button id="nueva" hidden>HAY UNA VERSIÓN NUEVA · <b>ACTUALIZAR</b></button>
-    <button id="credits" disabled hidden><b>PRUEBAS · B164</b><br>ELEGIR NIVEL</button>
+    <button id="credits" disabled hidden><b>PRUEBAS · B165</b><br>ELEGIR NIVEL</button>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -430,7 +414,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <button id="retry">REINTENTAR</button><button id="omitir" hidden>OMITIR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
       <!-- El numero de version vive aqui, en la pausa: la portada queda limpia. Tres toques encima abren la medicion del aparato. -->
-      <small id="version">18Z · NEURALIA · B164</small>
+      <small id="version">18Z · NEURALIA · B165</small>
     </section>
     <button type="button" id="mirar" hidden></button>
     <div id="lectura" role="dialog" aria-modal="true" aria-label="Lectura: toca para seguir" hidden>
@@ -476,8 +460,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="game/intro.js?v=164"></script>
-<script src="identidad.js?v=164"></script>
+<script src="game/intro.js?v=165"></script>
+<script src="identidad.js?v=165"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -852,7 +836,7 @@ var A = {
     var self=this;
     function every(min,max,fn){
       (function go(){
-        var id=setTimeout(function(){ self.timers.delete(id); if(self.started){ if(self.live() && self.on) fn(); go(); } },
+        var id=setTimeout(function(){ self.timers.delete(id); if(self.started){ if(self.live() && self.on && !self.apertura) fn(); go(); } },
           (min+Math.random()*(max-min))*1000); self.timers.add(id);
       })();
     }
@@ -932,7 +916,7 @@ var A = {
   level:function(tau=.117){
     this.alNivel?.();                                  // la percusión de la pelea calla en la pausa y bajo la radio (game/ritmo.js)
     if(this.paused){this.rodar(0);if(this.largo){try{this.largo.stop();}catch{}this.largo=null;}}
-    if(!this.track)return;
+    if(!this.track||this.apertura)return;      // B165 · en la intro manda la mezcla de la intro
     this.track.gain.cancelScheduledValues(this.ctx.currentTime);
     const v=!$("album").hidden?.72:this.fighting?(this.paused?.085:.215+this.wave*.048):this.cue==="elenco"?.51:.67;
     // Dejar sitio al golpe del logo incluso si la música acabó de cargar.
@@ -954,27 +938,35 @@ var A = {
     this.buffer(name).then(buffer=>{
       if(epoch!==this.serial)return;
       if(name==="cenizas"&&!ended&&!playing)return;
+      const intro=name==="cenizas"&&!ended;
       const t=this.ctx.currentTime;
       if(this.song){
         this.track.gain.cancelScheduledValues(t);
         this.track.gain.setTargetAtTime(0,t,.09);
         this.song.stop(t+.54);
       }
+      this.sueltaApertura();
+      this.bus?.gain.setTargetAtTime(intro?0:.45,t,intro?.05:.5);      // el fuego y el viento del juego esperan: la intro trae los suyos
+      if(intro){      // B165 · la canción, los efectos y el trueno de la intro, por el mapa de game/intro.js: el mismo con que se arma el video
+        const de=vid.currentTime,q=this.apertura=Intro.suena(this.ctx,this.master,{musica:buffer,efectos:this.efectos,trueno:this.trueno},de,t+.02);
+        this.song=q.fuente;this.track=q.ganancia;this.origin=t+.02-de;return;
+      }
       const src=this.song=this.ctx.createBufferSource(), gain=this.track=this.ctx.createGain();
       src.buffer=buffer;src.loop=true;
       gain.gain.value=0;src.connect(gain);gain.connect(this.master);
-      const offset=name==="cenizas"&&$("album").hidden?(ended?7.5:vid.currentTime):0;
+      const offset=name==="cenizas"&&$("album").hidden?7.5:0;
       this.origin=t-offset;
       src.start(t,offset);
-      // B140 · Recien salidos de la firma, la musica entra con el mismo fundido que la imagen
-      const suave=!ended&&performance.now()-Casa.desde<1500;
-      if(!ended&&!suave)gain.gain.value=.62;
-      this.level(suave?.38:undefined);
+      this.level();
     }).catch(()=>{});
   },
   /* B140 · EL TRUENO con que cae el logo (antes, un golpe de fierro). assets/trueno.mp3 lo arma herramientas/trueno.py: el rayo revienta a los
      PEGA segundos y queda rodando. La animacion `stamp` (demo.css) toca fondo en ese mismo instante; se descuenta lo que tarda el parlante. */
-  PEGA:.43, golpeHasta:0,
+  PEGA:.43, golpeHasta:0, efectos:null, apertura:null,
+  /* B165 · Se acabó la intro o se saltó. `sigue`: la canción continúa donde va y toma el nivel del menú; lo que quede de sus efectos y su trueno se calla. */
+  sueltaApertura:function(sigue=false){ const q=this.apertura; if(!q)return; this.apertura=null; q.calla(sigue?.35:.03); this.bus?.gain.setTargetAtTime(.45,this.ctx.currentTime,.6); if(sigue)this.level(.5); },
+  oye:function(){ return this.apertura&&this.live()?this.ctx.currentTime-this.origin-Math.min(.25,this.ctx.outputLatency||0):null; },      // por dónde va lo que se está oyendo
+  traeEfectos:function(){ if(!this.efectos&&!this.cargaEfectos&&this.init())this.cargaEfectos=fetch("assets/efectos-01.mp3").then(r=>r.arrayBuffer()).then(b=>this.ctx.decodeAudioData(b)).then(b=>{b.largo=36.25;this.efectos=b;}).catch(()=>{this.cargaEfectos=null;}); return this.cargaEfectos; },
   traeGolpe:function(){
     if(!this.trueno&&!this.cargaGolpe&&this.init())this.cargaGolpe=fetch("assets/trueno.mp3").then(r=>r.arrayBuffer()).then(b=>this.ctx.decodeAudioData(b)).then(b=>{this.trueno=b;}).catch(()=>{this.cargaGolpe=null;});
     return this.cargaGolpe;
@@ -1234,39 +1226,6 @@ var A = {
     g.gain.exponentialRampToValueAtTime(0.0001,t+1.3);
     o.connect(g); g.connect(this.verb); o.start(t); o.stop(t+1.4);
   },
-
-  /* --- la entrada del titulo: subida de aire, golpe metalico y
-         un arpegio corto de arcade. Nada de bombo. --- */
-  riser:function(){
-    if(!this.live()) return;
-    var t=this.ctx.currentTime, dur=0.62;
-    var s=this.ctx.createBufferSource(); s.buffer=this.noiseBuf(1.2); s.loop=true;
-    var f=this.ctx.createBiquadFilter(); f.type="bandpass"; f.Q.value=1.1;
-    f.frequency.setValueAtTime(260,t);
-    f.frequency.exponentialRampToValueAtTime(5200,t+dur);
-    var g=this.ctx.createGain();
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(0.22,t+dur*0.92);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur+0.10);
-    s.connect(f); f.connect(g); g.connect(this.bus);
-    s.start(t); s.stop(t+dur+0.15);
-  },
-
-  /* B164 · EL AGUA DE LA INTRO, en los tiempos del clip: el río suena ancho y grave dos compases, corta al chorro fino de la llave, y se calla cuando el oficinista
-     traga. `va`: cuánto lleva el clip. `agua()` sin nada la corta (se saltó la intro). Todo de síntesis, bajito: manda la música. */
-  agua:function(va){
-    if(this.rio){const q=this.rio;this.rio=null;try{q.g.gain.cancelScheduledValues(0);q.g.gain.setTargetAtTime(0,this.ctx.currentTime,.04);q.s.stop(this.ctx.currentTime+.3);}catch{}}
-    if(va==null||!this.on||!this.live()) return;
-    const ac=this.ctx,t=ac.currentTime-va,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),en=q=>Math.max(ac.currentTime,t+q);
-    s.buffer=this.noiseBuf(4);s.loop=true;f.type="bandpass";f.Q.value=.55;f.frequency.setValueAtTime(420,en(0));
-    for(let k=0;k<7;k++)f.frequency.linearRampToValueAtTime(k%2?380:620,en(.5*(k+1)));
-    f.frequency.setValueAtTime(2300,en(3.734));g.gain.setValueAtTime(0,en(0));g.gain.linearRampToValueAtTime(.17,en(.35));g.gain.setValueAtTime(.17,en(3.7));g.gain.linearRampToValueAtTime(.05,en(3.76));
-    g.gain.setTargetAtTime(0,en(4.5),.05);s.connect(f);f.connect(g);g.connect(this.bus);s.start();s.stop(en(5));this.rio={s,g};s.onended=()=>{if(this.rio?.s===s)this.rio=null;};
-    for(const q of [4.62,4.86])this.gota(en(q),210,88,.13,.2);      // dos tragos
-  },
-  /* Una gota o un trago: un tono corto que resbala de `de` a `a`. */
-  gota:function(t,de,a,dura,vol){const ac=this.ctx,o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(de,t);o.frequency.exponentialRampToValueAtTime(a,t+dura);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dura+.05);o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+dura+.08);},
-  plop:function(){if(!this.on||!this.live())return;const t=this.ctx.currentTime;this.gota(t,190,760,.09,.34);this.gota(t+.07,420,1150,.06,.12);this.gota(t+.15,520,1300,.05,.07);},
 
   /* el peso de cada personaje al tocar el suelo: muy bajo, casi polvo */
   step:function(i){
@@ -1532,6 +1491,9 @@ FX.resize(); SELFX.resize();
    =========================================================== */
 var vid = Intro, still = $("still"), portada = $("portada");
 vid.pone($("vid"));
+vid.reloj=()=>A.oye();
+// El último título de la intro cae donde está el de la portada, del mismo porte: al cambiar una por otra no se mueve nada. [centro, abajo, ancho], en el plano de 1280.
+vid.logo=()=>{const q=$("logoWrap"),w=Math.min(q.offsetWidth,q.offsetHeight*900/535),h=w*535/900;return [640-stage.offsetWidth/2+q.offsetLeft+q.offsetWidth/2,q.offsetTop+(q.offsetHeight+h)/2,w];};
 var PARTS = ["logoWrap","bar","ctaGlow","cta","credits"];
 var ended = false, playing = false, clock = [];
 
@@ -1578,7 +1540,7 @@ var Casa=(function(){
   return {
     abierta:!document.documentElement.classList.contains("directo"), desde:-1e9, entra:entra,
     abre:function(){ Casa.abierta=true; document.documentElement.classList.remove("directo"); el.hidden=false; $("casaSon").hidden=A.on;
-      if(A.on){ A.traeGolpe(); if(A.init()) A.buffer("cenizas").catch(function(){}); }
+      if(A.on){ A.traeGolpe(); A.traeEfectos(); if(A.init()) A.buffer("cenizas").catch(function(){}); }
       if(!REDUCE&&!ahorra) traeIntro(); },
     /* Se desvanece de a poco sobre lo que ya viene andando. Devuelve cuanto le falta para dejar ver: quien entra derecho a la portada espera eso antes de botar el logo. */
     sale:function(){ Casa.abierta=false; if(el.hidden) return 0;
@@ -1592,26 +1554,26 @@ function toTitle(returning=false){
   if(ended) return;
   const falta=Casa.sale(), tapa=returning===true?0:falta;      // cuanto le queda a la firma por desvanecerse: el rayo y el logo la esperan
   $("skip").hidden = true;
+  // B165 · Vista hasta el rayo, el golpe ya sonó y el logo ya está en su lugar: la portada toma el relevo quieta y la canción sigue. Saltada antes, cae el logo con su trueno.
+  const completa=!returning&&!REDUCE&&(vid.ended||vid.currentTime>=33.3);
   ended = true; playing = false; clearClock();
+  $("title").classList.toggle("relevo",completa);
   paintSnd();
-  A.agua();
-  // B164 · Vista entera, el logo sale de la última gota: revienta aquí, y el rayo se guarda para cuando el logo toca fondo.
-  const gota=!returning&&vid.ended&&!REDUCE;
-  if(gota){ vid.salpica($("salpica")); A.plop(); }
-  if(!returning) clock.push(setTimeout(fogonazo,gota?90+A.PEGA*1000-50:tapa));
+  if(completa) A.sueltaApertura(true);
+  else if(!returning) clock.push(setTimeout(fogonazo,tapa));
   $("prologo").classList.remove("roll");
-  if(A.started && (!A.song || vid.currentTime<7.35)) A.scene("cenizas",true);
+  if(A.started && !completa) A.scene("cenizas",true);
   clock.push(setTimeout(function(){
     portada.classList.add("on");
     vid.classList.add("gone");
     clock.push(setTimeout(function(){ try{ vid.pause(); }catch(e){} }, 380));
     clock.push(setTimeout(function(){ if(ended) vid.guarda(); }, 700));
     titleOn(true);
-    if(returning!==true) alCaer();
+    if(returning!==true&&!completa) alCaer();
     // Preparar la pelea y prender el fuego cuesta: se hace cuando el logo ya cayo, para no trabar la caida.
     const sigue=()=>{ if(!ended) return; if(window.Arena)Arena.prepare(SEL.last); if(!SEL.abierta) FX.on(); if(A.started)A.buffer("elenco").catch(()=>{}); };
     if(returning===true) sigue(); else clock.push(setTimeout(sigue, 800));
-  }, returning===true?0:tapa+90));
+  }, returning===true||completa?0:tapa+90));
 }
 /* El golpe se amarra al reloj de la animacion y no al momento en que se pidio: entre uno y otro pueden pasar cuadros. */
 function alCaer(vez=0){
@@ -1626,23 +1588,23 @@ function alCaer(vez=0){
 const ESPERA_INTRO=4000;
 function traeIntro(){ return vid.trae().catch(()=>{}); }
 
-var attempt=0, risen=false, mojo=false;
+var attempt=0;
 function startVideo(){
   var current=++attempt;
-  ended=playing=risen=mojo=false;
+  ended=playing=false;
   clearClock();
   titleOn(false); FX.off();
   portada.classList.remove("on");
   vid.classList.remove("gone");
   if(REDUCE){ vid.pause(); toTitle("quieta"); return; }
   $("prologo").classList.remove("roll");
-  A.scene("cenizas",true); A.traeGolpe();
+  A.scene("cenizas",true); A.traeGolpe(); A.traeEfectos();
   const corre=()=>{ if(vid.currentTime)vid.currentTime=0; return document.hidden?undefined:vid.play(); };
   const falla=()=>{ if(current===attempt && !document.hidden) toTitle(); };
   // Si ya esta lista parte AQUI, dentro del mismo toque.
   if(vid.lista) corre()?.catch(falla);
   // Si no, todo a la vez y con plazo: con mala senal la intro se salta, no se espera.
-  else Promise.race([Promise.all([traeIntro(), A.on&&A.init()?A.buffer("cenizas").catch(()=>{}):0]),new Promise(r=>setTimeout(r,ESPERA_INTRO))]).then(()=>{
+  else Promise.race([Promise.all([traeIntro(), A.on&&A.init()?A.buffer("cenizas").catch(()=>{}):0,A.on?A.traeEfectos():0]),new Promise(r=>setTimeout(r,ESPERA_INTRO))]).then(()=>{
     if(current!==attempt||ended)return;
     if(!vid.lista){toTitle();return;}
     return corre();
@@ -1653,16 +1615,10 @@ function startVideo(){
 vid.addEventListener("playing",function(){
   if(ended){vid.pause();return;}
   playing=true; Casa.sale();
-  if(A.started && (!A.song || Math.abs(A.ctx.currentTime-A.origin-vid.currentTime)>.10))A.scene("cenizas",true);
+  if(A.started && (!A.apertura || Math.abs(A.ctx.currentTime-A.origin-vid.currentTime)>.3))A.scene("cenizas",true);
   const prologo=$("prologo");
   prologo.classList.add("roll");
   for(const a of prologo.getAnimations()){a.currentTime=vid.currentTime*1000;a.play();}
-});
-vid.addEventListener("timeupdate",function(){
-  if(ended || !vid.duration) return;
-  const t=vid.currentTime,va=t-vid.INI[1]/1000;
-  if(!mojo && va>=0){ mojo=true; if(va<4) A.agua(va); }
-  if(!risen && vid.duration-t<0.62){risen=true; A.riser();}
 });
 vid.addEventListener("ended",function(){toTitle();});
 
@@ -1795,7 +1751,7 @@ $("closeAlbum").onclick=closeAlbum;
 document.addEventListener("keydown",e=>{if(!$("album").hidden&&e.key==="Escape"){e.preventDefault();closeAlbum();}});
 alTocar($("skip"),function(){wakeAudio(); A.pick(); toTitle();});
 alTocar($("enableAudio"),function(){wakeAudio();});
-const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=164";s.onload=ok;s.onerror=no;document.head.append(s);});
+const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=165";s.onload=ok;s.onerror=no;document.head.append(s);});
 if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
   const menu=document.createElement('dialog');
   menu.id='niveles';
@@ -1859,7 +1815,7 @@ alTocar(sndBtn, function(){
   A.master.gain.linearRampToValueAtTime(0, t + 0.18);
   paintSnd();
 });
-alTocar($("replayBtn"), function(){ wakeAudio(); A.pick(); risen = false; startVideo(); });
+alTocar($("replayBtn"), function(){ wakeAudio(); A.pick(); startVideo(); });
 $("tools").addEventListener("pointerdown", function(e){ e.stopPropagation(); });
 
 document.addEventListener("visibilitychange", function(){
@@ -2128,32 +2084,32 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=164"></script>
-<script src="game/zombis.js?v=164"></script>
-<script src="game/entradas.js?v=164"></script>
-<script src="game/cercos.js?v=164"></script>
-<script src="game/fuego.js?v=164"></script>
-<script src="game/patrio.js?v=164"></script>
-<script src="game/calle.js?v=164"></script>
-<script src="game/stages.js?v=164"></script>
-<script src="game/metro.js?v=164"></script>
-<script src="game/equipo.js?v=164"></script>
-<script src="game/armas.js?v=164"></script>
-<script src="game/cuerpos.js?v=164"></script>
-<script src="game/andenes.js?v=164"></script>
-<script src="game/publico.js?v=164"></script>
-<script src="game/ramadas.js?v=164"></script>
-<script src="game/jefes.js?v=164"></script>
-<script src="game/cabina.js?v=164"></script>
-<script src="game/fonda.js?v=164"></script>
-<script src="game/finales.js?v=164"></script>
-<script src="game/cuadros.js?v=164"></script>
-<script src="game/aliados.js?v=164"></script>
-<script src="game/estatua.js?v=164"></script>
-<script src="game/laminas.js?v=164"></script>
-<script src="game/poderes.js?v=164"></script>
-<script src="game/nuevos.js?v=164"></script>
-<script src="game/horda.js?v=164"></script>
-<script src="game/ritmo.js?v=164"></script>
-<script src="demo.js?v=164"></script>
+<script src="game/historia.js?v=165"></script>
+<script src="game/zombis.js?v=165"></script>
+<script src="game/entradas.js?v=165"></script>
+<script src="game/cercos.js?v=165"></script>
+<script src="game/fuego.js?v=165"></script>
+<script src="game/patrio.js?v=165"></script>
+<script src="game/calle.js?v=165"></script>
+<script src="game/stages.js?v=165"></script>
+<script src="game/metro.js?v=165"></script>
+<script src="game/equipo.js?v=165"></script>
+<script src="game/armas.js?v=165"></script>
+<script src="game/cuerpos.js?v=165"></script>
+<script src="game/andenes.js?v=165"></script>
+<script src="game/publico.js?v=165"></script>
+<script src="game/ramadas.js?v=165"></script>
+<script src="game/jefes.js?v=165"></script>
+<script src="game/cabina.js?v=165"></script>
+<script src="game/fonda.js?v=165"></script>
+<script src="game/finales.js?v=165"></script>
+<script src="game/cuadros.js?v=165"></script>
+<script src="game/aliados.js?v=165"></script>
+<script src="game/estatua.js?v=165"></script>
+<script src="game/laminas.js?v=165"></script>
+<script src="game/poderes.js?v=165"></script>
+<script src="game/nuevos.js?v=165"></script>
+<script src="game/horda.js?v=165"></script>
+<script src="game/ritmo.js?v=165"></script>
+<script src="demo.js?v=165"></script>
 </body></html>

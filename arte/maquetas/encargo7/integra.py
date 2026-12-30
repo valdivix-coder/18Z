@@ -71,42 +71,8 @@ def poderes():
 
 
 def intro():
-    """Los planos dibujados de la apertura, en piezas sueltas para que cada una se mueva sola (B154). El paneo por la Alameda sale de `arte/maquetas/intro/intro60.py`
-    y el elenco, de sus retratos. 810 px de alto: 1,5 por unidad del juego.
-    B164 · El agua, del río al título (encargo 9): el Mapocho en la ciudad, el oficinista con la boca verde, los charcos del final, la última gota y la portada con
-    su líquido. El río y la llave son el clip que animó el ilustrador (`arte/maquetas/intro-agua/clip.py`).
-    Escribe las tablas de game/intro.js: `T`, [x, y, ancho, alto] en unidades, con el origen en la esquina del dibujo de 1280 x 540; `G`, la gota, medida desde donde toca el suelo."""
-    from PIL import ImageDraw
-    K = .6; T = {}; W9 = "intro-agua/"; os.makedirs(A + "intro", exist_ok=True)
-    def lleno(n, a, encima=None):
-        im = Image.open(E + n).convert("RGBA"); encima and im.alpha_composite(abre(encima)); guarda(im.convert("RGB").resize((1920, 810), Image.LANCZOS), a, 80)
-    def pieza(nombre, im, x=0, y=0, q=84, v="01"):
-        b = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox(); r = reduce_(im.crop(b), K); guarda(r, f"intro/{nombre}-{v}", q); T[nombre] = [round(v * .4, 1) for v in (x + b[0], y + b[1], b[2] - b[0], b[3] - b[1])]
-    def parte(im, poligono):
-        m = Image.new("L", im.size); ImageDraw.Draw(m).polygon(poligono, fill=255); a = np.asarray(im).copy(); d = a.copy(); m = np.asarray(m) > 0; a[~m, 3] = 0; d[m, 3] = 0; return Image.fromarray(a, "RGBA"), Image.fromarray(d, "RGBA")
-    lleno("intro/1-fondo.png", "intro/1-fondo-02", W9 + "ciudad-rio.png"); lleno("intro/2-fondo.png", "intro/2-fondo-01"); lleno("intro/4-fondo.png", "intro/4-fondo-02", W9 + "junta-charcos.png")
-    pieza("tejados", abre("intro/1-medio.png")); f = abre("intro/1-frente.png"); B = abre("patrio/banderas.png")      # la bandera de este plano es la de `patrio/banderas` al 88 %: flamea con sus tres cuadros
-    w, h = 870, 660; W = Image.new("RGBA", (3 * w, h))
-    for i in (1, 2, 3): W.alpha_composite(reduce_(B.crop((i * 1024, 0, i * 1024 + 1024, 737)), .88).crop((0, 0, w - 0, 649)), ((i - 1) * w, 0))
-    r = reduce_(W, K); guarda(r, "intro/bandera-01", 86); T["bandera"] = [69.7 * .4, 92.6 * .4, w * .4, h * .4]; pieza("asta", f.crop((0, 738, 1100, 1350)), 0, 738)
-    # El volantín de lunares, con el cabo de hilo que le queda al cortarse; el resto del hilo, hasta el techo, es otra pieza. La curva es una sola: antes del corte no se nota la unión.
-    X, Y = 2095, 500; P = [(X, Y), (X + 14, Y + 190), (X + 52, Y + 560), (X + 118, Y + 690), (X + 210, Y + 800), (X + 268, 1350)]; C = 96
-    c = [tuple(sum(k * q[e] for k, q in zip(((1 - t) ** 5, 5 * t * (1 - t) ** 4, 10 * t * t * (1 - t) ** 3, 10 * t ** 3 * (1 - t) ** 2, 5 * t ** 4 * (1 - t), t ** 5), P)) for e in (0, 1)) for t in np.linspace(0, 1, 700)]
-    def cuerda(l):
-        o = Image.new("RGBA", (3200, 1350)); d = ImageDraw.Draw(o)
-        for g, k in ((11, "#1a1423"), (5, "#fff3a6")): d.line(l, fill=k, width=g, joint="curve")
-        return o
-    corte = next(i for i, q in enumerate(c) if q[1] > Y + C); v = reduce_(abre(W9 + "volantin.png"), 455 / 800); cometa = cuerda(c[:corte + 1]); cometa.alpha_composite(v, (round(X - v.width * .5), round(Y - v.height * .975))); pieza("cometa", cometa, v="02"); pieza("hilo", cuerda(c[corte:]), v="02")
-    T["estrella"] = [round((c[corte][0] - 65) * .4, 1), round((c[corte][1] - 55) * .4, 1), 52.4, 44.4]
-    zombie, pareja = parte(abre(W9 + "selfie-medio.png"), [(2700, 0), (2700, 1350), (2316, 1350), (2306, 1320), (2281, 1270), (2256, 1210), (2231, 1160), (2221, 1130), (2196, 1060), (2171, 1008), (2134, 982), (2086, 972), (2082, 940), (2064, 900), (2064, 0)]); pieza("oficinista", zombie, v="02"); pieza("pareja", pareja)
-    pieza("quiosco", abre("intro/2-frente.png")); pieza("muro", abre("intro/4-medio.png")); escribe("game/intro.js", "piezas", "const T=" + tabla(T) + ";")
-    # La última gota: cae, toca, revienta y se escurre. Cada una medida desde el punto donde toca el suelo.
-    g = abre(W9 + "gota.png"); G = {}
-    for i, (n, x, y, k) in enumerate((("cae", 400, 574, .5), ("toca", 400, 554, .6), ("corona", 400, 580, .75), ("charco", 400, 575, .9))):
-        q = g.crop((i * 800, 0, i * 800 + 800, 800)); b = q.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox(); guarda(reduce_(q.crop(b), k), f"intro/gota-{n}-01", 86); G[n] = [b[0] - x, b[1] - y, b[2] - b[0], b[3] - b[1]]
-    escribe("game/intro.js", "gota", "const G=" + tabla(G) + ";")
-    p = Image.open(A + "portada-02.webp").convert("RGBA"); p.alpha_composite(reduce_(abre(W9 + "portada-verde.png"), p.width / 3840)); guarda(p.convert("RGB"), "portada-03", 86)
-    print("total", sum(os.path.getsize(A + "intro/" + q) for q in os.listdir(A + "intro")) // 1024, "KB")
+    """La portada con su líquido (encargo 9). Las láminas de la intro salen desde la B165 de `arte/maquetas/intro-pulso/piezas.py`."""
+    p = Image.open(A + "portada-02.webp").convert("RGBA"); p.alpha_composite(reduce_(abre("intro-agua/portada-verde.png"), p.width / 3840)); guarda(p.convert("RGB"), "portada-03", 86)
 
 
 def seleccion():

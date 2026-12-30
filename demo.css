@@ -112,6 +112,7 @@
 @keyframes locate{0%,6%{transform:translateX(-40px);opacity:0}15%,49%{transform:none;opacity:1}63%,100%{opacity:0;transform:translateY(15px)}}
 /* B140 · Cae y PEGA a los 0,43 s, cuando revienta assets/trueno.mp3; despues se acomoda una sola vez, con peso. Si cambia uno, cambia el otro. */
 #title #logoWrap.in{animation:stamp .9s both}
+#title.relevo #logoWrap.in{animation:none;opacity:1}      /* B165 · la intro ya lo dejó puesto */
 @keyframes stamp{0%{transform:scale(2.3) rotate(-6deg);opacity:0;animation-timing-function:cubic-bezier(.6,.02,.9,.4)}20%{opacity:1}47.8%{transform:scale(.96);opacity:1;animation-timing-function:cubic-bezier(.2,.7,.3,1)}66%{transform:scale(1.022) rotate(.3deg);animation-timing-function:cubic-bezier(.4,0,.3,1)}100%{opacity:1;transform:none}}
 #title #bar{height:168px;background:linear-gradient(transparent,#080512d9 60%,#090415)}
 #title #cta,#title #roster,#pg-sel #goBtn,#available,#back,#report #retry{border-radius:4px}
@@ -372,7 +373,7 @@
 
 /* Lo que no se ve no ocupa memoria: una capa escondida con `opacity` o `visibility` sigue viva; con `display`, no. */
 #pg-sel:not(.on){display:none}
-#stage.fighting>:is(#vid,#portada,#fx,#salpica,.atmos,#title,#album,#pg-sel,#prologo,#flash,#ring){display:none}
+#stage.fighting>:is(#vid,#portada,#fx,.atmos,#title,#album,#pg-sel,#prologo,#flash,#ring){display:none}
 #title #cta{background:linear-gradient(#ddff80,#98ec37);color:#17101a;border-color:#f4ffc9}
 #stage #title #cta{width:330px;background:linear-gradient(#ddff80,#98ec37);color:#17101a;border-color:#f4ffc9;
   box-shadow:0 4px 0 #426618,0 0 24px #8cee3055;text-shadow:none;font-size:27px;justify-content:center}

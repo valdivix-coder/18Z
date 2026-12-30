@@ -3,8 +3,8 @@
  "fecha": "30 de diciembre de 2026",
  "titulo": "Plan hasta el final del Metro",
  "piezas": {
-  "listas": 156,
-  "total": 164
+  "listas": 161,
+  "total": 170
  },
  "frentes": [
   {
@@ -33,6 +33,14 @@
     [
      "El agua, del río al título",
      1
+    ],
+    [
+     "La intro de 36 segundos",
+     1
+    ],
+    [
+     "Rostros reconocidos por la gente",
+     0
     ]
    ],
    "corto": "Intro"
@@ -192,6 +200,12 @@
    0
   ],
   [
+   "Intro de 36 s · retratos y gestos",
+   5,
+   5,
+   0
+  ],
+  [
    "Franjas de poder",
    0,
    6,
@@ -206,8 +220,8 @@
   [
    "Encargo 10 · rostro de La Fiera",
    0,
-   0,
-   8
+   1,
+   7
   ],
   [
    "Encargo 8 · selección",
@@ -223,6 +237,7 @@
   ]
  ],
  "orden": [
+  "Tu visto bueno a la intro de 36 segundos y al rostro de La Fiera",
   "Franjas de poder",
   "La selección y el rostro de La Fiera, cuando llegue el arte",
   "Cerrar la Alameda",

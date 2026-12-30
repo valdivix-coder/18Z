@@ -60,6 +60,7 @@ SUITES = [
     "test-energia.py",      # B133: los vencidos caen y se van, y los jefes sueltan comida
     "test-sonidos.py",      # B137: cada cosa suena a lo que es: masticar, vidrio, chapa, madera
     "test-casa.py",         # B138: la firma de Neuralia, un toque, la intro a 60 cuadros y el golpe del logo
+    "test-intro.py",        # B165: la intro de 36,25 s: un reloj, la física del volantín y del brazo, la mezcla y lo que pasa si algo no llega
     "test-etapas.py",       # B138: las etapas 3 y 4 cerradas mientras se desarrollan, sin perder lo guardado
     "test-entradas.py",     # B141: por donde llegan los zombis, la Alameda mas dura y caotica, y El Toño con el rayo
     "test-estatua.py",      # B142: la estatua viviente, los zombis que la miran, y la calle larga con lugares reales
