@@ -1,6 +1,6 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**B164 · El agua, del río al título (30 dic).** Cierra la fase 1. **Va en el enlace de pruebas; la pública es la B163.** El plan pasó a ir por etapas del juego ([FRENTES.md](FRENTES.md)): 20 de 35 tareas, 57 %.
+**B164 · El agua, del río al título (30 dic).** Cierra la fase 1. **Publicada para todos (30 dic, `e86a6ce`), con autorización de Simón.** El plan pasó a ir por etapas del juego ([FRENTES.md](FRENTES.md)): 20 de 35 tareas, 57 %.
 
 - **La historia se entiende sin sonido:** al volantín se le corta el hilo y cae al Mapocho; un tubo sigue botando mientras la gente protesta; un oficinista toma de la llave y se convierte; es el mismo que sale detrás de la selfie; y la última gota revienta en el logo.
 - **Doce compases, 22,4 s** (`LARGO=[1,3,1,4,2,1]` en `game/intro.js`). El río y la llave son un clip (`agua-01.mp4`, de `arte/maquetas/intro-agua/clip.py`) que animó el ilustrador. **Si no llega o el teléfono no lo deja correr, la historia va con cuatro láminas** (`RESPALDO`), y si llega tarde toma el relevo.
