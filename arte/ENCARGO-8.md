@@ -1,6 +1,6 @@
 # 18Z · Encargo nº 8 · La selección de personaje, de fierro y asfalto
 
-**Propuesta, a pedido de Simón (29 dic 2026). Todavía no se dibuja ni se programa:** parte cuando él la apruebe. Es un encargo chico: siete archivos.
+**Encargo de Simón, puesto al día el 30 de diciembre de 2026 (B164): ya pelean los doce.** Son siete archivos. Se puede dibujar en paralelo con el [nº 10](ENCARGO-10.md); cuando llegue, se monta en una sola entrega.
 
 ## La idea
 
@@ -14,7 +14,7 @@ El boceto está armado con recortes de la original y formas simples: **muestra d
 
 ## Qué cambia
 
-1. **Tres filas de cuatro.** Doce casillas iguales: los nueve que pelean y El Papito, La Abuela y La Fiera, en silueta hasta que entren.
+1. **Tres filas de cuatro.** Doce casillas iguales, todas se pueden elegir.
 2. **El título sin el icono de la app.** Lo reemplaza una placa de fierro con la cinta tricolor.
 3. **Una plataforma para el elegido.** Se para arriba de una losa de asfalto montada en fierro, con una estrella al frente.
 4. **Nombre arriba y botón abajo,** en la misma familia de placas.
@@ -43,7 +43,7 @@ En `arte/entregas/seleccion-2/`. PNG. Todo a cuatro veces su tamaño en el juego
 | `muestra` | 2340 × 1080, lleno | **Va primero y sola.** La pantalla completa pintada, con La Soa Jané elegida, siguiendo el boceto. Simón la aprueba antes de separar las piezas |
 | `fondo` | 3200 × 1350, lleno | Las ramadas de noche de hoy, con la estructura en fierro gastado. A la izquierda, casi negro y tranquilo: ahí va la grilla. Sin plataforma ni foco dibujados |
 | `titulo` | 2776 × 392, recorte | La placa con la cinta. **Vacía al centro**, en 1900 × 180: el texto lo escribe el juego |
-| `casilla` | 3 celdas de 640 × 448, recorte | Un marco con el centro transparente y, abajo, la plaquita del nombre (92 px de alto, vacía). **1** normal · **2** elegida, con las brasas encendidas · **3** cerrada, con cadena y candado que dejen ver la silueta |
+| `casilla` | 2 celdas de 640 × 448, recorte | Un marco con el centro transparente y, abajo, la plaquita del nombre (92 px de alto, vacía). **1** normal · **2** elegida, con las brasas encendidas |
 | `plataforma` | 1440 × 600, recorte | La losa vista un poco desde arriba. **Las suelas se apoyan en y 136**, con 1100 px de ancho libres para los pies. La estrella y la cinta van en el canto de adelante |
 | `plataforma-luz` | 4 celdas de 1440 × 600, recorte | Solo el brillo, sobre la misma plataforma: apagada, chispazo, encendida y a media luz. Se ve al elegir |
 | `placas` | 1520 × 912, recorte | Tres placas, una bajo la otra, cada una en una franja de 304: nombre del elegido · botón grande, con brasa · botón grande apretado, hundido. Vacías |
@@ -55,14 +55,14 @@ En `arte/entregas/seleccion-2/`. PNG. Todo a cuatro veces su tamaño en el juego
 ## Listo cuando
 
 - A 640 × 360, el teléfono más chico, **se reconoce a cada luchador** y se lee su nombre: el marco no se come más de 12 px de cada lado en la casilla de 160.
-- Se ve en un segundo **quién está elegido y quién está cerrado**, incluso en blanco y negro.
+- Se ve en un segundo **quién está elegido**, incluso en blanco y negro.
 - El elegido se para **sobre** la plataforma, no flota ni se hunde.
 - La muestra al lado de la portada y de la Alameda **parece el mismo juego**.
 - La estrella y la cinta son correctas.
 
 ## Para quien lo integre
 
-`SEL`, en `inicio.html`: la grilla pasa a tres filas de cuatro (`COLS`, `vecino` y `--cols` ya existen; sobra la clase `corre`, que centra la fila impar). `PROXIMOS` deja su franja y entra en la grilla como casilla cerrada, **sin que se pueda elegir**. `f-<id>` sale de `cara.png`, ya entregado. Lo de `pruebas/test-seleccion.py` y `test-luchadores.py` sobre dos filas cambia junto con el dibujo. El boceto se rehace con `python3 arte/maquetas/seleccion/boceto.py`.
+`SEL`, en `inicio.html`: la grilla pasa a tres filas de cuatro (`COLS`, `vecino` y `--cols` ya existen; sobra la clase `corre`, que centra la fila impar). `PROXIMOS` (hoy solo La Camilita) sale de esta pantalla. Lo de `pruebas/test-seleccion.py` y `test-luchadores.py` sobre dos filas cambia junto con el dibujo. El boceto se rehace con `python3 arte/maquetas/seleccion/boceto.py`.
 
 **La Camilita sigue en pausa y no tiene casilla:** con ella serían trece. Si vuelve, hay que decidir si la grilla pasa a cinco columnas.
 
@@ -78,7 +78,7 @@ Hola. Este es el encargo nº 8 de «Zombies en el 18»: la pantalla de selecció
    Muéstramela y espera mi visto bueno. Después separas las otras seis piezas.
 
 LO QUE MÁS ME IMPORTA:
-· Tres filas de cuatro luchadores, y a la derecha el elegido de pie sobre una plataforma.
+· Tres filas de cuatro luchadores, los doce iguales, y a la derecha el elegido de pie sobre una plataforma.
 · Republicano antiguo, pero gastado: fierro fundido, asfalto partido, remaches y óxido.
 · Una estrella y la cinta tricolor: azul, blanco y rojo, en ese orden desde arriba.
 · Que parezca el mismo juego que la portada y la Alameda. Menos neón que la original.

@@ -47,8 +47,8 @@
    que ya estaban abiertas siguen leyendo del suyo, que se conserva
    mientras quede una viva, y cada pagina que se abre recibe el nuevo.
    =================================================================== */
-var BUILD = "163";
-var SELLO = "e81f9965a361";   /* huella del armazon, ver herramientas/sellar.py */
+var BUILD = "164";
+var SELLO = "720895d7a5d9";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar
@@ -90,7 +90,7 @@ var ARMAZON = [
   "game/ritmo.js?v=" + BUILD,
   "demo.js?v=" + BUILD,
   "assets/logo.webp",
-  "assets/portada-02.webp",
+  "assets/portada-03.webp",
   "assets/seleccion-01.webp",
   "assets/iconos-01.webp",
   "assets/bungee.ttf",

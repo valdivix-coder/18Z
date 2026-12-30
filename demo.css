@@ -372,7 +372,7 @@
 
 /* Lo que no se ve no ocupa memoria: una capa escondida con `opacity` o `visibility` sigue viva; con `display`, no. */
 #pg-sel:not(.on){display:none}
-#stage.fighting>:is(#vid,#portada,#fx,.atmos,#title,#album,#pg-sel,#prologo,#flash,#ring){display:none}
+#stage.fighting>:is(#vid,#portada,#fx,#salpica,.atmos,#title,#album,#pg-sel,#prologo,#flash,#ring){display:none}
 #title #cta{background:linear-gradient(#ddff80,#98ec37);color:#17101a;border-color:#f4ffc9}
 #stage #title #cta{width:330px;background:linear-gradient(#ddff80,#98ec37);color:#17101a;border-color:#f4ffc9;
   box-shadow:0 4px 0 #426618,0 0 24px #8cee3055;text-shadow:none;font-size:27px;justify-content:center}

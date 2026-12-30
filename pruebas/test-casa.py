@@ -4,7 +4,7 @@ Pedido de Simón: «Al abrir debe aparecer el logo de Neuralia, y para avanzar a
 Optimiza la animación de intro a 60 fps y elimina la voz que dice el nombre del juego por un sonido acorde a la aparición del logo.» Lo que se vigila:
  1. la firma es lo PRIMERO en toda apertura, con los trazos exactos del repositorio de la marca y sin esperar a la red;
  2. UN toque enciende el sonido y echa a andar la intro, en menos de medio segundo; nadie más pide encender nada; quien silenció sigue en silencio;
- 3. la intro son 19 dibujos por capas, enteros en la memoria antes de partir, con dos planos abiertos como mucho, y nada más se anima encima;
+ 3. la intro son dibujos por capas y dos clips, enteros en la memoria antes de partir, con dos planos abiertos como mucho, y nada más se anima encima;
  4. la locución no existe; el trueno suena en el mismo instante en que el logo toca fondo; y si algo no llega, se entra igual.
 Y desde la B140: «utilizar la animación que muestra como el logotipo e isotipo se van llenando con los colores en efecto marea […] la animación no se reinicia al
 completarse el llenado […] Las palabras Inteligencia y Artificial deben tener su primera inicial en mayúscula […] la transición debe ser suave y fluida […]
@@ -41,10 +41,12 @@ TODO = HTML + CSS + (R / "demo.js").read_text(encoding="utf-8")
 ok(not re.search(r"narrator|titleUntil|pendingTitle|announce|voces-51|TOCA PARA O|golpe\.mp3|id=.studio", TODO), "de la voz que decía el nombre no queda nada en el código")
 ok(not [p.name for p in list((R / "assets").iterdir()) + list((R / "herramientas").iterdir()) if p.name in ("voces.mp3", "voces-51.mp3", "titulo-51.wav", "locucion.py", "golpe.mp3", "golpe.py", "apertura.mp4", "intro.mp4", "intro.webm", "intro-anim.webp")], "ni en los archivos, ni los videos antiguos, ni el golpe de fierro")
 # B161 · los planos dibujados, el paneo por la Alameda y el elenco, que sale de la lista de la selección
-JS = (R / "game/intro.js").read_text(encoding="utf-8"); PIEZAS = sorted([n + "-01.webp" for n in ({m for m in re.findall(r"^\s*\[*'([\w-]+)'", JS, re.M)} | set(re.findall(r"\['([\w-]+)','[idg]?'", JS))) - {"alameda", "elenco", "junta"}] + ["alameda-01.mp4"])
-EN_DISCO = sorted(x.name for x in (R / "assets/intro").iterdir()); ok(PIEZAS == EN_DISCO and len(EN_DISCO) == 15, "la intro son catorce dibujos y el paneo: los que nombra el código y ni uno de más", sorted(set(PIEZAS) ^ set(EN_DISCO)))
-PESO = {x.name: x.stat().st_size for x in (R / "assets/intro").iterdir()}; AL_TIRO = [n + "-01.webp" for n in ("1-fondo", "tejados", "asta", "bandera", "hilo", "nudo", "cometa", "estrella", "2-fondo", "oficinista", "pareja", "quiosco")]
-ok(sum(PESO[n] for n in AL_TIRO) < 1_150_000 and PESO["alameda-01.mp4"] < 2_900_000, "para partir hay que bajar poco más de un mega: el paneo y los retratos llegan mientras corre", [sum(PESO[n] for n in AL_TIRO), PESO["alameda-01.mp4"]])
+JS = (R / "game/intro.js").read_text(encoding="utf-8"); NOMBRA = json.loads(subprocess.run(["node", "-e", JS + ";GRILLA=[];console.log(JSON.stringify([Intro.archivos(),Intro.primero()]))"], capture_output=True, text=True, check=True).stdout)
+PIEZAS = sorted(x.split("/")[-1] for x in NOMBRA[0] if "/intro/" in x); EN_DISCO = sorted(x.name for x in (R / "assets/intro").iterdir()); ok(PIEZAS == EN_DISCO and len(EN_DISCO) == 23, "la intro son 21 dibujos y dos clips: los que nombra el código y ni uno de más", sorted(set(PIEZAS) ^ set(EN_DISCO)))
+PESO = {x.name: x.stat().st_size for x in (R / "assets/intro").iterdir()}; AL_TIRO = [x.split("/")[-1] for x in NOMBRA[1]]
+ok(sum(PESO[n] for n in AL_TIRO) < 700_000 and PESO["agua-01.mp4"] < 1_800_000 and PESO["alameda-01.mp4"] < 2_900_000, "para partir se bajan menos de 700 KB: lo demás llega mientras corre, en el orden en que se ve", [sum(PESO[n] for n in AL_TIRO), PESO["agua-01.mp4"], PESO["alameda-01.mp4"]])
+v = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=r_frame_rate,nb_frames,width,height", "-of", "csv=p=0", str(R / "assets/intro/agua-01.mp4")], capture_output=True, text=True).stdout.strip()
+ok(v == "1280,540,60/1,336", "el río y la llave van a 60 cuadros por segundo y duran tres compases justos", v)
 v = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=r_frame_rate,nb_frames,width,height", "-of", "csv=p=0", str(R / "assets/intro/alameda-01.mp4")], capture_output=True, text=True).stdout.strip()
 ok(v == "1280,720,60/1,448", "el paneo va a 60 cuadros por segundo y dura cuatro compases justos", v)
 ok((R / "assets/trueno.mp3").stat().st_size < 80_000 and (R / "assets/voces-58.mp3").stat().st_size < 230_000, "el trueno y el banco de esfuerzos son livianos")
@@ -138,12 +140,12 @@ with sync_playwright() as pw:
 
     # ---------- 3 y 4 · la reproduccion y el golpe ----------
     r = pg.evaluate("[vid.duration,...new Set(vid.PLANOS.flat().flatMap(p=>(p[2]||[]).flatMap(q=>Object.keys(q))))]")
-    ok(abs(r[0] - 9 * 7.467 / 4) < .02 and set(r[1:]) <= {"transform", "opacity", "offset", "easing"}, "dura nueve compases de su música, y todo se mueve con posición y opacidad: lo que la tarjeta gráfica hace sola", r)
+    ok(abs(r[0] - 12 * 7.467 / 4) < .02 and set(r[1:]) <= {"transform", "opacity", "offset", "easing"}, "dura doce compases de su música, y todo se mueve con posición y opacidad: lo que la tarjeta gráfica hace sola", r)
     pg.evaluate("()=>{H.p=[];const m=()=>{if(ended)return;const l=[...document.querySelectorAll('#vid .plano')];H.p.push([vid.currentTime,l.map(d=>[+d.style.zIndex,d.style.opacity===''&&+getComputedStyle(d).opacity>.9])]);requestAnimationFrame(m)};m()}")
-    pg.wait_for_function("title.classList.contains('ready')", timeout=25000); pg.wait_for_function("logoWrap.getAnimations()[0]?.startTime!=null"); pg.wait_for_timeout(300)
+    pg.wait_for_function("title.classList.contains('ready')", timeout=32000); pg.wait_for_function("logoWrap.getAnimations()[0]?.startTime!=null"); pg.wait_for_timeout(300)
     r = pg.evaluate("""()=>{const a=logoWrap.getAnimations()[0],g=SUENA.filter(s=>s[1]>4.2&&s[1]<4.6);return {n:g.length,llama:g[0]?.[0],desde:g[0]?.[3],lat:(A.ctx.baseLatency||0)+(A.ctx.outputLatency||0),parte:a?.startTime,dura:a?.effect.getTiming().duration,nombre:a?.animationName}}""")
-    q = pg.evaluate("H.p"); PL = 7.467 / 4; llena = [min((s for s, l in q if [i, True] in l), default=99) for i in (1, 2, 3, 4)]
-    ok(all(PL * k < s < PL * k + .32 for k, s in zip((1, 2, 6, 8), llena)), "los cinco planos entran en el uno del compás, uno tras otro", [round(s, 2) for s in llena])
+    q = pg.evaluate("H.p"); PL = 7.467 / 4; llena = [min((s for s, l in q if [i, True] in l), default=99) for i in (1, 2, 3, 4, 5)]
+    ok(all(PL * k < s < PL * k + .32 for k, s in zip((1, 4, 5, 9, 11), llena)), "los seis planos entran en el uno del compás, uno tras otro", [round(s, 2) for s in llena])
     ok(max(len(l) for _, l in q) == 2 and all(l for _, l in q), "nunca hay más de dos planos abiertos a la vez, ni un instante vacío", max(len(l) for _, l in q))
     TOPE = float(re.search(r"([\d.]+)%\{transform:scale\(\.96\)", CSS).group(1)) / 100
     toca = r["parte"] + r["dura"] * TOPE; suena = r["llama"] + (430 - r["desde"] * 1000) + min(.12, r["lat"]) * 1000
@@ -156,16 +158,37 @@ with sync_playwright() as pw:
     ok(sorted(x for x in pg.pedidos if x in EN_DISCO) == EN_DISCO, "cada dibujo y el paneo se bajaron una sola vez", pg.pedidos)
     # ---------- B161 · el elenco completo, el paneo, y qué pasa si algo no llega ----------
     ENTRA = "(async()=>{casaIr.click()})()"; HASTA = lambda t: f"vid.currentTime>={t}"
-    p3 = nueva(); p3.wait_for_function(CARGADO); p3.evaluate(ENTRA); p3.wait_for_function(HASTA(6), timeout=20000)
-    r = p3.evaluate("(()=>{const c=document.querySelector('video.cinta');return c&&[c.paused,c.classList.contains('ve'),Math.abs(c.currentTime-(vid.currentTime-vid.INI[2]/1000)),c.muted]})()"); ok(r and r[0] is False and r[1] and r[2] < .25 and r[3], "el paneo por la Alameda corre, a la par con la música", r)
-    p3.evaluate("vid.pause()"); a = p3.evaluate("document.querySelector('video.cinta').paused"); p3.evaluate("vid.play()"); p3.wait_for_timeout(300); ok(a and p3.evaluate("!document.querySelector('video.cinta').paused"), "si se corta, el paneo se detiene, y sigue con lo demás")
-    p3.wait_for_function(HASTA(12.7), timeout=20000); CORTA = """()=>{const e=stage.getBoundingClientRect(),s=skip.getBoundingClientRect(),n=[...document.querySelectorAll('#vid .franja b')].map(b=>{const R=document.createRange();R.selectNodeContents(b);const q=R.getBoundingClientRect();return [b.textContent,q.left>=e.left-1&&q.right<=e.right+1,!(q.left<s.right&&s.left<q.right&&q.top<s.bottom&&s.top<q.bottom)]});return n}"""
+    p3 = nueva(); p3.wait_for_function(CARGADO); p3.evaluate(ENTRA); p3.wait_for_function(HASTA(11.4), timeout=24000)
+    r = p3.evaluate("(()=>{const c=document.querySelector('video.clip3');return c&&[c.paused,c.classList.contains('ve'),Math.abs(c.currentTime-(vid.currentTime-vid.INI[3]/1000)),c.muted]})()"); ok(r and r[0] is False and r[1] and r[2] < .25 and r[3], "el paneo por la Alameda corre, a la par con la música", r)
+    p3.evaluate("vid.pause()"); a = p3.evaluate("document.querySelector('video.clip3').paused"); p3.evaluate("vid.play()"); p3.wait_for_timeout(300); ok(a and p3.evaluate("!document.querySelector('video.clip3').paused"), "si se corta, el paneo se detiene, y sigue con lo demás")
+    p3.wait_for_function(HASTA(18.3), timeout=20000); CORTA = """()=>{const e=stage.getBoundingClientRect(),s=skip.getBoundingClientRect(),n=[...document.querySelectorAll('#vid .franja b')].map(b=>{const R=document.createRange();R.selectNodeContents(b);const q=R.getBoundingClientRect();return [b.textContent,q.left>=e.left-1&&q.right<=e.right+1,!(q.left<s.right&&s.left<q.right&&q.top<s.bottom&&s.top<q.bottom)]});return n}"""
     r = p3.evaluate(CORTA); G = p3.evaluate("GRILLA.map(h=>h.nom)"); ok([q[0] for q in r] == G and all(q[1] and q[2] for q in r), "la presentación trae a TODOS los de la selección, y ningún nombre queda cortado ni bajo «Saltar intro»", r)
-    p3.wait_for_function(HASTA(16.2), timeout=20000); r = p3.evaluate("(()=>{const e=stage.getBoundingClientRect();return [...document.querySelectorAll('#vid .junta img')].map(i=>{const q=i.getBoundingClientRect(),m=(q.left+q.right)/2;return [i.src.length>0&&i.naturalWidth>0,m>e.left&&m<e.right,q.top>e.top,Math.round((q.bottom-e.top)/e.height*540)]})})()")
+    p3.wait_for_function(HASTA(21.6), timeout=20000); r = p3.evaluate("(()=>{const e=stage.getBoundingClientRect();return [...document.querySelectorAll('#vid .junta img')].map(i=>{const q=i.getBoundingClientRect(),m=(q.left+q.right)/2;return [i.src.length>0&&i.naturalWidth>0,m>e.left&&m<e.right,q.top>e.top,Math.round((q.bottom-e.top)/e.height*540)]})})()")
     ok(len(r) == len(G) and all(q[0] and q[1] and q[2] and q[3] <= 541 for q in r), "y al final están todos juntos, de pie y dentro de la pantalla", r); p3.context.close()
-    p3 = nueva(red=lambda p: p.route("**/alameda-01.mp4", lambda r: r.abort())); p3.wait_for_function(CARGADO); p3.evaluate(ENTRA); p3.wait_for_function(HASTA(7), timeout=20000)
-    r = p3.evaluate("(()=>{const c=document.querySelector('#vid img.cinta');return [!!c&&c.src.endsWith('portada-02.webp'),new DOMMatrix(getComputedStyle(c).transform).a,document.querySelectorAll('video').length]})()"); ok(r[0] and r[1] > 1.05 and r[2] == 0, "si el paneo no llega, la cámara avanza igual sobre la misma lámina", r); p3.context.close()
-    p3 = nueva(red=lambda p: p.route("**/p-*.webp", lambda r: r.abort())); p3.wait_for_function(CARGADO); p3.evaluate(ENTRA); p3.wait_for_function("ended", timeout=20000); ok(p3.evaluate("playing===false") and 10 < p3.evaluate("A.ctx.currentTime-A.origin") < 13.2, "si no llegan los retratos, después del paneo viene la portada: nunca una pantalla detenida"); p3.context.close()
+    p3 = nueva(red=lambda p: p.route("**/alameda-01.mp4", lambda r: r.abort())); p3.wait_for_function(CARGADO); p3.evaluate(ENTRA); p3.wait_for_function(HASTA(12.6), timeout=24000)
+    r = p3.evaluate("(()=>{const c=document.querySelector('#vid img.clip3');return [!!c&&c.naturalWidth===1920&&c.naturalHeight===1080,new DOMMatrix(getComputedStyle(c).transform).a,document.querySelectorAll('video').length]})()"); ok(r[0] and r[1] > 1.05 and r[2] == 0, "si el paneo no llega, la cámara avanza igual sobre la misma lámina", r); p3.context.close()
+    p3 = nueva(red=lambda p: p.route("**/p-*.webp", lambda r: r.abort())); p3.wait_for_function(CARGADO); p3.evaluate(ENTRA); p3.wait_for_function("ended", timeout=26000); ok(p3.evaluate("playing===false") and 15.6 < p3.evaluate("A.ctx.currentTime-A.origin") < 18.8, "si no llegan los retratos, después del paneo viene la portada: nunca una pantalla detenida"); p3.context.close()
+
+    # ---------- B164 · el agua: qué se ve, qué se oye, y qué pasa si el clip no llega ----------
+    p3 = nueva(); p3.wait_for_function(CARGADO)
+    p3.evaluate("()=>{window.O=[];const f=A.agua,g=A.gota,p=A.plop;A.agua=function(va){O.push(['agua',va==null?null:+va.toFixed(2),vid.currentTime]);return f.call(this,va)};A.plop=function(){O.push(['plop',performance.now()]);return p.call(this)};const s=vid.salpica;vid.salpica=c=>{const q=s(c);O.push(['salpica',performance.now(),c.children.length]);return q}}")
+    p3.evaluate(ENTRA); p3.wait_for_function(HASTA(4), timeout=20000)
+    r = p3.evaluate("(()=>{const c=document.querySelector('video.clip1');return c&&[c.paused,c.classList.contains('ve'),Math.abs(c.currentTime-(vid.currentTime-vid.INI[1]/1000)),c.muted,document.querySelectorAll('#vid img.clip1').length]})()"); ok(r and r[0] is False and r[1] and r[2] < .25 and r[3] and r[4] == 4, "el río corre a la par con la música, con su lámina debajo", r)
+    p3.wait_for_function(HASTA(21.55), timeout=30000)
+    r = p3.evaluate("""()=>new Promise(s=>{const o=[],e=stage.getBoundingClientRect(),z=e.height/540;const m=()=>{if(ended){s([o,O]);return;}const q=c=>{const n=document.querySelector(c);if(!n)return null;const r=n.getBoundingClientRect();return [+getComputedStyle(n).opacity,((r.left+r.right)/2-e.left)/z,(r.bottom-e.top)/z]};o.push([22.404-vid.currentTime,q('#vid .bola'),q('#vid img[src][style*="transform-origin: 101px"]'),q('#vid .penumbra')]);requestAnimationFrame(m)};m()})""")
+    o, O = r; W = p3.evaluate("STAGE_W"); aire = [x for x in o if x[0] < .6]; alto = min(min(x[1][2] if x[1][0] > .5 else 999, x[2][2] if x[2][0] > .5 else 999) for x in aire)
+    ok(all((x[1][0] > .5) + (x[2][0] > .5) == 1 for x in aire if x[0] > .03) and 165 < alto < 200 and all(abs(x[k][1] - W / 2) < 4 for x in aire for k in (1, 2)), "la última gota: salta del charco como burbuja y cae como gota, una sola a la vez, por el centro", [round(alto), aire[:1], aire[-1:]])
+    ok(aire[-1][2][2] > 440 and .35 < aire[-1][3][0] <= .5, "y toca el suelo cuando termina la intro, con la calle ya oscurecida", aire[-1])
+    p3.wait_for_function("title.classList.contains('ready')"); p3.wait_for_timeout(250); O = p3.evaluate("O"); q = [x[0] for x in O]
+    ok(q.count("salpica") == q.count("plop") == 1 and next(x for x in O if x[0] == "salpica")[2] == 3 and O[0][0] == "agua" and 0 <= O[0][1] < .3, "revienta una sola vez, con su sonido; y el río empezó a oírse cuando empezó a verse", O)
+    p3.wait_for_timeout(1200); ok(p3.evaluate("[salpica.children.length,still.src.split('/').pop()]") == [0, "portada-03.webp"], "el charco se escurre y queda la portada, con el mismo líquido entre los escombros"); p3.context.close()
+    p3 = nueva(red=lambda p: p.route("**/agua-01.mp4", lambda r: r.abort())); p3.wait_for_function(CARGADO); p3.evaluate(ENTRA); r = []
+    for t in (3, 5.9, 6.75, 7.3): p3.wait_for_function(HASTA(t), timeout=20000); r.append(p3.evaluate("[...document.querySelectorAll('#vid img.clip1')].map(c=>+(+getComputedStyle(c).opacity>.9)).join('')"))
+    ok([max(i for i, c in enumerate(x) if c == "1") for x in r] == [0, 1, 2, 3], "si el clip no llega, la historia se cuenta con sus láminas: el río, se acerca, bebe y se convierte", r); p3.context.close()
+    tarde = []; p3 = nueva(red=lambda p: p.route("**/agua-01.mp4", lambda r: tarde.append(r))); p3.wait_for_function("vid.lista"); p3.evaluate(ENTRA); p3.wait_for_function(HASTA(3), timeout=20000); a = p3.evaluate("document.querySelectorAll('video').length"); [r.continue_() for r in tarde]; JUNTO = "(()=>{const c=document.querySelector('video.clip1.ve');return !!c&&!c.paused&&Math.abs(c.currentTime-(vid.currentTime-vid.INI[1]/1000))<.25})()"
+    try: p3.wait_for_function(JUNTO, timeout=2500); r = p3.evaluate("vid.currentTime")      # entra y se empareja: el arreglo de la hora corre cada 0,9 s
+    except Exception: r = 99
+    ok(a == 0 and r < 6.2, "y si llega tarde, entra y se empareja con la música", [a, r]); p3.context.close()
 
     # segunda apertura: otra vez la firma, y saltar la intro sigue siendo un toque
     pg.reload(); pg.wait_for_function(CARGADO); ok(pg.evaluate("!casa.hidden && !ended"), "en la segunda apertura aparece igual: es lo primero SIEMPRE")

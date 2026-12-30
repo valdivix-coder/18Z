@@ -19,7 +19,7 @@ W, H = 1170, 540                                   # un teléfono de hoy, en uni
 X0, Y0, CW, CH, GX, GY = 40, 104, 160, 112, 10, 8  # la grilla
 NOMBRES = [("elboris", "EL BORIS"), ("eltono", "EL TOÑO"), ("abuela", "LA ABUELA"), ("falzate", "FALSATE"), ("fiera", "LA FIERA"), ("lamami", "LA MAMI"), ("lamon", "LA MON"), ("papito", "EL PAPITO"), ("soajane", "LA SOA JANÉ"), ("tiaevelyn", "LA TÍA EVELYN"), ("pedrito", "PEDRITO"), ("tatan", "TATÁN")]
 CARA = lambda q: uri(abre(A / f"f-{q}.webp")) if (A / f"f-{q}.webp").exists() else uri(abre(R / f"arte/entregas/{q}/cara.png").resize((400, round(400 * abre(R / f"arte/entregas/{q}/cara.png").height / abre(R / f"arte/entregas/{q}/cara.png").width))))
-FALTAN = {"abuela", "fiera", "papito"}; ELEGIDO = "soajane"
+FALTAN = set(); ELEGIDO = "soajane"
 celda = lambda i: (X0 + i % 4 * (CW + GX), Y0 + i // 4 * (CH + GY))
 
 def estrella(cx, cy, r, c):

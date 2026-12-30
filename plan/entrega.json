@@ -1,16 +1,16 @@
 {
  "fecha": "30 de diciembre de 2026",
- "titulo": "Llega La Fiera",
+ "titulo": "El agua llega a la intro",
  "hecho": [
-  "La Fiera pelea: golpes, las seis armas y su propia partida.",
-  "Su gallina la sigue por la calle y se esconde si le pegan.",
-  "Lanzamiento de gallina: vuela, picotea tres veces y vuelve a su brazo.",
-  "Comenta las noticias y los diarios con veinte frases suyas.",
-  "Ya están los doce luchadores en la selección."
+  "La intro cuenta el contagio, del río Mapocho al logo.",
+  "Parte más liviana y dura 22 segundos.",
+  "La Fiera quedó publicada para todos.",
+  "Nuevo encargo: el rostro de La Fiera.",
+  "El plan ahora va por etapas: intro, Alameda y Metro."
  ],
- "ahora": "B163 en el enlace de pruebas. La pública es la B162, con La Abuela.",
- "probar": "Elige a La Fiera, camina con la gallina detrás y mantén el puño para lanzarla.",
+ "ahora": "La B164 ya es la versión pública, con la intro nueva y los doce luchadores.",
+ "probar": "Mira la intro completa, primero sin sonido, y cuéntame qué entendiste.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B163",
+ "boton": "JUGAR B164",
  "pausa": "Ramadas, Gran Fonda, el final y La Camilita, por decisión de Simón."
 }

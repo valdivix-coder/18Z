@@ -6,56 +6,70 @@
 
 Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 herramientas/frentes.py salida.png`.
 
-## Fase 1 · Intro y portada · B161
+**Desde la B164 el plan va por etapas del juego**, a pedido de Simón: la intro, los personajes, la Alameda, el Metro y la revisión. Son las mismas tareas de antes, más tres nuevas (el agua, el rostro de La Fiera y la pantalla de selección) y lo que ya estaba hecho en la calle y en el Metro, que antes no se contaba. Contado como antes serían 16 de 28; así son 20 de 35. **El porcentaje es el mismo: 57 %.**
+
+## Fase 1 · Intro y portada · cerrada en la B164
 
 | Tarea | Listo cuando |
 |---|---|
-| 1.1 La portada de siempre ✓ | Vuelve el cuadro original, con sus letreros pintados en la escena y sin las dos banderas grandes. «Santiago resiste», «Chile no se rinde» y «Yo prefiero el caos» se leen enteros |
+| 1.1 La portada de siempre ✓ | Vuelve el cuadro original, con sus letreros pintados en la escena. Desde la B164 lleva el líquido verde entre los escombros |
 | 1.2 El paneo por la Alameda ✓ | Vuelve completo, a 60 cuadros por segundo |
-| 1.3 Más larga y al compás ✓ | De 7,5 a 16,8 segundos; cada corte cae en el uno de la música. Se salta con un toque |
+| 1.3 Más larga y al compás ✓ | 22,4 segundos, doce compases; cada corte cae en el uno de la música. Se salta con un toque |
 | 1.4 Todos los luchadores ✓ | La presentación y el grupo salen de la lista de la selección: quien entra al juego entra a la intro solo |
 | 1.5 Fluidez medida ✓ | 95 % de los cuadros en 16,8 ms o menos |
-| 1.6 El agua, del río al título | Pedida el 30 de diciembre. Quien ve la intro sin sonido cuenta la historia: botaron algo al río, la gente tomó esa agua y se convirtió. El ilustrador entregó la primera fase del [encargo nº 9](../arte/ENCARGO-9.md): el [guion](../arte/entregas/intro-agua/guion.png) y [el río](../arte/entregas/intro-agua/muestra-rio.png). Espera que Simón los apruebe. Los charcos y las alcantarillas ya tienen el verde del título (B162) |
+| 1.6 El agua, del río al título ✓ B164 | Quien ve la intro sin sonido cuenta la historia: botaron algo al río, la gente tomó esa agua y se convirtió. Falta la prueba con alguien que no conozca el juego: la hace Simón |
 
-## Fase 2 · Personajes y poderes
+## Fase 2 · Personajes y selección
 
 | Tarea | Listo cuando |
 |---|---|
-| 2.1 La Soa Jané ✓ B159 | Pelea, usa las seis armas, lanza su poder y comenta las veinte páginas |
-| 2.2 El Papito ✓ B160 | Lo mismo, con Pañal sucio, y esquiva silbando |
-| 2.3 La Abuela ✓ B162 | Lo mismo, con Plumita. Su esquiva es la corrida con los brazos hacia atrás |
-| 2.4 La Fiera ✓ B163 | Lo mismo, con la gallina, que la espera a su lado |
-| 2.5 Franjas de poder | Al cargar el poder entra una franja con el retrato y el nombre, 0,6 segundos, sin tapar la pelea. El ilustrador entregó cuatro (`arte/entregas/franjas-poderes.json`): La Mon y Falsate con diseño aprobado, El Toño y Pedrito por aprobar. Falta que Simón autorice el montaje |
-| 2.6 Repaso del elenco | Esquiva, agarre, caída y levantada sin saltos entre un dibujo y otro, en los doce |
+| 2.1 La Soa Jané ✓ B159 · 2.2 El Papito ✓ B160 · 2.3 La Abuela ✓ B162 · 2.4 La Fiera ✓ B163 | Pelean, usan las seis armas, lanzan su poder y comentan las veinte páginas |
+| 2.5 Franjas de poder · **sigue** | Al cargar el poder entra una franja con el retrato y el nombre, 0,6 segundos, sin tapar la pelea. Hay seis entregadas (`arte/entregas/franjas-poderes.json`): La Mon, Falsate, El Toño y Pedrito aprobadas; La Tía Evelyn y Tatán, con sus billetes en pesos, por aprobar. Faltan seis |
+| 2.6 El rostro de La Fiera | Se reconoce a quien caricaturiza, en sus 29 cabezas. Espera el arte del [encargo nº 10](../arte/ENCARGO-10.md) |
+| 2.7 La pantalla de selección | Tres filas de cuatro, de fierro y asfalto, y el elegido sobre una plataforma. Espera el arte del [encargo nº 8](../arte/ENCARGO-8.md): se monta en la entrega siguiente a que llegue |
+| 2.8 Repaso del elenco | Esquiva, agarre, caída y levantada sin saltos entre un dibujo y otro, en los doce |
 
 La receta está en [LUCHADORES.md](LUCHADORES.md).
 
-## Fase 3 · Reportajes, video e interferencias
+## Fase 3 · La Alameda
 
 | Tarea | Listo cuando |
 |---|---|
-| 3.1 Noticieros ✓ · 3.2 Cambio de canal ✓ · 3.3 Semanario Paranormal ✓ · 3.4 Diarios ✓ (B155) | |
-| 3.5 Repaso en movimiento y sonido | Todo reportaje tiene algo vivo y un sonido propio, y nada se queda quieto más de dos segundos |
-| 3.6 Los gestos de El Boris | Es el único que comenta con una sola cara. Sus cuatro caras se piden en el encargo de la fase 5 |
+| La calle y sus lugares ✓ · Zombies y golpes ✓ B157 · Paco ✓ B158 · Noticieros, cambio de canal, Semanario y diarios ✓ B155 | |
+| 3.1 Movimiento y sonido | Todo reportaje tiene algo vivo y un sonido propio, y nada se queda quieto más de dos segundos |
+| 3.2 Los gestos de El Boris | Es el único que comenta con una sola cara. Faltan sus cuatro caras |
+| 3.3 Repaso gráfico | Mirada cuadra por cuadra: nada flota, se corta, se repite de forma evidente ni se ve de otro estilo |
+| 3.4 Tirones | Ninguna escena pasa de 20 ms en el 95 % de los cuadros del equipo de pruebas |
 
-## Fase 4 · De la Alameda al final del Metro
+## Fase 4 · El Metro
 
 | Tarea | Listo cuando |
 |---|---|
-| 4.1 Zombies y golpes ✓ B157 · 4.2 Jefes ✓ B158 | |
-| 4.3 Repaso gráfico de la Alameda | Mirada cuadra por cuadra: nada flota, se corta, se repite de forma evidente ni se ve de otro estilo |
-| 4.4 Repaso gráfico del Metro | Lo mismo en Línea 1, Los Héroes y Línea 2 |
-| 4.5 Tirones | Ninguna escena abierta pasa de 20 ms en el 95 % de los cuadros del equipo de pruebas |
-| 4.6 El cierre del Metro | Al terminar la Línea 2 se entiende que ahí acaba esta versión, sin una puerta cerrada ni un botón que no lleva a nada |
-| 4.7 De punta a punta | Los doce terminan el recorrido completo, desde la portada, sin errores |
+| Estaciones y andenes ✓ B134 y B136 · Gente y hordas ✓ B137 · MC Zombie y el conductor ✓ B138 | |
+| 4.1 Repaso gráfico | Línea 1, Los Héroes y Línea 2, con la misma vara que la Alameda |
+| 4.2 Tirones | Lo mismo que 3.4, en el tren |
+| 4.3 El cierre del Metro | Al terminar la Línea 2 se entiende que ahí acaba esta versión, sin una puerta cerrada ni un botón que no lleva a nada |
+| 4.4 De punta a punta | Los doce terminan el recorrido completo, desde la portada, sin errores |
 
-## Fase 5 · Revisión y encargo
+## Fase 5 · Revisión
 
 | Tarea | Listo cuando |
 |---|---|
 | 5.1 Revisión de todo | Una lista de lo que se ve bajo el nivel del resto, con captura y lugar |
-| 5.2 El encargo para el ilustrador | Un solo documento, con el mensaje para copiar: la selección de fierro y asfalto ([ENCARGO-8.md](../arte/ENCARGO-8.md)), los gestos de El Boris y lo que salga de 5.1 |
+| 5.2 El encargo final | Un solo documento para el ilustrador con lo que salga de 5.1 |
 | 5.3 Teléfono real | Simón aprieta «Medir este teléfono» en el suyo: tres minutos |
+
+## El arte del ilustrador
+
+| Entrega | Estado |
+|---|---|
+| Encargo 7, lo que ya se juega | 143 de 143 piezas montadas |
+| Encargo 9, el agua en la intro | 13 de 13 montadas (B164) |
+| Franjas de poder | 6 entregadas, 0 montadas, 6 por dibujar |
+| Billetes de Tatán en pesos | 2 hojas entregadas, por aprobar |
+| Encargo 10, el rostro de La Fiera | Por mandar. 8 archivos, 29 cabezas |
+| Encargo 8, la selección | Por mandar. 7 archivos |
+| Gestos de El Boris | Por pedir. 4 caras |
 
 ## Pendiente, por decisión de Simón
 

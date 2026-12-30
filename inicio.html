@@ -24,7 +24,7 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 
 <!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="game/pantalla.js?v=163"></script>
+<script src="game/pantalla.js?v=164"></script>
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
 <meta property="og:title" content="18-Z: Zombies en el 18">
@@ -48,10 +48,10 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 <meta name="description" content="Sobrevive al apocalipsis en Santiago con ocho luchadores. Un arcade chileno de Neuralia.">
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
-<link rel="preload" as="image" href="assets/portada-02.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=163">
-<link rel="stylesheet" href="historia.css?v=163">
-<link rel="preload" href="demo.js?v=163" as="script">
+<link rel="preload" as="image" href="assets/portada-03.webp" fetchpriority="high">
+<link rel="stylesheet" href="demo.css?v=164">
+<link rel="stylesheet" href="historia.css?v=164">
+<link rel="preload" href="demo.js?v=164" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -134,7 +134,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #vid .flamea{position:absolute;overflow:hidden}
 #vid .flamea img{left:0;top:0;width:300%;height:100%}
 #vid .cinta{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;opacity:0;position:absolute}
-#vid .cinta.ve{opacity:1}
+#vid .cinta.ve{opacity:1}#vid .cinta.clip1{object-position:50% 50%}
+/* B164 · La última gota: se oscurece la calle, una burbuja salta del charco y cae */
+#vid .penumbra,#salpica{position:absolute;inset:0}#vid .penumbra{background:#08030f}
+#vid .bola{position:absolute;width:48px;height:48px;box-sizing:border-box;border-radius:50%;border:3px solid #107300;background:radial-gradient(circle at 36% 30%,#D3FD4B 0 11%,#A0ED19 24%,#73D811 54%,#33AF09 88%);will-change:transform}
+#salpica{overflow:hidden;pointer-events:none}#salpica img{position:absolute;max-width:none;will-change:transform}
 /* B161 · La presentación del elenco: franjas inclinadas, cada una del color de su luchador. */
 #vid .franja{position:absolute;top:0;height:540px;overflow:hidden;will-change:transform;background:#0b0615;border-right:5px solid #120a1c;box-sizing:border-box}
 #vid .franja .fondo{position:absolute;inset:0;background:linear-gradient(180deg,#0b0615 2%,var(--c) 46%,#0b0615 118%)}
@@ -326,15 +330,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <div id="backdrop"></div>
 
 <div id="stage">
-  <div id="vid" role="img" aria-label="Intro: una tarde de Fiestas Patrias en Santiago se convierte en el apocalipsis zombie"></div>
+  <div id="vid" role="img" aria-label="Intro: en plenas Fiestas Patrias algo cae al río Mapocho, y quien toma de esa agua se convierte en zombie"></div>
   <div id="portada" aria-hidden="true">
-    <img id="still" src="assets/portada-02.webp" alt="">
+    <img id="still" src="assets/portada-03.webp" alt="">
   </div>
   <canvas id="fx" width="960" height="540" aria-hidden="true"></canvas>
 
   <div class="atmos sky" aria-hidden="true"></div>
   <div class="atmos heat" aria-hidden="true"></div>
   <div class="atmos vig" aria-hidden="true"></div>
+  <div id="salpica" aria-hidden="true"></div>
 
   <div id="prologo" aria-hidden="true"><span>17 SEP 2027</span>SANTIAGO DE CHILE</div>
   <div id="medida" hidden role="dialog" aria-label="Medición de la etapa A">
@@ -359,7 +364,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cta" disabled>▶ JUGAR</button><button id="roster" disabled hidden></button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
     <button id="nueva" hidden>HAY UNA VERSIÓN NUEVA · <b>ACTUALIZAR</b></button>
-    <button id="credits" disabled hidden><b>PRUEBAS · B163</b><br>ELEGIR NIVEL</button>
+    <button id="credits" disabled hidden><b>PRUEBAS · B164</b><br>ELEGIR NIVEL</button>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -425,7 +430,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <button id="retry">REINTENTAR</button><button id="omitir" hidden>OMITIR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
       <!-- El numero de version vive aqui, en la pausa: la portada queda limpia. Tres toques encima abren la medicion del aparato. -->
-      <small id="version">18Z · NEURALIA · B163</small>
+      <small id="version">18Z · NEURALIA · B164</small>
     </section>
     <button type="button" id="mirar" hidden></button>
     <div id="lectura" role="dialog" aria-modal="true" aria-label="Lectura: toca para seguir" hidden>
@@ -471,8 +476,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="game/intro.js?v=163"></script>
-<script src="identidad.js?v=163"></script>
+<script src="game/intro.js?v=164"></script>
+<script src="identidad.js?v=164"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -1247,6 +1252,22 @@ var A = {
     s.start(t); s.stop(t+dur+0.15);
   },
 
+  /* B164 · EL AGUA DE LA INTRO, en los tiempos del clip: el río suena ancho y grave dos compases, corta al chorro fino de la llave, y se calla cuando el oficinista
+     traga. `va`: cuánto lleva el clip. `agua()` sin nada la corta (se saltó la intro). Todo de síntesis, bajito: manda la música. */
+  agua:function(va){
+    if(this.rio){const q=this.rio;this.rio=null;try{q.g.gain.cancelScheduledValues(0);q.g.gain.setTargetAtTime(0,this.ctx.currentTime,.04);q.s.stop(this.ctx.currentTime+.3);}catch{}}
+    if(va==null||!this.on||!this.live()) return;
+    const ac=this.ctx,t=ac.currentTime-va,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),en=q=>Math.max(ac.currentTime,t+q);
+    s.buffer=this.noiseBuf(4);s.loop=true;f.type="bandpass";f.Q.value=.55;f.frequency.setValueAtTime(420,en(0));
+    for(let k=0;k<7;k++)f.frequency.linearRampToValueAtTime(k%2?380:620,en(.5*(k+1)));
+    f.frequency.setValueAtTime(2300,en(3.734));g.gain.setValueAtTime(0,en(0));g.gain.linearRampToValueAtTime(.17,en(.35));g.gain.setValueAtTime(.17,en(3.7));g.gain.linearRampToValueAtTime(.05,en(3.76));
+    g.gain.setTargetAtTime(0,en(4.5),.05);s.connect(f);f.connect(g);g.connect(this.bus);s.start();s.stop(en(5));this.rio={s,g};s.onended=()=>{if(this.rio?.s===s)this.rio=null;};
+    for(const q of [4.62,4.86])this.gota(en(q),210,88,.13,.2);      // dos tragos
+  },
+  /* Una gota o un trago: un tono corto que resbala de `de` a `a`. */
+  gota:function(t,de,a,dura,vol){const ac=this.ctx,o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(de,t);o.frequency.exponentialRampToValueAtTime(a,t+dura);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dura+.05);o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+dura+.08);},
+  plop:function(){if(!this.on||!this.live())return;const t=this.ctx.currentTime;this.gota(t,190,760,.09,.34);this.gota(t+.07,420,1150,.06,.12);this.gota(t+.15,520,1300,.05,.07);},
+
   /* el peso de cada personaje al tocar el suelo: muy bajo, casi polvo */
   step:function(i){
     if(!this.live()) return;
@@ -1573,7 +1594,11 @@ function toTitle(returning=false){
   $("skip").hidden = true;
   ended = true; playing = false; clearClock();
   paintSnd();
-  if(!returning) clock.push(setTimeout(fogonazo,tapa));
+  A.agua();
+  // B164 · Vista entera, el logo sale de la última gota: revienta aquí, y el rayo se guarda para cuando el logo toca fondo.
+  const gota=!returning&&vid.ended&&!REDUCE;
+  if(gota){ vid.salpica($("salpica")); A.plop(); }
+  if(!returning) clock.push(setTimeout(fogonazo,gota?90+A.PEGA*1000-50:tapa));
   $("prologo").classList.remove("roll");
   if(A.started && (!A.song || vid.currentTime<7.35)) A.scene("cenizas",true);
   clock.push(setTimeout(function(){
@@ -1597,14 +1622,14 @@ function alCaer(vez=0){
   if(!REDUCE) clock.push(setTimeout(aro, Math.max(0,A.PEGA-va)*1000));
 }
 
-/* La apertura la arma game/intro.js y se maneja como un video. Lo de los dos primeros planos llega ANTES de empezar, y el paneo y el elenco mientras corren. El service worker los guarda y la segunda apertura no baja nada. Terminada, se suelta lo que quedo abierto. */
+/* La apertura la arma game/intro.js y se maneja como un video. Lo del primer plano llega ANTES de empezar, y lo demás mientras corre, en el orden en que se ve. El service worker los guarda y la segunda apertura no baja nada. Terminada, se suelta lo que quedo abierto. */
 const ESPERA_INTRO=4000;
 function traeIntro(){ return vid.trae().catch(()=>{}); }
 
-var attempt=0, risen=false;
+var attempt=0, risen=false, mojo=false;
 function startVideo(){
   var current=++attempt;
-  ended=playing=risen=false;
+  ended=playing=risen=mojo=false;
   clearClock();
   titleOn(false); FX.off();
   portada.classList.remove("on");
@@ -1635,7 +1660,9 @@ vid.addEventListener("playing",function(){
 });
 vid.addEventListener("timeupdate",function(){
   if(ended || !vid.duration) return;
-  if(!risen && vid.duration-vid.currentTime<0.62){risen=true; A.riser();}
+  const t=vid.currentTime,va=t-vid.INI[1]/1000;
+  if(!mojo && va>=0){ mojo=true; if(va<4) A.agua(va); }
+  if(!risen && vid.duration-t<0.62){risen=true; A.riser();}
 });
 vid.addEventListener("ended",function(){toTitle();});
 
@@ -1768,7 +1795,7 @@ $("closeAlbum").onclick=closeAlbum;
 document.addEventListener("keydown",e=>{if(!$("album").hidden&&e.key==="Escape"){e.preventDefault();closeAlbum();}});
 alTocar($("skip"),function(){wakeAudio(); A.pick(); toTitle();});
 alTocar($("enableAudio"),function(){wakeAudio();});
-const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=163";s.onload=ok;s.onerror=no;document.head.append(s);});
+const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=164";s.onload=ok;s.onerror=no;document.head.append(s);});
 if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
   const menu=document.createElement('dialog');
   menu.id='niveles';
@@ -2101,32 +2128,32 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=163"></script>
-<script src="game/zombis.js?v=163"></script>
-<script src="game/entradas.js?v=163"></script>
-<script src="game/cercos.js?v=163"></script>
-<script src="game/fuego.js?v=163"></script>
-<script src="game/patrio.js?v=163"></script>
-<script src="game/calle.js?v=163"></script>
-<script src="game/stages.js?v=163"></script>
-<script src="game/metro.js?v=163"></script>
-<script src="game/equipo.js?v=163"></script>
-<script src="game/armas.js?v=163"></script>
-<script src="game/cuerpos.js?v=163"></script>
-<script src="game/andenes.js?v=163"></script>
-<script src="game/publico.js?v=163"></script>
-<script src="game/ramadas.js?v=163"></script>
-<script src="game/jefes.js?v=163"></script>
-<script src="game/cabina.js?v=163"></script>
-<script src="game/fonda.js?v=163"></script>
-<script src="game/finales.js?v=163"></script>
-<script src="game/cuadros.js?v=163"></script>
-<script src="game/aliados.js?v=163"></script>
-<script src="game/estatua.js?v=163"></script>
-<script src="game/laminas.js?v=163"></script>
-<script src="game/poderes.js?v=163"></script>
-<script src="game/nuevos.js?v=163"></script>
-<script src="game/horda.js?v=163"></script>
-<script src="game/ritmo.js?v=163"></script>
-<script src="demo.js?v=163"></script>
+<script src="game/historia.js?v=164"></script>
+<script src="game/zombis.js?v=164"></script>
+<script src="game/entradas.js?v=164"></script>
+<script src="game/cercos.js?v=164"></script>
+<script src="game/fuego.js?v=164"></script>
+<script src="game/patrio.js?v=164"></script>
+<script src="game/calle.js?v=164"></script>
+<script src="game/stages.js?v=164"></script>
+<script src="game/metro.js?v=164"></script>
+<script src="game/equipo.js?v=164"></script>
+<script src="game/armas.js?v=164"></script>
+<script src="game/cuerpos.js?v=164"></script>
+<script src="game/andenes.js?v=164"></script>
+<script src="game/publico.js?v=164"></script>
+<script src="game/ramadas.js?v=164"></script>
+<script src="game/jefes.js?v=164"></script>
+<script src="game/cabina.js?v=164"></script>
+<script src="game/fonda.js?v=164"></script>
+<script src="game/finales.js?v=164"></script>
+<script src="game/cuadros.js?v=164"></script>
+<script src="game/aliados.js?v=164"></script>
+<script src="game/estatua.js?v=164"></script>
+<script src="game/laminas.js?v=164"></script>
+<script src="game/poderes.js?v=164"></script>
+<script src="game/nuevos.js?v=164"></script>
+<script src="game/horda.js?v=164"></script>
+<script src="game/ritmo.js?v=164"></script>
+<script src="demo.js?v=164"></script>
 </body></html>
