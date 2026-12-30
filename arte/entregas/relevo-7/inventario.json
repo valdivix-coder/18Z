@@ -1,16 +1,16 @@
 {
   "corte": {
-    "arte": "c7fa79354f38c74d3d1653366dfc22e9cdfc3beb",
-    "motor": "1150cc1545b94fd8fe3b1d88e5f335756d4780f8",
-    "main": "3b4864bb4aad3a795d3b46c339a2c1d06481af81"
+    "arte": "0189d79b2baf45b7c2f87d647ae5817994668b95",
+    "motor": "9c36c6673e034240f13a3bd188e96d581c1d936f",
+    "main": "2e1082715290988e5a7f1423d0885af73fa81fc4"
   },
   "conteo": {
     "pedidas": 163,
-    "medidas": 162,
-    "faltan": 1,
+    "medidas": 163,
+    "faltan": 0,
     "extras": 3
   },
-  "reglas": "ID ordinal de arte/encargo-7.json en el corte. X fuera del denominador. Rutas relativas a la raíz. Módulos y pruebas son propuestas para integración. Ningún control acredita publicación.",
+  "reglas": "ID ordinal de arte/encargo-7.json. X indica anexo. El estado actual refleja plan/integracion-7.json de B157. La columna de publicación identifica el corte documentado y no sustituye una prueba en vivo.",
   "piezas": [
     {
       "id": "001",
@@ -57,7 +57,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-1.md",
       "comparativa": "arte/entregas/FASE-1.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "002",
@@ -271,7 +274,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-1.md",
       "comparativa": "arte/entregas/FASE-1.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "007",
@@ -313,7 +319,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-1.md",
       "comparativa": "arte/entregas/FASE-1.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "008",
@@ -355,7 +364,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-1.md",
       "comparativa": "arte/entregas/FASE-1.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "009",
@@ -449,7 +461,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "011",
@@ -496,7 +511,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "012",
@@ -545,7 +563,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "013",
@@ -592,7 +613,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "014",
@@ -637,7 +661,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "015",
@@ -682,7 +709,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "016",
@@ -727,7 +757,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "017",
@@ -772,7 +805,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "018",
@@ -817,7 +853,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "019",
@@ -862,7 +901,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "020",
@@ -907,7 +949,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "021",
@@ -952,7 +997,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "022",
@@ -997,7 +1045,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "023",
@@ -1042,7 +1093,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "024",
@@ -1087,7 +1141,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "025",
@@ -1132,7 +1189,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "026",
@@ -1173,7 +1233,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "027",
@@ -1215,7 +1278,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "028",
@@ -1262,7 +1328,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 2",
+      "commit_motor": "f9e4c86816623a74f6ea552dde9b6936dbbbd674",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "029",
@@ -1304,7 +1373,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "030",
@@ -1347,7 +1419,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "031",
@@ -1394,7 +1469,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "032",
@@ -1436,7 +1514,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "033",
@@ -1478,7 +1559,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-2.md",
       "comparativa": "arte/entregas/FASE-2.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "034",
@@ -1520,7 +1604,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "035",
@@ -1562,7 +1649,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "036",
@@ -1604,7 +1694,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "037",
@@ -1651,7 +1744,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "038",
@@ -1693,7 +1789,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "039",
@@ -1735,7 +1834,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "040",
@@ -1777,7 +1879,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "041",
@@ -1819,7 +1924,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "042",
@@ -1861,7 +1969,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "043",
@@ -1903,7 +2014,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "044",
@@ -1945,7 +2059,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "045",
@@ -1987,7 +2104,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "046",
@@ -2029,7 +2149,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "047",
@@ -2071,7 +2194,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "048",
@@ -2113,7 +2239,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "049",
@@ -2159,7 +2288,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "050",
@@ -2206,7 +2338,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "051",
@@ -2252,7 +2387,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "052",
@@ -2294,7 +2432,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "053",
@@ -2342,7 +2483,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-3.md",
       "comparativa": "arte/entregas/FASE-3.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "054",
@@ -4787,8 +4931,9 @@
       "comparativa": "arte/entregas/FASE-4A-LANITAS.webp",
       "estado_inicial": "integrado en B153",
       "derivado": "assets/pose-tiaevelyn-01.webp",
-      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
-      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
+      "estado_actual": "integrado y publicado según registro B156 · fase 1",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "109",
@@ -4835,8 +4980,9 @@
       "comparativa": "arte/entregas/FASE-4A-LANITAS.webp",
       "estado_inicial": "integrado en B153",
       "derivado": "assets/poderes-02.webp",
-      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
-      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
+      "estado_actual": "integrado y publicado según registro B156 · fase 1",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "110",
@@ -4883,8 +5029,9 @@
       "comparativa": "arte/entregas/FASE-4A-LANITAS.webp",
       "estado_inicial": "integrado en B153",
       "derivado": "assets/poderes-02.webp",
-      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
-      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
+      "estado_actual": "integrado y publicado según registro B156 · fase 1",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "111",
@@ -4931,8 +5078,9 @@
       "comparativa": "arte/entregas/FASE-4A-LANITAS.webp",
       "estado_inicial": "integrado en B153",
       "derivado": "assets/poderes-02.webp",
-      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
-      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
+      "estado_actual": "integrado y publicado según registro B156 · fase 1",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "112",
@@ -4980,8 +5128,9 @@
       "comparativa": "arte/entregas/FASE-4B-TATAN.webp",
       "estado_inicial": "integrado en B153",
       "derivado": "assets/pose-tatan-01.webp",
-      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
-      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
+      "estado_actual": "integrado y publicado según registro B156 · fase 1",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "113",
@@ -5028,8 +5177,9 @@
       "comparativa": "arte/entregas/FASE-4C-PEDRITO.webp",
       "estado_inicial": "integrado en B153",
       "derivado": "assets/poderes-02.webp",
-      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
-      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
+      "estado_actual": "integrado y publicado según registro B156 · fase 1",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "114",
@@ -5076,8 +5226,9 @@
       "comparativa": "arte/entregas/FASE-4B-TATAN.webp",
       "estado_inicial": "integrado en B153",
       "derivado": "assets/poderes-02.webp",
-      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
-      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
+      "estado_actual": "integrado y publicado según registro B156 · fase 1",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "115",
@@ -5126,8 +5277,9 @@
       "comparativa": "arte/entregas/FASE-4E-RAYOS.webp",
       "estado_inicial": "integrado en B153",
       "derivado": "assets/pose-eltono-01.webp",
-      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
-      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
+      "estado_actual": "integrado y publicado según registro B156 · fase 1",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "116",
@@ -5176,8 +5328,9 @@
       "comparativa": "arte/entregas/FASE-4E-RAYOS.webp",
       "estado_inicial": "integrado en B153",
       "derivado": "assets/pose-falzate-01.webp",
-      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
-      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
+      "estado_actual": "integrado y publicado según registro B156 · fase 1",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "117",
@@ -5224,8 +5377,9 @@
       "comparativa": "arte/entregas/FASE-4C-PEDRITO.webp",
       "estado_inicial": "integrado en B153",
       "derivado": "assets/pose-pedrito-01.webp",
-      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
-      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
+      "estado_actual": "integrado y publicado según registro B156 · fase 1",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "118",
@@ -5271,8 +5425,9 @@
       "comparativa": "arte/entregas/FASE-4C-PEDRITO.webp",
       "estado_inicial": "integrado en B153",
       "derivado": "assets/cartas-01.webp",
-      "estado_actual": "fase 1 cerrada en pruebas según plan/INTEGRACION-7.md",
-      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe"
+      "estado_actual": "integrado y publicado según registro B156 · fase 1",
+      "commit_motor": "ded7fbcfca109ef0172b5efd156830ec727a2abe",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "119",
@@ -5317,7 +5472,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4F.md",
       "comparativa": "arte/entregas/FASE-4F-LAMON.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "120",
@@ -5362,7 +5520,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4G.md",
       "comparativa": "arte/entregas/FASE-4G-TATAN.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "121",
@@ -5407,7 +5568,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4H.md",
       "comparativa": "arte/entregas/FASE-4H-EVELYN.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "122",
@@ -5452,7 +5616,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4I.md",
       "comparativa": "arte/entregas/FASE-4I-ELTONO.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "123",
@@ -5497,7 +5664,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4J.md",
       "comparativa": "arte/entregas/FASE-4J-PEDRITO.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "124",
@@ -5542,7 +5712,10 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4K.md",
       "comparativa": "arte/entregas/FASE-4K-LAMAMI.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "125",
@@ -5587,22 +5760,25 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-4L.md",
       "comparativa": "arte/entregas/FASE-4L-FALSATE.webp",
-      "estado_inicial": "en revisión de Simón"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado y publicado según registro B156 · fase 3",
+      "commit_motor": "2e1082715290988e5a7f1423d0885af73fa81fc4",
+      "sha_publicado": "2e1082715290988e5a7f1423d0885af73fa81fc4"
     },
     {
       "id": "126",
       "fase": 4,
       "lote": "16",
-      "uso": "pendiente",
+      "uso": "condicional",
       "archivo": "arte/entregas/lamon/entrada.png",
-      "control": "FALTA",
-      "ancho": null,
-      "alto": null,
-      "modo": "",
+      "control": "CUMPLE",
+      "ancho": 3200,
+      "alto": 900,
+      "modo": "RGBA",
       "columnas": 1,
       "filas": 1,
-      "ancho_celda": null,
-      "alto_celda": null,
+      "ancho_celda": 3200,
+      "alto_celda": 900,
       "plantilla": {
         "f": 4,
         "archivo": "lamon/entrada.png",
@@ -5612,17 +5788,26 @@
         ],
         "fondo": "recorte"
       },
-      "bytes": null,
-      "sha256": "",
-      "git_blob": "",
-      "ultimo_cambio": "",
-      "componer_con": "",
-      "montaje": "Conservar temporal actual. No producir ahora. Franja de entrada experimental. Sin extender a otros personajes.",
-      "modulos_a_revisar": [],
-      "pruebas_sugeridas": [],
-      "guia": "",
-      "comparativa": "",
-      "estado_inicial": "sin original"
+      "bytes": 2976917,
+      "sha256": "958255fb3f611f0e7959cbf462ffd85062aaa54120ce3d249954a9f9e6153ec6",
+      "git_blob": "b9b3a4a522b376af79652b6c8d244a26197a8ab4",
+      "ultimo_cambio": "0189d79b2baf45b7c2f87d647ae5817994668b95",
+      "componer_con": "Guitarrazo existente, no duplicar 107. Guía 4M.",
+      "montaje": "La Mon · Propuesta de entrada del Guitarrazo. Original 32:9 en franja completa de 0,60 s, 108 de margen superior y altura 90–135. Omitir si estorba. Sin franja en el impacto ni con movimiento reducido. Diseño aprobado. Ver la prueba local en la guía 4M antes de integrar.",
+      "modulos_a_revisar": [
+        "demo.js"
+      ],
+      "pruebas_sugeridas": [
+        "pruebas/test-laminas.py",
+        "pruebas/test-poderes.py"
+      ],
+      "guia": "arte/entregas/ENCARGO-7-FASE-4M.md",
+      "comparativa": "arte/entregas/FASE-4M-LAMON.webp",
+      "estado_inicial": "diseño aprobado por Simón",
+      "estado_actual": "ritmo 4M.2 aprobado sobre B157, sin integrar",
+      "evidencia_844": "arte/entregas/lamon/entrada-prueba-B157.mp4",
+      "evidencia_640": "arte/entregas/lamon/entrada-prueba-B157.mp4",
+      "pruebas_ejecutadas": "254 pares y 6 contingencias de 4M.2 sobre B157"
     },
     {
       "id": "127",
@@ -5669,7 +5854,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-5.md",
       "comparativa": "arte/entregas/FASE-5.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "128",
@@ -5716,7 +5903,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-5.md",
       "comparativa": "arte/entregas/FASE-5.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "129",
@@ -5902,7 +6091,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-5.md",
       "comparativa": "arte/entregas/FASE-5.webp",
-      "estado_inicial": "validar encaje"
+      "estado_inicial": "validar encaje",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "133",
@@ -5947,7 +6138,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-5.md",
       "comparativa": "arte/entregas/FASE-5.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "134",
@@ -5991,7 +6184,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-5.md",
       "comparativa": "arte/entregas/FASE-5.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "135",
@@ -6646,7 +6841,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-7.md",
       "comparativa": "arte/entregas/FASE-7.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "150",
@@ -6688,7 +6885,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-7.md",
       "comparativa": "arte/entregas/FASE-7.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "151",
@@ -6730,7 +6929,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-7.md",
       "comparativa": "arte/entregas/FASE-7.webp",
-      "estado_inicial": "validar encaje"
+      "estado_inicial": "validar encaje",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "152",
@@ -6776,7 +6977,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-7.md",
       "comparativa": "arte/entregas/FASE-7.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "153",
@@ -6823,7 +7026,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-7.md",
       "comparativa": "arte/entregas/FASE-7.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "154",
@@ -6867,7 +7072,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-7.md",
       "comparativa": "arte/entregas/FASE-7.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "155",
@@ -6911,7 +7118,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-7.md",
       "comparativa": "arte/entregas/FASE-7.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "156",
@@ -6955,7 +7164,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-7.md",
       "comparativa": "arte/entregas/FASE-7.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "157",
@@ -6999,7 +7210,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-7.md",
       "comparativa": "arte/entregas/FASE-7.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "158",
@@ -7043,7 +7256,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-7.md",
       "comparativa": "arte/entregas/FASE-7.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "159",
@@ -7089,7 +7304,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-7.md",
       "comparativa": "arte/entregas/FASE-7.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "160",
@@ -7135,7 +7352,9 @@
       ],
       "guia": "arte/entregas/ENCARGO-7-FASE-7.md",
       "comparativa": "arte/entregas/FASE-7.webp",
-      "estado_inicial": "por integrar"
+      "estado_inicial": "por integrar",
+      "estado_actual": "integrado en pruebas según registro B157 · fase 4",
+      "commit_motor": "9c36c6673e034240f13a3bd188e96d581c1d936f"
     },
     {
       "id": "161",
