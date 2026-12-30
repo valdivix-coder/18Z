@@ -6,7 +6,8 @@
 - **La gallina la acompaña:** espera detrás de ella, la sigue a saltitos, cacarea y se esconde entre sus piernas si le pegan. Al cargar el poder le salta al brazo; vuela, picotea tres veces al primero (12 cada vez), vuelve y baja al suelo. **Nunca hay dos.** Las reglas del poder no cambiaron.
 - **La selección tiene doce,** en dos filas de seis. En pausa queda solo La Camilita.
 - **Salió el cuerpo prestado:** `GENTE`, los botones de poderes de PRUEBAS, `nuevos-01.webp`, `nuevo-fiera.webp` y `arte/maquetas/nuevos/recorta.py`. Están en el historial, commit `6660b70`.
-- **Pruebas:** @@R163@@
+- **Pruebas:** regresión completa sobre `884d81b`: **72 de 72 grupos, 5.365 comprobaciones**. La primera vuelta encontró que su cara saltaba 2,5 px al caminar (`paso` en `NUEVOS`, `integra.py`), y al reforzar las pruebas apareció otra: con una lata, la gallina desaparecía al recargar mientras aterrizaba (`posePoder`). Salto B162 → B163 (sobre `ab7dd3f`): 48 de 48 partidas, sin errores. Nueve mutaciones, caen las nueve. Memoria en el Metro: 929 MB (tope 1.000).
+- **Del ilustrador, sin montar:** la primera fase del encargo nº 9 (`arte/entregas/intro-agua/`: auditoría, guion y el Mapocho) y las franjas de La Tía Evelyn y Tatán. Las dos cosas esperan que Simón las apruebe.
 
 **B162 · La Abuela pelea (30 dic).** Tercera de los cuatro. **Publicada para todos (30 dic, `6660b70`).** Van 14 de 28 tareas y 129 de 143 piezas.
 
