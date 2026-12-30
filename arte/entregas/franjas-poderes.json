@@ -1,6 +1,6 @@
 {
-  "revision": "4O",
-  "uso": "Guía visual fuera del juego. La Mon y Falsate aprobados. El Toño y Pedrito en revisión.",
+  "revision": "4P.2",
+  "uso": "Dirección visual. La Mon, Falsate, El Toño y Pedrito aprobados. La Tía Evelyn y Tatán en revisión. Sin integrar.",
   "guia": "ENCARGO-7-FASE-4M.md",
   "prueba_lamon": {
     "frecuencia": 60,
@@ -83,7 +83,7 @@
       "tamano_poder": 63,
       "acento": "#bf86ff",
       "motivo": "Mirada fija de dominio. Dos trazos violetas rectos divergen hacia el rival.",
-      "estado": "maqueta en revisión, sin integrar",
+      "estado": "diseño y ritmo aprobados, sin integrar",
       "guia": "ENCARGO-7-FASE-4O.md",
       "original": "eltono/entrada.png",
       "sha256": "9fb5c99967c47c0e35771f0942408579a4075ece4f744a315b4d18ffb655975e",
@@ -119,7 +119,7 @@
       "tamano_poder": 63,
       "acento": "#d49cff",
       "motivo": "Mirada compasiva. Cuatro cartas en abanico, sin burla al rival.",
-      "estado": "maqueta en revisión, sin integrar",
+      "estado": "diseño y ritmo aprobados, sin integrar",
       "guia": "ENCARGO-7-FASE-4O.md",
       "original": "pedrito/entrada.png",
       "sha256": "30c4c799d1ae35213271a6686451ce4173d3ff0f1506b7d05059574a637a8a52",
@@ -152,10 +152,34 @@
         "Lanitas"
       ],
       "tamano_nombre": 21,
-      "tamano_poder": 59,
+      "tamano_poder": 58,
       "acento": "#f584b7",
-      "motivo": "La hebra tensa pasa por el filo inferior antes de desenrollarse.",
-      "estado": "siguiente pareja propuesta"
+      "motivo": "La hebra rosada sale del ovillo, forma un bucle y subraya Lanitas.",
+      "estado": "maqueta en revisión, sin integrar",
+      "guia": "ENCARGO-7-FASE-4P.md",
+      "original": "tiaevelyn/entrada.png",
+      "sha256": "1eaaac12aa21a73c4c4b7c363fa7621a46fe963f75e765c74ae6f861a18694a8",
+      "comparativa": "franjas-4P.webp",
+      "captura": "tiaevelyn/entrada-prueba-4P.png",
+      "prueba": {
+        "frecuencia": 60,
+        "inicio_carga": 38,
+        "indices_inclusivos": {
+          "entrada": [
+            0,
+            6
+          ],
+          "lectura": [
+            7,
+            30
+          ],
+          "salida": [
+            31,
+            35
+          ]
+        },
+        "primer_paso_sin_franja": 3
+      }
     },
     "tatan": {
       "nombre": "Tatán",
@@ -165,10 +189,43 @@
         "billetes"
       ],
       "tamano_nombre": 21,
-      "tamano_poder": 34,
+      "tamano_poder": 35,
       "acento": "#f6c563",
-      "motivo": "Un abanico de billetes atraviesa el borde inferior y se dispersa.",
-      "estado": "siguiente pareja propuesta"
+      "motivo": "Fajo azul con cóndor. Billetes azules, rojos y ocres con fauna chilena.",
+      "estado": "maqueta en revisión, sin integrar",
+      "guia": "ENCARGO-7-FASE-4P2.md",
+      "original": "tatan/pesos/entrada.png",
+      "sha256": "a29938d94d8b6967d33db86013e0862d707437453ea81b9448925e2b32b42029",
+      "comparativa": "franjas-4P2.webp",
+      "captura": "tatan/pesos/derecha.png",
+      "prueba": {
+        "frecuencia": 60,
+        "inicio_carga": 38,
+        "indices_inclusivos": {
+          "entrada": [
+            0,
+            6
+          ],
+          "lectura": [
+            7,
+            30
+          ],
+          "salida": [
+            31,
+            35
+          ]
+        },
+        "primer_paso_sin_franja": 3
+      },
+      "tamanos_por_linea": [
+        35,
+        41
+      ],
+      "pesos": {
+        "motivos": "tatan/pesos/motivos.png",
+        "poder": "tatan/pesos/poder.png",
+        "fajo": "tatan/pesos/fajo.png"
+      }
     },
     "fiera": {
       "nombre": "La Fiera",
@@ -181,7 +238,7 @@
       "tamano_poder": 34,
       "acento": "#ff894a",
       "motivo": "Una pluma blanca traza el arco de salida de la gallina.",
-      "estado": "pendiente"
+      "estado": "siguiente pareja propuesta"
     },
     "soajane": {
       "nombre": "La Soa Jané",
@@ -193,7 +250,7 @@
       "tamano_poder": 59,
       "acento": "#ffcf61",
       "motivo": "Tres arcos de color anticipan los rebotes.",
-      "estado": "pendiente"
+      "estado": "siguiente pareja propuesta"
     },
     "papito": {
       "nombre": "El Papito",
