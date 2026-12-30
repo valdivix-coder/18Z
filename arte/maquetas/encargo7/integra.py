@@ -262,7 +262,15 @@ def jefes():
         im = abre("narrativa/cierre-" + n + ".png").convert("RGB"); im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS).save(A + "cierre-" + n + "-01.webp", quality=80, method=6); print("cierre-" + n, os.path.getsize(A + "cierre-" + n + "-01.webp") // 1024, "KB")
 
 
-NUEVOS = {"soajane": dict(alto=482, objeto="guagua"), "papito": dict(alto=510, objeto="panal")}      # `alto`: el del retrato en la selección, por tamaño de cabeza (la banda va de 470 a 530)
+NUEVOS = {"soajane": dict(alto=482, objeto="guagua"), "papito": dict(alto=510, objeto="panal"), "abuela": dict(alto=492, objeto="plumas"), "fiera": dict(alto=500, objeto="gallina", pose=84, paso={3: 4})}      # `alto`: el del retrato en la selección, por tamaño de cabeza (la banda va de 470 a 530). `pose`: la calidad de su hoja de poder, si pesa de más. `paso`: cuántos px se corre un cuadro de la marcha para que la cara no salte
+
+
+def corre_paso(q, corre):
+    """Corre de lado un cuadro de la marcha dentro de su celda de 384 x 384 (tres por fila)."""
+    p = f"{A}camina-{q}.webp"; m = np.array(Image.open(p).convert("RGBA"))
+    for i, d in corre.items():
+        y, x = i // 3 * 384, i % 3 * 384; c = m[y:y + 384, x:x + 384]; assert not c[:, -d:, 3].any(); c[:] = np.roll(c, d, 1)
+    Image.fromarray(m).save(p, quality=90, method=6, alpha_quality=95)
 
 
 def luchador(q):
@@ -275,6 +283,7 @@ def luchador(q):
     for f in ("caminar.gif", "vista.png"): os.path.exists(D + f) and os.remove(D + f)
     print(open(D + "cajas.txt").read()); os.remove(D + "cajas.txt")
     correr("herramientas/cuerpo.py", "--piezas", q, "01")
+    if N.get("paso"): corre_paso(q, N["paso"])
     r = Image.open(D + "retrato.png").convert("RGBA"); r = r.crop(r.getchannel("A").point(lambda v: 255 if v > 6 else 0).getbbox()); h = round(N["alto"] * 1.512); k = h / r.height; p = reduce_(r, k)
     guarda(p, "p-" + q); print(f'  w:{round(p.width / 1.512)}, h:{N["alto"]}')
     guarda(reduce_(Image.open(D + "cara.png").convert("RGBA"), 200 / 800), "f-" + q, 90)
@@ -282,7 +291,7 @@ def luchador(q):
     g = Image.open(D + "gestos.png").convert("RGB")
     for i in range(4): guarda(g.crop((i * 512, 0, i * 512 + 512, 512)).resize((192, 192), Image.LANCZOS).crop((0, 0, 192, 163)), f"gestos/{q}-{i + 1}-01", 90)
     marcas = lambda archivo, marca, objeto: json.loads(re.sub(r"(\w+):", r'"\1":', re.search(rf"/\*{marca}\*/const \w+=(.*?);?/\*fin\*/", open(os.path.join(RAIZ, archivo), encoding="utf-8").read(), re.S)[1].rstrip(";")))
-    H, t = hoja(abre(q + "/poder.png"), (4, 2), (768, 640), (384, 600), 440 / 177, 2.17, range(8), 1700); guarda(H, f"pose-{q}-01"); P = marcas("game/laminas.js", "poses", "P"); P[q] = t
+    H, t = hoja(abre(q + "/poder.png"), (4, 2), (768, 640), (384, 600), 440 / 177, 2.17, range(8), 1700); guarda(H, f"pose-{q}-01", N.get("pose", 88)); P = marcas("game/laminas.js", "poses", "P"); P[q] = t
     escribe("game/laminas.js", "poses", "const P={" + ",".join(k + ":" + tabla(v) for k, v in P.items()) + "};")
     O = OBJETOS[N["objeto"]](q); H, T = junta(O, 1100); guarda(H, f"objeto-{q}-01"); print(H.size, {k: len(v) for k, v in T.items()})
     V = json.loads(re.search(r"/\*voces\*/const VOCES=(.*?);/\*fin\*/", open(os.path.join(RAIZ, "game/historia.js"), encoding="utf-8").read(), re.S)[1]); V[q] = json.load(open(os.path.join(AQUI, "voces", q + ".json"))); assert len(V[q]) == 20
@@ -311,7 +320,36 @@ def _panal(q):
     return L
 
 
-OBJETOS = {"guagua": _guagua, "panal": _panal}
+def _plumas(q):
+    """La pluma mide 62 unidades de punta a punta. Las cuatro primeras son un giro de media vuelta, ancladas en el medio del cañón; la quinta se dobla contra el zombie y las otras tres son las que caen.
+    De la hoja del efecto sale una estela por carril (cuadro 5) y sus estrellas (cuadros 6 a 8), cada una en su franja: así cada pluma lleva la suya. El quinto carril viene cortado por el borde y usa el cuarto."""
+    D = 2.2; o = abre(q + "/objeto.png"); e = abre(q + "/poder-efecto.png"); c = lambda im, i, w, h: im.crop((i % 4 * w, i // 4 * h, i % 4 * w + w, i // 4 * h + h)); k = 62 / 540; L = []
+    for i, z in ((0, 1.1), (1, .93), (2, 1.08), (3, .93)): L.append(("vuelo", *recorte(c(o, i, 512, 512), k * z * D, D)))
+    L.append(("dobla", *recorte(c(o, 4, 512, 512), k * D, D)))
+    for i in (5, 6, 7): L.append(("cae", *recorte(c(o, i, 512, 512), 66 / 440 * D, D)))
+    cortes = (240, 325, 402, 484, 562)
+    for i, n in ((4, "estela"), (5, "chispa"), (6, "chispa"), (7, "chispa")):
+        for j in range(4):
+            if n == "chispa" and j not in (0, 2): continue
+            h = c(e, i, 1024, 640); h = h.crop((0, cortes[j], 1024, cortes[j + 1])); b = h.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox(); h = h.crop(b)
+            L.append((n, *recorte(h, 1 / 2.5 * D, D, (.86, .5) if n == "estela" else (.5, .5))))
+    return L
+
+
+def _gallina(q):
+    """La gallina mide 45 unidades parada, como en los brazos de La Fiera, y algo más en el aire para que se lea. `vuelta` ya viene mirando a la izquierda. Parada se ancla en las patas.
+    De la hoja del efecto salen las estelas, ancladas en la punta que va pegada a la gallina, y las tres estrellas del picotazo."""
+    D = 2.2; o = abre(q + "/objeto.png"); e = abre(q + "/poder-efecto.png"); g = abre(q + "/gallina.png"); c = lambda im, i, w, h: im.crop((i % 4 * w, i // 4 * h, i % 4 * w + w, i // 4 * h + h)); k = .145; L = []
+    for i in range(4): L.append(("vuelo", *recorte(c(o, i, 512, 512), k * D, D)))
+    L.append(("patas", *recorte(c(o, 4, 512, 512), k * D, D))); L.append(("pico", *recorte(c(o, 5, 512, 512), k * D, D, (.5, 420 / 512))))
+    for i in (6, 7): L.append(("vuelta", *recorte(c(o, i, 512, 512), k * D, D)))
+    for i in range(4): L.append(("espera", *recorte(c(g, i, 512, 512), 45 / 394 * D, D, (.5, 490 / 512))))
+    for i, x, n in ((1, 469, "estela"), (2, 679, "estela"), (7, 336, "regreso"), (6, 637, "regreso")): L.append((n, *recorte(c(e, i, 1024, 640), D / 2.5, D, (x / 1024, 352 / 640))))
+    for i, x, y in ((3, 860, 304), (4, 868, 276), (5, 870, 316)): h = c(e, i, 1024, 640).crop((x - 112, y - 112, x + 112, y + 112)); L.append(("golpe", *recorte(h, D / 2.5, D)))
+    return L
+
+
+OBJETOS = {"guagua": _guagua, "panal": _panal, "plumas": _plumas, "gallina": _gallina}
 
 
 if __name__ == "__main__":

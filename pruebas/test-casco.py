@@ -2,7 +2,7 @@
 
 Lo que se vigila:
  · las cuatro armas duran 1800 pasos (30 s) y un guardado de antes, con 1200 o menos, sigue valiendo;
- · en los diez personajes y a los dos lados: el casco va puesto en TODAS las poses, sigue a la cabeza sin saltos, deja los ojos a la
+ · en los doce personajes y a los dos lados: el casco va puesto en TODAS las poses, sigue a la cabeza sin saltos, deja los ojos a la
    vista, y CODELKO nunca se lee al reves; la marca contrasta con su placa;
  · tirar usa los dibujos propios: el lingote va en el puño, se suelta en el paso 7 y nadie arma brazos;
  · un lingote por pulsacion, sin tocar a nadie antes de soltarlo; 34 al primero, que cae, y un rebote de 17 a UNO solo;
@@ -77,9 +77,9 @@ with sync_playwright() as pw:
     r = pg.evaluate("[0,7,28].map(n=>Equipo.arco(n).map(Math.round))")
     ok(r[0] == r[1] == [40, 112] and r[2] == [300, 0], "sale de la mano en el paso 7 y cae a los 300 en el 28", r)
 
-    # ---------- los diez cuerpos ----------
+    # ---------- los doce cuerpos ----------
     HS = pg.evaluate("GRILLA.filter(h=>h.power).map(h=>h.id)")
-    ok(len(HS) == 10, "diez luchadores", HS)
+    ok(len(HS) == 12, "doce luchadores", HS)
     for h in HS:
         abre(h)
         r = run("""const o=[];for(const cara of [1,-1])for(const y of [381,421,467]){nace(y,cara);const v={n:0,uno:true,derecho:true,brazos:0,tira:[],salto:0};let ant=null;
@@ -177,7 +177,7 @@ with sync_playwright() as pw:
     m.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=INY))
     m.goto(ayuda.servidor() + "?niveles=1#elegir"); m.evaluate("ended||toTitle()"); m.wait_for_selector("#title.ready")
     r = m.evaluate("()=>{const d=document.getElementById('niveles');if(!d.open)d.showModal();const c=d.getBoundingClientRect(),B=[...d.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return [B.length,B.every(r=>r.top>=c.top&&r.bottom<=c.bottom&&r.bottom<=innerHeight&&r.height>=36),d.scrollHeight<=d.clientHeight+1];}")
-    ok(r[0] == 17 and r[1] and r[2], "los doce destinos de PRUEBAS, los dos poderes y la medición caben sin desplazar en 640 x 360", r)
+    ok(r[0] == 15 and r[1] and r[2], "los doce destinos de PRUEBAS y la medición caben sin desplazar en 640 x 360", r)
     m.evaluate("()=>{document.querySelector('[data-nivel=casco]').click();}"); m.evaluate("document.getElementById('goBtn').click()")
     m.wait_for_function("Arena.state.mode==='fight'"); m.wait_for_function("!!Armas.cobre")
     r = m.evaluate("probe(\"[route.via,route.safe.index,kills,via.recogidas(route).length,Math.round(3960-route.cam-p.x),!localStorage.getItem('18z.run.v1.'+hero.id)]\")")

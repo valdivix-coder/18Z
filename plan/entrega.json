@@ -1,16 +1,16 @@
 {
  "fecha": "30 de diciembre de 2026",
- "titulo": "La intro y la portada, de vuelta",
+ "titulo": "Llega La Fiera",
  "hecho": [
-  "Vuelve la portada de siempre, con sus letreros pintados y sin las banderas grandes.",
-  "Vuelve el paneo por la Alameda, completo y a 60 cuadros.",
-  "La intro presenta a los diez luchadores. Quien entre al juego aparece solo.",
-  "Dura 17 segundos en vez de 7, al compás de la música. Se salta con un toque.",
-  "Encargo nº 9 listo para el ilustrador: el agua contaminada, del Mapocho al título."
+  "La Fiera pelea: golpes, las seis armas y su propia partida.",
+  "Su gallina la sigue por la calle y se esconde si le pegan.",
+  "Lanzamiento de gallina: vuela, picotea tres veces y vuelve a su brazo.",
+  "Comenta las noticias y los diarios con veinte frases suyas.",
+  "Ya están los doce luchadores en la selección."
  ],
- "ahora": "B161 publicada para todos. Se sumaron dos tareas: el agua en la intro y las franjas de poder. Van 13 de 28, 46 %.",
- "probar": "Ábrelo de cero y mira la intro completa, con sonido.",
- "enlace": "https://18-z.vercel.app/",
- "boton": "JUGAR B161",
+ "ahora": "B163 en el enlace de pruebas. La pública es la B162, con La Abuela.",
+ "probar": "Elige a La Fiera, camina con la gallina detrás y mantén el puño para lanzarla.",
+ "enlace": "https://18-z-pruebas.vercel.app/",
+ "boton": "JUGAR B163",
  "pausa": "Ramadas, Gran Fonda, el final y La Camilita, por decisión de Simón."
 }

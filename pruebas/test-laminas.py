@@ -14,6 +14,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from PIL import Image
 import ayuda, json, re
+import numpy as np
 from ayuda import ok
 
 R = Path(ayuda.RAIZ)
@@ -34,6 +35,13 @@ DE = {"tapa": "alcantarilla-01", "hierro": "alcantarilla-01", "guitarra": "guita
 HOJAS = {n: Image.open(R / f"assets/{n}.webp").convert("RGBA") for n in set(DE.values())}
 malos = [(s, i) for s, l in T.items() for i, (x, y, w, h, *_) in enumerate(l) if x + w > HOJAS[DE[s]].width or y + h > HOJAS[DE[s]].height or not HOJAS[DE[s]].crop((x, y, x + w, y + h)).getchannel("A").getbbox()]
 ok({s: len(l) for s, l in T.items()} == {"tapa": 4, "hierro": 3, "guitarra": 8, "acorde": 8, "derrame": 3, "cartel": 2} and not malos, "cada recorte existe y tiene dibujo", malos)
+
+# B162 · Un solo verde: el líquido de los charcos y de las alcantarillas tiene los tonos de la palabra ZOMBIES del título
+def tono(im, caja=None):
+    q = np.asarray((im.crop(caja) if caja else im).convert("RGBA")).reshape(-1, 4).astype(float); q = q[q[:, 3] > 220][:, :3]; mx, mn = q.max(1), q.min(1); s = (mx - mn) / np.maximum(mx, 1)
+    r, g, b = q.T; h = np.where(g >= r, 120 - 60 * (r - b) / np.maximum(mx - mn, 1), 60 * (g - b) / np.maximum(mx - mn, 1)); m = (h > 50) & (h < 150) & (s > .8) & (mx > 95); return float(np.median(h[m]))
+LOGO = tono(Image.open(R / "assets/logo.webp")); CHARCO = tono(HOJAS["v17-01"]); POZO = tono(HOJAS["alcantarilla-01"])
+ok(abs(CHARCO - LOGO) < 12 and abs(POZO - LOGO) < 12, "el agua contaminada es del mismo verde que el título, en los charcos y en las alcantarillas", [round(LOGO), round(CHARCO), round(POZO)])
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox"]); fallos = []

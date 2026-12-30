@@ -38,6 +38,10 @@ MARCAS = {
    borde=[(101,70),(101,88),(99,108),(98,122),(97,136),(89,152),(84,163)], hombro=[(98,88),(192,84)], costura=187, sisa=106, puno=(297,71), r=21),
  "papito": dict(eje=135, espejo=147, atras=[(78,74),(63,76),(55,92),(43,108),(37,125),(30,138),(34,150),(48,159),(60,161),(74,157),(84,159),(97,161),(107,156),(112,146),(109,135),(100,129),(90,131),(80,137),(74,132),(80,121),(86,109),(87,94),(84,80)],
    borde=[(78,74),(81,90),(80,108),(76,126),(69,142),(61,161)], hombro=[(78,88),(174,82)], costura=168, sisa=104, puno=(268,72), r=20),
+ "abuela": dict(eje=138, espejo=149, atras=[(98,80),(84,82),(72,93),(63,104),(55,114),(48,127),(49,141),(58,150),(70,157),(84,157),(94,154),(104,158),(118,161),(127,154),(130,140),(126,131),(113,130),(103,137),(92,131),(94,121),(103,110),(110,99),(110,88)],
+   borde=[(84,84),(92,98),(98,114),(100,130),(97,146),(90,160)], capa=[(76,86),(69,104),(66,122),(66,140),(66,160)], lado=[(176,100),(178,112),(172,128),(167,150),(172,162)], hombro=[(81,92),(182,85)], costura=177, sisa=107, puno=(277,77), r=21),
+ "fiera": dict(eje=142, espejo=150, calca=(98, 126, 135, 160, 0, -36), atras=[(106,74),(95,75),(88,88),(81,94),(73,105),(62,112),(56,124),(58,141),(68,151),(84,152),(98,155),(112,158),(126,158),(133,148),(134,138),(127,130),(118,131),(108,138),(100,133),(97,127),(99,117),(109,110),(115,100),(116,88),(113,78)],
+   borde=[(98,76),(101,95),(103,118),(103,136),(98,152),(100,162)], hombro=[(95,92),(188,86)], costura=183, sisa=104, puno=(283,79), r=20),
 }
 TINTA = np.array([14, 10, 16, 255], np.uint8)
 
@@ -80,7 +84,7 @@ def separa(h, caja):
     for j in range(int(min(p[1] for p in m["atras"])), int(max(p[1] for p in m["atras"]))+1):
         izq = borde_en(m["borde"], j); llenos = np.where(base[j, esp:, 3] > 120)[0]
         if j < m["borde"][0][1] or not len(llenos): continue
-        der = min(liso[j], ders[j])
+        der = min(liso[j], ders[j], borde_en(m["lado"], j) if m.get("lado") else 999)      # `lado`: hasta donde llega el tronco, si detras asoma la capa
         if j <= m["borde"][-1][1]+2:
             for i in range(int(izq)-14, esp):
                 k = P[j, i]
@@ -102,6 +106,21 @@ def separa(h, caja):
                     if o[3] > 240 and P[min(H-1, max(0, j-d//2+8)), max(0, i-d)] < .01 and o[:3].sum() < 260: break
                 else: o = np.array([30, 17, 27, 255.])
                 t[j, i, :3] = o[:3]*k+t[j, i, :3]*(1-k); t[j, i, 3] = 255
+    # La Fiera: el costado sano lleva la polera negra a la vista. Donde el puño tapaba la chaqueta se calca el cuero de mas arriba. `calca`: [x0, y0, x1, y1, dx, dy].
+    if m.get("calca"):
+        x0, y0, x1, y1, dx, dy = m["calca"]
+        for j in range(y0, y1):
+            for i in range(max(x0, int(borde_en(m["borde"], j))+2), x1):
+                if P[j, i] > .02: k = P[j, i]; t[j, i, :3] = base[j+dy, i+dx, :3]*k+t[j, i, :3]*(1-k); t[j, i, 3] = 255
+    # La Abuela: detras del brazo sigue la capa. Se baja desde el hombro con los pliegues de su propio ruedo, el que asoma mas abajo.
+    if m.get("capa"):
+        for j in range(m["capa"][0][1], m["capa"][-1][1]+1):
+            x0, x1 = borde_en(m["capa"], j), borde_en(m["borde"], j)
+            for i in range(int(x0)-1, int(x1)+1):
+                k = P[j, i]
+                if k <= .02: continue
+                u = (i-x0)/max(1, x1-x0); c = base[172, int(66+np.clip(u, 0, 1)*18)].copy() if u > .05 else TINTA.astype(float); c[3] = 255
+                t[j, i] = c if k > .5 or t[j, i, 3] < 40 else c*k+t[j, i]*(1-k)
     # fuera las motas: solo queda el pedazo grande de cada parte
     for q in (t, brazo):
         lab, n = ndimage.label(q[..., 3] > 40); g = np.bincount(lab.ravel()); g[0] = 0
@@ -162,16 +181,16 @@ def sin_tatuaje(q):
 
 # Caminando, el tronco va sobre las piernas de la marcha. `y`: a que altura se unen, en el dibujo del puño y en el de la marcha.
 # La mano toma la pieza en un punto fijo de su celda (39, 31). Cuanto correr las de quien vino dibujado fuera de ese punto, y cuanto agrandarlas si vinieron mas chicas que las del elenco (38 x 34).
-CALCE = {"soajane": (1, -1, 1), "papito": (1, -1, 1.07)}
+CALCE = {"soajane": (1, -1, 1), "papito": (1, -1, 1.07), "abuela": (0, -1, 1.09), "fiera": (0, -1, 1.09)}
 # Opcional: cuanto correr el tronco y su ancho, si el calce medido no basta; o el centro de los ocho cuadros a mano, si el faldon de la chaqueta engaña a la medida (La Soa Jané: sigue a la cabeza de su marcha). `usa`: que cuadro de piernas reemplaza a otro cuando en ese la mano tapa la cadera.
-CINTURA = {"falzate": (168,168,{3:7}), "elboris": (166, 169, {3: 7}), "eltono": (166, 168, {3: 7}), "lamami": (168, 171, {3: 7}), "lamon": (160, 164, {7: 3}), "tiaevelyn": (164, 167, {}), "pedrito": (166, 168, {}, -7, .8), "tatan": (166, 168, {3: 7}), "soajane": (168, 171, {3: 7}, [176, 176, 178, 179, 181, 181, 183, 183]), "papito": (164, 168, {3: 7})}
+CINTURA = {"falzate": (168,168,{3:7}), "elboris": (166, 169, {3: 7}), "eltono": (166, 168, {3: 7}), "lamami": (168, 171, {3: 7}), "lamon": (160, 164, {7: 3}), "tiaevelyn": (164, 167, {}), "pedrito": (166, 168, {}, -7, .8), "tatan": (166, 168, {3: 7}), "soajane": (168, 171, {3: 7}, [176, 176, 178, 179, 181, 181, 183, 183]), "papito": (164, 168, {3: 7}), "abuela": (166, 170, {3: 7}), "fiera": (162, 167, {3: 7})}
 
 
 def marchas(h, manos, y, usa):
     """El centro y el medio ancho del cuerpo a la altura de la union, en los ocho cuadros. Las hojas salen de `camina-<id>`."""
-    im = np.array(Image.open(R / f"assets/camina-{h}.webp").convert("RGBA"))[..., 3]; SUELO = (366, 750); src = [0, 0, 1, 2, 3, 3, 4, 5]; o = []
+    im = np.array(Image.open(R / f"assets/camina-{h}.webp").convert("RGBA")).astype(int); rosa = (im[..., 0] > 90) & (im[..., 0]-im[..., 1] > 60) & (im[..., 2] > im[..., 1]+15); im = im[..., 3]; SUELO = (366, 750); src = [0, 0, 1, 2, 3, 3, 4, 5]; o = []
     for n in range(8):
-        i = src[usa.get(n, n)]; c = im[SUELO[i//3]-354:SUELO[i//3], 384*(i % 3):384*(i % 3)+384] > 120; x, fy = manos[usa.get(n, n)][:2]; f = c[y].copy()
+        i = src[usa.get(n, n)]; z = np.s_[SUELO[i//3]-354:SUELO[i//3], 384*(i % 3):384*(i % 3)+384]; c = (im[z] > 120) & ~(rosa[z] if MARCAS[h].get("capa") else False); x, fy = manos[usa.get(n, n)][:2]; f = c[y].copy()
         yy, xx = np.mgrid[0:354, 0:384]; f &= ~(np.hypot(xx-x, yy-fy) < 20)[y]; q = np.where(f)[0]; g = np.split(q, np.where(np.diff(q) > 2)[0]+1); q = max(g, key=len); o.append((float(q[0]+q[-1])/2, float(q[-1]-q[0])/2))
     return o
 

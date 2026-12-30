@@ -1,5 +1,23 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B163 · La Fiera pelea (30 dic).** La última de los cuatro: ya son doce. **Va en el enlace de pruebas; la pública es la B162.** Van 15 de 28 tareas y 143 de 143 piezas.
+
+- **Su cuerpo, sus armas y sus veinte frases** (`voces/fiera.json`). Las frases las escribió Claude: Simón todavía no las aprueba, igual que las de los otros tres.
+- **La gallina la acompaña:** espera detrás de ella, la sigue a saltitos, cacarea y se esconde entre sus piernas si le pegan. Al cargar el poder le salta al brazo; vuela, picotea tres veces al primero (12 cada vez), vuelve y baja al suelo. **Nunca hay dos.** Las reglas del poder no cambiaron.
+- **La selección tiene doce,** en dos filas de seis. En pausa queda solo La Camilita.
+- **Salió el cuerpo prestado:** `GENTE`, los botones de poderes de PRUEBAS, `nuevos-01.webp`, `nuevo-fiera.webp` y `arte/maquetas/nuevos/recorta.py`. Están en el historial, commit `6660b70`.
+- **Pruebas:** regresión completa sobre `884d81b`: **72 de 72 grupos, 5.365 comprobaciones**. La primera vuelta encontró que su cara saltaba 2,5 px al caminar (`paso` en `NUEVOS`, `integra.py`), y al reforzar las pruebas apareció otra: con una lata, la gallina desaparecía al recargar mientras aterrizaba (`posePoder`). Salto B162 → B163 (sobre `ab7dd3f`): 48 de 48 partidas, sin errores. Nueve mutaciones, caen las nueve. Memoria en el Metro: 929 MB (tope 1.000).
+- **Del ilustrador, sin montar:** la primera fase del encargo nº 9 (`arte/entregas/intro-agua/`: auditoría, guion y el Mapocho) y las franjas de La Tía Evelyn y Tatán. Las dos cosas esperan que Simón las apruebe.
+
+**B162 · La Abuela pelea (30 dic).** Tercera de los cuatro. **Publicada para todos (30 dic, `6660b70`).** Van 14 de 28 tareas y 129 de 143 piezas.
+
+- **Su cuerpo, sus armas y sus veinte frases** (`voces/abuela.json`). Las frases las escribió Claude: Simón todavía no las aprueba.
+- **Plumita:** cinco plumas que salen girando del abanico, cada una con su estela. La que toca se dobla en la cara del zombie y las demás caen planeando. Las reglas no cambiaron: 14 de daño una vez a cada uno y les corta el ataque.
+- **La esquiva es su corrida,** con los brazos hacia atrás (`CORRE` en `demo.js`). Con un arma en las manos esquiva como los demás.
+- **Un solo verde:** los charcos y las alcantarillas pasaron a los tonos del título (`arte/maquetas/intro-agua/verde.py`).
+- **La selección con once:** la grilla se ensanchó un poco para que en el teléfono más chico cada retrato siga midiendo más de 60 px.
+- **Pruebas:** regresión completa sobre `5e63099`: **72 de 72 grupos, 5.249 comprobaciones**. Salto B161 → B162: 48 de 48 partidas conservadas, sin errores. De ocho mutaciones cayeron siete; la que sobrevivió (correr con el arma en la mano) la mide desde la B163 `test-luchadores`. Memoria en el Metro: 905 MB (tope 1.000).
+
 **B161 · La intro y la portada (29 dic).** Simón: «había cosas que me gustaban del video anterior, como ese paneo que había como por la Alameda […] la pantalla de fondo del título no está muy buena, tiene mucha bandera […] los carteles de antes estaban mucho mejor […] faltan personajes en la intro». **El plan nuevo es [FRENTES.md](FRENTES.md): cinco fases hasta el final del Metro.** **La B161 está publicada para todos (30 dic, `ddacb76`).**
 
 - **La portada es la original** (`assets/portada-02.webp`, copia de `arte/maquetas/intro/intro-frame0.webp`). Los letreros son parte del dibujo, no letra viva. No volver a pegar textos encima. `deTapa` en `inicio.html` dice dónde caen las llamas.

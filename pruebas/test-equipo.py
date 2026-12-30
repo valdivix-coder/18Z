@@ -1,4 +1,4 @@
-"""D06 · Las armas en los diez cuerpos.
+"""D06 · Las armas en los doce cuerpos.
 
 La matriz de la ficha: 8 luchadores × 3 equipos × 2 orientaciones (48), cada una a las tres profundidades (381, 421 y 467), y
 ademas las cuatro armas de la calle. Lo que se vigila:
@@ -52,7 +52,7 @@ with sync_playwright() as pw:
     pg.goto(ayuda.servidor()); pg.wait_for_timeout(300); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready")
     run = lambda js: pg.evaluate("s=>probe(s)", "(()=>{" + BASE + js + "})()")
     HS = pg.evaluate("GRILLA.filter(h=>h.power).map(h=>h.id)")
-    ok(len(HS) == 10, "diez luchadores", HS)
+    ok(len(HS) == 12, "doce luchadores", HS)
     for h in HS:
         pg.evaluate("async h=>{if(probe('mode')!=='off')probe('exit()');await Arena.open(GRILLA.find(x=>x.id===h),false);}", h)
         # ---------- las medidas ----------

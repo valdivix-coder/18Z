@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     r = run("foes=[Z(60,{heavy:true,guard:true})];castPower();return [foes[0].guard,foes[0].hp]"); ok(r == [False, 70], "rompe la guardia", r)
     r = run("foes=[Z(60,{paco:1,heavy:true,blindado:true,guard:false,hp:240,abre:0,golpes:0,ultimo:-999})];castPower();return [foes[0].hp,!!foes[0].botado]"); ok(r == [210, False], "a Paco Zombie le duele, pero no lo bota", r)
     r = run("foes=[Z(60)];castPower();for(let i=0;i<50;i++){draw();advanceEffects();steps++;}return cards.length"); ok(r == 0, "las madejas y la caída se dibujan y terminan solas", r)
-    ok(pg.evaluate("GRILLA.length===10 && GRILLA.every(h=>h.power) && GRILLA.find(h=>h.id==='falzate').ability==='rayo'"), "diez fichas jugables")
+    ok(pg.evaluate("GRILLA.length===12 && GRILLA.every(h=>h.power) && GRILLA.find(h=>h.id==='falzate').ability==='rayo'"), "doce fichas jugables")
     abre("falzate")
     for lado in (1,-1):
         r=run("p.face=%d;foes=[Z(p.face*100),Z(p.face*335),Z(p.face*336),Z(-p.face*80),Z(p.face*120,{y:p.y+35})];castPower();draw();return foes.map(e=>100-e.hp)"%lado)
