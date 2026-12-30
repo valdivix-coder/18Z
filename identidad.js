@@ -19,7 +19,8 @@ const Firma=(()=>{
       tiaevelyn:[.23,.29,.67,.22,.7,1],
       soajane:[.43,.33,.64,.18,.9,1.1],
       papito:[.27,.19,.80,.22,.8,1],
-      abuela:[.28,.26,.70,.31,.8,1]
+      abuela:[.28,.26,.70,.31,.8,1],
+      fiera:[.43,.32,.64,.19,1,1.2]
     }[id];
     if(!rig||REDUCE)return;
     const img=$('p1Sprite'), cv=$('guardia'),v=version;

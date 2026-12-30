@@ -315,8 +315,8 @@ async def main():
         ok(await pa.evaluate("window.VIVA===1") and await construccion(pa) == BUILD, "S4 la pestaña viva sigue: sin recarga forzada ni partida reclamada")
         ok(await marca(pa) == "de la anterior", "S4 y lee el arte de SU paquete, no del nuevo", await marca(pa))
         # lo que a su paquete le falte se le trae, pero no entra al nuevo: seria la primera mezcla
-        trajo = await pa.evaluate("fetch('assets/nuevos-01.webp').then(r=>r.arrayBuffer()).then(b=>b.byteLength)"); await pa.wait_for_timeout(300)
-        ajeno = await pa.evaluate("n=>caches.open('z18-'+n).then(c=>c.match('assets/nuevos-01.webp')).then(r=>!!r)", SIGUIENTE)
+        trajo = await pa.evaluate("fetch('assets/objeto-fiera-01.webp').then(r=>r.arrayBuffer()).then(b=>b.byteLength)"); await pa.wait_for_timeout(300)
+        ajeno = await pa.evaluate("n=>caches.open('z18-'+n).then(c=>c.match('assets/objeto-fiera-01.webp')).then(r=>!!r)", SIGUIENTE)
         ok(trajo > 1000 and not ajeno, "S4 lo que le falta se le trae sin guardarlo en el paquete nuevo", [trajo, ajeno])
         SUPLANTA["/demo.js"] = "/*DE-LA-RED*/"
         suyo = await pa.evaluate("fetch('demo.js?v=%s').then(r=>r.text())" % BUILD); SUPLANTA.pop("/demo.js", None)
@@ -400,7 +400,7 @@ async def main():
         })""")
         ok(vivo["arena"] and vivo["etapas"] and vivo["marca"],
            "sin red el juego arranca entero desde la cache", vivo)
-        ok(vivo["reparto"] == 11, "y con su reparto", vivo["reparto"])
+        ok(vivo["reparto"] == 12, "y con su reparto", vivo["reparto"])
         ok(await pg2.evaluate("""async()=> {
           const logo = new Image();
           logo.src="assets/logo.webp";

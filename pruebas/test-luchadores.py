@@ -1,11 +1,12 @@
-"""B159 · Los luchadores que vienen del encargo 7, de punta a punta. Hoy, La Soa Jané, El Papito y La Abuela; La Fiera se suma a NUEVOS y pasa por lo mismo.
+"""B159 · Los luchadores que vienen del encargo 7, de punta a punta. La Soa Jané, El Papito, La Abuela y La Fiera pasan por lo mismo.
 
  · trae todo lo suyo (trece archivos convertidos), pisa donde pisan los demás y sus golpes salen hacia adelante;
  · el poder tiene su pose en cada paso, el objeto se ve una sola vez y las reglas son las que se probaron con cuerpo prestado;
  · toma las seis armas con sus dos manos, quieto, golpeando y caminando, y no se corta por la cintura;
  · comenta las veinte páginas con su cara y su voz;
  · la selección los recibe sin que nadie quede fuera, encima de otro o imposible de tocar, y las flechas llegan a todos;
- · se guarda y se sigue una partida suya.
+ · se guarda y se sigue una partida suya;
+ · y la gallina de La Fiera es una sola: o acompaña, o va en el brazo, o vuela. Nunca dos, nunca ninguna, y a la pelea no le cambia nada.
 """
 import json
 from pathlib import Path
@@ -18,7 +19,8 @@ R = Path(ayuda.RAIZ)
 INY = (R / "demo.js").read_text(encoding="utf-8").replace("  return {open,prepare", "window.probe=f=>eval(f);return {open,prepare")
 NUEVOS = {"soajane": dict(ability="guagua", objeto="objeto-soajane-01", tabla="GUAGUA", series={"burbuja": 6, "sentada": 1, "gatea": 1, "estela": 8}, tres=[20, 20, 20], dos=[20, 20]),
           "papito": dict(ability="panal", objeto="objeto-papito-01", tabla="PANAL", series={"vuelo": 4, "abre": 1, "nube": 3, "estela": 4, "gotas": 3}, tres=[36, 18, 18], dos=[18, 18]),
-          "abuela": dict(ability="plumas", objeto="objeto-abuela-01", tabla="PLUMAS", series={"vuelo": 4, "dobla": 1, "cae": 3, "estela": 4, "chispa": 6}, tres=[14, 14, 0], dos=[14, 0])}      # el pañal: 18 al caer y 18 a los dos segundos, a quien esté en la nube; los de atrás entran caminando y el primero alcanza a salir. Quietos se mide en test-nuevos
+          "abuela": dict(ability="plumas", objeto="objeto-abuela-01", tabla="PLUMAS", series={"vuelo": 4, "dobla": 1, "cae": 3, "estela": 4, "chispa": 6}, tres=[14, 14, 0], dos=[14, 0]),
+          "fiera": dict(ability="gallina", objeto="objeto-fiera-01", tabla="GALLINA", series={"vuelo": 4, "patas": 1, "pico": 1, "vuelta": 2, "espera": 4, "estela": 2, "regreso": 2, "golpe": 3}, tres=[36, 0, 0], dos=[36, 0])}      # el pañal: 18 al caer y 18 a los dos segundos, a quien esté en la nube; los de atrás entran caminando y el primero alcanza a salir. Quietos se mide en test-nuevos
 ESPIA = """window.V=[];{const o=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(i,...r){const n=(i.src||'').match(/assets\\/([\\w\\/-]+)\\.webp/)?.[1];if(n)V.push([n,r.slice(0,4).join()]);return o.call(this,i,...r)};}"""
 
 with sync_playwright() as pw:
@@ -41,7 +43,7 @@ with sync_playwright() as pw:
         # ---------- 1 · todo lo suyo ----------
         falta = [f for f in [f"{p}-{q}" for p in ("p", "f", "combate", "camina", "cuerpo")] + [f"piezas-{q}-01", f"pose-{q}-01", N["objeto"], f"vispera/nota-{q}"] + [f"gestos/{q}-{i}-01" for i in range(1, 5)] if not (R / f"assets/{f}.webp").exists()]
         ok(nom and not falta, f"{q}: están sus trece archivos en el juego", falta)
-        ficha = pg.evaluate("q=>{const h=GRILLA.find(h=>h.id===q);return [h.ability,!!h.nuevo,PROXIMOS.includes(h.nom),q in Nuevos.GENTE,ICONOS.includes(q)]}", q)
+        ficha = pg.evaluate("q=>{const h=GRILLA.find(h=>h.id===q);return [h.ability,!!h.nuevo,PROXIMOS.includes(h.nom),!!h.p?.startsWith?.('nuevo'),ICONOS.includes(q)]}", q)
         ok(ficha == [N["ability"], False, False, False, True], f"{nom}: se elige con su poder y su icono, y ya no figura entre los que faltan", ficha)
         abre(pg, q); A = Image.open(R / f"assets/combate-{q}.webp").convert("RGBA").getchannel("A").point(lambda v: 255 if v > 120 else 0)
         c = run(pg, "return [atlas[hero.id],offsets[hero.id],Laminas.T[hero.id],Nuevos.%s,Cuerpos.DATOS[hero.id].caja]" % N["tabla"]); cajas, corre, P, O, caja = c
@@ -56,11 +58,12 @@ with sync_playwright() as pw:
 
         # ---------- 2 · el poder ----------
         VE = "const ve=()=>{V=[];draw();const f=(n,T)=>V.filter(v=>v[0]===n).map(v=>T.findIndex(q=>q.slice(0,4).join()===v[1]));return [f('pose-'+hero.id+'-01',Laminas.T[hero.id]),V.filter(v=>v[0]==='%s').length,V.filter(v=>v[0]==='combate-'+hero.id).length];};" % N["objeto"]
-        r = run(pg, MESA + VE + """nace(470,600,720);press('hit');const o=[];for(let i=0;i<15;i++)tick();o.push(ve());for(let i=0;i<40;i++)tick();o.push(ve());let n=0;while(!cards.length&&n++<90)tick();const e=[];for(let i=0;i<30;i++){freeze=0;e.push(ve());tick();}release('hit');for(let i=0;i<150;i++){freeze=0;tick();}return [o,e,foes.map(f=>200-f.hp),cards.length,ve()]""")
+        r = run(pg, MESA + VE + """nace(470,600,720);press('hit');const o=[];for(let i=0;i<15;i++)tick();o.push(ve());for(let i=0;i<40;i++)tick();o.push(ve());let n=0;while(!cards.length&&n++<90)tick();const e=[];for(let i=0;i<30;i++){freeze=0;e.push(ve());tick();}release('hit');for(let i=0;i<190;i++){freeze=0;e.push(ve());tick();}return [o,e,foes.map(f=>200-f.hp),cards.length,ve()]""")
         ok(r[0][0] == [[0], 0, 0] and r[0][1] == [[1], 0, 0], f"{nom}: mientras carga tiene el objeto en las manos, dibujado una sola vez", r[0])
         poses = [e[0][0] for e in r[1] if e[0]]
-        ok(poses == sorted(poses) and set(poses) >= {3, 4, 5, 6} and all(e[1] >= 1 for e in r[1][1:20]), f"{nom}: suelta, sigue el vuelo y vuelve a la guardia, en orden, y el objeto va por su cuenta", poses)
-        ok(r[2] == N["tres"] and r[3] == 0 and r[4][0] == [] and r[4][1] == 0 and r[4][2] == 1, f"{nom}: pega lo que pegaba con cuerpo prestado, y al terminar no queda nada en el aire", [r[2], r[3], r[4]])
+        sin = [x for i, x in enumerate(poses) if not i or x != poses[i - 1]]
+        ok((sin == [2, 3, 4, 5, 6, 7] or set(sin) >= {3, 4, 5, 6}) and sin == sorted(set(sin)) and all(e[1] >= 1 for e in r[1][1:20]), f"{nom}: suelta, sigue el vuelo y vuelve a la guardia, en orden, y el objeto va por su cuenta", poses)
+        ok(r[2] == N["tres"] and r[3] == 0 and r[4][0] == [] and r[4][1] == (q == "fiera") and r[4][2] == 1, f"{nom}: pega lo que manda su regla, y al terminar no queda nada en el aire" + (": la gallina ya está a su lado" if q == "fiera" else ""), [r[2], r[3], r[4]])
         r = run(pg, MESA + VE + "nace(700);press('hit');for(let i=0;i<30;i++)tick();hurtPlayer({face:-1},5);return [ve(),(()=>{for(let i=0;i<60;i++)tick();press('right');tick();const v=ve();clearInput();return v})()]")
         ok(r[0][0] == [] and r[1][0] == [], f"{nom}: si le pegan o camina, vuelve en ese mismo paso a su dibujo normal", r)
 
@@ -68,8 +71,8 @@ with sync_playwright() as pw:
         ok(r == [True, True, q == "papito"], f"{nom}: esquiva" + (" silbando" if q == "papito" else ", y el silbido es solo de El Papito"), r)
 
         # B162 · La Abuela esquiva corriendo con los brazos hacia atrás: es su tercer dibujo de marcha, y caminando no aparece nunca. A los demás ese dibujo se les ve al caminar
-        r = run(pg, MESA + "const T=()=>{V=[];draw();const W=marchaDe(art[1],atlas[hero.id][1]).W,v=[],o=ctx.drawImage;ctx.drawImage=function(i,...a){if(i===marchaDe(art[1],atlas[hero.id][1]).hoja)v.push(a[0]/W);return o.call(this,i,...a)};draw();delete ctx.drawImage;return v[0]??-1};nace(900);p.dodge=p.dodgeCool=0;press('dodge');release('dodge');const e=[];while(p.dodge>0){e.push(T());tick();}const armada=(()=>{for(let i=0;i<80;i++)tick();p.arma={id:'bate',usos:9};p.dodge=p.dodgeCool=0;press('dodge');release('dodge');const v=T();p.arma=null;return v})();for(let i=0;i<80;i++)tick();const c=new Set();p.x=200;press('right');for(let i=0;i<90;i++){tick();c.add(T());}clearInput();return [[...new Set(e)],armada,[...c].sort()]")
-        ok((r[0] == [3] if q == "abuela" else 3 not in r[0]) and r[1] == -1 and (3 in r[2]) == (q != "abuela") and len(r[2]) >= 6, f"{nom}: " + ("esquiva con su corrida, y ese dibujo no se cuela al caminar ni cuando lleva un arma" if q == "abuela" else "camina con todos sus dibujos, y la corrida es solo de La Abuela"), r)
+        r = run(pg, MESA + "const T=()=>{V=[];draw();const W=marchaDe(art[1],atlas[hero.id][1]).W,v=[],o=ctx.drawImage;ctx.drawImage=function(i,...a){if(i===marchaDe(art[1],atlas[hero.id][1]).hoja)v.push(a[0]/W);return o.call(this,i,...a)};draw();delete ctx.drawImage;return v[0]??-1};nace(900);p.dodge=p.dodgeCool=0;press('dodge');release('dodge');const e=[];while(p.dodge>0){e.push(T());tick();}const armada=(()=>{for(let i=0;i<80;i++)tick();p.arma={id:'bate',usos:9};p.dodge=p.dodgeCool=0;press('dodge');release('dodge');const giro=()=>{const f=ctx.drawImage,g=[];ctx.drawImage=function(i,...a){if((i.src||'').includes('piezas-'+hero.id)){const m=ctx.getTransform();g.push(Math.round(Math.atan2(m.b,Math.abs(m.a))*100));}return f.call(this,i,...a)};draw();delete ctx.drawImage;return g.length?g[0]:null};const v=[T()];tick();tick();v.push(p.dodge>0,giro());for(let i=0;i<60;i++)tick();v.push(giro());p.arma=null;return v})();for(let i=0;i<80;i++)tick();const c=new Set();p.x=200;press('right');for(let i=0;i<90;i++){tick();c.add(T());}clearInput();return [[...new Set(e)],armada,[...c].sort()]")
+        ok((r[0] == [3] if q == "abuela" else 3 not in r[0]) and r[1][:2] == [-1, True] and r[1][2] is not None and abs(r[1][2] - r[1][3]) <= 8 and (3 in r[2]) == (q != "abuela") and len(r[2]) >= 6, f"{nom}: " + ("esquiva con su corrida, y ese dibujo no se cuela al caminar ni cuando lleva un arma" if q == "abuela" else "camina con todos sus dibujos, y la corrida es solo de La Abuela"), r)
 
         # ---------- 3 · las armas ----------
         r = run(pg, MESA + """const o={};for(const [n,f] of [['bate',()=>p.arma={id:'bate',usos:9}],['letrero',()=>p.arma={id:'letrero',usos:9}],['semaforo',()=>p.arma={id:'semaforo',usos:9}],['terremoto',()=>p.eq=Equipo.nuevo('terremoto')],['parrilla',()=>p.eq=Equipo.nuevo('parrilla')],['bazuca',()=>p.eq=Equipo.nuevo('bazuca')],['cobre',()=>p.eq=Equipo.nuevo('cobre')]]){
@@ -94,6 +97,28 @@ with sync_playwright() as pw:
         ok(r == [N["dos"], 0] and not s.fallos, f"{nom}: si su objeto no llega, el poder pega igual y nada se cae", [r, s.fallos[:2]]); s.close()
         s = nueva(quieto=True); abre(s, q); r = run(s, MESA + "nace(900);castPower();const v=new Set();for(let i=0;i<9;i++){tick();V=[];draw();v.add(V.filter(x=>x[0]==='%s').map(x=>x[1]).join('|'));}return v.size" % N["objeto"])
         ok(r == 1, f"{nom}: con movimiento reducido el objeto no gira ni salpica", r); s.close()
+
+    # ---------- B163 · la gallina de La Fiera ----------
+    abre(pg, "fiera")
+    # Cuántas gallinas hay en el cuadro: las sueltas (de su hoja) y las que vienen dibujadas en su brazo (poses 0, 1, 2, 6 y 7).
+    CUENTA = "const G=Nuevos.GALLINA,CUERPO=['vuelo','patas','pico','vuelta','espera'].flatMap(k=>G[k]).map(q=>q.slice(0,4).join()),EN=[0,1,2,6,7].map(i=>Laminas.T.fiera[i].slice(0,4).join());const gallinas=()=>{V=[];draw();return [V.filter(v=>v[0]==='objeto-fiera-01'&&CUERPO.includes(v[1])).length,V.filter(v=>v[0]==='pose-fiera-01'&&EN.includes(v[1])).length];};"
+    for quieto in (False, True):
+        s = nueva(quieto=True) if quieto else pg; quieto and abre(s, "fiera")
+        r = run(s, MESA + CUENTA + """let z=7;const az=()=>(z=(z*16807)%2147483647)/2147483647,mal=[],de={suelta:0,brazo:0,pica:0,herida:0};nace(620,760);p.x=400;
+          for(let i=0,libre=0;i<1500;i++){freeze=0;p.hp=100;foes.forEach(f=>{f.hp=200;f.cool=99;f.x=Math.max(120,Math.min(880,f.x));});p.x=Math.max(120,Math.min(840,p.x));
+            if(i>=libre){clearInput();const q=az();libre=i+(q<.4?170:45);if(q<.4)press('hit');else if(q<.5)press('left');else if(q<.6)press('right');else if(q<.7)press('kick');else if(q<.8)press('up');else if(q<.9){p.inv=0;hurtPlayer({face:-1},4);}else press('dodge');}
+            tick();const n=gallinas(),c=cards.find(c=>c.type==='gallina');if(n[0]+n[1]!==1)mal.push([i,...n,c?.estado,p.kind,p.cool]);de[n[1]?'brazo':'suelta']++;if(c?.estado==='pica')de.pica++;if(p.hurt)de.herida++;}
+          return [mal.length,mal.slice(0,5),de]""")
+        ok(r[0] == 0 and all(v >= 10 for v in r[2].values()), "La Fiera: en 1.500 pasos de pelea hay siempre una gallina, y una sola" + (", también con movimiento reducido" if quieto else ""), r)
+        if quieto: ok(not s.fallos, "sin errores", s.fallos[:2]); s.close()
+    # es compañía: con ella y sin ella, los rivales y La Fiera hacen exactamente lo mismo
+    PELEA = "nace(520,640);foes.forEach(f=>{f.cool=1;});p.inv=0;let z=3;const R=Math.random;Math.random=()=>(z=(z*16807)%2147483647)/2147483647;const l=[];press('right');for(let i=0;i<240;i++){freeze=0;tick();if(i===80)clearInput();l.push([p.x,p.hp,...foes.flatMap(f=>[f.x,f.y,f.hp])].map(v=>Math.round(v*10)).join());}Math.random=R;clearInput();"
+    r = run(pg, MESA + PELEA + "return l"); q = run(pg, MESA + "const S=Nuevos.sigue;Nuevos.sigue=()=>{};try{" + PELEA + "return l}finally{Nuevos.sigue=S}")
+    ok(r == q and len(set(r)) > 60, "La Fiera: la gallina que acompaña no pega, no recibe y no distrae a nadie", [i for i, (a, c) in enumerate(zip(r, q)) if a != c][:3])
+    r = run(pg, MESA + """const o=[];for(const cara of [1,-1]){nace(cara>0?900:60);foes[0].hp=200;Object.assign(p,{x:480,face:cara});for(let i=0;i<90;i++)tick();const W=()=>Math.round((Nuevos.compa.W-piso()-p.x)*cara);const a=W();press(cara>0?'right':'left');const d=[];for(let i=0;i<60;i++){tick();d.push(W());}clearInput();for(let i=0;i<90;i++)tick();const b=W();p.inv=0;p.hp=100;hurtPlayer({face:-cara},4);p.hurt=9;for(let i=0;i<40;i++){p.hurt=9;Nuevos.sigue(mundoPoder);}const h=W();p.hurt=0;o.push([a,Math.min(...d),Math.max(...d),b,h]);}return o""")
+    ok(all(-105 <= a <= -55 and -190 <= lo and hi <= -40 and abs(b - a) <= 20 and -40 <= h <= -8 for a, lo, hi, b, h in r), "La Fiera: espera detrás, la sigue de cerca al caminar y si le pegan se esconde entre sus piernas, a los dos lados", r)
+    r = run(pg, MESA + "nace(800);for(let i=0;i<40;i++)tick();const A=Nuevos.compa.W,x=Nuevos.compa.W-piso();route.cam+=60;const B=Nuevos.compa.W,y=B-piso();route.cam-=60;return [A===B,Math.round(x-y)]")
+    ok(r == [True, 60], "La Fiera: la gallina está parada en el suelo, no pegada a la pantalla", r)
 
     # ---------- 7 · la selección ----------
     for w, h in ((844, 390), (640, 360), (1024, 768)):

@@ -24,7 +24,7 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 | 2.1 La Soa Jané ✓ B159 | Pelea, usa las seis armas, lanza su poder y comenta las veinte páginas |
 | 2.2 El Papito ✓ B160 | Lo mismo, con Pañal sucio, y esquiva silbando |
 | 2.3 La Abuela ✓ B162 | Lo mismo, con Plumita. Su esquiva es la corrida con los brazos hacia atrás |
-| 2.4 La Fiera | Lo mismo, con la gallina, que la espera a su lado |
+| 2.4 La Fiera ✓ B163 | Lo mismo, con la gallina, que la espera a su lado |
 | 2.5 Franjas de poder | Al cargar el poder entra una franja con el retrato y el nombre, 0,6 segundos, sin tapar la pelea. El ilustrador entregó cuatro (`arte/entregas/franjas-poderes.json`): La Mon y Falsate con diseño aprobado, El Toño y Pedrito por aprobar. Falta que Simón autorice el montaje |
 | 2.6 Repaso del elenco | Esquiva, agarre, caída y levantada sin saltos entre un dibujo y otro, en los doce |
 

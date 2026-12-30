@@ -1,4 +1,4 @@
-"""B146 · Los cuatro poderes que vienen (game/nuevos.js): se prueban en PRUEBAS con cuerpo prestado, y nadie los puede elegir en el juego.
+"""B146 a B163 · Los cuatro poderes del encargo 6 (game/nuevos.js), cada uno con quien lo tiene.
 
 Los números son los del encargo nº 6: aquí se mide que el motor haga exactamente eso, a los dos lados, y que quien no fue tocado no reciba nada."""
 import sys
@@ -13,7 +13,7 @@ INY = (R / "demo.js").read_text(encoding="utf-8").replace("  return {open,prepar
 Z = "const Z=(d,o={})=>({x:p.x+d,y:p.y,hp:200,face:-1,runner:false,heavy:false,guard:false,traza:null,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0,...o});"
 # Se quedan donde están: solo corre el poder. Devuelve cuánto se le quitó a cada uno, paso a paso.
 CORRE = Z + "const corre=(n,cada)=>{for(let i=0;i<n;i++){steps++;advanceEffects();cada?.(i);}};const quita=()=>foes.map(e=>200-e.hp);cards=[];steps=1000;freeze=0;"
-im = Image.open(R / "assets/nuevos-01.webp"); ok((R / "assets/nuevos-01.webp").stat().st_size < 90_000 and im.mode == "RGBA" and all((R / f"assets/nuevo-{i}.webp").stat().st_size < 20_000 for i in ("fiera",)), "los dibujos son livianos y recortados")
+HOJA = {t: Image.open(R / f"assets/objeto-{q}-01.webp") for t, q in (("GUAGUA", "soajane"), ("PANAL", "papito"), ("PLUMAS", "abuela"), ("GALLINA", "fiera"))}; ok(all(k.mode == "RGBA" for k in HOJA.values()), "los cuatro objetos vienen recortados")
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox"]); fallos = []
@@ -21,17 +21,17 @@ with sync_playwright() as pw:
         c = b.new_context(viewport={"width": 844, "height": 390}, has_touch=True, is_mobile=True, reduced_motion="reduce" if red else "no-preference"); pg = c.new_page(); pg.set_default_timeout(15000); pg.on("pageerror", lambda e: fallos.append(str(e)))
         pg.add_init_script(ayuda.SIN_AVISO); pg.route("**/demo.js*", lambda r: r.fulfill(content_type="application/javascript", body=INY)); pg.goto(ayuda.servidor(abiertas=not lab) + ("?niveles=1" if lab else "")); pg.wait_for_function("window.Arena"); pg.evaluate("ended||toTitle(true)"); pg.wait_for_selector("#title.ready"); return pg
     def abre(pg, quien):
-        pg.evaluate("async id=>{if(probe('mode')!=='off')probe('exit()');const h=GRILLA.find(x=>x.id===id)||Nuevos.prestado(id,GRILLA);Alameda.save(h.id,null);await Arena.open(h,'alameda');probe('cancelAnimationFrame(frame)');}", quien); pg.wait_for_function("!!Nuevos.hoja")
+        pg.evaluate("async id=>{if(probe('mode')!=='off')probe('exit()');const h=GRILLA.find(x=>x.id===id);Alameda.save(h.id,null);await Arena.open(h,'alameda');probe('cancelAnimationFrame(frame)');}", quien); pg.wait_for_function("!!Nuevos.hoja")
         pg.evaluate("Historia.abierta&&Historia.cerrar(true)"); pg.evaluate("s=>probe(s)", "mode='fight';route.locked=true;route.cam=300;p.x=430;p.y=425;p.inv=1e9;foes=[];reserve=[{role:'walk',edge:1,at:9e9,y:421}];")
     run = lambda pg, s: pg.evaluate("s=>probe(s)", "(()=>{" + CORRE + s + "})()")
     pg = nueva()
 
-    # ---------- nadie los tiene ----------
-    r = pg.evaluate("()=>[GRILLA.map(h=>h.id).sort().join(),GRILLA.some(h=>h.nuevo)||GRILLA.filter(h=>Nuevos.es(h.ability)).map(h=>h.id).sort().join()!=='abuela,papito,soajane',document.querySelectorAll('[data-poder]').length,Object.values(Nuevos.GENTE).map(g=>GRILLA.some(h=>h.id===g.cuerpo)&&!GRILLA.some(h=>h.nom===g.nom))]")
-    ok(r[0] == "abuela,elboris,eltono,falzate,lamami,lamon,papito,pedrito,soajane,tatan,tiaevelyn" and not r[1] and r[2] == 0 and all(r[3]), "de los cuatro, tres ya se eligen (B162): falta La Fiera", r)
+    # ---------- cada uno con lo suyo ----------
+    r = pg.evaluate("()=>[GRILLA.filter(h=>Nuevos.es(h.ability)).map(h=>h.id+':'+h.ability).sort().join(),GRILLA.some(h=>h.nuevo),document.querySelectorAll('[data-poder]').length,PROXIMOS.join()]")
+    ok(r == ["abuela:plumas,fiera:gallina,papito:panal,soajane:guagua", False, 0, "La Camilita"], "los cuatro se eligen, cada uno con su poder, y no queda ningún cuerpo prestado", r)
     r = pg.evaluate("()=>{const L=PERSONAJES.length;return [Object.keys(Nuevos.PODERES).map(k=>[k,Nuevos.PODERES[k].damage,Nuevos.PODERES[k].reach])]}")[0]
     ok(r == [["guagua", 20, 300], ["panal", 18, 220], ["plumas", 14, 260], ["gallina", 12, 300]], "daño y alcance son los del encargo", r)
-    cajas = pg.evaluate("Nuevos.T"); ok(set(cajas) == {"burbuja", "guagua", "panal", "pluma", "gallina", "volando"} and all(im.crop((q[0], q[1], q[0] + q[2], q[1] + q[3])).getchannel("A").getbbox() and q[0] + q[2] <= im.width for q in cajas.values()), "cada recorte cae sobre su dibujo", cajas)
+    cajas = pg.evaluate("({GUAGUA:Nuevos.GUAGUA,PANAL:Nuevos.PANAL,PLUMAS:Nuevos.PLUMAS,GALLINA:Nuevos.GALLINA})"); ok(all(HOJA[t].crop((q[0], q[1], q[0] + q[2], q[1] + q[3])).getchannel("A").getbbox() == (0, 0, q[2], q[3]) for t, S in cajas.items() for l in S.values() for q in l), "cada recorte cae justo sobre su dibujo", {t: sum(map(len, S.values())) for t, S in cajas.items()})
 
     # ---------- La Soa Jané · Guaguazo ----------
     abre(pg, "soajane")
@@ -78,21 +78,15 @@ with sync_playwright() as pw:
     for red in (False, True):
         p2 = nueva(red=red) if red else pg; q = {}
         for i in ("soajane", "papito", "abuela", "fiera"):
-            abre(p2, i); q[i] = run(p2, "foes=[Z(140)];const v=ctx.drawImage;let n=0,mal=0;ctx.drawImage=function(...a){if(a[0]===Nuevos.hoja){n++;const m=ctx.getTransform();if(![m.a,m.d,m.e,m.f].every(Number.isFinite))mal++;}return v.apply(this,a);};const l=[];castPower();for(let i=0;i<160&&cards.length;i++){n=0;next=0;draw();l.push(n);steps++;advanceEffects();}delete ctx.drawImage;const g=ctx.globalAlpha;return [l.length,l.filter(k=>k).length,mal,g];")
+            abre(p2, i); q[i] = run(p2, "foes=[Z(140)];const v=ctx.drawImage;let n=0,mal=0;ctx.drawImage=function(...a){if(a[0]===Nuevos.hoja||a[0]===lamina?.cuerpo&&posePoder()>=6){n++;const m=ctx.getTransform();if(![m.a,m.d,m.e,m.f].every(Number.isFinite))mal++;}return v.apply(this,a);};const l=[];castPower();for(let i=0;i<160&&cards.length;i++){n=0;next=0;draw();l.push(n);steps++;advanceEffects();}delete ctx.drawImage;const g=ctx.globalAlpha;return [l.length,l.filter(k=>k).length,mal,g];")
         ok(all(v[1] >= .9 * v[0] and v[2] == 0 and v[3] == 1 for v in q.values()), "se ve de principio a fin" + (" también con movimiento reducido" if red else ""), q)
         if red:      # el reloj de la nube avanza de verdad (`age`) y se mira todo lo que dibuja: la nube, el pañal, su borde y su sombra
             abre(p2, "papito"); r = run(p2, "foes=[];castPower();const c=cards[0];corre(70);const F=()=>{const m=[],v=ctx.drawImage,o=ctx.ellipse;const R=(...k)=>m.push(k.map(q=>Math.round(q*50)/50).join());ctx.drawImage=function(...a){if(a[0]===Nuevos.hoja){const t=ctx.getTransform();R(t.a,t.b,t.e,t.f);}return v.apply(this,a);};ctx.ellipse=function(...a){R(...a);return o.apply(this,a);};next=0;draw();delete ctx.drawImage;delete ctx.ellipse;return m;};const a=F(),e=c.estado;c.age+=7;const b=F();return [e,a.length>=4,a.join('|')===b.join('|')];")
             ok(r == ["nube", True, True], "y con movimiento reducido la nube y el pañal quedan quietos", r)
-    abre(pg, "fiera"); r = run(pg, "const l=[],v=ctx.drawImage;ctx.drawImage=function(...a){if(a[0]===Nuevos.hoja)l.push(1);return v.apply(this,a);};press('hit');const m=[];for(let i=0;i<120&&!cards.length;i++){l.length=0;freeze=0;tick();next=0;draw();m.push(l.length);}release('hit');delete ctx.drawImage;return [m.slice(0,8).some(k=>k),m.slice(20,60).every(k=>k===1),cards.length];")
-    ok(r == [False, True, 1], "mientras carga la lleva en la mano", r)
-    r = run(pg, "return [art[3].src.split('/').pop(),hero.nom,hero.id]"); ok(r == ["nuevo-fiera.webp", "La Fiera", "lamon"], "el marcador muestra su cara y su nombre", r)
 
     # ---------- en el sitio de PRUEBAS ----------
-    lab = nueva(lab=True); lab.wait_for_selector("#niveles", state="attached"); r = lab.evaluate("[...document.querySelectorAll('[data-poder]')].map(b=>[b.dataset.poder,b.textContent])")
-    ok([q[0] for q in r] == ["fiera"] and r[0][1] == "Lanzamiento de gallina · La Fiera", "el menú de PRUEBAS ofrece a la que falta", r)
-    lab.evaluate("niveles.open||niveles.showModal()"); lab.tap("[data-poder=fiera]"); lab.wait_for_function("Arena.state.mode==='fight'"); r = lab.evaluate("probe('[hero.nuevo,route.via,route.safe.index,route.notice||\"\",niveles.open]')")
-    ok(r[0] == "fiera" and r[1] == "alameda" and r[2] == 1 and "PRESTADO" in r[3] and not r[4], "un toque y ya se está peleando con el poder; avisa que el cuerpo es prestado", r)
+    lab = nueva(lab=True); lab.wait_for_selector("#niveles", state="attached")
     caja = lab.evaluate("(()=>{niveles.open||niveles.showModal();const r=niveles.getBoundingClientRect(),l=[...niveles.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return [r.top>=0&&r.bottom<=innerHeight,l.every(b=>b.width>40&&b.height>=36),niveles.scrollHeight-niveles.clientHeight]})()")
-    ok(caja[0] and caja[1] and caja[2] <= 0, "el menú cabe en el teléfono", caja)
+    ok(caja[0] and caja[1] and caja[2] <= 0, "el menú de PRUEBAS cabe en el teléfono", caja)
     ok(not fallos, "sin errores", fallos[:3]); b.close()
 ayuda.resumen("test-nuevos")

@@ -1,16 +1,16 @@
 {
  "fecha": "30 de diciembre de 2026",
- "titulo": "Llega La Abuela",
+ "titulo": "Llega La Fiera",
  "hecho": [
-  "La Abuela pelea: golpes, las seis armas y su propia partida.",
-  "Plumita: cinco plumas en abanico. Los zombies se ríen y pierden el ataque.",
-  "Esquiva corriendo con los brazos hacia atrás.",
+  "La Fiera pelea: golpes, las seis armas y su propia partida.",
+  "Su gallina la sigue por la calle y se esconde si le pegan.",
+  "Lanzamiento de gallina: vuela, picotea tres veces y vuelve a su brazo.",
   "Comenta las noticias y los diarios con veinte frases suyas.",
-  "Los charcos y las alcantarillas tienen el verde del título."
+  "Ya están los doce luchadores en la selección."
  ],
- "ahora": "B162 en el enlace de pruebas. La pública es la B161. Ya son once luchadores.",
- "probar": "Elige a La Abuela, mantén el puño para lanzar Plumita y esquiva un par de veces.",
+ "ahora": "B163 en el enlace de pruebas. La pública es la B162, con La Abuela.",
+ "probar": "Elige a La Fiera, camina con la gallina detrás y mantén el puño para lanzarla.",
  "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B162",
+ "boton": "JUGAR B163",
  "pausa": "Ramadas, Gran Fonda, el final y La Camilita, por decisión de Simón."
 }
