@@ -8,7 +8,7 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 
 **Desde la B164 el plan va por etapas del juego**, a pedido de Simón: la intro, los personajes, la Alameda, el Metro y la revisión. Son las mismas tareas de antes, más tres nuevas (el agua, el rostro de La Fiera y la pantalla de selección) y lo que ya estaba hecho en la calle y en el Metro, que antes no se contaba. Contado como antes serían 16 de 28; así son 20 de 35. **El porcentaje es el mismo: 57 %.**
 
-**B165:** se suman a la intro dos tareas, el montaje de 36,25 segundos y la prueba de reconocimiento con personas. Van 21 de 37: **57 %**.
+**B165:** se suman a la intro dos tareas, el montaje de 36,25 segundos y la prueba de reconocimiento con personas. Van 21 de 37: **57 %**. Con el encargo nº 11 son 21 de 38: **55 %**.
 
 ## Fase 1 · Intro y portada
 
@@ -22,6 +22,7 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 | 1.6 El agua, del río al título ✓ B164 | Quien ve la intro sin sonido cuenta la historia: botaron algo al río, la gente tomó esa agua y se convirtió. Falta la prueba con alguien que no conozca el juego: la hace Simón |
 | 1.7 La intro de 36 segundos ✓ B165 | El montaje de Codex corre en el juego con su mezcla, y sale en video de la misma secuencia. Aprobada y publicada |
 | 1.8 Prueba con personas | Tres personas que ven televisión chilena reconocen las doce caras sin pistas, en tres segundos. La lámina está en `arte/referencias/intro-pulso/ciega.jpg` |
+| 1.9 Animación de la intro | El volantín en un solo viaje, personas y luchadores que se mueven, y el agua que se vuelve título. Va en el [encargo nº 11](../arte/ENCARGO-11.md), con otro equipo |
 
 ## Fase 2 · Personajes y selección
 

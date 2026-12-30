@@ -1,5 +1,7 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**Encargo nº 11 · Dirección de arte y animación de la intro (30 dic).** Simón vio la B165 publicada y pidió llevarla al siguiente nivel: el volantín parece pegado a la pantalla al pasar al río y salta al tocar el agua, las personas y los luchadores cambian de pose en vez de moverse, y la explosión del título no convence. **No lo hace Claude: lo hace otro equipo, con [ENCARGO-11.md](../arte/ENCARGO-11.md), en la rama `arte/encargo-11`.** Autorizó cambiar duraciones y tomas. El corte del volantín en 225, que pedía el encargo de Codex, queda anulado. No tocar `game/intro.js` ni `arte/maquetas/intro-pulso/` hasta que ese equipo entregue. Las láminas salen de `arte/maquetas/encargo-11-diagnostico.py`.
+
 **B165 · La intro de 36,25 segundos (30 dic).** Encargo de Codex: [CLAUDE-INTRO.md](../arte/entregas/intro-agua/pulso/CLAUDE-INTRO.md). **Publicada en la estable el 30 de diciembre con el sí de Simón** (`main` en `c1e90ea`). El rostro de La Fiera, A o B, sigue sin elegir. Será la primera pieza para redes.
 
 - **Todo sale de una función:** `Intro.pinta(lienzo, cuadro, ancho)` en `game/intro.js`. No guarda nada de un cuadro para otro. El juego la llama con el cuadro que toca, y `arte/maquetas/intro-pulso/exporta.py maestro salida.mp4` la llama 2.175 veces con el arte grande. **No hay dos montajes:** un ajuste cambia el juego y el video.

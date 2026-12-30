@@ -1,15 +1,13 @@
 {
  "fecha": "30 de diciembre de 2026",
- "titulo": "La intro de 36 segundos",
+ "titulo": "Encargo 11: animar la intro",
  "hecho": [
-  "La intro nueva de Codex, dentro del juego y en video.",
-  "El volantín cae con peso y se hunde de verdad.",
-  "La mano del oficinista se mueve sin saltos.",
-  "Tres noticias en la Alameda, con sus gestos.",
-  "La gota se oye sin cortar la música."
+  "B165 publicada, con la intro de 36 segundos.",
+  "La intro revisada cuadro a cuadro, con nueve problemas en láminas.",
+  "Encargo para el equipo de arte y animación, listo para enviar."
  ],
- "ahora": "B165 publicada en la versión pública y en la de pruebas.",
- "probar": "Mira la intro en tu teléfono, elige el rostro de La Fiera y haz la prueba de las doce caras.",
+ "ahora": "El encargo espera que lo envíes. La versión pública sigue siendo la B165.",
+ "probar": "Copia el mensaje del final del encargo y mándalo al equipo de arte y animación.",
  "enlace": "https://18-z.vercel.app/",
  "boton": "JUGAR B165",
  "pausa": "Ramadas, Gran Fonda, el final y La Camilita, por decisión de Simón."

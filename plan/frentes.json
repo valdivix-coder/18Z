@@ -41,6 +41,10 @@
     [
      "Prueba con personas",
      0
+    ],
+    [
+     "Animación de la intro",
+     0
     ]
    ],
    "corto": "Intro"
@@ -218,6 +222,12 @@
    0
   ],
   [
+   "Encargo 11 · animación de la intro",
+   0,
+   0,
+   4
+  ],
+  [
    "Encargo 10 · rostro de La Fiera",
    0,
    1,
@@ -237,6 +247,7 @@
   ]
  ],
  "orden": [
+  "Encargo 11: la animación de la intro, con el equipo de arte",
   "Tu elección para el rostro de La Fiera",
   "Franjas de poder",
   "La selección y el rostro de La Fiera, cuando llegue el arte",
