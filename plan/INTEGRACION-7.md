@@ -1,6 +1,6 @@
 # 18Z · Plan para meter el arte del encargo 7 al juego
 
-**Estado (29 dic 2026): 116 de 157 piezas dentro del juego, 74 %. Todas esas están publicadas para todos (B160). La fase 6 (etapas cerradas) queda pendiente hasta que Simón avise. El orden que manda ahora es el de [FRENTES.md](FRENTES.md).** El ilustrador entregó 162 de 163 piezas en `arte/encargo-5` (`9702179`), con su traspaso, un índice pieza por pieza y sus huellas. Comprobado aquí: 162 medidas, ninguna por corregir. Falta una sola: la franja de entrada de La Mon (126).
+**Estado (30 dic 2026): 129 de 157 piezas dentro del juego, 82 %. Las fases 1 a 5, La Soa Jané y El Papito están publicadas para todos (B161); La Abuela, en el enlace de pruebas (B162). La fase 6 (etapas cerradas) queda pendiente hasta que Simón avise. El orden que manda ahora es el de [FRENTES.md](FRENTES.md).** El ilustrador entregó las 163 piezas en `arte/encargo-5` (`5a8b02a`), con su traspaso, un índice pieza por pieza y sus huellas. Las primeras 162 se midieron aquí, ninguna por corregir. La 126 y otras tres franjas de poder esperan que Simón autorice el montaje.
 
 **Qué cuenta para el porcentaje.** 157 piezas entran al juego. De las otras 5 entregadas, 4 son guías y una es la guitarra suelta de La Mon, en reserva (sus poses ya la traen). Una pieza cuenta solo cuando se ve en el juego y su fase pasó las pruebas. La lista está en [integracion-7.json](integracion-7.json) y el gráfico sale con `python3 herramientas/integracion.py salida.png`.
 

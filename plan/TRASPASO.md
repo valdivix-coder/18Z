@@ -1,5 +1,14 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B162 · La Abuela pelea (30 dic).** Tercera de los cuatro. **Va en el enlace de pruebas; la pública es la B161.** Van 14 de 28 tareas y 129 de 143 piezas.
+
+- **Su cuerpo, sus armas y sus veinte frases** (`voces/abuela.json`). Las frases las escribió Claude: Simón todavía no las aprueba.
+- **Plumita:** cinco plumas que salen girando del abanico, cada una con su estela. La que toca se dobla en la cara del zombie y las demás caen planeando. Las reglas no cambiaron: 14 de daño una vez a cada uno y les corta el ataque.
+- **La esquiva es su corrida,** con los brazos hacia atrás (`CORRE` en `demo.js`). Con un arma en las manos esquiva como los demás.
+- **Un solo verde:** los charcos y las alcantarillas pasaron a los tonos del título (`arte/maquetas/intro-agua/verde.py`).
+- **La selección con once:** la grilla se ensanchó un poco para que en el teléfono más chico cada retrato siga midiendo más de 60 px.
+- **Pruebas:** @@R162@@
+
 **B161 · La intro y la portada (29 dic).** Simón: «había cosas que me gustaban del video anterior, como ese paneo que había como por la Alameda […] la pantalla de fondo del título no está muy buena, tiene mucha bandera […] los carteles de antes estaban mucho mejor […] faltan personajes en la intro». **El plan nuevo es [FRENTES.md](FRENTES.md): cinco fases hasta el final del Metro.** **La B161 está publicada para todos (30 dic, `ddacb76`).**
 
 - **La portada es la original** (`assets/portada-02.webp`, copia de `arte/maquetas/intro/intro-frame0.webp`). Los letreros son parte del dibujo, no letra viva. No volver a pegar textos encima. `deTapa` en `inicio.html` dice dónde caen las llamas.

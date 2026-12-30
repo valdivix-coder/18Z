@@ -3,7 +3,7 @@
  "fecha": "30 de diciembre de 2026",
  "titulo": "Plan hasta el final del Metro",
  "piezas": {
-  "listas": 116,
+  "listas": 129,
   "total": 143
  },
  "frentes": [
@@ -50,7 +50,7 @@
     ],
     [
      "La Abuela",
-     0
+     1
     ],
     [
      "La Fiera",
@@ -150,6 +150,6 @@
    "corto": "Revisión"
   }
  ],
- "sigue": "La Abuela",
+ "sigue": "La Fiera",
  "pendiente": "Pendiente por decisión tuya: Ramadas, Gran Fonda y el final."
 }

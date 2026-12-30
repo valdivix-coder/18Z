@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """El guion propuesto para la intro del agua (arte/ENCARGO-9.md) y la lámina de los verdes. `python3 guion.py` escribe las dos en arte/referencias/encargo-9/.
-Los cuadros 2 y 3 son bocetos con formas simples: dicen qué se ve y dónde, no cómo se dibuja. El resto se arma con lo que ya está en el juego."""
+Los cuadros 2 y 3 son bocetos con formas simples: dicen qué se ve y dónde, no cómo se dibuja. El resto se arma con lo que ya está en el juego.
+Ojo: `verdes` retrata los charcos ANTES de la B162; desde entonces ya tienen el verde del título (`verde.py`). Rehacerla los mostraría iguales, así que solo sale con `python3 guion.py verdes`."""
 import io, os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(AQUI + '/../../..'); sys.path.insert(0, RAIZ + '/pruebas'); SAL = RAIZ + '/arte/referencias/encargo-9/'
 import ayuda
@@ -61,7 +62,7 @@ if __name__ == '__main__':
     os.makedirs(SAL, exist_ok=True)
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=['--no-sandbox']); u = ayuda.servidor()
-        for n, h, w in (('guion', guion(), 1800), ('verdes', verdes(), 1500)):
+        for n, h, w in [('verdes', verdes(), 1500)] if 'verdes' in sys.argv else [('guion', guion(), 1800)]:
             p = b.new_page(viewport={'width': w, 'height': 600}); mal = []; p.on('requestfailed', lambda r: mal.append(r.url)); p.on('response', lambda r: r.status > 399 and mal.append(r.url)); p.goto(u.replace('inicio.html','') + 'manifest.json')
             p.evaluate("h=>{document.documentElement.innerHTML='<head><base href=\"/\"></head><body></body>';document.body.innerHTML=h}", h); p.wait_for_load_state('networkidle'); p.evaluate('document.fonts.ready'); p.wait_for_timeout(600)
             Image.open(io.BytesIO(p.screenshot(full_page=True))).convert('RGB').save(SAL + n + '.webp', quality=88); print(n, mal)

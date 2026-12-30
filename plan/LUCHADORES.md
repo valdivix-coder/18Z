@@ -11,3 +11,10 @@ Con La Soa Jané como ejemplo. Los trece archivos de cada uno están en `arte/en
 7. **`inicio.html`:** la línea en `PERSONAJES`, y sacarlo de `PROXIMOS`. La selección se acomoda sola. Sacarlo de `GENTE` en `game/nuevos.js`.
 8. **Mirarlo:** caminar, puño, patada, poder con tres zombies, las seis armas quieto, golpeando y caminando. Si en la estocada con bate se abre un hueco en la cintura, `HUNDE` en `game/cuerpos.js` (el cinturón de cada postura, en `piezas-<id>`, más unos 12 px).
 9. **Sumarlo a `NUEVOS` en `pruebas/test-luchadores.py`**, que revisa todo lo anterior.
+
+## Lo que dejó La Abuela (B162)
+
+- **Con capa:** `MARCAS` acepta `capa` (por dónde cae detrás del brazo) y `lado` (hasta dónde llega el tronco cuando la capa asoma al otro lado). Los puntos son `(x, y)`.
+- **Si lleva algo a la altura de la cara** en la guardia, la cabeza se mide más arriba (`mide`, en `demo.js`).
+- **Un dibujo de marcha reservado para la esquiva** va en `CORRE` (`demo.js`): al caminar lo reemplaza el último cuadro.
+- **Si las manos no quedan al hombro con el bate,** se corre el hombro de atrás en `MARCAS`, no `APOYO`.

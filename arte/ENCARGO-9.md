@@ -78,7 +78,7 @@ En el tambor que flota va **V-17**, el código de los afiches del Metro. Nada m�
 - **Es espeso.** Chorrea y se estira como las letras del título. Burbujas grandes y contadas, borde oscuro, brillo en bandas.
 - **No es una luz.** Sin aura, sin niebla de neón y sin símbolos radiactivos ni calaveras.
 - **Se guarda para el líquido.** El cerro y los árboles van en ocre y morado, para que lo único verde vivo sea el agua. La piel de los zombies es más apagada, como ya es.
-- Los charcos y las alcantarillas que ya están en el juego **los paso yo a estos tonos**. No los redibujes.
+- Los charcos y las alcantarillas que ya están en el juego **tienen estos tonos desde la B162**. No los redibujes.
 
 ## El Mapocho
 
@@ -139,7 +139,7 @@ En `arte/entregas/intro-agua/`. PNG sRGB. **Recorte** es con transparencia real.
 
 `game/intro.js`: dos planos nuevos en `PLANOS` y `LARGO` pasa a `[1,2,1,1,4,2,1]`. Las piezas nuevas entran por la tabla de `arte/maquetas/encargo7/integra.py intro`. Los índices del paneo, el elenco y la junta están escritos como 2, 3 y 4 en varias funciones: pasan a 4, 5 y 6. Los planos nuevos dan tres compases más para que baje el paneo. Cuidar lo de siempre: que para partir no se baje mucho más que hoy (1,1 MB) y que el 95 % de los cuadros siga bajo 20 ms.
 
-El guion y la lámina de los verdes se rehacen con `python3 arte/maquetas/intro-agua/guion.py`.
+El guion y la lámina de los verdes se hicieron con `arte/maquetas/intro-agua/guion.py`.
 
 ## Mensaje para copiar
 
