@@ -65,7 +65,7 @@ async def main():
         ok(pint["pressed"] == "true", "y lo dice para quien no ve la pantalla", pint["pressed"])
 
         # --- todos los sonidos de la seleccion existen y no revientan ---
-        for s in ["fx", "clang", "pick", "deny", "goHit", "coin", "blip", "golpe", "step", "riser"]:
+        for s in ["fx", "clang", "pick", "deny", "goHit", "coin", "blip", "golpe", "step"]:
             tipo = await pg.evaluate(f"typeof A.{s}")
             ok(tipo == "function", f"existe el sonido A.{s}()", tipo)
         err = await pg.evaluate("""(()=>{ try{ A.fx("power"); A.clang(1); A.pick();

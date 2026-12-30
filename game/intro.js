@@ -121,7 +121,7 @@ const Intro=(()=>{
     pone(g,'o1-cabeza',c);const ojo=pista([[505,0],[513,.5],[520,1],[549,1],[640,1],[648,.5],[653,0]],f)[0];if(ojo>.05)pone(g,ojo<.75?'ojo-entre':'ojo-cerrado',c);
     pone(g,'o1-brazo',gira(t,...CODO,q));
   }
-  const CODO2=[156,488],SUBE=[[675,-15],[678,-8],[681,-1],[684,3.5],[688,-1.2],[692,0]];
+  const CODO2=[156,488],SUBE=[[675,-15],[678,-8],[681,-1.5],[684,0],[688,-1.2],[692,0]];
   const CODO3=[158,512];
   function llave(g,f){
     const c=pista(M.llave,f);con(g,[c[0],0,c[2],c[3]],1,()=>fondo(g,'llave'));const agua=()=>con(g,[c[0],0,c[2],c[3]],1,()=>chorro(g,f,f>548&&f<660));
@@ -259,7 +259,7 @@ const Intro=(()=>{
   }
 
   // Para las pruebas: dónde va el volantín, y dónde quedan los ojos del oficinista desde que se convierte.
-  const mide={volantin:f=>pista(f<225?VUELO:BAJA,f),ojos:f=>punto(alcance(f),148,112),porte:f=>alcance(f)[0],codo:f=>{const t=pista(M.torso,f),b=gira(t,...CODO,pista(BRAZO,f)[0]);return [punto(t,...CODO),punto(b,...CODO),punto(b,352,498)];},agua:a=>CAE(a)};
+  const mide={sube:f=>pista(SUBE,f)[0],volantin:f=>pista(f<225?VUELO:BAJA,f),ojos:f=>punto(alcance(f),148,112),porte:f=>alcance(f)[0],codo:f=>{const t=pista(M.torso,f),b=gira(t,...CODO,pista(BRAZO,f)[0]);return [punto(t,...CODO),punto(b,...CODO),punto(b,352,498)];},agua:a=>CAE(a)};
 
   /* ---------- un cuadro cualquiera ---------- */
   // `g` ya viene en unidades, con el (0, 0) del plano de 1280 x 540 en su lugar. `W`: el ancho que se ve. `L`: dónde queda el logo.

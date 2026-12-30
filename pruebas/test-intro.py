@@ -39,6 +39,7 @@ if toca("fijo"):
     a = node("return [0,.03,.06,.122].map(Intro.mide.agua)"); ok(a[0] == [936, 275] and abs(a[3][1] - 422) < 1 and abs((a[2][1] - a[1][1]) - (a[1][1] - a[0][1]) - 2 * 4900 * .03 ** 2) < .01, "el agua de la llave cae con aceleración constante, desde la boca de la llave hasta la taza", a)
     c = node("return Array.from({length:225},(_,k)=>Intro.mide.codo(450+k))"); ok(max(math.dist(q[0], q[1]) for q in c) < .01, "el antebrazo gira en el codo: la mano nunca se despega")
     m = [q[2] for q in c]; ok(max(math.dist(a, b) for a, b in zip(m, m[1:])) < 75 and m[665 - 450][1] - m[674 - 450][1] > 150, "entre 665 y 674 la mano se despega del borde y sube, en vez de aparecer arriba", [round(m[215][1]), round(m[224][1])])
+    u = node("return Array.from({length:35},(_,k)=>Intro.mide.sube(675+k))"); ok(max(u) <= 0 and u[9] == 0, "al llegar a la camisa la mano se detiene donde está dibujada: si se pasa, asoma la costura de abajo", [max(u), u[9]])
     e = node("return Array.from({length:141},(_,k)=>[Intro.mide.ojos(792+k),Intro.mide.porte(792+k)])"); d = [math.dist(a[0], b[0]) for a, b in zip(e, e[1:])]; p = [b[1] / a[1] for a, b in zip(e, e[1:])]
     ok(max(d) < 6.5 and d[824 - 792] < 3 and all(.965 < x < 1.01 for x in p), "de la llave a la foto los ojos nunca se corren más de 6,5 px entre dos cuadros, y al cambiar de lámina, menos de 3", [round(max(d), 2), round(d[32], 2), round(min(p), 4)])
 

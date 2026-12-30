@@ -21,7 +21,7 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 | 1.5 Fluidez medida ✓ | 95 % de los cuadros en 16,8 ms o menos |
 | 1.6 El agua, del río al título ✓ B164 | Quien ve la intro sin sonido cuenta la historia: botaron algo al río, la gente tomó esa agua y se convirtió. Falta la prueba con alguien que no conozca el juego: la hace Simón |
 | 1.7 La intro de 36 segundos ✓ B165 | El montaje de Codex corre en el juego con su mezcla, y sale en video de la misma secuencia. **Espera el visto bueno de Simón para publicarse** |
-| 1.8 Rostros reconocidos por la gente | Tres personas que ven televisión chilena reconocen las doce caras sin pistas, en tres segundos. La lámina está en `arte/referencias/intro-pulso/ciega.jpg` |
+| 1.8 Prueba con personas | Tres personas que ven televisión chilena reconocen las doce caras sin pistas, en tres segundos. La lámina está en `arte/referencias/intro-pulso/ciega.jpg` |
 
 ## Fase 2 · Personajes y selección
 

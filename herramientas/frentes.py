@@ -24,7 +24,7 @@ section p{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.t{font-style:norm
     pag += f'<header><img src="{logo}"><h1>{e(D["titulo"])}</h1><p>{e(D["fecha"])}<br>Versión B{ver}</p></header><div class="k">{arriba("Tareas del plan", h, n)}{arriba("Arte entregado que ya está en el juego", P["listas"], P["total"])}</div>'
     # El arte: lleno, montado; rayado, entregado y sin montar; vacío, por dibujar. Y en qué orden sigue todo.
     def trozo(q):
-        n, a, b, c = q; T = max(b + c, 1); estado = "Montado" if a == b and not c else " · ".join(x for x in (f"{a} montadas" if a else "", f"{b - a} entregadas" if b > a else "", f"{c} por dibujar" if c else "") if x)
+        n, a, b, c = q; T = max(b + c, 1); estado = "Montado" if a == b and not c else " · ".join(x for x in (f"{a} montadas" if a else "", f"{b - a} entregada{'s' * (b - a > 1)}" if b > a else "", f"{c} por dibujar" if c else "") if x)
         return f'<div class="s ar"><b>{e(n)}</b><div class="b"><i style="width:{100 * a / T:.1f}%"></i><i class="ray" style="width:{100 * (b - a) / T:.1f}%"></i></div><small>{estado}</small></div>'
     arte = f'<section class="arte"><h2>El arte del ilustrador</h2>{"".join(map(trozo, D["arte"]))}</section>' if D.get("arte") else ""
     orden = f'<section class="ord"><h2>El orden desde ahora</h2>{"".join(f"<div><b>{k}</b>{e(t)}</div>" for k, t in enumerate(D["orden"], 1))}</section>' if D.get("orden") else ""
