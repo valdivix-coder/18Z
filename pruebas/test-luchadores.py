@@ -117,8 +117,13 @@ with sync_playwright() as pw:
     ok(r == q and len(set(r)) > 60, "La Fiera: la gallina que acompaña no pega, no recibe y no distrae a nadie", [i for i, (a, c) in enumerate(zip(r, q)) if a != c][:3])
     r = run(pg, MESA + """const o=[];for(const cara of [1,-1]){nace(cara>0?900:60);foes[0].hp=200;Object.assign(p,{x:480,face:cara});for(let i=0;i<90;i++)tick();const W=()=>Math.round((Nuevos.compa.W-piso()-p.x)*cara);const a=W();press(cara>0?'right':'left');const d=[];for(let i=0;i<60;i++){tick();d.push(W());}clearInput();for(let i=0;i<90;i++)tick();const b=W();p.inv=0;p.hp=100;hurtPlayer({face:-cara},4);p.hurt=9;for(let i=0;i<40;i++){p.hurt=9;Nuevos.sigue(mundoPoder);}const h=W();p.hurt=0;o.push([a,Math.min(...d),Math.max(...d),b,h]);}return o""")
     ok(all(-105 <= a <= -55 and -190 <= lo and hi <= -40 and abs(b - a) <= 20 and -40 <= h <= -8 for a, lo, hi, b, h in r), "La Fiera: espera detrás, la sigue de cerca al caminar y si le pegan se esconde entre sus piernas, a los dos lados", r)
-    r = run(pg, MESA + "nace(800);for(let i=0;i<40;i++)tick();const A=Nuevos.compa.W,x=Nuevos.compa.W-piso();route.cam+=60;const B=Nuevos.compa.W,y=B-piso();route.cam-=60;return [A===B,Math.round(x-y)]")
-    ok(r == [True, 60], "La Fiera: la gallina está parada en el suelo, no pegada a la pantalla", r)
+    r = run(pg, MESA + """nace(800);for(let i=0;i<40;i++)tick();const X=()=>{const o=ctx.drawImage;let x=null;ctx.drawImage=function(i,...a){if(i===Nuevos.hoja)x=ctx.getTransform().e/scale;return o.call(this,i,...a)};draw();delete ctx.drawImage;return x;};
+      const a=X(),W=Nuevos.compa.W;route.cam+=60;const c=X();route.cam-=60;return [Math.abs(a-(W-piso()))<2,Math.round(a-c),a<p.x&&a>p.x-140]""")
+    ok(r == [True, 60, True], "La Fiera: la gallina está parada en el suelo, no pegada a la pantalla", r)
+    # lanzar otra vez apenas se puede, con el rival lejos para que la vuelta sea larga. Una lata deja el poder listo al tiro (p.magic=0)
+    r = run(pg, MESA + CUENTA + """nace(585);const mal=[];let lanza=0,toma=1;const viva=()=>cards.filter(c=>c.type==='gallina'&&!c.fin).length;let peor=0;press('hit');for(let i=0;i<900;i++){freeze=0;p.hp=100;p.x=300;Object.assign(foes[0],{hp:200,x:585,y:430,cool:99});tick();const n=cards.filter(c=>c.type==='gallina'&&c.age<=1&&!c.visto).length;if(n){cards.at(-1).visto=1;lanza++;release('hit');toma=0;}else if(!toma&&!p.cool&&!p.attack){p.magic=0;press('hit');toma=1;}peor=Math.max(peor,viva());const g=gallinas();if(g[0]+g[1]!==1)mal.push([i,...g]);}clearInput();
+      cards=[];castPower();let k=0;while(cards[0].estado!=='vuelve'&&k++<300){foes[0].x=585;advanceEffects();}castPower();return [lanza,peor,mal.length,mal.slice(0,4),viva()]""")
+    ok(r[0] >= 4 and r[1] == 1 and r[2] == 0 and r[4] == 1, "La Fiera: si la lanza de nuevo apenas puede, sigue habiendo una sola", r)
 
     # ---------- 7 · la selección ----------
     for w, h in ((844, 390), (640, 360), (1024, 768)):

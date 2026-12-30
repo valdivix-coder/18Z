@@ -262,7 +262,15 @@ def jefes():
         im = abre("narrativa/cierre-" + n + ".png").convert("RGB"); im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS).save(A + "cierre-" + n + "-01.webp", quality=80, method=6); print("cierre-" + n, os.path.getsize(A + "cierre-" + n + "-01.webp") // 1024, "KB")
 
 
-NUEVOS = {"soajane": dict(alto=482, objeto="guagua"), "papito": dict(alto=510, objeto="panal"), "abuela": dict(alto=492, objeto="plumas"), "fiera": dict(alto=500, objeto="gallina", pose=84)}      # `alto`: el del retrato en la selección, por tamaño de cabeza (la banda va de 470 a 530). `pose`: la calidad de su hoja de poder, si pesa de más
+NUEVOS = {"soajane": dict(alto=482, objeto="guagua"), "papito": dict(alto=510, objeto="panal"), "abuela": dict(alto=492, objeto="plumas"), "fiera": dict(alto=500, objeto="gallina", pose=84, paso={3: 4})}      # `alto`: el del retrato en la selección, por tamaño de cabeza (la banda va de 470 a 530). `pose`: la calidad de su hoja de poder, si pesa de más. `paso`: cuántos px se corre un cuadro de la marcha para que la cara no salte
+
+
+def corre_paso(q, corre):
+    """Corre de lado un cuadro de la marcha dentro de su celda de 384 x 384 (tres por fila)."""
+    p = f"{A}camina-{q}.webp"; m = np.array(Image.open(p).convert("RGBA"))
+    for i, d in corre.items():
+        y, x = i // 3 * 384, i % 3 * 384; c = m[y:y + 384, x:x + 384]; assert not c[:, -d:, 3].any(); c[:] = np.roll(c, d, 1)
+    Image.fromarray(m).save(p, quality=90, method=6, alpha_quality=95)
 
 
 def luchador(q):
@@ -275,6 +283,7 @@ def luchador(q):
     for f in ("caminar.gif", "vista.png"): os.path.exists(D + f) and os.remove(D + f)
     print(open(D + "cajas.txt").read()); os.remove(D + "cajas.txt")
     correr("herramientas/cuerpo.py", "--piezas", q, "01")
+    if N.get("paso"): corre_paso(q, N["paso"])
     r = Image.open(D + "retrato.png").convert("RGBA"); r = r.crop(r.getchannel("A").point(lambda v: 255 if v > 6 else 0).getbbox()); h = round(N["alto"] * 1.512); k = h / r.height; p = reduce_(r, k)
     guarda(p, "p-" + q); print(f'  w:{round(p.width / 1.512)}, h:{N["alto"]}')
     guarda(reduce_(Image.open(D + "cara.png").convert("RGBA"), 200 / 800), "f-" + q, 90)
