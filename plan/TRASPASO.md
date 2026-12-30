@@ -9,7 +9,7 @@
 - **La portada es `portada-03`,** la de siempre con el líquido entre los escombros. El paneo parte de `portada-02`, sin líquido, porque así viene su clip.
 - **Sonido:** el río, el chorro, dos tragos y la gota (`A.agua`, `A.plop`). El rayo cae cuando el logo toca fondo; antes destellaba en el corte.
 - **Encargos:** el [nº 10](../arte/ENCARGO-10.md), el rostro de La Fiera, es nuevo. El [nº 8](../arte/ENCARGO-8.md), la selección, está al día con los doce. Los dos los manda Simón.
-- **Pruebas:** @@R164@@
+- **Pruebas:** regresión completa de 72 grupos sobre `0b34fc3`, 5.374 comprobaciones en total. Pasaron 70. `test-memoria` encontró una falla real: la capa de la gota (`#salpica`) quedaba en la composición durante la pelea; se apaga en `demo.css`. `test-casa` medía el clip tardío antes de que se emparejara con la música; ahora le da ese segundo. Con eso se repitieron `test-memoria` (69), `test-casa` (73), `test-portada`, `test-demo`, `test-sw` y `test-pantalla css`: todas pasan. Salto B163 → B164: 48 de 48 partidas. Cinco mutaciones caen. Fluidez: 95 % de los cuadros en 16,8 ms, peor cuadro 50 ms. Probada también en WebKit de escritorio. Falta el iPhone real.
 
 **B163 · La Fiera pelea (30 dic).** La última de los cuatro: ya son doce. **Publicada para todos (30 dic, `0f957e1`).** Van 15 de 28 tareas y 143 de 143 piezas.
 

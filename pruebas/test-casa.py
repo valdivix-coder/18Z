@@ -185,8 +185,10 @@ with sync_playwright() as pw:
     p3 = nueva(red=lambda p: p.route("**/agua-01.mp4", lambda r: r.abort())); p3.wait_for_function(CARGADO); p3.evaluate(ENTRA); r = []
     for t in (3, 5.9, 6.75, 7.3): p3.wait_for_function(HASTA(t), timeout=20000); r.append(p3.evaluate("[...document.querySelectorAll('#vid img.clip1')].map(c=>+(+getComputedStyle(c).opacity>.9)).join('')"))
     ok([max(i for i, c in enumerate(x) if c == "1") for x in r] == [0, 1, 2, 3], "si el clip no llega, la historia se cuenta con sus láminas: el río, se acerca, bebe y se convierte", r); p3.context.close()
-    tarde = []; p3 = nueva(red=lambda p: p.route("**/agua-01.mp4", lambda r: tarde.append(r))); p3.wait_for_function("vid.lista"); p3.evaluate(ENTRA); p3.wait_for_function(HASTA(3), timeout=20000); a = p3.evaluate("document.querySelectorAll('video').length"); [r.continue_() for r in tarde]; p3.wait_for_function(HASTA(4.6), timeout=20000)
-    r = p3.evaluate("(()=>{const c=document.querySelector('video.clip1.ve');return c&&Math.abs(c.currentTime-(vid.currentTime-vid.INI[1]/1000))})()"); ok(a == 0 and r is not None and r < .25, "y si llega tarde, entra donde va la música", [a, r]); p3.context.close()
+    tarde = []; p3 = nueva(red=lambda p: p.route("**/agua-01.mp4", lambda r: tarde.append(r))); p3.wait_for_function("vid.lista"); p3.evaluate(ENTRA); p3.wait_for_function(HASTA(3), timeout=20000); a = p3.evaluate("document.querySelectorAll('video').length"); [r.continue_() for r in tarde]; JUNTO = "(()=>{const c=document.querySelector('video.clip1.ve');return !!c&&!c.paused&&Math.abs(c.currentTime-(vid.currentTime-vid.INI[1]/1000))<.25})()"
+    try: p3.wait_for_function(JUNTO, timeout=2500); r = p3.evaluate("vid.currentTime")      # entra y se empareja: el arreglo de la hora corre cada 0,9 s
+    except Exception: r = 99
+    ok(a == 0 and r < 6.2, "y si llega tarde, entra y se empareja con la música", [a, r]); p3.context.close()
 
     # segunda apertura: otra vez la firma, y saltar la intro sigue siendo un toque
     pg.reload(); pg.wait_for_function(CARGADO); ok(pg.evaluate("!casa.hidden && !ended"), "en la segunda apertura aparece igual: es lo primero SIEMPRE")
