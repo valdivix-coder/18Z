@@ -1,5 +1,7 @@
 # Encargo 9 · Montaje del agua · Fases 2 y 3
 
+**Nueva prueba para validar.** [Guion, sonido y montaje de 32,50 segundos](ritmo/README.md). Esta propuesta reemplaza los tiempos anteriores si se aprueba.
+
 **Revisión posterior en validación.** Ver [montaje de continuidad](continuidad/README.md) para el volantín azul y dorado, el paneo de Santiago, el cruce hacia la selfie, los doce retratos y la revelación del logo. Las indicaciones turquesa y las pruebas aisladas de esta página se conservan para comparar.
 
 [Prueba muda](prueba-agua.mp4) · 1280 × 540 · 60 cuadros/s · 5,60 s. Dos compases de Mapocho y uno de llave. El cuadro 0 de la prueba equivale al comienzo del segundo compás de la intro completa. El MP4 sirve de referencia de movimiento. No sumarlo a la descarga inicial.
