@@ -1,0 +1,110 @@
+{
+ "nota": "Lista de piezas del encargo 10: el rostro de La Fiera. La leen arte/ENCARGO-10.md y `python3 herramientas/encargo.py 10`. Mismas reglas que encargo-7.json.",
+ "carpeta": "arte/entregas",
+ "fases": [
+  {
+   "n": 1,
+   "titulo": "La muestra: su rostro"
+  },
+  {
+   "n": 2,
+   "titulo": "Las 29 cabezas"
+  }
+ ],
+ "piezas": [
+  {
+   "f": 1,
+   "archivo": "fiera-2/muestra.png",
+   "mide": [
+    2400,
+    1600
+   ],
+   "fondo": "lleno",
+   "celdas": [
+    3,
+    2
+   ],
+   "aire": 0
+  },
+  {
+   "f": 2,
+   "archivo": "fiera-2/cara.png",
+   "mide": [
+    1316,
+    800
+   ],
+   "fondo": "recorte"
+  },
+  {
+   "f": 2,
+   "archivo": "fiera-2/retrato.png",
+   "mide": [
+    1024,
+    1536
+   ],
+   "fondo": "recorte"
+  },
+  {
+   "f": 2,
+   "archivo": "fiera-2/gestos.png",
+   "mide": [
+    2048,
+    512
+   ],
+   "fondo": "lleno",
+   "celdas": [
+    4,
+    1
+   ]
+  },
+  {
+   "f": 2,
+   "archivo": "fiera-2/hoja.png",
+   "mide": [
+    1536,
+    1024
+   ],
+   "fondo": "recorte",
+   "celdas": [
+    3,
+    2
+   ]
+  },
+  {
+   "f": 2,
+   "archivo": "fiera-2/caminar.png",
+   "mide": [
+    1536,
+    1024
+   ],
+   "fondo": "recorte",
+   "celdas": [
+    3,
+    2
+   ]
+  },
+  {
+   "f": 2,
+   "archivo": "fiera-2/torsos.png",
+   "mide": [
+    3072,
+    1024
+   ],
+   "fondo": "recorte"
+  },
+  {
+   "f": 2,
+   "archivo": "fiera-2/poder.png",
+   "mide": [
+    3072,
+    1280
+   ],
+   "fondo": "recorte",
+   "celdas": [
+    4,
+    2
+   ],
+   "pies": 600
+  }
+ ]
+}

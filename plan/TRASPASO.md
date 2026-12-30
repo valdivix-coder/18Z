@@ -1,6 +1,17 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**B163 · La Fiera pelea (30 dic).** La última de los cuatro: ya son doce. **Va en el enlace de pruebas; la pública es la B162.** Van 15 de 28 tareas y 143 de 143 piezas.
+**B164 · El agua, del río al título (30 dic).** Cierra la fase 1. **Va en el enlace de pruebas; la pública es la B163.** El plan pasó a ir por etapas del juego ([FRENTES.md](FRENTES.md)): 20 de 35 tareas, 57 %.
+
+- **La historia se entiende sin sonido:** al volantín se le corta el hilo y cae al Mapocho; un tubo sigue botando mientras la gente protesta; un oficinista toma de la llave y se convierte; es el mismo que sale detrás de la selfie; y la última gota revienta en el logo.
+- **Doce compases, 22,4 s** (`LARGO=[1,3,1,4,2,1]` en `game/intro.js`). El río y la llave son un clip (`agua-01.mp4`, de `arte/maquetas/intro-agua/clip.py`) que animó el ilustrador. **Si no llega o el teléfono no lo deja correr, la historia va con cuatro láminas** (`RESPALDO`), y si llega tarde toma el relevo.
+- **Para partir se bajan 0,65 MB** (antes 1,1). Lo demás llega en el orden en que se ve.
+- **Todas las animaciones comparten el instante de partida del reloj** (`calza`). Con `currentTime` cada plano quedaba atrasado lo que el teléfono tardaba en abrirlo, hasta 90 ms.
+- **La portada es `portada-03`,** la de siempre con el líquido entre los escombros. El paneo parte de `portada-02`, sin líquido, porque así viene su clip.
+- **Sonido:** el río, el chorro, dos tragos y la gota (`A.agua`, `A.plop`). El rayo cae cuando el logo toca fondo; antes destellaba en el corte.
+- **Encargos:** el [nº 10](../arte/ENCARGO-10.md), el rostro de La Fiera, es nuevo. El [nº 8](../arte/ENCARGO-8.md), la selección, está al día con los doce. Los dos los manda Simón.
+- **Pruebas:** @@R164@@
+
+**B163 · La Fiera pelea (30 dic).** La última de los cuatro: ya son doce. **Publicada para todos (30 dic, `0f957e1`).** Van 15 de 28 tareas y 143 de 143 piezas.
 
 - **Su cuerpo, sus armas y sus veinte frases** (`voces/fiera.json`). Las frases las escribió Claude: Simón todavía no las aprueba, igual que las de los otros tres.
 - **La gallina la acompaña:** espera detrás de ella, la sigue a saltitos, cacarea y se esconde entre sus piernas si le pegan. Al cargar el poder le salta al brazo; vuela, picotea tres veces al primero (12 cada vez), vuelve y baja al suelo. **Nunca hay dos.** Las reglas del poder no cambiaron.

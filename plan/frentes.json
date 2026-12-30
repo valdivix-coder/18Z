@@ -1,10 +1,10 @@
 {
- "nota": "Avance por fases (plan/FRENTES.md). Lo dibuja herramientas/frentes.py. `piezas`: las del encargo 7 que entran al juego y no son de las etapas cerradas.",
+ "nota": "Avance por etapas del juego (plan/FRENTES.md). Lo dibujan herramientas/frentes.py y herramientas/informe.py. `piezas`: arte entregado por el ilustrador para lo que se juega hoy, y cuánto ya está montado. `arte`: [entrega, montadas, entregadas, por dibujar].",
  "fecha": "30 de diciembre de 2026",
  "titulo": "Plan hasta el final del Metro",
  "piezas": {
-  "listas": 143,
-  "total": 143
+  "listas": 156,
+  "total": 164
  },
  "frentes": [
   {
@@ -32,13 +32,13 @@
     ],
     [
      "El agua, del río al título",
-     0
+     1
     ]
    ],
    "corto": "Intro"
   },
   {
-   "nombre": "2 · Personajes y poderes",
+   "nombre": "2 · Personajes y selección",
    "tareas": [
     [
      "La Soa Jané",
@@ -61,6 +61,14 @@
      0
     ],
     [
+     "Rostro de La Fiera",
+     0
+    ],
+    [
+     "Pantalla de selección",
+     0
+    ],
+    [
      "Repaso del elenco",
      0
     ]
@@ -68,8 +76,20 @@
    "corto": "Personajes"
   },
   {
-   "nombre": "3 · Reportajes e interferencias",
+   "nombre": "3 · La Alameda",
    "tareas": [
+    [
+     "La calle y sus lugares",
+     1
+    ],
+    [
+     "Zombies y golpes",
+     1
+    ],
+    [
+     "Paco",
+     1
+    ],
     [
      "Noticieros",
      1
@@ -93,31 +113,39 @@
     [
      "Gestos de El Boris",
      0
-    ]
-   ],
-   "corto": "Reportajes"
-  },
-  {
-   "nombre": "4 · De la Alameda al Metro",
-   "tareas": [
-    [
-     "Zombies y golpes",
-     1
-    ],
-    [
-     "Jefes",
-     1
     ],
     [
      "Repaso de la Alameda",
      0
     ],
     [
+     "Tirones en la calle",
+     0
+    ]
+   ],
+   "corto": "Alameda"
+  },
+  {
+   "nombre": "4 · El Metro",
+   "tareas": [
+    [
+     "Estaciones y andenes",
+     1
+    ],
+    [
+     "Gente y hordas",
+     1
+    ],
+    [
+     "MC Zombie y el conductor",
+     1
+    ],
+    [
      "Repaso del Metro",
      0
     ],
     [
-     "Tirones",
+     "Tirones en el tren",
      0
     ],
     [
@@ -129,17 +157,17 @@
      0
     ]
    ],
-   "corto": "Alameda y Metro"
+   "corto": "Metro"
   },
   {
-   "nombre": "5 · Revisión y encargo",
+   "nombre": "5 · Revisión",
    "tareas": [
     [
      "Revisión de todo",
      0
     ],
     [
-     "Encargo para el ilustrador",
+     "Encargo final",
      0
     ],
     [
@@ -150,6 +178,57 @@
    "corto": "Revisión"
   }
  ],
+ "arte": [
+  [
+   "Encargo 7 · lo que ya se juega",
+   143,
+   143,
+   0
+  ],
+  [
+   "Encargo 9 · el agua en la intro",
+   13,
+   13,
+   0
+  ],
+  [
+   "Franjas de poder",
+   0,
+   6,
+   6
+  ],
+  [
+   "Billetes de Tatán en pesos",
+   0,
+   2,
+   0
+  ],
+  [
+   "Encargo 10 · rostro de La Fiera",
+   0,
+   0,
+   8
+  ],
+  [
+   "Encargo 8 · selección",
+   0,
+   0,
+   7
+  ],
+  [
+   "Gestos de El Boris",
+   0,
+   0,
+   4
+  ]
+ ],
+ "orden": [
+  "Franjas de poder",
+  "La selección y el rostro de La Fiera, cuando llegue el arte",
+  "Cerrar la Alameda",
+  "Cerrar el Metro",
+  "Los doce de punta a punta y revisión final"
+ ],
  "sigue": "Franjas de poder",
- "pendiente": "Pendiente por decisión tuya: Ramadas, Gran Fonda y el final."
+ "pendiente": "Pendiente por decisión tuya: Ramadas, Gran Fonda y el final (14 piezas esperan)."
 }

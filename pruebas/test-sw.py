@@ -169,7 +169,7 @@ async def main():
                       f"/identidad.js?v={BUILD}", f"/game/intro.js?v={BUILD}",
                       f"/game/stages.js?v={BUILD}",
                       f"/demo.js?v={BUILD}",
-                      "/assets/logo.webp", "/assets/portada-02.webp",
+                      "/assets/logo.webp", "/assets/portada-03.webp",
                       "/assets/seleccion-01.webp", "/assets/iconos-01.webp", "/assets/bungee.ttf",
                       "/assets/pixel.ttf", "/manifest.json"]:
             ok(pieza in guardado, f"el armazon trae {pieza}", guardado)

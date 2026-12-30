@@ -10,8 +10,8 @@ async def main():
         await pg.wait_for_function('vid.currentTime>0')
         await pg.wait_for_function('!!A.song && vid.currentTime>.45')
         ok(await pg.evaluate('Math.abs(A.ctx.currentTime-A.origin-vid.currentTime)<.20'),"reloj del prólogo")
-        ok(await pg.evaluate('Math.abs(vid.duration-16.8)<.03'),"duración de apertura")
-        await pg.wait_for_function('A.golpeHasta>0',timeout=24000)
+        ok(await pg.evaluate('Math.abs(vid.duration-22.4)<.03'),"duración de apertura")
+        await pg.wait_for_function('A.golpeHasta>0',timeout=32000)
         await pg.wait_for_timeout(500)
         ok(await pg.evaluate("A.cue==='cenizas' && A.track.gain.value<.36 && A.golpeHasta>A.ctx.currentTime"),"la música cede al golpe del logo")
         await pg.wait_for_function("A.golpeHasta<A.ctx.currentTime && A.track.gain.value>.60",timeout=6000)
@@ -33,7 +33,7 @@ async def main():
               const k=Math.max(W/still.naturalWidth,540/still.naturalHeight),w=still.naturalWidth*k,h=still.naturalHeight*k,[px,py]=getComputedStyle(still).objectPosition.split(' ').map(v=>parseFloat(v)/100),L={santiago:[.063,.053,.207,.297],chile:[.073,.22,.173,.41],caos:[.093,.475,.2,.635]};
               return {W,src:still.src.split('/').pop(),pega:document.querySelectorAll('.lienzo').length,l:Object.values(L).map(q=>[(W-w)*px+q[0]*w,(540-h)*py+q[1]*h,(W-w)*px+q[2]*w,(540-h)*py+q[3]*h]),bot:[cta,roster,credits,listen].map(u),llena:w>=W-.1&&h>=540-.1}}""")
             pisa=lambda a,b:a[0]<b[2] and b[0]<a[2] and a[1]<b[3] and b[1]<a[3]
-            ok(r['src']=='portada-02.webp' and r['pega']==0 and r['llena'],"la portada de siempre llena la pantalla, sin letreros pegados encima",[w,r['src']])
+            ok(r['src']=='portada-03.webp' and r['pega']==0 and r['llena'],"la portada de siempre llena la pantalla, sin letreros pegados encima",[w,r['src']])
             ok(all(q[0]>=0 and q[1]>=0 and q[2]<=r['W'] and q[3]<=540 and not any(pisa(q,b) for b in r['bot']) for q in r['l']),"«Santiago resiste», «Chile no se rinde» y «Yo prefiero el caos» se ven enteros",[w,r['l'],r['bot']])
         await pg.click('#listen')
         ok(await pg.locator('#tracks button').count()==6,"seis pistas")
