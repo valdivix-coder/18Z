@@ -1,6 +1,6 @@
 {
  "nota": "Avance por fases (plan/FRENTES.md). Lo dibuja herramientas/frentes.py. `piezas`: las del encargo 7 que entran al juego y no son de las etapas cerradas.",
- "fecha": "29 de diciembre de 2026",
+ "fecha": "30 de diciembre de 2026",
  "titulo": "Plan hasta el final del Metro",
  "piezas": {
   "listas": 116,
@@ -29,6 +29,10 @@
     [
      "Fluidez medida",
      1
+    ],
+    [
+     "El agua, del río al título",
+     0
     ]
    ],
    "corto": "Intro"
@@ -50,6 +54,10 @@
     ],
     [
      "La Fiera",
+     0
+    ],
+    [
+     "Franjas de poder",
      0
     ],
     [

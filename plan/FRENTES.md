@@ -6,7 +6,7 @@
 
 Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 herramientas/frentes.py salida.png`.
 
-## Fase 1 · Intro y portada ✓ B161
+## Fase 1 · Intro y portada · B161
 
 | Tarea | Listo cuando |
 |---|---|
@@ -15,6 +15,7 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 | 1.3 Más larga y al compás ✓ | De 7,5 a 16,8 segundos; cada corte cae en el uno de la música. Se salta con un toque |
 | 1.4 Todos los luchadores ✓ | La presentación y el grupo salen de la lista de la selección: quien entra al juego entra a la intro solo |
 | 1.5 Fluidez medida ✓ | 95 % de los cuadros en 16,8 ms o menos |
+| 1.6 El agua, del río al título | Pedida el 30 de diciembre. Quien ve la intro sin sonido cuenta la historia: botaron algo al río, la gente tomó esa agua y se convirtió. Espera el arte del [encargo nº 9](../arte/ENCARGO-9.md). Los charcos y las alcantarillas pasan al verde del título |
 
 ## Fase 2 · Personajes y poderes
 
@@ -24,7 +25,8 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 | 2.2 El Papito ✓ B160 | Lo mismo, con Pañal sucio, y esquiva silbando |
 | 2.3 La Abuela | Lo mismo, con Plumita. Su esquiva es la corrida con los brazos hacia atrás |
 | 2.4 La Fiera | Lo mismo, con la gallina, que la espera a su lado |
-| 2.5 Repaso del elenco | Esquiva, agarre, caída y levantada sin saltos entre un dibujo y otro, en los doce |
+| 2.5 Franjas de poder | Al cargar el poder entra una franja con el retrato y el nombre, 0,6 segundos, sin tapar la pelea. El ilustrador entregó cuatro (`arte/entregas/franjas-poderes.json`): La Mon y Falsate con diseño aprobado, El Toño y Pedrito por aprobar. Falta que Simón autorice el montaje |
+| 2.6 Repaso del elenco | Esquiva, agarre, caída y levantada sin saltos entre un dibujo y otro, en los doce |
 
 La receta está en [LUCHADORES.md](LUCHADORES.md).
 
@@ -56,6 +58,8 @@ La receta está en [LUCHADORES.md](LUCHADORES.md).
 | 5.3 Teléfono real | Simón aprieta «Medir este teléfono» en el suyo: tres minutos |
 
 ## Pendiente, por decisión de Simón
+
+**El final va a ser otro** (30 de diciembre): Simón quiere uno distinto al pensado, con el agua contaminada como centro. Todavía no lo cuenta: no escribir ni dibujar nada, y no revelar quién contaminó.
 
 Las Ramadas, la Gran Fonda y el final. Sus catorce piezas de arte esperan en `arte/entregas/`. No se tocan hasta que él avise.
 

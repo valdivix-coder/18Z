@@ -1,0 +1,204 @@
+{
+ "nota": "Lista de piezas del encargo 9: el agua en la intro. La leen arte/ENCARGO-9.md y `python3 herramientas/encargo.py 9`. Mismas reglas que encargo-7.json.",
+ "carpeta": "arte/entregas",
+ "fases": [
+  {
+   "n": 1,
+   "titulo": "La muestra: auditoría, guion y el Mapocho"
+  },
+  {
+   "n": 2,
+   "titulo": "Los planos nuevos: el Mapocho y la llave"
+  },
+  {
+   "n": 3,
+   "titulo": "Los retoques: ciudad, selfie, portada, final y gota"
+  }
+ ],
+ "piezas": [
+  {
+   "f": 1,
+   "archivo": "intro-agua/guion.png",
+   "mide": [
+    3840,
+    1620
+   ],
+   "fondo": "lleno",
+   "celdas": [
+    3,
+    3
+   ],
+   "aire": 0
+  },
+  {
+   "f": 1,
+   "archivo": "intro-agua/muestra-rio.png",
+   "mide": [
+    3200,
+    1350
+   ],
+   "fondo": "lleno",
+   "aire": 0
+  },
+  {
+   "f": 2,
+   "archivo": "intro-agua/rio-fondo.png",
+   "mide": [
+    3200,
+    1350
+   ],
+   "fondo": "lleno",
+   "aire": 0
+  },
+  {
+   "f": 2,
+   "archivo": "intro-agua/rio-gente.png",
+   "mide": [
+    3200,
+    1350
+   ],
+   "fondo": "recorte",
+   "aire": 0
+  },
+  {
+   "f": 2,
+   "archivo": "intro-agua/rio-gente-lisa.png",
+   "mide": [
+    3200,
+    1350
+   ],
+   "fondo": "recorte",
+   "aire": 0
+  },
+  {
+   "f": 2,
+   "archivo": "intro-agua/rio-agua.png",
+   "mide": [
+    3200,
+    1350
+   ],
+   "fondo": "recorte",
+   "celdas": [
+    2,
+    2
+   ],
+   "aire": 0
+  },
+  {
+   "f": 2,
+   "archivo": "intro-agua/rio-frente.png",
+   "mide": [
+    3200,
+    1350
+   ],
+   "fondo": "recorte",
+   "aire": 0
+  },
+  {
+   "f": 2,
+   "archivo": "intro-agua/rio-flota.png",
+   "mide": [
+    1600,
+    640
+   ],
+   "fondo": "recorte",
+   "celdas": [
+    2,
+    1
+   ],
+   "aire": 0
+  },
+  {
+   "f": 2,
+   "archivo": "intro-agua/llave-fondo.png",
+   "mide": [
+    3200,
+    1350
+   ],
+   "fondo": "lleno",
+   "aire": 0
+  },
+  {
+   "f": 2,
+   "archivo": "intro-agua/llave-oficinista.png",
+   "mide": [
+    4800,
+    1350
+   ],
+   "fondo": "recorte",
+   "celdas": [
+    3,
+    1
+   ],
+   "aire": 0
+  },
+  {
+   "f": 2,
+   "archivo": "intro-agua/llave-chorro.png",
+   "mide": [
+    1920,
+    960
+   ],
+   "fondo": "recorte",
+   "celdas": [
+    3,
+    1
+   ],
+   "aire": 0
+  },
+  {
+   "f": 3,
+   "archivo": "intro-agua/ciudad-rio.png",
+   "mide": [
+    3200,
+    1350
+   ],
+   "fondo": "recorte",
+   "aire": 0
+  },
+  {
+   "f": 3,
+   "archivo": "intro-agua/selfie-medio.png",
+   "mide": [
+    3200,
+    1350
+   ],
+   "fondo": "recorte",
+   "aire": 0
+  },
+  {
+   "f": 3,
+   "archivo": "intro-agua/portada-verde.png",
+   "mide": [
+    3840,
+    2160
+   ],
+   "fondo": "recorte",
+   "aire": 0
+  },
+  {
+   "f": 3,
+   "archivo": "intro-agua/junta-charcos.png",
+   "mide": [
+    3200,
+    1350
+   ],
+   "fondo": "recorte",
+   "aire": 0
+  },
+  {
+   "f": 3,
+   "archivo": "intro-agua/gota.png",
+   "mide": [
+    3200,
+    800
+   ],
+   "fondo": "recorte",
+   "celdas": [
+    4,
+    1
+   ],
+   "aire": 0
+  }
+ ]
+}

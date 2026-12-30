@@ -1,5 +1,7 @@
 # 18Z · La noche en que Santiago se quedó sin señal
 
+> **Desde el 30 de diciembre de 2026, el agua contaminada es el centro del relato.** Lo pidió Simón: tiene que verse en la intro (el Mapocho verde, la protesta, la llave) y quiere un final distinto al pensado. Esto reemplaza la regla de no mencionar el derrame en la introducción. El detalle está en el [encargo nº 9](../arte/ENCARGO-9.md). Sigue sin decirse quién fue.
+
 **Guía de producción para R13–R17.** El hilo conductor es una transmisión de emergencia que se corta. Cada tramo devuelve una pista. El jugador descubre que en medio de una ciudad paralizada se sigue escuchando una cueca en el Parque O’Higgins. La siguiente parada se entiende sin leer todos los chistes. Son decisiones para implementar después de estabilizar la entrada.
 
 ## R13 · La víspera

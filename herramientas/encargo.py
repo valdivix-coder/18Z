@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""El encargo vigente del ilustrador (el nº 7): qué falta y si lo entregado calza. La lista de piezas es arte/encargo-7.json; la explicación, arte/ENCARGO-7.md.
+"""Un encargo del ilustrador: qué falta y si lo entregado calza. La lista de piezas es arte/encargo-N.json; la explicación, arte/ENCARGO-N.md. Sin número, el 7.
 
     python3 herramientas/encargo.py                  # qué falta, fase por fase
     python3 herramientas/encargo.py revisar          # mide todo lo entregado
     python3 herramientas/encargo.py revisar tatan    # solo lo que tenga «tatan» en la ruta
+    python3 herramientas/encargo.py 9 revisar        # lo mismo, del encargo nº 9 (la intro)
     python3 herramientas/encargo.py guias            # vuelve a dibujar las plantillas de arte/referencias/encargo-5/, encargo-6/ y encargo-7/
 
 Mide lo que se puede medir: tamaño, fondo, celdas vacías, repetidas o cortadas, y dónde pisan los pies. No sabe si el dibujo es bueno: eso se mira."""
@@ -12,7 +13,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 Image.MAX_IMAGE_PIXELS = None
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-E = json.load(open(os.path.join(RAIZ, "arte/encargo-7.json"), encoding="utf-8")); CARPETA = os.path.join(RAIZ, E["carpeta"])
+NUM = sys.argv.pop(1) if len(sys.argv) > 1 and sys.argv[1].isdigit() else "7"
+E = json.load(open(os.path.join(RAIZ, f"arte/encargo-{NUM}.json"), encoding="utf-8")); CARPETA = os.path.join(RAIZ, E["carpeta"])
 
 
 def abre(ruta):
