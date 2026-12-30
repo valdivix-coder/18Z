@@ -1,6 +1,8 @@
 # 18Z · Traspaso del encargo 7 a Claude Code
 
-**Objetivo** · Integrar por partes el arte de «Zombies en el 18» sin alterar reglas, controles, tiempos, audio aprobado ni guardados. Partir del motor vigente. El corte de ilustración termina en 4P. Se recibieron todos los originales. Simón aprobó el diseño y el ritmo de 0,60 s de La Mon. Simón aprobó Falsate. El Toño y Pedrito fueron aprobados. La Tía Evelyn y Tatán están en revisión.
+**Revisión de Tatán · 4P.2.** Leer [Lluvia de billetes en pesos chilenos](ENCARGO-7-FASE-4P2.md) antes de usar 4P. A la espera del visto bueno. Para Tatán, la carpeta suplementaria tatan/pesos reúne la franja, los billetes, las poses y el estallido. Conservar a Evelyn. Para el estado del motor manda el plan vigente, las cifras de B157 son históricas.
+
+**Objetivo** · Integrar por partes el arte de «Zombies en el 18» sin alterar reglas, controles, tiempos, audio aprobado ni guardados. Partir del motor vigente. El corte de ilustración termina en 4P.2. Se recibieron todos los originales. Simón aprobó el diseño y el ritmo de 0,60 s de La Mon. Simón aprobó Falsate. El Toño y Pedrito fueron aprobados. La Tía Evelyn y Tatán están en revisión.
 
 [Mensaje para Claude](relevo-7/MENSAJE.md) · [Índice pieza por pieza](relevo-7/INDICE.md) · [Inventario JSON](relevo-7/inventario.json) · [Planilla CSV](relevo-7/seguimiento.csv) · [Huellas de los originales](relevo-7/ORIGINALES.sha256)
 

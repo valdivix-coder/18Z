@@ -1,5 +1,7 @@
 # 18Z · 4P · La Tía Evelyn y Tatán
 
+**Revisión de Tatán · 4P.2.** Leer [Lluvia de billetes en pesos chilenos](ENCARGO-7-FASE-4P2.md) antes de usar 4P. A la espera del visto bueno. Para Tatán, la carpeta suplementaria tatan/pesos reúne la franja, los billetes, las poses y el estallido. Conservar a Evelyn. Para el estado del motor manda el plan vigente, las cifras de B157 son históricas.
+
 [Comparación con B157](franjas-4P.webp) · [Lanitas](tiaevelyn/entrada-prueba-4P.png) · [Lluvia de billetes](tatan/entrada-prueba-4P.png) · [Datos para el montaje](franjas-poderes.json) · [Traspaso](TRASPASO-CLAUDE-7.md)
 
 **Pendientes de aprobación artística.** Simón aprobó las franjas de La Mon, Falsate, El Toño y Pedrito. Las dos nuevas son suplementos sin ID de plantilla. Conservar los retratos del selector y las poses del juego. No alterar reglas, tiempos, daños, guardados, controles ni sonido. No publicar ni contar como integradas.

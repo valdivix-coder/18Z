@@ -1,5 +1,5 @@
 {
-  "revision": "4P",
+  "revision": "4P.2",
   "uso": "Dirección visual. La Mon, Falsate, El Toño y Pedrito aprobados. La Tía Evelyn y Tatán en revisión. Sin integrar.",
   "guia": "ENCARGO-7-FASE-4M.md",
   "prueba_lamon": {
@@ -191,13 +191,13 @@
       "tamano_nombre": 21,
       "tamano_poder": 35,
       "acento": "#f6c563",
-      "motivo": "El copihue identifica el fajo. Seis billetes se dispersan detrás de la mano.",
+      "motivo": "Fajo azul con cóndor. Billetes azules, rojos y ocres con fauna chilena.",
       "estado": "maqueta en revisión, sin integrar",
-      "guia": "ENCARGO-7-FASE-4P.md",
-      "original": "tatan/entrada.png",
-      "sha256": "6acc9660144bd6d9bd102c5746c4f85db79fa191da6f7b97d0e25f4075f5c58e",
-      "comparativa": "franjas-4P.webp",
-      "captura": "tatan/entrada-prueba-4P.png",
+      "guia": "ENCARGO-7-FASE-4P2.md",
+      "original": "tatan/pesos/entrada.png",
+      "sha256": "a29938d94d8b6967d33db86013e0862d707437453ea81b9448925e2b32b42029",
+      "comparativa": "franjas-4P2.webp",
+      "captura": "tatan/pesos/derecha.png",
       "prueba": {
         "frecuencia": 60,
         "inicio_carga": 38,
@@ -220,7 +220,12 @@
       "tamanos_por_linea": [
         35,
         41
-      ]
+      ],
+      "pesos": {
+        "motivos": "tatan/pesos/motivos.png",
+        "poder": "tatan/pesos/poder.png",
+        "fajo": "tatan/pesos/fajo.png"
+      }
     },
     "fiera": {
       "nombre": "La Fiera",

@@ -1,5 +1,7 @@
 Trabaja en valdivix-coder/18Z. Trae las ramas y lee el traspaso de Codex antes de tocar el motor.
 
+**Revisión de Tatán · 4P.2.** Leer [Lluvia de billetes en pesos chilenos](../ENCARGO-7-FASE-4P2.md) antes de usar 4P. A la espera del visto bueno. Para Tatán, la carpeta suplementaria tatan/pesos reúne la franja, los billetes, las poses y el estallido. Conservar a Evelyn. Para el estado del motor manda el plan vigente, las cifras de B157 son históricas.
+
     git fetch origin refs/heads/arte/maestro:refs/remotes/origin/arte/maestro refs/heads/arte/encargo-5:refs/remotes/origin/arte/encargo-5 refs/heads/main:refs/remotes/origin/main
     git show origin/arte/encargo-5:arte/entregas/TRASPASO-CLAUDE-7.md
 
