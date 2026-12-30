@@ -20,7 +20,7 @@ R = Path(ayuda.RAIZ)
 INY = (R / "demo.js").read_text(encoding="utf-8").replace("  return {open,prepare", "window.probe=f=>eval(f);return {open,prepare")
 JS = (R / "game/laminas.js").read_text(encoding="utf-8")
 P = json.loads(re.sub(r"(\w+):", r'"\1":', re.search(r"/\*poses\*/const P=(\{.*?\});/\*fin\*/", JS).group(1)))
-QUIENES = ["pedrito", "tatan", "tiaevelyn", "eltono", "falzate", "soajane", "papito"]; HOJAS = {q: Image.open(R / f"assets/pose-{q}-01.webp").convert("RGBA") for q in QUIENES}
+QUIENES = ["pedrito", "tatan", "tiaevelyn", "eltono", "falzate", "soajane", "papito", "abuela"]; HOJAS = {q: Image.open(R / f"assets/pose-{q}-01.webp").convert("RGBA") for q in QUIENES}
 ok({k: len(v) for k, v in P.items()} == {**{q: 8 for q in QUIENES}, "carta": 8}, "ocho poses por luchador y las ocho cartas", {k: len(v) for k, v in P.items()})
 ok(all((R / f"assets/{n}.webp").stat().st_size < k * 1024 for n, k in [(f"pose-{q}-01", 230) for q in QUIENES] + [("cartas-01", 40)]), "ninguna hoja pesa de más")
 pies = {q: [round(y0 + h / 2.17, 1) for _, _, _, h, _, y0 in P[q]] for q in QUIENES}; ok(all(abs(v) < 1.6 for l in pies.values() for v in l), "las cuarenta pisan en la misma línea", pies)
@@ -62,7 +62,7 @@ with sync_playwright() as pw:
         q = [w[0] for w in r[1]]; s = [x for i, x in enumerate(q) if not i or x != q[i - 1]]; ok([x for x in s if x >= 2] == [2, 3, 4, 5, 6, 7] and s[-1] == -1, h + ": anticipa, suelta, sigue y vuelve a la guardia, cada pose una vez", s)
         ok(next(w[0] for w in r[1] if w[1]) == 3, h + ": lo suelta la pose que suelta", r[1][:6])
         r = run(pg, "const o={};const g=(k,f)=>{run0();o[k+'0']=posePoder();const a={...p};f();o[k]=[posePoder(),mira().filter(q=>q[0]==='pose').length,mira().filter(q=>q[0]==='cuerpo').length];for(const q in p)if(!(q in a))delete p[q];Object.assign(p,a);};const run0=()=>{p.cool=p.attack=0;p.magic=0;cards=[];clearInput();press('hit');for(let i=0;i<45;i++)paso();};g('golpe',()=>{p.hurt=.2;});g('esquiva',()=>{p.dodge=5;});g('camina',()=>{p.moving=true;});return o;")
-        ok(r["golpe"] == r["esquiva"] == [-1, 0, 1] and r["camina"][:2] == [-1, 0] and all(r[k + "0"] == 1 for k in ("golpe", "esquiva", "camina")), h + ": al recibir un golpe, esquivar o caminar vuelve al dibujo normal en ese paso", r)
+        ok(r["golpe"] == [-1, 0, 1] and r["esquiva"] == [-1, 0, 0 if h == "abuela" else 1] and r["camina"][:2] == [-1, 0] and all(r[k + "0"] == 1 for k in ("golpe", "esquiva", "camina")), h + ": al recibir un golpe, esquivar o caminar vuelve al dibujo normal en ese paso", r)      # La Abuela esquiva con su corrida, que sale de la hoja de caminar (B162)
         r = run(pg, "press('hit');const v=[];for(let i=0;i<110;i++){paso();const l=mira();v.push([l.filter(q=>q[0]==='pose').length,l.filter(q=>q[0]==='cuerpo').length,posePoder()>=0,!cards.length&&l.some(q=>/madeja|fajo|bonsai|carta/.test(q[0]))]);}return v;")
         ok(all((w[0], w[1]) == ((1, 0) if w[2] else (0, 1)) for w in r) and sum(w[2] for w in r) > 60, h + ": siempre hay un cuerpo, y uno solo", [w for w in r if w[0] + w[1] != 1][:3]); ok(not any(w[3] for w in r), h + ": lo que carga ya viene en sus manos: no se dibuja otro")
 

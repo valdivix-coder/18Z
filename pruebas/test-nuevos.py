@@ -13,7 +13,7 @@ INY = (R / "demo.js").read_text(encoding="utf-8").replace("  return {open,prepar
 Z = "const Z=(d,o={})=>({x:p.x+d,y:p.y,hp:200,face:-1,runner:false,heavy:false,guard:false,traza:null,cool:0,wind:0,hurt:0,stride:0,attack:0,dash:0,warn:0,rest:0,push:0,...o});"
 # Se quedan donde están: solo corre el poder. Devuelve cuánto se le quitó a cada uno, paso a paso.
 CORRE = Z + "const corre=(n,cada)=>{for(let i=0;i<n;i++){steps++;advanceEffects();cada?.(i);}};const quita=()=>foes.map(e=>200-e.hp);cards=[];steps=1000;freeze=0;"
-im = Image.open(R / "assets/nuevos-01.webp"); ok((R / "assets/nuevos-01.webp").stat().st_size < 90_000 and im.mode == "RGBA" and all((R / f"assets/nuevo-{i}.webp").stat().st_size < 20_000 for i in ("abuela", "fiera")), "los dibujos son livianos y recortados")
+im = Image.open(R / "assets/nuevos-01.webp"); ok((R / "assets/nuevos-01.webp").stat().st_size < 90_000 and im.mode == "RGBA" and all((R / f"assets/nuevo-{i}.webp").stat().st_size < 20_000 for i in ("fiera",)), "los dibujos son livianos y recortados")
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=ayuda.chromium_path(), args=["--no-sandbox"]); fallos = []
@@ -27,8 +27,8 @@ with sync_playwright() as pw:
     pg = nueva()
 
     # ---------- nadie los tiene ----------
-    r = pg.evaluate("()=>[GRILLA.map(h=>h.id).sort().join(),GRILLA.some(h=>h.nuevo)||GRILLA.filter(h=>Nuevos.es(h.ability)).map(h=>h.id).sort().join()!=='papito,soajane',document.querySelectorAll('[data-poder]').length,Object.values(Nuevos.GENTE).map(g=>GRILLA.some(h=>h.id===g.cuerpo)&&!GRILLA.some(h=>h.nom===g.nom))]")
-    ok(r[0] == "elboris,eltono,falzate,lamami,lamon,papito,pedrito,soajane,tatan,tiaevelyn" and not r[1] and r[2] == 0 and all(r[3]), "de los cuatro, La Soa Jané y El Papito ya se eligen (B160): las otras dos todavía no", r)
+    r = pg.evaluate("()=>[GRILLA.map(h=>h.id).sort().join(),GRILLA.some(h=>h.nuevo)||GRILLA.filter(h=>Nuevos.es(h.ability)).map(h=>h.id).sort().join()!=='abuela,papito,soajane',document.querySelectorAll('[data-poder]').length,Object.values(Nuevos.GENTE).map(g=>GRILLA.some(h=>h.id===g.cuerpo)&&!GRILLA.some(h=>h.nom===g.nom))]")
+    ok(r[0] == "abuela,elboris,eltono,falzate,lamami,lamon,papito,pedrito,soajane,tatan,tiaevelyn" and not r[1] and r[2] == 0 and all(r[3]), "de los cuatro, tres ya se eligen (B162): falta La Fiera", r)
     r = pg.evaluate("()=>{const L=PERSONAJES.length;return [Object.keys(Nuevos.PODERES).map(k=>[k,Nuevos.PODERES[k].damage,Nuevos.PODERES[k].reach])]}")[0]
     ok(r == [["guagua", 20, 300], ["panal", 18, 220], ["plumas", 14, 260], ["gallina", 12, 300]], "daño y alcance son los del encargo", r)
     cajas = pg.evaluate("Nuevos.T"); ok(set(cajas) == {"burbuja", "guagua", "panal", "pluma", "gallina", "volando"} and all(im.crop((q[0], q[1], q[0] + q[2], q[1] + q[3])).getchannel("A").getbbox() and q[0] + q[2] <= im.width for q in cajas.values()), "cada recorte cae sobre su dibujo", cajas)
@@ -51,11 +51,11 @@ with sync_playwright() as pw:
     r = run(pg, "p.face=1;foes=[];castPower();const c=cards[0];corre(c.llega);const x=c.cx-p.x-piso(),q=Z(x+300);foes=[q];corre(60);q.x=p.x+x+20;corre(59);const a=200-q.hp;corre(1);const b=200-q.hp;foes=[Z(x)];foes[0].x=p.x;return [x,a,b,p.hp>0,c.estado];")
     ok(abs(r[0] - 220) < 8 and r[1:] == [0, 18, True, "aclara"], "sin nadie cae a 220; quien entra tarde a la nube recibe solo el segundo", r)
 
-    # ---------- La Abuela · Plumazo ----------
+    # ---------- La Abuela · Plumita ----------
     abre(pg, "abuela")
     for f in (1, -1):
         r = run(pg, "p.face=%d;foes=[Z(p.face*80,{wind:.3}),Z(p.face*250,{y:p.y+70}),Z(p.face*60,{y:p.y+45}),Z(p.face*275),Z(-p.face*50),Z(p.face*200,{runner:true,warn:20})];castPower();corre(60);return [quita(),foes.map(e=>!!(e.wind||e.warn)),foes.map(e=>+(e.cool||0).toFixed(1)),foes.map(e=>(e.cosquillas||0)>steps-60),cards.length];" % f)
-        ok(r[0] == [14, 14, 0, 0, 0, 14] and r[1] == [False] * 6 and r[2] == [1.2, 1.2, 0, 0, 0, 1.2] and r[3] == [True, True, False, False, False, True] and r[4] == 0, "Plumazo: 14 una sola vez a cada uno del abanico, que se abre con la distancia, y les corta el ataque", r)
+        ok(r[0] == [14, 14, 0, 0, 0, 14] and r[1] == [False] * 6 and r[2] == [1.2, 1.2, 0, 0, 0, 1.2] and r[3] == [True, True, False, False, False, True] and r[4] == 0, "Plumita: 14 una sola vez a cada uno del abanico, que se abre con la distancia, y les corta el ataque", r)
 
     # ---------- La Fiera · Lanzamiento de gallina ----------
     abre(pg, "fiera")
@@ -89,9 +89,9 @@ with sync_playwright() as pw:
 
     # ---------- en el sitio de PRUEBAS ----------
     lab = nueva(lab=True); lab.wait_for_selector("#niveles", state="attached"); r = lab.evaluate("[...document.querySelectorAll('[data-poder]')].map(b=>[b.dataset.poder,b.textContent])")
-    ok([q[0] for q in r] == ["abuela", "fiera"] and r[0][1] == "Plumazo · La Abuela", "el menú de PRUEBAS ofrece a las dos que faltan", r)
-    lab.evaluate("niveles.open||niveles.showModal()"); lab.tap("[data-poder=abuela]"); lab.wait_for_function("Arena.state.mode==='fight'"); r = lab.evaluate("probe('[hero.nuevo,route.via,route.safe.index,route.notice||\"\",niveles.open]')")
-    ok(r[0] == "abuela" and r[1] == "alameda" and r[2] == 1 and "PRESTADO" in r[3] and not r[4], "un toque y ya se está peleando con el poder; avisa que el cuerpo es prestado", r)
+    ok([q[0] for q in r] == ["fiera"] and r[0][1] == "Lanzamiento de gallina · La Fiera", "el menú de PRUEBAS ofrece a la que falta", r)
+    lab.evaluate("niveles.open||niveles.showModal()"); lab.tap("[data-poder=fiera]"); lab.wait_for_function("Arena.state.mode==='fight'"); r = lab.evaluate("probe('[hero.nuevo,route.via,route.safe.index,route.notice||\"\",niveles.open]')")
+    ok(r[0] == "fiera" and r[1] == "alameda" and r[2] == 1 and "PRESTADO" in r[3] and not r[4], "un toque y ya se está peleando con el poder; avisa que el cuerpo es prestado", r)
     caja = lab.evaluate("(()=>{niveles.open||niveles.showModal();const r=niveles.getBoundingClientRect(),l=[...niveles.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return [r.top>=0&&r.bottom<=innerHeight,l.every(b=>b.width>40&&b.height>=36),niveles.scrollHeight-niveles.clientHeight]})()")
     ok(caja[0] and caja[1] and caja[2] <= 0, "el menú cabe en el teléfono", caja)
     ok(not fallos, "sin errores", fallos[:3]); b.close()

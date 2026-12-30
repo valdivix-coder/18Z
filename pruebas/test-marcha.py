@@ -42,8 +42,9 @@ with sync_playwright() as pw:
         ok(len(r["m"]) == 60 and all(v[0] == "marcha" for v in r["m"]), f"{h}: caminando nunca pasa por la guardia", {v[0] for v in r["m"]})
         cu = [round(v[1] / r["W"]) for v in r["m"]]
         orden = [c for i, c in enumerate(cu) if not i or c != cu[i - 1]]
-        ciclo = [0, 1, 2, 3, 5, 4, 5, 6, 7, 1]; k = [i for i in range(10) if all(orden[j] == ciclo[(i + j) % 10] for j in range(len(orden)))]
-        ok(set(cu) == set(range(8)) and k, f"{h}: un paso con cada pierna, en orden: contacto, apoyo, cruce", orden)
+        # B162: el tercer dibujo de La Abuela es su corrida, la de esquivar; al caminar cruza las piernas con el último
+        ciclo = [0, 1, 2, 7 if h == "abuela" else 3, 5, 4, 5, 6, 7, 1]; k = [i for i in range(10) if all(orden[j] == ciclo[(i + j) % 10] for j in range(len(orden)))]
+        ok(set(cu) == set(ciclo) and k, f"{h}: un paso con cada pierna, en orden: contacto, apoyo, cruce", orden)
         ok(11 <= len(orden) <= 13, f"{h}: doce cuadros en un segundo", len(orden))
         ok(len({(v[3], v[4], v[5], v[7], v[8]) for v in r["m"]}) == 1, f"{h}: todos los cuadros comparten caja: el equipo que lleva no tiembla", {(v[5], v[7]) for v in r["m"]})
         ok(any(v[0] == "atlas" and v[1:5] != r["g0"] for v in r["g"]), f"{h}: el golpe usa su dibujo de siempre")

@@ -1,4 +1,4 @@
-"""B159 · Los luchadores que vienen del encargo 7, de punta a punta. Hoy, La Soa Jané y El Papito; las otras dos se suman a NUEVOS y pasan por lo mismo.
+"""B159 · Los luchadores que vienen del encargo 7, de punta a punta. Hoy, La Soa Jané, El Papito y La Abuela; La Fiera se suma a NUEVOS y pasa por lo mismo.
 
  · trae todo lo suyo (trece archivos convertidos), pisa donde pisan los demás y sus golpes salen hacia adelante;
  · el poder tiene su pose en cada paso, el objeto se ve una sola vez y las reglas son las que se probaron con cuerpo prestado;
@@ -17,7 +17,8 @@ from ayuda import ok
 R = Path(ayuda.RAIZ)
 INY = (R / "demo.js").read_text(encoding="utf-8").replace("  return {open,prepare", "window.probe=f=>eval(f);return {open,prepare")
 NUEVOS = {"soajane": dict(ability="guagua", objeto="objeto-soajane-01", tabla="GUAGUA", series={"burbuja": 6, "sentada": 1, "gatea": 1, "estela": 8}, tres=[20, 20, 20], dos=[20, 20]),
-          "papito": dict(ability="panal", objeto="objeto-papito-01", tabla="PANAL", series={"vuelo": 4, "abre": 1, "nube": 3, "estela": 4, "gotas": 3}, tres=[36, 18, 18], dos=[18, 18])}      # el pañal: 18 al caer y 18 a los dos segundos, a quien esté en la nube; los de atrás entran caminando y el primero alcanza a salir. Quietos se mide en test-nuevos
+          "papito": dict(ability="panal", objeto="objeto-papito-01", tabla="PANAL", series={"vuelo": 4, "abre": 1, "nube": 3, "estela": 4, "gotas": 3}, tres=[36, 18, 18], dos=[18, 18]),
+          "abuela": dict(ability="plumas", objeto="objeto-abuela-01", tabla="PLUMAS", series={"vuelo": 4, "dobla": 1, "cae": 3, "estela": 4, "chispa": 6}, tres=[14, 14, 0], dos=[14, 0])}      # el pañal: 18 al caer y 18 a los dos segundos, a quien esté en la nube; los de atrás entran caminando y el primero alcanza a salir. Quietos se mide en test-nuevos
 ESPIA = """window.V=[];{const o=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(i,...r){const n=(i.src||'').match(/assets\\/([\\w\\/-]+)\\.webp/)?.[1];if(n)V.push([n,r.slice(0,4).join()]);return o.call(this,i,...r)};}"""
 
 with sync_playwright() as pw:
@@ -65,6 +66,10 @@ with sync_playwright() as pw:
 
         r = run(pg, MESA + "const o=A.fx,l=[];A.fx=function(...a){l.push(a[0]);return o.apply(this,a);};nace(900);p.dodge=p.dodgeCool=0;press('dodge');release('dodge');A.fx=o;const v=p.dodge>0;for(let i=0;i<80;i++)tick();return [v,l.includes('swish'),l.includes('silba')]")
         ok(r == [True, True, q == "papito"], f"{nom}: esquiva" + (" silbando" if q == "papito" else ", y el silbido es solo de El Papito"), r)
+
+        # B162 · La Abuela esquiva corriendo con los brazos hacia atrás: es su tercer dibujo de marcha, y caminando no aparece nunca. A los demás ese dibujo se les ve al caminar
+        r = run(pg, MESA + "const T=()=>{V=[];draw();const W=marchaDe(art[1],atlas[hero.id][1]).W,v=[],o=ctx.drawImage;ctx.drawImage=function(i,...a){if(i===marchaDe(art[1],atlas[hero.id][1]).hoja)v.push(a[0]/W);return o.call(this,i,...a)};draw();delete ctx.drawImage;return v[0]??-1};nace(900);p.dodge=p.dodgeCool=0;press('dodge');release('dodge');const e=[];while(p.dodge>0){e.push(T());tick();}const armada=(()=>{for(let i=0;i<80;i++)tick();p.arma={id:'bate',usos:9};p.dodge=p.dodgeCool=0;press('dodge');release('dodge');const v=T();p.arma=null;return v})();for(let i=0;i<80;i++)tick();const c=new Set();p.x=200;press('right');for(let i=0;i<90;i++){tick();c.add(T());}clearInput();return [[...new Set(e)],armada,[...c].sort()]")
+        ok((r[0] == [3] if q == "abuela" else 3 not in r[0]) and r[1] == -1 and (3 in r[2]) == (q != "abuela") and len(r[2]) >= 6, f"{nom}: " + ("esquiva con su corrida, y ese dibujo no se cuela al caminar ni cuando lleva un arma" if q == "abuela" else "camina con todos sus dibujos, y la corrida es solo de La Abuela"), r)
 
         # ---------- 3 · las armas ----------
         r = run(pg, MESA + """const o={};for(const [n,f] of [['bate',()=>p.arma={id:'bate',usos:9}],['letrero',()=>p.arma={id:'letrero',usos:9}],['semaforo',()=>p.arma={id:'semaforo',usos:9}],['terremoto',()=>p.eq=Equipo.nuevo('terremoto')],['parrilla',()=>p.eq=Equipo.nuevo('parrilla')],['bazuca',()=>p.eq=Equipo.nuevo('bazuca')],['cobre',()=>p.eq=Equipo.nuevo('cobre')]]){

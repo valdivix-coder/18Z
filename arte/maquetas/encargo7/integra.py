@@ -262,7 +262,7 @@ def jefes():
         im = abre("narrativa/cierre-" + n + ".png").convert("RGB"); im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS).save(A + "cierre-" + n + "-01.webp", quality=80, method=6); print("cierre-" + n, os.path.getsize(A + "cierre-" + n + "-01.webp") // 1024, "KB")
 
 
-NUEVOS = {"soajane": dict(alto=482, objeto="guagua"), "papito": dict(alto=510, objeto="panal")}      # `alto`: el del retrato en la selección, por tamaño de cabeza (la banda va de 470 a 530)
+NUEVOS = {"soajane": dict(alto=482, objeto="guagua"), "papito": dict(alto=510, objeto="panal"), "abuela": dict(alto=492, objeto="plumas")}      # `alto`: el del retrato en la selección, por tamaño de cabeza (la banda va de 470 a 530)
 
 
 def luchador(q):
@@ -311,7 +311,23 @@ def _panal(q):
     return L
 
 
-OBJETOS = {"guagua": _guagua, "panal": _panal}
+def _plumas(q):
+    """La pluma mide 62 unidades de punta a punta. Las cuatro primeras son un giro de media vuelta, ancladas en el medio del cañón; la quinta se dobla contra el zombie y las otras tres son las que caen.
+    De la hoja del efecto sale una estela por carril (cuadro 5) y sus estrellas (cuadros 6 a 8), cada una en su franja: así cada pluma lleva la suya. El quinto carril viene cortado por el borde y usa el cuarto."""
+    D = 2.2; o = abre(q + "/objeto.png"); e = abre(q + "/poder-efecto.png"); c = lambda im, i, w, h: im.crop((i % 4 * w, i // 4 * h, i % 4 * w + w, i // 4 * h + h)); k = 62 / 540; L = []
+    for i, z in ((0, 1.1), (1, .93), (2, 1.08), (3, .93)): L.append(("vuelo", *recorte(c(o, i, 512, 512), k * z * D, D)))
+    L.append(("dobla", *recorte(c(o, 4, 512, 512), k * D, D)))
+    for i in (5, 6, 7): L.append(("cae", *recorte(c(o, i, 512, 512), 66 / 440 * D, D)))
+    cortes = (240, 325, 402, 484, 562)
+    for i, n in ((4, "estela"), (5, "chispa"), (6, "chispa"), (7, "chispa")):
+        for j in range(4):
+            if n == "chispa" and j not in (0, 2): continue
+            h = c(e, i, 1024, 640); h = h.crop((0, cortes[j], 1024, cortes[j + 1])); b = h.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox(); h = h.crop(b)
+            L.append((n, *recorte(h, 1 / 2.5 * D, D, (.86, .5) if n == "estela" else (.5, .5))))
+    return L
+
+
+OBJETOS = {"guagua": _guagua, "panal": _panal, "plumas": _plumas}
 
 
 if __name__ == "__main__":

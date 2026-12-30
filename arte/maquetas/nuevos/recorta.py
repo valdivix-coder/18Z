@@ -69,7 +69,7 @@ def juego():
     P = piezas(); x = 0; alto = max(m.height for m in P.values()); H = Image.new("RGBA", (sum(m.width + 2 for m in P.values()), alto)); T = {}
     for n, m in P.items(): H.paste(m, (x, 0)); T[n] = [x, 0, m.width, m.height, round(-m.width / 2 / DENS, 1), round(-m.height / 2 / DENS, 1)]; x += m.width + 2
     H.save(f"{RAIZ}/assets/nuevos-01.webp", quality=90, method=6, alpha_quality=95); print("nuevos-01", H.size, os.path.getsize(f"{RAIZ}/assets/nuevos-01.webp") // 1024, "KB")
-    for i in ("abuela", "fiera"): cara(i).save(f"{RAIZ}/assets/nuevo-{i}.webp", quality=84, method=6)
+    for i in ("fiera",): cara(i).save(f"{RAIZ}/assets/nuevo-{i}.webp", quality=84, method=6)
     p = f"{RAIZ}/game/nuevos.js"; s = open(p, encoding="utf-8").read(); s, n = re.subn(r"/\*piezas\*/.*?/\*fin\*/", lambda m: "/*piezas*/const T={" + ",".join(f"{k}:{v}".replace(" ", "") for k, v in T.items()) + "};/*fin*/", s, flags=re.S); assert n == 1; open(p, "w", encoding="utf-8").write(s)
 
 

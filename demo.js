@@ -1465,7 +1465,7 @@ window.Arena = (() => {
         }
       }
     }
-    const [voz,tono]={falzate:[9,.82],pedrito:[5,1],lamon:[7,1],eltono:[9,1],lamami:[7,.8],elboris:[9,1.14],tatan:[5,1.17],tiaevelyn:[7,.9],soajane:[7,1.08],papito:[5,.93]}[hero.id];      // el banco trae tres voces: el tono hace las demas
+    const [voz,tono]={falzate:[9,.82],pedrito:[5,1],lamon:[7,1],eltono:[9,1],lamami:[7,.8],elboris:[9,1.14],tatan:[5,1.17],tiaevelyn:[7,.9],soajane:[7,1.08],papito:[5,.93],abuela:[7,.74]}[hero.id];      // el banco trae tres voces: el tono hace las demas
     A.voice(voz+(kind!=='hit'?1:0),p.x,((kind==='power'?.86:1)+Math.random()*.08)*tono,.34);
     const arma=kind==='hit'&&p.arma?armaDe(p.arma.id):null;      // R15: el puño usa el implemento
     const m=arma||moves[kind];
@@ -1554,7 +1554,7 @@ window.Arena = (() => {
   const SUENA={caja:['carton','cartonRoto'],bolsas:['bolsa','bolsa'],tele:['tele','teleRota'],cajon:['madera','maderaRota'],poste:['metal','fierro'],semaforo:['metal','fierro'],botiquin:['botiquin','botiquinRoto'],maquina:['maquina','maquinaRota']};
   /* B143 y B153 · Las poses que el ilustrador hizo para cada poder. Las reglas son las de siempre (`powers`): esto solo elige el dibujo. -1: la hoja normal.
      Quien recibe un golpe, esquiva, camina o toma algo vuelve al dibujo normal en ese mismo paso: no queda ninguna guitarra en el aire. */
-  const LAMINA={lamon:['voz',['guitarrazo-01','acorde-01']],pedrito:['tarot',['pose-pedrito-01','cartas-01']],tatan:['destello',['pose-tatan-01']],tiaevelyn:['barrido',['pose-tiaevelyn-01']],eltono:['rayo',['pose-eltono-01']],falzate:['rayo',['pose-falzate-01']],soajane:['guagua',['pose-soajane-01']],papito:['panal',['pose-papito-01']]};
+  const LAMINA={lamon:['voz',['guitarrazo-01','acorde-01']],pedrito:['tarot',['pose-pedrito-01','cartas-01']],tatan:['destello',['pose-tatan-01']],tiaevelyn:['barrido',['pose-tiaevelyn-01']],eltono:['rayo',['pose-eltono-01']],falzate:['rayo',['pose-falzate-01']],soajane:['guagua',['pose-soajane-01']],papito:['panal',['pose-papito-01']],abuela:['plumas',['pose-abuela-01']]};
   let lamina=null;
   const pasosPoder=()=>p.kind==='power'&&p.cool>0?moves.power.wind+moves.power.active+moves.power.recover+(powers[hero.ability].recupera||0)-p.cool+1:-1;
   function posePoder(){
@@ -2337,7 +2337,8 @@ window.Arena = (() => {
     tatan:[[51,16,283,349],[427,16,298,350],[873,16,176,350],[37,400,311,350],[423,400,306,349],[800,400,321,350]],
     tiaevelyn:[[64,16,256,350],[436,16,281,349],[880,16,161,349],[57,400,271,350],[427,400,298,350],[811,400,299,350]],
     soajane:[[74,16,237,349],[418,16,315,349],[860,16,199,349],[36,400,312,350],[415,399,321,350],[798,399,323,351]],
-    papito:[[79,15,225,351],[420,19,312,346],[860,19,199,346],[49,402,284,347],[421,403,311,346],[806,403,308,346]]
+    papito:[[79,15,225,351],[420,19,312,346],[860,19,199,346],[49,402,284,347],[421,403,311,346],[806,403,308,346]],
+    abuela:[[78,17,228,349],[420,17,312,349],[861,17,198,348],[45,401,294,349],[429,401,295,348],[811,401,299,348]]
   };
   /* R16 · el blindado sale del MISMO dibujo del pesado: se cambia el material pixel a pixel (casco, chaleco,
      pantalon, botas y ojos) conservando su luz y su contorno, y se le pone un visor. Se hace una vez. */
@@ -2460,11 +2461,12 @@ window.Arena = (() => {
   }
   // Quien pelea: contacto, contacto que se cierra, apoyo y cruce de una pierna, y lo mismo con la otra.
   const LADO=384,SUELO=[366,750],ZANCADA=[0,1,2,3,5,4,5,6,7,1];
+  const CORRE={abuela:3};      // su tercer dibujo es la corrida con los brazos hacia atras: es su esquiva, y al caminar lo reemplaza el otro cuadro de paso
   function dibujaMarcha(img,caja,quieta){
     const W=LADO,H=354,D=new ImageData(W*8,H),celda=i=>lee(img,[LADO*(i%3),SUELO[i/3|0]-H,LADO,H]),c=[0,1,2,3,4,5].map(celda);
     [[0,0],[0,.3],[1,0],[2,0],[3,0],[3,.3],[4,0],[5,0]].forEach(([i,k],n)=>cierra(D,c[i],W*n,k,.55));
     const q=lee(art[1],quieta),dx=(caraDe(q,1)-q.w/2)*H/q.H-(caraDe(c[0],1)-W/2);     // la cara, donde la tiene al estar quieto
-    guardaMarcha(art[1],caja,{hoja:entrega(D),W,H,dx,ref:quieta,orden:ZANCADA,sube:null,pie:c.reduce((s,m)=>s+suelas(m),0)/6-W/2+dx});
+    guardaMarcha(art[1],caja,{hoja:entrega(D),W,H,dx,ref:quieta,orden:CORRE[hero.id]?ZANCADA.map(n=>n===CORRE[hero.id]?7:n):ZANCADA,sube:null,pie:c.reduce((s,m)=>s+suelas(m),0)/6-W/2+dx});
   }
   // Los rivales que nacen de otro dibujo se arman en la CARGA: dentro de la pelea serian un tiron.
   function preparaAtlas(){
@@ -2492,7 +2494,8 @@ window.Arena = (() => {
     tatan:[0,0,-11,7,43,15],
     tiaevelyn:[0,0,-12,4,45,10],
     soajane:[0,0,9,16,38,22],
-    papito:[0,0,7,16,38,22]
+    papito:[0,0,7,16,38,22],
+    abuela:[0,0,6,17,41,18]
   };
   // E04 · lo que se lee en el piso: la franja de la carga (chevrones hacia donde va) y el aro dorado de la exposicion.
   function dibujaDueloPiso(){
@@ -2525,7 +2528,8 @@ window.Arena = (() => {
     const m=lee(img,c),q=[];let y0=0,a=m.w,b=0,sx=0,n=0;
     const fila=y=>{let s=0;for(let x=0;x<m.w;x++)if(lleno(m,x,y))s++;return s;};
     while(y0<m.H-1&&fila(y0)<6)y0++;
-    for(let y=y0;y<y0+46&&y<m.H;y++)for(let x=0;x<m.w;x++)if(lleno(m,x,y)){a=Math.min(a,x);b=Math.max(b,x);}
+    const cara=hero.id==='abuela'?26:46;      // su abanico llega a la altura de los ojos: la cabeza se mide por encima de él
+    for(let y=y0;y<y0+cara&&y<m.H;y++)for(let x=0;x<m.w;x++)if(lleno(m,x,y)){a=Math.min(a,x);b=Math.max(b,x);}
     const cx=(a+b)/2;
     for(let y=Math.floor(m.H*.5);y<m.H*.56;y+=2){                    // el tramo lleno mas cercano al eje: asi un brazo suelto no cuenta
       let x0=-1,mejor=null;
@@ -2581,7 +2585,7 @@ window.Arena = (() => {
     corona(con?[c[0],c[1]-8*k]:c,k);
   }
   // Donde cae el centro del ala: desde la frente (la punta de adelante de la cabeza, a media frente) y la coronilla; tamaño y ladeo.
-  const CASCO={elboris:[-18,13,.82,-.06],eltono:[-17,10,.8,-.06],falzate:[-19,13,.86,-.06],lamami:[-18,10,.84,-.06],lamon:[-18,12,.84,-.06],tiaevelyn:[-18,10,.82,-.06],pedrito:[-17,10,.8,-.06],tatan:[-18,13,.82,-.06],soajane:[-18,11,.86,-.06],papito:[-18,11,.82,-.06]};
+  const CASCO={elboris:[-18,13,.82,-.06],eltono:[-17,10,.8,-.06],falzate:[-19,13,.86,-.06],lamami:[-18,10,.84,-.06],lamon:[-18,12,.84,-.06],tiaevelyn:[-18,10,.82,-.06],pedrito:[-17,10,.8,-.06],tatan:[-18,13,.82,-.06],soajane:[-18,11,.86,-.06],papito:[-18,11,.82,-.06],abuela:[-18,11,.86,-.06]};
   function corona([x,y],k=1){
     if(hero.id!=='tatan')return;
     const luz=cards.some(c=>c.type==='destello'&&c.age<27),rx=(luz?27:23)*k,ry=6.5*k;
@@ -2766,7 +2770,8 @@ window.Arena = (() => {
     tiaevelyn: {apoyo:-.15,carga:1.3,adelanto:2.1,balance:1.4},
     lamon:     {apoyo:-.24,carga:2.1,adelanto:1.1,balance:2.2},
     soajane:   {apoyo:.18,carga:1.6,adelanto:2.2,balance:1.7},
-    papito:    {apoyo:-.04,carga:1.9,adelanto:1.8,balance:1.5}
+    papito:    {apoyo:-.04,carga:1.9,adelanto:1.8,balance:1.5},
+    abuela:    {apoyo:.12,carga:1.3,adelanto:2.6,balance:1.3}
   };
   function sprite(a){
     if(a.tren){dibujoTren(a);return;}
@@ -2802,7 +2807,8 @@ window.Arena = (() => {
       suyo=a.paco?'paco':propio||null,cuerpo=suyo?Jefes.cuerpo(suyo,Jefes.pose(suyo,a,walk,steps,Math.abs(p.x-a.x)>78,route?.duelo),z):null,      // B158: Paco, los jefes y su gente, con sus poses
       traje=cuerpo||(player||propio||a.blindado)?cuerpo:(a.traza&&Zombis.pinta(a.traza,pose,z,a.face))||Zombis.pinta(Zombis.siempre(a.heavy),pose,z,a.face);     // R18
     const andando=player?p.moving&&!p.grip&&!strike&&!plant:!propio&&!a.blindado&&!a.attack&&!traje&&!a.cuerpo&&(!a.nace||a.nace.de==='puerta');
-    const marcha=andando?marchaDe(player?art[1]:art[2],player?atlas[hero.id][1]:enemyRects[a.heavy?3:0]):null,cuadro=marcha?marcha.orden[walk%marcha.orden.length]:0;
+    const corre=player&&p.dodge>0&&!lleva&&!p.hurt&&CORRE[hero.id];      // La Abuela esquiva corriendo con los brazos hacia atrás
+    const marcha=andando||corre?marchaDe(player?art[1]:art[2],player?atlas[hero.id][1]:enemyRects[a.heavy?3:0]):null,cuadro=corre?corre:marcha?marcha.orden[walk%marcha.orden.length]:0;
     const box=traje?traje.box:marcha?[marcha.W*cuadro,0,marcha.W,marcha.H]:(player?atlas[hero.id]:propio?Jefes.rects:enemyRects)[idx];
     const h=traje?traje.h:(player?177:a.jefe?236:a.paco?212:a.agente?182:a.heavy?169:162)*z;
     const w=traje?traje.w:box[2]*h/box[3];
@@ -2893,7 +2899,8 @@ window.Arena = (() => {
       ctx.fill();ctx.restore();
     }
     if(player && !p.grip && !p.moving && !p.attack && !REDUCE)ctx.translate(0,Math.round(Math.sin(now*4)*1.5));
-    if(player&&marcha&&!p.attack&&!REDUCE){
+    if(corre){ctx.translate(REDUCE?0:-16,4);if(!REDUCE)ctx.rotate(.26);ctx.scale(1.07,1.07);ctx.translate(0,-4);}      // echada hacia adelante, con el peso sobre su sombra
+    else if(player&&marcha&&!p.attack&&!REDUCE){
       // El peso baja justo después del contacto. El eje pasa por la suela
       // (y=4), de modo que el apoyo no patina al transferir el peso.
       const libre=arma2?.35:1;  // Al cargar peso, los brazos estabilizan el tronco.
@@ -2926,7 +2933,7 @@ window.Arena = (() => {
   }
   // El pañuelo de la cueca, en el puño de adelante. Medido en el dibujo quieto de cada luchador, en pixeles de su atlas.
   const TIRO={estira:3,suelta:Equipo.TIPOS.cobre.suelta,fin:12};
-  const PUNO={pedrito:[243,84],lamon:[234,92],eltono:[246,106],tatan:[244,110],lamami:[247,109],elboris:[241,92],tiaevelyn:[229,100],falzate:[246,102],soajane:[225,81],papito:[264,100]};
+  const PUNO={pedrito:[243,84],lamon:[234,92],eltono:[246,106],tatan:[244,110],lamami:[247,109],elboris:[241,92],tiaevelyn:[229,100],falzate:[246,102],soajane:[225,81],papito:[264,100],abuela:[233,121]};
   function dibujaPanuelo(e,box,x0,y0){
     const [u,v]=PUNO[hero.id];
     const t=REDUCE?5:route.fin.t,a=Math.sin(t*.21)*.7+.25,o=Math.cos(t*.21)*9;      // la tela se queda atras del gesto
