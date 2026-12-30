@@ -1,4 +1,4 @@
-"""D06 · Las armas en los ocho cuerpos.
+"""D06 · Las armas en los diez cuerpos.
 
 La matriz de la ficha: 8 luchadores × 3 equipos × 2 orientaciones (48), cada una a las tres profundidades (381, 421 y 467), y
 ademas las cuatro armas de la calle. Lo que se vigila:
@@ -21,8 +21,9 @@ INY = (Path(ayuda.RAIZ) / "demo.js").read_text(encoding="utf-8").replace("  retu
 BASE = """const nace=(y,cara)=>{cancelAnimationFrame(frame);clearInput();reset();mode='fight';p.x=480;p.y=y;p.face=cara;foes=[];reserve=[];next=1e9;now=0;steps=500;draw();};
 const foto=()=>{const n=next;next=0;draw();next=n;return ctx.getImageData(0,0,ctx.canvas.width,490*scale);};
 const ancla=(i=0)=>{const c=anclas.get(art[1]).fijas[i],b=atlas[hero.id][i],z=hondo(p.y),e=177*z/b[3],P=q=>[p.x+p.face*(-b[2]*e/2+offsets[hero.id][i]+q[0]*e),p.y-177*z+4+q[1]*e];return {z,cima:P(c.cima),cinta:P(c.cinta),mano:P(c.mano)};};
-const huella=(a,b,c,vacio)=>{let n=0,sx=0,cara=0,arriba=0;const W=a.width,x0=c.cima[0],y0=c.cima[1];for(let y=(p.y-205)*scale|0;y<a.height;y++)for(let x=(p.x-190)*scale|0;x<(p.x+190)*scale;x++){const i=(y*W+x)*4;
-  if(Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2])>30){n++;const X=x/scale,Y=y/scale;sx+=X;const u=(X-x0)*p.face/c.z,v=(Y-y0)/c.z;if(u>-6&&u<13&&v>9&&v<33&&!(vacio&&Math.abs(a.data[i]-vacio.data[i])+Math.abs(a.data[i+1]-vacio.data[i+1])+Math.abs(a.data[i+2]-vacio.data[i+2])<24))cara++;}}
+// Con `vacio` (la misma escena sin nadie) la cara cuenta solo por DENTRO: el borde suavizado de la silueta cambia aunque el arma pase por detrás de la cabeza.
+const huella=(a,b,c,vacio)=>{let n=0,sx=0,cara=0,arriba=0;const es=i=>Math.abs(a.data[i]-vacio.data[i])+Math.abs(a.data[i+1]-vacio.data[i+1])+Math.abs(a.data[i+2]-vacio.data[i+2])>=24;const W=a.width,x0=c.cima[0],y0=c.cima[1];for(let y=(p.y-205)*scale|0;y<a.height;y++)for(let x=(p.x-190)*scale|0;x<(p.x+190)*scale;x++){const i=(y*W+x)*4;
+  if(Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2])>30){n++;const X=x/scale,Y=y/scale;sx+=X;const u=(X-x0)*p.face/c.z,v=(Y-y0)/c.z;if(u>-6&&u<13&&v>9&&v<33&&(!vacio||[0,-4,4,-W*4,W*4].every(k=>es(i+k))))cara++;}}
   return {n:Math.round(n/scale/scale/c.z/c.z),lado:n?(sx/n-p.x)*p.face:0,cara};};
 const MUDO=['tanque','arnes','correa','mangueraBombero','lanza','delantal','tambor','manilla','tubo','fogonazo','choripan','empanada','rastro','chorro','charco'];
 const desnudo=f=>{const g={};for(const k of MUDO){g[k]=Armas[k];Armas[k]=()=>{};}const b=Cuerpos.brazo,e=Cuerpos.estela,d=Alameda.dibujaArma;Cuerpos.brazo=Cuerpos.estela=Alameda.dibujaArma=()=>{};try{return f();}finally{Object.assign(Armas,g);Cuerpos.brazo=b;Cuerpos.estela=e;Alameda.dibujaArma=d;}};
@@ -51,7 +52,7 @@ with sync_playwright() as pw:
     pg.goto(ayuda.servidor()); pg.wait_for_timeout(300); pg.evaluate("ended||toTitle()"); pg.wait_for_selector("#title.ready")
     run = lambda js: pg.evaluate("s=>probe(s)", "(()=>{" + BASE + js + "})()")
     HS = pg.evaluate("GRILLA.filter(h=>h.power).map(h=>h.id)")
-    ok(len(HS) == 8, "ocho luchadores", HS)
+    ok(len(HS) == 10, "diez luchadores", HS)
     for h in HS:
         pg.evaluate("async h=>{if(probe('mode')!=='off')probe('exit()');await Arena.open(GRILLA.find(x=>x.id===h),false);}", h)
         # ---------- las medidas ----------
@@ -74,8 +75,8 @@ with sync_playwright() as pw:
           o.push(v);p.arma=null;}return o""")
         ok(all(v["n"] > 15 and v["lejos"] < 2.6 and v["fuera"] == 0 for v in r), h + ": bate, letrero y semáforo a DOS manos y el bastón a una, sobre el mango en todos los pasos del golpe", r)
         ok(all(v["estira"] <= 1.101 for v in r), h + ": los brazos no se alargan para alcanzar", [(v["id"], v["estira"]) for v in r])
-        ok(all(v["cara"] <= 22 for v in r), h + ": el golpe entero deja el rostro libre", [(v["id"], v["cara"]) for v in r])
-        # (22 de 456 es el borde suavizado de la silueta: el arma pasa por detras de la cabeza)
+        ok(all(v["cara"] <= 6 for v in r), h + ": el golpe entero deja el rostro libre", [(v["id"], v["cara"]) for v in r])
+        # (hasta 6 de 456, por dentro de la silueta. Antes era 22 y contaba el borde suavizado, que cambia aunque el arma pase por detras de la cabeza)
         ok(all(v["toca"] > T for v, T in zip(r, (100, 100, 128, 128, 145, 145, 105, 105))), h + ": en el paso en que cae el daño, la punta ya está adelante", [(v["id"], v["toca"]) for v in r])
         ok(all(v["muneca"] <= .95 for v in r), h + ": en el golpe la muñeca no gira más de lo que gira una muñeca", [(v["id"], round(v["muneca"], 2)) for v in r])
         # ---------- COMO SE TOMA: quieto, usando, caminando (un ciclo entero) y esquivando, con las seis cosas de dos manos ----------

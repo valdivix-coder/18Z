@@ -1,0 +1,155 @@
+{
+ "nota": "Avance por fases (plan/FRENTES.md). Lo dibuja herramientas/frentes.py. `piezas`: las del encargo 7 que entran al juego y no son de las etapas cerradas.",
+ "fecha": "30 de diciembre de 2026",
+ "titulo": "Plan hasta el final del Metro",
+ "piezas": {
+  "listas": 116,
+  "total": 143
+ },
+ "frentes": [
+  {
+   "nombre": "1 · Intro y portada",
+   "tareas": [
+    [
+     "La portada de siempre",
+     1
+    ],
+    [
+     "El paneo por la Alameda",
+     1
+    ],
+    [
+     "Más larga y al compás",
+     1
+    ],
+    [
+     "Todos los luchadores",
+     1
+    ],
+    [
+     "Fluidez medida",
+     1
+    ],
+    [
+     "El agua, del río al título",
+     0
+    ]
+   ],
+   "corto": "Intro"
+  },
+  {
+   "nombre": "2 · Personajes y poderes",
+   "tareas": [
+    [
+     "La Soa Jané",
+     1
+    ],
+    [
+     "El Papito",
+     1
+    ],
+    [
+     "La Abuela",
+     0
+    ],
+    [
+     "La Fiera",
+     0
+    ],
+    [
+     "Franjas de poder",
+     0
+    ],
+    [
+     "Repaso del elenco",
+     0
+    ]
+   ],
+   "corto": "Personajes"
+  },
+  {
+   "nombre": "3 · Reportajes e interferencias",
+   "tareas": [
+    [
+     "Noticieros",
+     1
+    ],
+    [
+     "Cambio de canal",
+     1
+    ],
+    [
+     "Semanario Paranormal",
+     1
+    ],
+    [
+     "Diarios",
+     1
+    ],
+    [
+     "Movimiento y sonido",
+     0
+    ],
+    [
+     "Gestos de El Boris",
+     0
+    ]
+   ],
+   "corto": "Reportajes"
+  },
+  {
+   "nombre": "4 · De la Alameda al Metro",
+   "tareas": [
+    [
+     "Zombies y golpes",
+     1
+    ],
+    [
+     "Jefes",
+     1
+    ],
+    [
+     "Repaso de la Alameda",
+     0
+    ],
+    [
+     "Repaso del Metro",
+     0
+    ],
+    [
+     "Tirones",
+     0
+    ],
+    [
+     "Cierre del Metro",
+     0
+    ],
+    [
+     "De punta a punta con los doce",
+     0
+    ]
+   ],
+   "corto": "Alameda y Metro"
+  },
+  {
+   "nombre": "5 · Revisión y encargo",
+   "tareas": [
+    [
+     "Revisión de todo",
+     0
+    ],
+    [
+     "Encargo para el ilustrador",
+     0
+    ],
+    [
+     "Teléfono real (lo mides tú)",
+     0
+    ]
+   ],
+   "corto": "Revisión"
+  }
+ ],
+ "sigue": "La Abuela",
+ "pendiente": "Pendiente por decisión tuya: Ramadas, Gran Fonda y el final."
+}

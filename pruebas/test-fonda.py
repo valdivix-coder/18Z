@@ -441,7 +441,7 @@ with sync_playwright() as pw:
                 ['pedrito', fonda('pedrito', hp=100, consumos=['corazon', 'arma'])])
     pa.reload(); pa.wait_for_selector('#title.ready')
     pa.tap('#cta'); pa.tap('#goBtn'); pa.wait_for_function("Arena.state.mode==='fight'")
-    pa.wait_for_function("A.song&&A.cue==='fonda'&&A.song.buffer&&A.live()")
+    pa.wait_for_function("A.song&&A.cue==='fonda'&&A.song.buffer&&A.live()&&A.ctx.currentTime>A.origin+.05")      # en el instante cero los dos relojes valen 0 y no se distinguen
     pa.evaluate("window.__ini=1")
     rl = pa.evaluate("probe('[relojTema(),((A.ctx.currentTime-A.origin)%A.song.buffer.duration+A.song.buffer.duration)%A.song.buffer.duration,steps/60]')")
     pa.wait_for_timeout(700)

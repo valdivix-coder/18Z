@@ -138,9 +138,12 @@ with sync_playwright() as pw:
     ok(r == [0, 100, 5], "y al volver a abrir ya no está: no se cobra dos veces", r)
     r = pg.evaluate("""()=>{const S=Alameda.create('lamon',false).safe,q=v=>{Alameda.save('lamon',{...S,index:5,kills:24,comio:v});return Alameda.load('lamon')?.comio;};return [q(true),q('si')??null,q(1)??null,Alameda.load('lamon')!==null];}""")
     ok(r == [True, None, None, True], "un dato raro en el guardado se descarta sin perder la partida", r)
-    r = run(pg, """const o=[];route.papelX=7300;route.papelDe=460;route.papelT=steps;const V=ctx.rotate,g=[];ctx.rotate=function(a){g.push(a);return V.call(this,a);};
-      for(const n of [0,13,26,60]){route.papelT=steps-n;g.length=0;dibujaCaido({x:500,y:430});o.push(g[0]);}route.papelT=null;g.length=0;dibujaCaido({x:500,y:430});o.push(g[0]);ctx.rotate=V;return o""")
-    ok(abs(r[0]) < .01 and -1 < r[1] < -.2 and r[2] == r[3] == r[4] and r[2] < -1.3, "Paco se desploma en vez de aparecer tendido; al recargar ya está en el suelo", r)
+    r = run(pg, """const o=[];route.papelX=7300;route.papelDe=460;route.papelT=steps;const T=Jefes.tiene,V=ctx.rotate,g=[];Jefes.tiene=()=>false;ctx.rotate=function(a){g.push(a);return V.call(this,a);};
+      for(const n of [0,13,26,60]){route.papelT=steps-n;g.length=0;dibujaCaido({x:500,y:430});o.push(g[0]);}route.papelT=null;g.length=0;dibujaCaido({x:500,y:430});o.push(g[0]);ctx.rotate=V;Jefes.tiene=T;return o""")
+    ok(abs(r[0]) < .01 and -1 < r[1] < -.2 and r[2] == r[3] == r[4] and r[2] < -1.3, "Paco se desploma en vez de aparecer tendido; al recargar ya está en el suelo (el cuerpo de respaldo)", r)
+    r = run(pg, """const o=[];route.papelX=7300;route.papelDe=460;const I=Jefes.pinta,g=[];Jefes.pinta=(c,id,n,z)=>{const m=c.getTransform();g.push([id,n,Math.round(m.f/m.d)]);return I(c,id,n,z);};
+      for(const n of [0,13,26,60]){route.papelT=steps-n;g.length=0;dibujaCaido({x:500,y:430});o.push(g[0]);}route.papelT=null;g.length=0;dibujaCaido({x:500,y:430});o.push(g[0]);Jefes.pinta=I;return o""")
+    ok([q[:2] for q in r] == [["paco", 6], ["paco", 7], ["paco", 8], ["paco", 8], ["paco", 8]] and r[0][2] == 460 and r[2][2] == r[4][2] == 430, "B158: parte de pie donde peleaba, se sienta y queda en su sitio; al recargar ya está sentado", r)
 
     # ---------- 4 · los dos jefes del tren ----------
     abre(pg, "linea2", "({...V.create(h,false).safe,index:2,mc:true,hp:40})")

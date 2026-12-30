@@ -1,6 +1,54 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**B157 · El arte del encargo 7, fase 4: la Alameda y sus zombies (29 dic).** Simón: «Sí a las dos, publica la B156 y empieza la fase 4», que incluía al repartidor y a la vendedora de sopaipillas como zombies, y la fachada de la Universidad Católica. **Va en el enlace de pruebas; la pública es la B156.** Plan y porcentaje: [INTEGRACION-7.md](INTEGRACION-7.md): **83 de 157 piezas, 53 %**.
+**B161 · La intro y la portada (29 dic).** Simón: «había cosas que me gustaban del video anterior, como ese paneo que había como por la Alameda […] la pantalla de fondo del título no está muy buena, tiene mucha bandera […] los carteles de antes estaban mucho mejor […] faltan personajes en la intro». **El plan nuevo es [FRENTES.md](FRENTES.md): cinco fases hasta el final del Metro.** **La B161 está publicada para todos (30 dic, `ddacb76`).**
+
+- **La portada es la original** (`assets/portada-02.webp`, copia de `arte/maquetas/intro/intro-frame0.webp`). Los letreros son parte del dibujo, no letra viva. No volver a pegar textos encima. `deTapa` en `inicio.html` dice dónde caen las llamas.
+- **La intro** (`game/intro.js`): cinco planos en nueve compases de la música, 16,8 s. El 3 es el paneo (`assets/intro/alameda-01.mp4`, de `intro60.py`); el 4 y el 5 se arman con `GRILLA` y `p-<id>.webp`. **Un luchador nuevo aparece solo.**
+- **La cinta nace del mismo toque** que parte la intro: un iPhone ahorrando batería no deja correr otra cosa. Si no llega o no la dejan, la cámara avanza sobre la misma lámina. Si no llegan los retratos, se pasa a la portada.
+- **Para partir se baja 1,1 MB**; el paneo (2,8 MB) y los retratos llegan mientras corren los dos primeros planos.
+- Salieron del juego el plano de la horda y el grupo de espaldas, que solo tenía siete. Siguen en `arte/entregas/intro/`.
+- **`sellar.py`** ahora saca su lista del service worker: la intro y los adornos no entraban en la huella desde la B154.
+- **Pruebas:** regresión completa de 72 grupos sobre `f55b3bc`. Pasaron 70. `test-sw` falló con el equipo cargado y pasó sola (69). `test-historia` encontró una falla real: al limpiar la portada se fue la clase `angosta`, que `historia.css` usa para esconder las «z» del Congreso en 16:9. Se repuso (una línea en `inicio.html`) y pasa entera (91). Con ese arreglo se repitió la regresión completa sobre `ddacb76`: **72 de 72 grupos, 5.132 comprobaciones**. Salto B160 → B161: 48 de 48 partidas conservadas. Seis mutaciones caen. Memoria en el Metro: 914 a 927 MB (tope 1.000).
+
+- **Lo que viene de la intro:** el [encargo nº 9](../arte/ENCARGO-9.md), el agua del río al título. Lo tiene que mandar Simón al ilustrador. La rama `arte/encargo-5` ya se baja con `git fetch`: antes este clon no la traía y se informó, por error, que no había novedades.
+
+**B160 · El Papito pelea (29 dic).** Segundo del frente 1: 11 de 20 tareas y 116 de 143 piezas. **Va en el enlace de pruebas; la pública sigue en la B158.**
+
+- **El Papito** entra a `PERSONAJES` con sus trece archivos. Con él, las diez fichas llenan dos filas de cinco.
+- **Pañal sucio** (`DIBUJA.panal` en `game/nuevos.js`, `objeto-papito-01`): sale de la mano, gira con su estela, cae abierto y levanta la nube. **La nube se dibuja detrás de los cuerpos** para no tapar la pelea; por delante solo suben burbujas. El borde punteado sigue siendo exactamente lo que pega. Daño, alcance y los dos segundos no cambiaron.
+- **Esquiva silbando** (`silba` en `inicio.html`): dos notas cortas, sobre el mismo aire de siempre.
+- **`espejo`** en `MARCAS`: desde qué columna se copia el costado sano de la chaqueta. **`CALCE`** ahora también agranda: sus manos vinieron un 7 % más chicas que las del elenco. **`HUNDE`** cierra su cintura en la estocada.
+- **Sus veinte frases las escribí yo** (`voces/papito.json`): **falta que Simón las apruebe**, igual que las de La Soa Jané.
+- `test-gestos` mide arriba y abajo por las filas que se ven, no por un salto fijo de cuatro.
+- **Pruebas:** regresión completa, 72 grupos y 5.133 comprobaciones. Falló una vez `test-fonda` (el reloj del audio, muestreado en el instante cero): se corrigió la espera, no la exigencia. Mutaciones: caen las 11. Memoria en WebKit: Metro 902 MB, tope 1.000. Sello `9f6e01ee3dd9`.
+
+**B159 · La Soa Jané pelea, y el plan por frentes (29 dic).** Simón: «no avances con nada que tenga que ver con las etapas que están cerradas […] Avanza con todo lo que tenga que ver con intro, con reportajes, video, interferencias, personajes, los poderes, las animaciones, fluidez». **Manda [FRENTES.md](FRENTES.md)**: cuatro frentes, 10 de 20 tareas y 103 de 143 piezas. **Va en el enlace de pruebas; la pública es la B158.**
+
+- **La Soa Jané** entra a `PERSONAJES` con sus trece archivos: seis poses, marcha, retrato, cara, cuatro gestos, manos para la carta, cuerpo por piezas para las armas, ocho poses del Guaguazo y su objeto. La campaña, los guardados, el final y la postal la reciben sin cambios.
+- **La receta** para los otros tres está en [LUCHADORES.md](LUCHADORES.md): `python3 arte/maquetas/encargo7/integra.py luchador <id>` hace casi todo.
+- **Guaguazo** (`DIBUJA.guagua` en `game/nuevos.js`, `objeto-soajane-01`): la burbuja gira, se aplasta al pegar, deja su estela y revienta; la guagua cae sentada, aplaude y se va gateando. Sale de las manos y baja a la altura del golpe. Daño, alcance y rebotes son los que se probaron con cuerpo prestado.
+- **La estocada con bate** (`HUNDE` en `game/cuerpos.js`): sus piernas bajan más que las de los demás y se abría un hueco en la cintura; el tronco baja 14 unidades con ellas. Es solo dibujo.
+- **Selección** (`COLS` y `vecino` en `inicio.html`): dos filas que crecen solas; si son impares, la de abajo va centrada. Las flechas a los lados recorren a todos y arriba y abajo cambian de fila.
+- **Sus veinte frases las escribí yo** (`arte/maquetas/encargo7/voces/soajane.json`): **falta que Simón las apruebe.**
+- **Sus manos** (`CALCE` en `herramientas/cuerpo.py`): vinieron un píxel fuera del pivote del elenco y el puño se confundía con la madera de la bazuca. Se calzan al armar la hoja.
+- **Propuesta para el ilustrador:** [ENCARGO-8.md](../arte/ENCARGO-8.md), la selección en tres filas de cuatro, de fierro y asfalto. **No se dibuja ni se programa hasta que Simón la apruebe.** La Camilita no tiene casilla: serían trece.
+- «Ganaste con» cuenta ahora sobre ocho.
+- **Pruebas:** nueva `test-luchadores` (24). Al día las que contaban ocho luchadores. Regresión completa: 72 grupos y 5.019 comprobaciones (`test-sw` y `test-ruta` fallaron una vez con el equipo cargado y pasaron solas). Mutaciones: caen 14 de 15; la otra es equivalente, porque con las poses cargadas ese camino no corre. Memoria en WebKit: Metro 910 MB, tope 1.000. Sello `60b64330204a`.
+- **Sin verificar:** un teléfono real.
+
+**B158 · El arte del encargo 7, fase 5: los jefes y los cierres (29 dic).** Simón: «Sí, traspasa a la versión estable y continúa y aprueba lo que ya pasamos». **Publicada en `main` el 29 de diciembre, con autorización de Simón** («Sí, publica el enlace estable y no avances con nada que tenga que ver con las etapas que están cerradas»). Plan y porcentaje en [INTEGRACION-7.md](INTEGRACION-7.md): 90 de 157 piezas, 57 %.
+
+- **Cuerpos propios** (`CUERPOS`, `POSE_DE` y `cuerpo` en `game/jefes.js`): Paco, El Emperador, La Vieja Lucía, el agente y la seguidora dejan de ser el zombie de traje repintado. **La pose la manda el estado del combate y ninguna regla la mira:** `test-jefes` compara la pelea paso a paso con y sin las hojas y sale idéntica. Miden lo de siempre: 212, 236 y 182.
+- **No se inclinan dos veces:** el aviso, la carga y el cansancio ya vienen dibujados. Tampoco se dibuja encima el escudo ni la sartén de antes.
+- **Paco vencido** se sienta con la carta en la mano. Cuando la carta planea al suelo ya no la tiene: `sin_carta` en `integra.py` tapa el papel con el negro del chaleco. Es el único retoque a un dibujo entregado.
+- **El relevo:** la sartén cae sobre la gorra, y mientras Lucía entra, El Emperador se va de espaldas (`seVa`, solo dibujo: el rival ya no existe). Lucía vencida queda de rodillas en los mismos 22 pasos. **Los noticieros y la viñeta del final no se tocaron.**
+- **Cierres** (`FONDOS` en `demo.js`, `data-fondo` en `historia.css`): la boca del Metro, la bajada en Parque O'Higgins y la entrada de la Fonda. Cuentas, botones y guardado, iguales. La Gran Fonda no está en la lista a propósito.
+- **Respaldo:** si una hoja no llega vuelve el cuerpo repintado, que por eso sigue en el código. Cada hoja se carga en su etapa y se suelta al salir (`Jefes.trae`, `soloDe`).
+- **Se integra con** `python3 arte/maquetas/encargo7/integra.py jefes`.
+- **Pruebas:** nueva `test-jefes` (32). `test-energia`, al día: mide la caída de Paco con el dibujo nuevo y con el de respaldo. 19 mutaciones, todas caen; por tres hubo que reforzar la prueba. Regresión completa: 71 suites, 4.893 comprobaciones. `test-medicion` se enganchaba al texto de una línea que cambió, y se puso al día. `test-sw` y `test-voces` fallaron en la corrida con el equipo sobrecargado (se corrían otras pruebas a la vez) y pasan solas; `test-sw` además apagaba el servidor sin esperar a que terminara la descarga, y ahora espera. **Memoria en WebKit,** todas las etapas en una sesión: la Fonda baja de 957 a 876 MB, porque ya no se repintan cuatro lienzos; el peor caso pasa a ser el Metro, 900 (tope 1.000). Salto en el mismo sitio desde la B157: 48 de 48 partidas guardadas se abren iguales. En pruebas: BUILD 158, sello `bf92512ed723`.
+- **Sin verificar:** un teléfono real.
+
+**B157 · El arte del encargo 7, fase 4: la Alameda y sus zombies (29 dic).** Simón: «Sí a las dos, publica la B156 y empieza la fase 4», que incluía al repartidor y a la vendedora de sopaipillas como zombies, y la fachada de la Universidad Católica. **Publicada en `main` el 29 de diciembre, con autorización de Simón** («Sí, traspasa a la versión estable y continúa y aprueba lo que ya pasamos»): quedan aprobadas las fases 1 a 4. Antes se comprobó el salto en el mismo sitio: 48 de 48 partidas guardadas en la B156 se abren iguales. Plan y porcentaje: [INTEGRACION-7.md](INTEGRACION-7.md): **83 de 157 piezas, 53 %**.
 
 - **Fachadas** (`views` en `game/stages.js`): la Universidad de Chile con Andrés Bello y San Francisco, con sus colores de verdad. **La Católica va entre el GAM y la plaza (6560 a 7110) sin alargar la calle:** la plaza ocupaba 1.520 unidades con un dibujo de 1.090, y ahí cupo. No se movió ninguna pelea ni hay partidas que migrar. El poste de la Católica dice Portugal; el del GAM, José R. Gutiérrez.
 - **A lo lejos:** la Torre Entel, la Virgen del San Cristóbal y la torre del oriente están pintadas dentro del fondo, detrás de los edificios. No cuestan memoria ni cálculo.

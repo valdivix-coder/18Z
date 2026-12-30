@@ -1,26 +1,16 @@
 {
- "fecha": "29 de diciembre de 2026",
- "aqui": "Alameda",
- "titulo": "La Alameda y sus zombies",
+ "fecha": "30 de diciembre de 2026",
+ "titulo": "La intro y la portada, de vuelta",
  "hecho": [
-  "La Católica, la Chile y San Francisco de verdad. Al fondo, la Entel y la Virgen.",
-  "Micro, choque, fonda volcada y ocho puestos del ilustrador.",
-  "Dos zombies nuevos: el repartidor y la de las sopaipillas. El oficinista y el obrero, con seis poses.",
-  "El daño, los tiempos y el largo de la calle no cambiaron."
+  "Vuelve la portada de siempre, con sus letreros pintados y sin las banderas grandes.",
+  "Vuelve el paneo por la Alameda, completo y a 60 cuadros.",
+  "La intro presenta a los diez luchadores. Quien entre al juego aparece solo.",
+  "Dura 17 segundos en vez de 7, al compás de la música. Se salta con un toque.",
+  "Encargo nº 9 listo para el ilustrador: el agua contaminada, del Mapocho al título."
  ],
- "ahora": "B157 en el enlace de pruebas. La pública es la B156. Arte nuevo dentro del juego: 53 %.",
- "falta": {
-  "cod": "",
-  "arte": "Tres fases de arte por meter al juego. Siguen los jefes y los cierres.",
-  "tel": "Seis mediciones en iPhone y Android: ahora con un botón."
- },
- "probar": "Recorre la Alameda completa. Fíjate en la vitrina de los volantines y en los que están tirados.",
- "enlace": "https://18-z-pruebas.vercel.app/",
- "boton": "JUGAR B157",
- "pausa": "La Camilita. Los cuatro luchadores nuevos ya están dibujados y entran en la fase 7.",
- "cerradas": [
-  "Ramadas",
-  "Gran Fonda"
- ],
- "fondo": []
+ "ahora": "B161 publicada para todos. Se sumaron dos tareas: el agua en la intro y las franjas de poder. Van 13 de 28, 46 %.",
+ "probar": "Ábrelo de cero y mira la intro completa, con sonido.",
+ "enlace": "https://18-z.vercel.app/",
+ "boton": "JUGAR B161",
+ "pausa": "Ramadas, Gran Fonda, el final y La Camilita, por decisión de Simón."
 }

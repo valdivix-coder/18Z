@@ -1,5 +1,7 @@
 # 18Z · Pedido suelto · El Boris de espaldas, para el final de la intro
 
+> **Ya no hace falta (B161, 29 dic 2026).** El grupo del final de la intro ahora se arma con los retratos de todos los que se pueden elegir. No dibujar.
+
 **Autorizado por Simón (29 dic 2026).** En el último plano de la intro salen siete luchadores de espaldas, mirando a la horda. Falta El Boris. Este pedido es una excepción a la regla de siempre: su arte lo hace Claude, y el arbolito sigue sin tocarse.
 
 ## Qué se pide

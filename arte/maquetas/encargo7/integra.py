@@ -2,11 +2,13 @@
 """Del encargo nº 7 al juego: reduce, recorta y escribe los recortes de lo que entregó el ilustrador.
 
     python3 arte/maquetas/encargo7/integra.py poderes      # fase 1 (B153): las poses de cinco poderes, las madejas, los fajos y las cartas
-    python3 arte/maquetas/encargo7/integra.py intro        # fase 2 (B154): la apertura en piezas, y la portada
+    python3 arte/maquetas/encargo7/integra.py intro        # fase 2 (B154, B161): los planos dibujados de la apertura
     python3 arte/maquetas/encargo7/integra.py seleccion    # fase 2 (B154): el escenario de la selección y los iconos de poder
     python3 arte/maquetas/encargo7/integra.py patrio       # fase 2 (B154): banderas, guirnaldas, volantines, adornos y comida
     python3 arte/maquetas/encargo7/integra.py historia     # fase 3 (B155): noticieros, cambio de canal, vitrina, Semanario, diarios y gestos
     python3 arte/maquetas/encargo7/integra.py calle        # fase 4 (B157): fachadas, lo que quedó botado en la Alameda, los vecinos, los golpes y quién se levanta
+    python3 arte/maquetas/encargo7/integra.py jefes        # fase 5 (B158): Paco, El Emperador, La Vieja Lucía, su gente y los tres cierres de etapa
+    python3 arte/maquetas/encargo7/integra.py luchador soajane    # fase 7 (B159): un luchador nuevo entero, de sus trece archivos al juego
 
 Lee `arte/entregas/`, escribe `assets/` y las tablas entre marcas de `game/`. No dibuja nada: si el ilustrador corrige una hoja, se cambia el PNG, se corre
 de nuevo y sube el número del nombre, porque los teléfonos guardan el arte por nombre. Las herramientas son las del encargo nº 5."""
@@ -69,7 +71,8 @@ def poderes():
 
 
 def intro():
-    """Los cuatro planos de la apertura, en piezas sueltas para que cada una se mueva sola (B154). 810 px de alto: 1,5 por unidad del juego.
+    """Los planos dibujados de la apertura, en piezas sueltas para que cada una se mueva sola (B154). Desde la B161 el tercero es el paneo por la Alameda
+    (`arte/maquetas/intro/intro60.py`), y el elenco sale de sus retratos: el plano 3 y el grupo de espaldas, que solo tenía siete, quedan en `arte/entregas/`. 810 px de alto: 1,5 por unidad del juego.
     Escribe la tabla de game/intro.js: [archivo, x, y, ancho, alto] en unidades, con el origen en la esquina del dibujo de 1280 x 540."""
     from PIL import ImageDraw
     K = .6; T = {}; os.makedirs(A + "intro", exist_ok=True)
@@ -78,7 +81,7 @@ def intro():
         b = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox(); r = reduce_(im.crop(b), K); guarda(r, f"intro/{nombre}-01", q); T[nombre] = [round(v * .4, 1) for v in (x + b[0], y + b[1], b[2] - b[0], b[3] - b[1])]
     def parte(im, poligono):
         m = Image.new("L", im.size); ImageDraw.Draw(m).polygon(poligono, fill=255); a = np.asarray(im).copy(); d = a.copy(); m = np.asarray(m) > 0; a[~m, 3] = 0; d[m, 3] = 0; return Image.fromarray(a, "RGBA"), Image.fromarray(d, "RGBA")
-    for n in (1, 2, 3, 4): lleno(f"intro/{n}-fondo.png", f"intro/{n}-fondo-01")
+    for n in (1, 2, 4): lleno(f"intro/{n}-fondo.png", f"intro/{n}-fondo-01")
     pieza("tejados", abre("intro/1-medio.png")); f = abre("intro/1-frente.png"); B = abre("patrio/banderas.png")      # la bandera de este plano es la de `patrio/banderas` al 88 %: flamea con sus tres cuadros
     w, h = 870, 660; W = Image.new("RGBA", (3 * w, h))
     for i in (1, 2, 3): W.alpha_composite(reduce_(B.crop((i * 1024, 0, i * 1024 + 1024, 737)), .88).crop((0, 0, w - 0, 649)), ((i - 1) * w, 0))
@@ -89,9 +92,7 @@ def intro():
     for g, c in ((13, "#1a1423"), (6, "#fff3a6")): d.line([(2555, 614), (2622, 504)], fill=c, width=g)
     pieza("nudo", n)
     zombie, pareja = parte(abre("intro/2-medio.png"), [(2700, 0), (2700, 1350), (2316, 1350), (2306, 1320), (2281, 1270), (2256, 1210), (2231, 1160), (2221, 1130), (2196, 1060), (2171, 1008), (2134, 982), (2086, 972), (2082, 940), (2064, 900), (2064, 0)]); pieza("oficinista", zombie); pieza("pareja", pareja)
-    pieza("quiosco", abre("intro/2-frente.png")); pieza("horda", abre("intro/3-medio.png")); m = abre("intro/3-frente.png"); pieza("manoizq", m.crop((0, 0, 1600, 1350))); pieza("manoder", m.crop((1600, 0, 3200, 1350)), 1600)
-    pieza("muro", abre("intro/4-medio.png")); pieza("grupo", abre("intro/4-frente.png")); escribe("game/intro.js", "piezas", "const T=" + tabla(T) + ";")
-    lleno("intro/portada.png", "portada-01")
+    pieza("quiosco", abre("intro/2-frente.png")); pieza("muro", abre("intro/4-medio.png")); escribe("game/intro.js", "piezas", "const T=" + tabla(T) + ";")
     print("total", sum(os.path.getsize(A + "intro/" + q) for q in os.listdir(A + "intro")) // 1024, "KB")
 
 
@@ -170,6 +171,7 @@ def historia():
         if q in GESTOS: T[q] = {p: n for n, l in GESTOS[q].items() for p in l.split()}
         else: T[q] = {c["id"] + ("+" if c.get("vioTele") else ""): [c["celda"], c["texto"]] for c in json.load(open(f"{E}{q}/comentarios.json"))["comentarios"]}
         assert len(T[q]) == 20, q
+    for f in sorted(os.listdir(os.path.join(AQUI, "voces"))): T[f[:-5]] = json.load(open(os.path.join(AQUI, "voces", f)))      # los luchadores nuevos: caras y frases propias
     escribe("game/historia.js", "voces", "const VOCES=" + json.dumps(T, ensure_ascii=False, separators=(",", ":")).replace("},", "},\n    ") + ";")
 
 
@@ -234,6 +236,84 @@ def calle():
     G, U = junta(P, 900); guarda(G, "golpes-01", 84); escribe("game/laminas.js", "levanta", "const V={" + ",".join(n + ":" + tabla(l) for n, l in {**T, **U}.items()) + "};")
 
 
+def sin_carta(c):
+    """La octava pose de Paco sin el papel: en el juego la carta planea hasta la vereda y ahí se recoge, y no puede estar en los dos lados. Tapa el papel con el
+    negro del chaleco que tiene al lado, siguiendo el cuello; la mano y todo lo demás quedan como vinieron."""
+    from PIL import ImageDraw, ImageFilter
+    c = c.copy(); z = 4; M = Image.new("L", (c.width * z, c.height * z)); d = ImageDraw.Draw(M); q = [(322, 383), (361, 380), (398, 441), (393, 446), (349, 445), (317, 396)]
+    d.polygon([(x * z, y * z) for x, y in q], fill=255); M = M.resize(c.size, Image.LANCZOS)
+    P = Image.new("RGBA", c.size, "#2f2929"); e = ImageDraw.Draw(P); e.line([(338, 384), (371, 442)], fill="#453c3b", width=6); e.line([(352, 384), (384, 436)], fill="#0d0a0b", width=4); e.line([(324, 398), (352, 442)], fill="#0d0a0b", width=4)
+    c.paste(P.filter(ImageFilter.GaussianBlur(.8)), (0, 0), M); return c
+
+
+def jefes():
+    """Nueve poses de Paco (la última es la octava sin la carta), ocho de cada jefe, tres de cada refuerzo y las dos de la sartén. Los pies, en (384, 600); de pie miden 480 px,
+    que en el juego son 212 (Paco), 236 (los jefes) y 182 (los refuerzos): los mismos altos de antes, para que nada quede más cerca ni más lejos. La sartén es solo de la escena."""
+    celda = lambda im, i: im.crop((i % 4 * 768, i // 4 * 640, i % 4 * 768 + 768, i // 4 * 640 + 640)); T = {}
+    def lamina(nombre, lista, ancho):      # lista: (serie, celda, unidades de 480 px, densidad)
+        P = [(s, *recorte(c, d * u / 480, d, (.5, 600 / 640))) for s, c, u, d in lista]; H, t = junta(P, ancho); guarda(H, nombre, 86); T.update(t)
+    paco, emp, luc, gen = (abre("jefes/" + n + ".png") for n in ("paco", "emperador", "lucia", "gente")); L = [celda(paco, i) for i in range(8)]; L.append(sin_carta(L[7])); DJ = round(480 / 236, 3)
+    lamina("paco-01", [("paco", c, 212, 2.17) for c in L], 1500)
+    lamina("emperador-01", [("emperador", celda(emp, i), 236, DJ) for i in range(8)], 1500)
+    lamina("lucia-01", [("lucia", celda(luc, i), 236, DJ) for i in range(8)], 1300)
+    lamina("gente-01", [(("agente", "seguidora")[i // 3], celda(gen, i), 182, 2.17) for i in range(6)] + [("relevo", celda(gen, i), 236, DJ) for i in (6, 7)], 1500)
+    escribe("game/jefes.js", "cuerpos", "const CUERPOS={" + ",".join(k + ":" + tabla(v) for k, v in T.items()) + "};")
+    for n in ("alameda", "metro", "ramadas"):      # el fondo del cierre: la acción va arriba y a la derecha, y la interfaz encima de lo oscuro
+        im = abre("narrativa/cierre-" + n + ".png").convert("RGB"); im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS).save(A + "cierre-" + n + "-01.webp", quality=80, method=6); print("cierre-" + n, os.path.getsize(A + "cierre-" + n + "-01.webp") // 1024, "KB")
+
+
+NUEVOS = {"soajane": dict(alto=482, objeto="guagua"), "papito": dict(alto=510, objeto="panal")}      # `alto`: el del retrato en la selección, por tamaño de cabeza (la banda va de 470 a 530)
+
+
+def luchador(q):
+    """Un luchador nuevo entero (B159). Lo que no sale solo: sus marcas en `herramientas/cuerpo.py` (MARCAS, CINTURA), sus puños en `game/cuerpos.js` (MANOS, APOYO)
+    y su línea en `atlas`, `offsets`, `PASOS`, `PUNO`, `CASCO`, `LAMINA` y la voz de `demo.js`. La receta, paso a paso, en plan/LUCHADORES.md."""
+    import re, shutil, subprocess
+    N = NUEVOS[q]; D = E + q + "/"; correr = lambda *a: subprocess.run([sys.executable, *a], cwd=RAIZ, check=True)
+    correr("herramientas/hoja.py", "convertir", q)
+    for a, b in (("arena-", "combate-"), ("camina-", "camina-")): shutil.move(D + a + q + ".webp", A + b + q + ".webp")
+    for f in ("caminar.gif", "vista.png"): os.path.exists(D + f) and os.remove(D + f)
+    print(open(D + "cajas.txt").read()); os.remove(D + "cajas.txt")
+    correr("herramientas/cuerpo.py", "--piezas", q, "01")
+    r = Image.open(D + "retrato.png").convert("RGBA"); r = r.crop(r.getchannel("A").point(lambda v: 255 if v > 6 else 0).getbbox()); h = round(N["alto"] * 1.512); k = h / r.height; p = reduce_(r, k)
+    guarda(p, "p-" + q); print(f'  w:{round(p.width / 1.512)}, h:{N["alto"]}')
+    guarda(reduce_(Image.open(D + "cara.png").convert("RGBA"), 200 / 800), "f-" + q, 90)
+    Image.open(D + "nota.png").convert("RGBA").resize((793, 496), Image.LANCZOS).save(f"{A}vispera/nota-{q}.webp", quality=88, method=6)
+    g = Image.open(D + "gestos.png").convert("RGB")
+    for i in range(4): guarda(g.crop((i * 512, 0, i * 512 + 512, 512)).resize((192, 192), Image.LANCZOS).crop((0, 0, 192, 163)), f"gestos/{q}-{i + 1}-01", 90)
+    marcas = lambda archivo, marca, objeto: json.loads(re.sub(r"(\w+):", r'"\1":', re.search(rf"/\*{marca}\*/const \w+=(.*?);?/\*fin\*/", open(os.path.join(RAIZ, archivo), encoding="utf-8").read(), re.S)[1].rstrip(";")))
+    H, t = hoja(abre(q + "/poder.png"), (4, 2), (768, 640), (384, 600), 440 / 177, 2.17, range(8), 1700); guarda(H, f"pose-{q}-01"); P = marcas("game/laminas.js", "poses", "P"); P[q] = t
+    escribe("game/laminas.js", "poses", "const P={" + ",".join(k + ":" + tabla(v) for k, v in P.items()) + "};")
+    O = OBJETOS[N["objeto"]](q); H, T = junta(O, 1100); guarda(H, f"objeto-{q}-01"); print(H.size, {k: len(v) for k, v in T.items()})
+    V = json.loads(re.search(r"/\*voces\*/const VOCES=(.*?);/\*fin\*/", open(os.path.join(RAIZ, "game/historia.js"), encoding="utf-8").read(), re.S)[1]); V[q] = json.load(open(os.path.join(AQUI, "voces", q + ".json"))); assert len(V[q]) == 20
+    escribe("game/historia.js", "voces", "const VOCES=" + json.dumps(V, ensure_ascii=False, separators=(",", ":")).replace("},", "},\n    ") + ";")
+    escribe("game/nuevos.js", N["objeto"], "const " + N["objeto"].upper() + "={" + ",".join(k + ":" + tabla(v) for k, v in T.items()) + "};")
+
+
+def _guagua(q):
+    """La burbuja mide 74 unidades, como la que se probó. La estela viene a 2,5 px por unidad y se ancla en el centro de su aro, que es donde va la burbuja."""
+    D = 2.2; o = abre(q + "/objeto.png"); e = abre(q + "/poder-efecto.png"); c = lambda im, i, w, h: im.crop((i % 4 * w, i // 4 * h, i % 4 * w + w, i // 4 * h + h)); k = 74 / 416; L = []
+    for i in range(6): L.append(("burbuja", *recorte(c(o, i, 512, 512), k * D, D)))
+    for i, n in ((6, "sentada"), (7, "gatea")): L.append((n, *recorte(c(o, i, 512, 512), 62 / 411 * D, D, (.5, 455 / 512))))
+    for i, (x, y) in enumerate(((225, 444), (339, 419), (523, 398), (705, 425), (765, 448), (744, 453), (695, 450), (621, 474))): L.append(("estela", *recorte(c(e, i, 1024, 640), D / 2.5, D, (x / 1024, y / 640))))
+    return L
+
+
+def _panal(q):
+    """El pañal mide 44 unidades en el aire, algo más que en la mano. En las cuatro del vuelo gira el pañal y no su olor: se ancla en el centro del pañal. La nube, 150 de ancho.
+    La estela viene a 2,5 px por unidad y se ancla en su punta, que es donde va el pañal. Del suelo solo se usan las burbujas: el borde de lo que pega lo dibuja el juego."""
+    D = 2.2; o = abre(q + "/objeto.png"); e = abre(q + "/poder-efecto.png"); c = lambda im, i, w, h: im.crop((i % 4 * w, i // 4 * h, i % 4 * w + w, i // 4 * h + h)); k = 44 / 270; L = []
+    for i, (x, y) in enumerate(((305, 300), (262, 275), (285, 285), (278, 275))): L.append(("vuelo", *recorte(c(o, i, 512, 512), k * D, D, (x / 512, y / 512))))
+    L.append(("abre", *recorte(c(o, 4, 512, 512), 84 / 423 * D, D, (256 / 512, 400 / 512))))
+    for i, y in ((5, 338), (6, 406), (7, 355)): L.append(("nube", *recorte(c(o, i, 512, 512), 150 / 435 * D, D, (.49, y / 512))))
+    for i, (x, y) in enumerate(((232, 260), (322, 244), (454, 312), (604, 470))): L.append(("estela", *recorte(c(e, i, 1024, 640), D / 2.5, D, (x / 1024, y / 640))))
+    for i, y in ((5, 532), (6, 532), (7, 532)): h = c(e, i, 1024, 640); h.paste((0, 0, 0, 0), (0, y, 1024, 640)); L.append(("gotas", *recorte(h, D / 2.5, D, (678 / 1024, 580 / 640))))
+    return L
+
+
+OBJETOS = {"guagua": _guagua, "panal": _panal}
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["poderes"]: poderes()
     elif sys.argv[1:2] == ["intro"]: intro()
@@ -241,4 +321,6 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["patrio"]: patrio()
     elif sys.argv[1:2] == ["historia"]: historia()
     elif sys.argv[1:2] == ["calle"]: calle()
+    elif sys.argv[1:2] == ["jefes"]: jefes()
+    elif sys.argv[1:2] == ["luchador"]: luchador(sys.argv[2])
     else: print(__doc__)

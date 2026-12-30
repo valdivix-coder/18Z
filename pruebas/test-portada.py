@@ -10,8 +10,8 @@ async def main():
         await pg.wait_for_function('vid.currentTime>0')
         await pg.wait_for_function('!!A.song && vid.currentTime>.45')
         ok(await pg.evaluate('Math.abs(A.ctx.currentTime-A.origin-vid.currentTime)<.20'),"reloj del prólogo")
-        ok(await pg.evaluate('Math.abs(vid.duration-7.467)<.03'),"duración de apertura")
-        await pg.wait_for_function('A.golpeHasta>0',timeout=13000)
+        ok(await pg.evaluate('Math.abs(vid.duration-16.8)<.03'),"duración de apertura")
+        await pg.wait_for_function('A.golpeHasta>0',timeout=24000)
         await pg.wait_for_timeout(500)
         ok(await pg.evaluate("A.cue==='cenizas' && A.track.gain.value<.36 && A.golpeHasta>A.ctx.currentTime"),"la música cede al golpe del logo")
         await pg.wait_for_function("A.golpeHasta<A.ctx.currentTime && A.track.gain.value>.60",timeout=6000)
@@ -28,14 +28,13 @@ async def main():
               return box('logoWrap').bottom<box('cta').top && box('listen').bottom<=innerHeight &&
                 box('listen').top>box('cta').bottom && box('listen').right<box('roster').left && box('credits').right<box('listen').left;
             }"""),"sin solapamiento",w)
-            # B154 · los cuatro lienzos del dibujo: letra viva que cabe en su tela y no se mete debajo del logo ni de los botones
-            r=await pg.evaluate("""()=>{const e=stage.getBoundingClientRect(),z=e.width/STAGE_W,u=x=>{const q=x.getBoundingClientRect();return [(q.left-e.left)/z,(q.top-e.top)/z,(q.right-e.left)/z,(q.bottom-e.top)/z]};
-              return {W:STAGE_W,l:[...document.querySelectorAll('.lienzo')].map(x=>{const R=document.createRange();R.selectNodeContents(x);const g=x.style.transform;x.style.transform='none';const a=x.getBoundingClientRect(),t=R.getBoundingClientRect(),cabe=t.left>=a.left+2*z&&t.right<=a.right-2*z&&t.top>=a.top-1&&t.bottom<=a.bottom+1;x.style.transform=g;
-                return {dice:x.innerText.replace(/\\s+/g,' ').trim()||x.textContent,cabe,caja:u(x),ve:getComputedStyle(x).visibility==='visible'}}),cta:u(cta),roster:u(roster),foto:u(still)}}""")
-            ok([q['dice'] for q in r['l']][:3]==['SANTIAGO RESISTE','CHILE NO SE RINDE','YO PREFIERO EL CAOS A ESTA REALIDAD TAN CHARCHA'] and r['l'][3]['dice']=='ZOMBIE PAL QUE LEE',"los lienzos dicen lo que pidió Simón",[q['dice'] for q in r['l']])
-            ok(all(q['cabe'] for q in r['l']),"y lo que dicen cabe en su tela",w)
-            ok(all(q['caja'][0]>-2 and q['caja'][2]<r['W']+2 for q in r['l'] if q['ve']) and [q['ve'] for q in r['l']]==[True]*3+[r['W']>=1080],"el que se lee está entero en la pantalla; el que se corta queda en blanco",r)
-            ok(r['foto'][0]<=0 and r['foto'][2]>=r['W'],"y la portada llena la pantalla de borde a borde",r['foto'])
+            # B161 · la portada es la de siempre, con sus letreros pintados en la escena: se leen enteros y ningún botón los tapa. [x0, y0, x1, y1] del dibujo
+            r=await pg.evaluate("""()=>{const e=stage.getBoundingClientRect(),z=e.width/STAGE_W,W=STAGE_W,u=x=>{const q=x.getBoundingClientRect();return [(q.left-e.left)/z,(q.top-e.top)/z,(q.right-e.left)/z,(q.bottom-e.top)/z]};
+              const k=Math.max(W/still.naturalWidth,540/still.naturalHeight),w=still.naturalWidth*k,h=still.naturalHeight*k,[px,py]=getComputedStyle(still).objectPosition.split(' ').map(v=>parseFloat(v)/100),L={santiago:[.063,.053,.207,.297],chile:[.073,.22,.173,.41],caos:[.093,.475,.2,.635]};
+              return {W,src:still.src.split('/').pop(),pega:document.querySelectorAll('.lienzo').length,l:Object.values(L).map(q=>[(W-w)*px+q[0]*w,(540-h)*py+q[1]*h,(W-w)*px+q[2]*w,(540-h)*py+q[3]*h]),bot:[cta,roster,credits,listen].map(u),llena:w>=W-.1&&h>=540-.1}}""")
+            pisa=lambda a,b:a[0]<b[2] and b[0]<a[2] and a[1]<b[3] and b[1]<a[3]
+            ok(r['src']=='portada-02.webp' and r['pega']==0 and r['llena'],"la portada de siempre llena la pantalla, sin letreros pegados encima",[w,r['src']])
+            ok(all(q[0]>=0 and q[1]>=0 and q[2]<=r['W'] and q[3]<=540 and not any(pisa(q,b) for b in r['bot']) for q in r['l']),"«Santiago resiste», «Chile no se rinde» y «Yo prefiero el caos» se ven enteros",[w,r['l'],r['bot']])
         await pg.click('#listen')
         ok(await pg.locator('#tracks button').count()==6,"seis pistas")
         for name in ['elenco','tunel','ramadas','fonda','cerro','cenizas']:

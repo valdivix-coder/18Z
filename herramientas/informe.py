@@ -2,7 +2,7 @@
 """Informe ejecutivo de UNA pagina en PDF: la ruta del proyecto como un recorrido.
 
 Simon lo pidio al cierre de CADA entrega: que se hizo, en que estamos y que falta, de un vistazo.
-Los avances salen de la tabla de avance.py (la misma del tablero) y lo propio de la entrega, de
+Los avances salen de plan/frentes.json (el mismo plan del grafico) y lo propio de la entrega, de
 plan/entrega.json, asi que el informe no puede contradecir al plan.
 
     python3 herramientas/informe.py salida.pdf
@@ -16,24 +16,12 @@ T, H, L, O, F, A = "#120e23", "#fff6e3", "#b6ee2c", "#f0ad1e", "#d92f55", "#2a6f
 e = html.escape
 b64 = lambda r: base64.b64encode(open(os.path.join(RAIZ, r), "rb").read()).decode()
 
-def paradas():
-    P = avance.PLAN
-    base = (P[0][1] + P[1][1])
-    orden = [("Base y demo", base)] + [(n, t) for (_, t), n in zip(P[2:], ["En teléfono", "Alameda", "Metro", "Ramadas", "Gran Fonda", "Refuerzos"], strict=True)]
-    return orden
+PLAN = json.load(open(os.path.join(RAIZ, "plan", "frentes.json"), encoding="utf-8"))      # B161: el mismo plan que el grafico. Antes contaba la tabla antigua y los dos decian porcentajes distintos
 
-def canal(t):
-    if t[2] == "Simón": return "tel"
-    return "arte" if t[0].endswith("jugable") else "cod"
+def paradas(): return [(f.get("corto", f["nombre"]), f["tareas"]) for f in PLAN["frentes"]]
+def canal(t): return "tel" if "(" in t[0] else "cod"
 
-CORTO = {"Cinco arranques fríos y cinco calientes en iPhone": "Arranque iPhone", "Lo mismo en un Android de gama media": "Arranque Android",
- "Póster antes de 1,5 s, medido en aparato": "Póster en 1,5 s", "Pelea en menos de 3 s, medido en aparato": "Pelea en 3 s",
- "60 fps en gama media, 30 en modo reducido": "60 cuadros/seg.", "Errores al volver de segundo plano, en aparato": "Volver a la app",
- "Diarios y noticieros que se leen y se comentan": "Diarios", "Saco de lingotes de CODELKO": "Saco de CODELKO", "El bailarín de rojo y azul baja a ayudar": "El bailarín", "Los chinchineros espantan a los zombis": "Chinchineros", "El Papito jugable": "El Papito",
- "La Camilita jugable": "La Camilita", "La Abuela jugable": "La Abuela", "La Fiera jugable": "La Fiera",
- "Las tres armas en los siete cuerpos": "Armas en siete cuerpos", "Al omitir el diálogo solo Lucía ataca": "Duelo con La Vieja Lucía",
- "Victoria y final oscuro con registros separados": "Victoria y final", "Metro: MC Zombie, conductor y frenada": "Jefe del Metro"}
-COL = {"cod": A, "arte": F, "tel": O}
+COL = {"cod": A, "tel": O}
 
 def ruta(d):
     ps = paradas(); X0, X1, Y = 78, 1000, 92; paso = (X1 - X0) / len(ps); s = []
@@ -44,7 +32,7 @@ def ruta(d):
         a = xs[i]; b = a + paso * k
         s.append(f'<path d="M{a} {Y}H{b}" stroke="{T}" stroke-width="16"/><path d="M{a} {Y}H{b}" stroke="{L}" stroke-width="9"/>')
     for i, (n, t) in enumerate(ps):
-        x = xs[i]; h = sum(q[1] for q in t); cerrada = n in d.get("cerradas", []); lleno = h == len(t) and not cerrada; aqui = n == d["aqui"]      # cerrada: hecha, pero no se ofrece todavia a quien juega (B138)
+        x = xs[i]; h = sum(q[1] for q in t); cerrada = n in d.get("cerradas", []); lleno = h == len(t) and not cerrada; aqui = t is next((u for _, u in ps if not all(v[1] for v in u)), None)      # cerrada: hecha, pero no se ofrece todavia a quien juega (B138)
         s.append(f'<circle cx="{x}" cy="{Y}" r="19" fill="{L if lleno else H}" stroke="{T}" stroke-width="5"/>')
         if lleno: s.append(f'<path d="M{x-8} {Y}l6 7 11 -13" fill="none" stroke="{T}" stroke-width="5"/>')
         s.append(f'<text x="{x-19}" y="{Y+46}" class="bg" font-size="14.5">{e(n)}</text>')
@@ -54,28 +42,24 @@ def ruta(d):
         for q in t:
             if q[1]: continue
             c = COL[canal(q)]
-            s.append(f'<circle cx="{x-14}" cy="{y-4}" r="4.5" fill="none" stroke="{c}" stroke-width="2.6"/><text x="{x-4}" y="{y}" font-size="12.6" fill="{T}">{e(CORTO.get(q[0], q[0].replace(" jugable", "")+(" jugable" if "jugable" in q[0] else "")))}</text>')
+            s.append(f'<circle cx="{x-14}" cy="{y-4}" r="4.5" fill="none" stroke="{c}" stroke-width="2.6"/><text x="{x-4}" y="{y}" font-size="12.6" fill="{T}">{e(q[0].split(" (")[0])}</text>')
             y += 21
         if cerrada: s.append(f'<text x="{x-19}" y="{Y+86}" font-size="12.6" font-weight="700" fill="{F}">En desarrollo</text><text x="{x-19}" y="{Y+104}" font-size="12.6" fill="#5a5168">Cerrada por ahora</text>')
-        elif h == len(t): s.append(f'<text x="{x-19}" y="{Y+86}" font-size="12.6" fill="{F if n in d.get("fondo", []) else "#5a5168"}">{"Fondo provisional" if n in d.get("fondo", []) else "Tramo cerrado"}</text>')
+        elif h == len(t): s.append(f'<text x="{x-19}" y="{Y+86}" font-size="12.6" fill="{F if n in d.get("fondo", []) else "#5a5168"}">{"Fondo provisional" if n in d.get("fondo", []) else "Fase terminada"}</text>')
         if aqui:
-            m = x if n in d.get("fondo", []) or d["falta"].get("arte") or i + 1 < len(ps) and ps[i + 1][0] in d.get("cerradas", []) else x + paso * h / len(t)      # con el fondo a medias se sigue en esa parada, no en la que viene
+            m = max(x, X0 + 74)
             s.append(f'<path d="M{m} {Y-13}l-9 -14h18z" fill="{F}"/><rect x="{m-112}" y="{Y-56}" width="124" height="29" rx="4" fill="{F}"/><text x="{m-50}" y="{Y-37}" text-anchor="middle" class="bg" font-size="13" fill="#fff">ESTAMOS AQUÍ</text>')
-    s.append(f'<path d="M{fin} {Y+22}V{Y-44}" stroke="{T}" stroke-width="5"/><path d="M{fin+2} {Y-44}h52l-12 13 12 13h-52z" fill="{O}" stroke="{T}" stroke-width="3"/><text x="{fin-19}" y="{Y+46}" class="bg" font-size="14.5">Final</text><text x="{fin-19}" y="{Y+64}" font-size="12" fill="#5a5168">Lanzamiento</text>')
+    s.append(f'<path d="M{fin} {Y+22}V{Y-44}" stroke="{T}" stroke-width="5"/><path d="M{fin+2} {Y-44}h52l-12 13 12 13h-52z" fill="{O}" stroke="{T}" stroke-width="3"/><text x="{fin-19}" y="{Y+46}" class="bg" font-size="14.5">Meta</text><text x="{fin-19}" y="{Y+64}" font-size="12" fill="#5a5168">Final del Metro</text>')
     return f'<svg viewBox="40 24 1040 322" width="100%">{"".join(s)}</svg>'
 
 def pagina():
     d = json.load(open(os.path.join(RAIZ, "plan", "entrega.json"), encoding="utf-8"))
-    tareas = [q for _, t in avance.PLAN for q in t]; h = sum(q[1] for q in tareas); n = len(tareas)
-    cuenta = {c: sum(1 for q in tareas if not q[1] and canal(q) == c) for c in COL}
+    tareas = [q for _, t in paradas() for q in t]; h = sum(q[1] for q in tareas); n = len(tareas)
     ver = re.search(r'BUILD\s*=\s*"?(\d+)', open(os.path.join(RAIZ, "sw.js")).read()).group(1)
     li = lambda xs: "".join(f"<li>{e(x)}</li>" for x in xs)
     pct = f"{100*h/n:.0f}"
-    # Un canal sin pendientes no se dibuja. `pausa`: lo que Simón sacó de la cuenta, dicho aparte para que el porcentaje no engañe.
-    filas = "".join(f'<tr><td style="color:{t}">{cuenta[c]}</td><td>{e(d["falta"][c])}</td></tr>' for c, t in (("cod", A), ("arte", F), ("tel", "#b87b00")) if cuenta[c])
-    if d["falta"].get("arte") and not cuenta["arte"]: filas += f'<tr><td style="color:{F}">+</td><td>{e(d["falta"]["arte"])}</td></tr>'      # no está en las tareas contadas: se dice igual
-    pausa = f'<p style="margin-top:7px;font-size:12px;color:#5a5168"><b>En pausa, fuera de la cuenta:</b> {e(d["pausa"])}</p>' if d.get("pausa") else ""
-    arte = f'<span><i style="border-color:{F}"></i>Falta arte</span>' if cuenta["arte"] else ""
+    filas = "".join(f'<tr><td style="color:{A}">{sum(1 - q[1] for q in f["tareas"])}</td><td>{e(f.get("corto", f["nombre"]))}</td></tr>' for f in PLAN["frentes"] if not all(q[1] for q in f["tareas"]))
+    pausa = f'<p style="margin-top:7px;font-size:12px;color:#5a5168"><b>Fuera de la cuenta:</b> {e(d["pausa"])}</p>' if d.get("pausa") else ""
     return f'''<!doctype html><meta charset="utf-8"><style>
 @font-face{{font-family:Bungee;src:url(data:font/ttf;base64,{b64("assets/bungee.ttf")})}}
 @page{{size:A4 landscape;margin:0}}*{{box-sizing:border-box;margin:0}}
@@ -93,7 +77,7 @@ ul{{padding-left:15px}}li{{margin-bottom:4px}}li::marker{{color:{F}}}
 .falta{{width:100%;border-collapse:collapse}}.falta td{{padding:4px 0;border-bottom:1px solid #d9cfb8;vertical-align:top}}.falta td:first-child{{font:400 17px Bungee;width:34px}}
 footer{{background:{T};color:{H};padding:11px 34px;display:flex;justify-content:space-between;align-items:center;font-size:12px}}footer a{{color:{T};background:{L};font:400 14px Bungee;text-decoration:none;padding:7px 14px;border-radius:4px}}
 </style><header><img src="data:image/webp;base64,{b64("assets/logo.webp")}"><h1>{e(d["titulo"])}</h1><p>Informe de avance<br>{e(d["fecha"])}<br>Versión B{ver}</p></header>
-<main><div class="top"><h2>La ruta del proyecto</h2><div class="leyenda"><span><i style="background:{L};border-color:{T}"></i>Hecho</span><span><i style="border-color:{A}"></i>Falta programar</span>{arte}<span><i style="border-color:{O}"></i>Falta medir en teléfono</span></div></div>
+<main><div class="top"><h2>La ruta del proyecto</h2><div class="leyenda"><span><i style="background:{L};border-color:{T}"></i>Hecho</span><span><i style="border-color:{A}"></i>Falta programar</span><span><i style="border-color:{O}"></i>Falta medir o decidir</span></div></div>
 {ruta(d)}
 <div class="cols"><section><h2>Qué se hizo</h2><ul>{li(d["hecho"])}</ul></section>
 <section><h2>En qué estamos</h2><div class="kpi"><b>{pct} %</b><span>{h} de {n} tareas del plan cerradas.<br>{avance.SUITES} grupos de pruebas automáticas.</span></div><p>{e(d["ahora"])}</p></section>

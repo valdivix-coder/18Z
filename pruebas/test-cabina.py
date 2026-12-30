@@ -1,6 +1,6 @@
 """C08 · Del MC Zombie al freno: lo que se guarda, los dedos y los avisos.
 
-test-metro recorre los dos duelos con los ocho luchadores. Aqui va lo demas que pide la ficha:
+test-metro recorre los dos duelos con todos los luchadores. Aqui va lo demas que pide la ficha:
  1 · cerrar la aplicacion en la pelea vuelve al INICIO DEL JEFE, no a Toesca; un guardado antiguo en `parque` sigue valiendo;
  2 · la llegada se acredita recien al frenar, una vez, con un solo bono;
  3 · el freno: caminar a la palanca, apretar muchas veces, mas rapido es mas fuerza, y el anden queda justo en su sitio;

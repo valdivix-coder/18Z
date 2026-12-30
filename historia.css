@@ -273,6 +273,10 @@
 #cierre{display:none}
 #arena #report.cierre{display:block;text-align:left;background:radial-gradient(ellipse at 30% 45%,#302041,#100e21 58%,#080513)}
 #arena #report.cierre[hidden]{display:none}
+/* B158 · dónde quedó: la boca del Metro prendida, la bajada en Parque O'Higgins y la entrada de la Gran Fonda. La acción va arriba a la derecha y no se recorta */
+#stage #arena #report[data-fondo]{background:linear-gradient(90deg,#0a0818b8,#0a081800 46%),linear-gradient(#0a081800 26%,#0a0818a6 62%),url(assets/cierre-alameda-01.webp) right top/cover no-repeat #0b0a1c}
+#stage #arena #report[data-fondo=metro]{background-image:linear-gradient(90deg,#0a0818b8,#0a081800 46%),linear-gradient(#0a081800 26%,#0a0818a6 62%),url(assets/cierre-metro-01.webp)}
+#stage #arena #report[data-fondo=ramadas]{background-image:linear-gradient(90deg,#0a0818b8,#0a081800 46%),linear-gradient(#0a081800 26%,#0a0818a6 62%),url(assets/cierre-ramadas-01.webp)}
 #report.cierre #cierre{display:block}
 #report.cierre #stats{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #report.cierre h1{position:absolute;left:calc(50% - 90px);top:30px;font:58px/.98 Bungee,sans-serif;color:#caff41;text-shadow:0 5px #14210a;width:330px;text-align:left}

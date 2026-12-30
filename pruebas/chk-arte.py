@@ -133,7 +133,9 @@ def main():
             try:
                 from rostros import recorta as _rec
                 import numpy as _np
-                nuevo = _np.array(_rec(pr, cid).convert("RGB")).astype(int)
+                # Los luchadores del encargo 7 traen su cara dibujada aparte: es ESA la que tiene que estar en la grilla.
+                suya = os.path.join(ayuda.RAIZ, "arte", "entregas", cid, "cara.png")
+                nuevo = _np.array((Image.open(suya).convert("RGBA").resize((329, 200), Image.LANCZOS) if os.path.exists(suya) else _rec(pr, cid)).convert("RGB")).astype(int)
                 viejo = _np.array(f.convert("RGB")).astype(int)
                 if ok(nuevo.shape == viejo.shape, f"{cid}: su rostro tiene la medida esperada"):
                     dif = float(_np.abs(nuevo - viejo).mean())
@@ -151,7 +153,7 @@ def main():
                f"{ft} px = {ffrac*100:.3f}%")
 
     # los archivos fijos que la app necesita
-    for n in ["sel-mod.webp", "sel-bg.webp", "logo.webp", "portada-01.webp", "seleccion-01.webp", "iconos-01.webp", "patrio-01.webp", "comida-01.webp"]:
+    for n in ["sel-mod.webp", "sel-bg.webp", "logo.webp", "portada-02.webp", "seleccion-01.webp", "iconos-01.webp", "patrio-01.webp", "comida-01.webp"]:
         ok(os.path.exists(os.path.join(ASSETS, n)), f"existe {n}")
     # nada muerto: todo p-/f- corresponde a alguien de la lista
     sueltos = sorted({f[2:-5] for f in os.listdir(ASSETS)

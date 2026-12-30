@@ -48,8 +48,49 @@ const Jefes=(()=>{
      El Emperador y los agentes salen del zombi de traje que ya existe: se cambia el material pixel a pixel
      y se les pone lo suyo encima. Una vez por imagen, en la carga. */
   const ALTO=570,DY=60,NEGRO='#0b090d',ORO='#f0bf45',ORO2='#a8741c';
+  /*cuerpos*/const CUERPOS={paco:[[477,0,380,461,-87.6,-212.3],[859,0,292,456,-67.3,-210.0],[959,467,354,360,-81.6,-165.3],[460,467,497,404,-114.7,-186.0],[0,467,458,439,-105.5,-202.2],[0,0,475,465,-109.7,-214.1],[1153,0,316,447,-72.8,-205.8],[0,908,383,334,-88.5,-153.8],[385,908,383,334,-88.5,-153.8]],emperador:[[866,0,427,480,-105.2,-236.0],[0,553,334,480,-82.1,-236.0],[0,0,470,551,-115.5,-270.9],[0,1035,582,376,-143.1,-184.9],[472,0,392,487,-96.4,-239.4],[584,1035,505,336,-123.9,-165.2],[677,553,416,391,-102.3,-192.2],[336,553,339,456,-83.6,-224.2]],lucia:[[983,0,281,480,-68.8,-236.0],[0,560,247,480,-61.0,-236.0],[0,0,316,558,-77.7,-274.3],[249,560,372,475,-91.4,-233.5],[652,0,329,485,-80.6,-238.4],[623,560,283,433,-69.8,-212.9],[318,0,332,503,-81.6,-247.3],[908,560,334,361,-82.1,-177.5]],agente:[[251,569,333,392,-77.0,-180.2],[0,569,249,396,-57.1,-182.5],[951,569,448,377,-103.2,-173.3]],seguidora:[[586,569,363,388,-83.9,-178.4],[1047,0,245,397,-56.2,-182.5],[0,967,528,375,-121.7,-172.8]],relevo:[[0,0,338,567,-83.1,-278.8],[340,0,705,428,-173.1,-210.4]]};/*fin*/
   const rects=[[45,0,403,531],[556,0,328,531],[971,0,560,534]];
   let base=null,hechos={};
+
+  /* ---------- los cuerpos propios (B158) ----------
+     Hasta la B157 Paco, los dos jefes y su gente eran el zombie de traje y el obrero repintados aquí mismo, pixel a pixel, al cargar. Ahora cada cual trae sus poses
+     dibujadas (arte/entregas/jefes/). Solo cambia el DIBUJO: la pose se lee del estado del combate y ninguna regla la mira. Miden lo mismo que antes. Si una hoja no llega,
+     vuelve el cuerpo repintado de siempre: por eso ese código sigue más abajo. */
+  const HOJA={paco:'paco-01',emperador:'emperador-01',lucia:'lucia-01',agente:'gente-01',seguidora:'gente-01',relevo:'gente-01'};
+  const ALTOS={paco:212,emperador:236,lucia:236,agente:182,seguidora:182},DENS={paco:2.17,emperador:2.034,lucia:2.034,agente:2.17,seguidora:2.17,relevo:2.034};
+  const USA={alameda:['paco-01'],fonda:['emperador-01','lucia-01','gente-01']},hojas={};
+  const usa=id=>USA[id]||[],tiene=id=>!!hojas[HOJA[id]];
+  // En la carga. Una hoja que falla o tarda se omite: la pelea no espera por un dibujo.
+  async function trae(id,load){
+    for(const f in hojas)if(!usa(id).includes(f))delete hojas[f];
+    await Promise.all(usa(id).map(f=>Promise.race([load(f).then(img=>{hojas[f]=img;},()=>{}),new Promise(s=>setTimeout(s,4000))])));
+  }
+  // Recorte, tamaño y sitio de una pose, con los pies en el origen y mirando a la izquierda. `h` es el alto de pie: los letreros no saltan cuando se agacha.
+  function cuerpo(id,n,z){
+    const q=CUERPOS[id]?.[n],img=hojas[HOJA[id]];if(!q||!img)return null;
+    const d=DENS[id];return {img,box:q.slice(0,4),w:q[2]/d*z,alto:q[3]/d*z,x:q[4]*z,y:q[5]*z+4,h:(ALTOS[id]||236)*z,adjust:0};
+  }
+  function pinta(ctx,id,n,z){const q=cuerpo(id,n,z);if(q)ctx.drawImage(q.img,...q.box,q.x,q.y,q.w,q.alto);return !!q;}
+  /* Qué pose toca. `w`: cuenta de pasos de quien camina; `paso`: el reloj del combate; `lejos`: si todavía está caminando hacia quien juega.
+     Paco     0-1 camina con el escudo · 2 lo planta · 3 empuja · 4 corre · 5 se le abre · 6 las manos vacías · 7 sentado con la carta · 8 sentado sin ella
+     Emperador 0-1 desfila · 2 bastón en alto · 3 carga · 4 chasquea y llama · 5 sin aire, medallas colgando · 6 humillado · 7 de espaldas
+     Lucía    0-1 camina · 2 mira al cielo · 3 ordena que caiga · 4 cachetes llenos · 5 se repone · 6 llama con el pañuelo · 7 de rodillas */
+  const POSE_DE={
+    paco(e,w,paso,lejos){
+      const f=e.esc?.fase;
+      if(!e.fase2)return f==='aviso'?2:f==='activo'?3:f==='expuesto'||e.abre>0?5:lejos?w&1:1;
+      if(paso<e.pierde-150)return 5;                                    // el escudo se le acaba de ir
+      return e.dash||f==='activo'?4:e.warn||e.rest||f||!lejos?6:w&1?6:4;
+    },
+    emperador(e,w,paso,lejos,d){const f=fase(d.t);return f==='aviso'?2:f==='carga'?3:f==='expuesto'?5:paso<d.llama+46?4:w&1;},
+    lucia(e,w,paso,lejos,d){
+      const m=momento(d),S=LUCIA.saco;
+      return m==='sacos'?d.t<S.aviso-8?2:d.t<S.aviso+S.cada*(S.n-1)+12?3:w&1:m==='seguidoras'?d.t<54?6:w&1:m==='aire'||m==='fuego'?4:m==='recupera'?5:w&1;
+    },
+    agente:(e,w)=>e.cuerpo?1:e.attack?2:e.wind?0:w&1
+  };
+  POSE_DE.seguidora=POSE_DE.agente;
+  const pose=(id,...q)=>POSE_DE[id](...q);
   function pol(g,pts,color,borde=6,tinta=NEGRO){
     g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();
     if(borde){g.lineJoin='round';g.lineWidth=borde*2;g.strokeStyle=tinta;g.stroke();}
@@ -184,12 +225,37 @@ const Jefes=(()=>{
 
   /* La escena del relevo, sobre el salon: Lucia sale de la grieta con la sarten. */
   function escena(ctx,pag,img){
-    const golpea=pag>0,A=atlas('emperador',img),R=rects[golpea?1:0];
+    const golpea=pag>0,propio=tiene('emperador')&&tiene('relevo');
     ctx.save();
     const luz=ctx.createRadialGradient(660,330,20,660,330,520);
     luz.addColorStop(0,'#ff8a3a66');luz.addColorStop(.45,'#3a0f2acc');luz.addColorStop(1,'#07040cf2');
     ctx.fillStyle=luz;ctx.fillRect(0,0,960,540);
     ctx.fillStyle='#ff8a3a22';for(let i=0;i<7;i++){ctx.save();ctx.translate(680,380);ctx.rotate(-1.57+(i-3)*.3);ctx.fillRect(0,-9-i%2*6,620,18+i%2*12);ctx.restore();}
+    if(propio)relevo(ctx,golpea);else viejos(ctx,golpea,img);
+    if(golpea){
+      ctx.save();ctx.translate(...(propio?CLONC:[452,132]));
+      ctx.beginPath();for(let i=0;i<22;i++){const a=i*Math.PI/11,r=i%2?34:72;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();
+      ctx.lineWidth=8;ctx.lineJoin='round';ctx.strokeStyle=NEGRO;ctx.stroke();ctx.fillStyle='#ffdc54';ctx.fill();
+      ctx.rotate(-.12);ctx.font='21px Bungee, sans-serif';ctx.textAlign='center';ctx.fillStyle='#8c1b3f';ctx.fillText('¡CLONC!',0,9);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  // Con sus dibujos: él se encoge y la sartén le cae en la gorra. Ella va un paso más atrás, para que el golpe llegue arriba.
+  const CLONC=[452,150];
+  function relevo(ctx,golpea){
+    const pon=(id,n,x,y,k,espejo)=>{ctx.save();ctx.translate(x,y);ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,0,86*k,10*k,0,0,7);ctx.fill();if(espejo)ctx.scale(-1,1);pinta(ctx,id,n,k);ctx.restore();};
+    pon('emperador',golpea?6:0,golpea?372:330,golpea?398:392,golpea?1.1:1.2,true);
+    pon('relevo',golpea?1:0,golpea?594:690,golpea?376:392,1.22);
+  }
+  // Y mientras ella entra, él se va para la casa. Es solo dibujo: el rival ya no existe. `u`: de 0 a 1 en lo que dura la entrada.
+  function seVa(ctx,u,paso,quieto){
+    if(!tiene('emperador'))return;const m=quieto?0:Math.sin(paso*.3);
+    ctx.save();ctx.globalAlpha=Math.min(1,(1-u)*4);ctx.translate(quieto?880:836+170*u,392-2*Math.abs(m));ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,0,56,7,0,0,7);ctx.fill();ctx.rotate(.02*m);pinta(ctx,'emperador',7,.94);ctx.restore();
+  }
+  // Sin ellos, los cuerpos repintados.
+  function viejos(ctx,golpea,img){
+    const A=atlas('emperador',img),R=rects[golpea?1:0];
     // el Emperador, mirando a la derecha: al recibir el sartenazo se encoge y pierde la gorra de mando
     const h=golpea?222:286,w=R[2]*h/R[3];
     ctx.save();ctx.translate(golpea?380:330,392);
@@ -202,14 +268,6 @@ const Jefes=(()=>{
     ctx.fillStyle='#120c1eb0';ctx.beginPath();ctx.ellipse(0,0,96,11,0,0,7);ctx.fill();
     ctx.save();ctx.translate((1024-Q[0])*px-wl/2,(150+DY)*px-hl);ctx.rotate(golpea?-1.15:.12);ctx.scale(px,px);sarten(ctx);ctx.restore();
     ctx.drawImage(L,...Q,-wl/2,-hl,wl,hl);ctx.restore();
-    if(golpea){
-      ctx.save();ctx.translate(452,132);
-      ctx.beginPath();for(let i=0;i<22;i++){const a=i*Math.PI/11,r=i%2?34:72;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();
-      ctx.lineWidth=8;ctx.lineJoin='round';ctx.strokeStyle=NEGRO;ctx.stroke();ctx.fillStyle='#ffdc54';ctx.fill();
-      ctx.rotate(-.12);ctx.font='25px Bungee, sans-serif';ctx.textAlign='center';ctx.fillStyle='#8c1b3f';ctx.fillText('¡CLONC!',0,9);
-      ctx.restore();
-    }
-    ctx.restore();
   }
   // El saco de papas: la sombra crece y al final cae. `k` va de 0 a 1 hasta el golpe.
   function dibujaSaco(ctx,q,k,z){
@@ -257,5 +315,5 @@ const Jefes=(()=>{
       c.drawImage(img,i%3*384,Math.floor(i/3)*384,384,384,-h/2,-h*489/512,h,h);c.restore();
     }
   };
-  return {tren,LUCIA,carrilDe,ordenDe,DURA,momento,libreDe,sacos,sarten,dibujaSaco,dibujaCarriles,EMPERADOR,RELEVO,fase,golpe,preparar,atlas,rects,escena};
+  return {tren,LUCIA,carrilDe,ordenDe,DURA,momento,libreDe,sacos,sarten,dibujaSaco,dibujaCarriles,EMPERADOR,RELEVO,fase,golpe,preparar,atlas,rects,escena,HOJA,usa,trae,tiene,cuerpo,pinta,pose,seVa,get CUERPOS(){return CUERPOS;}};
 })();

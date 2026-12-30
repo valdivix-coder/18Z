@@ -169,7 +169,7 @@ async def main():
                       f"/identidad.js?v={BUILD}", f"/game/intro.js?v={BUILD}",
                       f"/game/stages.js?v={BUILD}",
                       f"/demo.js?v={BUILD}",
-                      "/assets/logo.webp", "/assets/portada-01.webp",
+                      "/assets/logo.webp", "/assets/portada-02.webp",
                       "/assets/seleccion-01.webp", "/assets/iconos-01.webp", "/assets/bungee.ttf",
                       "/assets/pixel.ttf", "/manifest.json"]:
             ok(pieza in guardado, f"el armazon trae {pieza}", guardado)
@@ -384,6 +384,8 @@ async def main():
         await pg.evaluate(ACTIVA); await pg.reload(); await claves_hasta(pg, lambda c: CACHE in c)
 
         # SIN RED DE VERDAD: se apaga el servidor.
+        # Antes, que termine de bajar lo que pidio al recargar: apagado a medias, lo que falta queda colgado y la pagina no termina nunca de abrir.
+        await pg.wait_for_load_state("networkidle")
         srv.shutdown()
         pg2 = await ctx.new_page()
         fallos = []
@@ -398,7 +400,7 @@ async def main():
         })""")
         ok(vivo["arena"] and vivo["etapas"] and vivo["marca"],
            "sin red el juego arranca entero desde la cache", vivo)
-        ok(vivo["reparto"] == 8, "y con su reparto", vivo["reparto"])
+        ok(vivo["reparto"] == 10, "y con su reparto", vivo["reparto"])
         ok(await pg2.evaluate("""async()=> {
           const logo = new Image();
           logo.src="assets/logo.webp";
