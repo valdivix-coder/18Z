@@ -19,7 +19,7 @@ def main():
     arriba = lambda t, k, m: f'<div><h2>{t}</h2><p><b>{I.pct(k, m)}</b> {k} de {m}</p>{barra(k, m)}</div>'
     ficha = lambda t: f'<i class="t {"si" if t[1] else "va" if t[0] == D["sigue"] else ""}">{"✓ " if t[1] else ""}{e(t[0])}</i>'
     fila = lambda a, l, k, m: f'<section><div class="s"><b>{e(a)}</b>{barra(k, m)}<strong>{I.pct(k, m)}</strong><small>{k} de {m}</small></div><p>{"".join(map(ficha, l))}</p></section>'
-    pag = cab.replace("</style>", """.k{grid-template-columns:1fr 1fr}section{padding:18px 40px;border-bottom:1px solid #d9cfb8}.s{display:grid;grid-template-columns:330px 1fr 78px 66px;gap:16px;align-items:center}.s b{font-size:20px}
+    pag = cab.replace("</style>", """.k{grid-template-columns:1fr 1fr;align-items:end}.k div p b{font-size:44px!important}section{padding:18px 40px;border-bottom:1px solid #d9cfb8}.s{display:grid;grid-template-columns:330px 1fr 78px 66px;gap:16px;align-items:center}.s b{font-size:20px}
 section p{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.t{font-style:normal;font-size:16px;padding:5px 12px;border:2px solid #b9ad93;border-radius:4px;color:#5a5168}.t.si{border-color:#120e23;background:#b6ee2c;color:#120e23}.t.va{border-color:#120e23;background:#ffcf61;color:#120e23}</style>""")
     pag += f'<header><img src="{logo}"><h1>{e(D["titulo"])}</h1><p>{e(D["fecha"])}<br>Versión B{ver}</p></header><div class="k">{arriba("Tareas del plan", h, n)}{arriba("Arte dentro del juego", P["listas"], P["total"])}</div>'
     pag += "".join(fila(*q) for q in F) + f'<footer><span>{e(D["pendiente"])}</span><b>Sigue: {e(D["sigue"])}</b></footer>'
