@@ -1,6 +1,6 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**B165 · La intro de 36,25 segundos (30 dic).** Encargo de Codex: [CLAUDE-INTRO.md](../arte/entregas/intro-agua/pulso/CLAUDE-INTRO.md). **Va en el enlace de pruebas y espera la aprobación de Simón; la pública sigue en la B164.** Será la primera pieza para redes.
+**B165 · La intro de 36,25 segundos (30 dic).** Encargo de Codex: [CLAUDE-INTRO.md](../arte/entregas/intro-agua/pulso/CLAUDE-INTRO.md). **Publicada en la estable el 30 de diciembre con el sí de Simón** (`main` en `c1e90ea`). El rostro de La Fiera, A o B, sigue sin elegir. Será la primera pieza para redes.
 
 - **Todo sale de una función:** `Intro.pinta(lienzo, cuadro, ancho)` en `game/intro.js`. No guarda nada de un cuadro para otro. El juego la llama con el cuadro que toca, y `arte/maquetas/intro-pulso/exporta.py maestro salida.mp4` la llama 2.175 veces con el arte grande. **No hay dos montajes:** un ajuste cambia el juego y el video.
 - **Un reloj:** manda lo que suena (`A.oye`), corregido por lo que tarda el parlante; el reloj del aparato solo lleva el paso. En silencio va solo. Saltarse cuadros no corre ningún corte.
