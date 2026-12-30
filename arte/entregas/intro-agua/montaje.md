@@ -1,6 +1,8 @@
 # Encargo 9 · Montaje del agua · Fases 2 y 3
 
-**Nueva prueba para validar.** [Guion, sonido y montaje de 32,50 segundos](ritmo/README.md). Esta propuesta reemplaza los tiempos anteriores si se aprueba.
+**Revisión más reciente.** [Retratos, continuidad y cierre en dos tiempos](pulso/README.md) · 36,25 segundos. Pendiente de aprobación.
+
+**Prueba anterior.** [Guion, sonido y montaje de 32,50 segundos](ritmo/README.md). Esta propuesta reemplaza los tiempos anteriores si se aprueba.
 
 **Revisión posterior en validación.** Ver [montaje de continuidad](continuidad/README.md) para el volantín azul y dorado, el paneo de Santiago, el cruce hacia la selfie, los doce retratos y la revelación del logo. Las indicaciones turquesa y las pruebas aisladas de esta página se conservan para comparar.
 
