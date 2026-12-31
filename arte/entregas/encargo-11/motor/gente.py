@@ -2,6 +2,7 @@
 """La selfie (825 a 974) y las tres noticias (cuadros 0 a 99 de cada una): `gente.py [pareja|zombi|banderines|cafe|prensa|micro] [cuadros...]`. Cada persona tiene una acción con antes, durante y después."""
 import sys, os, json, numpy as np, cv2
 from rig import *
+import hora
 TB = NO = None; Z = {}
 def pieza(n, atlas="oficinista", tb=None):
     k = (n, atlas)
@@ -15,7 +16,7 @@ def pieza(n, atlas="oficinista", tb=None):
     return Z[k]
 def orla(im, i, a, d, b, copia="b"):      # margen para que el gesto no se corte; hacia abajo se repite la orilla
     o = np.pad(im, ((a, 0), (i, d), (0, 0))); return np.pad(o, ((0, b), (0, 0), (0, 0)), mode="edge" if "b" in copia else "constant")
-def guarda(d, f, o, k=1.): os.makedirs(f"{T}/{d}", exist_ok=True); o = o if k == 1 else cv2.resize(o, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); cv2.imwrite(f"{T}/{d}/{f:04d}.png", des(o), [cv2.IMWRITE_PNG_COMPRESSION, 1])
+def guarda(d, f, o, k=1.): os.makedirs(f"{T}/{d}", exist_ok=True); o = o if k == 1 else cv2.resize(o, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); cv2.imwrite(f"{T}/{d}/{f:04d}.png", des(hora.gente(o, "ocaso") if d == "cafe" else o), [cv2.IMWRITE_PNG_COMPRESSION, 1])
 sen = lambda f, cada, fa=0.: np.sin(2 * np.pi * (f / cada + fa)); bul = lambda f, a, b, c: suave(paso(f, a, b)) * (1 - suave(paso(f, b, c))); res = lambda t, w=.42, z=.14: 0. if t <= 0 else 1 - np.exp(-z * t) * np.cos(w * t)
 def hojas(H, W, f, k=1.):      # la sombra de las hojas que pasa por encima de todos: el mismo sol para la calle y para ellos
     y, x = np.mgrid[0:H, 0:W].astype(np.float32) / k; v = np.sin(x * .011 + y * .006 + f * .016) + np.sin(x * .019 - y * .014 + 1.7 + f * .011) + .7 * np.sin(x * .034 + y * .027 - f * .023); return np.clip((v - .35) * 1.6, 0, 1)

@@ -4,6 +4,7 @@ los carteles llevan letras recortadas de los lienzos, y los puños que los sosti
 import sys, os, numpy as np, cv2
 from PIL import Image, ImageDraw
 from rig import *
+import hora
 X0, Y0, X1, Y1 = 500, 40, 2700, 640; K = .8; SAL = T + "/puente"; W, H = X1 - X0, Y1 - Y0; G = None
 PUNOS = [(613, 358, 34, 0, 50, 10, .5), (862, 292, 46, .15, 50, 30, 1), (1148, 262, 54, .5, 50, 36, 1), (1640, 290, 48, .3, 25, 24, .8), (2045, 272, 52, .68, 50, 34, 1)]      # x, y, radio, fase, cada cuántos cuadros, alto, ancho
 CARAS = [(640, 345), (735, 368), (875, 335), (1015, 325), (1190, 305), (1258, 348), (1455, 322), (1522, 348), (1722, 312), (1910, 322), (2108, 322), (2300, 332), (2475, 345), (2560, 345), (2632, 368), (925, 352), (1062, 352), (1572, 362), (1806, 348), (1975, 352), (2217, 350), (2385, 356)]
@@ -56,5 +57,5 @@ def cuadro(f):
     for a, b in ((790, 1290), (1310, 1880), (1890, 2432)): u = np.clip((x + X0 - a) / (b - a), 0, 1); v = np.clip((y + Y0 - 404) / 158, 0, 1); som += ((u > 0) & (u < 1) & (v > 0) & (v < 1)) * np.clip(np.cos(2 * np.pi * (t * 3 - u * 1.6 + a * .001)), -1, 1) * .13 * np.sin(np.pi * u)
     q[..., :3] *= (1 - np.maximum(som, 0) + np.minimum(som, 0) * -.5)[..., None]; q[..., :3] = np.minimum(q[..., :3], q[..., 3:]); o = sobre(o, campo(q, c))
     o = alumbra(o, [dict(x=850., y=-420., color=(.12, .52, 1.), fuerza=.62, radio=1500, borde=1.5, frente=.02), dict(x=1100., y=1350., color=(.05, .9, .4), fuerza=.55 + .06 * np.sin(2 * np.pi * t * 3), radio=760, borde=1.1, frente=.10)], ((.66, .42, .55), .30), r=14)
-    cv2.imwrite(f"{SAL}/{f:04d}.png", des(cv2.resize(o, None, fx=K, fy=K, interpolation=cv2.INTER_AREA)), [cv2.IMWRITE_PNG_COMPRESSION, 1])
+    cv2.imwrite(f"{SAL}/{f:04d}.png", des(hora.gente(cv2.resize(o, None, fx=K, fy=K, interpolation=cv2.INTER_AREA), "mediodia")), [cv2.IMWRITE_PNG_COMPRESSION, 1])
 if __name__ == "__main__": os.makedirs(SAL, exist_ok=True); reparte(cuadro, [int(v) for v in sys.argv[1:]] or list(range(100)))

@@ -87,4 +87,20 @@ Todos llegaron en paquetes que se declaran de dominio público (CC0 1.0): se pue
 | zombi-3.mp3 | zombie-3 | game-sound-effects 0.2.6 (Kenney, OpenGameArt o Freesound CC0) |
 | zombi-4.mp3 | zombie-4 | game-sound-effects 0.2.6 (Kenney, OpenGameArt o Freesound CC0) |
 
+## Agregados en la entrega 3
+
+| Aquí | Original | De dónde |
+|---|---|---|
+| hinchas, hinchas-2 | fans_hbf (hinchas en una estación de trenes) | pdsounds.org, dominio público (repositorio synesthesiam/public-domain-sounds) |
+| fiesta | party_crowd_gatheriing_festival | pdsounds.org, dominio público |
+| aplausos | slow_starting_applause | pdsounds.org, dominio público |
+| silbido | softwhistle | pdsounds.org, dominio público |
+| cuerda-1 a cuerda-4 | loose_bow_string (la cuerda de un arco que se suelta) | pdsounds.org, dominio público |
+| acople | electronicinterference-2 | pdsounds.org, dominio público |
+| abucheo, vitoreo, silbido-2, pito | crowd-boo, crowd-cheer, whistle-person, whistle-referee | paquete npm @storytype/sounds-earshot 1.6.1: rehechos a partir de grabaciones CC0 de Freesound; el archivo es MIT, de Leon Lin |
+| cacerola-1 a cacerola-6 | potsandpansclean (MissLav) | repositorio Robj1925/free-sfx-library, CC0 |
+| monitor | NazdyNate - Computer Monitor 1 (campo magnético de un monitor) | repositorio Robj1925/free-sfx-library, CC0 |
+| celular | NazdyNate - Cell Reception 2 (el celular que se mete en el parlante) | repositorio Robj1925/free-sfx-library, CC0 |
+| nieve, canal | tape_hiss_01, tape_button_01 | PSX Horror Sound Effects, repositorio hoa-git/cc0-game-assets, CC0. No dice si son grabados o hechos por computador |
+
 La canción, el trueno y la gota son los que ya tenía el juego.

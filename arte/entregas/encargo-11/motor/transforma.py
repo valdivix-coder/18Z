@@ -42,8 +42,8 @@ bulto = lambda f, a, b, c: suave(paso(f, a, b)) * (1 - suave(paso(f, b, c)))
 def gira(p, c, g): a = np.radians(g); q = p - c; return np.c_[q[:, 0] * np.cos(a) - q[:, 1] * np.sin(a), q[:, 0] * np.sin(a) + q[:, 1] * np.cos(a)] + c
 def cabeza(f):      # giro, corrimiento y cuánto aprieta los ojos
     e = 1 - resorte(f - 625, .40, .17); arc = [bulto(f, a, a + 7, a + 22) for a in (648, 673, 698)]; k = arc[0] * .55 + arc[1] * .8 + arc[2] * 1.; tr = paso(f, 655, 720) * (1 - paso(f, 742, 752))
-    r = -9 * e + 7 * k - 8 * bulto(f, 716, 728, 744) + 2.2 * tr * np.sin(f * 1.9) + 1.0 * np.sin(f * .11) + (4.5 * np.sin((f - 750) * .072) + 1.3 * np.sin((f - 750) * .19)) * suave(paso(f, 752, 775)) + 5 * suave(paso(f, 796, 824))
-    dx = 26 * e + 13 * k + 2.4 * tr * np.sin(f * 2.3 + 1) - 10 * bulto(f, 716, 728, 744) + 10 * suave(paso(f, 798, 824)); dy = 34 * e + 17 * k - 5 * bulto(f, 720, 731, 748) + 1.8 * tr * np.sin(f * 2.9) + 3 * np.sin((f - 750) * .09) * paso(f, 752, 775) + 12 * suave(paso(f, 800, 824))
+    r = -9 * e + 3.6 * k - 6 * bulto(f, 716, 728, 744) + 1.1 * tr * np.sin(f * 1.9) + 1.0 * np.sin(f * .11) + (3. * np.sin((f - 750) * .072) + 1.3 * np.sin((f - 750) * .19)) * suave(paso(f, 752, 775)) + 5 * suave(paso(f, 796, 824))
+    dx = 26 * e + 6 * k + 1.3 * tr * np.sin(f * 2.3 + 1) - 10 * bulto(f, 716, 728, 744) + 10 * suave(paso(f, 798, 824)); dy = 34 * e + 8 * k - 5 * bulto(f, 720, 731, 748) + 1. * tr * np.sin(f * 2.9) + 3 * np.sin((f - 750) * .09) * paso(f, 752, 775) + 12 * suave(paso(f, 800, 824))
     cierra = max(arc[0] * .8, arc[1], suave(paso(f, 694, 703))) * (1 - paso(f, 727, 733)); return r, dx, dy, cierra, k, tr
 def puntos(f):
     A, C, D = (L[i][2] for i in range(3)); p = paso(f, 714, 749); p = p * p * (3 - 2 * p); u = lim(p * 2); v = lim(p * 2 - 1); B = (A + (C - A) * u) if p < .5 else (C + (D - C) * v); B = B.copy(); cu = B[I["u3"]] * .5 + B[I["u1"]] * .5
@@ -53,14 +53,14 @@ def puntos(f):
     for n in ("u1", "u2", "u4"): i = I[n]; B[i] = gira(B[i:i + 1], cu, r * .35)[0] + [dx * .3, dy * .3]
     # los ojos se aprietan y las cejas bajan; el párpado de abajo sube a su encuentro
     for l in "LR":
-        a, b = B[I[f"e{l}a"]].copy(), B[I[f"e{l}b"]].copy(); m = a * .35 + b * .65; B[I[f"e{l}a"]] = a + (m - a) * .86 * ci; B[I[f"e{l}b"]] = b + (m - b) * .86 * ci
+        a, b = B[I[f"e{l}a"]].copy(), B[I[f"e{l}b"]].copy(); m = a * .35 + b * .65; B[I[f"e{l}a"]] = a + (m - a) * .60 * ci; B[I[f"e{l}b"]] = b + (m - b) * .60 * ci
         for n in (f"c{l}1", f"c{l}2", f"c{l}3"):
-            if n in I: B[I[n]] = B[I[n]] + [0, 11 * ci]
+            if n in I: B[I[n]] = B[I[n]] + [0, 4 * ci]
     abre = 1 + .10 * np.sin(f * .16) - .22 * ci + .30 * bulto(f, 722, 734, 756) + (.16 + .13 * np.sin((f - 750) * .13)) * paso(f, 752, 770); alto = B[I["m4"]] - B[I["m2"]]; ej = alto * (abre - 1)
     for n, q in (("m4", 1), ("m6", .85), ("b1", .9), ("b2", .7), ("b4", .4), ("m1", .35), ("m3", .35)): B[I[n]] += ej * q
     # hombros y pecho: respira corto, se contrae en cada arcada y al final respira lento y ronco
     res = (3.4 * np.sin(f * .33) * (1 - paso(f, 700, 730)) + 5.5 * np.sin((f - 750) * .085) * paso(f, 745, 775)); e = 1 - resorte(f - 628, .34, .14)
-    for n, q in (("s1", 1), ("s2", .8), ("s3", .45), ("r1", 1), ("r2", .6), ("q1", .7), ("u3", .5), ("t1", .6), ("g1", .8), ("g2", .9), ("g3", .5)): B[I[n]] += [(-1 if n[0] == "s" else 1) * (abs(res) * .25 - 5 * k) * q + 16 * e * q, -res * q - 12 * k * q + 24 * e * q + 8 * suave(paso(f, 726, 748)) * q]
+    for n, q in (("s1", 1), ("s2", .8), ("s3", .45), ("r1", 1), ("r2", .6), ("q1", .7), ("u3", .5), ("t1", .6), ("g1", .8), ("g2", .9), ("g3", .5)): B[I[n]] += [(-1 if n[0] == "s" else 1) * (abs(res) * .25 - 5 * k) * q + 16 * e * q, -res * q - 7 * k * q + 24 * e * q + 8 * suave(paso(f, 726, 748)) * q]
     for n in ("g1", "g2"): B[I[n]] += [5 * np.sin(f * .9) * tr * .6 + 6 * k, 4 * np.sin(f * 1.3) * tr * .6 + 6 * k]      # el puño tironea el cuello de la camisa
     return B
 def cuadro(f):
@@ -80,11 +80,11 @@ def cuadro(f):
     if 717 < f < 731:      # la cabeza gira de golpe: el cuadro guarda el recorrido, como en una cámara
         z = max(1, int(round(2 + 12 * np.sin(np.pi * paso(f, 717, 731))))); K = np.zeros((z, z), np.float32); K[np.arange(z), np.clip(np.round(np.arange(z) * .42 + z * .29).astype(int), 0, z - 1)] = 1; K = K.T; o = cv2.filter2D(o, -1, K / K.sum())
     # la luz: el sol bajo por la izquierda, y el verde del chorro que le pega en la cara cuando el agua ya viene mala
-    ch = (np.array([1010, 330]) - [X0, Y0]) * Q; pul = .85 + .15 * np.sin(f * .7) + .1 * np.sin(f * 1.7)
+    ch = (np.array([1010, 330]) - [X0, Y0]) * Q; pul = .85 + .10 * np.sin(f * .17) + .04 * np.sin(f * .31)
     o = alumbra(o, [dict(x=-900, y=60, color=(.10, .42, 1.), fuerza=.55, radio=4000, borde=1.5, frente=.05), dict(x=float(ch[0]), y=float(ch[1]), color=(.07, .95, .42), fuerza=.95 * pul, radio=330 * Q, borde=1.35, frente=.10)], ((.62, .42, .52), .34), r=20)
     cv2.imwrite(f"{SAL}/{f:04d}.png", des(o), [cv2.IMWRITE_PNG_COMPRESSION, 1]); B = puntos(f); return f, [[round(float(v), 1) for v in B[I[f"e{l}{s}"]]] for l in "LR" for s in "ab"] + [[round(float(v), 1) for v in B[I[n]]] for n in ("m4", "m3", "b2", "u4")]
 SAL = T + "/acto"
 if __name__ == "__main__":
     os.makedirs(SAL, exist_ok=True); F = [int(v) for v in sys.argv[1:]] or list(range(625, 825))
     with ProcessPoolExecutor(2) as p: R = dict(p.map(cuadro, F, chunksize=3))
-    f = SAL + "/ojos.json"; J = json.load(open(f)) if os.path.exists(f) else {}; J.update({str(k): v for k, v in R.items()}); json.dump(J, open(f, "w"))
+    f = SAL + "/ojos.json"; J = json.load(open(f)) if os.path.exists(f) else {}; J.update({str(k): v for k, v in R.items()}); open(f + "~", "w").write(json.dumps(J)); os.replace(f + "~", f)
