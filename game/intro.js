@@ -1,34 +1,28 @@
-// 18Z · La apertura, 38,75 segundos (B166, encargo 11). Se maneja como un video: play, pause, currentTime.
-// Cuenta una sola historia y se entiende sin sonido: algo cae al río, el agua llega a la llave, quien la toma se convierte, y el contagio llega a la Alameda.
-//
-// QUÉ CAMBIÓ. Hasta la B165 el teléfono dibujaba la intro en vivo. La nueva tiene personas, agua y luz calculadas cuadro a cuadro: eso no cabe en un teléfono, así que llega ya dibujada, en seis
-// tramos de video, y aquí solo se reproduce. Se hace en `arte/entregas/encargo-11/motor/` (ver notas.md): del mismo dibujo salen estos tramos y el video para redes.
-//
-// UN SOLO RELOJ, en segundos, desde la primera muestra del sonido. El cuadro es la parte entera de 60 veces ese tiempo. Los tramos siguen al reloj; nunca al revés.
-//
-//      0  el volantín sobre Santiago; se corta en 75          1475  los doce, de a dos, uno por pulso
-//    192  la cámara cae al Mapocho; el papel toca en 325      1800  todos juntos; la gota cae en 1950
-//    450  la llave: el oficinista toma y se convierte         1988  el rayo; en 2025 el agua revienta y es el título
-//    825  la foto, la Alameda y sus tres noticias             2100  cae el «18»; 2325, fin
+// 18Z · B167. Versión 09 aprobada. Fuente y exportador en arte/entregas/intro-09/.
+// Los 90 primeros cuadros son el amanecer que precede al bombo. Todos los tiempos
+// de reproducción incluyen ese segundo y medio. La firma de Neuralia vive fuera.
+// Se conserva el reproductor B166 con dos decodificadores y láminas de respaldo.
 const Intro=(()=>{
-  const FPS=60,N=2325,DURA=38750,GOLPE=35;      // GOLPE: el segundo en que cae el «18». Desde ahí el título ya está puesto y la portada toma el relevo quieta
+  const FPS=60,N=2415,DURA=1000*N/FPS,GOLPE=36.5;      // GOLPE: el segundo en que cae el «18». Desde ahí el título ya está puesto y la portada toma el relevo quieta
   const lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mez=(a,b,u)=>a+(b-a)*u,suave=u=>{u=lim(u);return u*u*(3-2*u);};
   /* ---------- los tramos ---------- */
   // [desde, hasta, archivo]. Cada uno trae ENTRA cuadros de más por delante: echa a andar antes de verse, así el cambio de uno a otro no se nota. Se cortan donde la película ya corta.
-  const ENTRA=12,V='-04',TRAMOS=[[0,192,'volantin'],[192,450,'rio'],[450,825,'llave'],[825,1475,'alameda'],[1475,1800,'doce'],[1800,N,'titulo']].map(([a,b,n],i)=>({a,b,i,de:i?a-ENTRA:0,url:'assets/intro/'+n+V+'.mp4'}));
+  const ENTRA=12,V='-05',TRAMOS=[[0,282,'volantin'],[282,540,'rio'],[540,915,'llave'],[915,1565,'alameda'],[1565,1890,'doce'],[1890,N,'titulo']].map(([a,b,n],i)=>({a,b,i,de:i?a-ENTRA:0,url:'assets/intro/'+n+V+'.mp4'}));
   // Si el teléfono no deja correr videos (un iPhone ahorrando batería), la misma historia va en láminas: [desde qué cuadro, archivo]. Se bajan solo en ese caso, menos la primera.
-  const LAMINAS=[0,75,235,325,450,560,700,755,825,900,975,1060,1210,1360,1475,1500,1550,1600,1650,1700,1750,1800,1900,2030,2060,2100].map(f=>[f,'assets/intro/l'+String(f).padStart(4,'0')+V+'.webp']);
+  const LAMINAS=[0,75,235,325,450,560,700,755,825,900,975,1060,1210,1360,1475,1500,1550,1600,1650,1700,1750,1800,1900,2030,2060,2100].map(f=>f===0?0:f+90).map(f=>[f,'assets/intro/l'+String(f).padStart(4,'0')+V+'.webp']);
   const primero=()=>[TRAMOS[0].url,LAMINAS[0][1]],luego=()=>TRAMOS.slice(1).map(q=>q.url),respaldo=()=>LAMINAS.slice(1).map(q=>q[1]),archivos=()=>[...primero(),...luego(),...respaldo()];
   const cual=f=>TRAMOS.find(q=>f<q.b)||TRAMOS[TRAMOS.length-1];
   /* ---------- el sonido ---------- */
-  // La mezcla llega hecha (`efectos-02.mp3`: canción, ruidos y golpes, la misma del video). La canción sola corre debajo, callada y a compás, y toma el relevo al final: en el menú sigue de largo.
-  const MUSICA=[[0,0],[36.2,0],[37.2,.8]],SOLA=[[0,.8],[1,.9]];
+  // La mezcla llega hecha (`efectos-03.mp3`: canción, ruidos y golpes, la misma del video). La canción sola corre debajo, callada y a compás, y toma el relevo al final: en el menú sigue de largo.
+  const MUSICA=[[0,0],[39.1,0],[40.1,.8]],SOLA=[[0,.8],[1,.9]];
   function nivel(K,t){if(t<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(t<K[i][0])return mez(K[i-1][1],K[i][1],(t-K[i-1][0])/(K[i][0]-K[i-1][0]));return K[K.length-1][1];}
   // `B`: {musica, efectos}, ya descomprimidos. Parte en el segundo `desde` de la intro, en el instante `t0` de `ac`. Devuelve la fuente y la ganancia de la canción, y cómo callar la mezcla.
   function suena(ac,salida,B,desde,t0){
     const K=B.efectos?MUSICA:SOLA,extra=[];let todo=null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=B.musica;s.loop=true;g.gain.value=nivel(K,desde);g.gain.setValueAtTime(nivel(K,desde),t0);for(const [t,v] of K)if(t>desde+.001)g.gain.linearRampToValueAtTime(v,t0+t-desde);
-    s.connect(g);g.connect(salida);s.start(t0,desde);
-    const b=B.efectos;if(b&&desde<b.duration-.05){const q=ac.createBufferSource(),v=ac.createGain(),corre=b.duration>b.largo+.012?.025:0;q.buffer=b;q.connect(v);v.connect(salida);q.start(t0,desde+corre);extra.push([q,v]);todo=v;if(desde<.3){v.gain.value=.35;v.gain.setValueAtTime(.35,t0);v.gain.linearRampToValueAtTime(1,t0+1.2-desde);}}      // en el juego entra suave: viene del silencio de la firma. `corre`: Safari deja al principio el relleno del MP3
+    s.connect(g);g.connect(salida);// La canción de menú no tiene el prólogo de 1,5 s. Si faltó la mezcla, suena desde el inicio.
+    const pre=B.efectos?1.5:0;
+    s.start(t0+Math.max(0,pre-desde),Math.max(0,desde-pre));
+    const b=B.efectos;if(b&&desde<b.duration-.05){const q=ac.createBufferSource(),v=ac.createGain(),corre=b.duration>b.largo+.012?.025:0;q.buffer=b;q.connect(v);v.connect(salida);q.start(t0,desde+corre);extra.push([q,v]);todo=v;}      // El máster ya incorpora el fundido. `corre`: Safari deja al principio el relleno del MP3
     return {fuente:s,ganancia:g,mezcla:todo,calla(tau=.03){for(const [q,v] of extra)try{const h=ac.currentTime,n=v.gain.value;v.gain.cancelScheduledValues(h);v.gain.setValueAtTime(n,h);v.gain.setTargetAtTime(0,h,tau);q.stop(ac.currentTime+tau*6);}catch{}extra.length=0;}};
   }
   /* ---------- el reproductor ---------- */
@@ -66,13 +60,13 @@ const Intro=(()=>{
     const w=Math.round(W*Kpx),h=Math.round(540*Kpx);if(lienzo.width!==w||lienzo.height!==h){lienzo.width=w;lienzo.height=h;ultimo=-1;}
   }
   // La película mide 1280 x 540. Donde la pantalla es más cuadrada se ve entera, con franjas oscuras arriba y abajo; cuando el agua revienta, las franjas se abren y el título llena la pantalla.
-  const VE=1180,porte=f=>mez(Math.min(1,ancho/VE),1,suave((f-2025)/20));
+  const VE=1180,porte=f=>mez(Math.min(1,ancho/VE),1,suave((f-2115)/20));
   function pinta(g,q,f){const s=porte(f),y=270-270*s;g.setTransform(Kpx,0,0,Kpx,(ancho-1280)/2*Kpx,0);if(s<1){g.fillStyle='#0d0414';g.fillRect(-20,-1,1320,y+2);g.fillRect(-20,540-y-1,1320,y+2);}g.drawImage(q,640-640*s,y,1280*s,540*s);}
   function pone(f){      // dibuja el cuadro si está; dice si pudo
-    const q=cual(f);if(quietas){let k=0;while(LAMINAS[k+1]&&f>=LAMINAS[k+1][0])k++;while(k>0&&!im[LAMINAS[k][1]])k--;const [a,u]=LAMINAS[k],b=LAMINAS[k+1]?.[0]??N;if(!im[u])return false;const z=f>=2100?1:1+.05*(f-a)/(b-a);g0.setTransform(1,0,0,1,0,0);const s=porte(f);pinta(g0,im[u],f);
+    const q=cual(f);if(quietas){let k=0;while(LAMINAS[k+1]&&f>=LAMINAS[k+1][0])k++;while(k>0&&!im[LAMINAS[k][1]])k--;const [a,u]=LAMINAS[k],b=LAMINAS[k+1]?.[0]??N;if(!im[u])return false;const z=f>=GOLPE*FPS||!a?1:1+.05*(f-a)/(b-a);g0.setTransform(1,0,0,1,0,0);const s=porte(f);if(!a){g0.fillStyle="#000";g0.fillRect(0,0,lienzo.width,lienzo.height);g0.globalAlpha=lim(f/80);}pinta(g0,im[u],f);g0.globalAlpha=1;
         if(z>1){g0.save();g0.beginPath();g0.rect(640-640*s,270-270*s,1280*s,540*s);g0.clip();g0.drawImage(im[u],640-640*s*z,270-270*s*z,1280*s*z,540*s*z);g0.restore();}ultimo=f;return true;}
     const c=cintas[q.i%2];if(c&&c.tramo===q&&c.corre&&c.readyState>=2&&!c.seeking&&c.currentTime>0){pinta(g0,c,f);ultimo=f;return true;}
-    if(q.i===0&&f<30&&im[LAMINAS[0][1]]){pinta(g0,im[LAMINAS[0][1]],f);ultimo=f;return true;}return false;
+    if(q.i===0&&f<30&&im[LAMINAS[0][1]]){g0.fillStyle="#000";g0.fillRect(0,0,lienzo.width,lienzo.height);g0.globalAlpha=lim(f/80);pinta(g0,im[LAMINAS[0][1]],f);g0.globalAlpha=1;ultimo=f;return true;}return false;
   }
   // La hora: la del sonido, si suena. El reloj del aparato lleva el paso y se corrige de a poco hacia ella; si quedó lejos (volvió de otra aplicación), se pone en hora de una vez.
   function hora(){

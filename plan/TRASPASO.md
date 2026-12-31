@@ -1,5 +1,13 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B167 · Intro 09 integrada en `arte/encargo-11`.** Esta es la referencia para futuras ediciones. La B166 queda abajo como historia. Para retomar, leer la [guía de montaje y exportación](../arte/entregas/intro-09/README.md) antes de regenerar nada.
+
+- El máster sin firma dura 40,25 s. La pantalla interactiva de Neuralia precede a Santiago. El reloj de las 08:00 ya está presente y no suena. Los cambios posteriores alternan clic e interferencia según [Marcas.csv](../arte/entregas/intro-09/Marcas.csv). La gota toca el agua en 2040. El trueno y la explosión coinciden en 2115. El «18» aparece en 2190.
+- Cinco pistas FLAC permiten remezclar el sonido. La imagen compuesta se conserva a 1920 × 810. Los últimos 75 cuadros del juego adaptan el logo a la portada. Conservar `arte/entregas/encargo-11/` porque el exportador utiliza su motor para esa transición.
+- Al teléfono llegan seis videos y, si hacen falta, láminas de respaldo en `assets/intro/*-05.*`. La banda sonora está en `assets/efectos-03.mp3`. La música del menú entra entre 39,1 y 40,1 s. Al cambiar el montaje, revisar también la sincronía en `game/intro.js` y la duración en `inicio.html`.
+- Para volver a la reproducción B166, revertir el cambio de integración junto con su sello, conservando las fuentes de edición de `fd5f5e2`. No mezclar archivos -04 y -05.
+- Pendiente en equipo físico, especialmente iPhone con ahorro de energía, comprobar primer inicio, pausa, salto, volumen y llegada al menú.
+
 **B166 · La intro animada, 38,75 segundos (31 dic).** Cierra el [encargo nº 11](../arte/ENCARGO-11.md). Autorización de Simón (30 dic, 23:34): «cuando hayas subido esto, déjalo arriba en el juego y también en el repositorio». Qué se hizo, qué se midió y cómo se rehace: [notas.md](../arte/entregas/encargo-11/notas.md).
 
 - **La intro ya no la dibuja el teléfono.** Llega en seis tramos de video (`assets/intro/*-04.mp4`) y `game/intro.js` solo los toca, siguiendo la hora de lo que suena. Dos reproductores se turnan; cada tramo trae doce cuadros de ventaja (`ENTRA`). El dibujo en vivo de la B165 quedó en `arte/entregas/encargo-11/motor/intro-165.js`, porque el motor nuevo trabaja sobre él.

@@ -1,14 +1,14 @@
 {
  "fecha": "31 de diciembre de 2026",
- "titulo": "La intro animada, en el juego",
+ "titulo": "La intro 09 llega al juego",
  "hecho": [
-  "La intro nueva de 38,75 segundos corre en el juego.",
-  "Trueno y explosión separados, y la música que vuelve a compás.",
-  "El video para presentar, con la firma de Neuralia al final."
+  "Santiago aparece con las 08:00 en silencio.",
+  "El trueno coincide con la explosión y el logo llega al menú.",
+  "Quedan el máster, cinco pistas y la guía de edición en GitHub."
  ],
- "ahora": "La B166 queda publicada para todos.",
- "probar": "Abre el juego en tu teléfono, con sonido, y mira la intro completa.",
- "enlace": "https://18-z.vercel.app/",
- "boton": "JUGAR B166",
+ "ahora": "B167 en arte/encargo-11. Vercel pide acceso a la vista previa.",
+ "probar": "Prueba la intro completa y luego sáltala. Revisa el paso al menú.",
+ "enlace": "https://18-z-git-arte-encargo-11-neuralia1.vercel.app/",
+ "boton": "PROBAR B167",
  "pausa": "Ramadas, Gran Fonda, el final y La Camilita, por decisión de Simón."
 }
