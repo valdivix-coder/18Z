@@ -10,6 +10,8 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 
 **B165:** se suman a la intro dos tareas, el montaje de 36,25 segundos y la prueba de reconocimiento con personas. Van 21 de 37: **57 %**. Con el encargo nº 11 son 21 de 38: **55 %**.
 
+**B166:** la intro animada está en el juego. Van 22 de 38: **58 %**.
+
 ## Fase 1 · Intro y portada
 
 | Tarea | Listo cuando |
@@ -22,7 +24,7 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 | 1.6 El agua, del río al título ✓ B164 | Quien ve la intro sin sonido cuenta la historia: botaron algo al río, la gente tomó esa agua y se convirtió. Falta la prueba con alguien que no conozca el juego: la hace Simón |
 | 1.7 La intro de 36 segundos ✓ B165 | El montaje de Codex corre en el juego con su mezcla, y sale en video de la misma secuencia. Aprobada y publicada |
 | 1.8 Prueba con personas | Tres personas que ven televisión chilena reconocen las doce caras sin pistas, en tres segundos. La lámina está en `arte/referencias/intro-pulso/ciega.jpg` |
-| 1.9 Animación de la intro | El volantín en un solo viaje, personas y luchadores que se mueven, y el agua que se vuelve título. Va en el [encargo nº 11](../arte/ENCARGO-11.md), con otro equipo |
+| 1.9 Animación de la intro ✓ B166 | El volantín en un solo viaje, personas y luchadores que se mueven, y el agua que se vuelve título. [Encargo nº 11](../arte/ENCARGO-11.md), [notas](../arte/entregas/encargo-11/notas.md) |
 
 ## Fase 2 · Personajes y selección
 

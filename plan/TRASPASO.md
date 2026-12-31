@@ -1,6 +1,16 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**Encargo nº 11 · Dirección de arte y animación de la intro (30 dic).** Simón vio la B165 publicada y pidió llevarla al siguiente nivel: el volantín parece pegado a la pantalla al pasar al río y salta al tocar el agua, las personas y los luchadores cambian de pose en vez de moverse, y la explosión del título no convence. **No lo hace Claude: lo hace otro equipo, con [ENCARGO-11.md](../arte/ENCARGO-11.md), en la rama `arte/encargo-11`.** Autorizó cambiar duraciones y tomas. El corte del volantín en 225, que pedía el encargo de Codex, queda anulado. No tocar `game/intro.js` ni `arte/maquetas/intro-pulso/` hasta que ese equipo entregue. Las láminas salen de `arte/maquetas/encargo-11-diagnostico.py`.
+**B166 · La intro animada, 38,75 segundos (31 dic).** Cierra el [encargo nº 11](../arte/ENCARGO-11.md). Autorización de Simón (30 dic, 23:34): «cuando hayas subido esto, déjalo arriba en el juego y también en el repositorio». Qué se hizo, qué se midió y cómo se rehace: [notas.md](../arte/entregas/encargo-11/notas.md).
+
+- **La intro ya no la dibuja el teléfono.** Llega en seis tramos de video (`assets/intro/*-04.mp4`) y `game/intro.js` solo los toca, siguiendo la hora de lo que suena. Dos reproductores se turnan; cada tramo trae doce cuadros de ventaja (`ENTRA`). El dibujo en vivo de la B165 quedó en `arte/entregas/encargo-11/motor/intro-165.js`, porque el motor nuevo trabaja sobre él.
+- **Para cambiar algo de la intro** se edita el motor, no `game/intro.js`; después `exporta11.py juego`, `sellar.py` y `test-intro`. Si se mueve el logo de la portada, hay que redibujar el último tramo (`PORTADA`).
+- **Sonido:** la mezcla llega hecha en `efectos-02.mp3`, con la canción adentro. La canción sola corre callada debajo y toma el relevo a los 36,2 s, para que en el menú siga de largo. Si la mezcla no llega, suena la canción sola.
+- **Desde el «18» (segundo 35, `GOLPE`)** la portada toma el relevo quieta; saltada antes, cae el logo con su trueno.
+- **En 16:9 la película va entera,** con franjas oscuras que se abren con la explosión. Antes se cortaba por los lados y se perdían los nombres.
+- **Trampa:** `video.dir` es una propiedad del navegador y bota lo que se le guarda. El enlace del tramo va en `enlace`.
+- **También cambió:** el logo sin los dos arcos rojos (`assets/logo.webp`), «SALTAR INTRO» arriba, y el rótulo «17 SEP 2027» arriba y solo al comienzo.
+- **Volver atrás:** revertir el commit de la B166; la B165 está en `c1e90ea`.
+- **Falta:** un teléfono real, sobre todo un iPhone ahorrando batería; oír la mezcla en parlante de teléfono; la prueba con personas y la versión vertical.
 
 **B165 · La intro de 36,25 segundos (30 dic).** Encargo de Codex: [CLAUDE-INTRO.md](../arte/entregas/intro-agua/pulso/CLAUDE-INTRO.md). **Publicada en la estable el 30 de diciembre con el sí de Simón** (`main` en `c1e90ea`). El rostro de La Fiera, A o B, sigue sin elegir. Será la primera pieza para redes.
 

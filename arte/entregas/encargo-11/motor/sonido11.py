@@ -3,7 +3,7 @@
 cambios. El hilo que se corta, la protesta y la señal que se cae ya no son sintéticos: salen de grabaciones. Los tiempos son cuadros de 60 por segundo."""
 import os, sys, subprocess, tempfile, importlib.util, numpy as np, pyloudnorm
 from scipy.io import wavfile
-from scipy.signal import butter, sosfilt, resample_poly, resample
+from scipy.signal import butter, sosfilt, resample_poly, resample, fftconvolve
 from scipy.ndimage import minimum_filter1d, gaussian_filter1d
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(AQUI + "/../../../.."); S = AQUI + "/../sonidos/"; R = 48000; N = 2325; L = N * 800; rng = np.random.default_rng(18); CACHE = {}
 def lee(f):
@@ -40,6 +40,8 @@ def consigna(P, a, b, v):      # la gente grita a compás: mil voces reales que 
     f = a + np.arange(m) / 800; u = (f % 75); e = np.full(m, .46)
     for c, l in ((0, 9), (12.5, 9), (25, 9), (37.5, 22)): z = (u - c) % 75; e = np.maximum(e, np.where(z < l + 6, np.minimum(1, z / 2.2) * np.where(z < l, 1, 1 - (z - l) / 6 * .66), 0))
     y *= gaussian_filter1d(e, 500)[:, None]; pon(P, y / np.sqrt((y ** 2).mean()) * 10 ** (v / 20), a, 1., 0, False)
+def sala(x, s=1.9):      # el eco de la Alameda: los tres golpes grandes (rayo, agua y «18») suenan en el mismo lugar
+    r = np.random.default_rng(5); n = int(s * R); t = np.arange(n) / R; h = r.standard_normal((n, 2)) * (np.exp(-t * 3.4) * np.minimum(1, t / .012))[:, None]; h = filtro(h, 140, 4200); h /= np.sqrt((h ** 2).sum(0)); return np.stack([fftconvolve(x[:, k], h[:, k])[:L] for k in (0, 1)], 1)
 def efectos():
     E = np.zeros((L, 2)); e = importlib.util.spec_from_file_location("s165", RAIZ + "/arte/maquetas/intro-pulso/sonido.py"); m = importlib.util.module_from_spec(e); e.loader.exec_module(m); w = tempfile.mktemp(".wav"); m.arma(w); V = wavfile.read(w)[1].astype(float); os.remove(w)
     def viejo(de, a, v=1., o=3): x = V[int(de * 800):int(a * 800)].copy(); k = int(o * 800); f = np.linspace(0, 1, k)[:, None]; x[:k] *= f; x[-k:] *= f[::-1]; pon(E, x, de, v)
@@ -61,6 +63,7 @@ def efectos():
     E += N0 * np.interp(np.arange(L) / 800, [206, 222, 236, 300, 326, 345, 400, 446, 451], [0, .25, 1., 1., .72, .62, .46, .40, 0])[:, None]
     fondo(E, "rio", 226, 450, -30, 24, 8, .9, curva=[[226, .3], [270, .6], [322, 1.2], [420, 1.3], [450, 1.2]]); fondo(E, "chorro", 226, 450, -35, 24, 8, .8, curva=[[226, .7], [450, 1]], pan=.4)
     for c, v in ((258, .15), (272, .11), (292, .12), (308, .10)): pon(E, g("papel-3", 1.05, 250), c, v, .2)
+    for k in range(9, 18): c = k * 25; pon(E, g("chapoteo-%d" % (1 + k % 2 * 3), .62 + .05 * (k % 3), 120, 6500, .5), c + 1, (.20 if k % 3 == 0 else .12) * (1 if c > 260 else .5), .42)      # el golpe de líquido que cae de la cañería, uno por pulso
     pon(E, g("papel-5", 1.1, 300), 325, .20); pon(E, g("chapoteo-2", 1.15, 500, 9000, .4), 325.5, .24); pon(E, g("chapoteo-1", 1.3, 700), 331, .13, -.15); pon(E, g("chapoteo-4", 1.2), 336, .15, .1)
     pon(E, g("burbujas-1", 1.1, 150, 5000, .9), 408, .20, -.1, False); pon(E, g("burbujas-1", .8, 100, 3500, .9), 428, .16, -.1, False)
     # 450 · la llave
@@ -90,7 +93,7 @@ def efectos():
     fondo(E, "multitud", 1350, 1450, -29, 1, 1, 1.08, 200, 7000); fondo(E, "fuego", 1350, 1450, -29, 1, 1); fondo(E, "sirena", 1350, 1450, -37, 1, 1, .94); pon(E, g("grito", 1.05, 250, 6000), 1372, .10, .6); pon(E, g("tela-3", 1.), 1386, .16)
     pon(E, g("golpe-metal", .72), 1418, .62); pon(E, g("golpe-plancha", 1.), 1418, .56); pon(E, g("acople", 1.), 1419, .20, 0, False); pon(E, g("golpe-metal", .9), 1435, .30, .1); pon(E, g("golpe-metal", 1.05), 1440, .10, .15)
     for c, s, v, d in ((1050, .26, .95, .4), (1200, .40, .90, .4), (1350, .28, .90, .4), (1441, .42, .95, .4)): tele(E, c, s, v, d)
-    for c0, n in ((200, 12), (451, 7), (826, 7), (977, 7), (1052, 6), (1202, 7), (1352, 7), (1477, 7), (1802, 7), (1992, 14)):
+    for c0, n in ((200, 12), (451, 7), (826, 7), (977, 7), (1052, 6), (1202, 7), (1352, 7)):
         for k in range(n): pon(E, g("tic", 1.4), c0 + 22 * (1 - (1 - k / n) ** .5), .055)
     # 1500 · doce golpes: el aire que trae la viñeta, el golpe, y el nombre que cae
     for k in range(12):
@@ -100,23 +103,38 @@ def efectos():
     fondo(E, "fuego", 1800, 2026, -31, 2, 3, curva=[[1800, 1], [1950, .9], [2010, .35], [2024, .1]])
     for c, v, p in ((1806, .22, -.2), (1809, .22, .2), (1814, .24, -.3), (1817, .24, .3), (1822, .24, -.5), (1825, .50, .3), (1831, .30, -.2), (1834, .30, .2), (1840, .34, -.5), (1843, .34, .5), (1850, .66, 0)): pon(E, g("pisada", .9 + .1 * abs(p)), c, v, p); pon(E, g("chapoteo-1", .9, 300, 6000), c + 1, v * .16, p)
     pon(E, g("tambor-grande", .95), 1850, .44)
-    # 1884 a 1994 · la gota, tal como estaba
-    viejo(1884, 1994, 1 / .72, 2)
-    # 1994 a 2024 · todo se junta; después, el rayo
-    viejo(1994, 2023, .8, 2); pon(E, g("al-reves", 1.), 2022, .34); pon(E, g("sube-1", 1.1), 2023, .20); fondo(E, "electricidad", 2002, 2024, -27, 14, 1, curva=[[2002, .2], [2024, 1.4]]); pon(E, lee(RAIZ + "/assets/trueno.mp3"), 33.32 * 60, .95, 0, False); pon(E, g("trueno-2", 1.), 2025.5, .42); pon(E, g("latigo", .8, 800), 2025, .40)
-    # 2028 · el agua revienta, tapa todo y escurre
-    pon(E, g("retumba", 1.), 2029, .80); pon(E, g("chapoteo-3", .62), 2042, .80); pon(E, g("chapoteo-5", .55), 2031, .62, -.25); pon(E, g("chapoteo-2", .5), 2034, .60, .25); pon(E, g("chapoteo-1", .5), 2030, .40); pon(E, g("moco-1", .7), 2036, .42, -.2); pon(E, g("moco-2", .62), 2044, .42, .2); pon(E, g("mar", 1.2, 60, 9000, 1.3), 2046, .55); fondo(E, "lluvia", 2050, 2120, -27, 8, 40, .9)
-    for i in range(7): pon(E, g("baba-%d" % (i % 4 + 1), .62 + .03 * i, 80, 6000), 2059 + abs(i - 3) * 1.2, .26, (i - 3) / 4)
-    pon(E, g("golpe-hondo", 1.05), 2061, .44); pon(E, g("aire-corto", .8), 2084, .26, -.3); pon(E, g("golpe-medio", .8), 2088, .30, -.25)
-    for j in range(16): pon(E, g("chapoteo-1", 1.1 + .6 * rng.random(), 600), 2066 + 34 * rng.random(), .07 + .05 * rng.random(), 1.4 * rng.random() - .7)
+    # 1884 a 1987 · la gota, tal como estaba. Gota (1950), rayo (1987,5) y agua (2025) quedan a la misma distancia: tres golpes parejos, dentro del compás
+    viejo(1884, 1987, 1 / .72, 4)
+    # 1988 · el rayo pega y el trueno se oye solo más de medio segundo: primero el latigazo, después el cielo entero
+    B = np.zeros((L, 2)); T = lee(RAIZ + "/assets/trueno.mp3")[int(.418 * R):]      # el archivo trae un silencio antes de reventar
+    fondo(E, "electricidad", 1980, 1988, -30, 6, 1, 1.2, 600); pon(B, T, 1987.6, 1.25, 0, False); pon(B, g("trueno-2", 1.), 1988, .90, -.2, False); pon(B, g("trueno-2", 1.25, 1400), 1988.4, .70, .25, False); pon(B, g("trueno-2", .7, 20, 900), 1996, .85, .2, False); pon(B, g("latigo", .8, 900), 1987.8, .80, .1, False); pon(B, g("golpe-hondo", .8), 1988.5, .60)
+    # 1990 a 2024 · el agua queda cargada y se recoge; un respiro de dos cuadros, y revienta
+    fondo(E, "electricidad", 1992, 2024, -31, 3, 1, curva=[[1992, 1], [2006, .5], [2024, 1.7]]); pon(E, g("al-reves", 1.), 2023, .46); pon(E, g("sube-1", 1.1), 2023, .20); fondo(E, "burbujas-1", 2006, 2024, -31, 10, 1, 1.3)
+    B *= np.interp(np.arange(L) / 800, [0, 1994, 2004, 2013, 2022, 2025, 2036, 2062], [1, .95, .72, .46, .20, .12, .34, .22])[:, None]; E += B
+    # 2025 · la explosión de agua: golpe, ola, tapa todo y escurre. `q` pasa del reloj del agua al de la película
+    Q = np.arange(2020, 2100, .05); V3 = Q + 3 * (1 - (lambda u: u * u * (3 - 2 * u))(np.clip((Q - 2036) / 54, 0, 1))); q = lambda f: float(np.interp(f, V3, Q)); X = np.zeros((L, 2))
+    pon(X, g("golpe-grande", .92), 2025.4, .70); pon(X, g("golpe-hondo", .9), 2025, .60)
+    pon(X, g("retumba", 1.), q(2029), .85); pon(X, g("chapoteo-3", .62), 2025, .55, 0, False); pon(X, g("chapoteo-3", .9, 20, 22000, None, .8), 2036, .70, 0, False); pon(X, g("chapoteo-5", .55), q(2031), .62, -.25); pon(X, g("chapoteo-2", .5), q(2034), .60, .25); pon(X, g("chapoteo-1", .5), q(2030), .45); pon(X, g("moco-1", .7), q(2036), .42, -.2); pon(X, g("moco-2", .62), q(2044), .42, .2); pon(X, g("mar", 1.2, 60, 9000, 1.3), 2024, .75, 0, False); fondo(X, "lluvia", 2048, 2120, -27, 8, 40, .9)
+    for i in range(7): pon(X, g("baba-%d" % (i % 4 + 1), .62 + .03 * i, 80, 6000), q(2059 + abs(i - 3) * 1.2), .30, (i - 3) / 4)
+    pon(X, g("golpe-hondo", 1.05), q(2061), .40); pon(X, g("aire-corto", .8), 2083, .26, -.3); pon(X, g("golpe-medio", .8), 2088, .30, -.25)
+    for j in range(16): pon(X, g("chapoteo-1", 1.1 + .6 * rng.random(), 600), 2066 + 34 * rng.random(), .07 + .05 * rng.random(), 1.4 * rng.random() - .7)
+    X *= np.interp(np.arange(L) / 800, [0, 2024.4, 2025, 2046, 2064, 2096, 2130], [0, 0, 1, 1, .72, .62, .8])[:, None]; E += X
     # 2100 · el «18»: seco, pesado y a compás
-    pon(E, g("aire-medio", 1.1), 2097, .34); pon(E, g("portazo", 1.), 2100, .95); pon(E, g("golpe-duro", .75), 2100, .60); pon(E, g("golpe-madera", .8), 2100, .55); pon(E, g("golpe-metal", .5), 2100, .22); pon(E, g("chapoteo-2", .8), 2102, .30)
+    pon(E, g("aire-medio", 1.1), 2097, .34); pon(E, g("portazo", 1.), 2099.6, .95, 0, False); pon(E, g("golpe-duro", .75), 2100, .60); pon(E, g("golpe-madera", .8), 2100, .55); pon(E, g("golpe-metal", .5), 2100, .22); pon(E, g("chapoteo-2", .8), 2102, .30)
     for j in range(8): pon(E, g("gotea", 1. + .25 * rng.random(), 200, 9000, .25), 2126 + 19 * j + 6 * rng.random(), .07, rng.random() - .5, False)
-    fondo(E, "fuego", 2110, 2320, -40, 30, 60); pon(E, g("aire-largo", 1.5, 2500), 2186, .07); return E
+    fondo(E, "fuego", 2110, 2320, -40, 30, 60); F = np.zeros((L, 2)); pon(F, g("portazo", 1.), 2099.6, .95, 0, False); pon(F, g("golpe-duro", .75), 2100, .5); E += sala(B * .45 + X * .30 + F * .34)
+    return E * np.interp(np.arange(L) / 800, [0, 2008, 2016, 2021.5, 2024.6, 2025], [1, 1, .62, .26, .22, 1])[:, None]      # el trueno se va, un respiro, y recién ahí revienta el agua: son dos golpes, no uno
+HUNDE = [[0, 19000], [1875, 19000], [1905, 5200], [1950, 420], [1988, 190], [2024.6, 190], [2025.4, 1700], [2045, 3000], [2070, 7500], [2099.5, 15000], [2100, 19000]]      # por dónde se corta la canción, en Hz
+NIVEL = [[0, .80], [120, .91], [1885, .91], [1925, .84], [1949.5, .78], [1952, .40], [1984, .36], [1988, .16], [2024.6, .16], [2025.4, 1.0], [2050, 1.05], [2099.5, 1.0], [2100, 1.04], [2172, .92], [2252, .92], [2325, 0]]
 def musica():
-    M = lee(RAIZ + "/assets/cenizas-44.mp3")[:L]; K = np.array([[0, .80], [2, .91], [31.58, .91], [32.37, .18], [32.89, .18], [33.69, .42], [34.9, .46], [34.995, .52], [35.0, .98], [36.2, .88], [37.55, .88], [38.75, 0]]); m = np.interp(np.arange(L) / R, *K.T); t = np.arange(L) / 800
+    """No sube ni baja de golpe: se hunde como si se la tragara el agua (se le van los agudos desde 1875), queda latiendo abajo mientras cae la gota, calla con el rayo (1988), vuelve en 2025 CON la explosión, todavía
+    bajo el agua, y se abre a medida que escurre. En 2100, el tiempo más fuerte de la canción, cae el «18» y ya está entera. La canción nunca se corta: siempre va en su lugar, así que el compás calza."""
+    M = lee(RAIZ + "/assets/cenizas-44.mp3")[:L]; t = np.arange(L) / 800; fc = np.exp(np.interp(t, [k[0] for k in HUNDE], np.log([k[1] for k in HUNDE]))); a0, a1 = 1870 * 800, 2101 * 800; F = np.array([190, 420, 900, 2000, 4200, 9000, 19000.]); bandas = [M[a0 - 48000:a1] if c > 18000 else sosfilt(butter(4, c, fs=R, output="sos"), M[a0 - 48000:a1], axis=0) for c in F]
+    bandas = [b[48000:] for b in bandas]; p = np.interp(np.log(fc[a0:a1]), np.log(F), np.arange(len(F))); Y = np.zeros((a1 - a0, 2))
+    for i, b in enumerate(bandas): Y += b * np.clip(1 - np.abs(p - i), 0, 1)[:, None]
+    M = M.copy(); M[a0:a1] = Y; m = np.interp(t, *np.array(NIVEL).T)
     for a, b, h in ((226, 322, .52), (322, 440, .30)): m *= 1 - h * np.clip(np.minimum((t - a) / 12, (b - t) / 14), 0, 1)
-    for c, h, d in ((75, .38, 10), (750, .30, 12), (2100, .18, 7)): m *= 1 - h * np.exp(-np.maximum(0, t - c) / d) * (t >= c)      # la música cede un instante al golpe
+    for c, h, d in ((75, .38, 10), (750, .30, 12)): m *= 1 - h * np.exp(-np.maximum(0, t - c) / d) * (t >= c)      # la música cede un instante al golpe
     for a, b, h in ((1050, 1060, .62), (1200, 1214, .60), (1350, 1361, .62), (1441, 1458, .72)): m *= 1 - h * np.clip(np.minimum((t - a) / .4, (b - t) / .4), 0, 1)      # y la señal que se pierde se la lleva también a ella
     return M * m[:, None]
 if __name__ == "__main__":

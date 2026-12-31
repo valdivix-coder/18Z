@@ -1,14 +1,14 @@
 {
- "fecha": "30 de diciembre de 2026",
- "titulo": "Encargo 11: animar la intro",
+ "fecha": "31 de diciembre de 2026",
+ "titulo": "La intro animada, en el juego",
  "hecho": [
-  "B165 publicada, con la intro de 36 segundos.",
-  "La intro revisada cuadro a cuadro, con nueve problemas en láminas.",
-  "Encargo para el equipo de arte y animación, listo para enviar."
+  "La intro nueva de 38,75 segundos corre en el juego.",
+  "Trueno y explosión separados, y la música que vuelve a compás.",
+  "El video para presentar, con la firma de Neuralia al final."
  ],
- "ahora": "El encargo espera que lo envíes. La versión pública sigue siendo la B165.",
- "probar": "Copia el mensaje del final del encargo y mándalo al equipo de arte y animación.",
+ "ahora": "La B166 queda publicada para todos.",
+ "probar": "Abre el juego en tu teléfono, con sonido, y mira la intro completa.",
  "enlace": "https://18-z.vercel.app/",
- "boton": "JUGAR B165",
+ "boton": "JUGAR B166",
  "pausa": "Ramadas, Gran Fonda, el final y La Camilita, por decisión de Simón."
 }

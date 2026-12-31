@@ -109,7 +109,7 @@ with sync_playwright() as pw:
     pg.goto(U); pg.tap("#casaIr"); pg.wait_for_function("vid.currentTime>.2"); pg.tap("#skip"); pg.wait_for_selector("#title.ready"); pg.wait_for_timeout(1000)
     ok(pg.evaluate("document.querySelector('#vid canvas').width===1 && !vid.cinta && !vid.lista && vid.paused"), "terminada la intro se suelta todo lo que abrió")
     pg.evaluate("startVideo()"); pg.wait_for_function("vid.currentTime>.2")
-    ok(len([x for x in pedidos if x.startswith("ciudad")]) == 1, "y repetir la intro la vuelve a tocar desde la memoria, sin bajarla otra vez", pedidos[-5:])
+    ok(len([x for x in pedidos if x.startswith("volantin")]) == 1, "y repetir la intro la vuelve a tocar desde la memoria, sin bajarla otra vez", pedidos[-5:])
     pg.evaluate("toTitle()"); pg.wait_for_selector("#title.ready")
     pg.evaluate("Arena.open(GRILLA.find(x=>x.id==='eltono'),false)"); pg.wait_for_function("Arena.state.mode==='fight'"); pg.evaluate("document.getElementById('pause').click();document.getElementById('exit').click()")
     n = len([x for x in pedidos if "eltono" in x and x.startswith(("combate", "camina"))]); pg.evaluate("Arena.open(GRILLA.find(x=>x.id==='lamon'),false)"); pg.wait_for_function("Arena.state.mode==='fight'"); pg.evaluate("document.getElementById('pause').click();document.getElementById('exit').click()")

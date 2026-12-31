@@ -1,6 +1,6 @@
 {
  "nota": "Avance por etapas del juego (plan/FRENTES.md). Lo dibujan herramientas/frentes.py y herramientas/informe.py. `piezas`: arte entregado por el ilustrador para lo que se juega hoy, y cuánto ya está montado. `arte`: [entrega, montadas, entregadas, por dibujar].",
- "fecha": "30 de diciembre de 2026",
+ "fecha": "31 de diciembre de 2026",
  "titulo": "Plan hasta el final del Metro",
  "piezas": {
   "listas": 161,
@@ -44,7 +44,7 @@
     ],
     [
      "Animación de la intro",
-     0
+     1
     ]
    ],
    "corto": "Intro"
@@ -223,9 +223,9 @@
   ],
   [
    "Encargo 11 · animación de la intro",
-   0,
-   0,
-   4
+   4,
+   4,
+   0
   ],
   [
    "Encargo 10 · rostro de La Fiera",
@@ -247,7 +247,6 @@
   ]
  ],
  "orden": [
-  "Encargo 11: la animación de la intro, con el equipo de arte",
   "Tu elección para el rostro de La Fiera",
   "Franjas de poder",
   "La selección y el rostro de La Fiera, cuando llegue el arte",

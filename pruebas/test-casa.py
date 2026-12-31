@@ -41,7 +41,7 @@ TODO = HTML + CSS + (R / "demo.js").read_text(encoding="utf-8")
 ok(not re.search(r"narrator|titleUntil|pendingTitle|announce|voces-51|TOCA PARA O|golpe\.mp3|id=.studio", TODO), "de la voz que decía el nombre no queda nada en el código")
 ok(not [p.name for p in list((R / "assets").iterdir()) + list((R / "herramientas").iterdir()) if p.name in ("voces.mp3", "voces-51.mp3", "titulo-51.wav", "locucion.py", "golpe.mp3", "golpe.py", "apertura.mp4", "intro.mp4", "intro.webm", "intro-anim.webp")], "ni en los archivos, ni los videos antiguos, ni el golpe de fierro")
 JS = (R / "game/intro.js").read_text(encoding="utf-8"); NOMBRA = json.loads(subprocess.run(["node", "-e", JS + ";console.log(JSON.stringify(Intro.archivos()))"], capture_output=True, text=True, check=True).stdout)
-EN_DISCO = sorted(x.split("/")[-1] for x in NOMBRA if "/intro/" in x and "nota" not in x)      # la intro por dentro la mide test-intro.py; las tres `nota` solo se piden si el clip no corre
+EN_DISCO = sorted(x.split("/")[-1] for x in NOMBRA if "/intro/" in x and not re.search(r"/l(?!0000)\d{4}", x))      # la intro por dentro la mide test-intro.py; las láminas (`l0075`…) solo se piden si los videos no corren
 ok((R / "assets/trueno.mp3").stat().st_size < 80_000 and (R / "assets/voces-58.mp3").stat().st_size < 230_000, "el trueno y el banco de esfuerzos son livianos")
 x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(R / "assets/trueno.mp3"), "-ac", "1", "-ar", "44100", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32); n = 8192
 q = np.mean([abs(np.fft.rfft(x[i:i + n] * np.hanning(n))) ** 2 for i in range(int(.45 * 44100), int(2.6 * 44100) - n, n // 2)], 0); f = np.fft.rfftfreq(n, 1 / 44100); L = 10 * np.log10(q[(f > 250) & (f < 4000)])
@@ -105,11 +105,11 @@ with sync_playwright() as pw:
 
     # ---------- 6 · se va de a poco ----------
     pg = nueva(); pg.wait_for_function(CARGADO); pg.wait_for_timeout(1300)
-    r = pg.evaluate("""()=>new Promise(s=>{const o=[],a=performance.now(),q=x=>+getComputedStyle(x).opacity;casaIr.click();const m=()=>{o.push([performance.now()-a,q(casa),q(casaIr),vid.currentTime,A.track?A.track.gain.value:0,casa.hidden]);casa.hidden&&o.length>5&&performance.now()-a>1700?s(o):requestAnimationFrame(m)};m()})""")
+    r = pg.evaluate("""()=>new Promise(s=>{const o=[],a=performance.now(),q=x=>+getComputedStyle(x).opacity;casaIr.click();const m=()=>{o.push([performance.now()-a,q(casa),q(casaIr),vid.currentTime,A.apertura?.mezcla?A.apertura.mezcla.gain.value:0,casa.hidden]);casa.hidden&&o.length>5&&performance.now()-a>1700?s(o):requestAnimationFrame(m)};m()})""")
     ve = [x[1] for x in r if not x[5]]; medio = next(x for x in r if x[1] < .5); dura = next(x[0] for x in r if x[5]); salto = max((a[1] - b[1]) / max(1, (b[0] - a[0]) / 16.7) for a, b in zip(r, r[1:]) if not b[5])
     ok(all(a >= b for a, b in zip(ve, ve[1:])) and 1100 < dura < 2000 and salto < .08 and ve[-1] < .03, "la firma se desvanece de a poco, sin saltos, en poco más de un segundo", [round(dura), round(salto, 3), ve[-1]])
     ok(medio[2] < .08 and medio[3] > .2 and 350 < medio[0] < 1000, "y la intro aparece debajo, ya corriendo: cuando asoma, la firma se apagó", [round(x, 2) for x in medio[:4]])
-    g = [x[4] for x in r]; ok(.4 < max(g) < .75 and g[-1] > .4 and all(b >= a - .01 for a, b in zip([v for v in g if v > .1], [v for v in g if v > .1][1:])), "la música parte bajita y sube de a poco", [round(max(b - a for a, b in zip(g, g[1:])), 2), round(g[-1], 2)])
+    g = [x[4] for x in r]; ok(.3 <= next(v for v in g if v > .1) < .6 and g[-1] > .95 and all(b >= a - .01 for a, b in zip([v for v in g if v > .1], [v for v in g if v > .1][1:])), "la música parte bajita y sube de a poco", [round(max(b - a for a, b in zip(g, g[1:])), 2), round(g[-1], 2)])
     LIMPIA = "(()=>{const t=stage.innerText;return [/neuralia|laboratorio|demo\\b|\\bB1\\d\\d/i.test(t.replace(/PRUEBAS[^\\n]*/,'')),t.trim().split(/\\s*\\n\\s*/)]})()"
     r = pg.evaluate(LIMPIA); ok(not r[0] and "SALTAR INTRO ▸" in r[1], "sobre la intro no se nombra ni a Neuralia ni a una demo", r)
     pg.evaluate("toTitle()"); pg.wait_for_selector("#title.ready"); pg.wait_for_timeout(1500); r = pg.evaluate(LIMPIA); ok(not r[0] and "▶ JUGAR" in r[1], "y en la portada tampoco", r)
@@ -120,7 +120,7 @@ with sync_playwright() as pw:
     # ---------- 2 · un toque ----------
     pg = nueva(); pg.wait_for_function(CARGADO); pg.wait_for_timeout(600)
     r = pg.evaluate("[SUENA.length,A.started,A.live(),ended,playing,vid.src,vid.paused]")
-    ok(r == [0, False, False, False, False, "capas", True] and sorted(x for x in pg.pedidos if x in EN_DISCO) == EN_DISCO, "mientras se mira la firma no suena nada, y la intro ya está entera en la memoria", r)
+    ok(r == [0, False, False, False, False, "tramos", True] and sorted(x for x in pg.pedidos if x in EN_DISCO) == EN_DISCO, "mientras se mira la firma no suena nada, y la intro ya está entera en la memoria", r)
     pg.evaluate("""()=>{window.H={};const t0=()=>{const a=performance.now();const m=()=>{const t=performance.now()-a;if(H.corre==null&&playing&&vid.currentTime>0)H.corre=t;if(H.suena==null&&A.live()&&A.song&&A.master.gain.value>.05)H.suena=t;if(!enableAudio.hidden&&A.on&&t>60)H.aviso=t;if(!ended)requestAnimationFrame(m);};m();};$('casaIr').addEventListener('click',t0,{capture:true,once:true});}""")
     pg.evaluate("()=>{casaIr.addEventListener('click',()=>{H.mismo=!vid.paused;});}")      # corre después del manejador de la casa
     pg.tap("#casaIr"); pg.wait_for_timeout(60); pg.touchscreen.tap(400, 200)      # el segundo de un doble toque nervioso
@@ -143,7 +143,7 @@ with sync_playwright() as pw:
     ok(9.9 < r[5] < 10.3, "el banco de voces parte en los esfuerzos: ya no trae la frase", r[5])
     r = pg.evaluate("()=>{const S=AudioBufferSourceNode.prototype,f=S.start,o=[];S.start=function(...a){if(a.length>2)o.push(a[1]);return f.apply(this,a)};return (async()=>{for(const i of [5,9,11,14])A.voice(i,480,1,.3,true);await new Promise(r=>setTimeout(r,80));S.start=f;return o})()}")
     ok(r == [0, 4, 6, 9], "y cada luchador conserva su esfuerzo de siempre", r)
-    ok(sorted(x for x in pg.pedidos if x in EN_DISCO) == EN_DISCO, "cada dibujo y el clip se bajaron una sola vez", pg.pedidos)
+    ok(sorted(x for x in pg.pedidos if x in EN_DISCO) == EN_DISCO, "cada tramo se bajó una sola vez", pg.pedidos)
 
     # segunda apertura: otra vez la firma, y saltar la intro sigue siendo un toque
     pg.reload(); pg.wait_for_function(CARGADO); ok(pg.evaluate("!casa.hidden && !ended"), "en la segunda apertura aparece igual: es lo primero SIEMPRE")

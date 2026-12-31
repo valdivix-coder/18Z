@@ -97,18 +97,27 @@
   }
 
   /* ---------- 225 · El Mapocho, que corre ---------- */
-  const RF=584,RH=1.3,RY=218,RZ=3.25,CORRE=.42;let loza=null,capaAgua=null;
-  function hazLoza(){      // el dibujo del agua visto desde arriba, que se repite en los dos sentidos; cada fila de la pantalla toma la suya según su distancia
-    if(loza)return loza;const n=640,c=loza=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),I=g.createImageData(n,n),d=I.data,T=TAU;
-    for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=i/n,v=j/n,a=9*v+1.15*Math.sin(T*(u+.35*Math.sin(T*v)))+.55*Math.sin(T*(2*u+2*v)+1.7)+.26*Math.sin(T*(5*u-3*v)+.6),b=a-Math.floor(a),r=.09*Math.sin(T*(3*u+4*v)),o=(j*n+i)*4;
-      const k=b<.30+r?[13,96,8]:b<.62+r?[52,168,14]:b<.90-r?[115,216,17]:[190,248,72];d[o]=k[0];d[o+1]=k[1];d[o+2]=k[2];d[o+3]=255;}
-    g.putImageData(I,0,0);return c;
-  }
+  const RF=584,RH=1.3,RY=218,RZ=3.25,CORRE=.50;let capaAgua=null,campoA=null;
+  /* El río es un campo vivo: la corriente baja hacia la cámara, el chorro de la cañería la empuja y la revuelve, y cada golpe de líquido que cae (uno por pulso, cada 25 cuadros)
+     abre un anillo que cruza todo el cauce. De aquí salen también el vaivén del tambor y la espuma: todo responde a la misma caída. X y Z en metros sobre el agua. */
+  const CANO=[2.13,4.72],CAUCE=.86,CAE_CADA=25,LLENA=k=>k%3===0?1:.62;
+  function anillos(X,Z,f){const r=Math.hypot(X-CANO[0],(Z-CANO[1])),k1=Math.floor(f/CAE_CADA);let h=0;for(let k=k1;k>k1-9;k--){const q=r-.12-1.42*(f-k*CAE_CADA)/60;if(q>.62||q<-.75)continue;h+=LLENA(k)*Math.cos(q*TAU/.42)*Math.exp(-q*q*8.5);}return h*Math.exp(-r*.24)*Math.min(1,r*2.2);}
   function aguaCorre(g,f){
-    const q=hazLoza(),n=640,D=1.5,c=capaAgua||(capaAgua=document.createElement('canvas'));if(c.width!==1280*D){c.width=1280*D;c.height=214*D;}const h=c.getContext('2d'),t=f/60,U=3.4;h.globalCompositeOperation='source-over';
-    h.setTransform(D,0,0,D,0,0);for(let y=0;y<214;y+=1/D){const Y=y+327,Z=RF*RH/(Y-RY),v=(((Z+CORRE*t)/U)%1+1)%1*n,w=U*RF/Z,x0=640+(.22*t-.0*Z+.05*Math.sin(Z*3+t*1.4))*-RF/Z;let x=x0-Math.ceil(x0/w)*w;for(;x<1280;x+=w)h.drawImage(q,0,Math.floor(v),n,1,x,y,w+.5,1/D+.4);}
-    const G=h.createLinearGradient(0,0,0,214);G.addColorStop(0,'rgba(52,16,72,.55)');G.addColorStop(.28,'rgba(20,60,20,.16)');G.addColorStop(1,'rgba(0,0,0,0)');h.fillStyle=G;h.fillRect(0,0,1280,214);
-    h.globalCompositeOperation='destination-in';h.translate(0,-327);pieza(h,'agua0');h.setTransform(1,0,0,1,0,0);g.drawImage(c,0,327,1280,214);
+    const W=1280,H=215,t=f/60,A=campoA||(campoA=[new Float32Array(W*H),new Float32Array(W*H)]),[F,L]=A,U=3.4,T=1.15,p1=(t/T)%1,p2=(t/T+.5)%1,w1=1-Math.abs(2*p1-1),w2=1-w1,wn=1/Math.sqrt(w1*w1+w2*w2),S=Math.sin;
+    const ruido=(u,v)=>1.15*S(TAU*(u+.35*S(TAU*v+.55*t))+.7*t)+.55*S(TAU*(2*u+2*v)+1.7-1.25*t)+.26*S(TAU*(5*u-3*v)+.6+2.1*t);
+    for(let y=0;y<H;y++){const Z=RF*RH/(y+327-RY),ez=Math.exp(-Math.max(0,Z-5)*.9);for(let x=0;x<W;x++){const X=(x-640)*Z/RF,dx=X-CANO[0],dz=Z-CANO[1],r=Math.sqrt(dx*dx+dz*dz)+.05,e=1.25*Math.exp(-r/1.7),vx=e*(dx/r*.55-.80),vz=e*(dz/r*.55-.42),a1=p1*T,a2=p2*T;
+      const u0=(X+.32*t)/U,v0=(Z+CAUCE*t)/U,n=(ruido(u0-vx*a1/U,v0-vz*a1/U)*w1+ruido(u0-vx*a2/U,v0-vz*a2/U)*w2)*wn,h=anillos(X,Z,f)*ez;F[y*W+x]=6.6*(v0-(vz*(a1*w1+a2*w2))/U)+n+.70*h;L[y*W+x]=h;}}
+    const D=im.densidad||1.5,c=capaAgua||(capaAgua=document.createElement('canvas')),CW=Math.round(1280*D),CH=Math.round(214*D);if(c.width!==CW||c.height!==CH){c.width=CW;c.height=CH;}const k=c.getContext('2d'),I=k.createImageData(CW,CH),d=I.data,K=[[13,96,8],[52,168,14],[115,216,17],[190,248,72]],lee=(M2,x,y)=>{const i=Math.min(W-2,x|0),j=Math.min(H-2,y|0),a=x-i,b=y-j,o=j*W+i;return (M2[o]*(1-a)+M2[o+1]*a)*(1-b)+(M2[o+W]*(1-a)+M2[o+W+1]*a)*b;};
+    for(let Y=0;Y<CH;Y++)for(let X=0;X<CW;X++){const x=X/D,y=Y/D,v=lee(F,x,y),an=Math.max(.012,(Math.abs(lee(F,x+1,y)-v)+Math.abs(lee(F,x,Math.min(y+1,H-1.01))-v))/D*1.1),b=v-Math.floor(v),h=lee(L,x,y),q=(m)=>lim((b-m)/an+.5);      // las orillas entre un verde y otro van suavizadas: ni dientes ni centelleo a lo lejos
+      let n=q(.30)+q(.60)+q(.90)-3*q(1)+(b<an?3*lim(.5-b/an):0);const far=lim((an-.35)/.4);n=n*(1-far)+1.15*far;n=lim(n,0,3);if(h>.30)n=mez(n,3,lim((h-.30)/.10));else if(h<-.34)n=mez(n,0,lim((-h-.34)/.10)*.85);const i=Math.min(2,n|0),m=n-i,o=(Y*CW+X)*4,p=K[i],z=K[i+1];d[o]=p[0]+(z[0]-p[0])*m;d[o+1]=p[1]+(z[1]-p[1])*m;d[o+2]=p[2]+(z[2]-p[2])*m;d[o+3]=255;}
+    k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='source-over';k.putImageData(I,0,0);k.setTransform(D,0,0,D,0,0);
+    const G=k.createLinearGradient(0,0,0,214);G.addColorStop(0,'rgba(52,16,72,.55)');G.addColorStop(.28,'rgba(20,60,20,.16)');G.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=G;k.fillRect(0,0,1280,214);
+    k.globalCompositeOperation='destination-in';k.translate(0,-327);pieza(k,'agua0');k.setTransform(1,0,0,1,0,0);g.drawImage(c,0,327,1280,214);
+  }
+  const enAgua=(X,Z)=>[640+X*RF/Z,RY+RF*RH/Z,Z];
+  function espuma(g,f){      // burbujas que nacen donde pega el chorro y se van con la corriente: muestran hacia dónde corre el río
+    const L=[];for(let j=0;j<64;j++){const per=150+60*azar(j+500),n=Math.floor((f+per*azar(j+501))/per),q=j+n*64,u=((f+per*azar(j+501))/per)%1,T=u*per/60,an=azar(q+510)*TAU,em=1-Math.exp(-T*1.5),X=CANO[0]-.10+.16*Math.cos(an)-(.55+.75*azar(q+520))*em-.34*T+.05*Math.sin(T*3+q),Z=CANO[1]-.08+.10*Math.sin(an)-(.05+.55*azar(q+530))*em-CAUCE*.82*T;if(Z<2.2||X>2.6*Z/4.7)continue;L.push([X,Z,(.020+.045*azar(q+540)*azar(q+541))*Math.min(1,T*6)*(1-Math.max(0,u-.86)/.14)]);}
+    L.sort((a,b)=>b[1]-a[1]);for(const [X,Z,r] of L){const [x,y0]=enAgua(X,Z),k=RF/Z*r,y=y0-anillos(X,Z,f)*7/Z;if(k<.8)continue;ovalo(g,x,y+k*.32,k*1.35,k*.55);g.fillStyle='rgba(10,61,5,.55)';g.fill();ovalo(g,x,y,k+1.1,k*.78+1.1);g.fillStyle='#0a3d05';g.fill();ovalo(g,x,y,k,k*.78);g.fillStyle='#A6F03A';g.fill();ovalo(g,x-k*.3,y-k*.28,k*.32,k*.22);g.fillStyle='#F2FFC8';g.fill();}
   }
   function gente(g,f){const q=im['puente'+f];if(q)g.drawImage(q,200,16,880,240);}      // protesta.py: puños, gritos, lienzos con viento, carteles en alto y la olla
 
@@ -116,10 +125,19 @@
   function onda(g,X,Z,e,a,c){const [x,y,z]=mira([X,0,Z]),k=RF/z;ovalo(g,x,y,e*k,e*k*RH/z*1.0);g.lineWidth=a*k/146;g.strokeStyle=c;g.stroke();}
   function rioMundo(g,f){
     const t=(f-225)/FPS;const q=im['lecho']||im.rio;g.drawImage(q,0,0,1280,540);gente(g,f);aguaCorre(g,f);
-    g.save();g.translate(414-7*t,352+2.4*Math.sin(t*2.7));g.rotate(rad(2.2*Math.sin(t*2.1+4.2)));g.translate(-85,-68);pieza(g,'tarro');g.restore();for(const n of ['piedras-i','piedras-d','tubo'])pieza(g,n);
-    const X=u=>1016-108*u,Y=u=>286+16*u+75*u*u;g.lineCap='round';
-    for(let j=0;j<11;j++){const u=((t/.44+azar(j)*7)%1+1)%1,e=(azar(j+40)-.5)*(13+9*u),l=.05+.05*azar(j+9);g.beginPath();g.moveTo(X(u),Y(u)+e);g.lineTo(X(Math.min(1,u+l)),Y(Math.min(1,u+l))+e);g.lineWidth=2+1.6*azar(j+3);g.strokeStyle=j%3?'#C9FF5C':'#2F9A0A';g.globalAlpha=.75*Math.sin(Math.PI*u);g.stroke();}
-    for(let j=0;j<3;j++){const u=((t*.9+j/3)%1+1)%1;ovalo(g,908-34*u,377+7*u,14+46*u,3+7*u);g.lineWidth=2.4*(1-u)+.5;g.strokeStyle='#C9FF5C';g.globalAlpha=.7*(1-u);g.stroke();}g.globalAlpha=1;
+    const TX=-2.05,TZ=5.5,ha=anillos(TX,TZ,f)+.5*anillos(TX,TZ,f-7),hb=anillos(TX+.35,TZ,f)-anillos(TX-.35,TZ,f);
+    g.save();g.translate(414-7*t,352+2.4*Math.sin(t*2.7)-5.5*ha);g.rotate(rad(2.2*Math.sin(t*2.1+4.2)-4*hb));g.translate(-85,-68);pieza(g,'tarro');g.restore();
+    // cada golpe de líquido baja por el chorro como un bulto: engorda la silueta por detrás y pasa brillando por delante
+    const X=u=>1016-108*u,Y=u=>286+16*u+75*u*u,CAIDA=27,bul=[];for(let k=Math.floor(f/CAE_CADA)-1;k<=Math.ceil(f/CAE_CADA)+1;k++){const u=1-(k*CAE_CADA-f)/CAIDA;if(u>.02&&u<1.12)bul.push([u,LLENA(k)]);}
+    const bulto=(u,m,k,c)=>{const an=Math.atan2(16+150*u,-108);g.save();g.translate(X(u),Y(u));g.rotate(an);ovalo(g,0,0,(34+8*u)*k,(16.5+2.4*u+4.2*m*Math.sin(Math.PI*lim(u*1.1,0,1)))+(k>1?3.4:0));g.restore();g.fillStyle=c;g.fill();};
+    g.save();g.beginPath();g.rect(840,200,440,180);g.clip();for(const [u,m] of bul)if(u>.22)bulto(u,m,1.08,'#0d2f06');g.restore();for(const n of ['piedras-i','piedras-d','tubo'])pieza(g,n);
+    g.save();g.beginPath();g.moveTo(1040,258);g.lineTo(1000,254);g.lineTo(860,330);g.lineTo(860,378);g.lineTo(966,378);g.lineTo(1010,330);g.lineTo(1036,312);g.closePath();g.clip();
+    for(const [u,m] of bul){g.globalAlpha=suave(lim(u*5))*.95;if(u>.16)bulto(u,m,.98,'#73D811');g.globalAlpha*=.9;const an=Math.atan2(16+150*u,-108);g.save();g.translate(X(u)+3,Y(u)-5);g.rotate(an);ovalo(g,3,2,22+8*u,4.2*m+2);g.fillStyle='#C9FF5C';g.fill();g.restore();}g.globalAlpha=1;g.lineCap='round';
+    for(let j=0;j<15;j++){const u=((t/.45+azar(j)*7)%1+1)%1,e=(azar(j+40)-.5)*(22+12*u),l=.06+.07*azar(j+9);g.beginPath();g.moveTo(X(u),Y(u)+e);g.lineTo(X(Math.min(1,u+l)),Y(Math.min(1,u+l))+e);g.lineWidth=2+1.8*azar(j+3);g.strokeStyle=j%3?'#D6FF7A':'#2F9A0A';g.globalAlpha=.85*Math.sin(Math.PI*u);g.stroke();}g.globalAlpha=1;g.restore();
+    // donde pega: el agua se levanta, abre corona y salpica con gravedad
+    const [px,py]=[906,378];for(let k=Math.floor(f/CAE_CADA);k>=Math.floor(f/CAE_CADA)-1;k--){const d=f-k*CAE_CADA,m=LLENA(k);if(d<20){const u=d/20,al=Math.sin(Math.PI*Math.min(1,.12+u))*(13*m+5),R=22+17*sale(u);for(const [w,c] of [[2.4,'#0a3d05'],[0,'#A6F03A']]){g.beginPath();for(let i=0;i<=40;i++){const q=i/40*TAU,cs=Math.cos(q),sn=Math.sin(q),lob=.62+.38*Math.abs(Math.sin(q*2.5+k*1.7));g.lineTo(px+cs*(R+w),py+(sn>0?sn*(R*.20+w):sn*(al*lob+w)));}g.closePath();g.fillStyle=c;g.globalAlpha=1-paso(u,.7,1);g.fill();}ovalo(g,px-R*.1,py-al*.18,R*.62,al*.24+1);g.fillStyle='#E4FF9A';g.fill();g.globalAlpha=1;}
+      for(let j=0;j<16;j++){const T=(d+1)/60,vx=(azar(j+k*17)-.56)*170,vy=-(70+110*azar(j+k*17+5))*(.6+.5*m),x=px+(azar(j+k*17+9)-.5)*34+vx*T,y=py-4+vy*T+470*T*T;if(y<py+6+10*azar(j)){const R=1.2+2.5*azar(j+k*17+3);ovalo(g,x,y,R+1,R*1.15+1);g.fillStyle='#0a3d05';g.fill();ovalo(g,x,y,R,R*1.15);g.fillStyle='#B6F23C';g.fill();}}}
+    espuma(g,f);
   }
   let capaPapel=null;
   function volantinRio(g,f){
@@ -255,13 +273,14 @@
     if(pe>.3&&n<70){g.fillStyle='rgba(255,150,60,.10)';g.fillRect(0,0,1280,540);}
   }
   // La hora. Los números corren de una noticia a la otra: en la mañana ya había uno verde en la fila, y la televisión recién lo muestra de noche.
-  // El reloj de la intro: la hora del día en que pasa cada cosa. Los números corren cuando la historia salta, y a medianoche la fecha pasa del 17 al 18.
+  // El reloj de la intro: la hora del día en que pasa cada cosa. Los números corren cuando la historia salta.
+  // Se va con la última toma de la Alameda: desde las tarjetas de los personajes ya no hay hora (pedido de Simón, 30 dic).
   // [desde qué cuadro, hora, cuadros que tarda en llegar, x, y, porte]
-  const RELOJ=[[0,8*60,1],[196,12*60,38],[450,16*60,18],[825,18*60,18],[975,19*60,18],[1050,19*60+30,14],[1200,20*60+15,16],[1350,21*60,16],[1475,22*60,20],[1800,23*60,22],[1990,23*60+59,32],[2100,24*60,1]];
+  const RELOJ=[[0,8*60,1],[196,12*60,38],[450,16*60,18],[825,18*60,18],[975,19*60,18],[1050,19*60+30,14],[1200,20*60+15,16],[1350,21*60,16],];
   function reloj(g,f){
-    if(f<10||f>=2028&&f<2088||f>=2136)return;let k=0;while(RELOJ[k+1]&&f>=RELOJ[k+1][0])k++;const [f0,h1,dur]=RELOJ[k],h0=k?RELOJ[k-1][1]:h1,d=f-f0,u=dur<2?1:paso(d,0,dur),m=Math.floor(mez(h0,h1,1-Math.pow(1-u,2.4))+1e-6)%1440,dia=h1>=1440?18:17,tx=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-    const doc=f>=DOCE&&f<1800,[X,Y,P]=doc?[644,66,.78]:f>=975&&f<1050?[1000,478,.92]:[290,478,.92],entra=f<30?resorteJS(f-10):f>=2088&&f<2100?sale(paso(f,2088,2094)):1,sal=1-suave(paso(f,2126,2136)),gol=k===11?1+.42*Math.exp(-d*.30)*Math.cos(d*.62):1+.07*(u>=1?golpe(d,dur,.4,.7):0);
-    g.save();g.translate(X,Y+(1-entra)*110+(1-sal)*110);g.scale(P*gol,P*gol);g.transform(1,0,-.16,1,0,0);
+    if(f<10||f>=DOCE)return;let k=0;while(RELOJ[k+1]&&f>=RELOJ[k+1][0])k++;const [f0,h1,dur]=RELOJ[k],h0=k?RELOJ[k-1][1]:h1,d=f-f0,u=dur<2?1:paso(d,0,dur),m=Math.floor(mez(h0,h1,1-Math.pow(1-u,2.4))+1e-6)%1440,dia=h1>=1440?18:17,tx=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+    const [X,Y,P]=f>=975&&f<1050?[1000,478,.92]:[290,478,.92],entra=f<30?resorteJS(f-10):1,sal=1-Math.pow(paso(f,1455,1471),1.8),gol=1+.07*(u>=1?golpe(d,dur,.4,.7):0);
+    g.save();g.translate(X,Y+(1-entra)*110+(1-sal)*150);g.scale(P*gol,P*gol);g.transform(1,0,-.16,1,0,0);
     g.fillStyle='rgba(18,6,14,.5)';g.fillRect(-93,-25,200,62);
     // la fecha, en una lengüeta
     g.fillStyle='#160a08';g.fillRect(-100,-72,134,46);g.fillStyle=dia===18?'#FFC24A':'#D0261B';g.fillRect(-94,-66,122,40);g.fillStyle=dia===18?'#160a08':'#FFF0D2';g.font='800 37px Barlow18,sans-serif';g.textBaseline='middle';g.textAlign='center';g.fillText(dia+' SEPT',-33,-44);

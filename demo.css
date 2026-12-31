@@ -103,12 +103,12 @@
 #tracks [aria-pressed=true]{border-color:#beff3e;background:#223418;color:#beff3e}
 #closeAlbum{color:white;font-size:18px;padding:8px 40px}
 
-/* Demo 04 · el prólogo dura tres compases de 6/8. */
-#prologo{position:absolute;left:4%;bottom:47px;border-left:6px solid #bdff3d;padding:4px 28px 4px 15px;
+/* Demo 04 · el prólogo. B166: va arriba, porque abajo la intro trae su reloj, y se despide antes de que la cámara caiga al río. */
+#prologo{position:absolute;left:4%;top:64px;border-left:6px solid #bdff3d;padding:4px 28px 4px 15px;
  font:30px/1.25 Bungee,sans-serif;color:#fff3dd;text-shadow:0 3px #1b0a19;opacity:0;
  background:linear-gradient(90deg,#100518ef,transparent);pointer-events:none}
 #prologo span{display:block;color:#ceff77;font-size:14px;letter-spacing:.23em}
-#prologo.roll{animation:locate 7.5s both}
+#prologo.roll{animation:locate 5.2s both}
 @keyframes locate{0%,6%{transform:translateX(-40px);opacity:0}15%,49%{transform:none;opacity:1}63%,100%{opacity:0;transform:translateY(15px)}}
 /* B140 · Cae y PEGA a los 0,43 s, cuando revienta assets/trueno.mp3; despues se acomoda una sola vez, con peso. Si cambia uno, cambia el otro. */
 #title #logoWrap.in{animation:stamp .9s both}
@@ -394,7 +394,7 @@
 #niveles div{grid-template-columns:repeat(4,1fr)}
 #niveles button{padding:0 4px;font-size:12px}
 /* B140 · Sobre la intro no manda nadie mas que la intro: saltarla es un boton transparente, como la pausa. */
-#stage #skip{background:#0b071659;color:#fff6db;border:2px solid #fff6db66;box-shadow:none;font-size:16px;text-shadow:0 2px 3px #0b0716}
+#stage #skip{top:18px;bottom:auto;right:112px;min-height:66px;background:#0b071659;color:#fff6db;border:2px solid #fff6db66;box-shadow:none;font-size:16px;text-shadow:0 2px 3px #0b0716}      /* B166 · va arriba, junto al sonido: abajo tapaba los nombres de los luchadores */
 /* Primero cae el logo; recien cuando pego aparecen los botones, de a poco. JUGAR responde desde antes: esto es solo como se ve. */
 #title #cta.in{animation-delay:.5s}
 #stage #title.ready #credits{transition-delay:.7s}

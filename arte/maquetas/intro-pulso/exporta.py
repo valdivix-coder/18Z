@@ -9,7 +9,7 @@ import os, sys, json, base64, subprocess, tempfile, threading, http.server, shut
 from concurrent.futures import ThreadPoolExecutor
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(AQUI + "/../../.."); sys.path.insert(0, AQUI)
 QUIENES = ["elboris", "eltono", "abuela", "lamami", "soajane", "pedrito", "papito", "falzate", "fiera", "lamon", "tiaevelyn", "tatan"]
-PAGINA = b'<!doctype html><meta charset="utf-8"><script src="/game/intro.js"></script><script src="/arte/maquetas/intro-pulso/noticias.js"></script><canvas id="c"></canvas>'
+PAGINA = b'<!doctype html><meta charset="utf-8"><script src="/arte/entregas/encargo-11/motor/intro-165.js"></script><script src="/arte/maquetas/intro-pulso/noticias.js"></script><canvas id="c"></canvas>'
 def sirve(tmp):
     class H(http.server.BaseHTTPRequestHandler):
         def log_message(s, *a): pass
