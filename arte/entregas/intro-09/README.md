@@ -1,4 +1,4 @@
-# 18Z · Intro 09 · B167
+# 18Z · Intro 09 · B168
 
 Simón aprobó el montaje 09 el 31 de diciembre de 2026. Esta carpeta sustituye el procedimiento de exportación para juego de B166. El directorio de arte queda fuera del despliegue. El teléfono solo pide los derivados en `assets/`.
 

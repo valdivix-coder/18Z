@@ -1,4 +1,4 @@
-// 18Z · B167. Versión 09 aprobada. Fuente y exportador en arte/entregas/intro-09/.
+// 18Z · B168. Versión 09 aprobada. Fuente y exportador en arte/entregas/intro-09/.
 // Los 90 primeros cuadros son el amanecer que precede al bombo. Todos los tiempos
 // de reproducción incluyen ese segundo y medio. La firma de Neuralia vive fuera.
 // Se conserva el reproductor B166 con dos decodificadores y láminas de respaldo.
@@ -46,7 +46,14 @@ const Intro=(()=>{
     if(c.enlace)URL.revokeObjectURL(c.enlace);c.tramo=q;c.corre=false;c.salto=-9;c.enlace=URL.createObjectURL(b);c.src=c.enlace;c.load();return c;
   }
   function suelta(){for(const c of cintas)if(c){c.pause();c.tramo=null;c.corre=false;c.removeAttribute('src');try{c.load();}catch{}if(c.enlace)URL.revokeObjectURL(c.enlace);c.enlace=null;}cintas=[null,null];}
-  function enLaminas(){if(quietas)return;quietas=true;suelta();Promise.all(respaldo().map(u=>baja(u).then(()=>abre(u)).catch(()=>{}))).catch(()=>{});}
+  function enLaminas(f=0){
+    if(quietas)return;
+    quietas=true;suelta();
+    // A mitad de película, pedir primero la lámina de ese instante.
+    const r=respaldo();let k=0;
+    while(k+2<LAMINAS.length&&LAMINAS[k+2][0]<=f)k++;
+    for(const u of [...r.slice(k),...r.slice(0,k)])baja(u).then(()=>abre(u)).catch(()=>{});
+  }
   const echa=c=>c.play().catch(e=>{if(e?.name!=='AbortError')enLaminas();});
   function rueda(t){
     if(quietas)return;const f=t*FPS,q=cual(f),r=TRAMOS[q.i+1];
@@ -63,7 +70,11 @@ const Intro=(()=>{
   const VE=1180,porte=f=>mez(Math.min(1,ancho/VE),1,suave((f-2115)/20));
   function pinta(g,q,f){const s=porte(f),y=270-270*s;g.setTransform(Kpx,0,0,Kpx,(ancho-1280)/2*Kpx,0);if(s<1){g.fillStyle='#0d0414';g.fillRect(-20,-1,1320,y+2);g.fillRect(-20,540-y-1,1320,y+2);}g.drawImage(q,640-640*s,y,1280*s,540*s);}
   function pone(f){      // dibuja el cuadro si está; dice si pudo
-    const q=cual(f);if(quietas){let k=0;while(LAMINAS[k+1]&&f>=LAMINAS[k+1][0])k++;while(k>0&&!im[LAMINAS[k][1]])k--;const [a,u]=LAMINAS[k],b=LAMINAS[k+1]?.[0]??N;if(!im[u])return false;const z=f>=GOLPE*FPS||!a?1:1+.05*(f-a)/(b-a);g0.setTransform(1,0,0,1,0,0);const s=porte(f);if(!a){g0.fillStyle="#000";g0.fillRect(0,0,lienzo.width,lienzo.height);g0.globalAlpha=lim(f/80);}pinta(g0,im[u],f);g0.globalAlpha=1;
+    const q=cual(f);if(quietas){let k=0;while(LAMINAS[k+1]&&f>=LAMINAS[k+1][0])k++;
+      // Al pasar del video a una lámina no retroceder al amanecer mientras llega.
+      if(k>0&&ultimo>=LAMINAS[k][0]&&!im[LAMINAS[k][1]])return false;
+      while(k>0&&!im[LAMINAS[k][1]])k--;
+      const [a,u]=LAMINAS[k],b=LAMINAS[k+1]?.[0]??N;if(!im[u])return false;const z=f>=GOLPE*FPS||!a?1:1+.05*(f-a)/(b-a);g0.setTransform(1,0,0,1,0,0);const s=porte(f);if(!a){g0.fillStyle="#000";g0.fillRect(0,0,lienzo.width,lienzo.height);g0.globalAlpha=lim(f/80);}pinta(g0,im[u],f);g0.globalAlpha=1;
         if(z>1){g0.save();g0.beginPath();g0.rect(640-640*s,270-270*s,1280*s,540*s);g0.clip();g0.drawImage(im[u],640-640*s*z,270-270*s*z,1280*s*z,540*s*z);g0.restore();}ultimo=f;return true;}
     const c=cintas[q.i%2];if(c&&c.tramo===q&&c.corre&&c.readyState>=2&&!c.seeking&&c.currentTime>0){pinta(g0,c,f);ultimo=f;return true;}
     if(q.i===0&&f<30&&im[LAMINAS[0][1]]){g0.fillStyle="#000";g0.fillRect(0,0,lienzo.width,lienzo.height);g0.globalAlpha=lim(f/80);pinta(g0,im[LAMINAS[0][1]],f);g0.globalAlpha=1;ultimo=f;return true;}return false;
@@ -75,7 +86,17 @@ const Intro=(()=>{
   function pulso(){
     if(!andando)return;latido=requestAnimationFrame(pulso);const t=hora(),f=Math.min(N-1,Math.floor(t*FPS));if(t>=DURA/1000){fin();return;}
     rueda(t);
-    if(pone(f))espera=0;else{const n=performance.now();if(!espera)espera=n;else if(n-espera>PACIENCIA+(quietas?1500:0)){fin();return;}}      // no alcanzó a llegar: se sostiene el último cuadro un instante, y si sigue sin estar, al título
+    if(pone(f))espera=0;
+    else{
+      const n=performance.now();
+      if(!espera)espera=n;
+      else if(n-espera>PACIENCIA+(quietas?1500:0)){
+        // Sin red, mantener la salida rápida. Con el video en memoria y el
+        // decodificador detenido, continuar el relato sin reiniciar el audio.
+        if(!quietas&&blobs[cual(f).url]){enLaminas(f);espera=0;}
+        else{fin();return;}
+      }
+    }
     if(Math.abs(t-avisado)>.12){avisado=t;avisa('timeupdate');}
   }
   function fin(){andando=false;termino=true;quieto=DURA/1000;cancelAnimationFrame(latido);avisa('timeupdate');avisa('ended');}

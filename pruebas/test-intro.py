@@ -1,4 +1,4 @@
-"""B167 · La intro 09 de 40,25 segundos. Desde esta versión llega ya dibujada, en seis tramos de video; aquí se vigila cómo la toca el juego:
+"""B168 · La intro 09 de 40,25 segundos. Desde esta versión llega ya dibujada, en seis tramos de video; aquí se vigila cómo la toca el juego:
  1. los tramos calzan entre sí, traen los cuadros que dicen, pesan lo acordado (9 MB todo, 500 KB para partir) y no se corta una toma donde no corresponde;
  2. la mezcla: el trueno y la explosión llegan juntos tras la espera; la gota y el micrófono suenan en su cuadro; la canción vuelve a compás;
  3. UN reloj: el cuadro sale del tiempo, y el tiempo, de lo que suena. Lo mismo a 30 que a 60, en silencio, al volver de otra aplicación o entrando a la mitad;
@@ -93,6 +93,13 @@ if PARTE != "fijo":
         ok(all(q == ([True, 0, False] if t >= GOLPE else [False, 1, True]) + [False, True, False, "1", True, False] for t, q in r), "saltarla en cualquier tramo deja una sola portada, con un solo golpe: el de la intro si ya sonó, o el del logo", r); pg.context.close()
 
     if toca("falla"):      # ---------- si algo no llega ----------
+        # El archivo llegó, pero el teléfono no entrega ningún cuadro. El audio sigue.
+        pg = nueva(antes="Object.defineProperty(HTMLVideoElement.prototype,'readyState',{get(){return 0}})")
+        pg.wait_for_function(TODO); pg.tap("#casaIr"); pg.wait_for_function("playing")
+        pg.wait_for_function("vid.laminas&&vid.cuadro>165||ended", timeout=8000)
+        r=pg.evaluate("[vid.laminas,ended,!!vid.cinta,!!A.apertura,Math.abs(A.oye()-vid.currentTime)<.05]")
+        ok(r == [True,False,False,True,True], "si el decodificador se atasca con el archivo descargado, sigue en láminas con el mismo audio", r)
+        pg.context.close()
         pg = nueva(antes="HTMLMediaElement.prototype.play=()=>Promise.reject(new DOMException('no','NotAllowedError'))"); pg.wait_for_function(TODO); pg.tap("#casaIr"); pg.wait_for_function("vid.laminas"); pg.wait_for_function("performance.getEntriesByType('resource').filter(r=>/\\/l\\d{4}/.test(r.name)&&r.responseEnd).length>=26"); r = []
         for t in (7.8, 12.1, 19.7, 28.7, 37.1): pg.evaluate("t=>{vid.pause();vid.currentTime=t;return vid.play()}", t); pg.wait_for_function(f"vid.laminas&&vid.cuadro>{t}*60"); r.append(foto(pg))
         ok(all(a.std() > 25 for a in r) and all(np.abs(a - b_).mean() > 20 for a, b_ in zip(r, r[1:])) and not pg.evaluate("ended") and not pg.evaluate("!!vid.cinta"), "un iPhone que no deja correr videos ve la misma historia en láminas", [round(float(a.std())) for a in r]); pg.context.close()

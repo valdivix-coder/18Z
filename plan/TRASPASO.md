@@ -1,5 +1,7 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B168 · Respaldo de la intro 09.** Si el navegador acepta un video descargado pero deja de entregar cuadros durante 1,3 s, el reproductor pasa a las láminas desde la posición actual, con la misma pista de audio. Si el tramo no llega por red, se mantiene la salida al menú. Se reproduce el atasco en la prueba de intro simulando un decodificador que nunca entrega un cuadro. En B167 saltaba a la portada. Para volver a B166, revertir primero esta corrección y después la integración de B167. Conservar el máster.
+
 **B167 · Intro 09 integrada en `arte/encargo-11`.** Esta es la referencia para futuras ediciones. La B166 queda abajo como historia. Para retomar, leer la [guía de montaje y exportación](../arte/entregas/intro-09/README.md) antes de regenerar nada.
 
 - El máster sin firma dura 40,25 s. La pantalla interactiva de Neuralia precede a Santiago. El reloj de las 08:00 ya está presente y no suena. Los cambios posteriores alternan clic e interferencia según [Marcas.csv](../arte/entregas/intro-09/Marcas.csv). La gota toca el agua en 2040. El trueno y la explosión coinciden en 2115. El «18» aparece en 2190.
