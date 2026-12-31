@@ -12,7 +12,7 @@ Elimina la mención a Neuralia y al demo en la pantalla del título/animacion [�
  5. la marea sube una sola vez, llena la firma entera y queda fija, sin nada moviéndose; 6. la firma se desvanece de a poco sobre la intro que ya corre;
  7. ni en la intro ni en la portada se nombra a Neuralia ni a una demo; el número de versión se lee en la pausa.
 """
-import hashlib, io, json, re, subprocess
+import hashlib, io, json, math, os, re, subprocess
 import numpy as np
 from PIL import Image
 from pathlib import Path
@@ -109,7 +109,9 @@ with sync_playwright() as pw:
     ve = [x[1] for x in r if not x[5]]; medio = next(x for x in r if x[1] < .5); dura = next(x[0] for x in r if x[5]); salto = max((a[1] - b[1]) / max(1, (b[0] - a[0]) / 16.7) for a, b in zip(r, r[1:]) if not b[5])
     ok(all(a >= b for a, b in zip(ve, ve[1:])) and 1100 < dura < 2000 and salto < .08 and ve[-1] < .03, "la firma se desvanece de a poco, sin saltos, en poco más de un segundo", [round(dura), round(salto, 3), ve[-1]])
     ok(medio[2] < .08 and medio[3] > .2 and 350 < medio[0] < 1000, "y la intro aparece debajo, ya corriendo: cuando asoma, la firma se apagó", [round(x, 2) for x in medio[:4]])
-    g = [x[4] for x in r]; ok(.3 <= next(v for v in g if v > .1) < .6 and g[-1] > .95 and all(b >= a - .01 for a, b in zip([v for v in g if v > .1], [v for v in g if v > .1][1:])), "la música parte bajita y sube de a poco", [round(max(b - a for a, b in zip(g, g[1:])), 2), round(g[-1], 2)])
+    # B168: el fundido ya viene en la mezcla (un segundo y medio de amanecer antes del bombo), así que se mide en el sonido y no en la perilla, que queda abierta y quieta.
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(ayuda.RAIZ, "assets/efectos-03.mp3"), "-ac", "1", "-ar", "44100", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32); db = lambda a, b: 20 * math.log10(float(np.sqrt((x[int(a * 44100):int(b * 44100)] ** 2).mean())) + 1e-9)
+    g = [v for v in (x[4] for x in r) if v > .1]; d = [round(db(*q), 1) for q in ((0, .5), (.5, 1), (1, 1.4), (1.5, 2))]; ok(g and min(g) > .95 and max(d[:3]) < d[3] - 12, "la intro parte bajita, con el amanecer, y la música entra en el segundo y medio", [d, min(g or [0])])
     LIMPIA = "(()=>{const t=stage.innerText;return [/neuralia|laboratorio|demo\\b|\\bB1\\d\\d/i.test(t.replace(/PRUEBAS[^\\n]*/,'')),t.trim().split(/\\s*\\n\\s*/)]})()"
     r = pg.evaluate(LIMPIA); ok(not r[0] and "SALTAR INTRO ▸" in r[1], "sobre la intro no se nombra ni a Neuralia ni a una demo", r)
     pg.evaluate("toTitle()"); pg.wait_for_selector("#title.ready"); pg.wait_for_timeout(1500); r = pg.evaluate(LIMPIA); ok(not r[0] and "▶ JUGAR" in r[1], "y en la portada tampoco", r)

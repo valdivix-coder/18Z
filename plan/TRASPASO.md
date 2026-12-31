@@ -1,5 +1,7 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B168 · Publicada en `main` (31 dic, noche).** Simón pidió revisar la versión 09 de Codex y cargarla en el juego si estaba lista. Se leyó el cambio completo, se miró la película en láminas y se midieron los destellos (el peor segundo queda en 25 % de la pantalla, sin saltos repetidos) y el volumen (−14,2 LUFS, pico −1,4 dB). La regresión completa dio una sola falla, en `test-casa`: pedía que el código subiera la música de a poco, y desde la 09 ese comienzo suave viene en la mezcla. La prueba ahora mide el sonido mismo. Sigue pendiente mirarla en un teléfono de verdad.
+
 **B168 · Respaldo de la intro 09.** Si el navegador acepta un video descargado pero deja de entregar cuadros durante 1,3 s, el reproductor pasa a las láminas desde la posición actual, con la misma pista de audio. Si el tramo no llega por red, se mantiene la salida al menú. Se reproduce el atasco en la prueba de intro simulando un decodificador que nunca entrega un cuadro. En B167 saltaba a la portada. Para volver a B166, revertir primero esta corrección y después la integración de B167. Conservar el máster.
 
 **B167 · Intro 09 integrada en `arte/encargo-11`.** Esta es la referencia para futuras ediciones. La B166 queda abajo como historia. Para retomar, leer la [guía de montaje y exportación](../arte/entregas/intro-09/README.md) antes de regenerar nada.
