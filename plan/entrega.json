@@ -1,14 +1,10 @@
 {
- "fecha": "31 de diciembre de 2026",
- "titulo": "La intro parte entera y corre sola",
- "hecho": [
-  "La película baja completa antes de partir, y muestra cuánto falta.",
-  "Mientras corre, el teléfono no hace nada más.",
-  "Un informe dice cómo corrió en cada teléfono."
- ],
- "ahora": "La B170 queda publicada para todos.",
- "probar": "Abre el juego con /?parte=1 y manda el informe del final.",
- "enlace": "https://18-z.vercel.app/",
- "boton": "JUGAR B170",
- "pausa": "Ramadas, Gran Fonda, el final y La Camilita, por decisión de Simón."
+ "fecha":"1 de enero de 2027",
+ "titulo":"8B · La selección en el juego local",
+ "hecho":["12 de 12 retratos y 6 de 6 capas montados.","La Fiera y El Papito tienen nuevos gestos.","La Abuela saluda y lanza plumas con el abanico."],
+ "ahora":"Validar los dos rostros y el saludo. Hay un saludo de doce en prueba. Quedan once y la revisión en teléfono físico.",
+ "probar":"En B171 local, elige a La Abuela e inicia una ruta nueva. Mantén el golpe para lanzar Plumita. Con movimiento reducido se omite el saludo.",
+ "enlace":"https://18-z.vercel.app/",
+ "boton":"VER PRODUCCIÓN",
+ "pausa":"B171 en revisión. El enlace público conserva la selección anterior."
 }

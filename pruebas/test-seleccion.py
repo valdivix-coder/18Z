@@ -13,34 +13,32 @@ async def main():
         ok(len(rep)==12 and await pg.locator('.slot').count()==12, "exactamente doce")
         ok(await pg.locator('.slot.playable').count()==12, "jugables identificados")
         ok(await pg.evaluate("[...slots.querySelectorAll('img')].every(im=>im.naturalWidth>0)"),"rostros cargados")
-        # Los que faltan (Simón, 25 dic): solo su nombre. Nada de retrato, poder, aviso ni gesto.
-        q=await pg.evaluate("""()=>({noms:[...proximos.children].map(e=>e.innerText.trim()),mas:proximos.querySelectorAll('img,button,a,[tabindex]').length,
-          enlista:PROXIMOS.filter(n=>PERSONAJES.some(p=>p.nom===n)).length,texto:document.getElementById('pg-sel').innerText.toUpperCase()})""")
-        ok(q['noms']==["LA CAMILITA"] and q['mas']==0,"la que está en pausa muestra solo su nombre",q['noms'])
-        ok(q['enlista']==0 and not any(x in q['texto'] for x in ("PRÓXIMAMENTE","PAÑAL","GALLINA","PLUMA","GUAGUA")),"no entran al reparto que pelea ni se anuncia su poder")
+        ok(await pg.evaluate("""()=>!document.querySelector('#proximos') &&
+          !document.getElementById('pg-sel').innerText.toUpperCase().includes('CAMILITA') &&
+          !PERSONAJES.some(p=>p.nom==='La Camilita')"""),"La Camilita sigue en pausa y fuera del selector")
         for w,h in [(844,390),(640,360),(1440,900)]:
             await pg.set_viewport_size({"width":w,"height":h}); await pg.wait_for_timeout(350)
-            d=await pg.evaluate("""()=>{const R=e=>e.getBoundingClientRect(),s=R(slots),b=R(document.getElementById('back')),v=R(document.getElementById('stage')),o=[];
-              for(const e of proximos.children){const r=R(e),t=R(e.firstChild);if(r.top<s.bottom+2||r.bottom>b.top-2||r.left<v.left||r.right>R(document.getElementById('choice')).left)o.push('tapa algo: '+e.innerText);if(t.left<r.left+1||t.right>r.right-1)o.push('cortado: '+e.innerText);}
-              const L=c=>{const f=c.map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*f[0]+.7152*f[1]+.0722*f[2]},n=getComputedStyle(proximos.children[0]).color.match(/[\d.]+/g).slice(0,3).map(Number);
-              if((L(n)+.05)/(L([30,22,50])+.05)<4.5)o.push('no se lee');return o;}""")
-            ok(not d,"su nombre entero, legible y sin tapar nada",[w,h,d])
+            d=await pg.evaluate("""()=>{const R=e=>e.getBoundingClientRect(),s=R(slots),t=R(stage);
+              const cajas=[R(document.getElementById('back')),R(p1Hint),R(goBtn)];
+              return cajas.every((c,i)=>c.top>s.bottom+2&&c.bottom<=t.bottom+1&&c.left>=t.left&&
+                (!i||c.left>cajas[i-1].right))&&new Set([...slots.children].map(x=>R(x).top)).size===3}""")
+            ok(d,"tres filas y pie sin solapes",[w,h])
             antes=await pg.evaluate("p1NameTxt.textContent")
-            for k in range(1):
-                c=await pg.locator("#proximos li").nth(k).bounding_box(); await pg.mouse.click(c['x']+c['width']/2,c['y']+c['height']/2)
-            await pg.wait_for_timeout(60)
-            ok(await pg.evaluate("p1NameTxt.textContent")==antes and await pg.evaluate("SEL.abierta"),"tocar un nombre en pausa no elige ni abre nada",antes)
+            await pg.locator("#p1Power").click(force=True)
+            ok(await pg.evaluate("p1NameTxt.textContent")==antes and await pg.evaluate("SEL.abierta"),"tocar la información no elige ni abre nada",antes)
             for i,p in enumerate(rep):
                 await ayuda.tocar_casilla(pg,i)
                 await pg.evaluate("p1Sprite.decode()")
                 d=await pg.evaluate("""()=>{
                   const r=p1Sprite.getBoundingClientRect(),box=p1Box.getBoundingClientRect();
-                  return {src:p1Sprite.getAttribute('src'),nom:p1NameTxt.textContent,
+                  return {actual:p1Sprite.currentSrc,src:p1Sprite.getAttribute('src'),nom:p1NameTxt.textContent,
                    active:!goBtn.disabled, fits:r.left>=box.left-.5&&r.bottom<=box.bottom+.5&&r.right<=box.right+.5,
                    count:slots.querySelectorAll('[aria-pressed=true]').length,
                    label:goBtn.getBoundingClientRect().bottom<=innerHeight};
                 }""")
                 ok(d['nom']==p['nom'].upper() and d['src']=='assets/p-'+p['id']+'.webp',"nombre y figura",d)
+                esperado=('selector/p-'+p['id']+'-01' if p['id'] in ('papito','fiera') else 'p-'+p['id'])
+                ok(d['actual'].endswith('/assets/'+esperado+'.webp'), "variante de tarima correcta", d)
                 ok(d['active']==p['power'],
                    "solo combaten los que tienen poder, caigan donde caigan",d)
                 ok(d['count']==1 and d['fits'] and d['label'],"una selección, figura y botón visibles",d)

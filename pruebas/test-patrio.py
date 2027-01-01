@@ -83,8 +83,8 @@ with sync_playwright() as pw:
     IC = np.asarray(Image.open(R / "assets/iconos-01.webp").convert("RGBA"))
     for w, h in ((844, 390), (960, 540), (1280, 540), (667, 375)):
         pg = nueva(w, h); pg.evaluate("SEL.entrar(true)"); pg.wait_for_timeout(500)
-        r = pg.evaluate("""()=>{const z=stage.getBoundingClientRect().width/STAGE_W,s=stage.getBoundingClientRect(),q=selBg.getBoundingClientRect(),k=q.width/1382,c=p1Box.getBoundingClientRect(),t=p1Name.getBoundingClientRect();
-          return {foco:[(q.left+1054*k-s.left)/z,(q.top+395*k-s.top)/z],pies:[((c.left+c.right)/2-s.left)/z,(c.bottom-s.top)/z],llena:[(q.left-s.left)/z,(q.right-s.right)/z,(q.top-s.top)/z],animo:getComputedStyle(selBg).filter}}""")
+        r = pg.evaluate("""()=>{const z=stage.getBoundingClientRect().width/STAGE_W,s=stage.getBoundingClientRect(),q=selBg.getBoundingClientRect(),tar=tarima.getBoundingClientRect(),c=p1Box.getBoundingClientRect(),t=p1Name.getBoundingClientRect();
+          return {foco:[(tar.left+tar.width/2-s.left)/z,(tar.top+tar.height*136/600-s.top)/z],pies:[((c.left+c.right)/2-s.left)/z,(c.bottom-s.top)/z],llena:[(q.left-s.left)/z,(q.right-s.right)/z,(q.top-s.top)/z],animo:getComputedStyle(selBg).filter}}""")
         ok(abs(r["foco"][0] - r["pies"][0]) < 14 and -16 < r["foco"][1] - r["pies"][1] < 22, f"{w}×{h}: quien se elige se para dentro del foco", r)
         ok(r["llena"][0] <= 0 and r["llena"][1] >= 0 and r["llena"][2] <= 0 and r["animo"] == "none", f"{w}×{h}: el escenario llena la pantalla, y sin desenfoque", r["llena"])
         if w == 844:

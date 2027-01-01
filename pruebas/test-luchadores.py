@@ -128,15 +128,15 @@ with sync_playwright() as pw:
     # ---------- 7 · la selección ----------
     for w, h in ((844, 390), (640, 360), (1024, 768)):
         s = nueva(w, h); s.evaluate("SEL.entrar(true)"); s.wait_for_timeout(600)
-        r = s.evaluate("""()=>{const c=[...document.querySelectorAll('#slots .slot')].map(e=>{const q=e.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]}),t=[...document.querySelectorAll('#proximos,#back,#p1Sprite')].map(e=>{const q=e.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]});
+        r = s.evaluate("""()=>{const c=[...document.querySelectorAll('#slots .slot')].map(e=>{const q=e.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]}),t=[...document.querySelectorAll('#p1Box,#back,#p1Hint')].map(e=>{const q=e.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]});
           const pisa=(a,b)=>a[0]<b[2]-1&&b[0]<a[2]-1&&a[1]<b[3]-1&&b[1]<a[3]-1,filas=c.map(q=>q[1]).sort((a,b)=>a-b).filter((y,i,l)=>!i||y-l[i-1]>30).length;      // el elegido va 4 px más arriba
-          let mal=0;c.forEach((a,i)=>{c.forEach((b,j)=>{if(i<j&&pisa(a,b))mal++;});if(pisa(a,t[0])||pisa(a,t[1]))mal++;if(a[0]<0||a[2]>innerWidth||a[3]>innerHeight)mal++;});
-          const n=Math.ceil(c.length/2),medio=l=>(l[0][0]+l[l.length-1][2])/2;return {n:c.length,filas,mal,ancho:Math.min(...c.map(q=>q[2]-q[0])),alto:Math.min(...c.map(q=>q[3]-q[1])),centro:Math.abs(medio(c.slice(0,n))-medio(c.slice(n)))}}""")
-        ok(r["filas"] <= 2 and r["mal"] == 0 and r["ancho"] >= 60 and r["alto"] >= 74 and r["centro"] < 3, f"{w}×{h}: todos caben en dos filas centradas, sin taparse, y se tocan con el pulgar", r)
+          let mal=0;c.forEach((a,i)=>{c.forEach((b,j)=>{if(i<j&&pisa(a,b))mal++;});if(t.some(b=>pisa(a,b)))mal++;if(a[0]<0||a[2]>innerWidth||a[3]>innerHeight)mal++;});
+          const n=4,medio=l=>(l[0][0]+l[l.length-1][2])/2;return {n:c.length,filas,mal,ancho:Math.min(...c.map(q=>q[2]-q[0])),alto:Math.min(...c.map(q=>q[3]-q[1])),centro:Math.max(...[1,2].map(j=>Math.abs(medio(c.slice(0,n))-medio(c.slice(n*j,n*(j+1))))))}}""")
+        ok(r["filas"] == 3 and r["n"] == 12 and r["mal"] == 0 and r["ancho"] >= 60 and r["alto"] >= 74 and r["centro"] < 3, f"{w}×{h}: todos caben en tres filas centradas, sin taparse, y se tocan con el pulgar", r)
         if w == 844:
-            r = s.evaluate("""()=>{const k=t=>document.dispatchEvent(new KeyboardEvent('keydown',{key:t,bubbles:true,cancelable:true})),cual=()=>[...document.querySelectorAll('#slots .slot')].findIndex(e=>e.getAttribute('aria-pressed')==='true'),n=GRILLA.length,C=Math.ceil(n/2),o=[];document.querySelectorAll('#slots .slot')[0].click();
+            r = s.evaluate("""()=>{const k=t=>document.dispatchEvent(new KeyboardEvent('keydown',{key:t,bubbles:true,cancelable:true})),cual=()=>[...document.querySelectorAll('#slots .slot')].findIndex(e=>e.getAttribute('aria-pressed')==='true'),n=GRILLA.length,C=4,o=[];document.querySelectorAll('#slots .slot')[0].click();
               const v=new Set();for(let i=0;i<n;i++){v.add(cual());k('ArrowRight');}o.push(v.size===n,cual()===0);k('ArrowLeft');o.push(cual()===n-1);k('ArrowUp');o.push(cual()===n-1-C);k('ArrowDown');o.push(cual()===n-1);
-              while(cual()!==C-1)k('ArrowLeft');k('ArrowDown');o.push(cual()===n-1);k('ArrowUp');o.push(cual()<C);return o}""")
+              for(let i=0;i<n;i++){slots.children[i].click();k('ArrowDown');o.push(cual()===(i+C<n?i+C:i));slots.children[i].click();k('ArrowUp');o.push(cual()===(i>=C?i-C:i));}return o}""")
             ok(all(r), "con las flechas se llega a todos y se vuelve: a los lados da la vuelta, y arriba y abajo cambia de fila", r)
         ok(not s.fallos, f"{w}×{h}: sin errores", s.fallos[:2]); s.close()
     ok(not pg.fallos, "sin errores de página", pg.fallos[:3]); b.close()

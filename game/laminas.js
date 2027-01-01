@@ -39,7 +39,20 @@ const Laminas=(()=>{
   const POSE={lamon:[3,7,11,16,20],pedrito:[3,7,11,16,20],tiaevelyn:[3,7,11,16,20],tatan:[3,8,11,19,22],eltono:[3,9,15,18,21],falzate:[3,9,15,18,21],soajane:[3,8,12,17,22],papito:[3,8,12,17,22],abuela:[3,8,12,17,22],fiera:[3,8,12,17,22]};      // Tatán espera la segunda tanda con los brazos arriba; el rayo no suelta la mano mientras se ve
   const pose=(n,id='lamon')=>{const i=POSE[id].findIndex(h=>n<h);return i<0?7:i+2;};
   const carga=(k,quieto,id='lamon')=>quieto?0:id==='lamon'?Math.floor(k/18)%2:k<26?0:1;      // La Mon rasguea, y otra vez; los demás preparan y después apuntan
-  const cuerpo=(ctx,hoja,id,i,z)=>pinta(ctx,hoja,id==='lamon'?'guitarra':id,i,0,4,z);
+  // Marca de tela sucia. Centros en la hoja original, independientes de la escala y del sentido.
+  function mancha(ctx,x,y,r,angulo){
+    ctx.save();ctx.translate(x,y);ctx.rotate(angulo);ctx.scale(r,r);
+    ctx.fillStyle='#93631d';ctx.beginPath();
+    ctx.moveTo(-1,0);ctx.quadraticCurveTo(-1,-.62,-.46,-.55);
+    ctx.bezierCurveTo(-.1,-1.25,.28,-.55,.57,-.61);
+    ctx.bezierCurveTo(1.19,-.58,1,.38,.52,.44);
+    ctx.bezierCurveTo(.17,.94,-.23,.34,-.52,.42);
+    ctx.quadraticCurveTo(-1,.52,-1,0);ctx.fill();
+    ctx.fillStyle='#bd912c';ctx.beginPath();ctx.ellipse(-.22,-.15,.54,.28,-.28,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(.88,-.81,.14,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+  const tela=[[293,170,17,-.38],[633,175,17,-.45],[1049,128,17,.23]];
 
   /* ---------- las poses de los otros cinco (B153) ----------
      Puntos medidos por el ilustrador en su celda de 768 x 640, con los pies en (384, 600) y 440 px de alto. Aquí, en unidades del juego. */
@@ -48,6 +61,12 @@ const Laminas=(()=>{
   const MANO={eltono:[[588,252],[577,238]].map(punto),falzate:[[586,245],[574,240]].map(punto)};
   const origen=(id,edad)=>MANO[id][edad<6?0:1];      // de dónde sale el rayo
 
+  function cuerpo(ctx,hoja,id,i,z){
+    pinta(ctx,hoja,id==='lamon'?'guitarra':id,i,0,4,z);
+    if(id!=='papito'||!hoja||!tela[i])return;
+    const [x,y,r,a]=tela[i],q=P[id][i],d=DENS[id];
+    mancha(ctx,(q[4]+(x-q[0])/d)*z,4+(q[5]+(y-q[1])/d)*z,r*z/d,a);
+  }
   /* ---------- el Tarot de Pedrito ----------
      Un solo proyectil, que mide el motor; aquí se ven tres cartas. Salen de la palma y en 22 pasos alcanzan al proyectil de verdad. `d`: cuánto lleva recorrido;
      `tope`: a qué distancia estaba el primero de la fila: antes de tocarlo, ninguna carta lo pasa. `mano`: qué cara va primero en este lanzamiento. */
@@ -73,5 +92,5 @@ const Laminas=(()=>{
   function papel(ctx,hoja,x,y,k,giro,lineas){
     if(!hoja)return;ctx.save();ctx.translate(x,y);ctx.rotate(giro);ctx.scale(k,k);pinta(ctx,hoja,'cartel',1);letra(ctx,'V-17',0,-44,16,80,'#fff1d2');lineas.forEach((t,i)=>letra(ctx,t,0,33+i*15,13,80,'#3a1430'));ctx.restore();
   }
-  return {pinta,sale,hierro,cuadroTapa,pose,carga,cuerpo,acorde,CORONILLA,origen,tarot,rastro,letrero,papel,RASTRO,LETRERO,CIERRA,levanta,golpe,get golpes(){return golpes;},set golpes(h){golpes=h;},get T(){return T;},get V(){return V;}};
+  return {mancha,pinta,sale,hierro,cuadroTapa,pose,carga,cuerpo,acorde,CORONILLA,origen,tarot,rastro,letrero,papel,RASTRO,LETRERO,CIERRA,levanta,golpe,get golpes(){return golpes;},set golpes(h){golpes=h;},get T(){return T;},get V(){return V;}};
 })();

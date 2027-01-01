@@ -47,8 +47,8 @@
    que ya estaban abiertas siguen leyendo del suyo, que se conserva
    mientras quede una viva, y cada pagina que se abre recibe el nuevo.
    =================================================================== */
-var BUILD = "170";
-var SELLO = "18c71e03632f";   /* huella del armazon, ver herramientas/sellar.py */
+var BUILD = "171";
+var SELLO = "ad8d489f96f6";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar
@@ -91,7 +91,28 @@ var ARMAZON = [
   "demo.js?v=" + BUILD,
   "assets/logo.webp",
   "assets/portada-03.webp",
-  "assets/seleccion-01.webp",
+  "assets/selector/p-fiera-01.webp",
+  "assets/selector/p-papito-01.webp",
+  "assets/selector/abuela-01.webp",
+  "assets/selector/saludo-abuela-01.webp",
+  "assets/selector/casilla-01.webp",
+  "assets/selector/elboris-01.webp",
+  "assets/selector/eltono-01.webp",
+  "assets/selector/falzate-01.webp",
+  "assets/selector/fiera-01.webp",
+  "assets/selector/fondo-01.webp",
+  "assets/selector/lamami-01.webp",
+  "assets/selector/lamon-01.webp",
+  "assets/selector/papito-01.webp",
+  "assets/selector/pedrito-01.webp",
+  "assets/selector/placas-01.webp",
+  "assets/selector/plataforma-01.webp",
+  "assets/selector/plataforma-luz-01.webp",
+  "assets/selector/soajane-01.webp",
+  "assets/selector/sucio-01.webp",
+  "assets/selector/tatan-01.webp",
+  "assets/selector/tiaevelyn-01.webp",
+  "assets/selector/titulo-01.webp",
   "assets/iconos-01.webp",
   "assets/bungee.ttf",
   "assets/pixel.ttf",

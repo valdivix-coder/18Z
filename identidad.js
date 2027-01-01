@@ -10,6 +10,7 @@ const Firma=(()=>{
   async function guard(id){
     stop();
     const rig={
+      falzate:[.34,.285,.77,.26,.85,.92],
       pedrito:[.38,.26,.66,.21,1,1],
       lamon:[.42,.29,.69,.25,1.2,1.4],
       eltono:[.37,.30,.74,.28,.8,1.1],

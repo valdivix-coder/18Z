@@ -90,6 +90,15 @@ const Nuevos=(()=>{
   function corta(ctx,q,x,y,k=1,lado=1,a=0){if(!q||!hoja)return;ctx.save();ctx.translate(x,y);ctx.scale(lado*k,k);if(a)ctx.rotate(a);ctx.drawImage(hoja,q[0],q[1],q[2],q[3],q[4],q[5],q[2]/DENS,q[3]/DENS);ctx.restore();}
   const sombra=(ctx,x,y,rx,a=.5)=>{const g=ctx.globalAlpha;ctx.globalAlpha=g*a;ctx.fillStyle='#120c1e';ctx.beginPath();ctx.ellipse(x,y+1,rx,rx*.24,0,0,7);ctx.fill();ctx.globalAlpha=g;};
   const estrellas=(ctx,x,y,n,col,quieto)=>{if(quieto||n>9)return;const u=1-(1-n/9)**2;ctx.globalAlpha=1-n/10;ctx.lineCap='round';for(let j=0;j<10;j++){const f=j*Math.PI/5+.2,r=(16+44*u)*(j%2?1:.7);ctx.lineWidth=j%2?7:4;ctx.strokeStyle=col[j%col.length];ctx.beginPath();ctx.moveTo(x+Math.cos(f)*r*.5,y+Math.sin(f)*r*.5);ctx.lineTo(x+Math.cos(f)*r,y+Math.sin(f)*r);ctx.stroke();}ctx.globalAlpha=1;};
+  // Las cuatro rotaciones y el pañal abierto conservan la marca de la carga.
+  const marcas=[[960,495,-.4],[675,488,1.4],[78,585,0],[799,478,-1.4],[824,324,0]];
+  function panalVisible(ctx,i,x,y,z,dir){
+    const q=i===4?PANAL.abre[0]:PANAL.vuelo[i],[cx,cy,a]=marcas[i];
+    corta(ctx,q,x,y,z,dir);
+    ctx.save();ctx.translate(x,y);ctx.scale(dir*z,z);
+    Laminas.mancha(ctx,q[4]+(cx-q[0])/DENS,q[5]+(cy-q[1])/DENS,i===4?10:8,a);
+    ctx.restore();
+  }
   const DIBUJA={
     guagua(c,ctx,M,z,quieto){
       const t=c.age,g=c.golpe==null?99:t-c.golpe,x=c.W-M.piso,y=c.Y,alto=84+(quieto?0:36*Math.max(0,1-t/7)),m=c.mira||c.dir,Y=y-alto*z;      // sale de las manos y baja a la altura del golpe
@@ -115,7 +124,7 @@ const Nuevos=(()=>{
       if(c.estado==='va'){                           // gira en el aire, con su olor detrás; la estela sigue la curva
         if(!delante)return;const u=quieto?.6:c.age/c.llega,X=x0+(x-x0)*u+c.dir*62*(1-u)*z,suelo=c.Y0+(c.cy-c.Y0)*u,Y=suelo-(108*(1-u)+74*4*u*(1-u)+10)*z;sombra(ctx,X,suelo,20*z);
         if(!quieto&&u>.12)corta(ctx,PANAL.estela[Math.min(3,Math.floor(u*4))],X,Y,z,c.dir);
-        corta(ctx,PANAL.vuelo[quieto?0:Math.floor(c.age/3)%4],X,Y,z,c.dir);return;
+        panalVisible(ctx,quieto?0:Math.floor(c.age/3)%4,X,Y,z,c.dir);return;
       }
       const n=c.age-c.llega,fin=c.estado==='aclara'?c.age-c.desde:-1,a=fin<0?Math.min(1,.35+n/14):Math.max(0,1-fin/LUEGO.panal),g=fin<0?n:fin;
       if(!delante){                                  // el borde es exactamente lo que pega
@@ -123,7 +132,7 @@ const Nuevos=(()=>{
         // La nube se levanta detrás de los cuerpos: crece, llena, respira y se deshace. Así nunca tapa la pelea.
         const k=quieto?1:fin<0?.7+.3*suave(n/16)+.03*Math.sin(n*.09):1+fin*.012,cual=fin>=8?2:n<10&&!quieto?0:1;
         ctx.globalAlpha=a*.92;corta(ctx,PANAL.nube[cual],x,c.cy-20*zz,zz*k,c.dir);
-        ctx.globalAlpha=1;sombra(ctx,x,c.cy+4*zz,30*zz,.45*a);ctx.globalAlpha=a;corta(ctx,PANAL.abre[0],x,c.cy+8*zz,zz*(quieto||g>8?1:1.16-.02*g),c.dir);ctx.globalAlpha=1;return;
+        ctx.globalAlpha=1;sombra(ctx,x,c.cy+4*zz,30*zz,.45*a);ctx.globalAlpha=a;panalVisible(ctx,4,x,c.cy+8*zz,zz*(quieto||g>8?1:1.16-.02*g),c.dir);ctx.globalAlpha=1;return;
       }
       estrellas(ctx,x,c.cy-24*zz,g,['#d7ff5a','#fff6db','#8a6a1c'],quieto);
       if(quieto)return;                              // por delante solo suben burbujas
@@ -134,7 +143,7 @@ const Nuevos=(()=>{
     plumas(c,ctx,M,z,quieto,delante){                // salen del abanico girando, cada una con su estela; la que toca se dobla en la cara y al final caen planeando
       const S=PODERES.plumas,t=c.age,cae=c.estado==='cae'?t-c.desde:0,d=quieto?S.reach*.8:Math.min(S.reach,t*S.vel),sale=1-Math.min(1,d/S.reach),u=quieto?0:suave(cae/LUEGO.plumas);
       for(let j=0;j<5;j++){
-        const l=(j-2)/2;if(delante!==(l>0))continue;const lejos=d*(1-.07*Math.abs(l)),x=c.W0-M.piso+c.dir*(lejos+58*sale)*z,ancho=l*(S.width*.8+S.abre*.86*lejos),va=quieto?0:Math.sin(cae*.2+j)*18*(cae?1:0);
+        const l=(j-2)/2;if(delante!==(l>0))continue;const lejos=d*(1-.07*Math.abs(l)),x=c.W0-M.piso+c.dir*(lejos+77*sale*sale)*z,ancho=l*(S.width*(.32+.48*(1-sale))+S.abre*.86*lejos),va=quieto?0:Math.sin(cae*.2+j)*18*(cae?1:0);
         const y=c.Y0+ancho*z,alto=(66+80*sale*sale)*(1-u)+9*u;sombra(ctx,x+va,y,15*z,.35);
         if(cae&&!quieto){ctx.globalAlpha=Math.min(1,(LUEGO.plumas-cae)/9);corta(ctx,PLUMAS.cae[(j+Math.floor(cae/12))%3],x+va,y-alto*z,z*.8,c.dir,Math.sin(cae*.2+j)*.3);if(cae<9)corta(ctx,PLUMAS.chispa[Math.floor(cae/3)*2+j%2],x+c.dir*22*z,y-alto*z,z,c.dir);ctx.globalAlpha=1;continue;}
         if(!quieto&&t>2){ctx.globalAlpha=.9;corta(ctx,PLUMAS.estela[Math.min(3,j)],x-c.dir*8*z,y-alto*z,z*Math.min(1,.45+t*.06),c.dir);ctx.globalAlpha=1;}

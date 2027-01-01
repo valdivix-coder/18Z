@@ -170,7 +170,11 @@ async def main():
                       f"/game/stages.js?v={BUILD}",
                       f"/demo.js?v={BUILD}",
                       "/assets/logo.webp", "/assets/portada-03.webp",
-                      "/assets/seleccion-01.webp", "/assets/iconos-01.webp", "/assets/bungee.ttf",
+                      "/assets/selector/fondo-01.webp", "/assets/selector/casilla-01.webp",
+                      "/assets/selector/p-fiera-01.webp", "/assets/selector/p-papito-01.webp",
+                      "/assets/selector/plataforma-01.webp", "/assets/selector/plataforma-luz-01.webp",
+                      "/assets/selector/titulo-01.webp", "/assets/selector/placas-01.webp",
+                      "/assets/selector/sucio-01.webp", "/assets/iconos-01.webp", "/assets/bungee.ttf",
                       "/assets/pixel.ttf", "/manifest.json"]:
             ok(pieza in guardado, f"el armazon trae {pieza}", guardado)
 

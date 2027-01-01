@@ -112,6 +112,21 @@ async def main():
                "un ciclo despues la pose NO es la misma (la respiracion va a otro ritmo)",
                f"{medio:.3f} px · la version mecanica daba 0,22")
 
+        # Todos deben llegar a la guardia correcta, incluso después de otro retrato.
+        for i, personaje in enumerate(await pg.evaluate("GRILLA.map(h=>h.id)")):
+            muestra = await pg.evaluate("""async i=>{
+              slots.children[i].click();
+              await p1Sprite.decode();
+              const fotos=[];
+              for(let j=0;j<4;j++){
+                await new Promise(r=>setTimeout(r,95));
+                if(!guardia.hidden)fotos.push(guardia.toDataURL());
+              }
+              return [p1Sprite.getAttribute('src'),fotos.length,new Set(fotos).size];
+            }""", i)
+            ok(muestra[0] == f'assets/p-{personaje}.webp' and muestra[1] == 4 and muestra[2] > 1,
+               f'{personaje} · figura propia y guardia activa', muestra)
+
         ok(not errores, "sin errores de JavaScript", errores[:2])
         await b.close()
     ayuda.resumen("test-guardia")

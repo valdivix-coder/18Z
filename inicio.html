@@ -24,7 +24,7 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 
 <!-- Escala fija: el juego llena la pantalla y no hay nada que ampliar. El porque completo esta en game/pantalla.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script src="game/pantalla.js?v=170"></script>
+<script src="game/pantalla.js?v=171"></script>
 <title>18-Z: Zombies en el 18</title>
 <meta name="application-name" content="18-Z">
 <meta property="og:title" content="18-Z: Zombies en el 18">
@@ -49,9 +49,9 @@ const etapaAbierta=v=>({ramadas:3,fonda:4}[v]||0)<=ETAPAS_LISTAS||!!laboratorio1
 <link rel="icon" href="assets/icon-192.png">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/cenizas-44.mp3" fetchpriority="high">
 <link rel="preload" as="image" href="assets/portada-03.webp" fetchpriority="high">
-<link rel="stylesheet" href="demo.css?v=170">
-<link rel="stylesheet" href="historia.css?v=170">
-<link rel="preload" href="demo.js?v=170" as="script">
+<link rel="stylesheet" href="demo.css?v=171">
+<link rel="stylesheet" href="historia.css?v=171">
+<link rel="preload" href="demo.js?v=171" as="script">
 <style>
 /* ===================================================================
    ZOMBIES EN EL 18 — pantalla de inicio
@@ -281,10 +281,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 /* B156 · `clip`, no solo `hidden`: lo que sobresale (el fondo mide más que la pantalla) se recorta igual, pero nada puede correr la escena hacia el lado. `hidden` queda para los navegadores antiguos */
 #pg-sel{position:absolute;inset:0;overflow:hidden;overflow:clip;background:#0d0716;opacity:0;visibility:hidden}
 #pg-sel.on{opacity:1;visibility:visible}
-/* B154 · El escenario se corre para que el foco caiga justo donde se para el elegido (#choice), y crece desde ahí: sus pies nunca se salen de la luz */
-#selBg{position:absolute;left:calc(81.6% - 1054px);top:-67px;width:1382px;height:583px;max-width:none;transform-origin:1054px 395px;
-  animation:selPush 40s ease-in-out infinite alternate;will-change:transform}
-@keyframes selPush{from{transform:none}to{transform:scale(1.04)}}
 #selFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;
   transition:opacity .5s ease .12s}
 #selFx.on{opacity:1}
@@ -353,7 +349,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cta" disabled>▶ JUGAR</button><button id="roster" disabled hidden></button>
     <button id="listen" disabled>♫ BANDA SONORA</button>
     <button id="nueva" hidden>HAY UNA VERSIÓN NUEVA · <b>ACTUALIZAR</b></button>
-    <button id="credits" disabled hidden><b>PRUEBAS · B170</b><br>ELEGIR NIVEL</button>
+    <button id="credits" disabled hidden><b>PRUEBAS · B171</b><br>ELEGIR NIVEL</button>
   </div>
 
   <section id="album" aria-label="Banda sonora" hidden>
@@ -369,22 +365,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="closeAlbum">‹ VOLVER</button>
   </section>
   <section id="pg-sel" aria-label="Selección de personaje">
-    <img id="selBg" src="assets/seleccion-01.webp" alt="" aria-hidden="true">
+    <img id="selBg" src="assets/selector/fondo-01.webp" alt="" aria-hidden="true">
     <canvas id="selFx" width="960" height="540" aria-hidden="true"></canvas>
-    <div class="dim" aria-hidden="true"></div>
-    <header><img alt="18Z" src="assets/emblema.webp"><h1>ELIGE TU PERSONAJE</h1></header>
+    <header><h1>ELIGE TU PERSONAJE</h1></header>
     <div id="slots" role="group" aria-label="Personajes"></div>
-    <ul id="proximos" aria-label="Todavía no se pueden elegir"></ul>
     <section id="choice" aria-live="polite">
-      <div id="p1Box"><div id="sello" aria-hidden="true">18</div><img id="p1Sprite" alt=""><canvas id="guardia" hidden aria-hidden="true"></canvas></div>
+      <div id="tarima" aria-hidden="true"><div id="brasa"></div></div>
+      <div id="p1Box"><img id="p1Sprite" alt=""><img id="saludoAbuela" alt="" hidden><canvas id="guardia" hidden aria-hidden="true"></canvas></div>
       <button id="verFinal" type="button" hidden>VER FINAL</button>
-      <div id="p1Name"><i id="p1Icono" class="icono" aria-hidden="true"></i><span id="p1NameTxt"></span></div>
-      <div id="p1Hint"></div>
+      <div id="p1Name"><span id="p1NameTxt"></span></div>
+      <div id="p1Hint"><i id="p1Icono" class="icono" aria-hidden="true"></i><strong id="p1Power"></strong><span id="p1Tip"></span></div>
+      <div id="selAvisos"></div>
       <button id="goBtn" type="button"></button>
       <button id="alameda" type="button" hidden>ALAMEDA ▸</button>
       <button id="available" hidden>VER JUGABLES</button>
     </section>
-    <footer><button id="back">‹ VOLVER</button><span>★ JUGABLE</span> <span>← ↑ ↓ → &nbsp; MOVER &nbsp; · &nbsp; ENTER &nbsp; ELEGIR</span></footer>
+    <footer><button id="back">‹ VOLVER</button></footer>
   </section>
 
   <section id="arena" hidden aria-label="Combate">
@@ -419,7 +415,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
       <button id="retry">REINTENTAR</button><button id="omitir" hidden>OMITIR</button><button id="change">CAMBIAR</button><button id="exit">PORTADA</button>
       <button id="share" hidden>COMPARTIR RETO</button>
       <!-- El numero de version vive aqui, en la pausa: la portada queda limpia. Tres toques encima abren la medicion del aparato. -->
-      <small id="version">18Z · NEURALIA · B170</small>
+      <small id="version">18Z · NEURALIA · B171</small>
     </section>
     <button type="button" id="mirar" hidden></button>
     <div id="lectura" role="dialog" aria-modal="true" aria-label="Lectura: toca para seguir" hidden>
@@ -465,8 +461,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button id="cerrarPostal" autofocus>Volver</button>
   </div>
 </dialog>
-<script src="game/intro.js?v=170"></script>
-<script src="identidad.js?v=170"></script>
+<script src="game/intro.js?v=171"></script>
+<script src="identidad.js?v=171"></script>
 <script>
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
@@ -511,8 +507,9 @@ var GRILLA = PERSONAJES.slice().sort(function(a,b){
 /* EN PAUSA, por decision de Simon (25 dic 2026): estos cuatro no se juegan. En el selector sale SOLO su nombre: sin
    retrato, poder ni aviso. No estan en PERSONAJES a proposito: todo lo que recorre esa lista supone que se puede pelear. */
 /* El orden de assets/iconos-01.webp, 4 por fila: el icono del poder de cada uno. */
+var PROXIMOS=["La Camilita"];   // Registro de pausa, fuera de las doce casillas.
 var ICONOS=["falzate","eltono","lamon","tiaevelyn","tatan","pedrito","soajane","papito","abuela","fiera","candado","estrella","elboris"];
-var PROXIMOS=["La Camilita"];
+
 // Preferencias locales opcionales. El juego también funciona sin almacenamiento.
 const prefs={
   get(key){try{return localStorage.getItem('18z.'+key)}catch{return null}},
@@ -1789,7 +1786,7 @@ $("closeAlbum").onclick=closeAlbum;
 document.addEventListener("keydown",e=>{if(!$("album").hidden&&e.key==="Escape"){e.preventDefault();closeAlbum();}});
 alTocar($("skip"),function(){wakeAudio(); A.pick(); toTitle();});
 alTocar($("enableAudio"),function(){wakeAudio();});
-const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=170";s.onload=ok;s.onerror=no;document.head.append(s);});
+const traeMedidor=()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src="medidor.js?v=171";s.onload=ok;s.onerror=no;document.head.append(s);});
 if(laboratorio18)window.addEventListener("DOMContentLoaded",()=>{
   const menu=document.createElement('dialog');
   menu.id='niveles';
@@ -1903,7 +1900,45 @@ var SEL = (function(){
     $("roster").hidden=!hay||!!laboratorio18;
     $("roster").textContent="SEGUIR · "+last.nom.toUpperCase();
   }
+  // La pose ya existe en la lámina de Plumita. Solo al confirmar una ruta nueva.
+  const saludo=$("saludoAbuela");
+  let esperaSaludo=null;
+  function cancelarSaludo(){
+    clearTimeout(esperaSaludo); esperaSaludo=null;
+    saludo.hidden=true;
+    $("p1Sprite").hidden=false;
+  }
+  function confirmar(){
+    if(!abierta||go.disabled||esperaSaludo!==null)return;
+    wakeAudio();
+    if(GRILLA[current].id!=="abuela"||REDUCE||!go.textContent.startsWith("INICIAR")||
+       !saludo.complete||!saludo.naturalWidth){salir(true);return;}
+    Firma.stop(); $("p1Sprite").hidden=true; saludo.hidden=false;
+    esperaSaludo=setTimeout(()=>salir(true),480);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&esperaSaludo!==null){
+      cancelarSaludo();
+      if(abierta)Firma.guard(GRILLA[current].id);
+    }
+  });
+  let pulso, ultimaLuz=-Infinity;
+  function ilumina(){
+    pulso?.cancel();
+    const ahora=performance.now();
+    if(!REDUCE && ahora-ultimaLuz>210){
+      const luz=$("brasa");
+      pulso=luz.animate([
+        {backgroundPosition:"33.333% 0",easing:"steps(1,end)"},
+        {backgroundPosition:"66.667% 0",offset:65/440,easing:"steps(1,end)"},
+        {backgroundPosition:"66.667% 0",offset:300/440,opacity:1,easing:"steps(1,end)"},
+        {backgroundPosition:"100% 0",opacity:1}
+      ],440);
+    }
+    ultimaLuz=ahora;
+  }
   function choose(index){
+    if(esperaSaludo!==null)return;
     current=index;
     const hero=GRILLA[index];
     for(const [i,el] of Array.from(slots.children).entries()){
@@ -1911,18 +1946,30 @@ var SEL = (function(){
       el.tabIndex=i===index?0:-1;
     }
     pg.style.setProperty('--accent',hero.color);
-    $("sello").textContent=String(index+1).padStart(2,"0");
+    if(pg.dataset.hero!==hero.id) ilumina();
+    pg.dataset.hero=hero.id;
+    if(hero.id==="abuela"&&!saludo.src)saludo.src="assets/selector/saludo-abuela-01.webp";
     if(hero.power)Arena.prepare(hero);
-    $("p1Sprite").src="assets/p-"+hero.id+".webp";
+    // El retrato compartido sigue disponible como reserva si falla la variante de tarima.
+    const figura=$("p1Sprite"), variante=hero.id==="papito"||hero.id==="fiera";
+    figura.onerror=variante?()=>{
+      if(!abierta||pg.dataset.hero!==hero.id)return;
+      figura.onerror=null;figura.removeAttribute("srcset");Firma.guard(hero.id);
+    }:null;
+    figura.src="assets/p-"+hero.id+".webp";
+    if(variante)figura.srcset="assets/selector/p-"+hero.id+"-01.webp";
+    else figura.removeAttribute("srcset");
     Firma.guard(hero.id);
     $("p1NameTxt").textContent=hero.nom.toUpperCase();
     const n=ICONOS.indexOf(hero.id),q=n<0?ICONOS.indexOf("estrella"):n;$("p1Icono").style.backgroundPosition=q%4*100/3+"% "+(q>>2)*100/3+"%";      // sin icono propio (La Mami, en pausa), la estrella
-    $("p1Hint").textContent=hero.power?hero.power+" · "+hero.tip:"Próximamente";
+    $("p1Power").textContent=hero.power||"Próximamente";
+    $("p1Tip").textContent=hero.tip||"";
+    $("selAvisos").replaceChildren();
     /* E03: el aviso va ANTES de confirmar. */
     if(hero.power&&hero.id==="eltono"){
-      const b=document.createElement("b");b.id="p1Final";b.textContent="FINAL ALTERNATIVO";$("p1Hint").appendChild(b);
+      const b=document.createElement("b");b.id="p1Final";b.textContent="FINAL ALTERNATIVO";$("selAvisos").appendChild(b);
     }
-    if(campaign===true&&enEspera(hero)){const b=document.createElement("b");b.id="p1Espera";b.textContent="PARTIDA DEL PARQUE GUARDADA · VUELVE PRONTO";$("p1Hint").appendChild(b);}
+    if(campaign===true&&enEspera(hero)){const b=document.createElement("b");b.id="p1Espera";b.textContent="PARTIDA DEL PARQUE GUARDADA · VUELVE PRONTO";$("selAvisos").appendChild(b);}
     go.disabled=!hero.power;
     go.hidden=!hero.power;
     $("available").hidden=!!hero.power;
@@ -1936,19 +1983,19 @@ var SEL = (function(){
     const guardada=destino==="recibo"||destino==="final"?true:destino&&destino!==true&&VIA[destino]?!!VIA[destino].load(hero.id):false;
     go.textContent=destino==="recibo"?"RETOMAR RESULTADO ▸":destino==="final"?"VER MI FINAL ▸":guardada&&campaign===true?"CONTINUAR · "+NOM[destino]+" ▸":
       ((destino===true?Alameda:VIA[destino]).load(hero.id)?"CONTINUAR ▸":"INICIAR RUTA ▸");
+    go.classList.toggle("largo",go.textContent.length>15);
     $("alameda").hidden=!(campaign===true&&guardada&&hero.power);
-    $("choice").classList.toggle("dos",!$("alameda").hidden);      // con dos acciones el retrato se achica: antes la segunda quedaba fuera de la pantalla
+    $("choice").classList.toggle("dos",!$("alameda").hidden);
     $("verFinal").hidden=!(campaign===true&&destino!=="final"&&hero.power&&Finales.visto(hero.id));
     if(hero.power)Arena.adelanta(hero,destino);
   }
-  /* B159 · La grilla crece sola: dos filas, la de arriba con uno más si son impares, y la de abajo centrada. `COLS`: cuántos caben arriba. */
-  const COLS=Math.ceil(GRILLA.length/2);
-  // A los lados se recorre a todos y da la vuelta; arriba y abajo se pasa al más cercano de la otra fila.
+  const COLS=4;
   function vecino(tecla){
     const n=GRILLA.length;
     if(tecla==="ArrowLeft"||tecla==="ArrowRight")return (current+(tecla==="ArrowLeft"?-1:1)+n)%n;
     if(tecla!=="ArrowUp"&&tecla!=="ArrowDown")return null;
-    return current<COLS?Math.min(n-1,current+COLS):current-COLS;
+    const siguiente=current+(tecla==="ArrowUp"?-COLS:COLS);
+    return siguiente<0||siguiente>=n?current:siguiente;
   }
   function build(){
     slots.style.setProperty('--cols',COLS);
@@ -1956,23 +2003,19 @@ var SEL = (function(){
       const el=document.createElement("button");
       el.className="slot"; el.style.setProperty('--tint',hero.color);
       el.innerHTML='<img alt=""><span class="plate"><span></span></span>';
-      el.firstChild.src="assets/f-"+hero.id+".webp";
+      el.firstChild.src="assets/selector/"+hero.id+"-01.webp";
       el.lastChild.firstChild.textContent=hero.nom.toUpperCase();
       el.setAttribute("aria-label",hero.nom+(hero.power?", jugable":", ficha"));
       if(hero.power) el.classList.add("playable");
-      alTocar(el,()=>{if(abierta){choose(i); el.focus({preventScroll:true}); A.pick();}});
-      if(GRILLA.length%2&&i===COLS)el.classList.add('corre');
+      alTocar(el,()=>{if(abierta&&esperaSaludo===null){choose(i); el.focus({preventScroll:true}); A.pick();}});
+
       slots.appendChild(el);
-    }
-    for(const nom of PROXIMOS){
-      const li=document.createElement("li");li.className="plate";
-      li.appendChild(document.createElement("span")).textContent=nom.toUpperCase();$("proximos").appendChild(li);
     }
   }
   function fitLabels(){
     for(const plate of pg.querySelectorAll('.plate')){
       const name=plate.firstChild;
-      const ratio=(plate.clientWidth-(plate.tagName==='LI'?30:6))/name.offsetWidth;      // el candado de los que faltan también ocupa
+      const ratio=(plate.clientWidth-10)/name.offsetWidth;      // el candado de los que faltan también ocupa
       name.style.transform=ratio<1?'scaleX('+ratio+')':'';
     }
   }
@@ -1998,8 +2041,10 @@ var SEL = (function(){
   }
   function salir(fight=false,ruta){
     if(!abierta) return;
+    cancelarSaludo();
     Firma.stop(); if(!fight)Firma.cut();
     abierta=false; pg.classList.remove('on'); SELFX.off();
+    pulso?.cancel(); delete pg.dataset.hero;
     document.activeElement?.blur();
     if(fight){last=GRILLA[current];prefs.set("hero",last.id);Arena.open(last,ruta!==undefined?ruta:destino);}
     else{A.scene("cenizas");titleOn(true); FX.on(); A.goHit(); $("cta").focus({preventScroll:true});}
@@ -2007,15 +2052,16 @@ var SEL = (function(){
   alTocar($("available"),()=>{
     choose(GRILLA.indexOf(last));slots.children[current].focus({preventScroll:true});A.pick();
   });
-  alConfirmar(go,()=>{if(!go.disabled){wakeAudio(); salir(true);}},()=>wakeAudio());
+  alConfirmar(go,confirmar,()=>wakeAudio());
   alConfirmar($("alameda"),()=>{if(!$("alameda").hidden){wakeAudio(); salir(true,true);}},()=>wakeAudio());
-  alConfirmar($("verFinal"),()=>{if(!$("verFinal").hidden){wakeAudio(); salir(true,"final");}},()=>wakeAudio());
+  alConfirmar($("verFinal"),()=>{if(esperaSaludo===null&&!$("verFinal").hidden){wakeAudio(); salir(true,"final");}},()=>wakeAudio());
   alConfirmar($("back"),()=>salir());
   document.addEventListener("keydown",e=>{
     if(!abierta || e.defaultPrevented) return;
+    if(esperaSaludo!==null && e.key!=="Escape")return;
     const a=vecino(e.key);
     if(a!==null){
-      e.preventDefault(); choose(a); A.pick();
+      e.preventDefault(); if(a===current)return; choose(a); A.pick();
       slots.children[current].focus({preventScroll:true});
     }else if(e.key==="Escape"){
       e.preventDefault();salir();
@@ -2126,32 +2172,32 @@ if("serviceWorker" in navigator &&
 }
 </script>
 
-<script src="game/historia.js?v=170"></script>
-<script src="game/zombis.js?v=170"></script>
-<script src="game/entradas.js?v=170"></script>
-<script src="game/cercos.js?v=170"></script>
-<script src="game/fuego.js?v=170"></script>
-<script src="game/patrio.js?v=170"></script>
-<script src="game/calle.js?v=170"></script>
-<script src="game/stages.js?v=170"></script>
-<script src="game/metro.js?v=170"></script>
-<script src="game/equipo.js?v=170"></script>
-<script src="game/armas.js?v=170"></script>
-<script src="game/cuerpos.js?v=170"></script>
-<script src="game/andenes.js?v=170"></script>
-<script src="game/publico.js?v=170"></script>
-<script src="game/ramadas.js?v=170"></script>
-<script src="game/jefes.js?v=170"></script>
-<script src="game/cabina.js?v=170"></script>
-<script src="game/fonda.js?v=170"></script>
-<script src="game/finales.js?v=170"></script>
-<script src="game/cuadros.js?v=170"></script>
-<script src="game/aliados.js?v=170"></script>
-<script src="game/estatua.js?v=170"></script>
-<script src="game/laminas.js?v=170"></script>
-<script src="game/poderes.js?v=170"></script>
-<script src="game/nuevos.js?v=170"></script>
-<script src="game/horda.js?v=170"></script>
-<script src="game/ritmo.js?v=170"></script>
-<script src="demo.js?v=170"></script>
+<script src="game/historia.js?v=171"></script>
+<script src="game/zombis.js?v=171"></script>
+<script src="game/entradas.js?v=171"></script>
+<script src="game/cercos.js?v=171"></script>
+<script src="game/fuego.js?v=171"></script>
+<script src="game/patrio.js?v=171"></script>
+<script src="game/calle.js?v=171"></script>
+<script src="game/stages.js?v=171"></script>
+<script src="game/metro.js?v=171"></script>
+<script src="game/equipo.js?v=171"></script>
+<script src="game/armas.js?v=171"></script>
+<script src="game/cuerpos.js?v=171"></script>
+<script src="game/andenes.js?v=171"></script>
+<script src="game/publico.js?v=171"></script>
+<script src="game/ramadas.js?v=171"></script>
+<script src="game/jefes.js?v=171"></script>
+<script src="game/cabina.js?v=171"></script>
+<script src="game/fonda.js?v=171"></script>
+<script src="game/finales.js?v=171"></script>
+<script src="game/cuadros.js?v=171"></script>
+<script src="game/aliados.js?v=171"></script>
+<script src="game/estatua.js?v=171"></script>
+<script src="game/laminas.js?v=171"></script>
+<script src="game/poderes.js?v=171"></script>
+<script src="game/nuevos.js?v=171"></script>
+<script src="game/horda.js?v=171"></script>
+<script src="game/ritmo.js?v=171"></script>
+<script src="demo.js?v=171"></script>
 </body></html>

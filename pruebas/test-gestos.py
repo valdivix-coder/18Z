@@ -12,12 +12,12 @@ async def main():
         ok(await pg.evaluate("SEL.abierta"),"entrar por portada")
         # Lo que se comprueba es LA REGLA de navegacion —derecha suma
         # uno y la lista da la vuelta; arriba y abajo cambian de fila, y son
-        # dos: `VECINO`, con las fichas que de verdad caben en la primera—,
+        # tres: `VECINO`, con las fichas que de verdad caben en la primera—,
         # no los nombres que hoy caen en cada casilla. Escrito con
         # nombres fijos, el orden alfabetico de la grilla rompio cinco
         # comprobaciones de golpe sin que la navegacion tuviera nada.
-        VECINO = ("(k)=>{const y=[...document.querySelectorAll('#slots .slot')].map(e=>e.offsetTop),n=y.length,"
-                  "C=y.filter(v=>v===y[0]).length;return GRILLA[k<C?Math.min(n-1,k+C):k-C].nom.toUpperCase()}")
+        VECINO = ("([k,dir])=>{const y=[...document.querySelectorAll('#slots .slot')].map(e=>e.offsetTop),n=y.length,"
+                  "C=y.filter(v=>v===y[0]).length;const j=k+dir*C;return GRILLA[j<0||j>=n?k:j].nom.toUpperCase()}")
         async def nombre_en(off):
             return await pg.evaluate(
                 "o=>GRILLA[(GRILLA.findIndex(h=>h.nom.toUpperCase()===p1NameTxt.textContent)"
@@ -25,7 +25,7 @@ async def main():
         esp = await nombre_en(1)
         await pg.keyboard.press("ArrowRight")
         ok(await pg.evaluate("p1NameTxt.textContent")==esp, "derecha", esp)
-        esp = await pg.evaluate(f"({VECINO})(GRILLA.findIndex(h=>h.nom.toUpperCase()===p1NameTxt.textContent))")
+        esp = await pg.evaluate(f"({VECINO})([GRILLA.findIndex(h=>h.nom.toUpperCase()===p1NameTxt.textContent),1])")
         await pg.keyboard.press("ArrowDown")
         ok(await pg.evaluate("p1NameTxt.textContent")==esp, "abajo", esp)
         # Las doce fichas ya pelean. Simular una vacante solo durante este caso negativo.
@@ -82,7 +82,7 @@ async def main():
             k = await ayuda.indice(pg, id_base)
             await ayuda.tocar_casilla(pg, k)
             await pg.wait_for_timeout(160)
-            esperado = await pg.evaluate(VECINO, k) if salto is None else await pg.evaluate(
+            esperado = await pg.evaluate(VECINO, [k, -1 if tecla=="ArrowUp" else 1]) if salto is None else await pg.evaluate(
                 "([k,o])=>GRILLA[(k+o+GRILLA.length)%GRILLA.length].nom.toUpperCase()",
                 [k, salto])
             await pg.keyboard.press(tecla)
@@ -92,9 +92,9 @@ async def main():
         e1, r1 = await desde("pedrito", "ArrowLeft", -1)
         ok(r1 == e1, "izquierda circular", {"esperado": e1, "real": r1})
         e2, r2 = await desde("elboris", "ArrowUp", None)
-        ok(r2 == e2, "arriba, desde la primera fila, cae en la de abajo", {"esperado": e2, "real": r2})
+        ok(r2 == e2, "arriba en la primera fila respeta el borde", {"esperado": e2, "real": r2})
         e3, r3 = await desde("pedrito", "ArrowDown", None)
-        ok(r3 == e3, "abajo, desde la segunda fila, vuelve a la de arriba", {"esperado": e3, "real": r3})
+        ok(r3 == e3, "abajo en la tercera fila respeta el borde", {"esperado": e3, "real": r3})
         # Y la eleccion no se mueve sola: el panel arranca una animacion
         # procedural al elegir, y si algo la reiniciara volveria al
         # personaje por defecto sin que nadie toque nada.
