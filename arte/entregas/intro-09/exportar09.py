@@ -17,10 +17,10 @@ def pelicula(src,dest):
     fc=(f'[0:v]trim=end_frame={N-75},setpts=PTS-STARTPTS,{vf}[a];[1:v]{vf},format=yuv420p[b];[a][b]concat=n=2:v=1:a=0[v];'
         '[0:a]atrim=end_sample=1932000,volume=.85,afade=t=out:st=39.1:d=1[s]')
     ent=['-i',src,'-framerate','60','-i',dest/'final/%04d.jpg','-filter_complex_threads','2','-filter_complex',fc]
-    vid=['-map','[v]','-frames:v',N,'-c:v','libx264','-threads','3','-preset','slow','-tune','animation','-profile:v','high','-level','4.0','-bf','2','-refs','3','-pix_fmt','yuv420p',
-         '-g','120','-r','60','-b:v','1550k','-maxrate','4200k','-bufsize','5000k','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-passlogfile',dest/'pasada']
+    vid=['-map','[v]','-frames:v',N,'-c:v','libx264','-threads','3','-preset','veryslow','-tune','animation','-profile:v','high','-level','4.0','-bf','2','-refs','3','-pix_fmt','yuv420p',
+         '-g','120','-r','60','-b:v','1250k','-maxrate','3000k','-bufsize','4000k','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-passlogfile',dest/'pasada']
     ff(*ent,*vid,'-map','[s]','-c:a','aac','-pass','1','-f','null','/dev/null')
-    ff(*ent,*vid,'-map','[s]','-c:a','aac','-b:a','160k','-ar','48000','-pass','2','-movflags','+faststart',dest/PELICULA)
+    ff(*ent,*vid,'-map','[s]','-c:a','aac','-b:a','128k','-ar','48000','-pass','2','-movflags','+faststart',dest/PELICULA)
 
 def relevo(raiz,arte,destino):
     import base64
@@ -63,7 +63,7 @@ def instalar(root,dest,L):
     fotos=[Path(url).name for _,url in L]
     peso=lambda n:(dest/n).stat().st_size
     print('Película, láminas y mezcla suelta',peso(PELICULA),sum(map(peso,fotos)),peso('efectos-03.mp3'))
-    if peso(PELICULA)>=8_900_000 or sum(map(peso,fotos))>=800_000 or peso('efectos-03.mp3')>=800000:
+    if peso(PELICULA)>=7_200_000 or sum(map(peso,fotos))>=800_000 or peso('efectos-03.mp3')>=800000:
         raise ValueError('Revisar los presupuestos antes de instalar')
     for f in [PELICULA]+fotos:
         shutil.copyfile(dest/f,root/'assets/intro'/f)
@@ -87,7 +87,7 @@ if __name__=='__main__':
                 parser.error('Audio de 800 KB o más.')
             shutil.copyfile(mp3,ROOT/'assets'/mp3.name)
             cine=ROOT/'assets/intro'/PELICULA
-            ff('-i',cine,'-i',args.audio,'-map','0:v','-map','1:a','-c:v','copy','-af','atrim=end_sample=1932000,volume=.85,afade=t=out:st=39.1:d=1','-c:a','aac','-b:a','160k','-ar','48000','-movflags','+faststart',dest/PELICULA)
+            ff('-i',cine,'-i',args.audio,'-map','0:v','-map','1:a','-c:v','copy','-af','atrim=end_sample=1932000,volume=.85,afade=t=out:st=39.1:d=1','-c:a','aac','-b:a','128k','-ar','48000','-movflags','+faststart',dest/PELICULA)
             shutil.copyfile(dest/PELICULA,cine)
             raise SystemExit(0)
         relevo(ROOT,HERE.parent/'encargo-11',dest/'final')

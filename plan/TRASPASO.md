@@ -1,5 +1,12 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B170 · Mientras corre la intro, el teléfono hace una sola cosa (31 dic, noche).** Con la B169 Simón vio menos cortes en su iPhone 13, pero seguía habiendo. No hay un iPhone aquí para medirlo: se revisó el video (el máster no tiene cuadros repetidos ni saltos) y se quitó todo lo que podía interrumpirlo.
+
+- **No parte hasta estar entera en la memoria.** La B169, si se tocaba antes, corría mientras bajaba; es el sospechoso principal. Ahora muestra «Cargando la intro 45 %», otro toque la salta, y si deja de bajar seis segundos entra a la portada.
+- Más liviana: `pelicula-07.mp4`, 6,9 MB en vez de 8,6, y con picos más bajos.
+- Nada dibujado encima (clase `enintro`): ni las líneas de televisor, ni las capas transparentes, ni la sombra. El motor de sonido del juego duerme (`A.duerme`, `A.despierta`) y despierta para el relevo. Las actualizaciones se buscan en la portada. A la película se la mira 4 veces por segundo, no 60.
+- **El parte:** `/?parte=1` muestra al terminar cómo corrió en ese teléfono (pausas, saltos, cuadros perdidos, si salió de la memoria). También con tres toques en el número de versión, en la pausa. Pedirlo antes de volver a suponer.
+
 **B169 · La intro ya no se pega en el iPhone (31 dic, noche).** Simón la probó en un iPhone 13: se detenía muchas veces.
 
 - **Causa, del reproductor de la B166 a la B168.** Seis videos mudos pintados en un lienzo, con el sonido aparte. En cada cuadro se corregía la velocidad del video (`playbackRate`) para seguir al sonido, y si se atrasaba se lo hacía saltar (`currentTime`). En Safari cada orden de esas puede detener el video: se atrasa más y pide otra corrección. Chrome lo aguanta, y solo se había probado en Chrome.

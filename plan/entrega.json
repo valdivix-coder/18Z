@@ -1,14 +1,14 @@
 {
  "fecha": "31 de diciembre de 2026",
- "titulo": "La intro corre fluida en el iPhone",
+ "titulo": "La intro parte entera y corre sola",
  "hecho": [
-  "La intro es una sola película con su sonido adentro.",
-  "Nadie le corrige la velocidad: eso la pegaba en el iPhone.",
-  "Ver la intro otra vez ya no apaga el sonido."
+  "La película baja completa antes de partir, y muestra cuánto falta.",
+  "Mientras corre, el teléfono no hace nada más.",
+  "Un informe dice cómo corrió en cada teléfono."
  ],
- "ahora": "La B169 queda publicada para todos.",
- "probar": "Mira la intro completa en tu iPhone, con sonido.",
+ "ahora": "La B170 queda publicada para todos.",
+ "probar": "Abre el juego con /?parte=1 y manda el informe del final.",
  "enlace": "https://18-z.vercel.app/",
- "boton": "JUGAR B169",
+ "boton": "JUGAR B170",
  "pausa": "Ramadas, Gran Fonda, el final y La Camilita, por decisión de Simón."
 }
