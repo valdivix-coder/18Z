@@ -1,6 +1,6 @@
 # 18Z · Selección de luchador · Continuación del encargo 8
 
-**Registro vigente · B172 de prueba.** [8B aprobada](8B-01/LEEME.md) para los rostros de La Fiera y El Papito y el saludo de La Abuela. [8C · cinco saludos nuevos](8C-01/LEEME.md) en revisión. 6 de 12 saludos disponibles en la prueba local. La tabla de partida describe B170. No confundir avances locales con publicación.
+**Registro vigente · B173 local.** [Primera tanda aprobada](8C-01/LEEME.md). [Segunda tanda en revisión](8C-02/LEEME.md) con La Mon, Falsate, El Toño, La Tía Evelyn y La Soa Jané. Van 11 de 12 saludos en prueba, seis aprobados. Falta El Boris y la validación 8D. El enlace público no incluye esta entrega. La tabla inicial describe B170.
 
 **Corte inicial del 1 de enero de 2027.** Simón aprobó la fase 2. La pantalla se mantiene sin banderitas superiores. La tarima conserva madera, asfalto, fierro, estrella y cinta frontal. Este documento registra la evaluación y el orden de trabajo futuro. No introduce cambios en el juego.
 
