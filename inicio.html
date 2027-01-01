@@ -1606,7 +1606,7 @@ function toTitle(returning=false){
     titleOn(true);
     if(returning!==true&&!completa) alCaer();
     // Preparar la pelea y prender el fuego cuesta: se hace cuando el logo ya cayo, para no trabar la caida.
-    const sigue=()=>{ if(!ended) return; if(window.Arena)Arena.prepare(SEL.last); if(!SEL.abierta) FX.on(); if(A.started)A.buffer("elenco").catch(()=>{}); };
+    const sigue=()=>{ if(!ended) return; trasCarga(()=>{ if(ended&&!SEL.abierta&&window.Arena)Arena.prepare(SEL.last); }); if(!SEL.abierta) FX.on(); if(A.started)A.buffer("elenco").catch(()=>{}); };
     if(returning===true) sigue(); else clock.push(setTimeout(sigue, 800));
   }, returning===true||completa?0:tapa+90));
 }
@@ -2138,9 +2138,14 @@ const arde=()=>FX.prepare(still, deTapa);
 if(still.complete) arde();
 else still.addEventListener("load", arde, {once:true});
 
-setTimeout(function(){
+// Una descarga opcional nunca debe retener el evento load si el teléfono pierde red.
+function trasCarga(fn){
+  if(document.readyState==="complete")fn();
+  else window.addEventListener("load",fn,{once:true});
+}
+trasCarga(()=>setTimeout(function(){
   PERSONAJES.forEach(c=>{const im=new Image();im.src="assets/f-"+c.id+".webp";});
-}, 1200);
+}, 1200));
 
 /* Registro del service worker. Solo sirve en hosting real: en el
    artefacto la pagina vive en un contexto aislado y falla, asi que se
