@@ -45,7 +45,7 @@ async def main():
         # 8C. Observar las confirmaciones sin entrar en combate. test-transiciones
         # y test-gestos recorren además la salida real con teclado y toque.
         await pg.evaluate("window.inicios=[]; window.abrirReal=Arena.open; Arena.open=(h,r)=>inicios.push([h.id,r]); void 0")
-        for ident in ["fiera","papito","pedrito","tatan","lamami","abuela"]:
+        for ident in ["lamon","falzate","eltono","tiaevelyn","soajane","fiera","papito","pedrito","tatan","lamami","abuela"]:
             await ayuda.tocar_casilla(pg,await ayuda.indice(pg,ident))
             await pg.evaluate("saludoRuta.decode()")
             estado=await pg.evaluate("""()=>{

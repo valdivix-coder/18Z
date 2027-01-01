@@ -1,10 +1,10 @@
 {
  "fecha":"1 de enero de 2027",
- "titulo":"8C · Cinco saludos en la tarima",
- "hecho":["De 1 a 6 saludos de 12 en prueba local (50 %).","Los seis entran al combate y vuelven al selector.","Pasaron 173 comprobaciones de selección."],
- "ahora":"Validar la tanda. Siguen cinco saludos y el último del elenco. Faltan el ensayo en teléfono real y la regresión completa.",
- "probar":"En B172 local, elige a Pedrito y pulsa Iniciar ruta. Para cancelar el saludo, pulsa Volver durante la pose. Al continuar una partida se omite.",
+ "titulo":"8C · Segunda tanda de saludos",
+ "hecho":["11 de 12 saludos locales (92 %). Seis aprobados.","Los cinco nuevos entran al combate y vuelven.","183 controles de selección y 88 de caché en verde."],
+ "ahora":"Validar las cinco poses. Queda El Boris. Después, revisar la tarima en teléfono y terminar la regresión antes de integrar.",
+ "probar":"En B173 local, elige a Falsate e inicia la ruta. Pulsa Volver durante el saludo para cancelarlo. Prueba con movimiento reducido para omitir la pose.",
  "enlace":"https://18-z.vercel.app/",
  "boton":"VER PRODUCCIÓN",
- "pausa":"B172 local. El enlace público conserva la selección anterior."
+ "pausa":"B173 local. El enlace público conserva la selección anterior."
 }
