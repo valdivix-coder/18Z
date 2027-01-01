@@ -1,6 +1,8 @@
 # 18Z · Selección de luchador · Continuación del encargo 8
 
-**Corte del 1 de enero de 2027.** Simón aprobó la fase 2. La pantalla se mantiene sin banderitas superiores. La tarima conserva madera, asfalto, fierro, estrella y cinta frontal. Este documento registra la evaluación y el orden de trabajo futuro. No introduce cambios en el juego.
+**Registro vigente · B172 de prueba.** [8B aprobada](8B-01/LEEME.md) para los rostros de La Fiera y El Papito y el saludo de La Abuela. [8C · cinco saludos nuevos](8C-01/LEEME.md) en revisión. 6 de 12 saludos disponibles en la prueba local. La tabla de partida describe B170. No confundir avances locales con publicación.
+
+**Corte inicial del 1 de enero de 2027.** Simón aprobó la fase 2. La pantalla se mantiene sin banderitas superiores. La tarima conserva madera, asfalto, fierro, estrella y cinta frontal. Este documento registra la evaluación y el orden de trabajo futuro. No introduce cambios en el juego.
 
 **Referencias** · [Muestra aprobada](muestra.png) · [Encargo 8](../../ENCARGO-8.md) · [Rostro de La Fiera](../../ENCARGO-10.md) · [Tablero del juego B170](https://github.com/valdivix-coder/18Z/blob/02ad822/plan/FRENTES.md)
 
@@ -57,7 +59,7 @@ Las intenciones de saludo se reservan para 8C. Son propuestas, sin aprobación i
 - Cambiar de selección reinicia la iluminación una vez y cancela la anterior. Probar chispazo de 65 ms, encendida hasta 300 ms y transición de 140 ms a media luz. Evitar destellos repetidos al recorrer la grilla rápidamente. Con movimiento reducido usar luz fija. No bloquear controles durante la luz.
 - Aceptación por luchador. Al menos tres ciclos completos grabados, pie de apoyo con deriva máxima de una unidad lógica, sin deformación de ojos, manos o accesorios. Repetir el cambio rápido de elección, rotación, pausa, regreso y selección con imagen tardía. Ningún personaje fantasma. Medir por separado el tiempo de cuadro de interfaz y el ritmo del dibujo, cuyo temporizador actual apunta a 24 Hz. Probar el presupuesto del equipo de referencia de 20 ms en el percentil 95 y después comprobarlo en móvil.
 
-## 8C · Confirmación y saludo, reservado para más adelante
+## 8C · Confirmación y saludo por tandas
 
 La confirmación de B170 llama a salir(true) y abre la ruta directamente. En la futura versión compartir una única confirmación entre toque, teclado y mando si existe. No dispararla al explorar retratos.
 
