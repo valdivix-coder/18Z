@@ -80,9 +80,9 @@
 #pg-sel[data-hero=fiera] #p1Box{transform:translateY(4px)}
 #p1Box:after{content:"";position:absolute;bottom:-8px;width:100%;height:20px;z-index:-1;
  background:radial-gradient(ellipse 11% 36% at 31% 50%,#150917e6,transparent),radial-gradient(ellipse 11% 36% at 69% 50%,#150917e6,transparent)}
-#p1Sprite,#saludoAbuela{height:100%;object-fit:contain;filter:drop-shadow(0 4px 2px #090619)}
+#p1Sprite,#saludoRuta{height:100%;object-fit:contain;filter:drop-shadow(0 4px 2px #090619)}
 #pg-sel #goBtn,#available{top:456px;background-position:center center;padding:0 2% 0 2%;font-size:22px;white-space:nowrap}
-#pg-sel #goBtn:active{background-position:center bottom}
+#pg-sel[data-saludando] #goBtn,#pg-sel #goBtn:active{background-position:center bottom}
 #pg-sel #goBtn.largo{font-size:16px}
 #pg-sel #alameda,#pg-sel #verFinal{position:absolute;top:379px;width:15.6%;height:74px;
  font-size:16px;border:2px solid #ebbb6e;border-radius:6px;background:#190e1fee;color:#fff2dc}

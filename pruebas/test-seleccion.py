@@ -42,6 +42,44 @@ async def main():
                 ok(d['active']==p['power'],
                    "solo combaten los que tienen poder, caigan donde caigan",d)
                 ok(d['count']==1 and d['fits'] and d['label'],"una selección, figura y botón visibles",d)
+        # 8C. Observar las confirmaciones sin entrar en combate. test-transiciones
+        # y test-gestos recorren además la salida real con teclado y toque.
+        await pg.evaluate("window.inicios=[]; window.abrirReal=Arena.open; Arena.open=(h,r)=>inicios.push([h.id,r]); void 0")
+        for ident in ["fiera","papito","pedrito","tatan","lamami","abuela"]:
+            await ayuda.tocar_casilla(pg,await ayuda.indice(pg,ident))
+            await pg.evaluate("saludoRuta.decode()")
+            estado=await pg.evaluate("""()=>{
+              goBtn.click(); goBtn.click(); slots.children[0].click();
+              return [SEL.abierta,guardia.hidden,p1Sprite.hidden,!saludoRuta.hidden,
+                saludoRuta.currentSrc.split('/').pop(),document.getElementById('pg-sel').dataset.saludando,inicios.length];
+            }""")
+            ok(estado==[True,True,True,True,'saludo-'+ident+'-01.webp',ident,0],
+               ident+" confirma una vez y no cambia de retrato",estado)
+            await pg.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))")
+            ok(await pg.evaluate("SEL.abierta && saludoRuta.hidden && !p1Sprite.hidden && !inicios.length"),
+               ident+" cancela sin perder la selección")
+        await pg.wait_for_timeout(580)
+        ok(await pg.evaluate("SEL.abierta&&!inicios.length"),"ningún saludo cancelado inicia una pelea tardía")
+        await pg.evaluate("""()=>{
+          goBtn.click();
+          Object.defineProperty(document,'hidden',{configurable:true,value:true});
+          document.dispatchEvent(new Event('visibilitychange'));
+        }""")
+        await pg.wait_for_timeout(620)
+        ok(await pg.evaluate("SEL.abierta&&!saludoRuta.hidden&&!inicios.length"),"en segundo plano se pausa el saludo")
+        await pg.evaluate("delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); goBtn.click()")
+        await pg.wait_for_timeout(630)
+        ok(await pg.evaluate("!SEL.abierta && inicios.length===1 && inicios[0][0]==='abuela' && inicios[0][1]===true"),
+           "al volver abre una vez el destino original")
+        await pg.evaluate("""()=>{
+          SEL.entrar(true); REDUCE=true; goBtn.click(); REDUCE=false;
+        }""")
+        ok(await pg.evaluate("!SEL.abierta && saludoRuta.hidden && inicios.length===2"),"sin espera con movimiento reducido")
+        await pg.evaluate("""()=>{
+          SEL.entrar(true); saludoRuta.removeAttribute('src'); goBtn.click();
+        }""")
+        ok(await pg.evaluate("!SEL.abierta && saludoRuta.hidden && inicios.length===3"),"si falta ilustración abre de inmediato")
+        await pg.evaluate("Arena.open=abrirReal; void 0")
         ok(not errores,"sin errores",errores)
         ok(not malas,"sin recursos perdidos",malas)
         await b.close()

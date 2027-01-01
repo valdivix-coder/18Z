@@ -47,8 +47,8 @@
    que ya estaban abiertas siguen leyendo del suyo, que se conserva
    mientras quede una viva, y cada pagina que se abre recibe el nuevo.
    =================================================================== */
-var BUILD = "171";
-var SELLO = "5ddcc2e424b2";   /* huella del armazon, ver herramientas/sellar.py */
+var BUILD = "172";
+var SELLO = "e03e3a5a03f6";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar
@@ -95,6 +95,11 @@ var ARMAZON = [
   "assets/selector/p-papito-01.webp",
   "assets/selector/abuela-01.webp",
   "assets/selector/saludo-abuela-01.webp",
+  "assets/selector/saludo-fiera-01.webp",
+  "assets/selector/saludo-papito-01.webp",
+  "assets/selector/saludo-pedrito-01.webp",
+  "assets/selector/saludo-tatan-01.webp",
+  "assets/selector/saludo-lamami-01.webp",
   "assets/selector/casilla-01.webp",
   "assets/selector/elboris-01.webp",
   "assets/selector/eltono-01.webp",

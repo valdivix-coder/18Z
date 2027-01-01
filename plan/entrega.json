@@ -1,10 +1,10 @@
 {
  "fecha":"1 de enero de 2027",
- "titulo":"8B · La selección en el juego local",
- "hecho":["12 de 12 retratos y 6 de 6 capas montados.","La Fiera y El Papito tienen nuevos gestos.","La Abuela saluda y lanza plumas con el abanico."],
- "ahora":"Validar los dos rostros y el saludo. Hay un saludo de doce en prueba. Quedan once y la revisión en teléfono físico.",
- "probar":"En B171 local, elige a La Abuela e inicia una ruta nueva. Mantén el golpe para lanzar Plumita. Con movimiento reducido se omite el saludo.",
+ "titulo":"8C · Cinco saludos en la tarima",
+ "hecho":["De 1 a 6 saludos de 12 en prueba local (50 %).","Los seis entran al combate y vuelven al selector.","Pasaron 173 comprobaciones de selección."],
+ "ahora":"Validar la tanda. Siguen cinco saludos y el último del elenco. Faltan el ensayo en teléfono real y la regresión completa.",
+ "probar":"En B172 local, elige a Pedrito y pulsa Iniciar ruta. Para cancelar el saludo, pulsa Volver durante la pose. Al continuar una partida se omite.",
  "enlace":"https://18-z.vercel.app/",
  "boton":"VER PRODUCCIÓN",
- "pausa":"B171 en revisión. El enlace público conserva la selección anterior."
+ "pausa":"B172 local. El enlace público conserva la selección anterior."
 }

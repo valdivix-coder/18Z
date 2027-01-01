@@ -174,6 +174,12 @@ async def main():
                       "/assets/selector/p-fiera-01.webp", "/assets/selector/p-papito-01.webp",
                       "/assets/selector/plataforma-01.webp", "/assets/selector/plataforma-luz-01.webp",
                       "/assets/selector/titulo-01.webp", "/assets/selector/placas-01.webp",
+                      "/assets/selector/saludo-abuela-01.webp",
+                      "/assets/selector/saludo-fiera-01.webp",
+                      "/assets/selector/saludo-papito-01.webp",
+                      "/assets/selector/saludo-pedrito-01.webp",
+                      "/assets/selector/saludo-tatan-01.webp",
+                      "/assets/selector/saludo-lamami-01.webp",
                       "/assets/selector/sucio-01.webp", "/assets/iconos-01.webp", "/assets/bungee.ttf",
                       "/assets/pixel.ttf", "/manifest.json"]:
             ok(pieza in guardado, f"el armazon trae {pieza}", guardado)
