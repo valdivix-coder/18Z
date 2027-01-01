@@ -10,7 +10,7 @@ Trabajar desde la versión vigente de main para integrar el juego. Traer selecti
 
 | Orden | Resultado a demostrar | Punto de partida | Cuándo cerrar |
 |---|---|---|---|
-| 8A | Misma dirección, escala, encuadre y guardia en la grilla | 12/12 revisados. 0/12 validados con el nuevo criterio | Lámina comparativa de los doce y aprobación a escala móvil |
+| 8A | Misma dirección, escala, encuadre y guardia en la grilla | 12/12 propuestos. 7/12 aprobados. [Últimos cinco en revisión](8A-03/LEEME.md). 0/12 integrados | Lámina comparativa de los doce y aprobación a escala móvil |
 | 8B | Montaje 3 × 4, tarima y guardia natural | Arte 7/7. Capas incorporadas a main 0/6. Movimiento previo visible 11/12 | Los doce pasan el control de postura y navegación sobre la tarima integrada |
 | 8C | Saludo al confirmar Iniciar | 12/12 ideas descritas. 0/12 implementados | Una transición por confirmación, con perfil normal y movimiento reducido |
 | 8D | Validación de selección a juego | Pendiente | Pruebas de vuelta, entradas, continuidad de campaña y dispositivo real |
@@ -21,13 +21,13 @@ Trabajar desde la versión vigente de main para integrar el juego. Traer selecti
 
 El problema visible es la combinación de escala, dirección de los ojos y cantidad de torso. La Abuela, La Fiera, El Papito y La Soa Jané aparecen sin una mano en guardia reconocible. La Fiera mira de frente. La Mon y El Papito miran hacia quien juega. Tatán pierde espacio facial por la aureola. Los doce ya tienen una pose de cuerpo entero que sirve de referencia.
 
-1. **Piloto de dos retratos.** El Boris fija la referencia de tres cuartos y puño cercano. La Soa Jané comprueba que la sonrisa se mantiene al incorporar la guardia. Enseñar ambos, normal y elegido, junto a los originales. Después de aprobar la plantilla, abordar las parejas de la tabla. En paralelo resolver la decisión del encargo 10 antes de cerrar la última pareja.
+1. **Piloto de dos retratos.** El Boris fija la referencia de tres cuartos y puño cercano. La Soa Jané comprueba que la sonrisa se mantiene al incorporar la guardia. Enseñar ambos, normal y elegido, junto a los originales. El piloto y la segunda tanda se aprobaron. Las parejas indican afinidad de revisión. La entrega se agrupa en 2, 5 y 5 por indicación de Simón. Confirmar la variante de La Fiera del encargo 10 antes de cerrar 8A.
 2. **Dirección.** Tres cuartos suaves hacia la derecha de la pantalla, hacia la tarima. Torso ladeado con hombro delantero visible. Mirada adelantada a la altura de los ojos. Evitar el espejo automático de flores, tatuajes, insignias y raya del pelo. Conservar las expresiones individuales, sin imponer una ceja elevada a todos.
 3. **Encuadre.** Medir en la celda lógica de 160 × 112, origen arriba a la izquierda, multiplicar por cuatro en el original. Centro entre pupilas en (80, 36) con tolerancia horizontal de 6 y vertical de 3. Mentón en y 63 ± 4. Usar escala uniforme y desplazar. No estirar pómulos o frente. El pelo, el gorro y la aureola necesitan al menos 3 unidades de aire respecto al borde interior. Resolver el halo como elemento independiente. Si no cabe, ajustar su separación antes que reducir la cara.
 4. **Guardia.** Una mano completa o reconocible entre y 51 y 82, nudillos o palma dentro de x 12–148. La segunda mano puede entrar parcialmente. Cuello y hombros transmiten intención. Nada esencial bajo la placa, que comienza en y 84. Conservar ojos, nariz y boca libres. Mantener los contornos y la luz ámbar lateral de la muestra. El color de selección pertenece al fondo y al marco.
 5. **Evidencia.** Verificar con guías y luego sin ellas, en color y gris a 640 × 360 y 844 × 390. Probar primera y última columna con las flechas visibles. Rechazar un rostro estirado, una mirada frontal o un puño que desaparece por el rótulo. Confirmar identidad sin depender del nombre.
 
-## Fichas de dirección · Dos por revisión
+## Fichas de dirección · Piloto y dos tandas de cinco
 
 Las intenciones de saludo se reservan para 8C. Son propuestas, sin aprobación individual todavía. Cada gesto debe leerse sin sonido y sin invocar el poder.
 
