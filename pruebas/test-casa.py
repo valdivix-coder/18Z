@@ -12,7 +12,7 @@ Elimina la mención a Neuralia y al demo en la pantalla del título/animacion [�
  5. la marea sube una sola vez, llena la firma entera y queda fija, sin nada moviéndose; 6. la firma se desvanece de a poco sobre la intro que ya corre;
  7. ni en la intro ni en la portada se nombra a Neuralia ni a una demo; el número de versión se lee en la pausa.
 """
-import hashlib, io, json, math, os, re, subprocess
+import hashlib, io, json, math, re, subprocess
 import numpy as np
 from PIL import Image
 from pathlib import Path
@@ -41,7 +41,7 @@ TODO = HTML + CSS + (R / "demo.js").read_text(encoding="utf-8")
 ok(not re.search(r"narrator|titleUntil|pendingTitle|announce|voces-51|TOCA PARA O|golpe\.mp3|id=.studio", TODO), "de la voz que decía el nombre no queda nada en el código")
 ok(not [p.name for p in list((R / "assets").iterdir()) + list((R / "herramientas").iterdir()) if p.name in ("voces.mp3", "voces-51.mp3", "titulo-51.wav", "locucion.py", "golpe.mp3", "golpe.py", "apertura.mp4", "intro.mp4", "intro.webm", "intro-anim.webp")], "ni en los archivos, ni los videos antiguos, ni el golpe de fierro")
 JS = (R / "game/intro.js").read_text(encoding="utf-8"); NOMBRA = json.loads(subprocess.run(["node", "-e", JS + ";console.log(JSON.stringify(Intro.archivos()))"], capture_output=True, text=True, check=True).stdout)
-EN_DISCO = sorted(x.split("/")[-1] for x in NOMBRA if "/intro/" in x and not re.search(r"/l(?!0000)\d{4}", x))      # la intro por dentro la mide test-intro.py; las láminas (`l0075`…) solo se piden si los videos no corren
+EN_DISCO = sorted(x.split("/")[-1] for x in NOMBRA if x.endswith(".mp4")); CINE = next(x for x in NOMBRA if x.endswith(".mp4"))      # la intro por dentro la mide test-intro.py; las láminas (`l0075`…) solo se piden si la película no corre
 ok((R / "assets/trueno.mp3").stat().st_size < 80_000 and (R / "assets/voces-58.mp3").stat().st_size < 230_000, "el trueno y el banco de esfuerzos son livianos")
 x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(R / "assets/trueno.mp3"), "-ac", "1", "-ar", "44100", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32); n = 8192
 q = np.mean([abs(np.fft.rfft(x[i:i + n] * np.hanning(n))) ** 2 for i in range(int(.45 * 44100), int(2.6 * 44100) - n, n // 2)], 0); f = np.fft.rfftfreq(n, 1 / 44100); L = 10 * np.log10(q[(f > 250) & (f < 4000)])
@@ -105,13 +105,13 @@ with sync_playwright() as pw:
 
     # ---------- 6 · se va de a poco ----------
     pg = nueva(); pg.wait_for_function(CARGADO); pg.wait_for_timeout(1300)
-    r = pg.evaluate("""()=>new Promise(s=>{const o=[],a=performance.now(),q=x=>+getComputedStyle(x).opacity;casaIr.click();const m=()=>{o.push([performance.now()-a,q(casa),q(casaIr),vid.currentTime,A.apertura?.mezcla?A.apertura.mezcla.gain.value:0,casa.hidden]);casa.hidden&&o.length>5&&performance.now()-a>1700?s(o):requestAnimationFrame(m)};m()})""")
-    ve = [x[1] for x in r if not x[5]]; medio = next(x for x in r if x[1] < .5); dura = next(x[0] for x in r if x[5]); salto = max((a[1] - b[1]) / max(1, (b[0] - a[0]) / 16.7) for a, b in zip(r, r[1:]) if not b[5])
+    r = pg.evaluate("""()=>new Promise(s=>{const o=[],a=performance.now(),q=x=>+getComputedStyle(x).opacity;casaIr.click();const m=()=>{o.push([performance.now()-a,q(casa),q(casaIr),vid.currentTime,casa.hidden]);casa.hidden&&o.length>5&&performance.now()-a>1700?s(o):requestAnimationFrame(m)};m()})""")
+    ve = [x[1] for x in r if not x[4]]; medio = next(x for x in r if x[1] < .5); dura = next(x[0] for x in r if x[4]); salto = max((a[1] - b[1]) / max(1, (b[0] - a[0]) / 16.7) for a, b in zip(r, r[1:]) if not b[4])
     ok(all(a >= b for a, b in zip(ve, ve[1:])) and 1100 < dura < 2000 and salto < .08 and ve[-1] < .03, "la firma se desvanece de a poco, sin saltos, en poco más de un segundo", [round(dura), round(salto, 3), ve[-1]])
     ok(medio[2] < .08 and medio[3] > .2 and 350 < medio[0] < 1000, "y la intro aparece debajo, ya corriendo: cuando asoma, la firma se apagó", [round(x, 2) for x in medio[:4]])
-    # B168: el fundido ya viene en la mezcla (un segundo y medio de amanecer antes del bombo), así que se mide en el sonido y no en la perilla, que queda abierta y quieta.
-    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(ayuda.RAIZ, "assets/efectos-03.mp3"), "-ac", "1", "-ar", "44100", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32); db = lambda a, b: 20 * math.log10(float(np.sqrt((x[int(a * 44100):int(b * 44100)] ** 2).mean())) + 1e-9)
-    g = [v for v in (x[4] for x in r) if v > .1]; d = [round(db(*q), 1) for q in ((0, .5), (.5, 1), (1, 1.4), (1.5, 2))]; ok(g and min(g) > .95 and max(d[:3]) < d[3] - 12, "la intro parte bajita, con el amanecer, y la música entra en el segundo y medio", [d, min(g or [0])])
+    # El fundido viene en el sonido de la propia película: un segundo y medio de amanecer antes del bombo.
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(R / CINE), "-ac", "1", "-ar", "44100", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32); db = lambda a, b: 20 * math.log10(float(np.sqrt((x[int(a * 44100):int(b * 44100)] ** 2).mean())) + 1e-9)
+    d = [round(db(*q), 1) for q in ((0, .5), (.5, 1), (1, 1.4), (1.5, 2))]; ok(max(d[:3]) < d[3] - 12, "la intro parte bajita, con el amanecer, y la música entra en el segundo y medio", d)
     LIMPIA = "(()=>{const t=stage.innerText;return [/neuralia|laboratorio|demo\\b|\\bB1\\d\\d/i.test(t.replace(/PRUEBAS[^\\n]*/,'')),t.trim().split(/\\s*\\n\\s*/)]})()"
     r = pg.evaluate(LIMPIA); ok(not r[0] and "SALTAR INTRO ▸" in r[1], "sobre la intro no se nombra ni a Neuralia ni a una demo", r)
     pg.evaluate("toTitle()"); pg.wait_for_selector("#title.ready"); pg.wait_for_timeout(1500); r = pg.evaluate(LIMPIA); ok(not r[0] and "▶ JUGAR" in r[1], "y en la portada tampoco", r)
@@ -122,8 +122,8 @@ with sync_playwright() as pw:
     # ---------- 2 · un toque ----------
     pg = nueva(); pg.wait_for_function(CARGADO); pg.wait_for_timeout(600)
     r = pg.evaluate("[SUENA.length,A.started,A.live(),ended,playing,vid.src,vid.paused]")
-    ok(r == [0, False, False, False, False, "tramos", True] and sorted(x for x in pg.pedidos if x in EN_DISCO) == EN_DISCO, "mientras se mira la firma no suena nada, y la intro ya está entera en la memoria", r)
-    pg.evaluate("""()=>{window.H={};const t0=()=>{const a=performance.now();const m=()=>{const t=performance.now()-a;if(H.corre==null&&playing&&vid.currentTime>0)H.corre=t;if(H.suena==null&&A.live()&&A.song&&A.master.gain.value>.05)H.suena=t;if(!enableAudio.hidden&&A.on&&t>60)H.aviso=t;if(!ended)requestAnimationFrame(m);};m();};$('casaIr').addEventListener('click',t0,{capture:true,once:true});}""")
+    ok(r == [0, False, False, False, False, "pelicula", True] and sorted(x for x in pg.pedidos if x in EN_DISCO) == EN_DISCO, "mientras se mira la firma no suena nada, y la intro ya está entera en la memoria", r)
+    pg.evaluate("""()=>{window.H={};const t0=()=>{const a=performance.now();const m=()=>{const t=performance.now()-a;if(H.corre==null&&playing&&vid.currentTime>0)H.corre=t;if(H.suena==null&&vid.cinta&&!vid.cinta.muted&&vid.cinta.currentTime>0)H.suena=t;if(!enableAudio.hidden&&A.on&&t>60)H.aviso=t;if(!ended)requestAnimationFrame(m);};m();};$('casaIr').addEventListener('click',t0,{capture:true,once:true});}""")
     pg.evaluate("()=>{casaIr.addEventListener('click',()=>{H.mismo=!vid.paused;});}")      # corre después del manejador de la casa
     pg.tap("#casaIr"); pg.wait_for_timeout(60); pg.touchscreen.tap(400, 200)      # el segundo de un doble toque nervioso
     pg.wait_for_timeout(1500); r = pg.evaluate("[H,ended,casa.hidden,A.on]")
@@ -145,7 +145,7 @@ with sync_playwright() as pw:
     ok(9.9 < r[5] < 10.3, "el banco de voces parte en los esfuerzos: ya no trae la frase", r[5])
     r = pg.evaluate("()=>{const S=AudioBufferSourceNode.prototype,f=S.start,o=[];S.start=function(...a){if(a.length>2)o.push(a[1]);return f.apply(this,a)};return (async()=>{for(const i of [5,9,11,14])A.voice(i,480,1,.3,true);await new Promise(r=>setTimeout(r,80));S.start=f;return o})()}")
     ok(r == [0, 4, 6, 9], "y cada luchador conserva su esfuerzo de siempre", r)
-    ok(sorted(x for x in pg.pedidos if x in EN_DISCO) == EN_DISCO, "cada tramo se bajó una sola vez", pg.pedidos)
+    ok(sorted(x for x in pg.pedidos if x in EN_DISCO) == EN_DISCO, "la película se bajó una sola vez", pg.pedidos)
 
     # segunda apertura: otra vez la firma, y saltar la intro sigue siendo un toque
     pg.reload(); pg.wait_for_function(CARGADO); ok(pg.evaluate("!casa.hidden && !ended"), "en la segunda apertura aparece igual: es lo primero SIEMPRE")
@@ -158,14 +158,14 @@ with sync_playwright() as pw:
     # ---------- 5 · silencio elegido, senal mala y movimiento reducido ----------
     MUDO = "if(!localStorage.getItem('18z.sound'))localStorage.setItem('18z.sound','off')"
     pg = nueva(antes=MUDO); pg.wait_for_function("vid.lista"); r = pg.evaluate("[!casaSon.hidden,casaSon.innerText,Math.round(casaSon.getBoundingClientRect().height)]"); ok(r[0] and "Sonido apagado" in r[1] and r[2] >= 44, "a quien silenció el juego se le dice, y puede encenderlo ahí mismo", r)
-    pg.tap("#casaIr"); pg.wait_for_function("playing"); pg.wait_for_timeout(300); ok(pg.evaluate("!A.on && !A.started && !SUENA.length"), "si no lo toca, la intro corre en silencio"); pg.context.close()
-    pg = nueva(antes=MUDO); pg.wait_for_function("vid.lista"); pg.tap("#casaSon"); pg.wait_for_function("playing && A.live() && !!A.song"); ok(pg.evaluate("A.on && localStorage.getItem('18z.sound')==='on'"), "y si lo toca, entra con sonido"); pg.context.close()
+    pg.tap("#casaIr"); pg.wait_for_function("playing"); pg.wait_for_timeout(300); ok(pg.evaluate("!A.on && !A.started && !SUENA.length && vid.cinta.muted"), "si no lo toca, la intro corre en silencio"); pg.context.close()
+    pg = nueva(antes=MUDO); pg.wait_for_function("vid.lista"); pg.tap("#casaSon"); pg.wait_for_function("playing && A.live() && !vid.cinta.muted"); ok(pg.evaluate("A.on && localStorage.getItem('18z.sound')==='on'"), "y si lo toca, entra con sonido"); pg.context.close()
     pg = nueva(red=lambda p: p.route("**/assets/intro/**", lambda r: r.fulfill(status=503, body=""))); pg.wait_for_function("!!A.trueno"); pg.tap("#casaIr"); pg.wait_for_selector("#title.ready", timeout=1500)
     r = pg.evaluate("()=>new Promise(s=>{const m=()=>{const a=logoWrap.getAnimations()[0];if(a?.currentTime>=430)s([casa.hidden?0:+getComputedStyle(casa).opacity,a.currentTime]);else requestAnimationFrame(m)};m()})")
     ok(r[0] < .1, "sin intro, el logo espera a que la firma se vaya: cuando pega, ya no hay nada delante", r)
     ok(pg.evaluate("casa.hidden||casa.classList.contains('sale')") and pg.evaluate("SUENA.some(s=>s[1]>4.2&&s[1]<4.6)"), "si la intro no llega se entra derecho a la portada, con su trueno"); pg.context.close()
-    colgada = []; pg = nueva(red=lambda p: p.route("**/assets/intro/**", lambda r: colgada.append(r))); pg.wait_for_function("!!A.trueno"); pg.tap("#casaIr"); pg.wait_for_timeout(700); t = pg.inner_text("#casaTxt"); pg.wait_for_selector("#title.ready", timeout=4600)
-    ok("Cargando" in t, "con mala señal avisa que carga, y a los cuatro segundos entra igual", t); [r.abort() for r in colgada]; pg.context.close()
+    colgada = []; pg = nueva(red=lambda p: p.route("**/assets/intro/**", lambda r: colgada.append(r))); pg.wait_for_function("!!A.trueno"); pg.tap("#casaIr"); pg.wait_for_timeout(700); t = pg.inner_text("#casaTxt"); pg.wait_for_selector("#title.ready", timeout=6900)
+    ok("Cargando" in t, "con mala señal avisa que carga, y a los seis segundos entra igual", t); [r.abort() for r in colgada]; pg.context.close()
     pg = nueva(antes="Object.defineProperty(navigator,'connection',{value:{saveData:true}})"); pg.wait_for_function("!!A.trueno"); pg.tap("#casaIr"); pg.wait_for_selector("#title.ready", timeout=1500)
     ok(not [x for x in pg.pedidos if x in EN_DISCO], "con ahorro de datos la intro ni se pide"); pg.context.close()
     pg = nueva(reduced_motion="reduce"); pg.wait_for_function("!!A.trueno"); ok(not [x for x in pg.pedidos if x in EN_DISCO] and pg.evaluate("[getComputedStyle(casa.querySelector('.llena')).opacity,getComputedStyle(casa.querySelector('.mar')).display,casa.getAnimations({subtree:true}).length]") == ["1", "none", 0], "con movimiento reducido la firma está completa y quieta")

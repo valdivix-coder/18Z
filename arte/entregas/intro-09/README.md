@@ -1,4 +1,6 @@
-# 18Z · Intro 09 · B168
+# 18Z · Intro 09 · B169
+
+**Desde la B169 el juego usa una sola película con su sonido adentro** (`assets/intro/pelicula-06.mp4`), no seis tramos. `exportar09.py` la arma; `--audio` le cambia el sonido sin recomprimir la imagen. Donde más abajo se habla de seis tramos o MP4 sin audio, manda esto. Las láminas `-05` y `efectos-03.mp3` son solo el respaldo. Presupuesto: película 8,9 MB, láminas 800 KB, MP3 800 KB.
 
 Simón aprobó el montaje 09 el 31 de diciembre de 2026. Esta carpeta sustituye el procedimiento de exportación para juego de B166. El directorio de arte queda fuera del despliegue. El teléfono solo pide los derivados en `assets/`.
 

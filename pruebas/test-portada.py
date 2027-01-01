@@ -8,8 +8,8 @@ async def main():
     async with async_playwright() as pw:
         b,pg,errores,malas=await ayuda.abrir(pw,con_audio=True)
         await pg.wait_for_function('vid.currentTime>0')
-        await pg.wait_for_function('!!A.song && vid.currentTime>.45')
-        ok(await pg.evaluate('Math.abs(A.ctx.currentTime-A.origin-vid.currentTime)<.20'),"reloj del prólogo")
+        await pg.wait_for_function('vid.currentTime>.45')
+        ok(await pg.evaluate('!!vid.cinta && !vid.cinta.muted && !A.song'),"la intro suena con su propio sonido, y nada más encima")
         ok(await pg.evaluate('Math.abs(vid.duration-40.25)<.001'),"duración de apertura")
         await pg.wait_for_timeout(700); await pg.evaluate('skip.click()'); await pg.wait_for_function('A.golpeHasta>0',timeout=6000)      # saltada, el logo cae con su golpe; vista entera la mide test-intro
         await pg.wait_for_timeout(500)

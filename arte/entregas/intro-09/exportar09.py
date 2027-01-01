@@ -1,29 +1,26 @@
-"""Distribuye el máster de juego de la intro 09 en seis tramos y sus respaldos.
+"""Del máster de la intro 09 saca la película del juego, sus láminas de respaldo y la mezcla suelta que las acompaña.
 Ejecutar desde cualquier carpeta. El destino es temporal hasta verificar el presupuesto."""
 from pathlib import Path
 import argparse, json, subprocess as sp, tempfile, shutil, os
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 MASTER = HERE/'18Z-Juego.mp4'
-KBPS = [770,2310,1430,1690,1730,1450]
+N = 2415
 def ff(*args):
     sp.run(['ffmpeg','-v','error','-nostdin','-y','-threads','2',*map(str,args)],check=True)
 
-def tramos(src,dest,T):
-    for q,rate in zip(T,KBPS,strict=True):
-        n=q['b']-q['de']
-        url=dest/Path(q['url']).name
-        args=['-ss',f"{q['de']/60:.9f}",'-i',src]
-        vf='scale=1280:540:flags=lanczos:out_color_matrix=bt709:out_range=tv,setsar=1'
-        if q['i']==5:
-            # Últimos 75 cuadros, el logo aterriza en el sitio exacto del menú.
-            args+=['-framerate','60','-i',dest/'final/%04d.jpg','-filter_complex_threads','2','-filter_complex',
-                   f'[0:v]trim=end_frame={n-75},setpts=PTS-STARTPTS,{vf}[a];[1:v]{vf},format=yuv420p[b];[a][b]concat=n=2:v=1:a=0[v]','-map','[v]']
-        else: args+=['-filter_threads','2','-vf',vf]
-        args+=['-an','-frames:v',n,'-c:v','libx264','-threads','3','-preset','medium','-tune','animation','-level','4.0','-pix_fmt','yuv420p','-g','300','-r','60','-b:v',f'{rate}k','-maxrate',f'{rate*2.4:.0f}k','-bufsize',f'{rate*3}k','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-passlogfile',dest/'pasada']
-        ff(*args,'-pass','1','-f','null','/dev/null')
-        ff(*args,'-pass','2','-movflags','+faststart',url)
-        print(url.name,url.stat().st_size,flush=True)
+def pelicula(src,dest):
+    """B169 · Un solo archivo con su sonido adentro: el teléfono lo toca como cualquier video y nadie corrige su velocidad."""
+    vf='scale=1280:540:flags=lanczos:out_color_matrix=bt709:out_range=tv,setsar=1'
+    # Últimos 75 cuadros, el logo aterriza en el sitio exacto del menú. El sonido baja al mismo nivel (0,85) con que el juego toca lo demás, y se va
+    # entre 39,1 y 40,1 mientras entra la canción del menú (Intro.MUSICA).
+    fc=(f'[0:v]trim=end_frame={N-75},setpts=PTS-STARTPTS,{vf}[a];[1:v]{vf},format=yuv420p[b];[a][b]concat=n=2:v=1:a=0[v];'
+        '[0:a]atrim=end_sample=1932000,volume=.85,afade=t=out:st=39.1:d=1[s]')
+    ent=['-i',src,'-framerate','60','-i',dest/'final/%04d.jpg','-filter_complex_threads','2','-filter_complex',fc]
+    vid=['-map','[v]','-frames:v',N,'-c:v','libx264','-threads','3','-preset','slow','-tune','animation','-profile:v','high','-level','4.0','-bf','2','-refs','3','-pix_fmt','yuv420p',
+         '-g','120','-r','60','-b:v','1550k','-maxrate','4200k','-bufsize','5000k','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-passlogfile',dest/'pasada']
+    ff(*ent,*vid,'-map','[s]','-c:a','aac','-pass','1','-f','null','/dev/null')
+    ff(*ent,*vid,'-map','[s]','-c:a','aac','-b:a','160k','-ar','48000','-pass','2','-movflags','+faststart',dest/PELICULA)
 
 def relevo(raiz,arte,destino):
     import base64
@@ -60,26 +57,23 @@ def audio(src,dest):
 
 def plan(root):
     js=(root/'game/intro.js').read_text()
-    return json.loads(sp.check_output(['node','-e',js+';console.log(JSON.stringify([Intro.TRAMOS,Intro.LAMINAS]))']))
+    return json.loads(sp.check_output(['node','-e',js+';console.log(JSON.stringify([Intro.PELICULA,Intro.LAMINAS]))']))
 
-def instalar(root,dest,T,L):
-    videos=[Path(q['url']).name for q in T]
+def instalar(root,dest,L):
     fotos=[Path(url).name for _,url in L]
     peso=lambda n:(dest/n).stat().st_size
-    total=sum(map(peso,videos+fotos))
-    primero=peso(videos[0])+peso(fotos[0])
-    print('Inicio, total visual y audio',primero,total,peso('efectos-03.mp3'))
-    if primero>=500000 or total>=9000000 or peso('efectos-03.mp3')>=800000:
+    print('Película, láminas y mezcla suelta',peso(PELICULA),sum(map(peso,fotos)),peso('efectos-03.mp3'))
+    if peso(PELICULA)>=8_900_000 or sum(map(peso,fotos))>=800_000 or peso('efectos-03.mp3')>=800000:
         raise ValueError('Revisar los presupuestos antes de instalar')
-    for f in videos+fotos:
+    for f in [PELICULA]+fotos:
         shutil.copyfile(dest/f,root/'assets/intro'/f)
     shutil.copyfile(dest/'efectos-03.mp3',root/'assets/efectos-03.mp3')
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--audio',type=Path,help='Mezcla alternativa. Solo sustituye el MP3 del juego.')
+    parser.add_argument('--audio',type=Path,help='Mezcla alternativa (WAV de 40,25 s). Rehace la película con ese sonido, sin recomprimir la imagen, y el MP3 de respaldo.')
     args=parser.parse_args()
-    T,L=plan(ROOT)
+    url,L=plan(ROOT);PELICULA=Path(url).name
     with tempfile.TemporaryDirectory() as carpeta:
         dest=Path(carpeta)
         if args.audio:
@@ -92,9 +86,12 @@ if __name__=='__main__':
             if mp3.stat().st_size>=800000:
                 parser.error('Audio de 800 KB o más.')
             shutil.copyfile(mp3,ROOT/'assets'/mp3.name)
+            cine=ROOT/'assets/intro'/PELICULA
+            ff('-i',cine,'-i',args.audio,'-map','0:v','-map','1:a','-c:v','copy','-af','atrim=end_sample=1932000,volume=.85,afade=t=out:st=39.1:d=1','-c:a','aac','-b:a','160k','-ar','48000','-movflags','+faststart',dest/PELICULA)
+            shutil.copyfile(dest/PELICULA,cine)
             raise SystemExit(0)
         relevo(ROOT,HERE.parent/'encargo-11',dest/'final')
-        tramos(MASTER,dest,T)
+        pelicula(MASTER,dest)
         respaldos(MASTER,dest,L)
         audio(MASTER,dest)
-        instalar(ROOT,dest,T,L)
+        instalar(ROOT,dest,L)

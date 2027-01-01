@@ -14,7 +14,7 @@ async def main():
         await pg.goto(ayuda.servidor())
         await pg.tap("#casaIr")
         await pg.wait_for_function('vid.currentTime > 0.25')
-        ok(await pg.evaluate('playing && A.live() && !!A.song'), 'un toque: corre la intro y suena la música')
+        ok(await pg.evaluate('playing && A.live() && !vid.cinta.muted'), 'un toque: corre la intro y suena la música')
         await pg.tap("#sndBtn"); await pg.tap("#sndBtn"); before=await pg.evaluate("vid.currentTime"); await pg.wait_for_timeout(200)
         ok(await pg.evaluate("vid.currentTime") > before and await pg.evaluate("A.on"), "silenciar y encender no detiene ni rebobina la intro")
         await pg.tap("#skip")

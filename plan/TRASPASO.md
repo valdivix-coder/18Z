@@ -1,5 +1,16 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B169 · La intro ya no se pega en el iPhone (31 dic, noche).** Simón la probó en un iPhone 13: se detenía muchas veces.
+
+- **Causa, del reproductor de la B166 a la B168.** Seis videos mudos pintados en un lienzo, con el sonido aparte. En cada cuadro se corregía la velocidad del video (`playbackRate`) para seguir al sonido, y si se atrasaba se lo hacía saltar (`currentTime`). En Safari cada orden de esas puede detener el video: se atrasa más y pide otra corrección. Chrome lo aguanta, y solo se había probado en Chrome.
+- **Cómo se confirmó.** En WebKitGTK 2.52 (el motor de Safari, en Linux: `apt install webkit2gtk-driver` más los `gstreamer1.0-*`), la B168 se detuvo 28 veces en 16 s, con pausas de hasta 548 ms, y se fue a las láminas. La B169 corrió entera tres veces: cero correcciones, cero saltos y, en la medición final, ninguna pausa de más de 61 ms. No es un iPhone: falta que Simón la confirme en el suyo.
+- **Qué cambió.** UNA película con su sonido adentro (`assets/intro/pelicula-06.mp4`, 8,6 MB), en un `<video>` normal. Se baja entera mientras se mira la firma; si el toque llega antes, corre directo del servidor. La canción del menú se pone a compás una sola vez, al segundo 39.
+- **Regla:** nunca tocar `playbackRate` ni `currentTime` de la película mientras corre. `test-intro` cuenta esas órdenes y exige cero.
+- Si la copia de la memoria no abre, se la pide al servidor; si el teléfono no puede con el video, láminas con `efectos-03.mp3`; si no llega nada, la portada.
+- De paso: «ver la intro otra vez» apagaba el sonido, porque el botón de sonido se corría bajo el dedo. Ahora responde al clic. Y `sw.js` deja pasar los pedidos por pedazos.
+- La película suena aunque el iPhone esté en silencio con el interruptor lateral, como cualquier video. Se calla con el botón de sonido del juego.
+- Lo de abajo sobre seis tramos (`-04`, `-05`) queda como historia.
+
 **B168 · Publicada en `main` (31 dic, noche).** Simón pidió revisar la versión 09 de Codex y cargarla en el juego si estaba lista. Se leyó el cambio completo, se miró la película en láminas y se midieron los destellos (el peor segundo queda en 25 % de la pantalla, sin saltos repetidos) y el volumen (−14,2 LUFS, pico −1,4 dB). La regresión completa dio una sola falla, en `test-casa`: pedía que el código subiera la música de a poco, y desde la 09 ese comienzo suave viene en la mezcla. La prueba ahora mide el sonido mismo. Sigue pendiente mirarla en un teléfono de verdad.
 
 **B168 · Respaldo de la intro 09.** Si el navegador acepta un video descargado pero deja de entregar cuadros durante 1,3 s, el reproductor pasa a las láminas desde la posición actual, con la misma pista de audio. Si el tramo no llega por red, se mantiene la salida al menú. Se reproduce el atasco en la prueba de intro simulando un decodificador que nunca entrega un cuadro. En B167 saltaba a la portada. Para volver a B166, revertir primero esta corrección y después la integración de B167. Conservar el máster.

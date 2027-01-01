@@ -47,8 +47,8 @@
    que ya estaban abiertas siguen leyendo del suyo, que se conserva
    mientras quede una viva, y cada pagina que se abre recibe el nuevo.
    =================================================================== */
-var BUILD = "168";
-var SELLO = "11b0d0f11d42";   /* huella del armazon, ver herramientas/sellar.py */
+var BUILD = "169";
+var SELLO = "824112c707db";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar
@@ -288,6 +288,8 @@ self.addEventListener("fetch", function(e){
   if(req.method !== "GET") return;
   var url = new URL(req.url);
   if(url.origin !== self.location.origin) return;   /* lo de fuera, al navegador */
+  /* B169 · Un video pedido por pedazos lo atiende el servidor: a un iPhone que pide un pedazo no se le puede contestar con el archivo entero. */
+  if(req.headers.get("range")) return;
 
   if(req.mode === "navigate"){
     e.respondWith(documento(req));
