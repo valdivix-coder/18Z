@@ -1,10 +1,14 @@
 {
- "fecha":"2 de enero de 2027",
- "titulo":"B179 · Cuatro saludos por capas",
- "hecho":["La Abuela, Pedrito, Jané y El Toño se mueven enteros.","Caras intermedias ya dibujadas entre guardia y saludo.","104 controles nuevos: una figura por cuadro, pies quietos."],
- "ahora":"Espera tu revisión en el teléfono. Los otros ocho siguen con el método de la B178.",
- "probar":"Inicia una campaña nueva con cada uno de los cuatro. Mira el abanico, las palmas y los dos puños.",
- "enlace":"https://18-z.vercel.app/",
- "boton":"VER PRODUCCIÓN",
- "pausa":"B179 en revisión. El dominio principal sigue en B170."
+ "fecha": "2 de enero de 2027",
+ "titulo": "B179 · Cuatro saludos por capas",
+ "hecho": [
+  "La Abuela, Pedrito, Jané y El Toño se mueven enteros.",
+  "Caras intermedias ya dibujadas entre guardia y saludo.",
+  "104 controles nuevos: una figura por cuadro, pies quietos."
+ ],
+ "ahora": "Espera tu revisión en el teléfono. Los otros ocho siguen con el método de la B178.",
+ "probar": "Inicia una campaña nueva con cada uno de los cuatro. Mira el abanico, las palmas y los dos puños.",
+ "enlace": "https://github.com/valdivix-coder/18Z/pull/1",
+ "boton": "VER EL PR",
+ "pausa": "B179 en revisión. El dominio principal sigue en B170."
 }

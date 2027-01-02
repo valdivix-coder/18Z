@@ -63,6 +63,10 @@ python3 herramientas/sellar.py                            # siempre después
 
 La longitud de los brazos no la mide la prueba: la garantiza el método, porque cada pieza gira sin deformarse. Hay tres escorzos a propósito: el brazo que sube de Jané y el antebrazo de El Toño, antes y después del cambio.
 
+**Regresión completa, 2 de enero:** 73 de 74 grupos en la misma pasada. `test-final` fallaba en un control, y falla igual en la B178 (`6f0baec`): pedía que ALAMEDA estuviera *debajo* de CONTINUAR, y la selección nueva la puso arriba. Ahora mide que no se crucen, en cualquier orden, y pasa sus 133. Se repitió ese grupo, no la pasada entera. El juego no cambió después de la pasada.
+
+Comparación de cuadros: [B178 arriba, B179 abajo](../arte/entregas/seleccion-2/B179-comparacion.jpg).
+
 ## Límites que quedan
 
 - Las mangas de La Abuela salen de un saludo de 382 px de alto, menos nítido que su guardia. Ver el [encargo para Codex](../arte/ENCARGO-12.md).

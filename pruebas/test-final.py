@@ -245,10 +245,11 @@ with sync_playwright() as pw:
         r = pg.evaluate("probe('[route.via,route.safe.lives,score,kills,p.hp,!!route.fin,$(\"pad\").hidden]')")
         ok(r == ["alameda", 3, 0, 0, 100, False, False], "JUGAR DE NUEVO empieza una campaña limpia en la Alameda, con los mandos puestos", r)
         ok(pg.evaluate(REG, "pedrito") == [1, 0, 0], "sin borrar la victoria")
-        # con dos acciones, las dos caben enteras (la segunda quedaba bajo el borde)
+        # con dos acciones, las dos caben enteras (la segunda quedaba bajo el borde). Desde la selección nueva (B171) ALAMEDA
+        # va arriba de CONTINUAR: se mide que no se crucen, en cualquier orden.
         pg.evaluate("probe('exit()')"); pg.evaluate("Metro.save('tatan',{version:1,id:'tatan',index:1,hp:50,lives:2,kills:1,score:9,elapsed:1,best:0,assist:false})")
         pg.evaluate("SEL.entrar(true);document.querySelectorAll('#slots .slot')[GRILLA.findIndex(h=>h.id==='tatan')].click()")
-        r = pg.evaluate("[goBtn,alameda].map(e=>{const r=e.getBoundingClientRect();return [e.hidden,r.height>=44,r.bottom<=innerHeight]}).concat([[alameda.getBoundingClientRect().top>=goBtn.getBoundingClientRect().bottom]])")
+        r = pg.evaluate("[goBtn,alameda].map(e=>{const r=e.getBoundingClientRect();return [e.hidden,r.height>=44,r.bottom<=innerHeight]}).concat([((a,b)=>[a.bottom<=b.top||a.top>=b.bottom||a.right<=b.left||a.left>=b.right])(alameda.getBoundingClientRect(),goBtn.getBoundingClientRect())])")
         ok(r == [[False, True, True], [False, True, True], [True]], "CONTINUAR y ALAMEDA caben enteros, sin taparse", r); pg.evaluate("SEL.salir()")
         # CAMBIAR despues de un final lleva a la campaña entera, no a la Fonda
         abre(pg, "pedrito", "'final'"); run(pg, LEE); pg.tap("#change"); pg.wait_for_selector("#pg-sel.on")
