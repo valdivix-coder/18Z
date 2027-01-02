@@ -1,6 +1,6 @@
 # 18Z · Saludos del selector B180 · Relevo
 
-Rama `arte/selector-8c-cierre`, PR 1. Sigue a la [B179](SALUDOS-B179.md), aprobada por Simón. **No está en `main`.** Con esta fase los doce saludos usan hoja de paso. La que viene es la B181 (pulido de la escena) y necesita su sí.
+Rama `arte/selector-8c-cierre`, PR 1. Sigue a la [B179](SALUDOS-B179.md), aprobada por Simón. **Publicada en `main` el 2 de enero de 2027, a pedido de Simón.** Con esta fase los doce saludos usan hoja de paso. La que viene es la B181 (pulido de la escena) y necesita su sí.
 
 ## Qué cambió
 

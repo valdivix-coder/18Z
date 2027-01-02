@@ -1,6 +1,6 @@
 # 18Z · Saludos del selector B179 · Relevo
 
-Rama `arte/selector-8c-cierre`, PR 1. Parte de `6f0baec` (B178). **No está en `main`:** Simón pidió revisar cada fase antes de publicar. Las reglas de cancelación, pausa y doble toque siguen en [SALUDOS-B177](SALUDOS-B177.md). La intención de cada luchador, en [SALUDOS-B178](SALUDOS-B178.md).
+Rama `arte/selector-8c-cierre`, PR 1. Parte de `6f0baec` (B178). Publicada en `main` con la B180. Las reglas de cancelación, pausa y doble toque siguen en [SALUDOS-B177](SALUDOS-B177.md). La intención de cada luchador, en [SALUDOS-B178](SALUDOS-B178.md).
 
 ## Qué se encontró en la B178
 

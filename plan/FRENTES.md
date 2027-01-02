@@ -12,7 +12,7 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 
 **B166:** la intro animada está en el juego. Van 22 de 38: **58 %**.
 
-**B180 en revisión** · 23 de 38 tareas (61 %). Los doce saludos se mueven por capas. La selección se cuenta una sola vez. El control de teléfono físico sigue en 5.3.
+**B180 publicada en `main`** · 23 de 38 tareas (61 %). Los doce saludos se mueven por capas. La selección se cuenta una sola vez. El control de teléfono físico sigue en 5.3.
 
 ## Fase 1 · Intro y portada
 
