@@ -1,6 +1,6 @@
 # 18Z · Selección de luchador · Continuación del encargo 8
 
-**Registro vigente · B173 local.** [Primera tanda aprobada](8C-01/LEEME.md). [Segunda tanda en revisión](8C-02/LEEME.md) con La Mon, Falsate, El Toño, La Tía Evelyn y La Soa Jané. Van 11 de 12 saludos en prueba, seis aprobados. Falta El Boris y la validación 8D. El enlace público no incluye esta entrega. La tabla inicial describe B170.
+**Registro vigente · B174.** Se aprobaron la [primera tanda](8C-01/LEEME.md) y la [segunda](8C-02/LEEME.md). [El Boris completa la tarima](8C-03/LEEME.md). Doce retratos, doce saludos y seis capas. La muestra no se monta. Pendiente de 8D la validación en teléfono físico. Las tablas de partida y el diseño temporal original se conservan como antecedentes de B170.
 
 **Corte inicial del 1 de enero de 2027.** Simón aprobó la fase 2. La pantalla se mantiene sin banderitas superiores. La tarima conserva madera, asfalto, fierro, estrella y cinta frontal. Este documento registra la evaluación y el orden de trabajo futuro. No introduce cambios en el juego.
 
