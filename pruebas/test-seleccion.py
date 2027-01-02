@@ -101,7 +101,8 @@ async def main():
               // Reducir bien: con el filtro corriente, los tatuajes de La Mon bailan solos entre dos tamaños.
               ctx.imageSmoothingEnabled=g.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=g.imageSmoothingQuality='high';
               function pixels(im){
-                const w=Math.round(320*(im.naturalWidth||im.width)/(im.naturalHeight||im.height));
+                // Sin redondear: medio pixel de desalineo se leia como diferencia de dibujo.
+                const w=320*(im.naturalWidth||im.width)/(im.naturalHeight||im.height);
                 ctx.clearRect(0,0,320,320);ctx.drawImage(im,(320-w)/2,0,w,320);
                 g.fillStyle='#222';g.fillRect(0,0,96,96);
                 g.drawImage(ref,0,0,96,96);
@@ -112,8 +113,16 @@ async def main():
                 for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);
                 return s/a.length;
               }
-              let a=pixels(guardia),goal=pixels(saludoRuta),total=delta(a,goal),steps=[];
-              const medida=vara?delta(a,pixels(vara)):total;
+              // La guardia respira: segun el instante, la vara cambiaba hasta el doble y el resultado era azar.
+              // Se promedia una respiracion larga en vez de tomar un solo momento.
+              const goal=pixels(saludoRuta),antes=vara&&pixels(vara),N=100;
+              let total=0,medida=0,steps=[];
+              for(let k=0;k<N;k++){
+                await new Promise(r=>setTimeout(r,50));
+                const v=pixels(guardia);total+=delta(v,goal)/N;if(antes)medida+=delta(v,antes)/N;
+              }
+              if(!antes)medida=total;
+              let a=pixels(guardia);
               // Donde solo actua el brazo, la diferencia total es casi puro grano de compresion: la partida y
               // la llegada usan la misma vara. Que el cuadro final sea exacto lo mide test-saludos, pixel a pixel.
               if(!previo.endsWith('-02')&&!previo.startsWith('abuela'))total=Math.max(total,medida);

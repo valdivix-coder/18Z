@@ -378,7 +378,8 @@ const Firma=(()=>{
     let raf,last,t=0,activo=true,puesto=-1;
     function pintar(){
       let k=0;
-      while(k<tt.length-1&&tt[k+1]<=t)k++;
+      // Medio milisegundo de holgura: sumar decimales dejaba 459,9999 y el dibujo siguiente saltaba de a dos.
+      while(k<tt.length-1&&tt[k+1]<=t+.5)k++;
       const queda=resto?Math.max(0,1-t/SUELTA):0;
       if(queda>.02)balanceo(k,queda*queda*(3-2*queda));
       else if(k!==puesto||queda>0){pon(g,k,n);puesto=queda>0?-1:k;}
