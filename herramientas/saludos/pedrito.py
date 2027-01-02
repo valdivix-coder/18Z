@@ -84,7 +84,9 @@ def cuadro(t):
     fin = t >= CAMBIA['cuerpo']
     lleva = lambda p, b: mueve(p, b, q)[0]
     sobre(o, malla((s if fin else g)['cuerpo'], CS if fin else CG, q))
-    if CAMBIA['saco'] <= t < CAMBIA['cuerpo']: sobre(o, malla(s['saco' if t >= CAMBIA['bufanda'] else 'chaqueta'], CS, q))
+    if CAMBIA['saco'] <= t < CAMBIA['cuerpo']:
+        o = dentro(o, malla(s['cuerpo'], CS, q))
+        sobre(o, malla(s['saco' if t >= CAMBIA['bufanda'] else 'chaqueta'], CS, q))
 
     w = cara(t)
     pie = lleva((428, 165), CG) * (1 - w) + lleva((432, 165), CS) * w

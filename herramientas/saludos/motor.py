@@ -97,6 +97,11 @@ def cose(img, pts):
     return r
 
 
+def dentro(capa, otra, orilla=3):
+    """Deja de `capa` solo lo que cabe en la silueta de `otra`: sin doble borde mientras conviven saco y pantalon."""
+    return capa * cv2.GaussianBlur(cv2.dilate(otra[..., 3], np.ones((orilla, orilla))), (0, 0), .5)[..., None]
+
+
 def piel(img):
     """Mascara de la piel: anaranjada y clara."""
     c = img[..., :3] / np.maximum(img[..., 3:], 1e-3)

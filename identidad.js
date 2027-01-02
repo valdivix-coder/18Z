@@ -1,5 +1,5 @@
 // Hojas de paso del selector (B179). La tabla la escribe herramientas/saludos/hornear.py.
-const PASOS={"alto":440,"cols":8,"t":[0,20,40,60,80,100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400,420,440,460,480,500,520,540,560,580,600,630,660,685,710,770,830,890,950,1010],"figura":{"abuela":[70,296],"pedrito":[42,356],"soajane":[68,303],"eltono":[64,311]}};
+const PASOS={"alto":440,"cols":8,"t":[0,20,40,60,80,100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400,420,440,460,480,500,520,540,560,580,600,630,660,685,710,770,830,890,950,1010],"figura":{"abuela":[70,296],"pedrito":[42,356],"soajane":[68,303],"eltono":[65,310]}};
 // Firma visual y sonora. Un único reloj para la postura seleccionada.
 const Firma=(()=>{
   let timer,version=0,desfase=null,campo=null;

@@ -3,7 +3,7 @@ from motor import *
 
 G = centrar(leer('assets/p-soajane.webp'))
 S = centrar(leer('assets/selector/saludo-soajane-02.webp'))
-T = leer('arte/entregas/soajane/gestos.png')[:, :512]
+T = leer('arte/entregas/soajane/gestos.png')[:, 1024:1536]
 MS = 700
 
 # ---- contornos, en el cuadro de 900
@@ -31,7 +31,7 @@ SUELTO = np.clip((860 - CG[:, 1]) / 380, 0, 1)        # cuanto acompaña cada pu
 ALTO = np.clip((520 - CG[:, 1]) / 320, 0, 1)
 
 RG = np.array([(455, 90), (488, 92), (478, 115), (446, 128), (488, 131), (468, 131), (466, 151), (468, 181), (385, 115), (430, 3), (333, 70), (510, 66), (430, 40), (405, 152), (495, 122)], float)
-RT = np.array([(272, 260), (382, 266), (350, 335), (270, 378), (385, 380), (345, 375), (345, 412), (330, 482), (112, 300), (270, 2), (30, 220), (487, 240), (265, 115), (150, 420), (430, 330)], float)
+RT = np.array([(265, 280), (385, 290), (345, 355), (305, 420), (370, 423), (340, 405), (345, 445), (340, 505), (118, 310), (290, 2), (30, 210), (487, 250), (265, 135), (150, 440), (420, 350)], float)
 RS = np.array([(423, 85), (468, 85), (446, 108), (427, 124), (468, 124), (447, 118), (447, 131), (440, 157), (383, 120), (435, 3), (354, 78), (513, 72), (435, 38), (402, 150), (488, 128)], float)
 
 PIEL = (.30, .50, .82)     # BGR del cuello en sombra
@@ -58,7 +58,7 @@ def prepara():
     g['cuerpo'] = cuerpo(G, hg, fg, ng)
     s['cuerpo'] = cuerpo(S, hs, fs, ns, aire=[(225, 330), (352, 322), (356, 345), (342, 398), (296, 458), (286, 478), (225, 482)])
     t = sin_fondo(T)
-    m = contorno([(-20, -20), (530, -20), (530, 300), (440, 335), (424, 400), (388, 455), (342, 487), (310, 487), (250, 472), (200, 443), (162, 405), (150, 385), (152, 410), (140, 445), (100, 415), (80, 350), (-20, 250)], n=(512, 512))
+    m = contorno([(-20, -20), (530, -20), (530, 320), (440, 365), (418, 410), (392, 470), (352, 509), (310, 509), (250, 497), (200, 468), (160, 430), (150, 405), (152, 430), (138, 452), (100, 420), (80, 350), (-20, 250)], n=(512, 512))
     t = t * m[..., None]
     g['medio'] = tono_piel(t, G, contorno(CAB_G), .85)
     s['saco'] = recorta(s['cuerpo'], SACO_S)
@@ -77,7 +77,7 @@ tinte = clave((40, 0), (225, 1))
 cara = clave((0, 0), (90, 0), (175, .42), (300, .88), (370, 1))
 testa = clave((0, (0, 0)), (110, (-3, 9)), (210, (1, 4)), (330, (1, -3)), (450, (0, 2)), (560, (0, 0)))
 ladeo = clave((0, 0), (110, 5), (250, -3), (380, 1), (520, 0))
-CAMBIA = dict(medio=150, final=283, saco=232, cuerpo=312, der=185, izq=250)
+CAMBIA = dict(medio=150, final=268, saco=232, cuerpo=312, der=185, izq=250)
 
 
 def cuadro(t):
@@ -95,7 +95,9 @@ def cuadro(t):
     lleva = lambda p, b: mueve(p, b, q)[0]
 
     sobre(o, malla((s if fin else g)['cuerpo'], base, q))
-    if CAMBIA['saco'] <= t < CAMBIA['cuerpo']: sobre(o, malla(s['saco'], CS, q))
+    if CAMBIA['saco'] <= t < CAMBIA['cuerpo']:
+        o = dentro(o, malla(s['cuerpo'], CS, q))
+        sobre(o, malla(s['saco'], CS, q))
 
     # brazo que baja: del cruce sobre el pecho a colgar junto al cuerpo
     if t < CAMBIA['izq']:

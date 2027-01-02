@@ -28,6 +28,7 @@ SUITES = [
     "test-reparto.py",      # la lista unica calza con los archivos
     "test-portada.py",      # composicion de la pantalla de inicio
     "test-seleccion.py",    # grilla, panel y escala compartida
+    "test-saludos.py",      # B179: las hojas de paso: una figura por cuadro, suelas quietas, 60 a 8 cuadros por segundo
     "test-rotulos.py",      # ningun nombre rompe su placa
     "test-transiciones.py", # el corte, la cortina y la vuelta
     "test-pulgar.py",       # R11: ancla libre, umbrales y dueños por zona
