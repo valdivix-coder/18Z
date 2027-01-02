@@ -45,7 +45,7 @@ Los umbrales no cambiaron (0,12 · 0,35 · 0,13). Sí cambió cómo se mide, y c
 
 Con esa medida, el peor paso de los ocho es 0,31 (Papito, cuando da vuelta la palma) y la peor llegada, 0,09.
 
-REGRESION
+**Regresión completa, 2 de enero:** 74 de 74 grupos en la misma pasada, 5.830 comprobaciones. El juego no cambió después.
 
 Comparación de cuadros: [B178 arriba, B180 abajo](../arte/entregas/seleccion-2/B180-comparacion.jpg).
 
