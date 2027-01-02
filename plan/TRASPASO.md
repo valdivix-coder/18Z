@@ -1,5 +1,11 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B174 · Selector y saludos.** El encargo 8 ya tiene en juego las seis capas de la tarima, la grilla de doce, retratos y doce saludos individuales. La muestra general solo se usa como referencia. El original y la comparación de El Boris quedaron en [8C-03](https://github.com/valdivix-coder/18Z/tree/6b830b3/arte/entregas/seleccion-2/8C-03). Para editar, partir del juego B174 y traer solo el arte que corresponda.
+
+- Las caras se preparan al llegar a la portada, después de la intro. Al iniciar una ruta nueva se muestra la pose fija durante 480 ms. Volver cancela, un segundo toque no duplica el inicio y ocultar la pestaña pausa la espera. Al reanudar, con movimiento reducido o sin imagen disponible, el juego entra de inmediato.
+- Se verificaron los doce con toque y teclado en ambos perfiles de movimiento. Las pruebas de selección, transición y caché pasaron 185, 115 y 89 comprobaciones. La actualización simulada B170 → B174 mantuvo la partida de El Boris al volver sin red tras visitar la arena. Se revisaron las capturas en 640 × 360, 844 × 390 y 1280 × 720.
+- No contar como medición física. Falta 8D en teléfono, probar el tiempo del saludo y el apoyo de los pies. La ejecución general se interrumpió tras 18 de 73 grupos sin fallos registrados hasta ese momento. Repetir el conjunto completo antes de certificar la regresión. El avance hasta Metro es 23/38. Sigue la franja de poder. No mezclar las cuatro caras de la historia de El Boris ni las siete hojas de La Fiera con este selector.
+
 **B170 · Mientras corre la intro, el teléfono hace una sola cosa (31 dic, noche).** Con la B169 Simón vio menos cortes en su iPhone 13, pero seguía habiendo. No hay un iPhone aquí para medirlo: se revisó el video (el máster no tiene cuadros repetidos ni saltos) y se quitó todo lo que podía interrumpirlo.
 
 - **No parte hasta estar entera en la memoria.** La B169, si se tocaba antes, corría mientras bajaba; es el sospechoso principal. Ahora muestra «Cargando la intro 45 %», otro toque la salta, y si deja de bajar seis segundos entra a la portada.

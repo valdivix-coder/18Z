@@ -12,6 +12,8 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 
 **B166:** la intro animada está en el juego. Van 22 de 38: **58 %**.
 
+**B174** · 23 de 38 tareas (61 %). La selección se cuenta una sola vez. El control de teléfono físico sigue en 5.3.
+
 ## Fase 1 · Intro y portada
 
 | Tarea | Listo cuando |
@@ -31,9 +33,9 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 | Tarea | Listo cuando |
 |---|---|
 | 2.1 La Soa Jané ✓ B159 · 2.2 El Papito ✓ B160 · 2.3 La Abuela ✓ B162 · 2.4 La Fiera ✓ B163 | Pelean, usan las seis armas, lanzan su poder y comentan las veinte páginas |
-| 2.5 Franjas de poder · **sigue** | Al cargar el poder entra una franja con el retrato y el nombre, 0,6 segundos, sin tapar la pelea. Hay seis entregadas (`arte/entregas/franjas-poderes.json`): La Mon, Falsate, El Toño y Pedrito aprobadas; La Tía Evelyn y Tatán, con sus billetes en pesos, por aprobar. Faltan seis |
-| 2.6 El rostro de La Fiera | Se reconoce a quien caricaturiza, en sus 29 cabezas. Espera el arte del [encargo nº 10](../arte/ENCARGO-10.md) |
-| 2.7 La pantalla de selección | Tres filas de cuatro, de fierro y asfalto, y el elegido sobre una plataforma. Espera el arte del [encargo nº 8](../arte/ENCARGO-8.md): se monta en la entrega siguiente a que llegue |
+| 2.5 Franjas de poder · **sigue** | Al cargar el poder entra una franja con el retrato y el nombre, 0,6 segundos, sin tapar la pelea. Hay seis entregadas (`arte/entregas/franjas-poderes.json`): La Mon, Falsate, El Toño y Pedrito aprobadas; Tatán aprobado con los billetes en pesos y La Tía Evelyn pendiente de confirmación. Faltan seis |
+| 2.6 El rostro de La Fiera | Se reconoce a quien caricaturiza, en sus 29 cabezas. Se ajustó la selección. Faltan siete hojas del [encargo nº 10](../arte/ENCARGO-10.md) |
+| 2.7 La pantalla de selección ✓ B174 | Tres filas de cuatro, tarima de madera y fierro, doce retratos y doce saludos al iniciar ruta. Al continuar se omite la pose |
 | 2.8 Repaso del elenco | Esquiva, agarre, caída y levantada sin saltos entre un dibujo y otro, en los doce |
 
 La receta está en [LUCHADORES.md](LUCHADORES.md).
@@ -74,9 +76,9 @@ La receta está en [LUCHADORES.md](LUCHADORES.md).
 | Encargo 9, el agua en la intro | 13 de 13 montadas (B164) |
 | La intro de 36 segundos (`intro-agua/pulso`) | 5 de 5 montadas (B165) |
 | Franjas de poder | 6 entregadas, 0 montadas, 6 por dibujar |
-| Billetes de Tatán en pesos | 2 hojas entregadas, por aprobar |
-| Encargo 10, el rostro de La Fiera | Llegó la muestra; espera que Simón elija. Faltan 7 archivos |
-| Encargo 8, la selección | Por mandar. 7 archivos |
+| Billetes de Tatán en pesos | 2 hojas aprobadas, falta integrar |
+| Encargo 10, el rostro de La Fiera | Muestra aprobada para el selector. Faltan 7 hojas para el resto del juego |
+| Encargo 8, la selección | 6 capas montadas y 1 muestra de referencia. Además, 12 retratos, 12 saludos, 2 variantes de cuerpo y detalle del pañal |
 | Gestos de El Boris | Por pedir. 4 caras |
 
 ## Pendiente, por decisión de Simón

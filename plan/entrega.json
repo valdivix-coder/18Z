@@ -1,10 +1,10 @@
 {
  "fecha":"1 de enero de 2027",
- "titulo":"8C · Segunda tanda de saludos",
- "hecho":["11 de 12 saludos locales (92 %). Seis aprobados.","Los cinco nuevos entran al combate y vuelven.","183 controles de selección y 88 de caché en verde."],
- "ahora":"Validar las cinco poses. Queda El Boris. Después, revisar la tarima en teléfono y terminar la regresión antes de integrar.",
- "probar":"En B173 local, elige a Falsate e inicia la ruta. Pulsa Volver durante el saludo para cancelarlo. Prueba con movimiento reducido para omitir la pose.",
+ "titulo":"B174 · Los doce en la tarima",
+ "hecho":["12 retratos y 12 saludos al iniciar una ruta.","El Boris se ajusta los lentes. Conserva Arbolito.","La partida B170 se reanudó en B174 sin red."],
+ "ahora":"Verificar la tarima en teléfono real. Siguen las franjas de poder, las siete hojas de La Fiera y la revisión del movimiento de los doce.",
+ "probar":"Elige a El Boris y pulsa Iniciar ruta. Volver cancela el saludo. Al continuar una partida o con movimiento reducido se omite la pose.",
  "enlace":"https://18-z.vercel.app/",
- "boton":"VER PRODUCCIÓN",
- "pausa":"B173 local. El enlace público conserva la selección anterior."
+ "boton":"JUGAR",
+ "pausa":"Falta comprobar la lectura del gesto en un teléfono físico."
 }

@@ -1,10 +1,10 @@
 {
- "nota": "Avance por etapas del juego (plan/FRENTES.md). Lo dibujan herramientas/frentes.py y herramientas/informe.py. `piezas`: arte entregado por el ilustrador para lo que se juega hoy, y cuánto ya está montado. `arte`: [entrega, montadas, entregadas, por dibujar].",
- "fecha": "31 de diciembre de 2026",
+ "nota": "Avance por etapas del juego (plan/FRENTES.md). Lo dibujan herramientas/frentes.py y herramientas/informe.py. `piezas`: arte entregado por el ilustrador para lo que se juega hoy, y cuánto ya está montado. `arte`: [entrega, montadas, entregadas, por dibujar]. B174 cuenta las seis capas de producción. La muestra de composición queda fuera del total. Los 12 retratos, 12 saludos, 2 variantes y el detalle del pañal se cuentan una vez.",
+ "fecha": "1 de enero de 2027",
  "titulo": "Plan hasta el final del Metro",
  "piezas": {
-  "listas": 161,
-  "total": 170
+  "listas": 198,
+  "total": 207
  },
  "frentes": [
   {
@@ -78,7 +78,7 @@
     ],
     [
      "Pantalla de selección",
-     0
+     1
     ],
     [
      "Repaso del elenco",
@@ -234,10 +234,22 @@
    7
   ],
   [
-   "Encargo 8 · selección",
-   0,
-   0,
-   7
+   "Encargo 8 · capas de la tarima",
+   6,
+   6,
+   0
+  ],
+  [
+   "Selector · retratos y saludos",
+   24,
+   24,
+   0
+  ],
+  [
+   "Selector · variantes y pañal",
+   3,
+   3,
+   0
   ],
   [
    "Gestos de El Boris",
@@ -247,9 +259,9 @@
   ]
  ],
  "orden": [
-  "Tu elección para el rostro de La Fiera",
   "Franjas de poder",
-  "La selección y el rostro de La Fiera, cuando llegue el arte",
+  "Siete hojas de La Fiera",
+  "Revisar los doce luchadores en movimiento",
   "Cerrar la Alameda",
   "Cerrar el Metro",
   "Los doce de punta a punta y revisión final"
