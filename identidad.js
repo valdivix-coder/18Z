@@ -1,8 +1,10 @@
+// Hojas de paso del selector (B179). La tabla la escribe herramientas/saludos/hornear.py.
+const PASOS={"alto":440,"cols":8,"t":[0,20,40,60,80,100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400,420,440,460,480,500,520,540,560,580,600,630,660,685,710,770,830,890,950,1010],"figura":{"abuela":[70,296],"pedrito":[42,356],"soajane":[68,303],"eltono":[64,311]}};
 // Firma visual y sonora. Un único reloj para la postura seleccionada.
 const Firma=(()=>{
-  let timer,version=0,desfase=null;
+  let timer,version=0,desfase=null,campo=null;
   function stop(){
-    ++version;desfase=null;
+    ++version;desfase=campo=null;
     cancelAnimationFrame(timer);
     $('guardia').hidden=true;
     $('p1Sprite').style.opacity='';
@@ -94,18 +96,28 @@ const Firma=(()=>{
       const feint=Math.pow(Math.max(0,Math.sin(t*turn-.35+.23*breath)),8);
       const backX=(gloves-chest)*2-.8*beat, frontX=(gloves-chest)*2+feint*4;
       const backY=beat*1.4, frontY=-feint*1.9-.9*beat;
-      for(let y=0;y<lock;y++){
-        const [leg,upper,knee]=rows[y];
-        const dx=(hips*leg+(shoulders-hips)*upper)*entry;
-        const dy=((dip+1.05)*leg+upper*(1.15+.95*breath))*entry;
-        const flex=knee*load*1.65*bend*entry;
-        for(let x=0,k=y*w*4;x<w;x++,k+=4){
-          const l=masks[k/2],r=masks[k/2+1];
-          const side=x<w/2?-1:1;
-          const kneeX=flex*(side+.65*weight);
-          sample(k,x-dx-kneeX-entry*(l*backX+r*frontX),y-dy-entry*(l*backY+r*frontY));
+      // Cuanto se corre cada punto en este cuadro. El saludo lo vuelve a pedir
+      // para partir exactamente desde la postura que se esta viendo.
+      const corre=fn=>{
+        for(let y=0;y<lock;y++){
+          const [leg,upper,knee]=rows[y];
+          const dx=(hips*leg+(shoulders-hips)*upper)*entry;
+          const dy=((dip+1.05)*leg+upper*(1.15+.95*breath))*entry;
+          const flex=knee*load*1.65*bend*entry;
+          for(let x=0,k=y*w;x<w;x++,k++){
+            const l=masks[2*k],r=masks[2*k+1];
+            const side=x<w/2?-1:1;
+            const kneeX=flex*(side+.65*weight);
+            fn(k,x,y,dx+kneeX+entry*(l*backX+r*frontX),dy+entry*(l*backY+r*frontY));
+          }
         }
-      }
+      };
+      corre((k,x,y,u,v)=>sample(4*k,x-u,y-v));
+      campo=()=>{
+        const d=new Float32Array(w*lock*2);
+        corre((k,x,y,u,v)=>{d[2*k]=u;d[2*k+1]=v;});
+        return {w,h,lock,d};
+      };
       g.putImageData(frame,0,0,0,0,w,lock);
       // El saludo debe recoger el desplazamiento de este cuadro, no el
       // de la ilustración en reposo. Pasar del alto 360 al espacio de 160.
@@ -319,7 +331,72 @@ const Firma=(()=>{
     return ()=>{activo=false;cancelAnimationFrame(raf);
       document.removeEventListener('visibilitychange',reanudar);cv.hidden=true;fin.style.opacity='';};
   }
-  return {stop,guard,cut,sound,enlace};
+  // B179 · Saludo dibujado cuadro a cuadro. Cada cuadro de la hoja es una figura
+  // entera: no se funden ni se mezclan dos. Devuelve null si la hoja no llego.
+  function pasos(id,fin,hoja){
+    const f=PASOS.figura?.[id];
+    if(!f||!hoja?.width)return null;
+    const cv=$('pasoSaludo'),n=PASOS.alto,[x0,w]=f,tt=PASOS.t,cols=PASOS.cols;
+    const g=cv.getContext('2d',{willReadFrequently:true});
+    if(!g)return null;
+    cv.width=cv.height=n;
+    // La guardia visible no esta en reposo: respira y se balancea. Ese resto
+    // se suelta en los primeros 200 ms en vez de desaparecer de un cuadro a otro.
+    const SUELTA=200,resto=campo&&campo();
+    let tmp,tg;
+    if(resto){tmp=document.createElement('canvas');tmp.width=tmp.height=resto.h;tg=tmp.getContext('2d',{willReadFrequently:true});}
+    const pon=(c,k,lado)=>{
+      const e=lado/n;
+      c.clearRect(0,0,lado,lado);
+      c.drawImage(hoja,k%cols*w,Math.floor(k/cols)*n,w,n,x0*e,0,w*e,lado);
+    };
+    function balanceo(k,fuerza){
+      const {w:a,h,lock,d}=resto,x1=(h-a)/2|0;
+      pon(tg,k,h);
+      const de=tg.getImageData(0,0,h,lock+2),src=de.data,out=tg.createImageData(h,lock),dst=out.data;
+      for(let y=0;y<lock;y++)for(let x=0;x<h;x++){
+        // fuera del ancho de la guardia manda el borde mas cercano
+        const q=(y*a+Math.min(a-1,Math.max(0,x-x1)))*2;
+        const X=x-d[q]*fuerza,Y=y-d[q+1]*fuerza,i=Math.floor(X),j=Math.floor(Y);
+        if(i<0||i>=h-1||j<0)continue;
+        const u=X-i,v=Y-j,m=(j*h+i)*4,b=m+h*4;
+        const p=(1-u)*(1-v)*src[m+3],r=u*(1-v)*src[m+7],s=(1-u)*v*src[b+3],t=u*v*src[b+7];
+        const al=p+r+s+t;
+        if(al<.5)continue;
+        const o=(y*h+x)*4;dst[o+3]=al;
+        for(let c=0;c<3;c++)dst[o+c]=(src[m+c]*p+src[m+4+c]*r+src[b+c]*s+src[b+4+c]*t)/al;
+      }
+      tg.putImageData(out,0,0);
+      g.clearRect(0,0,n,n);g.drawImage(tmp,0,0,n,n);
+    }
+    // El reloj parte con el primer cuadro: preparar la hoja no se come el comienzo del gesto.
+    let raf,last,t=0,activo=true,puesto=-1;
+    function pintar(){
+      let k=0;
+      while(k<tt.length-1&&tt[k+1]<=t)k++;
+      const queda=resto?Math.max(0,1-t/SUELTA):0;
+      if(queda>.02)balanceo(k,queda*queda*(3-2*queda));
+      else if(k!==puesto||queda>0){pon(g,k,n);puesto=queda>0?-1:k;}
+    }
+    const reanudar=()=>{last=null;};
+    document.addEventListener('visibilitychange',reanudar);
+    function tick(now){
+      if(!activo)return;
+      if(!document.hidden){
+        if(last!==null)t+=Math.max(0,now-last);
+        pintar();
+      }
+      last=now;
+      if(t<tt[tt.length-1])raf=requestAnimationFrame(tick);
+    }
+    pintar();
+    last=performance.now();
+    cv.hidden=false;fin.style.opacity='0';
+    raf=requestAnimationFrame(tick);
+    return ()=>{activo=false;cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange',reanudar);cv.hidden=true;fin.style.opacity='';};
+  }
+  return {stop,guard,cut,sound,enlace,pasos};
 })();
 
 // El reto local es 0. Solo los cierres reales de campaña pueden enviar 1–4.

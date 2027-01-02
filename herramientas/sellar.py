@@ -68,13 +68,14 @@ def huella():
     # Al cambiar la version, la cache anterior se borra al activar y el
     # arte nuevo se vuelve a pedir solo.
     arte = os.path.join(RAIZ, "assets")
-    for nom in sorted(os.listdir(arte)):
-        ruta = os.path.join(arte, nom)
-        if not os.path.isfile(ruta):
-            continue
-        h.update(nom.encode("utf-8"))
-        with open(ruta, "rb") as f:
-            h.update(f.read())
+    # B179: tambien las subcarpetas. Las hojas de `assets/selector/` quedaban fuera de la huella.
+    for carpeta, subs, noms in os.walk(arte):
+        subs.sort()
+        for nom in sorted(noms):
+            ruta = os.path.join(carpeta, nom)
+            h.update(os.path.relpath(ruta, arte).replace(os.sep, "/").encode("utf-8"))
+            with open(ruta, "rb") as f:
+                h.update(f.read())
     return h.hexdigest()[:12]
 
 

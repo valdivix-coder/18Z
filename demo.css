@@ -81,7 +81,6 @@
 #pg-sel #p1Box{position:absolute;left:65%;top:81px;height:274px;width:var(--lado);display:flex;justify-content:center;
  --izq:-81px;--der:80px;--fondo-i:5px;--fondo-d:0px}
 #pg-sel[data-hero=abuela] #p1Box{--izq:-73px;--der:70px;--fondo-i:0px}
-#pg-sel[data-saludando=abuela] #p1Box{--izq:-92px;--der:81px}
 #pg-sel[data-hero=falzate] #p1Box{--izq:-77px;--der:71px;--fondo-i:2px}
 #pg-sel[data-hero=fiera] #p1Box{--izq:-76px;--der:65px;--fondo-i:6px;--fondo-d:6px;top:86px}
 #pg-sel[data-saludando=fiera] #p1Box{--fondo-i:1px;--fondo-d:1px;top:81px}

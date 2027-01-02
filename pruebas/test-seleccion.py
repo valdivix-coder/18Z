@@ -4,6 +4,8 @@ from playwright.async_api import async_playwright
 import ayuda
 from ayuda import ok
 
+HOJAS=('abuela','pedrito','soajane','eltono')   # B179: gesto dibujado cuadro a cuadro
+
 async def main():
     async with async_playwright() as pw:
         b,pg,errores,malas=await ayuda.abrir(pw)
@@ -82,7 +84,13 @@ async def main():
             ok(tintas,ident+" cambia por zonas sin mezclar las dos tintas")
             # Usar cuadros virtuales solo dentro de esta tarea síncrona. Leer la
             # superficie dibujada, no inferir continuidad a partir del reloj.
-            curva=await pg.evaluate("""()=>{
+            # B179: con los pies quietos y un solo traje, guardia y final se parecen mas y el
+            # divisor se achica. El mayor paso se divide por lo mismo que en la B178 (la guardia
+            # contra el dibujo del saludo de entonces); partida y llegada, por su propio final.
+            previo={'abuela':'01','pedrito':'02','soajane':'02','eltono':'02'}.get(ident)
+            curva=await pg.evaluate("""async previo=>{
+              let vara=null;
+              if(previo){vara=new Image();vara.src='assets/selector/saludo-'+previo+'.webp';await vara.decode();}
               const raf=window.requestAnimationFrame, queue=[];
               const c=document.createElement('canvas');c.width=96;c.height=96;
               const g=c.getContext('2d',{willReadFrequently:true});
@@ -103,6 +111,7 @@ async def main():
                 return s/a.length;
               }
               let a=pixels(guardia),goal=pixels(saludoRuta),total=delta(a,goal),steps=[];
+              const medida=vara?delta(a,pixels(vara)):total;
               try{
                 window.requestAnimationFrame=f=>queue.push(f);
                 goBtn.click();
@@ -112,9 +121,9 @@ async def main():
                   const im=document.querySelector('#pasoSaludo');
                   if(!im||im.hidden||!im.getBoundingClientRect().height||
                     getComputedStyle(saludoRuta).opacity!=='0')return [];
-                  let b=pixels(im);steps.push(delta(a,b)/total);a=b;
+                  let b=pixels(im);steps.push(delta(a,b));a=b;
                 }
-                const normal=[steps[0],Math.max(...steps),steps.filter(x=>x>.004).length,delta(a,goal)/total];
+                const normal=[steps[0]/total,Math.max(...steps)/medida,steps.filter(x=>x/total>.004).length,delta(a,goal)/total];
                 document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
                 queue.length=0;
                 goBtn.click();
@@ -125,7 +134,7 @@ async def main():
                 window.requestAnimationFrame=raf;
                 document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
               }
-            }""")
+            }""",previo and ident+'-'+previo)
             ok(len(curva)==5 and curva[0]<.12 and curva[1]<.35 and curva[2]>=15 and curva[3]<.13,
                ident+" enlaza la guardia con el saludo sin salto y llega al dibujo final",curva)
             ok(len(curva)==5 and curva[4]<.13,ident+" completa el gesto también a ocho cuadros por segundo",curva)
@@ -135,7 +144,7 @@ async def main():
               return [SEL.abierta,guardia.hidden,p1Sprite.hidden,!saludoRuta.hidden,
                 saludoRuta.currentSrc.split('/').pop(),document.getElementById('pg-sel').dataset.saludando,inicios.length];
             }""")
-            ok(estado==[True,True,True,True,'saludo-'+ident+('-02.webp' if ident in ('pedrito','soajane','eltono') else '-01.webp'),ident,0],
+            ok(estado==[True,True,True,True,'saludo-'+ident+('-03.webp' if ident in HOJAS else '-01.webp'),ident,0],
                ident+" confirma una vez y no cambia de retrato",estado)
             await pg.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))")
             ok(await pg.evaluate("SEL.abierta && saludoRuta.hidden && !p1Sprite.hidden && !inicios.length"),
