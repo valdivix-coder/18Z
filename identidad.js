@@ -140,16 +140,32 @@ const Firma=(()=>{
   const gestos={
     abuela:[[83,16,72,17],[56,43,93,51],[100,48,102,76],[51,57,69,63],[110,59,114,57],[38,151,24,151],[121,152,128,152]],
     elboris:[[81,18,79,18],[66,47,66,47],[105,37,83,31],[47,63,47,63],[115,59,106,58]],
-    eltono:[[77,17,76,17],[65,48,55,29],[107,45,95,78],[45,64,50,57],[117,65,116,60]],
+    eltono:[[77,17,75,16],[65,48,63,47],[107,45,94,77],[45,64,49,65],[117,65,112,59]],
     falzate:[[79,19,78,20],[62,46,70,48],[111,43,117,70],[45,65,46,62],[120,62,101,69]],
     fiera:[[78,18,74,18],[71,51,72,51],[96,33,102,30],[55,58,55,58],[105,52,103,53]],
     lamami:[[79,18,78,18],[61,48,61,48],[110,46,103,23],[43,60,43,60],[116,60,110,51]],
     lamon:[[81,17,81,17],[67,46,67,46],[102,37,105,30],[52,60,52,60],[108,55,105,56]],
     papito:[[67,16,67,16],[53,37,53,37],[115,39,117,39],[39,53,39,53],[89,50,90,50]],
     pedrito:[[79,18,79,19],[60,42,77,39],[100,35,83,39],[43,52,55,50],[110,52,101,50]],
-    soajane:[[75,17,75,17],[72,54,51,89],[94,33,101,29],[48,61,46,63],[104,51,105,53]],
+    soajane:[[75,17,76,17],[72,54,51,92],[94,33,99,6],[48,61,52,63],[104,51,102,30]],
     tatan:[[81,30,81,30],[66,55,66,55],[112,50,110,46],[47,71,47,71],[119,69,119,69]],
     tiaevelyn:[[70,16,70,16],[54,47,82,48],[95,39,94,36],[44,59,57,53],[102,58,100,59]]
+  };
+  // Duración hasta el asentamiento, anticipación, mano que lidera,
+  // arco horizontal del codo, inclinación del torso y acento de muñeca.
+  const actuaciones={
+    abuela:    [710, 90,1,-6, 2,3], // abrir paso al abanico
+    elboris:   [620, 70,2, 2,-1,1], // acomodar los lentes
+    eltono:    [675,125,1,-5, 3,4], // recoger el puño y cuadrar los hombros
+    falzate:   [690,105,2, 4,-3,2], // escuchar antes de ofrecer la palma
+    fiera:     [510, 75,2, 4, 2,3], // desafío corto
+    lamami:    [630, 75,2, 5, 1,2], // saludo abierto
+    lamon:     [525, 85,2, 4, 3,2], // marcar el compás
+    papito:    [565, 90,2, 3, 3,3], // presentar la oferta
+    pedrito:   [685, 75,0, 2, 0,0], // palmas simétricas y reverencia
+    soajane:   [710,115,2, 4,-2,3], // cargar y levantar
+    tatan:     [500, 65,2, 3, 2,2], // marcar el pulgar
+    tiaevelyn: [705, 95,1,-4, 2,2]  // ajustar la manga
   };
   function enlace(id,fin){
     const cv=$('pasoSaludo'),g=cv.getContext('2d',{willReadFrequently:true});
@@ -171,24 +187,67 @@ const Firma=(()=>{
       id==='pedrito'?[[58,81,65,83],[98,82,92,82]]:[];
     const anclas=[...partes,...brazos,...detalle,[80,82,80,82],[80,120,80,120],[78,60,78,60]];
     const ease=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
-    const ms={abuela:540,pedrito:525,soajane:540,lamami:460,tiaevelyn:515,eltono:500}[id]||425;
-    // Campo inverso en malla. Acercar cada dibujo a la postura intermedia
-    // antes de cambiar de tinta. Evita el fundido de dos siluetas separadas.
+    const [ms,prev,mano,arco,giro,acento]=actuaciones[id];
+    // El pulgar y la oferta son microgestos. No desplazar el hombro
+    // como si hicieran un saludo de brazo completo.
+    const escala={papito:.17,tatan:.22,fiera:.43,lamon:.47,elboris:.55}[id]||.75;
     const paso=5,m=1+n/paso,grid=new Float32Array(m*m*4);
+    // Velocidad estable entre el impulso y el frenado. Evita concentrar
+    // el giro y todo el recorrido de la mano en el mismo par de cuadros.
+    function viaje(v){
+      const u=Math.min(1,Math.max(0,v)),r=.18;
+      if(u<r)return u*u/(2*r*(1-r));
+      if(u>1-r)return 1-(1-u)**2/(2*r*(1-r));
+      return (u-r/2)/(1-r);
+    }
     function malla(t){
+      const fase=ease(t/ms), carga=Math.sin(Math.PI*ease(t/(prev*2)));
+      const remate=Math.sin(Math.PI*ease((t-ms*.67)/(ms*.33)));
       const puntos=anclas.map(([x,y,u,v],i)=>{
-        const p=ease((t-(i===1||i===2?45:0))/ms);
-        const arco=Math.sin(Math.PI*p)*Math.min(6,Math.abs(u-x)*.18);
-        const X=x+(u-x)*p,Y=y+(v-y)*p-arco;
+        const brazo=i>=1&&i<=4, lider=!mano||(i-1)%2===mano-1;
+        const espera=brazo?prev+(lider?0:52)-(i>2?35:0):0;
+        const p=viaje((t-espera)/(ms*.98-espera));
+        const vuelo=Math.sin(Math.PI*p);
+        let X=x+(u-x)*p,Y=y+(v-y)*p;
+        if(i===0){
+          X+=escala*giro*Math.sin(Math.PI*fase);
+          Y+=escala*(2*carga+(id==="pedrito"?4:1)*remate);
+        }else if(brazo){
+          X+=escala*vuelo*(lider?arco:-arco)*(i>2?1:.52);
+          Y+=escala*(carga*(lider?3:1)-vuelo*2);
+          if(i<3&&lider)Y-=escala*remate*acento*(id==='soajane'?.22:1);
+        }
         return [2*X,2*Y,2*(x-X),2*(y-Y),2*(u-X),2*(v-Y)];
       });
+      // La muñeca gira respecto al codo. Mantener la longitud proyectada
+      // del antebrazo durante el arco y repartir el giro en dos apoyos.
+      for(let i=1;i<=2;i++){
+        const h=puntos[i],c=puntos[i+2],a=partes[i],b=partes[i+2];
+        const p=viaje((t-prev)/(ms*.98-prev));
+        const radio=k=>Math.hypot(a[k]-b[k],a[k+1]-b[k+1]);
+        const d=Math.hypot(h[0]-c[0],h[1]-c[1])||1;
+        const ratio=(2*(radio(0)*(1-p)+radio(2)*p)/d-1)*.65*Math.sin(p*Math.PI);
+        for(let k=0;k<2;k++){
+          const delta=(h[k]-c[k])*ratio;
+          h[k]+=delta;h[k+2]-=delta;h[k+4]-=delta;
+        }
+        puntos[partes.length+i-1]=h.map((v,k)=>.53*v+.47*c[k]);
+      }
       for(let y=0,j=0;y<=n;y+=paso)for(let x=0;x<=n;x+=paso,j+=4){
         let a=0,b=0,c=0,d=0,s=.00000004;
         for(const p of puntos){
           const r=(x-p[0])**2+(y-p[1])**2+165,w=1/(r*r);
           s+=w;a+=w*p[2];b+=w*p[3];c+=w*p[4];d+=w*p[5];
         }
-        grid[j]=a/s;grid[j+1]=b/s;grid[j+2]=c/s;grid[j+3]=d/s;
+        // El cráneo se mueve como una pieza rígida aunque la mano, los
+        // lentes o el abanico crucen la cara. Soltar solo fuera del contorno.
+        const cabeza=puntos[0];
+        const radio=Math.hypot((x-cabeza[0])/29,(y-cabeza[1])/32);
+        const libre=ease((radio-.80)/.55);
+        grid[j]=a/s*libre+cabeza[2]*(1-libre);
+        grid[j+1]=b/s*libre+cabeza[3]*(1-libre);
+        grid[j+2]=c/s*libre+cabeza[4]*(1-libre);
+        grid[j+3]=d/s*libre+cabeza[5]*(1-libre);
       }
     }
     // Cuatro muestras por texel, con alfa premultiplicada. No redondear
@@ -201,16 +260,29 @@ const Firma=(()=>{
       v[3]=p+q+l+h;
       for(let i=0;i<3;i++)v[i]=src[a+i]*p+src[a+4+i]*q+src[b+i]*l+src[b+4+i]*h;
     }
-    const uno=new Float32Array(4),dos=new Float32Array(4);
+    // Un único dibujo por muestra. Nunca sumar tintas de dos poses.
+    // Cambios de cel separados en el tiempo para cabeza, manos y ropa.
+    const tinta=new Float32Array(4),cambio=new Float32Array(n*n);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const X=x/2,Y=y/2;
+      // El giro sale de la mirada, el gesto se propaga del codo a la
+      // muñeca y la ropa se asienta al final. Cada muestra conserva su tinta.
+      const centro=partes[0][0],altura=partes[0][1];
+      const frente=Math.hypot((X-centro)*1.08,Y-altura);
+      const lado=X<78?1:2;
+      const codo=partes[lado+2];
+      const recorrido=Math.hypot(X-codo[0],Y-codo[1]);
+      const giroCara=.22+.008*(centro+16-X)+.002*(Y-altura);
+      const gesto=.305+(mano&&mano!==lado?.08:0)+.006*recorrido+.001*Y;
+      const apoyo=.57+(Y-82)*.003+.0009*Math.abs(X-80);
+      const torso=gesto+(apoyo-gesto)*ease((Y-69)/28);
+      const turno=giroCara+(torso-giroCara)*ease((frente-12)/11);
+      cambio[y*n+x]=ms*Math.min(.96,Math.max(.10,.48+(turno-.50)*1.41));
+    }
     function pintar(t){
-      if(t>=ms+45){g.putImageData(destino,0,0);return;}
+      if(t>=ms){g.putImageData(destino,0,0);return;}
       malla(t);
       const a=origen.data,b=destino.data,out=frame.data;
-      const fase=t/ms;
-      // Cambio de tinta escalonado. Cara primero, a continuación antebrazos.
-      // Las manos quedan visibles al pasar delante del torso.
-      const curva=new Float32Array(46);
-      for(let z=0;z<curva.length;z++)curva[z]=ease((fase-.255-.003*z)/.45);
       const fila=new Float32Array(m*4);
       for(let y=0,k=0;y<n;y++){
         const row=Math.floor(y/paso)*m*4,f=y%paso/paso;
@@ -219,14 +291,11 @@ const Firma=(()=>{
           const l=Math.floor(x/paso)*4,h=x%paso/paso;
           const ax=x+fila[l]*(1-h)+fila[l+4]*h,ay=y+fila[l+1]*(1-h)+fila[l+5]*h;
           const bx=x+fila[l+2]*(1-h)+fila[l+6]*h,by=y+fila[l+3]*(1-h)+fila[l+7]*h;
-          const mezcla=curva[Math.min(45,Math.max(0,(y*.22+x*.07-6)|0))];
-          if(!mezcla)dos.fill(0);else leer(b,bx,by,dos);
-          if(mezcla===1)uno.fill(0);else leer(a,ax,ay,uno);
-          const alpha=uno[3]*(1-mezcla)+dos[3]*mezcla;
-          // Reforzar el contorno al cambiar de postura.
-          out[k+3]=alpha+(255*ease(alpha/255)-alpha)*4*mezcla*(1-mezcla);
-          if(alpha<.5)continue;
-          for(let c=0;c<3;c++)out[k+c]=(uno[c]*(1-mezcla)+dos[c]*mezcla)/alpha;
+          const final=t>=cambio[k/4];
+          leer(final?b:a,final?bx:ax,final?by:ay,tinta);
+          out[k+3]=tinta[3];
+          if(tinta[3]<.5)continue;
+          for(let c=0;c<3;c++)out[k+c]=tinta[c]/tinta[3];
         }
       }
       g.putImageData(frame,0,0);
@@ -243,7 +312,7 @@ const Firma=(()=>{
         pintar(t);
       }
       last=now;
-      if(t<ms+45)raf=requestAnimationFrame(tick);
+      if(t<ms)raf=requestAnimationFrame(tick);
     }
     cv.hidden=false;fin.style.opacity='0';
     raf=requestAnimationFrame(tick);

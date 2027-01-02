@@ -1,10 +1,10 @@
 {
  "fecha":"2 de enero de 2027",
- "titulo":"B177 · De la guardia al saludo",
- "hecho":["Los doce parten de la guardia visible.","Las manos siguen arcos propios de cada pose.","Prueba adicional a ocho cuadros por segundo."],
- "ahora":"Validar en teléfono los cruces de manos y el abanico. Faltan la regresión completa, las franjas y siete hojas de La Fiera.",
- "probar":"Pulsa Iniciar con Pedrito, La Abuela y La Tía Evelyn. Observa las manos. Prueba Volver a mitad del gesto y vuelve a iniciar.",
+ "titulo":"B178 · Doce saludos sin fundido",
+ "hecho":["Un ritmo de confirmación para cada luchador.","Jané alza el puño. El Toño lo lleva al pecho.","Prueba de dos tintas para detectar fundidos."],
+ "ahora":"Validar manos y expresiones en teléfono. Quedan las franjas, siete hojas de La Fiera y la regresión completa.",
+ "probar":"Inicia con Jané y El Toño. Compara miradas y puños. Revisa el abanico de La Abuela y las manos de Pedrito.",
  "enlace":"https://18-z.vercel.app/",
  "boton":"VER PRODUCCIÓN",
- "pausa":"B177 en revisión. El dominio principal sigue en B170."
+ "pausa":"B178 en revisión. El dominio principal sigue en B170."
 }

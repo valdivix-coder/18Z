@@ -50,6 +50,36 @@ async def main():
             await pg.evaluate("saludoRuta.decode()")
             await pg.evaluate("p1Sprite.decode()")
             await pg.wait_for_function("!guardia.hidden")
+            # Dos tintas planas. Cualquier píxel violeta revela un fundido
+            # aunque los valores de continuidad y la duración sean correctos.
+            tintas=await pg.evaluate("""id=>{
+              const raf=window.requestAnimationFrame,q=[],g=guardia.getContext('2d');
+              const copia=g.getImageData(0,0,guardia.width,guardia.height);
+              const fin=document.createElement('canvas');fin.width=fin.height=320;
+              const f=fin.getContext('2d');f.fillStyle='blue';f.fillRect(0,0,320,320);
+              let cancelar,ambos=false;
+              try{
+                g.save();g.fillStyle='red';g.fillRect(0,0,guardia.width,guardia.height);
+                window.requestAnimationFrame=fn=>q.push(fn);
+                cancelar=Firma.enlace(id,fin);
+                const t=performance.now();
+                for(let k=1;k<=13;k++){
+                  q.splice(0).forEach(fn=>fn(t+40*k));
+                  const d=pasoSaludo.getContext('2d').getImageData(100,30,120,240).data;
+                  let rojo=false,azul=false;
+                  for(let i=0;i<d.length;i+=4){
+                    if(d[i]>0&&d[i+2]>0)return false;
+                    rojo||=d[i]===255;azul||=d[i+2]===255;
+                  }
+                  ambos||=rojo&&azul;
+                }
+                return ambos;
+              }finally{
+                cancelar?.();g.restore();g.putImageData(copia,0,0);
+                window.requestAnimationFrame=raf;
+              }
+            }""",ident)
+            ok(tintas,ident+" cambia por zonas sin mezclar las dos tintas")
             # Usar cuadros virtuales solo dentro de esta tarea síncrona. Leer la
             # superficie dibujada, no inferir continuidad a partir del reloj.
             curva=await pg.evaluate("""()=>{
@@ -105,7 +135,7 @@ async def main():
               return [SEL.abierta,guardia.hidden,p1Sprite.hidden,!saludoRuta.hidden,
                 saludoRuta.currentSrc.split('/').pop(),document.getElementById('pg-sel').dataset.saludando,inicios.length];
             }""")
-            ok(estado==[True,True,True,True,'saludo-'+ident+('-02.webp' if ident=='pedrito' else '-01.webp'),ident,0],
+            ok(estado==[True,True,True,True,'saludo-'+ident+('-02.webp' if ident in ('pedrito','soajane','eltono') else '-01.webp'),ident,0],
                ident+" confirma una vez y no cambia de retrato",estado)
             await pg.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))")
             ok(await pg.evaluate("SEL.abierta && saludoRuta.hidden && !p1Sprite.hidden && !inicios.length"),
