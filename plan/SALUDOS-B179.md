@@ -27,7 +27,7 @@ Ninguna prueba lo veía: medían cuánto cambiaba la imagen, no si quedaba una p
 4. Cuando hay que pasar de un dibujo a otro **se cambia la pieza completa en un cuadro**, con las articulaciones en el mismo lugar. Cada pieza cambia en un cuadro distinto (`CAMBIA`). Nunca se suman dos tintas.
 5. Entre la cara de la guardia y la del saludo hay una tercera, ya dibujada: `arte/entregas/<id>/gestos.png`. Ojos, nariz, boca y mentón de las tres se llevan al mismo sitio antes del cambio.
 6. `hornear.py` escribe la hoja (`paso-<id>-01.webp`, 40 cuadros de 440 px, 50 por segundo durante el gesto), el saludo final (`saludo-<id>-03.webp`) y la tabla `PASOS` de `identidad.js`.
-7. `Firma.pasos` parte desde la guardia visible: toma el desplazamiento de ese instante y lo suelta en 200 ms. Si la hoja no llegó, usa `Firma.enlace` (B178).
+7. `Firma.pasos` parte desde la guardia visible: toma el desplazamiento de ese instante y lo suelta en 200 ms. Si la hoja no llegó, desde la [B180](SALUDOS-B180.md) hay un corte limpio a la pose final.
 
 | Luchador | Lo propio |
 |---|---|
@@ -70,5 +70,5 @@ Comparación de cuadros: [B178 arriba, B179 abajo](../arte/entregas/seleccion-2/
 ## Límites que quedan
 
 - Las mangas de La Abuela salen de un saludo de 382 px de alto, menos nítido que su guardia. Ver el [encargo para Codex](../arte/ENCARGO-12.md).
-- Los otros ocho siguen con la malla de la B178 y sus defectos. Es la B180. Todos tienen `gestos.png` menos El Boris.
+- Los otros ocho se resolvieron en la [B180](SALUDOS-B180.md).
 - Falta mirarlo en un teléfono.

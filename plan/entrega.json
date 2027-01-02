@@ -1,14 +1,14 @@
 {
  "fecha": "2 de enero de 2027",
- "titulo": "B179 · Cuatro saludos por capas",
+ "titulo": "B180 · Los doce saludos por capas",
  "hecho": [
-  "La Abuela, Pedrito, Jané y El Toño se mueven enteros.",
-  "Caras intermedias ya dibujadas entre guardia y saludo.",
-  "104 controles nuevos: una figura por cuadro, pies quietos."
+  "Los doce luchadores saludan enteros, con pies quietos.",
+  "Cada uno con su gesto, su ritmo y su cara.",
+  "Se corrigió un salto de cuadros en el reloj."
  ],
- "ahora": "Espera tu revisión en el teléfono. Los otros ocho siguen con el método de la B178.",
- "probar": "Inicia una campaña nueva con cada uno de los cuatro. Mira el abanico, las palmas y los dos puños.",
+ "ahora": "Espera tu revisión en el teléfono. La luz y el sonido de la escena son la B181.",
+ "probar": "Inicia una campaña nueva con cada luchador. Mira las manos, la cara y los pies.",
  "enlace": "https://github.com/valdivix-coder/18Z/pull/1",
  "boton": "VER EL PR",
- "pausa": "B179 en revisión. El dominio principal sigue en B170."
+ "pausa": "B180 en revisión. El dominio principal sigue en B170."
 }

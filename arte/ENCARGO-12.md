@@ -1,6 +1,6 @@
 # Encargo nº 12 · Dibujos que faltan para los saludos del selector
 
-Para Codex. Nada de esto bloquea la B179: mejora lo que ya se mueve y prepara la B180. Método en [SALUDOS-B179](../plan/SALUDOS-B179.md).
+Para Codex. Nada de esto bloquea los saludos: la B180 ya mueve a los doce. Mejora lo que hay. Método en [SALUDOS-B179](../plan/SALUDOS-B179.md).
 
 **Común a todo.** PNG con transparencia real, sin halo ni sombra en el piso. Línea negra y volumen iguales a `assets/p-<id>.webp`. Figura de pies a cabeza en 1.504 px de alto. Las suelas, en los mismos puntos que la guardia. No cambiar rostro, ropa ni colores.
 

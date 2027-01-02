@@ -12,7 +12,7 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 
 **B166:** la intro animada está en el juego. Van 22 de 38: **58 %**.
 
-**B179 en revisión** · 23 de 38 tareas (61 %). Cuatro de los doce saludos ya se mueven por capas. La selección se cuenta una sola vez. El control de teléfono físico sigue en 5.3.
+**B180 en revisión** · 23 de 38 tareas (61 %). Los doce saludos se mueven por capas. La selección se cuenta una sola vez. El control de teléfono físico sigue en 5.3.
 
 ## Fase 1 · Intro y portada
 
@@ -35,7 +35,7 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 | 2.1 La Soa Jané ✓ B159 · 2.2 El Papito ✓ B160 · 2.3 La Abuela ✓ B162 · 2.4 La Fiera ✓ B163 | Pelean, usan las seis armas, lanzan su poder y comentan las veinte páginas |
 | 2.5 Franjas de poder · **sigue** | Al cargar el poder entra una franja con el retrato y el nombre, 0,6 segundos, sin tapar la pelea. Hay seis entregadas (`arte/entregas/franjas-poderes.json`): La Mon, Falsate, El Toño y Pedrito aprobadas; Tatán aprobado con los billetes en pesos y La Tía Evelyn pendiente de confirmación. Faltan seis |
 | 2.6 El rostro de La Fiera | Se reconoce a quien caricaturiza, en sus 29 cabezas. Se ajustó la selección. Faltan siete hojas del [encargo nº 10](../arte/ENCARGO-10.md) |
-| 2.7 La pantalla de selección ✓ B174 · ajuste B179 | Doce retratos, apoyos individuales y doce saludos de 1,1 s al iniciar ruta. Al continuar se omite la pose |
+| 2.7 La pantalla de selección ✓ B174 · ajuste B180 | Doce retratos, apoyos individuales y doce saludos de 1,1 s al iniciar ruta. Al continuar se omite la pose |
 | 2.8 Repaso del elenco | Esquiva, agarre, caída y levantada sin saltos entre un dibujo y otro, en los doce |
 
 La receta está en [LUCHADORES.md](LUCHADORES.md).
@@ -66,7 +66,7 @@ La receta está en [LUCHADORES.md](LUCHADORES.md).
 |---|---|
 | 5.1 Revisión de todo | Una lista de lo que se ve bajo el nivel del resto, con captura y lugar |
 | 5.2 El encargo final | Un solo documento para el ilustrador con lo que salga de 5.1 |
-| 5.3 Teléfono real | Simón confirmó la presentación de B174. Falta validar B179 y ejecutar «Medir este teléfono» durante tres minutos |
+| 5.3 Teléfono real | Simón confirmó la presentación de B174. Falta validar B180 y ejecutar «Medir este teléfono» durante tres minutos |
 
 ## El arte del ilustrador
 
@@ -79,7 +79,7 @@ La receta está en [LUCHADORES.md](LUCHADORES.md).
 | Billetes de Tatán en pesos | 2 hojas aprobadas, falta integrar |
 | Encargo 10, el rostro de La Fiera | Muestra aprobada para el selector. Faltan 7 hojas para el resto del juego |
 | Encargo 8, la selección | 6 capas montadas y 1 muestra de referencia. Además, 12 retratos, 12 saludos, 2 variantes de cuerpo y detalle del pañal |
-| Saludos por capas (B179) | 4 de 12 con hoja de paso: `paso-abuela`, `paso-pedrito`, `paso-soajane`, `paso-eltono`, 40 cuadros cada una |
+| Saludos por capas (B180) | 12 de 12 con hoja de paso, `paso-<id>-01`, 40 cuadros cada una |
 | Gestos de El Boris | Pedidos en el [encargo nº 12](../arte/ENCARGO-12.md). 4 caras |
 
 ## Pendiente, por decisión de Simón
