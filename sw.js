@@ -47,8 +47,8 @@
    que ya estaban abiertas siguen leyendo del suyo, que se conserva
    mientras quede una viva, y cada pagina que se abre recibe el nuevo.
    =================================================================== */
-var BUILD = "179";
-var SELLO = "432562392297";   /* huella del armazon, ver herramientas/sellar.py */
+var BUILD = "180";
+var SELLO = "af19fa923549";   /* huella del armazon, ver herramientas/sellar.py */
 var CACHE = "z18-" + BUILD;
 
 /* La portada debe seguir visible si la primera apertura tras actualizar
@@ -95,16 +95,16 @@ var ARMAZON = [
   "assets/selector/p-papito-01.webp",
   "assets/selector/abuela-01.webp",
   "assets/selector/saludo-abuela-03.webp",
-  "assets/selector/saludo-fiera-01.webp",
-  "assets/selector/saludo-papito-01.webp",
+  "assets/selector/saludo-fiera-03.webp",
+  "assets/selector/saludo-papito-03.webp",
   "assets/selector/saludo-pedrito-03.webp",
-  "assets/selector/saludo-tatan-01.webp",
-  "assets/selector/saludo-lamami-01.webp",
-  "assets/selector/saludo-lamon-01.webp",
-  "assets/selector/saludo-elboris-01.webp",
-  "assets/selector/saludo-falzate-01.webp",
+  "assets/selector/saludo-tatan-03.webp",
+  "assets/selector/saludo-lamami-03.webp",
+  "assets/selector/saludo-lamon-03.webp",
+  "assets/selector/saludo-elboris-03.webp",
+  "assets/selector/saludo-falzate-03.webp",
   "assets/selector/saludo-eltono-03.webp",
-  "assets/selector/saludo-tiaevelyn-01.webp",
+  "assets/selector/saludo-tiaevelyn-03.webp",
   "assets/selector/saludo-soajane-03.webp",
   "assets/selector/casilla-01.webp",
   "assets/selector/elboris-01.webp",

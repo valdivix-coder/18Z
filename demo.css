@@ -83,9 +83,7 @@
 #pg-sel[data-hero=abuela] #p1Box{--izq:-73px;--der:70px;--fondo-i:0px}
 #pg-sel[data-hero=falzate] #p1Box{--izq:-77px;--der:71px;--fondo-i:2px}
 #pg-sel[data-hero=fiera] #p1Box{--izq:-76px;--der:65px;--fondo-i:6px;--fondo-d:6px;top:86px}
-#pg-sel[data-saludando=fiera] #p1Box{--fondo-i:1px;--fondo-d:1px;top:81px}
 #pg-sel[data-hero=lamami] #p1Box{--izq:-85px;--der:82px;--fondo-i:0px;--fondo-d:7px}
-#pg-sel[data-saludando=lamami] #p1Box{--fondo-d:2px}
 #pg-sel[data-hero=lamon] #p1Box{--izq:-94px;--der:93px;--fondo-i:2px}
 #pg-sel[data-hero=papito] #p1Box{--izq:-78px;--der:72px}
 #pg-sel[data-hero=pedrito] #p1Box{--izq:-93px;--der:95px;--fondo-i:13px;top:86px}

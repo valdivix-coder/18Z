@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from motor import *
 from PIL import Image
 
-ELENCO = ['abuela', 'pedrito', 'soajane', 'eltono']
+ELENCO = ['abuela', 'pedrito', 'soajane', 'eltono', 'falzate', 'elboris', 'lamami', 'fiera', 'lamon', 'papito', 'tatan', 'tiaevelyn']
 VERSION, SALUDO = '01', '03'
 ALTO = 440
 COLS = 8

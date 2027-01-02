@@ -1,5 +1,5 @@
 // Hojas de paso del selector (B179). La tabla la escribe herramientas/saludos/hornear.py.
-const PASOS={"alto":440,"cols":8,"t":[0,20,40,60,80,100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400,420,440,460,480,500,520,540,560,580,600,630,660,685,710,770,830,890,950,1010],"figura":{"abuela":[70,296],"pedrito":[42,356],"soajane":[68,303],"eltono":[65,310]}};
+const PASOS={"alto":440,"cols":8,"t":[0,20,40,60,80,100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400,420,440,460,480,500,520,540,560,580,600,630,660,685,710,770,830,890,950,1010],"figura":{"abuela":[70,296],"pedrito":[42,356],"soajane":[68,303],"eltono":[65,310],"falzate":[73,294],"elboris":[65,310],"lamami":[63,314],"fiera":[73,295],"lamon":[40,360],"papito":[75,291],"tatan":[29,382],"tiaevelyn":[89,262]}};
 // Firma visual y sonora. Un único reloj para la postura seleccionada.
 const Firma=(()=>{
   let timer,version=0,desfase=null,campo=null;
@@ -336,7 +336,7 @@ const Firma=(()=>{
   function pasos(id,fin,hoja){
     const f=PASOS.figura?.[id];
     if(!f||!hoja?.width)return null;
-    const cv=$('pasoSaludo'),n=PASOS.alto,[x0,w]=f,tt=PASOS.t,cols=PASOS.cols;
+    const cv=$('pasoSaludo'),figura=$('p1Sprite'),n=PASOS.alto,[x0,w]=f,tt=PASOS.t,cols=PASOS.cols;
     const g=cv.getContext('2d',{willReadFrequently:true});
     if(!g)return null;
     cv.width=cv.height=n;
@@ -348,6 +348,11 @@ const Firma=(()=>{
     const pon=(c,k,lado)=>{
       const e=lado/n;
       c.clearRect(0,0,lado,lado);
+      // El primer cuadro sale del mismo retrato que pinta la guardia, no de su copia en la hoja.
+      if(!k&&figura.naturalWidth){
+        const a=Math.round(lado*figura.naturalWidth/figura.naturalHeight);
+        c.drawImage(figura,(lado-a)/2|0,0,a,lado);return;
+      }
       c.drawImage(hoja,k%cols*w,Math.floor(k/cols)*n,w,n,x0*e,0,w*e,lado);
     };
     function balanceo(k,fuerza){

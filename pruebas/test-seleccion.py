@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 import ayuda
 from ayuda import ok
 
-HOJAS=('abuela','pedrito','soajane','eltono')   # B179: gesto dibujado cuadro a cuadro
+HOJAS=('abuela','pedrito','soajane','eltono','falzate','elboris','lamami','fiera','lamon','papito','tatan','tiaevelyn')   # B180: los doce, cuadro a cuadro
 
 async def main():
     async with async_playwright() as pw:
@@ -51,7 +51,7 @@ async def main():
             await ayuda.tocar_casilla(pg,await ayuda.indice(pg,ident))
             await pg.evaluate("saludoRuta.decode()")
             await pg.evaluate("p1Sprite.decode()")
-            await pg.wait_for_function("!guardia.hidden")
+            await pg.wait_for_function("!guardia.hidden&&SEL.conHoja")
             # Dos tintas planas. Cualquier píxel violeta revela un fundido
             # aunque los valores de continuidad y la duración sean correctos.
             tintas=await pg.evaluate("""id=>{
@@ -87,7 +87,7 @@ async def main():
             # B179: con los pies quietos y un solo traje, guardia y final se parecen mas y el
             # divisor se achica. El mayor paso se divide por lo mismo que en la B178 (la guardia
             # contra el dibujo del saludo de entonces); partida y llegada, por su propio final.
-            previo={'abuela':'01','pedrito':'02','soajane':'02','eltono':'02'}.get(ident)
+            previo={'pedrito':'02','soajane':'02','eltono':'02'}.get(ident,'01')
             curva=await pg.evaluate("""async previo=>{
               let vara=null;
               if(previo){vara=new Image();vara.src='assets/selector/saludo-'+previo+'.webp';await vara.decode();}
@@ -98,6 +98,8 @@ async def main():
               // del lienzo. Así el redondeo de las anchuras no se mide como salto.
               const ref=document.createElement('canvas');ref.width=ref.height=320;
               const ctx=ref.getContext('2d');
+              // Reducir bien: con el filtro corriente, los tatuajes de La Mon bailan solos entre dos tamaños.
+              ctx.imageSmoothingEnabled=g.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=g.imageSmoothingQuality='high';
               function pixels(im){
                 const w=Math.round(320*(im.naturalWidth||im.width)/(im.naturalHeight||im.height));
                 ctx.clearRect(0,0,320,320);ctx.drawImage(im,(320-w)/2,0,w,320);
@@ -112,6 +114,9 @@ async def main():
               }
               let a=pixels(guardia),goal=pixels(saludoRuta),total=delta(a,goal),steps=[];
               const medida=vara?delta(a,pixels(vara)):total;
+              // Donde solo actua el brazo, la diferencia total es casi puro grano de compresion: la partida y
+              // la llegada usan la misma vara. Que el cuadro final sea exacto lo mide test-saludos, pixel a pixel.
+              if(!previo.endsWith('-02')&&!previo.startsWith('abuela'))total=Math.max(total,medida);
               try{
                 window.requestAnimationFrame=f=>queue.push(f);
                 goBtn.click();

@@ -41,6 +41,7 @@ def suelas(al):
 
 
 def hojas():
+    ok(len(PASOS['figura']) == 12, "los doce tienen su hoja", list(PASOS['figura']))
     ok(len(T) >= 30 and T[0] == 0 and all(b > a for a, b in zip(T, T[1:])), "los tiempos van en orden", T)
     ok(max(b - a for a, b in zip(T, T[1:]) if b <= 600) <= 20, "durante el gesto hay al menos 50 dibujos por segundo", T)
     ok(700 <= T[-1] < 1100, "el ultimo cuadro cabe en la confirmacion", T[-1])
@@ -112,10 +113,11 @@ async def main():
         await ayuda.al_titulo(pg, 500)
         await ayuda.a_seleccion(pg, 500)
         await pg.evaluate("window.inicios=[];window.abrirReal=Arena.open;Arena.open=(h,r)=>inicios.push(h.id);window.Pasa0=Firma.pasos;window.usos=[];Firma.pasos=(...a)=>{const r=Pasa0(...a);usos.push(!!r);return r};void 0")
-        async def elige(i):
+        async def elige(i, sin_red=None):
             await ayuda.tocar_casilla(pg, await ayuda.indice(pg, i))
             await pg.evaluate("saludoRuta.decode()")
             await pg.wait_for_function("!guardia.hidden")
+            if i != sin_red: await pg.wait_for_function("SEL.conHoja")
             await pg.wait_for_timeout(700)
         for i in PASOS['figura']:
             await elige(i)
@@ -164,16 +166,12 @@ async def main():
         await pg.wait_for_function("inicios.length>0", timeout=5000)
         await pg.wait_for_timeout(300)
         ok(await pg.evaluate("inicios.join()") == 'soajane', "al volver termina y entra una sola vez", await pg.evaluate("inicios"))
-        # quien no tiene hoja sigue con el gesto anterior, y sin hoja descargada tambien se juega
+        # sin hoja descargada tambien se juega: cambia limpio a la pose final
         await pg.evaluate("SEL.entrar(true);usos.length=0")
-        await elige('tatan')
-        await pg.evaluate("goBtn.click()")
-        ok(await pg.evaluate("!pasoSaludo.hidden&&!usos.length"), "Tatán conserva su saludo de la B178")
-        await pg.evaluate(FUERA)
         await pg.route('**/paso-abuela-01.webp', lambda r: r.abort())
-        await elige('abuela')
+        await elige('abuela', 'abuela')
         await pg.evaluate("goBtn.click()")
-        ok(await pg.evaluate("!pasoSaludo.hidden&&document.getElementById('pg-sel').dataset.saludando==='abuela'"), "sin la hoja, el gesto de respaldo")
+        ok(await pg.evaluate("pasoSaludo.hidden&&guardia.hidden&&!saludoRuta.hidden&&getComputedStyle(saludoRuta).opacity==='1'&&document.getElementById('pg-sel').dataset.saludando==='abuela'"), "sin la hoja va directo a la pose, sin malla")
         await pg.evaluate(FUERA)
         await pg.evaluate("Arena.open=abrirReal;Firma.pasos=Pasa0;void 0")
         ok(not [e for e in errores if 'paso-abuela' not in str(e) and 'ERR_FAILED' not in str(e)], "sin errores", errores)
