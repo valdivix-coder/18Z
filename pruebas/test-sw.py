@@ -177,7 +177,7 @@ async def main():
                       "/assets/selector/saludo-abuela-01.webp",
                       "/assets/selector/saludo-fiera-01.webp",
                       "/assets/selector/saludo-papito-01.webp",
-                      "/assets/selector/saludo-pedrito-01.webp",
+                      "/assets/selector/saludo-pedrito-02.webp",
                       "/assets/selector/saludo-tatan-01.webp",
                       "/assets/selector/saludo-lamami-01.webp",
                       "/assets/selector/saludo-lamon-01.webp",

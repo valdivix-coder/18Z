@@ -34,7 +34,7 @@ import ayuda
 from ayuda import ok
 
 MUESTRAS = 64
-PASO_MS = 70          # ~14 Hz, por encima de los 24 fps del dibujo no hace falta
+PASO_MS = 70          # ~14 Hz, para seguir las curvas, sin imponer frecuencia al navegador
 CICLO = 1.92
 
 
@@ -118,14 +118,23 @@ async def main():
               slots.children[i].click();
               await p1Sprite.decode();
               const fotos=[];
+              let suelas=null, estables=true;
               for(let j=0;j<4;j++){
                 await new Promise(r=>setTimeout(r,95));
-                if(!guardia.hidden)fotos.push(guardia.toDataURL());
+                if(!guardia.hidden){
+                  fotos.push(guardia.toDataURL());
+                  const y=Math.ceil(guardia.height*.87);
+                  const d=guardia.getContext('2d').getImageData(0,y,guardia.width,guardia.height-y).data;
+                  if(!suelas)suelas=d;
+                  else if(d.length!==suelas.length||!d.every((z,k)=>z===suelas[k]))estables=false;
+                }
               }
-              return [p1Sprite.getAttribute('src'),fotos.length,new Set(fotos).size];
+              return [p1Sprite.getAttribute('src'),fotos.length,new Set(fotos).size,estables&&!!suelas&&suelas.some((z,k)=>k%4===3&&z>160)];
             }""", i)
             ok(muestra[0] == f'assets/p-{personaje}.webp' and muestra[1] == 4 and muestra[2] > 1,
                f'{personaje} · figura propia y guardia activa', muestra)
+
+            ok(muestra[3],f"{personaje} · las suelas no se deslizan durante la guardia",muestra)
 
         ok(not errores, "sin errores de JavaScript", errores[:2])
         await b.close()

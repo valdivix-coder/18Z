@@ -1,5 +1,11 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B175 · Guardia y confirmación en revisión.** Partir de arte/selector-8c-cierre. [Arte y comparativa de Pedrito](https://github.com/valdivix-coder/18Z/tree/0a96a7a/arte/entregas/seleccion-2/8C-04). Reemplaza el tiempo y el saludo de Pedrito de B174.
+
+- En identidad.js, la cadera inicia el traslado, los hombros compensan y las manos siguen. La base de los pies queda fija. En demo.css cada sombra se ajusta al calzado. Se revisaron las doce poses a 844 × 390 y a Pedrito y Falsate también a 640 × 360 y 1280 × 720.
+- En inicio.html, la confirmación sostiene una pose durante 1100 ms visibles, con luz de escenario y botón de elección. Volver cancela, ocultar pausa y un segundo toque no vuelve a iniciar. Se omite al continuar, con movimiento reducido o sin la imagen. Pedrito usa saludo-pedrito-02.webp en la caché.
+- En Chromium el inicio de Pedrito pasó de 482 a 1103 ms. Guardia, selección, caché y arte patrio pasaron 31, 186, 89 y 30 comprobaciones. Falta certificar la regresión general y verificar la fluidez de B175 en dispositivo. Simón vio bien la presentación anterior en teléfono. Eso no sustituye la medición de tres minutos. No contar 2.7 dos veces. Sigue 2.5.
+
 **B174 · Selector y saludos.** El encargo 8 ya tiene en juego las seis capas de la tarima, la grilla de doce, retratos y doce saludos individuales. La muestra general solo se usa como referencia. El original y la comparación de El Boris quedaron en [8C-03](https://github.com/valdivix-coder/18Z/tree/6b830b3/arte/entregas/seleccion-2/8C-03). Para editar, partir del juego B174 y traer solo el arte que corresponda.
 
 - Las caras se preparan al llegar a la portada, después de la intro. Al iniciar una ruta nueva se muestra la pose fija durante 480 ms. Volver cancela, un segundo toque no duplica el inicio y ocultar la pestaña pausa la espera. Al reanudar, con movimiento reducido o sin imagen disponible, el juego entra de inmediato.

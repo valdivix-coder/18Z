@@ -76,10 +76,30 @@
 #p1NameTxt{max-width:67%;white-space:nowrap}
 #tarima{position:absolute;left:65.85%;top:312px;width:30.8%;height:150px;background:url(assets/selector/plataforma-01.webp) center/100% 100% no-repeat}
 #brasa{position:absolute;inset:0;background:url(assets/selector/plataforma-luz-01.webp) 100% 0/400% 100% no-repeat}
-#pg-sel #p1Box{position:absolute;left:65%;top:72px;height:274px;width:var(--lado);display:flex;justify-content:center}
-#pg-sel[data-hero=fiera] #p1Box{transform:translateY(4px)}
-#p1Box:after{content:"";position:absolute;bottom:-8px;width:100%;height:20px;z-index:-1;
- background:radial-gradient(ellipse 11% 36% at 31% 50%,#150917e6,transparent),radial-gradient(ellipse 11% 36% at 69% 50%,#150917e6,transparent)}
+/* Apoyo sobre las tablas, en coordenadas de la figura de 274 px.
+   El centro y la profundidad de cada sombra siguen la suela de su bota. */
+#pg-sel #p1Box{position:absolute;left:65%;top:81px;height:274px;width:var(--lado);display:flex;justify-content:center;
+ --izq:-81px;--der:80px;--fondo-i:5px;--fondo-d:0px}
+#pg-sel[data-hero=abuela] #p1Box{--izq:-73px;--der:70px;--fondo-i:0px}
+#pg-sel[data-saludando=abuela] #p1Box{--izq:-92px;--der:81px}
+#pg-sel[data-hero=falzate] #p1Box{--izq:-77px;--der:71px;--fondo-i:2px}
+#pg-sel[data-hero=fiera] #p1Box{--izq:-76px;--der:65px;--fondo-i:6px;--fondo-d:6px;top:86px}
+#pg-sel[data-saludando=fiera] #p1Box{--fondo-i:1px;--fondo-d:1px;top:81px}
+#pg-sel[data-hero=lamami] #p1Box{--izq:-85px;--der:82px;--fondo-i:0px;--fondo-d:7px}
+#pg-sel[data-saludando=lamami] #p1Box{--fondo-d:2px}
+#pg-sel[data-hero=lamon] #p1Box{--izq:-94px;--der:93px;--fondo-i:2px}
+#pg-sel[data-hero=papito] #p1Box{--izq:-78px;--der:72px}
+#pg-sel[data-hero=pedrito] #p1Box{--izq:-93px;--der:95px;--fondo-i:13px;top:86px}
+#pg-sel[data-hero=soajane] #p1Box{--izq:-78px;--der:67px;--fondo-i:1px}
+#pg-sel[data-hero=tatan] #p1Box{--izq:-100px;--der:98px;--fondo-i:3px}
+#pg-sel[data-hero=tiaevelyn] #p1Box{--izq:-58px;--der:70px;--fondo-i:18px;top:86px}
+#p1Box:before,#p1Box:after{content:"";position:absolute;width:66px;height:14px;z-index:-1;
+ background:radial-gradient(ellipse closest-side,#120818ed 10%,#17091bb0 52%,transparent)}
+#p1Box:before{left:calc(50% + var(--izq) - 33px);bottom:calc(var(--fondo-i) - 6px)}
+#p1Box:after{left:calc(50% + var(--der) - 33px);bottom:calc(var(--fondo-d) - 6px)}
+#pg-sel[data-saludando] #tarima:after{content:"";position:absolute;inset:0 6% 50%;
+ background:radial-gradient(ellipse closest-side,#ffdc7266,transparent);animation:confirmarLuz .55s ease-out both}
+@keyframes confirmarLuz{from{opacity:1;transform:scale(.55)}to{opacity:.15;transform:scale(1)}}
 #p1Sprite,#saludoRuta{height:100%;object-fit:contain;filter:drop-shadow(0 4px 2px #090619)}
 #pg-sel #goBtn,#available{top:456px;background-position:center center;padding:0 2% 0 2%;font-size:22px;white-space:nowrap}
 #pg-sel[data-saludando] #goBtn,#pg-sel #goBtn:active{background-position:center bottom}

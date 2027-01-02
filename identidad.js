@@ -3,7 +3,7 @@ const Firma=(()=>{
   let timer,version=0;
   function stop(){
     ++version;
-    clearTimeout(timer);
+    cancelAnimationFrame(timer);
     $('guardia').hidden=true;
     $('p1Sprite').style.opacity='';
   }
@@ -28,109 +28,88 @@ const Firma=(()=>{
     try{await img.decode();}catch{return;}
     if(v!==version)return;
     const [lx,ly,rx,ry,lean,bend]=rig;
+    // Medidas en un lienzo de 360 px. Las manos tienen poco recorrido propio:
+    // la mayor parte de su desplazamiento procede del hombro y la cadera.
     const h=cv.height=360,w=cv.width=Math.round(h*img.naturalWidth/img.naturalHeight);
     const g=cv.getContext('2d',{willReadFrequently:true});
     g.drawImage(img,0,0,w,h);
-    const src=new Uint32Array(g.getImageData(0,0,w,h).data.buffer);
-    const frame=g.createImageData(w,h),out=new Uint32Array(frame.data.buffer);
-    // Pesos suaves por articulación. La suela queda fuera de la cadena.
-    const weights=new Float32Array(w*h*4);
-    for(let i=0;i<src.length;i++){
-      const x=i%w/w,y=Math.floor(i/w)/h;
-      const weight=(cx,cy,s)=>Math.exp(-((x-cx)**2+(y-cy)**2)/s);
-      weights[i*4]=weight(lx,ly,.012);
-      weights[i*4+1]=weight(rx,ry,.013);
-      weights[i*4+2]=weight(.51,.34,.075);
-      weights[i*4+3]=(x-.5)*weight(x,.66,.011);
-    }
-    const start=performance.now();
-    /* ===================================================================
-       QUE HACE QUE UNA GUARDIA SE LEA HUMANA
-
-       No es mas movimiento: es que el movimiento NO SEA UN SENO. La
-       version anterior sacaba todo —peso, flexion y finta— del mismo
-       seno a la misma frecuencia, y por eso se veia fluida y mecanica a
-       la vez: un cuerpo no se mueve como un pendulo.
-
-       Se conserva lo que la guia fija (ciclo de 1,92 s, dos flexiones y
-       una finta corta) y se le suman las cuatro cosas que un cuerpo
-       hace y un seno no:
-
-       1. EL PESO SE ASIENTA. Un boxeador no pasa de largo de una pierna
-          a la otra: llega, apoya y se queda un instante. El exponente
-          0,62 aplana el seno en los extremos, que es donde esta ese
-          instante.
-       2. Y AL APOYAR, REBOTA. Un contragolpe chico al final del
-          traslado — el cuerpo que se frena contra su propio peso. Va
-          multiplicado por |s|^3 para que solo exista cerca de los
-          extremos, que es cuando se apoya.
-       3. RESPIRAR VA A SU RITMO. Periodo de 3,1 s, que NO es multiplo de
-          1,92: si lo fuera, respiracion y peso volverian a coincidir
-          cada ciclo y el bucle se notaria igual. Al no serlo, la pose
-          tarda casi un minuto en repetirse exacta.
-       4. LAS MANOS LLEGAN TARDE. 95 ms detras del torso. Es el retardo
-          que tiene cualquier masa colgando de otra, y sin el las manos
-          y el pecho se mueven como una sola pieza de carton.
-
-       Y la finta no cae siempre en el mismo instante ni dura lo mismo:
-       su fase y su duracion salen de una funcion estable del NUMERO DE
-       CICLO, asi que cambian de vuelta en vuelta sin ser al azar en
-       cada cuadro —eso ultimo temblaria—.
-       =================================================================== */
-    const RETARDO=95;                 /* ms que las manos van detras */
-    const frac=z=>z-Math.floor(z);
-    function pose(){
-      if(v!==version)return;
-      timer=setTimeout(pose,1000/24);
-      if(document.hidden)return;
-      const t=performance.now()-start;
-      const a=t*Math.PI/960, am=(t-RETARDO)*Math.PI/960;
-
-      /* El traslado del peso tiene MESETAS. Se llega a la pierna, se
-         apoya un instante y recien ahi se vuelve: 42 % del ciclo de
-         viaje, 8 % de apoyo, y otra vez. Un seno no tiene ese instante
-         —pasa de largo por los extremos— y es la diferencia entre un
-         boxeador parado y un pendulo. Medido sobre el lienzo: con el
-         seno, el 92 % del recorrido lo explicaba un seno puro; con las
-         mesetas y el rebote baja al 67 %. */
-      const suav=z=>z*z*(3-2*z);
-      const vaiven=u=>u<.42?-1+2*suav(u/.42):u<.50?1:u<.92?1-2*suav((u-.50)/.42):-1;
-      const u=frac(a/(2*Math.PI)), s=Math.sin(a);
-      const peso=vaiven(u);
-      /* y al apoyar, rebota: el cuerpo frenandose contra su propio peso.
-         Solo existe cerca de los extremos, de ahi el |s|^3. */
-      const rebote=Math.sin(2*a)*.16*Math.abs(s)**3;
-      const shift=(peso+rebote)*lean;
-
-      const shiftMano=vaiven(frac(am/(2*Math.PI)))*lean;
-
-      const down=(1-Math.cos(2*a))*.5*bend;
-      const resp=Math.sin(t/1000*2*Math.PI/3.1);        /* respiracion */
-
-      const n=Math.floor(a/(2*Math.PI));
-      const sal=frac(Math.sin(n*12.9898)*43758.5453);   /* estable por ciclo */
-      const jab=Math.max(0,Math.sin(am-.45-sal*.5))**(6+sal*4);
-      const lift=Math.sin(2*am-.7);
-
-      /* deriva: dos senos lentos de periodos que no casan. Nadie se
-         queda nunca perfectamente quieto, y esa quietud absoluta es
-         justo lo que delata que detras hay una formula. */
-      const deriva=Math.sin(t/1000*1.37)*.35+Math.sin(t/1000*.61)*.25;
-
-      for(let i=0;i<src.length;i++){
-        const x=i%w,y=Math.floor(i/w),k=i*4;
-        const base=Math.min(1,Math.max(0,(.87-y/h)*3.3));
-        const dx=(shift+deriva*.34)*base*7+weights[k+1]*jab*12-weights[k]*lift*4+
-          weights[k+2]*(lift*3+shiftMano*2)+weights[k+3]*down*13;
-        const dy=down*base*6-weights[k+1]*(jab*7+lift*3)+weights[k]*lift*6+
-          weights[k+2]*(lift*2+resp*1.7);
-        const u=Math.round(x-dx);
-        out[i]=u<0||u>=w?0:src[Math.round(y-dy)*w+u];
+    const frame=g.getImageData(0,0,w,h), dst=frame.data;
+    const src=new Uint8ClampedArray(dst), stride=w*4;
+    const lock=Math.floor(h*.85), masks=new Float32Array(lock*w*2);
+    const smooth=z=>z<=0?0:z>=1?1:z*z*(3-2*z);
+    const rows=[];
+    for(let y=0;y<lock;y++){
+      const v=y/h;
+      // El pie queda fijo. La rodilla acompaña a la pierna que recibe el peso.
+      rows.push([1-smooth((v-.50)/.35),1-smooth((v-.26)/.27),
+        smooth((v-.53)/.16)*(1-smooth((v-.69)/.16))]);
+      for(let x=0;x<w;x++){
+        const k=(y*w+x)*2;
+        const hand=(cx,cy)=>Math.exp(-((x/w-cx)**2/.008+(v-cy)**2/.006))*
+          smooth((v-.09)/.07)*(1-smooth((v-.38)/.12));
+        masks[k]=hand(lx,ly);masks[k+1]=hand(rx,ry);
       }
-      g.putImageData(frame,0,0);
+    }
+    // Interpolar con alfa premultiplicada evita el escalón de un píxel
+    // y los bordes oscuros entre tinta y fondo transparente.
+    function sample(k,x,y){
+      if(x<0||x>=w-1||y<0){dst[k+3]=0;return;}
+      const i=x|0,j=y|0,u=x-i,q=y-j;
+      const a=(j*w+i)*4,b=a+stride;
+      const aa=(1-u)*(1-q)*src[a+3],ab=u*(1-q)*src[a+7];
+      const ba=(1-u)*q*src[b+3],bb=u*q*src[b+7];
+      const alpha=aa+ab+ba+bb;
+      dst[k+3]=alpha;
+      if(alpha<.5)return;
+      for(let n=0;n<3;n++)dst[k+n]=(src[a+n]*aa+src[a+4+n]*ab+src[b+n]*ba+src[b+4+n]*bb)/alpha;
+    }
+    const cycle=1920/(.88+.12*bend);
+    const turn=2*Math.PI/cycle;
+    // Apoyos redondeados, con una breve permanencia en cada extremo.
+    function support(ms){
+      const s=Math.sin(ms*turn);
+      return s*(1.34-.34*s*s);
+    }
+    let last=null,t=0;
+    function pose(now){
+      if(v!==version)return;
+      timer=requestAnimationFrame(pose);
+      if(document.hidden){last=null;return;}
+      if(last!==null){
+        const dt=now-last;
+        if(dt<12)return;
+        // Ni volver de otra aplicación ni un cuadro lento adelantan una finta.
+        if(dt<200)t+=Math.min(dt,42);
+      }
+      last=now;
+      const entry=smooth(t/240);
+      const breath=Math.sin(t*2*Math.PI/3100);
+      const weight=support(t),chest=support(t-65),gloves=support(t-125);
+      const hips=weight*4.3*lean;
+      const shoulders=chest*5.1*lean+1.1*Math.sin(t*.0023);
+      // El centro baja al cargar una pierna, no en medio del paso.
+      const load=weight*weight;
+      const dip=2.4*bend*load;
+      const beat=Math.sin((t-105)*turn*2);
+      const feint=Math.pow(Math.max(0,Math.sin(t*turn-.35+.23*breath)),8);
+      const backX=(gloves-chest)*2-.8*beat, frontX=(gloves-chest)*2+feint*4;
+      const backY=beat*1.4, frontY=-feint*1.9-.9*beat;
+      for(let y=0;y<lock;y++){
+        const [leg,upper,knee]=rows[y];
+        const dx=(hips*leg+(shoulders-hips)*upper)*entry;
+        const dy=((dip+1.05)*leg+upper*(1.15+.95*breath))*entry;
+        const flex=knee*load*1.65*bend*entry;
+        for(let x=0,k=y*w*4;x<w;x++,k+=4){
+          const l=masks[k/2],r=masks[k/2+1];
+          const side=x<w/2?-1:1;
+          const kneeX=flex*(side+.65*weight);
+          sample(k,x-dx-kneeX-entry*(l*backX+r*frontX),y-dy-entry*(l*backY+r*frontY));
+        }
+      }
+      g.putImageData(frame,0,0,0,0,w,lock);
       cv.hidden=false;img.style.opacity=0;
     }
-    pose();
+    timer=requestAnimationFrame(pose);
   }
   function sound(event){
     if(!A.on||!A.live())return;

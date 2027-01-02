@@ -53,22 +53,25 @@ async def main():
               return [SEL.abierta,guardia.hidden,p1Sprite.hidden,!saludoRuta.hidden,
                 saludoRuta.currentSrc.split('/').pop(),document.getElementById('pg-sel').dataset.saludando,inicios.length];
             }""")
-            ok(estado==[True,True,True,True,'saludo-'+ident+'-01.webp',ident,0],
+            ok(estado==[True,True,True,True,'saludo-'+ident+('-02.webp' if ident=='pedrito' else '-01.webp'),ident,0],
                ident+" confirma una vez y no cambia de retrato",estado)
             await pg.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))")
             ok(await pg.evaluate("SEL.abierta && saludoRuta.hidden && !p1Sprite.hidden && !inicios.length"),
                ident+" cancela sin perder la selección")
-        await pg.wait_for_timeout(580)
+        await pg.wait_for_timeout(1230)
         ok(await pg.evaluate("SEL.abierta&&!inicios.length"),"ningún saludo cancelado inicia una pelea tardía")
         await pg.evaluate("""()=>{
           goBtn.click();
           Object.defineProperty(document,'hidden',{configurable:true,value:true});
           document.dispatchEvent(new Event('visibilitychange'));
         }""")
-        await pg.wait_for_timeout(620)
+        await pg.wait_for_timeout(1200)
         ok(await pg.evaluate("SEL.abierta&&!saludoRuta.hidden&&!inicios.length"),"en segundo plano se pausa el saludo")
         await pg.evaluate("delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); goBtn.click()")
-        await pg.wait_for_timeout(630)
+        await pg.wait_for_timeout(900)
+        ok(await pg.evaluate("SEL.abierta&&!saludoRuta.hidden&&!inicios.length&&goBtn.textContent.includes('ELEGIDA')"),
+           "se ve el saludo al volver y no se acorta por el segundo toque")
+        await pg.wait_for_timeout(380)
         ok(await pg.evaluate("!SEL.abierta && inicios.length===1 && inicios[0][0]==='abuela' && inicios[0][1]===true"),
            "al volver abre una vez el destino original")
         await pg.evaluate("""()=>{

@@ -1,10 +1,10 @@
 {
- "fecha":"1 de enero de 2027",
- "titulo":"B174 · Los doce en la tarima",
- "hecho":["12 retratos y 12 saludos al iniciar una ruta.","El Boris se ajusta los lentes. Conserva Arbolito.","La partida B170 se reanudó en B174 sin red."],
- "ahora":"Verificar la tarima en teléfono real. Siguen las franjas de poder, las siete hojas de La Fiera y la revisión del movimiento de los doce.",
- "probar":"Elige a El Boris y pulsa Iniciar ruta. Volver cancela el saludo. Al continuar una partida o con movimiento reducido se omite la pose.",
+ "fecha":"2 de enero de 2027",
+ "titulo":"B175 · Guardia y confirmación",
+ "hecho":["Doce guardias con pies fijos y sombras por apoyo.","El saludo pasa de 0,48 a 1,1 segundos.","Pedrito junta las palmas. Falsate conserva su gesto."],
+ "ahora":"Probar B175 en teléfono. Quedan las franjas, siete hojas de La Fiera y el repaso del elenco en combate.",
+ "probar":"Elige a Pedrito e inicia una ruta. Volver cancela el gesto. Al continuar una partida o reducir el movimiento se omite.",
  "enlace":"https://18-z.vercel.app/",
- "boton":"JUGAR",
- "pausa":"Falta comprobar la lectura del gesto en un teléfono físico."
+ "boton":"VER PRODUCCIÓN",
+ "pausa":"B175 en revisión. El enlace público sigue en B170."
 }
