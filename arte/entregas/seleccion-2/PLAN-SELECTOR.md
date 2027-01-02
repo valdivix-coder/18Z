@@ -1,6 +1,6 @@
 # 18Z · Selección de luchador · Continuación del encargo 8
 
-**Registro vigente · B174.** Se aprobaron la [primera tanda](8C-01/LEEME.md) y la [segunda](8C-02/LEEME.md). [El Boris completa la tarima](8C-03/LEEME.md). Doce retratos, doce saludos y seis capas. La muestra no se monta. Pendiente de 8D la validación en teléfono físico. Las tablas de partida y el diseño temporal original se conservan como antecedentes de B170.
+**Registro vigente · B175.** [Guardias y namasté de Pedrito](8C-04/LEEME.md). La confirmación ahora dura 1,1 s. Se aprobaron la [primera tanda](8C-01/LEEME.md) y la [segunda](8C-02/LEEME.md). [El Boris completa la tarima](8C-03/LEEME.md). Doce retratos, doce saludos y seis capas. La muestra no se monta. Pendiente de 8D la validación en teléfono físico. Las tablas de partida y el diseño temporal original se conservan como antecedentes de B170.
 
 **Corte inicial del 1 de enero de 2027.** Simón aprobó la fase 2. La pantalla se mantiene sin banderitas superiores. La tarima conserva madera, asfalto, fierro, estrella y cinta frontal. Este documento registra la evaluación y el orden de trabajo futuro. No introduce cambios en el juego.
 
@@ -41,7 +41,7 @@ Las intenciones de saludo se reservan para 8C. Son propuestas, sin aprobación i
 | 2 | El Toño | Mantener la línea del pelo y elevar la mano próxima | Eje vertical y mínimo desplazamiento | Cierra la mano con calma y sostiene la mirada |
 | 3 | La Mami | Conservar la sonrisa, separar el puño de las perlas | Balance corto y guardia protectora | Saluda con palma abierta a la altura del hombro |
 | 3 | La Tía Evelyn | Aumentar el rostro, conservar el corte del pelo y ambas manos | Cambio corto de apoyo, codos cerca del cuerpo | Se acomoda el puño de la chaqueta y asiente una vez |
-| 4 | Pedrito | Girar algo hacia cámara sin perder la mirada derecha. Conservar bigote y pelo | Movimiento reposado y hombros bajos | Mano al corazón y leve inclinación compasiva |
+| 4 | Pedrito | Girar algo hacia cámara sin perder la mirada derecha. Conservar bigote y pelo | Movimiento reposado y hombros bajos | Palmas juntas al centro e inclinación compasiva |
 | 4 | Tatán | Elevar la aureola sin cortar el borde y alinear los ojos | Rebote corto y controlado | Pulgar arriba con una sonrisa breve |
 | 5 | La Abuela | Mantener capa y expresión. Incorporar la mano con el abanico bajo | Guardia asimétrica, abanico fuera del rostro | Abre el abanico rosado con un golpe de muñeca |
 | 5 | El Papito | Orientar la mirada a la derecha. Incorporar la palma abierta de la pose original | Palma de control delante y peso atrás | Vuelve la palma hacia sí en un gesto de invitación |
