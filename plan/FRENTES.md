@@ -12,7 +12,7 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 
 **B166:** la intro animada está en el juego. Van 22 de 38: **58 %**.
 
-**B175 en revisión** · 23 de 38 tareas (61 %). La selección se cuenta una sola vez. El control de teléfono físico sigue en 5.3.
+**B176 en revisión** · 23 de 38 tareas (61 %). La selección se cuenta una sola vez. El control de teléfono físico sigue en 5.3.
 
 ## Fase 1 · Intro y portada
 
@@ -35,7 +35,7 @@ Los números salen de [frentes.json](frentes.json) y el gráfico, de `python3 he
 | 2.1 La Soa Jané ✓ B159 · 2.2 El Papito ✓ B160 · 2.3 La Abuela ✓ B162 · 2.4 La Fiera ✓ B163 | Pelean, usan las seis armas, lanzan su poder y comentan las veinte páginas |
 | 2.5 Franjas de poder · **sigue** | Al cargar el poder entra una franja con el retrato y el nombre, 0,6 segundos, sin tapar la pelea. Hay seis entregadas (`arte/entregas/franjas-poderes.json`): La Mon, Falsate, El Toño y Pedrito aprobadas; Tatán aprobado con los billetes en pesos y La Tía Evelyn pendiente de confirmación. Faltan seis |
 | 2.6 El rostro de La Fiera | Se reconoce a quien caricaturiza, en sus 29 cabezas. Se ajustó la selección. Faltan siete hojas del [encargo nº 10](../arte/ENCARGO-10.md) |
-| 2.7 La pantalla de selección ✓ B174 · ajuste B175 | Doce retratos, apoyos individuales y doce saludos de 1,1 s al iniciar ruta. Al continuar se omite la pose |
+| 2.7 La pantalla de selección ✓ B174 · ajuste B176 | Doce retratos, apoyos individuales y doce saludos de 1,1 s al iniciar ruta. Al continuar se omite la pose |
 | 2.8 Repaso del elenco | Esquiva, agarre, caída y levantada sin saltos entre un dibujo y otro, en los doce |
 
 La receta está en [LUCHADORES.md](LUCHADORES.md).
@@ -66,7 +66,7 @@ La receta está en [LUCHADORES.md](LUCHADORES.md).
 |---|---|
 | 5.1 Revisión de todo | Una lista de lo que se ve bajo el nivel del resto, con captura y lugar |
 | 5.2 El encargo final | Un solo documento para el ilustrador con lo que salga de 5.1 |
-| 5.3 Teléfono real | Simón confirmó la presentación de B174. Falta validar B175 y ejecutar «Medir este teléfono» durante tres minutos |
+| 5.3 Teléfono real | Simón confirmó la presentación de B174. Falta validar B176 y ejecutar «Medir este teléfono» durante tres minutos |
 
 ## El arte del ilustrador
 

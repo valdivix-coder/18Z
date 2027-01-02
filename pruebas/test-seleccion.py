@@ -48,6 +48,51 @@ async def main():
         for ident in ["elboris","lamon","falzate","eltono","tiaevelyn","soajane","fiera","papito","pedrito","tatan","lamami","abuela"]:
             await ayuda.tocar_casilla(pg,await ayuda.indice(pg,ident))
             await pg.evaluate("saludoRuta.decode()")
+            await pg.evaluate("p1Sprite.decode()")
+            await pg.wait_for_function("!guardia.hidden")
+            # Usar cuadros virtuales solo dentro de esta tarea síncrona. Leer la
+            # superficie dibujada, no inferir continuidad a partir del reloj.
+            curva=await pg.evaluate("""()=>{
+              const raf=window.requestAnimationFrame, queue=[];
+              const c=document.createElement('canvas');c.width=96;c.height=96;
+              const g=c.getContext('2d',{willReadFrequently:true});
+              // Normalizar los dos originales con la misma resolución y centrado
+              // del lienzo. Así el redondeo de las anchuras no se mide como salto.
+              const ref=document.createElement('canvas');ref.width=ref.height=320;
+              const ctx=ref.getContext('2d');
+              function pixels(im){
+                const w=Math.round(320*(im.naturalWidth||im.width)/(im.naturalHeight||im.height));
+                ctx.clearRect(0,0,320,320);ctx.drawImage(im,(320-w)/2,0,w,320);
+                g.fillStyle='#222';g.fillRect(0,0,96,96);
+                g.drawImage(ref,0,0,96,96);
+                return g.getImageData(0,0,96,96).data;
+              }
+              function delta(a,b){
+                let s=0;
+                for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);
+                return s/a.length;
+              }
+              let a=pixels(guardia),goal=pixels(saludoRuta),total=delta(a,goal),steps=[];
+              try{
+                window.requestAnimationFrame=f=>queue.push(f);
+                goBtn.click();
+                const start=performance.now();
+                for(let k=0;k<=36;k++){
+                  if(k)queue.splice(0).forEach(f=>f(start+20*k));
+                  const im=document.querySelector('#pasoSaludo');
+                  if(!im||im.hidden||!im.getBoundingClientRect().height||
+                    getComputedStyle(saludoRuta).opacity!=='0')return [];
+                  let b=pixels(im);steps.push(delta(a,b)/total);a=b;
+                }
+                return [steps[0],Math.max(...steps),steps.filter(x=>x>.004).length,delta(a,goal)/total];
+              }finally{
+                window.requestAnimationFrame=raf;
+                document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+              }
+            }""")
+            ok(len(curva)==4 and curva[0]<.12 and curva[1]<.35 and curva[2]>=15 and curva[3]<.13,
+               ident+" enlaza la guardia con el saludo sin salto y llega al dibujo final",curva)
+            await pg.wait_for_function("!guardia.hidden && pasoSaludo.hidden")
             estado=await pg.evaluate("""()=>{
               goBtn.click(); goBtn.click(); slots.children[0].click();
               return [SEL.abierta,guardia.hidden,p1Sprite.hidden,!saludoRuta.hidden,

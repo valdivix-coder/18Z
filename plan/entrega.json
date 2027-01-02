@@ -1,10 +1,10 @@
 {
  "fecha":"2 de enero de 2027",
- "titulo":"B175 · Guardia y confirmación",
- "hecho":["Doce guardias con pies fijos y sombras por apoyo.","El saludo pasa de 0,48 a 1,1 segundos.","Pedrito junta las palmas. Falsate conserva su gesto."],
- "ahora":"Probar B175 en teléfono. Quedan las franjas, siete hojas de La Fiera y el repaso del elenco en combate.",
- "probar":"Elige a Pedrito e inicia una ruta. Volver cancela el gesto. Al continuar una partida o reducir el movimiento se omite.",
+ "titulo":"B176 · De la guardia al saludo",
+ "hecho":["Los doce parten de la guardia visible.","Las manos siguen arcos propios de cada pose.","La prueba compara 37 cuadros por luchador."],
+ "ahora":"Validar en teléfono los cruces de manos y el abanico. Faltan la regresión completa, las franjas y siete hojas de La Fiera.",
+ "probar":"Pulsa Iniciar con Pedrito, La Abuela y La Tía Evelyn. Observa las manos. Prueba Volver a mitad del gesto y vuelve a iniciar.",
  "enlace":"https://18-z.vercel.app/",
  "boton":"VER PRODUCCIÓN",
- "pausa":"B175 en revisión. El enlace público sigue en B170."
+ "pausa":"B176 en revisión. El dominio principal sigue en B170."
 }

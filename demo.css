@@ -212,7 +212,9 @@
 #title #cta.in{animation-delay:.12s}
 #stage button:focus-visible,#report label:focus-within{outline:4px solid white;outline-offset:3px}
 
-#guardia{position:absolute;top:0;height:100%;filter:drop-shadow(0 4px 2px #090619);pointer-events:none}
+#pg-sel[data-saludando] #p1Box{transition:top .48s ease-in-out}
+#pg-sel[data-saludando] #p1Box:before,#pg-sel[data-saludando] #p1Box:after{transition:left .5s,bottom .5s}
+#guardia,#pasoSaludo{position:absolute;top:0;height:100%;filter:drop-shadow(0 4px 2px #090619);pointer-events:none}
 #cinta{position:fixed;inset:0 auto 0 -10%;width:30%;transform:translateX(-150%);pointer-events:none;z-index:500;
  background:linear-gradient(90deg,transparent,#244ea577 60%,#fff7 60% 64%,#cf214777 64% 95%,#bdff41 95%)}
 #postal{margin:auto;color:#fff6db;background:#110e21;border:2px solid #bdff41;padding:12px;max-height:96dvh;max-width:96vw}

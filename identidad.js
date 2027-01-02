@@ -1,8 +1,8 @@
 // Firma visual y sonora. Un único reloj para la postura seleccionada.
 const Firma=(()=>{
-  let timer,version=0;
+  let timer,version=0,desfase=null;
   function stop(){
-    ++version;
+    ++version;desfase=null;
     cancelAnimationFrame(timer);
     $('guardia').hidden=true;
     $('p1Sprite').style.opacity='';
@@ -107,6 +107,9 @@ const Firma=(()=>{
         }
       }
       g.putImageData(frame,0,0,0,0,w,lock);
+      // El saludo debe recoger el desplazamiento de este cuadro, no el
+      // de la ilustración en reposo. Pasar del alto 360 al espacio de 160.
+      desfase=[shoulders*entry*160/h,(dip+2.2+.95*breath)*entry*160/h];
       cv.hidden=false;img.style.opacity=0;
     }
     timer=requestAnimationFrame(pose);
@@ -131,7 +134,118 @@ const Firma=(()=>{
     band.getAnimations().forEach(a=>a.cancel());
     band.animate([{transform:'translateX(-110%) skew(-23deg)'},{transform:'translateX(520%) skew(-23deg)'}],{duration:380,easing:'ease-in-out'});
   }
-  return {stop,guard,cut,sound};
+  // Coordenadas en cuadro de 160, origen superior izquierdo. Cada articulación
+  // marca x,y iniciales y finales. Orden visual, independiente de la lateralidad.
+  // Cabeza, dos manos, dos codos. La segunda pareja de botas solo cambia en Abuela.
+  const gestos={
+    abuela:[[83,16,72,17],[56,43,93,51],[100,48,102,76],[51,57,69,63],[110,59,114,57],[38,151,24,151],[121,152,128,152]],
+    elboris:[[81,18,79,18],[66,47,66,47],[105,37,83,31],[47,63,47,63],[115,59,106,58]],
+    eltono:[[77,17,76,17],[65,48,55,29],[107,45,95,78],[45,64,50,57],[117,65,116,60]],
+    falzate:[[79,19,78,20],[62,46,70,48],[111,43,117,70],[45,65,46,62],[120,62,101,69]],
+    fiera:[[78,18,74,18],[71,51,72,51],[96,33,102,30],[55,58,55,58],[105,52,103,53]],
+    lamami:[[79,18,78,18],[61,48,61,48],[110,46,103,23],[43,60,43,60],[116,60,110,51]],
+    lamon:[[81,17,81,17],[67,46,67,46],[102,37,105,30],[52,60,52,60],[108,55,105,56]],
+    papito:[[67,16,67,16],[53,37,53,37],[115,39,117,39],[39,53,39,53],[89,50,90,50]],
+    pedrito:[[79,18,79,19],[60,42,77,39],[100,35,83,39],[43,52,55,50],[110,52,101,50]],
+    soajane:[[75,17,75,17],[72,54,51,89],[94,33,101,29],[48,61,46,63],[104,51,105,53]],
+    tatan:[[81,30,81,30],[66,55,66,55],[112,50,110,46],[47,71,47,71],[119,69,119,69]],
+    tiaevelyn:[[70,16,70,16],[54,47,82,48],[95,39,94,36],[44,59,57,53],[102,58,100,59]]
+  };
+  function enlace(id,fin){
+    const cv=$('pasoSaludo'),g=cv.getContext('2d',{willReadFrequently:true});
+    const n=cv.width=cv.height=320, live=$('guardia');
+    const inicio=live.hidden?$('p1Sprite'):live;
+    if(!g||!gestos[id]||!inicio.width||(live.hidden&&!inicio.naturalWidth))return null;
+    function toma(img){
+      const w=Math.round(n*(img.naturalWidth||img.width)/(img.naturalHeight||img.height));
+      g.clearRect(0,0,n,n);g.drawImage(img,(n-w)/2,0,w,n);
+      return g.getImageData(0,0,n,n);
+    }
+    const destino=toma(fin),origen=toma(inicio),frame=g.createImageData(n,n);
+    const partes=gestos[id].map(([x,y,u,v])=>desfase&&y<75?
+      [x+desfase[0],y+desfase[1],u,v]:[x,y,u,v]);
+    // El centro del antebrazo sigue el arco de la muñeca con menos amplitud.
+    const brazos=[1,2].map(i=>partes[i].map((v,k)=>.53*v+.47*partes[i+2][k]));
+    // Acompañar el borde del abanico y el extremo de la bufanda.
+    const detalle=id==='abuela'?[[52,23,92,32],[41,31,78,44],[39,100,30,102]]:
+      id==='pedrito'?[[58,81,65,83],[98,82,92,82]]:[];
+    const anclas=[...partes,...brazos,...detalle,[80,82,80,82],[80,120,80,120],[78,60,78,60]];
+    const ease=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
+    const ms={abuela:540,pedrito:525,soajane:540,lamami:460,tiaevelyn:515,eltono:500}[id]||425;
+    // Campo inverso en malla. Acercar cada dibujo a la postura intermedia
+    // antes de cambiar de tinta. Evita el fundido de dos siluetas separadas.
+    const paso=5,m=1+n/paso,grid=new Float32Array(m*m*4);
+    function malla(t){
+      const puntos=anclas.map(([x,y,u,v],i)=>{
+        const p=ease((t-(i===1||i===2?45:0))/ms);
+        const arco=Math.sin(Math.PI*p)*Math.min(6,Math.abs(u-x)*.18);
+        const X=x+(u-x)*p,Y=y+(v-y)*p-arco;
+        return [2*X,2*Y,2*(x-X),2*(y-Y),2*(u-X),2*(v-Y)];
+      });
+      for(let y=0,j=0;y<=n;y+=paso)for(let x=0;x<=n;x+=paso,j+=4){
+        let a=0,b=0,c=0,d=0,s=.00000004;
+        for(const p of puntos){
+          const r=(x-p[0])**2+(y-p[1])**2+165,w=1/(r*r);
+          s+=w;a+=w*p[2];b+=w*p[3];c+=w*p[4];d+=w*p[5];
+        }
+        grid[j]=a/s;grid[j+1]=b/s;grid[j+2]=c/s;grid[j+3]=d/s;
+      }
+    }
+    // Cuatro muestras por texel, con alfa premultiplicada. No redondear
+    // las coordenadas de las manos a píxeles enteros durante el recorrido.
+    function leer(src,x,y,v){
+      if(x<0||x>=n-1||y<0||y>=n-1){v.fill(0);return;}
+      const a=4*((y|0)*n+(x|0)),b=a+n*4,u=x-(x|0),r=y-(y|0);
+      const p=src[a+3]*(1-u)*(1-r),q=src[a+7]*u*(1-r);
+      const l=src[b+3]*(1-u)*r,h=src[b+7]*u*r;
+      v[3]=p+q+l+h;
+      for(let i=0;i<3;i++)v[i]=src[a+i]*p+src[a+4+i]*q+src[b+i]*l+src[b+4+i]*h;
+    }
+    const uno=new Float32Array(4),dos=new Float32Array(4);
+    function pintar(t){
+      if(t>=ms+45){g.putImageData(destino,0,0);return;}
+      malla(t);
+      const a=origen.data,b=destino.data,out=frame.data;
+      const fase=t/ms;
+      // Cambio de tinta escalonado. Cara primero, a continuación antebrazos.
+      // Las manos quedan visibles al pasar delante del torso.
+      const curva=new Float32Array(46);
+      for(let z=0;z<curva.length;z++)curva[z]=ease((fase-.255-.003*z)/.45);
+      const fila=new Float32Array(m*4);
+      for(let y=0,k=0;y<n;y++){
+        const row=Math.floor(y/paso)*m*4,f=y%paso/paso;
+        for(let i=0;i<fila.length;i++)fila[i]=grid[row+i]*(1-f)+grid[row+i+4*m]*f;
+        for(let x=0;x<n;x++,k+=4){
+          const l=Math.floor(x/paso)*4,h=x%paso/paso;
+          const ax=x+fila[l]*(1-h)+fila[l+4]*h,ay=y+fila[l+1]*(1-h)+fila[l+5]*h;
+          const bx=x+fila[l+2]*(1-h)+fila[l+6]*h,by=y+fila[l+3]*(1-h)+fila[l+7]*h;
+          const mezcla=curva[Math.min(45,Math.max(0,(y*.22+x*.07-6)|0))];
+          if(!mezcla)dos.fill(0);else leer(b,bx,by,dos);
+          if(mezcla===1)uno.fill(0);else leer(a,ax,ay,uno);
+          const alpha=uno[3]*(1-mezcla)+dos[3]*mezcla;
+          // Reforzar el contorno al cambiar de postura.
+          out[k+3]=alpha+(255*ease(alpha/255)-alpha)*4*mezcla*(1-mezcla);
+          if(alpha<.5)continue;
+          for(let c=0;c<3;c++)out[k+c]=(uno[c]*(1-mezcla)+dos[c]*mezcla)/alpha;
+        }
+      }
+      g.putImageData(frame,0,0);
+    }
+    let raf,last=performance.now(),t=0,activo=true;
+    function tick(now){
+      if(!activo)return;
+      if(!document.hidden){
+        t+=Math.max(0,Math.min(40,now-last));
+        pintar(t);
+      }
+      last=now;
+      if(t<ms+45)raf=requestAnimationFrame(tick);
+    }
+    cv.hidden=false;fin.style.opacity='0';
+    raf=requestAnimationFrame(tick);
+    return ()=>{activo=false;cancelAnimationFrame(raf);cv.hidden=true;fin.style.opacity='';};
+  }
+  return {stop,guard,cut,sound,enlace};
 })();
 
 // El reto local es 0. Solo los cierres reales de campaña pueden enviar 1–4.
