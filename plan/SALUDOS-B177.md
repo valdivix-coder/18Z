@@ -1,4 +1,4 @@
-# 18Z · Relevo para Claude · B176
+# 18Z · Relevo para Claude · B177
 
 ## Qué probar primero
 
@@ -26,3 +26,7 @@ python3 pruebas/correr-todo.py
 La prueba de selección intercepta requestAnimationFrame durante una tarea síncrona. Toma 37 muestras cada 20 ms de cada héroe. Normaliza las dos fuentes a la misma escala, compara píxeles y divide por la diferencia entre las dos poses. El error inicial debe ser menor que 0,12, el final menor que 0,13, el mayor paso menor que 0,35 y debe haber al menos 15 cambios superiores a 0,004. No relajar umbrales. Quitar el enlace o sustituir de golpe el dibujo debe fallar. Se conservan cancelación, doble toque, pausa y reanudación. Esta prueba no mide FPS físicos ni garantiza anatomía perfecta.
 
 En teléfono, repetir en ambos extremos de la guardia y con ambos controles. Revisar que la figura nunca se duplica ni desaparece, observar las manos a velocidad normal y lenta, cancelar a mitad, iniciar otra vez y comprobar una sola entrada al combate. Si el teléfono pierde cuadros, medir el coste de pintar antes de tocar los tiempos. Para cambios posteriores volver a sellar según plan/CALIDAD.md. No certificar la publicación hasta concluir regresión y revisión física.
+
+## Caso lento añadido en B177
+
+B176 limitaba el avance a 40 ms por cuadro. Con seis cuadros en 750 ms solo animaba 240 ms y podía cortarse al salir. B177 usa el tiempo visible transcurrido y reinicia la referencia al cambiar de visibilidad. La prueba adicional entrega seis cuadros a intervalos de 125 ms y exige que la imagen coincida con el destino a los 750 ms, con el mismo umbral de 0,13. A pocos FPS habrá menos cuadros, pero la pose debe completarse. Conservar los 1100 ms del selector. Los 37 cuadros a cadencia regular se siguen verificando por separado.

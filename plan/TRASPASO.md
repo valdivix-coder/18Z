@@ -1,6 +1,6 @@
 # 18Z · Traspaso para quien retome el trabajo
 
-**B176 · [Relevo para Claude](SALUDOS-B176.md).** Los doce saludos parten de la guardia en pantalla. Se conserva la espera total de 1,1 s. La prueba de selección pasó 198 controles. Pendientes la regresión completa y el teléfono. El recuento sigue en 23 de 38.
+**B177 · [Relevo para Claude](SALUDOS-B177.md).** Los doce saludos parten de la guardia en pantalla. Se conserva la espera total de 1,1 s. La prueba de selección pasó 210 controles. Pendientes la regresión completa y el teléfono. El recuento sigue en 23 de 38.
 
 **B175 · Guardia y confirmación en revisión.** Partir de arte/selector-8c-cierre. [Arte y comparativa de Pedrito](https://github.com/valdivix-coder/18Z/tree/0a96a7a/arte/entregas/seleccion-2/8C-04). Reemplaza el tiempo y el saludo de Pedrito de B174.
 

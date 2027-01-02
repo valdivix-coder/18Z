@@ -232,10 +232,14 @@ const Firma=(()=>{
       g.putImageData(frame,0,0);
     }
     let raf,last=performance.now(),t=0,activo=true;
+    // Contar tiempo visible, no fotogramas. Si el navegador entrega 8 fps,
+    // el gesto debe acabar igualmente antes de que el selector salga.
+    function reanudar(){last=performance.now();}
+    document.addEventListener('visibilitychange',reanudar);
     function tick(now){
       if(!activo)return;
       if(!document.hidden){
-        t+=Math.max(0,Math.min(40,now-last));
+        t+=Math.max(0,now-last);
         pintar(t);
       }
       last=now;
@@ -243,7 +247,8 @@ const Firma=(()=>{
     }
     cv.hidden=false;fin.style.opacity='0';
     raf=requestAnimationFrame(tick);
-    return ()=>{activo=false;cancelAnimationFrame(raf);cv.hidden=true;fin.style.opacity='';};
+    return ()=>{activo=false;cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange',reanudar);cv.hidden=true;fin.style.opacity='';};
   }
   return {stop,guard,cut,sound,enlace};
 })();

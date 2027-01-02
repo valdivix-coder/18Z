@@ -1,10 +1,10 @@
 {
  "fecha":"2 de enero de 2027",
- "titulo":"B176 · De la guardia al saludo",
- "hecho":["Los doce parten de la guardia visible.","Las manos siguen arcos propios de cada pose.","La prueba compara 37 cuadros por luchador."],
+ "titulo":"B177 · De la guardia al saludo",
+ "hecho":["Los doce parten de la guardia visible.","Las manos siguen arcos propios de cada pose.","Prueba adicional a ocho cuadros por segundo."],
  "ahora":"Validar en teléfono los cruces de manos y el abanico. Faltan la regresión completa, las franjas y siete hojas de La Fiera.",
  "probar":"Pulsa Iniciar con Pedrito, La Abuela y La Tía Evelyn. Observa las manos. Prueba Volver a mitad del gesto y vuelve a iniciar.",
  "enlace":"https://18-z.vercel.app/",
  "boton":"VER PRODUCCIÓN",
- "pausa":"B176 en revisión. El dominio principal sigue en B170."
+ "pausa":"B177 en revisión. El dominio principal sigue en B170."
 }

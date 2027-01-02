@@ -84,14 +84,21 @@ async def main():
                     getComputedStyle(saludoRuta).opacity!=='0')return [];
                   let b=pixels(im);steps.push(delta(a,b)/total);a=b;
                 }
-                return [steps[0],Math.max(...steps),steps.filter(x=>x>.004).length,delta(a,goal)/total];
+                const normal=[steps[0],Math.max(...steps),steps.filter(x=>x>.004).length,delta(a,goal)/total];
+                document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+                queue.length=0;
+                goBtn.click();
+                const slow=performance.now();
+                for(let k=1;k<=6;k++)queue.splice(0).forEach(f=>f(slow+125*k));
+                return normal.concat(delta(pixels(pasoSaludo),goal)/total);
               }finally{
                 window.requestAnimationFrame=raf;
                 document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
               }
             }""")
-            ok(len(curva)==4 and curva[0]<.12 and curva[1]<.35 and curva[2]>=15 and curva[3]<.13,
+            ok(len(curva)==5 and curva[0]<.12 and curva[1]<.35 and curva[2]>=15 and curva[3]<.13,
                ident+" enlaza la guardia con el saludo sin salto y llega al dibujo final",curva)
+            ok(len(curva)==5 and curva[4]<.13,ident+" completa el gesto también a ocho cuadros por segundo",curva)
             await pg.wait_for_function("!guardia.hidden && pasoSaludo.hidden")
             estado=await pg.evaluate("""()=>{
               goBtn.click(); goBtn.click(); slots.children[0].click();
