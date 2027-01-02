@@ -1,5 +1,7 @@
 # 18Z · Traspaso para quien retome el trabajo
 
+**B179 · [Cuatro saludos por capas](SALUDOS-B179.md).** En revisión, fuera de `main`. La Abuela, Pedrito, Jané y El Toño pasan de la malla a una marioneta dibujada antes y guardada en una hoja por personaje. Los otros ocho siguen con la malla: es la B180, con el sí de Simón. [Encargo 12](../arte/ENCARGO-12.md) para Codex, sin apuro. El recuento sigue en 23 de 38.
+
 **B178 · [Relevo para Claude](SALUDOS-B178.md).** Se retiró el fundido y se diferenciaron los doce gestos. Nuevas poses de Jané y El Toño. Revisar los cruces de manos en teléfono. La selección sigue contando como una tarea.
 
 **B177 · [Relevo para Claude](SALUDOS-B177.md).** Los doce saludos parten de la guardia en pantalla. Se conserva la espera total de 1,1 s. La prueba de selección pasó 210 controles. Pendientes la regresión completa y el teléfono. El recuento sigue en 23 de 38.

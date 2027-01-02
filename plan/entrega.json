@@ -1,10 +1,10 @@
 {
  "fecha":"2 de enero de 2027",
- "titulo":"B178 · Doce saludos sin fundido",
- "hecho":["Un ritmo de confirmación para cada luchador.","Jané alza el puño. El Toño lo lleva al pecho.","Prueba de dos tintas para detectar fundidos."],
- "ahora":"Validar manos y expresiones en teléfono. Quedan las franjas, siete hojas de La Fiera y la regresión completa.",
- "probar":"Inicia con Jané y El Toño. Compara miradas y puños. Revisa el abanico de La Abuela y las manos de Pedrito.",
+ "titulo":"B179 · Cuatro saludos por capas",
+ "hecho":["La Abuela, Pedrito, Jané y El Toño se mueven enteros.","Caras intermedias ya dibujadas entre guardia y saludo.","104 controles nuevos: una figura por cuadro, pies quietos."],
+ "ahora":"Espera tu revisión en el teléfono. Los otros ocho siguen con el método de la B178.",
+ "probar":"Inicia una campaña nueva con cada uno de los cuatro. Mira el abanico, las palmas y los dos puños.",
  "enlace":"https://18-z.vercel.app/",
  "boton":"VER PRODUCCIÓN",
- "pausa":"B178 en revisión. El dominio principal sigue en B170."
+ "pausa":"B179 en revisión. El dominio principal sigue en B170."
 }
